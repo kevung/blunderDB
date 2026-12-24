@@ -1139,7 +1139,7 @@
             "downloadHint": "プレイヤーごとに11枚まで正確なキューブ判定には、ダウンロード可能なデータベース(1.2 GB)が必要です。",
             "openConfig": "設定を表示",
             "exactAndEvaluated": "正確(勝率)・評価(キューブ)",
-            "exactAndEvaluatedTooltip": "勝率はtwo-sidedデータベースから読み取り(正確)、エクイティと判定はそのスコアでgammonNetが計算(評価)。"
+            "exactAndEvaluatedTooltip": "勝率はtwo-sidedデータベースから読み取り(正確)、エクイティと判定はそのスコアで{engine}が計算(評価)。"
         },
         "facts": {
             "gain": "勝率 (%)",
@@ -1166,6 +1166,7 @@
         "panelLabel": "評価パネル",
         "inactive": "評価パネルは無効です。局面を評価するには盤面を編集してください。",
         "batchDone": "{engine}: {evaluated} 件解析、{refused} 件却下、{failed} 件失敗",
+        "batchDoneBeaver": "{engine}: {evaluated} 件解析、{refused} 件却下(うちビーバー {refusedBeaver} 件はgammonNetで評価可能)、{failed} 件失敗",
         "batchFailed": "{engine}：解析を実行できません — {error}",
         "baseline": "ロール前",
         "depthSelect": "このポジションのエンジンとレベル",

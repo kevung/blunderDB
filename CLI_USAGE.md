@@ -1453,15 +1453,15 @@ generated flag reference below carries them verbatim.
 
 ## Analyze Command
 
-Write a gammonNet analysis for every position that has none — the catch-up
+Write an analysis for every position that has none — the catch-up
 sweep for a library built before this feature existed (ADR-0013, ADR-0015).
 The same operation as the GUI's automatic post-import analysis and its
 explicit "analyze now" button, and as `serve`'s `/v1/gammonnet.analyzeMissing`
 for a tenant.
 
-With `--stale`, the command instead re-runs gammonNet on every position whose
-stored analysis is entirely its own but was written at an older engine
-version, or at a different depth than `--ply` now asks for (#191) — the GUI's
+With `--stale`, the command instead re-runs the chosen engine on every position
+whose analysis of its own was written at an older engine
+version, or at a different level than now asked for — the GUI's
 "re-analyse stale positions" button and `serve`'s `/v1/gammonnet.sweepStale`.
 A position carrying any XG, GNUbg or BGBlitz analysis is never touched by
 either sweep (ADR-0013's protection is unconditional).
@@ -1471,11 +1471,16 @@ either sweep (ADR-0013's protection is unconditional).
 ```
 
 **Options:**
-- `--ply` - Search depth (default: 2, the canonical parameter)
-- `--prune-k` - Pruning width (default: 12, the canonical parameter)
+- `--engine` - `Grebe` (default) or `gammonNet`; without it, what only gammonNet
+  has chooses gammonNet: `--ply`, `--prune-k`, a `--level` of `0-ply`, `3-ply` or
+  `4-ply`, `--compare` and `--rollout`
+- `--level` - Level of the engine: `1-ply` (Quick) or `2-ply` (Smart, the default)
+  for Grebe
+- `--ply` - gammonNet's search depth (default: 2, the canonical parameter)
+- `--prune-k` - gammonNet's pruning width (default: 12, the canonical parameter)
 - `--candidates` - Candidate moves kept per checker decision (default: 10)
 - `--jobs` - Positions analysed in parallel (default: the number of CPUs)
-- `--stale` - Re-analyse positions whose gammonNet analysis is outdated,
+- `--stale` - Re-analyse positions whose analysis by the engine is outdated,
   instead of filling gaps
 - `--match` - Restrict the sweep to the positions of one match (0, the
   default, means the whole library)
@@ -1490,7 +1495,7 @@ Ctrl-C stops the run before any further position is started, and everything
 already computed is still written.
 
 **The gap rule (ADR-0013).** A position already carrying any analysis — from
-XG, GNUbg, BGBlitz, or a prior gammonNet run — is left untouched, regardless
+XG, GNUbg, BGBlitz, or a prior run of either engine — is left untouched, regardless
 of which engine is missing. Only a position with no analysis at all is
 written. This makes the command safe to re-run at any time, and safe to
 interrupt: Ctrl-C cancels cleanly, nothing already written is lost, and the
@@ -1507,8 +1512,9 @@ combines with neither `--stale` nor `--compare`, which both look at positions
 that already have an analysis; asking for both is an error rather than a
 silently ignored scope.
 
-**Refused, not failed.** A position gammonNet declines to evaluate — a match
-score beyond its MET's horizon, a cube decision the model refuses — reports
+**Refused, not failed.** A position the engine declines to evaluate — a match
+score beyond its table, a money cube Grebe's opponent would beaver, which
+`--engine gammonNet` evaluates — reports
 "refused" in the end-of-run summary, not "failed": it is not retried to no
 effect, because the same request would be refused again every time. The
 summary always breaks the run down as `evaluated / refused / failed`; only
@@ -1518,7 +1524,7 @@ refusal) are retried on the next run.
 **Example:**
 ```bash
 ./blunderDB analyze --db database.db
-# Analyzing 1204 position(s) with gammonNet (2-ply, k=12, 16 job(s))...
+# Analyzing 1204 position(s) with Grebe (2-ply (Smart), 16 job(s))...
 #   1/1204 (0%)
 #   61/1204 (5%)
 #   ...
@@ -2438,10 +2444,11 @@ gap (ADR-0013). Interrupted with Ctrl-C, the run is cancelled
 cleanly — nothing is lost, and re-running picks up exactly where
 it left off, with no journal needed.
 
---engine chooses who analyses: gammonNet (the default), at --ply
-plies, or Grebe, at --level 1-ply (Quick), or 2-ply (Smart), deeper,
-slower and the default of a batch; both go to 2 plies in a race and
-for the cube. Their analyses are two sources: neither replaces the
+--engine chooses who analyses: Grebe (the default), at --level 1-ply
+(Quick), or 2-ply (Smart), deeper, slower and the default; or
+gammonNet, at --ply plies. Without --engine, --ply, --prune-k or a
+level only gammonNet has (0-ply, 3-ply, 4-ply) choose gammonNet. Both
+Grebe levels go to 2 plies in a race and for the cube. Their analyses are two sources: neither replaces the
 other's. Grebe takes no --ply and has no pruning width, values a match score with
 Kazaross-XG2 only, and declines a money cube the opponent would
 beaver; --compare and --rollout stay on gammonNet.
@@ -2494,7 +2501,7 @@ Options:
   -db string
     	Path to the database file (required)
   -engine string
-    	Analysis engine: gammonNet or Grebe (default "gammonNet")
+    	Analysis engine: Grebe or gammonNet (default Grebe; gammonNet with --ply, --prune-k, a --level only it has, --compare or --rollout)
   -format string
     	Output format: text or json (default "text")
   -jobs int

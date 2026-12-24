@@ -15,7 +15,8 @@ import (
 type gammonnetEvaluateReq struct {
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
-	// Engine is the analysis engine, "gammonNet" (the default) or "Grebe".
+	// Engine is the analysis engine, "Grebe" or "gammonNet"; analyst.Choice
+	// says which one an absent name is.
 	Engine string `json:"engine,omitempty"`
 	// Level is a level of the engine, "1-ply" (Quick, the default) or "2-ply" (Smart) for Grebe, "2-ply" for
 	// gammonNet, in place of Ply.

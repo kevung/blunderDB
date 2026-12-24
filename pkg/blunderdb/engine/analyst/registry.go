@@ -12,9 +12,11 @@ import (
 var registry = struct {
 	sync.RWMutex
 	engines []Engine
-}{engines: []Engine{gammonNet{}, grebeEngine{}}}
+}{engines: []Engine{grebeEngine{}, gammonNet{}}}
 
-// Default is the engine a caller that names none gets.
+// Default is the engine a caller that names none gets: the registry's order is
+// its one definition. It is not what gammonNet alone does (AtPly), nor whom an
+// unlabelled entry is by (Author).
 func Default() Engine { return Engines()[0] }
 
 // Engines lists the engines of this build, the default one first.
@@ -53,15 +55,15 @@ func Register(e Engine) (unregister func()) {
 	}
 }
 
-// Author is the engine that wrote verdict, read from its label; the default
-// engine when the label is nobody's here.
+// Author is the engine that wrote verdict, read from its label; gammonNet when
+// the label is nobody's here, whatever the default engine is: entries were
+// stored before a label told engines apart, and theirs must not change hands.
 func Author(verdict *domain.PositionAnalysis) Engine {
 	label, _, _ := engine.AnalysisProvenance(verdict)
-	engines := Engines()
-	for _, e := range engines {
+	for _, e := range Engines() {
 		if e.Identity().Owns(label) {
 			return e
 		}
 	}
-	return engines[0]
+	return gammonNet{}
 }

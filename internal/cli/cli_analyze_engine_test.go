@@ -103,3 +103,47 @@ func TestAnalyzeRefusesWhatTheEngineLacks(t *testing.T) {
 		}
 	}
 }
+
+// Without --engine, the default engine sweeps at its batch level and says whom
+// to ask for the cubes it refuses; what only gammonNet does still runs on it.
+func TestAnalyzeWithoutAnEngine(t *testing.T) {
+	path := t.TempDir() + "/default.db"
+	db := NewDatabase()
+	if err := db.SetupDatabase(path); err != nil {
+		t.Fatal(err)
+	}
+	beavered, err := domain.DecodeXGID("-a----E-C----E---bbbbbbbB-:0:0:1:00:0:0:0:0:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	beavered.HasBeaver = 1
+	if _, err := db.SavePosition(&beavered); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	run := func(args ...string) string {
+		t.Helper()
+		c := &CLI{db: NewDatabase()}
+		defer c.db.Close()
+		return captureOut(t, c, func() {
+			if err := c.Run(append([]string{"analyze", "--db", path, "--jobs", "1"}, args...)); err != nil {
+				t.Errorf("%v: %v", args, err)
+			}
+		})
+	}
+	if out := run(); !strings.Contains(out, "with Grebe (2-ply (Smart)") || !strings.Contains(out, "--engine gammonNet evaluates them") {
+		t.Errorf("by default: %s", out)
+	}
+	if out := run("--format", "json"); !strings.Contains(out, `"refused_beaver": 1`) {
+		t.Errorf("json: %s", out)
+	}
+	if out := run("--compare"); !strings.Contains(out, "Nothing to compare") {
+		t.Errorf("--compare: %s", out)
+	}
+	if out := run("--rollout", "games=36,truncation=1", "--query", "s E>5000"); strings.Contains(out, "Grebe") {
+		t.Errorf("--rollout: %s", out)
+	}
+	if out := run("--level", "0-ply"); !strings.Contains(out, "with gammonNet (0-ply") || !strings.Contains(out, "evaluated: 1") {
+		t.Errorf("a level only gammonNet has: %s", out)
+	}
+}

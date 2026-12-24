@@ -1139,7 +1139,7 @@
             "downloadHint": "Tarkka kuutiopäätös 11 nappulaan asti pelaajaa kohden vaatii ladattavan tietokannan (1,2 Gt).",
             "openConfig": "Näytä asetukset",
             "exactAndEvaluated": "tarkka (voitto) · simuloitu (kuutio)",
-            "exactAndEvaluatedTooltip": "Voittotodennäköisyys luettu two-sided-tietokannasta (tarkka); arvot ja päätös gammonNetin laskemia pelin tuloksella (simuloitu)."
+            "exactAndEvaluatedTooltip": "Voittotodennäköisyys luettu two-sided-tietokannasta (tarkka); arvot ja päätös laskettu pelin tuloksella (simuloitu, {engine})."
         },
         "facts": {
             "gain": "Voitto (%)",
@@ -1166,6 +1166,7 @@
         "panelLabel": "Eval-paneeli",
         "inactive": "Eval-paneeli ei ole käytössä. Muokkaa lautaa arvioidaksesi aseman.",
         "batchDone": "{engine}: {evaluated} analysoitu, {refused} hylätty, {failed} epäonnistui",
+        "batchDoneBeaver": "{engine}: {evaluated} analysoitu, {refused} hylätty, joista {refusedBeaver} beaveria (gammonNet arvioi ne), {failed} epäonnistui",
         "batchFailed": "{engine}: analyysia ei tehty — {error}",
         "baseline": "Ennen heittoa",
         "depthSelect": "Moottori ja taso tälle asemalle",

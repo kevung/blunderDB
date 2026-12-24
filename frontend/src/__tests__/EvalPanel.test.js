@@ -536,6 +536,14 @@ describe('EvalPanel — depth and cache', () => {
             expect(startEvaluationAtRest).toHaveBeenCalledTimes(3); // the 6-5 alone
         });
 
+        test('the selector names the configured engine before any search', async () => {
+            display.settings = GREBE;
+            const { container } = render(EvalPanel);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(/** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="eval-depth"]'))).value).toBe('Grebe|Quick');
+            expect(startEvaluationAtRest).not.toHaveBeenCalled();
+        });
+
         test('what Grebe lacks is said by name', async () => {
             display.settings = GREBE;
             positionStore.update((p) => ({ ...p, dice: [0, 0] }));

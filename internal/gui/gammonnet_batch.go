@@ -138,9 +138,7 @@ func (a *App) StartEngineMatchesBatch(matchIDs []int64, settings analyst.Setting
 					total = t
 					onProgress(doneBefore+d, totalBefore+t)
 				})
-			sum.Evaluated += part.Evaluated
-			sum.Refused += part.Refused
-			sum.Failed += part.Failed
+			sum.Add(part)
 			if err != nil {
 				return sum, err
 			}
@@ -227,9 +225,7 @@ func (a *App) runBatch(group int, matches []int64, settings analyst.Settings, ki
 				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": done, "total": total, "ply": ply, "engine": settings.Engine, "level": settings.Level, "group": group, "matches": matches})
 			})
 			stopRun()
-			summary.Evaluated += part.Evaluated
-			summary.Refused += part.Refused
-			summary.Failed += part.Failed
+			summary.Add(part)
 			if !bt.preempted.Load() || ctx.Err() != nil {
 				break
 			}
@@ -260,11 +256,11 @@ func (a *App) runBatch(group int, matches []int64, settings analyst.Settings, ki
 		}
 		a.emitBatch("gammonnet-batch:done", map[string]any{
 			"evaluated": summary.Evaluated,
-			"refused":   summary.Refused,
-			"failed":    summary.Failed,
-			"engine":    settings.Engine,
-			"group":     group,
-			"matches":   matches,
+			"refused":   summary.Refused, "refusedBeaver": summary.RefusedBeaver,
+			"failed":  summary.Failed,
+			"engine":  settings.Engine,
+			"group":   group,
+			"matches": matches,
 		})
 	}()
 }

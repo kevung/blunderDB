@@ -1139,7 +1139,7 @@
             "downloadHint": "Le verdict de videau exact jusqu'à 11 pions par joueur nécessite la base téléchargeable (1,2 Go).",
             "openConfig": "Voir les paramètres de configuration",
             "exactAndEvaluated": "exact (gain) · évalué (videau)",
-            "exactAndEvaluatedTooltip": "Gain lu dans la base two-sided (exact) ; équités et verdict joués par gammonNet au score de la partie (évalué)."
+            "exactAndEvaluatedTooltip": "Gain lu dans la base two-sided (exact) ; équités et verdict joués par {engine} au score de la partie (évalué)."
         },
         "facts": {
             "gain": "Gain (%)",
@@ -1166,6 +1166,7 @@
         "panelLabel": "Panneau Eval",
         "inactive": "Le panneau Eval est inactif. Modifiez le plateau pour évaluer la position.",
         "batchDone": "{engine} : {evaluated} analysée(s), {refused} refusée(s), {failed} échouée(s)",
+        "batchDoneBeaver": "{engine} : {evaluated} analysée(s), {refused} refusée(s) dont {refusedBeaver} beaver(s) (gammonNet les évalue), {failed} échouée(s)",
         "batchFailed": "{engine} : analyse impossible — {error}",
         "baseline": "Avant le jet",
         "depthSelect": "Moteur et niveau pour cette position",

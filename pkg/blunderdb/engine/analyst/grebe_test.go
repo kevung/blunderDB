@@ -269,10 +269,11 @@ func TestGrebeRefusesWhatItLacks(t *testing.T) {
 	}
 
 	e, _ := analyst.ByName("Grebe")
+	g, _ := analyst.ByName("gammonNet")
 	if err := analyst.CheckTable(e, 3); analyst.RefusalReason(err) != analyst.ReasonTable {
 		t.Errorf("another match equity table: %v", err)
 	}
-	if analyst.CheckTable(e, 0) != nil || analyst.CheckTable(analyst.Default(), 3) != nil {
+	if analyst.CheckTable(e, 0) != nil || analyst.CheckTable(g, 3) != nil {
 		t.Error("a table the engine can use is refused")
 	}
 }
@@ -283,21 +284,28 @@ func TestChoose(t *testing.T) {
 		c    analyst.Choice
 		want analyst.Settings
 	}{
-		{analyst.Choice{}, analyst.AtPly(2, 12, 0)},
+		{analyst.Choice{}, quick},
+		{analyst.Choice{Engine: "gammonNet"}, analyst.AtPly(2, 12, 0)},
+		{analyst.Choice{Ply: &three}, analyst.AtPly(3, 12, 0)},
+		{analyst.Choice{PruneK: &twelve, Batch: true}, analyst.AtPly(2, 12, 0)},
+		{analyst.Choice{Level: "0-ply"}, analyst.AtPly(0, 12, 0)},
+		{analyst.Choice{Level: "4-PLY", Batch: true}, analyst.AtPly(4, 12, 0)},
 		{analyst.Choice{Engine: "gammonnet", Ply: &three}, analyst.AtPly(3, 12, 0)},
-		{analyst.Choice{Level: "1-ply", Candidates: 4}, analyst.AtPly(1, 12, 4)},
+		{analyst.Choice{Level: "1-ply", Batch: true}, quick},
+		{analyst.Choice{Engine: "gammonNet", Level: "1-ply", Candidates: 4}, analyst.AtPly(1, 12, 4)},
 		{analyst.Choice{Engine: "grebe"}, quick},
 		{analyst.Choice{Engine: "Grebe", Level: "quick"}, quick},
 		{analyst.Choice{Engine: "Grebe", Level: "smart"}, smart},
 		{analyst.Choice{Engine: "Grebe", Ply: &three}, analyst.Settings{}},
 		{analyst.Choice{Engine: "grebe", Batch: true}, smart},
-		{analyst.Choice{Batch: true}, analyst.AtPly(2, 12, 0)},
+		{analyst.Choice{Batch: true}, smart},
 		{analyst.Choice{Engine: "Grebe", Level: "1-ply", Batch: true}, quick},
 		{analyst.Choice{Engine: "Grebe", Level: "2-PLY"}, smart},
 		{analyst.Choice{Engine: "Grebe", Level: "0-ply"}, analyst.Settings{}},
 		{analyst.Choice{Engine: "Grebe", Level: "3-ply"}, analyst.Settings{}},
 		{analyst.Choice{Engine: "Grebe", PruneK: &twelve}, analyst.Settings{}},
-		{analyst.Choice{Level: "Quick"}, analyst.Settings{}},
+		{analyst.Choice{Level: "Quick"}, quick},
+		{analyst.Choice{Level: "Quick", PruneK: &twelve}, analyst.Settings{}},
 		{analyst.Choice{Level: "2-ply", Ply: &three}, analyst.Settings{}},
 		{analyst.Choice{Level: "7-ply"}, analyst.Settings{}},
 		{analyst.Choice{Level: "-2-ply"}, analyst.Settings{}},
@@ -307,6 +315,22 @@ func TestChoose(t *testing.T) {
 		if got != tc.want || (err == nil) != (tc.want != analyst.Settings{}) {
 			t.Errorf("%+v: %+v, %v; want %+v", tc.c, got, err, tc.want)
 		}
+	}
+}
+
+// An entry whose label is empty, or older than the labels, stays gammonNet's
+// whichever engine is the default.
+func TestUnlabelledEntriesAreGammonNets(t *testing.T) {
+	for _, label := range []string{"", "gammonNet 0.0.1", "gammonNet"} {
+		a := &domain.PositionAnalysis{AnalysisEngineVersion: label, CheckerAnalysis: &domain.CheckerAnalysis{
+			Moves: []domain.CheckerMove{{Move: "6/5", AnalysisEngine: label, AnalysisDepth: "2-ply"}},
+		}}
+		if got := analyst.Author(a).Identity().Name; got != "gammonNet" {
+			t.Errorf("%q: by %s", label, got)
+		}
+	}
+	if got := analyst.Default().Identity().Name; got != "Grebe" {
+		t.Errorf("the default engine: %s", got)
 	}
 }
 

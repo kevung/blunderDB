@@ -983,7 +983,8 @@ ni ne périme l'autre, et le panneau Analyse les nomme. Ce que Grebe ne sait pas
 les deux ont analysée n'est réévaluée que sous la table d'équité qui a servi à
 ces analyses, et un lot de Grebe
 s'arrête sur un message si la base utilise une autre table d'équité que
-Kazaross-XG2.
+Kazaross-XG2. Le message de fin d'un lot compte à part les beavers que Grebe a
+refusés et que gammonNet évalue.
 
 La **profondeur des cartes** (0, 1 ou 2-ply), proposée quand Grebe est le moteur
 d'affichage, règle les vues *Scores* et *Jets*, que gammonNet calcule toujours.
@@ -993,7 +994,8 @@ défaut), règle le classement des coups candidats pendant la saisie d'un match 
 elle seule s'y applique, toujours avec gammonNet, et l'analyse du match
 enregistré garde le moteur d'analyse.
 
-Les deux moteurs valent par défaut **gammonNet 2-ply**, la configuration canonique. Le menu
+Tant qu'aucun choix n'est fait, **Grebe 1-ply** affiche et **Grebe 2-ply** analyse ;
+un moteur ou une profondeur déjà choisis sont conservés. Le menu
 marque d'un ⚠ les profondeurs 3-ply et 4-ply, dont le coût par position
 dépasse de loin celui de 2-ply. L'onglet
 propose aussi l'**élagage** de gammonNet (par défaut ``k=12``) et le **nombre de coups

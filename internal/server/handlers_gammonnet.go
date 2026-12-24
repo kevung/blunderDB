@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -40,7 +41,8 @@ import (
 // /v1/gammonnet.analyzeMissing.cancel route, cancels either sweep by job id.
 
 type gammonnetAnalyzeReq struct {
-	// Engine is the analysis engine, "gammonNet" (the default) or "Grebe".
+	// Engine is the analysis engine, "Grebe" or "gammonNet"; analyst.Choice
+	// says which one an absent name is.
 	Engine string `json:"engine,omitempty"`
 	// Level is a level of the engine, "1-ply" (Quick) or "2-ply" (Smart, the default) for Grebe, "2-ply" for
 	// gammonNet, in place of Ply.
@@ -139,7 +141,7 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, gathe
 // (the only thing that differs between the two routes), evaluate them on
 // NumCPU goroutines, and stream NDJSON progress. Evaluated/refused/failed are
 // counted and reported in the final event — a nil analysis with a nil error
-// (a dance, or analyst.ErrNotEvaluable — a match score beyond the MET's
+// (a dance) or analyst.ErrNotEvaluable (a match score beyond the MET's
 // horizon) is "refused", not "failed": the two, and a genuine stall, must
 // stay distinguishable from each other.
 func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settings analyst.Settings, gather gammonnetGather) {
@@ -248,6 +250,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		pos      domain.Position
 		analysis *domain.PositionAnalysis
 		outcome  outcome
+		reason   analyst.Reason
 	}
 
 	var quotaSpent atomic.Bool
@@ -273,13 +276,15 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			}
 			oc := outcomeEvaluated
 			switch {
+			case errors.Is(err, analyst.ErrNotEvaluable):
+				oc = outcomeRefused
 			case err != nil:
 				oc = outcomeFailed
 				slog.Warn("analysis sweep: evaluating a position failed", "engine", eng.Identity().Version, "position_id", pos.ID, "error", err)
 			case analysis == nil:
 				oc = outcomeRefused
 			}
-			results <- analysed{pos: pos, analysis: analysis, outcome: oc}
+			results <- analysed{pos: pos, analysis: analysis, outcome: oc, reason: analyst.RefusalReason(err)}
 		}, true
 	})
 	go func() {
@@ -287,7 +292,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		close(results)
 	}()
 
-	var done, evaluated, refused, failed int
+	var done, evaluated, refused, refusedBeaver, failed int
 	for res := range results {
 		oc := res.outcome
 		if oc == outcomeEvaluated {
@@ -301,6 +306,9 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			evaluated++
 		case outcomeRefused:
 			refused++
+			if res.reason == analyst.ReasonBeaver {
+				refusedBeaver++
+			}
 		case outcomeFailed:
 			failed++
 		}
@@ -325,7 +333,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		return
 	}
 	end("done")
-	emit(map[string]any{"event": "done", "done": done, "total": total, "evaluated": evaluated, "refused": refused, "failed": failed})
+	emit(map[string]any{"event": "done", "done": done, "total": total, "evaluated": evaluated, "refused": refused, "refusedBeaver": refusedBeaver, "failed": failed})
 }
 
 type gammonnetCancelReq struct {

@@ -1,6 +1,6 @@
 <script>
     import { levelText } from '../utils/depthLabel.js';
-    import { DEFAULT_ENGINE } from '../services/analysisEngines.js';
+    import { GAMMONNET } from '../services/analysisEngines.js';
 
     /**
      * One select for an engine and its level: every level of every engine, grouped by engine.
@@ -14,7 +14,7 @@
 
     // The level a batch takes by default comes first: the strongest of an engine other than gammonNet.
     /** @param {import('../services/analysisEngines.js').AnalysisEngine} e */
-    const levelsOf = (e) => (batch && e.name !== DEFAULT_ENGINE ? [...e.levels].reverse() : e.levels);
+    const levelsOf = (e) => (batch && e.name !== GAMMONNET ? [...e.levels].reverse() : e.levels);
 
     /** @param {string} e @param {string} l */
     const valueOf = (e, l) => `${e}|${l}`;

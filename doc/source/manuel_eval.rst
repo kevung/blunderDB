@@ -53,7 +53,7 @@ Le tableau de faits et la décision sont calculés par un moteur embarqué,
 gammonNet ou Grebe, sans XG ni gnubg. Le calcul suit la position sans jamais
 figer l'interface : gammonNet 0-ply s'affiche immédiatement à chaque geste,
 puis, après une demi-seconde d'immobilité, l'évaluation du **moteur
-d'affichage** (gammonNet à 2 plis par défaut, réglable dans l'onglet *Moteurs*
+d'affichage** (Grebe 1-ply par défaut, réglable dans l'onglet *Moteurs*
 de la configuration) la remplace en arrière-plan — tout nouveau geste annule
 ce calcul de fond. Le moteur et la profondeur affichés dans la bande de badges, ou au sein du badge de régime sur une
 position de course, sont toujours ceux qui ont effectivement produit le
@@ -87,7 +87,8 @@ moteurs ne se mêlent pas dans un même classement.
 par une valeur approchée : en partie d'argent avec beaver, un double auquel
 l'adversaire répondrait par un beaver ; un score de match quand la base
 utilise une autre table d'équité que Kazaross-XG2 ; et la décision de videau
-d'un joueur qui ne peut pas doubler. Les vues *Scores* et *Jets*, les rollouts
+d'un joueur qui ne peut pas doubler. gammonNet, choisi au sélecteur de la
+bande, évalue les deux premiers cas. Les vues *Scores* et *Jets*, les rollouts
 et le classement des coups en transcription restent calculés par gammonNet.
 
 L'équité des coups candidats et de la décision de videau suit le score de

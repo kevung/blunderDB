@@ -19,7 +19,7 @@
     import { t } from '../i18n';
     import { moverFactsToSides } from '../utils/positionFacts.js';
     import { cubeDecision, cubeTurnability, isMoneyPosition, DECISION_STATE } from '../utils/cubeDecision.js';
-    import { DEFAULT_ENGINE, FALLBACK_ENGINES, engineOf, loadEngines } from '../services/analysisEngines.js';
+    import { GAMMONNET, NO_CHOICE, engineOf, loadEngines } from '../services/analysisEngines.js';
     import { refusalText } from '../utils/analysisRows.js';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import CandidateMovesTable from './CandidateMovesTable.svelte';
@@ -86,7 +86,7 @@
     // panel names, not an error (ADR-0020 rule 4).
     let evalRefused = $state(false);
     // Which engine declined, and why (analyst.Reason, '' when it does not say).
-    let evalRefusal = $state({ reason: '', engine: DEFAULT_ENGINE });
+    let evalRefusal = $state({ reason: '', engine: GAMMONNET });
     // Whether an engine has answered for this position: pending vs declined
     // (cubeDecision's `settled`).
     let evalSettled = $state(false);
@@ -131,13 +131,13 @@
     // the position at the panel's level ('local'), or of the selected plays only ('plays'); key
     // is its evalCache entry, before the rows on screen when it started.
     /** @type {{ kind: 'auto' | 'local' | 'plays', engine: string, key: string, before: any[] }} */
-    let pendingRun = { kind: 'auto', engine: DEFAULT_ENGINE, key: '', before: [] };
+    let pendingRun = { kind: 'auto', engine: GAMMONNET, key: '', before: [] };
 
-    let engines = $state(FALLBACK_ENGINES);
+    let engines = $state(/** @type {import('../services/analysisEngines.js').AnalysisEngine[]} */ ([]));
     // The configured display engine, and the panel's own while the position stays: a new
     // position goes back to the configuration, so a deep check never slows the next gesture.
     /** @type {import('../services/analysisEngines.js').EngineChoice} */
-    let globalChoice = $state({ engine: DEFAULT_ENGINE, level: '2-ply' });
+    let globalChoice = $state(NO_CHOICE);
     let localChoice = $state(/** @type {import('../services/analysisEngines.js').EngineChoice | null} */ (null));
     let panelChoice = $derived(localChoice ?? globalChoice);
     let rerunning = $state(false);
@@ -258,12 +258,12 @@
                     if (generation !== evalGeneration) return;
                     globalChoice = { engine: settings.engine, level: settings.level };
                     const key = evalCacheKey(pos, settings);
-                    const cached = evalCache.get(key, settings.engine === DEFAULT_ENGINE ? evalMetId : 0);
+                    const cached = evalCache.get(key, settings.engine === GAMMONNET ? evalMetId : 0);
                     if (cached && cached.ply >= plyOf(settings.level)) {
                         // Already as deep in the cache: no search. gammonNet's entry was shown by the
                         // 0-ply tier; another engine's, valued with the built-in table, shows here
                         // unless that table is no longer the one a score is read with.
-                        if (settings.engine === DEFAULT_ENGINE) return;
+                        if (settings.engine === GAMMONNET) return;
                         if (isMoney || evalMetId === 0) {
                             applyEvalResult(entryResult(cached, 0), signature);
                             return;
@@ -313,7 +313,7 @@
                 if (generation !== evalGeneration) return;
                 // As the configured settings name it, 0 where the engine prunes nothing: the width is
                 // part of the cache key, and both searches are the same one.
-                const prunes = engines.find((e) => e.name === choice.engine)?.pruning ?? choice.engine === DEFAULT_ENGINE;
+                const prunes = engines.find((e) => e.name === choice.engine)?.pruning ?? choice.engine === GAMMONNET;
                 const settings = { ...choice, pruneK: prunes ? pruneK : 0, candidates };
                 pendingRun = { kind: plays.length ? 'plays' : 'local', engine: choice.engine, key: evalCacheKey(pos, settings), before: evalMoves };
                 const started = plays.length
@@ -358,7 +358,7 @@
     // leaves the 0-ply result as is. Moves and Cube never come together: touch
     // only the one present, or the other side flashes back to pending.
     /** @param {any} result @param {string} signature the board it was computed for @param {string} [engine] who answered */
-    function applyEvalResult(result, signature, engine = DEFAULT_ENGINE) {
+    function applyEvalResult(result, signature, engine = GAMMONNET) {
         evalSignature = signature;
         evalMetId = result?.metId ?? 0;
         evalSettled = true;
@@ -393,6 +393,9 @@
         loadEngines()
             .then((list) => (engines = list))
             .catch((error) => logger.error('analysis engines unavailable:', error));
+        GetDisplaySettings()
+            .then((settings) => (globalChoice = { engine: settings.engine, level: settings.level }))
+            .catch((error) => logger.error('display engine unavailable:', error));
         GetEpcChallenge()
             .then((v) => epcChallengeStore.set(!!v))
             .catch(() => {});
@@ -447,7 +450,7 @@
     /** @type {Record<string, string>} */
     const ENGINE_REPOS = { gammonNet: 'https://github.com/kevung/gammonNet', Grebe: 'https://github.com/chalkstreamdev/grebe' };
     function openEngineRepo() {
-        BrowserOpenURL(ENGINE_REPOS[shownEngine] ?? ENGINE_REPOS[DEFAULT_ENGINE]);
+        BrowserOpenURL(ENGINE_REPOS[shownEngine] ?? ENGINE_REPOS[GAMMONNET]);
     }
 
     // Focus target for the keyboard navigation below.
@@ -738,7 +741,7 @@
             </div>
             {#if data.race}
                 {#if displayRace?.exactWin}
-                    <span class="badge badge-composite" title={$t('epc.race.exactAndEvaluatedTooltip')}>
+                    <span class="badge badge-composite" title={$t('epc.race.exactAndEvaluatedTooltip', { engine: shownEngine })}>
                         {$t('epc.race.exactAndEvaluated')}
                     </span>
                 {:else if displayRace?.regime === 'exact'}
@@ -746,7 +749,7 @@
                         {$t('epc.race.exact')}
                     </span>
                 {:else if displayRace?.regime === 'evaluated'}
-                    <span class="badge badge-evaluated" title={shownEngine === DEFAULT_ENGINE ? $t('epc.race.evaluatedTooltip') : undefined}>
+                    <span class="badge badge-evaluated" title={shownEngine === GAMMONNET ? $t('epc.race.evaluatedTooltip') : undefined}>
                         {$t('epc.race.evaluated')} · {shownEngine}
                         {depthText(displayRace.depth)}
                     </span>
@@ -761,9 +764,9 @@
                     </button>
                 {/if}
             {/if}
-            {#if $evalViewStore !== EVAL_VIEW.DECISION && shownEngine !== DEFAULT_ENGINE}
+            {#if $evalViewStore !== EVAL_VIEW.DECISION && shownEngine !== GAMMONNET}
                 <!-- The maps are gammonNet's whichever engine values the decision; each says its depth. -->
-                <span class="badge badge-evaluated">{DEFAULT_ENGINE}</span>
+                <span class="badge badge-evaluated">{GAMMONNET}</span>
             {:else if genericDepthLabel}
                 <span class="badge badge-evaluated" title={$t('analysis.analysisDepth')}>{genericDepthLabel}</span>
             {/if}
@@ -782,6 +785,7 @@
                         type="button"
                         class="board-reset"
                         class:running={rerunning}
+                        disabled={!panelChoice.engine}
                         data-testid="eval-rerun"
                         onclick={() => (rerunning ? stopRerun() : rerunAt(panelChoice))}
                         title={rerunLabel}

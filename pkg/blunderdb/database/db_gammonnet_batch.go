@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"log/slog"
 	"runtime"
 	"sync"
@@ -151,6 +152,17 @@ type GammonNetBatchSummary struct {
 	Evaluated int
 	Refused   int
 	Failed    int
+	// RefusedBeaver is how many of Refused the engine declined for want of the
+	// beaver rule: another engine would evaluate them.
+	RefusedBeaver int
+}
+
+// Add counts o's positions with s's.
+func (s *GammonNetBatchSummary) Add(o GammonNetBatchSummary) {
+	s.Evaluated += o.Evaluated
+	s.Refused += o.Refused
+	s.Failed += o.Failed
+	s.RefusedBeaver += o.RefusedBeaver
 }
 
 // Processed is Evaluated+Refused+Failed — the positions this run actually
@@ -165,6 +177,7 @@ type gammonNetBatchResult struct {
 	id       int64
 	analysis *PositionAnalysis
 	outcome  gammonNetOutcome
+	reason   analyst.Reason
 }
 
 // analyzeIDs is the batch every pass runs: jobs goroutines take ids
@@ -290,13 +303,15 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 				}
 				outcome := gnEvaluated
 				switch {
+				case errors.Is(err, analyst.ErrNotEvaluable):
+					outcome = gnRefused
 				case err != nil:
 					outcome = gnFailed
 					slog.Warn("analysis batch: evaluating a position failed", "engine", eng.Identity().Version, "position_id", id, "error", err)
 				case analysis == nil:
 					outcome = gnRefused
 				}
-				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome}
+				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome, reason: analyst.RefusalReason(err)}
 			}
 		}()
 	}
@@ -324,6 +339,9 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 			summary.Evaluated++
 		case gnRefused:
 			summary.Refused++
+			if res.reason == analyst.ReasonBeaver {
+				summary.RefusedBeaver++
+			}
 		case gnFailed:
 			summary.Failed++
 		}

@@ -1,16 +1,15 @@
 package analyst
 
 import (
-	"errors"
-
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
 
 // Analyze evaluates pos on ev and shapes the verdict into the analysis to
-// store, which it does not write. A nil analysis with a nil error means
-// "nothing to write, and that is not a failure": a dance, or a position the
-// engine declines (ErrNotEvaluable). A nil ev builds one for this position.
+// store, which it does not write. A nil analysis with a nil error is a position
+// with nothing to decide, a dance; one the engine declines is an
+// ErrNotEvaluable, with its reason (RefusalReason). Neither is a failure. A nil
+// ev builds one for this position.
 //
 // played names the checker plays made at pos, in any importer's notation. Each
 // is kept past s.Candidates and searched when the engine's own filter drops it:
@@ -32,9 +31,6 @@ func Analyze(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, pla
 		v.Moves, err = keepPlayed(ev, pos, met, s, v.Moves, played)
 	}
 	if err != nil {
-		if errors.Is(err, ErrNotEvaluable) {
-			return nil, nil
-		}
 		return nil, err
 	}
 	a := &domain.PositionAnalysis{

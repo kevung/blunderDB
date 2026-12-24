@@ -50,5 +50,5 @@ func CheckTable(e Engine, id int64) error {
 		return nil
 	}
 	return refuse(ReasonTable, "%s values a match score with Kazaross-XG2 only, and this library uses another match equity table: make the built-in one current, or choose %s",
-		e.Identity().Name, Default().Identity().Name)
+		e.Identity().Name, gammonNet{}.Identity().Name)
 }

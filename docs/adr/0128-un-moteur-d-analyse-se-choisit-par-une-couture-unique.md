@@ -15,7 +15,7 @@ le beaver et a sa propre table d'équité de match.
 
 1. **Une couture : `engine/analyst`.** `Engine` (identité, capacités, niveaux, fabrique) et
    `Evaluator` (évaluer une position, évaluer des coups nommés, lier à un contexte, temps prêté).
-   Un registre liste les moteurs du binaire, gammonNet en tête : c'est le défaut. Un appelant
+   Un registre liste les moteurs du binaire, le moteur par défaut en tête. Un appelant
    passe des `Settings` (moteur, niveau, élagage, candidats) et ne connaît aucun moteur.
 2. **Un niveau est un nom**, jamais un nombre de plis. Il porte l'étiquette de profondeur sous
    laquelle il s'enregistre et dit s'il est assez rapide pour un geste. gammonNet nomme les siens
@@ -43,7 +43,19 @@ le beaver et a sa propre table d'équité de match.
    que soit le moteur. Une annulation s'enveloppe dans `context.Canceled`.
 7. **Un moteur est porté en Go**, ni cgo ni WASM : le démon se construit sans CGO, le binaire
    reste autosuffisant, et les mêmes bits sortent de chaque plateforme (ADR-0106).
-8. **Restent sur gammonNet directement** : rollouts, Duel, transcription et son assistant, cartes
+8. **Grebe est le moteur par défaut**, Quick (1-ply) à l'écran et Smart (2-ply) pour un lot. En
+   match, ses coups sont au moins aussi proches d'XG Roller++ que ceux de gammonNet 2-ply et son
+   videau quatre fois plus. `analyst.Default` et `Choice.Choose` en sont la seule définition, pour
+   les trois modes. « Par défaut » et « gammonNet » sont deux notions :
+   - une demande sans moteur qui nomme ce que seul gammonNet possède (un nombre de plis, un
+     élagage, 0, 3 ou 4-ply) est une demande à gammonNet ;
+   - une étiquette absente ou inconnue désigne gammonNet (`Author`), quel que soit le défaut ;
+   - un réglage déjà choisi est conservé : une profondeur gammonNet enregistrée sans nom de moteur
+     est un choix de gammonNet, son absence dit que rien n'a été choisi.
+9. **Un refus n'est jamais comblé par l'autre moteur** : un lot est d'un seul moteur. Le panneau dit
+   le motif à côté du sélecteur ; un lot s'arrête sur une table que Grebe ne prend pas, en nommant
+   gammonNet, et compte à part les beavers refusés.
+10. **Restent sur gammonNet directement** : rollouts, Duel, transcription et son assistant, cartes
    de scores, de jets et de videau, questions d'entraînement, comparaison avec les analyses
    importées. Tous tiennent à sa recherche, pas seulement à son verdict.
 

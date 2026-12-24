@@ -1139,7 +1139,7 @@
             "downloadHint": "Ακριβής ετυμηγορία κύβου έως 11 πούλια ανά παίκτη απαιτεί τη μεταφορτώσιμη βάση (1,2 GB).",
             "openConfig": "Δείτε τις ρυθμίσεις διαμόρφωσης",
             "exactAndEvaluated": "ακριβές (νίκη) · αξιολόγηση (κύβος)",
-            "exactAndEvaluatedTooltip": "Πιθανότητα νίκης από τη βάση two-sided (ακριβές)· αξίες και ετυμηγορία υπολογισμένες από το gammonNet στο τρέχον σκορ (αξιολόγηση)."
+            "exactAndEvaluatedTooltip": "Πιθανότητα νίκης από τη βάση two-sided (ακριβές)· αξίες και ετυμηγορία υπολογισμένες από {engine} στο τρέχον σκορ (αξιολόγηση)."
         },
         "facts": {
             "gain": "Νίκη (%)",
@@ -1166,6 +1166,7 @@
         "panelLabel": "Πίνακας Eval",
         "inactive": "Ο πίνακας Eval είναι ανενεργός. Επεξεργαστείτε το ταμπλό για να αξιολογηθεί η θέση.",
         "batchDone": "{engine}: {evaluated} αναλύθηκαν, {refused} απορρίφθηκαν, {failed} απέτυχαν",
+        "batchDoneBeaver": "{engine}: {evaluated} αναλύθηκαν, {refused} απορρίφθηκαν, εκ των οποίων {refusedBeaver} beaver (τα αξιολογεί το gammonNet), {failed} απέτυχαν",
         "batchFailed": "{engine}: η ανάλυση δεν εκτελέστηκε — {error}",
         "baseline": "Πριν τη ζαριά",
         "depthSelect": "Μηχανή και επίπεδο για αυτή τη θέση",

@@ -1638,8 +1638,8 @@ journalise la séance par ``training.save`` comme les autres exercices, avec
 rien lire ni écrire dans le tenant : avec dés, les meilleurs coups
 (``candidates``, 5 par défaut, au plus 20), ou les seuls coups de ``moves``
 (au plus 20), classés entre eux ; sans dés, la décision de videau.
-``ply`` va de 0 à 2 (2 par défaut) ; une recherche plus profonde est le travail
-d'``analyzeMissing``.
+``ply``, qui choisit gammonNet, va de 0 à 2 ; une recherche plus profonde est le
+travail d'``analyzeMissing``.
 
 ``gammonnet.rolls`` donne les 21 jets d'une position nue (``position`` ou
 ``xgid``) dont le joueur au trait n'a pas lancé : pour chaque jet, le meilleur
@@ -1880,7 +1880,7 @@ le logiciel source dessinait le joueur au trait d'une position collée : une
 propriété d'affichage, hors de l'empreinte, que ni l'export ni le journal
 n'emportent.
 
-``gammonnet.analyzeMissing`` déclenche le rattrapage gammonNet du tenant
+``gammonnet.analyzeMissing`` déclenche le rattrapage des analyses du tenant
 courant : écrire une analyse pour chaque position qui n'en a aucune
 (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__,
 `ADR-0015 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0015-blunderdb-serve-operates-on-a-library-it-does-not-expose-an-evaluator.md>`__).
@@ -1898,25 +1898,27 @@ de l'interface graphique, et que la sous-commande ``blunderdb analyze`` (voir
 
 ``gammonnet.sweepStale`` est le pendant de ``analyzeMissing`` pour la
 réanalyse plutôt que le comblement : chaque position dont l'analyse est
-entièrement issue de gammonNet mais périmée — une version de moteur plus
-ancienne que celle en cours d'exécution, ou une profondeur différente de
-``ply`` — est réévaluée à la profondeur demandée. Le prédicat de péremption
+entièrement issue du moteur demandé mais périmée — une version de moteur plus
+ancienne que celle en cours d'exécution, ou un niveau différent de celui
+demandé — est réévaluée à ce niveau. Le prédicat de péremption
 est partagé avec le même lot de l'interface graphique et de
 ``blunderdb analyze --stale`` (aucune duplication de la logique entre les
 trois modes) ; une position portant une analyse XG, GNUbg ou BGBlitz n'est
-jamais touchée, quel que soit son contenu gammonNet — la protection
+jamais touchée — la protection
 d'`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__
 reste inconditionnelle. Même forme NDJSON qu'``analyzeMissing``, et
 l'évènement final de chacune des deux routes porte la répartition
-``evaluated``/``refused``/``failed`` : une position que gammonNet refuse
+``evaluated``/``refused``/``failed`` : une position que le moteur refuse
 d'évaluer (un score de match hors de la portée de sa table, une décision de
 videau que le modèle refuse) compte comme ``refused``, pas ``failed`` — elle
 n'est jamais retentée en vain sur la passe suivante, contrairement à une
-position réellement en échec.
+position réellement en échec. ``refusedBeaver``, dans ``done``, compte parmi les ``refused``
+les beavers que Grebe refuse et que gammonNet évalue.
 
 ``gammonnet.evaluate``, ``gammonnet.analyzeMissing`` et
-``gammonnet.sweepStale`` acceptent ``engine``, le moteur (``gammonNet`` par
-défaut, ou ``Grebe``), et ``level``, son niveau : ``1-ply`` (Quick) ou
+``gammonnet.sweepStale`` acceptent ``engine``, le moteur (``Grebe`` par
+défaut, ou ``gammonNet``, que choisit aussi, sans ``engine``, un ``ply``, un ``pruneK`` ou
+un niveau que lui seul possède : ``0-ply``, ``3-ply``, ``4-ply``), et ``level``, son niveau : ``1-ply`` (Quick) ou
 ``2-ply`` (Smart) pour Grebe — par défaut le premier pour ``evaluate``, le second pour
 les deux lots —, ``2-ply`` par exemple pour gammonNet, à la place de ``ply``. Les
 analyses des deux moteurs sont deux sources distinctes : ``sweepStale`` ne

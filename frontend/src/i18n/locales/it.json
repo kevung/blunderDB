@@ -1139,7 +1139,7 @@
             "downloadHint": "Un verdetto del cubo esatto fino a 11 pedine per giocatore richiede il database scaricabile (1,2 GB).",
             "openConfig": "Vedi le impostazioni di configurazione",
             "exactAndEvaluated": "esatto (vittoria) · valutato (cubo)",
-            "exactAndEvaluatedTooltip": "Probabilità di vittoria letta dal database two-sided (esatto); equità e verdetto calcolati da gammonNet al punteggio della partita (valutato)."
+            "exactAndEvaluatedTooltip": "Probabilità di vittoria letta dal database two-sided (esatto); equità e verdetto calcolati da {engine} al punteggio della partita (valutato)."
         },
         "facts": {
             "gain": "Vittoria (%)",
@@ -1166,6 +1166,7 @@
         "panelLabel": "Pannello Eval",
         "inactive": "Il pannello Eval è inattivo. Modifica la tavola per valutare la posizione.",
         "batchDone": "{engine}: {evaluated} analizzata/e, {refused} rifiutata/e, {failed} fallita/e",
+        "batchDoneBeaver": "{engine}: {evaluated} analizzata/e, {refused} rifiutata/e, di cui {refusedBeaver} beaver (gammonNet li valuta), {failed} fallita/e",
         "batchFailed": "{engine}: analisi non eseguita — {error}",
         "baseline": "Prima del tiro",
         "depthSelect": "Motore e livello per questa posizione",

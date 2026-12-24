@@ -67,7 +67,7 @@
         GetLikeMaxOrder,
         SaveLikeMaxDistance
     } from '../../wailsjs/go/main/Config.js';
-    import { DEFAULT_ENGINE, FALLBACK_ENGINES, loadEngines } from '../services/analysisEngines.js';
+    import { GAMMONNET, NO_CHOICE, loadEngines } from '../services/analysisEngines.js';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import { watchStatusStore } from '../stores/watchStore.js';
     import { themeStore, setTheme } from '../stores/themeStore.js';
@@ -544,11 +544,11 @@
 
     // The engines (ADR-0128): one for the live panel, one for what the batch
     // writes; the rest is gammonNet's own (ADR-0011). Loaded when the tab becomes visible.
-    let engines = $state(FALLBACK_ENGINES);
-    let displayEngine = $state({ engine: DEFAULT_ENGINE, level: '2-ply' });
+    let engines = $state(/** @type {import('../services/analysisEngines.js').AnalysisEngine[]} */ ([]));
+    let displayEngine = $state(NO_CHOICE);
     let mapMatchLength = $state(9);
     const MAP_MATCH_LENGTHS = [3, 5, 7, 9, 11, 13, 15];
-    let analysisEngine = $state({ engine: DEFAULT_ENGINE, level: '2-ply' });
+    let analysisEngine = $state(NO_CHOICE);
     // Depth of the plays ranked while typing a match: 0 to 2, 0 by default.
     let gnTranscriptionPly = $state(0);
     const TRANSCRIPTION_PLY_OPTIONS = [0, 1, 2];
@@ -1069,7 +1069,7 @@
                         onchange={onDisplayEngineChange}
                     />
                 </div>
-                {#if displayEngine.engine !== DEFAULT_ENGINE}
+                {#if displayEngine.engine && displayEngine.engine !== GAMMONNET}
                     <div class="setting-row">
                         <label for="config-gn-map-ply">{$t('config.gammonnetMapPly')}</label>
                         <select id="config-gn-map-ply" class="setting-select" value={Math.min(MAX_MAP_PLY, gnMapPly)} onchange={onGnMapPlyChange}>

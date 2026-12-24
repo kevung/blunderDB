@@ -3,10 +3,10 @@
 Analyse et moteur
 =================
 
-analyze — Rattrapage gammonNet
+analyze — Rattrapage des analyses
 ---------------------------------
 
-Écrit une analyse gammonNet pour chaque position qui n'en a aucune — le
+Écrit une analyse de Grebe, ou de gammonNet, pour chaque position qui n'en a aucune — le
 rattrapage d'une bibliothèque constituée avant que cette fonctionnalité
 existe (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__,
 `ADR-0015 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0015-blunderdb-serve-operates-on-a-library-it-does-not-expose-an-evaluator.md>`__).
@@ -23,12 +23,15 @@ trois logiques distinctes (voir :ref:`headless`).
 **Options:**
 
 * ``--db`` — Base de données (obligatoire).
-* ``--engine`` — Moteur d'analyse : ``gammonNet`` (défaut) ou ``Grebe``.
+* ``--engine`` — Moteur d'analyse : ``Grebe`` (défaut) ou ``gammonNet``. Sans
+  ``--engine``, une option que seul gammonNet possède le choisit : ``--ply``,
+  ``--prune-k``, un ``--level`` ``0-ply``, ``3-ply`` ou ``4-ply``, ``--compare``
+  et ``--rollout``.
 * ``--level`` — Niveau du moteur : ``1-ply`` (Quick) ou ``2-ply`` (Smart, défaut) pour
   Grebe ; pour
   gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``.
-* ``--ply`` — Profondeur de recherche (défaut: 2, le paramètre canonique).
-* ``--prune-k`` — Largeur d'élagage (défaut: 12, le paramètre canonique).
+* ``--ply`` — Profondeur de recherche de gammonNet (défaut: 2, le paramètre canonique).
+* ``--prune-k`` — Largeur d'élagage de gammonNet (défaut: 12, le paramètre canonique).
 * ``--candidates`` — Nombre de coups candidats conservés par décision de
   déplacement (défaut: 10) ; un coup joué est toujours évalué et conservé.
 * ``--jobs`` — Nombre de positions analysées en parallèle (défaut: le nombre
@@ -39,9 +42,9 @@ trois logiques distinctes (voir :ref:`headless`).
   signifie toute la bibliothèque).
 * ``--compare`` — **N'écrit rien** : compare gammonNet aux analyses importées
   au lieu de combler des trous (voir plus bas).
-* ``--stale`` — Réanalyse les positions dont l'analyse gammonNet est périmée —
-  écrite par une version antérieure du moteur, ou à une autre profondeur que
-  ``--ply`` — au lieu de combler des trous. Une position qui porte aussi une
+* ``--stale`` — Réanalyse les positions dont l'analyse par le moteur choisi est périmée —
+  écrite par une version antérieure du moteur, ou à un autre niveau que celui
+  demandé — au lieu de combler des trous. Une position qui porte aussi une
   analyse XG, GNUbg ou BGBlitz n'est jamais touchée.
 * ``--limit`` — Avec ``--compare``, s'arrête après ce nombre de positions
   (0 = toutes).
@@ -60,13 +63,14 @@ sont refusés avec lui, comme ``--compare`` et ``--rollout``, qui restent sur
 gammonNet. Il évalue un score de match avec la table Kazaross-XG2 seulement :
 si la bibliothèque en utilise une autre, le lot s'arrête sur une erreur. En
 partie d'argent avec beaver, il refuse la décision de videau quand
-l'adversaire répondrait par un beaver, plutôt que d'en approcher la valeur.
+l'adversaire répondrait par un beaver, plutôt que d'en approcher la valeur ; la
+commande dit alors combien de positions ``--engine gammonNet`` peut évaluer.
 
 **Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un
 match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a fait
 passer par XG. blunderDB en connaissait les positions et les coups joués, mais
 rien ne disait ce qu'ils valaient ; une fois le lot passé, le coup
-effectivement joué est comparé au classement de gammonNet et l'écart alimente
+effectivement joué est comparé au classement du moteur et l'écart alimente
 le PR et tous les autres indicateurs. Le coup joué vient de la table des coups
 du match, écrite à l'import, que le fichier ait porté une analyse ou non — il
 n'est jamais deviné.
@@ -94,7 +98,7 @@ chose. L'annulation n'est pas affectée : Ctrl-C arrête le lot avant toute
 nouvelle position, et tout ce qui était déjà calculé est écrit.
 
 **La règle du trou** (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__). Une position portant déjà une analyse —
-XG, GNUbg, BGBlitz, ou un précédent passage de gammonNet — n'est jamais
+XG, GNUbg, BGBlitz, ou un précédent passage de Grebe ou de gammonNet — n'est jamais
 touchée, quel que soit le moteur manquant. Seule une position **sans aucune**
 analyse est écrite. La commande peut donc être relancée à tout moment sans
 risque, et interrompue proprement : Ctrl-C annule sans rien perdre de ce qui
@@ -108,7 +112,7 @@ positions sans analyse » est recalculé à chaque lancement.
 
    ./blunderdb analyze --db base.db
 
-   # Analyzing 1204 position(s) with gammonNet (2-ply, k=12, 16 job(s))...
+   # Analyzing 1204 position(s) with Grebe (2-ply (Smart), 16 job(s))...
    #   1/1204 (0%)
    #   61/1204 (5%)
    #   ...
