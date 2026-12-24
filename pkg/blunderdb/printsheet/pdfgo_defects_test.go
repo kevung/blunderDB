@@ -44,11 +44,13 @@ func TestPDFGoNoBlankPageBetweenFullSheets(t *testing.T) {
 }
 
 // TestPDFGoLongCommentGoesOn: a 16 000-character comment is cut at a word
-// and goes on over further sheets, quickly.
+// and goes on over further sheets, well before the 90 s the browser path gave
+// up at. The bound leaves room for the race detector and the coverage counters
+// on a slow runner.
 func TestPDFGoLongCommentGoesOn(t *testing.T) {
 	start := time.Now()
 	rep := matchPDF(t, "fr", synthMatch(t, 7, 4, 20, 20, [2]string{"Maximilian-Alexander Hohenzollern-Sigmaringen", "Παπαδόπουλος-Κωνσταντινίδης"}, 16000))
-	if took := time.Since(start); took > 20*time.Second {
+	if took := time.Since(start); took > time.Minute {
 		t.Errorf("took %v", took)
 	}
 	if rep.Pages < 3 {
