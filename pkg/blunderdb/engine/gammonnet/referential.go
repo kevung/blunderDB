@@ -82,3 +82,17 @@ func (s EquityScale) FromSearch(v float64) float64 {
 	}
 	return (v + 1.0 - s.cash - s.pass) / (s.cash - s.pass)
 }
+
+// CubelessEquities prices probs with the cube out of play, at the stake of
+// state's cube and at twice it: the two cubeless equities a cube analysis
+// carries. Both are in units of the cube before the double, like the cubeful
+// equities they are read beside. state is the one s was built for.
+func (s EquityScale) CubelessEquities(probs *[NumOutputs]float32, state *MatchState) (noDouble, double float64) {
+	noDouble = s.FromSearch(CubelessValue(probs, state))
+	if state == nil {
+		return noDouble, 2 * noDouble
+	}
+	doubled := *state
+	doubled.Cube *= 2
+	return noDouble, s.FromSearch(CubelessValue(probs, &doubled))
+}

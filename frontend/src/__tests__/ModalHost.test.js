@@ -29,6 +29,8 @@ function goStub() {
 import ModalHost from '../components/ModalHost.svelte';
 import { activeModal, MODAL, openModal } from '../stores/uiStore.js';
 import { confirmModalStore, confirmAction } from '../services/confirmService.js';
+import { fileImportModeStore, fileImportReportStore, showFileImportModalStore } from '../stores/importModalStore.js';
+import { domain } from '../../wailsjs/go/models.js';
 
 beforeEach(() => {
     window.go = goStub();
@@ -96,5 +98,27 @@ describe('ModalHost', () => {
         await pressEscape(container);
         expect(dialogs(container).length).toBe(0);
         await expect(answer).resolves.toBe(false);
+    });
+
+    // ImportReport answers with the batch, its counts one level down: the class generated from
+    // the Go struct, not a hand-written object, so the shape here is the one the binding gives.
+    test('the end of an import shows the counts of the batch', async () => {
+        fileImportReportStore.set(
+            domain.ImportBatch.createFrom({ id: 7, source: '/c/a.xg', format: 'xg', report: { matchesImported: 1, positionsSaved: 42, positionsWithoutAnalysis: 5, decisions: 30, pr: 6.5 } })
+        );
+        fileImportModeStore.set('completed');
+        showFileImportModalStore.set(true);
+        const { container } = render(ModalHost);
+        try {
+            const report = await waitFor(() => must(container.querySelector('.report')));
+            expect(must(report.querySelector('.report-value')).textContent).toBe('42');
+            expect(report.textContent).toContain('6.50');
+            const actions = [...report.querySelectorAll('.report-action')].map((b) => b.textContent);
+            expect(actions).toContain('Analyse now');
+        } finally {
+            showFileImportModalStore.set(false);
+            fileImportModeStore.set('idle');
+            fileImportReportStore.set(null);
+        }
     });
 });

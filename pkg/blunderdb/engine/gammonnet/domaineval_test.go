@@ -281,8 +281,7 @@ func TestTooGoodOnAContactPosition(t *testing.T) {
 	}
 
 	// The fixture must straddle +1 (cubeless below, cubeful above) or it no
-	// longer exercises the tail. The cubeless figure lives in the pre-roll
-	// vector (evaluateCube leaves CubelessNoDoubleEquity zero).
+	// longer exercises the tail.
 	if res.PreRoll == nil {
 		t.Fatal("no pre-roll facts on a cube decision")
 	}
@@ -292,6 +291,33 @@ func TestTooGoodOnAContactPosition(t *testing.T) {
 	}
 	if cube.CubefulNoDoubleEquity <= 1.0 {
 		t.Errorf("cubeful no-double %+.4f does not beat cashing", cube.CubefulNoDoubleEquity)
+	}
+}
+
+// The cubeless equity of a double is priced at twice the stake: twice the points
+// at money, worth nothing more once the cube already covers both scores.
+func TestCubelessEquityOfADouble(t *testing.T) {
+	base, err := domain.DecodeXGID(tooGoodXGID)
+	if err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	for _, tc := range []struct {
+		score [2]int
+		holds func(noDouble, double float64) bool
+	}{
+		{[2]int{-1, -1}, func(nd, d float64) bool { return d == 2*nd }},
+		{[2]int{1, 1}, func(nd, d float64) bool { return math.Abs(d-nd) < 1e-9 }},
+		{[2]int{9, 9}, func(nd, d float64) bool { return d > 1.5*nd && d < 2.5*nd }},
+	} {
+		pos := base
+		pos.Score = tc.score
+		res, err := EvaluatePosition(pos, 0, 0, 0)
+		if err != nil || res.Cube == nil {
+			t.Fatalf("score %v: %v", tc.score, err)
+		}
+		if nd, d := res.Cube.CubelessNoDoubleEquity, res.Cube.CubelessDoubleEquity; nd <= 0 || !tc.holds(nd, d) {
+			t.Errorf("score %v: cubeless %v, doubled %v", tc.score, nd, d)
+		}
 	}
 }
 

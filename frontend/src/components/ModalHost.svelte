@@ -166,7 +166,7 @@
         currentIndex={$fileImportCurrentIndexStore}
         currentFile={$fileImportCurrentFileStore}
         results={$fileImportResultsStore}
-        report={$fileImportReportStore}
+        report={$fileImportReportStore?.report ?? null}
         journal={$fileImportJournalStore}
         interrupted={$fileImportInterruptedStore !== null}
         onResume={resumeInterruptedImport}

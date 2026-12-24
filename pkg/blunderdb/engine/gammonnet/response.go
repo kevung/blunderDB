@@ -36,10 +36,10 @@ func DoublerPosition(pos domain.Position) domain.Position {
 }
 
 // evaluateResponse evaluates the take/pass decision stored at pos: the cube
-// analysis of the doubler's decision, its equities and CubeAction left on the
-// doubler's side as engine.CubeActionError reads them for a take or a pass,
-// its chances turned to the answerer on roll at pos. PreRoll is turned too,
-// its cubeless equity still in units of the cube before the double.
+// analysis of the doubler's decision, its cubeful equities and CubeAction left
+// on the doubler's side as engine.CubeActionError reads them for a take or a
+// pass, its chances and the cubeless equities they make turned to the answerer
+// on roll at pos. PreRoll is turned too, its cubeless equity still in units of the cube before the double.
 func evaluateResponse(searcher *Searcher, pos domain.Position, met *engine.MET, ply, pruneK int) (EvalResult, error) {
 	res, err := EvaluatePositionWithMET(searcher, DoublerPosition(pos), met, ply, pruneK, 0)
 	if err != nil {
@@ -49,6 +49,7 @@ func evaluateResponse(searcher *Searcher, pos domain.Position, met *engine.MET, 
 		c.PlayerWinChances, c.OpponentWinChances = c.OpponentWinChances, c.PlayerWinChances
 		c.PlayerGammonChances, c.OpponentGammonChances = c.OpponentGammonChances, c.PlayerGammonChances
 		c.PlayerBackgammonChances, c.OpponentBackgammonChances = c.OpponentBackgammonChances, c.PlayerBackgammonChances
+		c.CubelessNoDoubleEquity, c.CubelessDoubleEquity = -c.CubelessNoDoubleEquity, -c.CubelessDoubleEquity
 	}
 	if f := res.PreRoll; f != nil {
 		f.PlayerWinChance, f.OpponentWinChance = f.OpponentWinChance, f.PlayerWinChance

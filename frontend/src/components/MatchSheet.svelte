@@ -52,7 +52,7 @@
     import { t, tMsg } from '../i18n';
     import { positionStore, matchContextStore, lastVisitedMatchStore } from '../stores/positionStore';
     import { statusBarModeStore, dbMutationCounterStore, statusBarTextStore, activeTabStore, commentTextStore } from '../stores/uiStore';
-    import { analysisStore, selectedMoveStore } from '../stores/analysisStore';
+    import { analysisStore, analysisRecord, selectedMoveStore } from '../stores/analysisStore';
     import { tournamentsStore } from '../stores/tournamentStore';
     import { matchListStore } from '../stores/matchListStore.js';
     import { libraryCountsStore } from '../stores/libraryCountsStore.js';
@@ -659,42 +659,7 @@
         const currentPlayedMove = movePos.checker_move || '';
         const currentPlayedCubeAction = movePos.cube_action || '';
 
-        analysisStore.set({
-            positionId: analysis?.positionId || null,
-            xgid: analysis?.xgid || '',
-            player1: analysis?.player1 || '',
-            player2: analysis?.player2 || '',
-            analysisType: analysis?.analysisType || '',
-            analysisEngineVersion: analysis?.analysisEngineVersion || '',
-            checkerAnalysis: analysis?.checkerAnalysis || { moves: [] },
-            doublingCubeAnalysis: analysis?.doublingCubeAnalysis || {
-                analysisDepth: '',
-                playerWinChances: 0,
-                playerGammonChances: 0,
-                playerBackgammonChances: 0,
-                opponentWinChances: 0,
-                opponentGammonChances: 0,
-                opponentBackgammonChances: 0,
-                cubelessNoDoubleEquity: 0,
-                cubelessDoubleEquity: 0,
-                cubefulNoDoubleEquity: 0,
-                cubefulNoDoubleError: 0,
-                cubefulDoubleTakeEquity: 0,
-                cubefulDoubleTakeError: 0,
-                cubefulDoublePassEquity: 0,
-                cubefulDoublePassError: 0,
-                bestCubeAction: '',
-                wrongPassPercentage: 0,
-                wrongTakePercentage: 0
-            },
-            allCubeAnalyses: analysis?.allCubeAnalyses || [],
-            playedMove: currentPlayedMove,
-            playedCubeAction: currentPlayedCubeAction,
-            playedMoves: analysis?.playedMoves || [],
-            playedCubeActions: analysis?.playedCubeActions || [],
-            creationDate: analysis?.creationDate || '',
-            lastModifiedDate: analysis?.lastModifiedDate || ''
-        });
+        analysisStore.set({ ...analysisRecord(analysis), playedMove: currentPlayedMove, playedCubeAction: currentPlayedCubeAction });
 
         commentTextStore.set('');
         selectedMoveStore.set(null);
