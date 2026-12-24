@@ -27,15 +27,15 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
   BGBlitz imprime ses équités avec videau déjà normalisées, mais son équité sans videau au money
   à tout score : elle est refaite depuis les chances qu'il imprime à côté.
 - **Une base ancienne est réparée depuis ses propres chances, sans recherche**, quand la ligne
-  prouve ce qui s'est passé : zéros de gammonNet, de Grebe et
-  de HedgeHog (OGXM) ; équité « pas de double » retrouvée
-  par le calcul, au signe près sur une réponse, à côté d'un double qui la recopie. Une ligne que
-  les chances n'expliquent pas reste. La passe est paginée, reprise, sans effet la seconde fois.
+  prouve ce qui s'est passé : zéros de gammonNet, de Grebe et de HedgeHog (OGXM) ; équité « pas
+  de double » retrouvée par le calcul, au signe près sur une réponse, à côté d'un double qui la
+  recopie. Une ligne que les chances n'expliquent pas reste. La passe est paginée, reprise, sans
+  effet la seconde fois.
 - **Ne sont pas récrits** : un collage d'XG ; une analyse BGBlitz à un score, valuée par la table de
   BGBlitz ; une analyse gammonNet dont la table n'est plus dite par la base. Le fichier source les
   corrige : un `.xg` ou un `.bgf` journalisé avant la réparation est décodé une fois de plus, et une
-  analyse de mêmes moteur, profondeur et chances prend ses équités sans videau, et toutes ses équités
-  pour BGBlitz.
+  analyse de mêmes moteur, profondeur et chances prend ses équités sans videau, et toutes ses
+  équités pour BGBlitz.
 - **Ce qui entre après la migration porte le schéma sous lequel il a été écrit** : entrée de
   corbeille, changement synchronisé, enregistrement JSON (`schemaVersion`), base source.
   `engine/former` lui donne, une fois et seulement si ce schéma est antérieur, ce que la migration
@@ -59,8 +59,9 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
   de 0,010, 99,3 % à moins de 0,050, l'écart le plus grand est 0,188. Tout le reste est égal.
 - Une bibliothèque migrée sans aucune analyse de videau, rouverte et remplie par un binaire
   antérieur, garderait des équités fausses jusqu'au réimport : même limite que celle de 2.68.0.
-
-- Les équités avec videau d'un match BGBlitz déjà en base ne se réparent pas sur place. La faute se
+- Les équités avec videau d'un match BGBlitz (`.bgf`) déjà en base sont des chances de gagner le
+  match, et les erreurs de videau qui en découlent sont trop petites : dix fois à 3-away 3-away,
+  videau au centre. Elles ne se réparent pas sur place. La faute se
   prouve (un refus n'y vaut pas 1), mais la ligne ne garde que trois décimales d'une chance et pas
   la chance après une perte : l'équité serait à 0,01 près au mieux, sous une autre table. Le
   `.bgf` réimporté rend tout ; aucune migration ne s'en charge.

@@ -9,6 +9,7 @@ import (
 	"github.com/kevung/bgfparser"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
 )
 
@@ -184,19 +185,13 @@ func TestReimportNormalisesABGBlitzMatch(t *testing.T) {
 		return g
 	}
 	pass := func() (low, high float64) {
-		rows, err := s.SQLDB().QueryContext(ctx, `SELECT position_id FROM analysis`)
-		if err != nil {
-			t.Fatal(err)
-		}
 		var ids []int64
-		for rows.Next() {
-			var id int64
-			if err := rows.Scan(&id); err != nil {
+		for p, err := range s.Positions().List(ctx, "", storage.ListOpts{}) {
+			if err != nil {
 				t.Fatal(err)
 			}
-			ids = append(ids, id)
+			ids = append(ids, p.ID)
 		}
-		rows.Close()
 		all, err := s.Analyses().LoadMany(ctx, "", ids)
 		if err != nil {
 			t.Fatal(err)
