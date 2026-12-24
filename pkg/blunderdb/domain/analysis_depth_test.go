@@ -5,7 +5,7 @@ import "testing"
 func TestAnalysisDepthRank(t *testing.T) {
 	// Strictly increasing. Plies rank numerically ("2-ply" >= "10-ply" as
 	// strings), an unlabelled analysis loses to any ply, XG codes beat every ply.
-	ladder := []string{"", "0-ply", "1-ply", "2-ply", "10-ply", "Book", "XG Roller", "XG Roller++"}
+	ladder := []string{"", "0-ply", "1-ply", "2-ply", "10-ply", "Book", "XG Roller", "XG Roller+", "XG Roller++", "Rollout"}
 	for i := 1; i < len(ladder); i++ {
 		if AnalysisDepthRank(ladder[i-1]) >= AnalysisDepthRank(ladder[i]) {
 			t.Errorf("%q must rank below %q", ladder[i-1], ladder[i])

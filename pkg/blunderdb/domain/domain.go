@@ -42,7 +42,7 @@ const (
 )
 
 const (
-	DatabaseVersion = "2.67.0"
+	DatabaseVersion = "2.68.0"
 
 	// MinReaderVersion is the oldest schema version a binary must speak to
 	// open a database this binary has opened for writing. Raised only when a
@@ -66,6 +66,13 @@ const (
 	// them again (ADR-0124). A library without sources stays readable by
 	// 2.50 on.
 	CheckerScoringReaderVersion = "2.64.0"
+
+	// XGLevelsReaderVersion is the floor a database is raised to by the first
+	// analysis labelled "XG Roller+" it stores: an older binary does not rank
+	// that label, so its merges let any ply replace such an analysis, and it
+	// writes XG's levels under wrong names, which nothing renames once the
+	// 2.68.0 step has run.
+	XGLevelsReaderVersion = "2.68.0"
 
 	// MatchResultReaderVersion is the floor a database is raised to when it
 	// first stores a match with a known result (final score and winner): a

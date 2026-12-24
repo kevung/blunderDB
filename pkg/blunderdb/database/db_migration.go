@@ -119,6 +119,7 @@ var migrationSteps = []migrationStep{
 	{"2.64.0", "2.65.0", (*Database).migrate_2_64_0_to_2_65_0},
 	{"2.65.0", "2.66.0", (*Database).migrate_2_65_0_to_2_66_0},
 	{"2.66.0", "2.67.0", (*Database).migrate_2_66_0_to_2_67_0},
+	{"2.67.0", "2.68.0", (*Database).migrate_2_67_0_to_2_68_0},
 }
 
 // findMigrationStep returns the registered step that starts from the given
@@ -264,6 +265,9 @@ func (d *Database) runMigrationChain(ctx context.Context) error {
 	// After the provenance pass and the answered doubles too: the columns
 	// are derived from the rows those passes leave.
 	if err := d.finishRederivedColumns(ctx); err != nil {
+		return err
+	}
+	if err := d.finishXGLevels(ctx); err != nil {
 		return err
 	}
 	if err := d.finishBestMoveBackfill(ctx); err != nil {

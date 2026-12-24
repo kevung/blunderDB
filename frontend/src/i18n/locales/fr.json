@@ -3814,7 +3814,8 @@
             "position_scalars": "colonnes de recherche des positions",
             "repair_move_error": "erreurs des coups",
             "zobrist_rule_flags": "empreintes Zobrist",
-            "rederive_columns": "colonnes dérivées"
+            "rederive_columns": "colonnes dérivées",
+            "xg_levels": "niveaux XG"
         },
         "migrationCancelled": "Migration annulée",
         "reopenedReadOnly": "{reason} — « {name} » rouverte en lecture seule : une autre fenêtre l'a prise entre-temps",

@@ -7,11 +7,12 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
 
 // XGPasteVersionPrefix opens the engine version the XG text parser writes; a
 // match import writes "XG" instead, so the prefix tells a paste from an import.
-const XGPasteVersionPrefix = "eXtreme Gammon Version"
+const XGPasteVersionPrefix = engine.XGPasteVersionPrefix
 
 // XGSideCase is one position an XG side repair (cube or checker moves)
 // looked at closely: why it would be swapped, why it is left alone.

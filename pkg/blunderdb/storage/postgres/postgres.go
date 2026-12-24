@@ -447,7 +447,8 @@ func runGoBackfills(ctx context.Context, conn migrationConn) error {
 // match walk ones about 8.5 s per million positions), then the best move
 // column (about an hour at 15 M), and the rescores of the checker plays:
 // those at positions with several sources (checkerSourcesRescore, ADR-0124)
-// and those without an error (unscoredPlaysRescore). They
+// and those without an error (unscoredPlaysRescore), after the XG levels they
+// rank by are named right (xgLevelsRepair). They
 // take no lock a request waits on, resume where they stopped, and the search
 // is right without the first two: a row not reached yet passes the prefilter
 // to its blob. Then the plans of play, when older rules
@@ -458,7 +459,7 @@ func (s *Storage) BackfillDeferred(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return err
 	}
-	for _, p := range []deferredRescore{checkerSourcesRescore, unscoredPlaysRescore} {
+	for _, p := range []deferredRescore{xgLevelsRepair, checkerSourcesRescore, unscoredPlaysRescore} {
 		_, perr := p.run(ctx, s.pool, 0)
 		err = errors.Join(err, perr)
 		if ctx.Err() != nil {

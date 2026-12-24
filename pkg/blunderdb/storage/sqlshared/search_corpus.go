@@ -454,8 +454,8 @@ func (s *SearchStore) encounterCountSQL(scope string, f domain.SearchFilters, al
 // appendProvenanceClause writes the `ad:` filter on the analysis row's
 // engine and depth columns. The values are engines (a prefix of the engine
 // label, so `gammonnet` finds "gammonNet v1.2.1") and depths (the rank of
-// domain.AnalysisDepthRank: `3ply` is 3, `3ply+` at least 3, `book` 100,
-// `rollout` at least 101). One engine and one depth must hold, each among its
+// domain.AnalysisDepthRank: `3ply` is 3, `3ply+` at least 3, `book` the
+// opening book, `rollout` every XG Roller and rollout). One engine and one depth must hold, each among its
 // own alternatives.
 func (s *SearchStore) appendProvenanceClause(scope string, f domain.SearchFilters, where *strings.Builder, args *[]any) {
 	values := domain.SplitFilterList(f.AnalysisProvenanceFilter)
@@ -469,10 +469,10 @@ func (s *SearchStore) appendProvenanceClause(scope string, f domain.SearchFilter
 		switch {
 		case v == "book":
 			depths = append(depths, "a.analysis_depth = ?")
-			depthArgs = append(depthArgs, 100)
+			depthArgs = append(depthArgs, domain.DepthRankBook)
 		case v == "rollout":
 			depths = append(depths, "a.analysis_depth >= ?")
-			depthArgs = append(depthArgs, 101)
+			depthArgs = append(depthArgs, domain.DepthRankXGRoller)
 		case strings.HasSuffix(v, "ply") || strings.HasSuffix(v, "ply+"):
 			n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimSuffix(v, "+"), "ply"))
 			if err != nil {
