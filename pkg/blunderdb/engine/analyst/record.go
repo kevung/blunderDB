@@ -121,9 +121,9 @@ func Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysi
 // TagsRow reports whether a row holding merged, what verdict left there,
 // is to be tagged with the table verdict was valued with. The tag speaks for
 // the entry the row's columns are read from: when that one is another engine's
-// of this build, the row's own tag stays.
+// of this build, or the verdict left nothing there, the row's own tag stays.
 func TagsRow(merged, verdict *domain.PositionAnalysis) bool {
-	return Author(merged).Identity().Name == Author(verdict).Identity().Name
+	return Author(verdict).Identity().Holds(merged) && Author(merged).Identity().Name == Author(verdict).Identity().Name
 }
 
 // IsStale is engine.Identity.IsStale for e at level depth among the engines of

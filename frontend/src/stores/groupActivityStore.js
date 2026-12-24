@@ -194,6 +194,9 @@ export function noteGroupJob(group, state, job, message = null) {
  */
 export const librariesWrittenStore = writable(0);
 
+/** Bumped when a job wrote the library on screen, or the one coming back on screen. */
+export const libraryRereadStore = writable(0);
+
 /**
  * Every panel listing the library on screen reads it again. Not libraryChanged: that one says
  * another library came, and its panels drop what they hold (a field being edited, a review).
@@ -201,6 +204,7 @@ export const librariesWrittenStore = writable(0);
 function readOnScreenAgain() {
     matchPanelRefreshTriggerStore.update((n) => n + 1);
     dbMutationCounterStore.update((n) => n + 1);
+    libraryRereadStore.update((n) => n + 1);
     refreshLibraryCounts();
 }
 

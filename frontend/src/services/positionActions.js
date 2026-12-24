@@ -5,6 +5,7 @@
  */
 
 import { openBrowsedListPrint } from './positionSheetService.js';
+import { offerBrowsed, offerPositions } from './analysisLauncher.js';
 import { get } from 'svelte/store';
 import { tick } from 'svelte';
 import { positionStore } from '../stores/positionStore';
@@ -25,7 +26,7 @@ import * as anki from './ankiService.js';
 import { sendContext } from './sendActions.js';
 import { mirrorPosition } from '../utils/boardGeometry.js';
 import { logger } from '../utils/logger.js';
-import { tMsg } from '../i18n';
+import { tMsg, translate } from '../i18n';
 import { libraryMark } from '../stores/groupActivityStore.js';
 
 /**
@@ -75,6 +76,7 @@ export function positionContext({ displayPosition = () => get(positionStore), po
         mode: get(statusBarModeStore),
         positionId,
         dbOpen: !!get(databasePathStore),
+        selected: selection.length,
         studiedMark: knownStudied(positionId),
         challengeOn: !!get(analysisChallengeStore),
         ankiDecks: get(ankiDecksStore),
@@ -106,6 +108,13 @@ export function positionContext({ displayPosition = () => get(positionStore), po
             newView: () => viewStore.addView(),
             rolloutFast: () => runRolloutCommand('fast'),
             rolloutStandard: () => runRolloutCommand('standard'),
+            analyzeSelection: () =>
+                offerPositions(
+                    selection.map((s) => s.id),
+                    translate('analyze.selection')
+                ),
+            analyzeList: () => offerBrowsed(),
+            analyzeMatch: () => offerBrowsed(),
             addToAnkiDeck: (deck) => addPositionToAnkiDeck(deck, positionId, mark),
             challenge: () => toggleAnalysisChallenge(),
             save: () => saveCurrentPosition(),

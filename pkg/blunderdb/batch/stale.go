@@ -1,4 +1,4 @@
-package rollouts
+package batch
 
 import (
 	"context"
@@ -57,21 +57,21 @@ func StaleAnalysisIDs(ctx context.Context, s storage.Storage, scope string, sett
 	if len(shared) == 0 {
 		return stale, nil
 	}
-	tables, err := s.MatchEquityTables().OfAnalyses(ctx, scope, shared)
+	return sameTable(ctx, s, scope, stale, shared, metID)
+}
+
+// sameTable is ids without those of among whose row was valued with another
+// match equity table than metID.
+func sameTable(ctx context.Context, s storage.Storage, scope string, ids, among []int64, metID int64) ([]int64, error) {
+	tables, err := s.MatchEquityTables().OfAnalyses(ctx, scope, among)
 	if err != nil {
 		return nil, err
 	}
 	barred := make(map[int64]bool)
-	for _, id := range shared {
+	for _, id := range among {
 		barred[id] = tables[id] != metID
 	}
-	kept := stale[:0]
-	for _, id := range stale {
-		if !barred[id] {
-			kept = append(kept, id)
-		}
-	}
-	return kept, nil
+	return slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return barred[id] }), nil
 }
 
 // moneyOnly is the ids, in their order, whose position is played for money.

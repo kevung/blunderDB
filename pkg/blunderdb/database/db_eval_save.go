@@ -101,8 +101,7 @@ func (d *Database) roomBeside(ctx context.Context, positionID int64, stored *Pos
 }
 
 // analysisHasEvaluation reports whether a stored analysis says something
-// about the position beyond its identity. The scratch board writes an empty
-// cube block beside its XGID; a block without depth nor verdict is that one.
+// about the position beyond its identity.
 func analysisHasEvaluation(a *PositionAnalysis) bool {
 	if a == nil {
 		return false
@@ -113,6 +112,5 @@ func analysisHasEvaluation(a *PositionAnalysis) bool {
 	if len(a.AllCubeAnalyses) > 0 || len(a.Rollouts) > 0 {
 		return true
 	}
-	c := a.DoublingCubeAnalysis
-	return c != nil && (c.AnalysisDepth != "" || c.BestCubeAction != "")
+	return !a.DoublingCubeAnalysis.Blank()
 }

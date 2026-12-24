@@ -41,7 +41,7 @@ func TestAnalysisQueueStatusFollowsASweep(t *testing.T) {
 		t.Fatalf("before the sweep: %+v", before)
 	}
 
-	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", "")
+	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true}`)
 
 	after := queueStatus(t, srv)
 	if after.Pending != 0 || after.Analysed != 1 || after.Running {

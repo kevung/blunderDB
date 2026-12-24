@@ -15,3 +15,18 @@ export function busyMessage(message) {
     if (!m) return null;
     return translate('jobs.busy', { job: translate(`jobs.${m[1]}`) });
 }
+
+// SQLite's own code for a page of the -shm file that is no longer there: it was truncated or
+// written over by a program that is not SQLite (a copy, a sync, a restore over an open library).
+const DISTURBED = /disk I\/O error.*\b8714\b/;
+
+/**
+ * Why a job, or one of its positions, failed: in the reader's language when the cause is known,
+ * as the backend says it otherwise.
+ * @param {unknown} message
+ * @returns {string}
+ */
+export function failureText(message) {
+    if (DISTURBED.test(String(message ?? ''))) return translate('jobs.disturbed');
+    return busyMessage(message) ?? String(message ?? '');
+}

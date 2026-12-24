@@ -1,0 +1,350 @@
+package gui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
+)
+
+// The analyses the user launches, and what every analysis task leaves behind
+// (ADR-0129): its definition, to run it again, and its record, to open what it
+// did. Both live as long as the task is listed.
+
+// analysisSpec defines one analysis task. Run again, it resumes: its scope is
+// gathered anew.
+type analysisSpec struct {
+	group    int
+	scope    batch.Scope
+	settings analyst.Settings
+	kind     jobs.Kind
+	// label is what the user launched it on: the players, the tournament.
+	label    string
+	priority jobs.Priority
+	// replaces: an automatic batch, one in flight at a time. The user's own
+	// analyses queue instead.
+	replaces bool
+	// opening is the library a run again must still find (analysisRun.opening),
+	// nil for a first launch.
+	opening *uint64
+	// work is what a test runs in place of database.Analyze.
+	work batchRun
+}
+
+// matches is what the batch's events name.
+func (s analysisSpec) matches() []int64 { return append([]int64{}, s.scope.Matches...) }
+
+// analysisRun is a task's definition and record.
+type analysisRun struct {
+	spec analysisSpec
+	// opening is the library its ids name positions of (database.Opening): a
+	// group may open another, at the same path even.
+	opening uint64
+	record  batch.Record
+	task    *jobs.Job
+}
+
+// AnalysisDetail is the Detail of an analysis task.
+type AnalysisDetail struct {
+	Engine string `json:"engine"`
+	Level  string `json:"level"`
+	Cover  string `json:"cover"`
+	batch.Tally
+}
+
+func (r *analysisRun) detail() AnalysisDetail {
+	cover := r.spec.scope.Cover
+	if cover == "" {
+		cover = batch.Missing
+	}
+	return AnalysisDetail{Engine: r.spec.settings.Engine, Level: r.spec.settings.Level, Cover: string(cover), Tally: r.record.Tally()}
+}
+
+// findErrors records the errors among what the run evaluated, whatever ended
+// it; false when it evaluated nothing.
+func (r *analysisRun) findErrors(db *database.Database) bool {
+	ids := r.record.IDs(batch.PartEvaluated)
+	if len(ids) == 0 {
+		return false
+	}
+	found, err := database.ErrorsAmong(context.Background(), db, ids)
+	if err != nil {
+		slog.Warn("analysis: reading the errors found failed", "error", err)
+		return false
+	}
+	r.record.SetErrors(found)
+	return true
+}
+
+// analysisRuns holds the runs of the tasks listed.
+type analysisRuns struct {
+	mu   sync.Mutex
+	byID map[int64]*analysisRun
+}
+
+func (s *analysisRuns) add(id int64, r *analysisRun) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.byID == nil {
+		s.byID = map[int64]*analysisRun{}
+	}
+	s.byID[id] = r
+}
+
+func (s *analysisRuns) forget(id int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.byID, id)
+}
+
+func (s *analysisRuns) get(id int64) (*analysisRun, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if r, ok := s.byID[id]; ok {
+		return r, nil
+	}
+	return nil, jobs.ErrUnknown
+}
+
+// ErrAnotherLibrary refuses a task's positions once its group has opened
+// another file: the ids would name other positions there.
+var ErrAnotherLibrary = errors.New("the library this analysis worked on is no longer open")
+
+// borrowOpeningLocked is borrowLibraryLocked for ids read in one opening of a
+// library (database.Opening): the handle lent is on that one, or the answer is
+// ErrAnotherLibrary. The opening is read on the handle lent, so nothing can open
+// another file between the check and the loan.
+func (a *App) borrowOpeningLocked(group int, opening uint64) (int, *database.Database, error) {
+	group, db, err := a.borrowLibraryLocked(group)
+	var busy *database.BusyError
+	switch {
+	case errors.As(err, &busy):
+		return group, nil, err
+	case err != nil:
+		return group, nil, ErrAnotherLibrary
+	case database.Opening(db) != opening:
+		db.Close()
+		return group, nil, ErrAnotherLibrary
+	}
+	return group, db, nil
+}
+
+// AnalysisRequest is an analysis as the user launches it.
+type AnalysisRequest struct {
+	// Group is the library group the scope was read in, 0 for the one on
+	// screen.
+	Group    int              `json:"group"`
+	Scope    batch.Scope      `json:"scope"`
+	Settings analyst.Settings `json:"settings"`
+	Label    string           `json:"label"`
+}
+
+// AnalysisScopeIDs lists the positions the analysis req describes would
+// evaluate now. A list asked for the same cover while one is read replaces it:
+// the one before ends with an error, its answer being for a choice no longer
+// on screen.
+func (a *App) AnalysisScopeIDs(req AnalysisRequest) ([]int64, error) {
+	settings, err := chosenSettings(req.Settings, true)
+	if err != nil {
+		return nil, err
+	}
+	a.libs.mu.Lock()
+	_, db, err := a.borrowLibraryLocked(req.Group)
+	a.libs.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	ctx, done := a.counts.begin(a.batchCtx(), req.Scope.Cover)
+	defer done()
+	return database.GatherAnalysis(ctx, db, req.Scope, settings)
+}
+
+// CancelAnalysisScope stops the lists AnalysisScopeIDs is reading.
+func (a *App) CancelAnalysisScope() { a.counts.cancel() }
+
+// scopeReads holds the lists being read, one per cover: decoding the analyses
+// of a large library takes minutes of the cores the launch is about to need.
+type scopeReads struct {
+	mu   sync.Mutex
+	stop map[batch.Cover]*context.CancelFunc
+}
+
+func (r *scopeReads) begin(ctx context.Context, cover batch.Cover) (context.Context, func()) {
+	ctx, cancel := context.WithCancel(ctx)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if was := r.stop[cover]; was != nil {
+		(*was)()
+	}
+	if r.stop == nil {
+		r.stop = map[batch.Cover]*context.CancelFunc{}
+	}
+	r.stop[cover] = &cancel
+	return ctx, func() {
+		cancel()
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		if r.stop[cover] == &cancel {
+			delete(r.stop, cover)
+		}
+	}
+}
+
+func (r *scopeReads) cancel() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, stop := range r.stop {
+		(*stop)()
+	}
+}
+
+// StartAnalysis runs the analysis req describes in the background and returns
+// its task's id. It takes its turn in its library's queue, ahead of the
+// automatic batches, and cancels none.
+func (a *App) StartAnalysis(req AnalysisRequest) (int64, error) {
+	settings, err := chosenSettings(req.Settings, true)
+	if err != nil {
+		return 0, err
+	}
+	if err := req.Scope.Validate(); err != nil {
+		return 0, err
+	}
+	return a.launch(analysisSpec{group: req.Group, scope: req.Scope, settings: settings, kind: jobs.Analysis, label: req.Label})
+}
+
+func (a *App) launch(spec analysisSpec) (int64, error) {
+	if a.db == nil {
+		return 0, errors.New("no database handle")
+	}
+	spec.priority, spec.replaces = jobs.Requested, false
+	_, id, err := a.startAnalysis(spec)
+	return id, err
+}
+
+// RestartAnalysis runs again the analysis of the ended task id, over what is
+// still to do, and returns the new task's id.
+func (a *App) RestartAnalysis(id int64) (int64, error) {
+	r, err := a.analyses.get(id)
+	if err != nil {
+		return 0, err
+	}
+	for _, j := range a.jobs.List() {
+		if j.ID == id && !j.State.Finished() {
+			return 0, fmt.Errorf("task %d has not ended", id)
+		}
+	}
+	spec := r.spec
+	spec.opening = &r.opening
+	return a.launch(spec)
+}
+
+// AnalysisIDs lists the positions behind one count of the analysis task id
+// (batch.Part), while it runs as once it has ended.
+func (a *App) AnalysisIDs(id int64, part string) ([]int64, error) {
+	r, err := a.analyses.get(id)
+	if err != nil {
+		return nil, err
+	}
+	a.libs.mu.Lock()
+	_, db, err := a.borrowOpeningLocked(r.spec.group, r.opening)
+	a.libs.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	ids := r.record.IDs(batch.Part(part))
+	// A match deleted since took its positions with it: the counts follow, and
+	// say what the lists open.
+	held, err := database.HeldPositions(a.batchCtx(), db, ids)
+	if err != nil || len(held) == len(ids) {
+		return held, err
+	}
+	all := append(append(r.record.IDs(batch.PartEvaluated), r.record.IDs(batch.PartRefused)...), r.record.IDs(batch.PartFailed)...)
+	left, err := database.HeldPositions(a.batchCtx(), db, all)
+	if err != nil {
+		return nil, err
+	}
+	there := make(map[int64]bool, len(left))
+	for _, id := range left {
+		there[id] = true
+	}
+	r.record.Forget(slices.DeleteFunc(all, func(id int64) bool { return there[id] }))
+	for _, j := range a.jobs.List() {
+		if j.ID == id && j.State.Finished() { // a running task says its counts itself
+			r.task.Describe(j.Done, j.Total, r.detail())
+		}
+	}
+	return held, nil
+}
+
+// analysisRateEvent carries the AnalysisRate a run has shown; the frontend
+// keeps it in the configuration of this machine.
+const analysisRateEvent = "analysis:rate"
+
+// AnalysisRate is the speed of a batch at one level of one engine.
+type AnalysisRate struct {
+	Engine    string  `json:"engine"`
+	Level     string  `json:"level"`
+	PerSecond float64 `json:"perSecond"`
+}
+
+// rateSample is how many evaluations make a speed worth keeping: fewer mostly
+// time one hard position and the wait for the last.
+const rateSample = 32
+
+// rateMeter times a run without the time it is held at its checkpoint, by a
+// pause or by a more urgent computation.
+type rateMeter struct {
+	mu      sync.Mutex
+	began   time.Time
+	blocked int
+	since   time.Time
+	lost    time.Duration
+}
+
+// start marks the first evaluation; later calls do nothing.
+func (m *rateMeter) start() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.began.IsZero() {
+		m.began = time.Now()
+	}
+}
+
+// held runs yield, whose time does not count.
+func (m *rateMeter) held(yield func()) {
+	m.mu.Lock()
+	if m.blocked++; m.blocked == 1 {
+		m.since = time.Now()
+	}
+	m.mu.Unlock()
+	defer func() {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if m.blocked--; m.blocked == 0 {
+			m.lost += time.Since(m.since)
+		}
+	}()
+	yield()
+}
+
+// rate is n evaluations per second of the time worked, 0 when they are too few
+// to say.
+func (m *rateMeter) rate(n int) float64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	worked := time.Since(m.began) - m.lost
+	if m.began.IsZero() || n < rateSample || worked <= 0 {
+		return 0
+	}
+	return float64(n) / worked.Seconds()
+}

@@ -4,18 +4,22 @@ import {gui} from '../models';
 import {domain} from '../models';
 import {assistant} from '../models';
 import {rollout} from '../models';
-import {analyst} from '../models';
 import {race} from '../models';
 import {training} from '../models';
 import {jobs} from '../models';
 import {openingbook} from '../models';
 import {gammonnet} from '../models';
+import {analyst} from '../models';
 import {printsheet} from '../models';
 import {database} from '../models';
 
 export function ActivateLibraryGroup(arg1:number):Promise<void>;
 
 export function AnalysisEngines():Promise<Array<gui.AnalysisEngine>>;
+
+export function AnalysisIDs(arg1:number,arg2:string):Promise<Array<number>>;
+
+export function AnalysisScopeIDs(arg1:gui.AnalysisRequest):Promise<Array<number>>;
 
 export function ArkID(arg1:domain.Position,arg2:boolean):Promise<string>;
 
@@ -36,6 +40,8 @@ export function AssistantSetKey(arg1:string,arg2:string):Promise<void>;
 export function BearoffPlan(arg1:number,arg2:number):Promise<gui.BearoffPlan>;
 
 export function BearoffStatus():Promise<gui.BearoffStatus>;
+
+export function CancelAnalysisScope():Promise<void>;
 
 export function CancelBearoffGeneration():Promise<void>;
 
@@ -219,6 +225,8 @@ export function RemoveJob(arg1:number):Promise<void>;
 
 export function RepairVideoMux(arg1:string):Promise<gui.VideoRepair>;
 
+export function RestartAnalysis(arg1:number):Promise<number>;
+
 export function ResumeJob(arg1:number):Promise<void>;
 
 export function RolloutPresets():Promise<Array<gui.RolloutPreset>>;
@@ -242,6 +250,8 @@ export function SetLibraryGroupLocked(arg1:number,arg2:boolean):Promise<void>;
 export function ShowAlert(arg1:string):Promise<void>;
 
 export function ShowQuestionDialog(arg1:string,arg2:string,arg3:Array<string>,arg4:string):Promise<string>;
+
+export function StartAnalysis(arg1:gui.AnalysisRequest):Promise<number>;
 
 export function StartEngineBatch(arg1:analyst.Settings):Promise<void>;
 

@@ -27,6 +27,7 @@
     import { exportMatchMat } from '../services/exportService.js';
     import { menuFor } from '../services/actionCatalog.js';
     import { sendContext } from '../services/sendActions.js';
+    import { offerMatches } from '../services/analysisLauncher.js';
 
     const matchLabel = (/** @type {Match} */ match) => `${match.player1_name ?? ''} – ${match.player2_name ?? ''}`;
     /** The send group of a match row: its copies to the other bases, and the lot; a row of the multiple selection sends it all. */
@@ -627,6 +628,11 @@
                                   do: {
                                       ...sendMatch(match).do,
                                       open: () => handleDoubleClick(match),
+                                      analyze: () =>
+                                          offerMatches(
+                                              idsFor(sortedMatches, (/** @type {Match} */ m) => m.id, multi, match.id),
+                                              matchLabel(match)
+                                          ),
                                       exportMat: () => exportMatchMat(match),
                                       print: () => (printMatchIds = idsFor(sortedMatches, (/** @type {Match} */ m) => m.id, multi, match.id)),
                                       archive: () => (archiveMatchIds = idsFor(sortedMatches, (/** @type {Match} */ m) => m.id, multi, match.id)),

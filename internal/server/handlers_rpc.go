@@ -82,14 +82,24 @@ func acceptableContentType(ct string) bool {
 // decodeJSON decodes the request body into dst. An empty body is accepted and
 // leaves dst at its zero value, so methods with all-optional fields can be
 // called with no body.
-func decodeJSON(r *http.Request, dst any) error {
+func decodeJSON(r *http.Request, dst any) error { return decodeBody(r, dst, false) }
+
+// decodeStrictJSON is decodeJSON for a request whose misspelt field, ignored,
+// would do something else than was asked: an unknown field is an error.
+func decodeStrictJSON(r *http.Request, dst any) error { return decodeBody(r, dst, true) }
+
+func decodeBody(r *http.Request, dst any, strict bool) error {
 	if r.Body == nil {
 		return nil
 	}
 	if ct := r.Header.Get("Content-Type"); !acceptableContentType(ct) {
 		return fmt.Errorf("Content-Type must be application/json, got %q", ct)
 	}
-	if err := json.NewDecoder(r.Body).Decode(dst); err != nil {
+	dec := json.NewDecoder(r.Body)
+	if strict {
+		dec.DisallowUnknownFields()
+	}
+	if err := dec.Decode(dst); err != nil {
 		if errors.Is(err, io.EOF) {
 			return nil
 		}

@@ -1,5 +1,5 @@
 <script>
-    import { busyMessage } from '../utils/busyMessage.js';
+    import { busyMessage, failureText } from '../utils/busyMessage.js';
     import { onDestroy, onMount, tick } from 'svelte';
     import { openModal, MODAL, statusBarTextStore, currentPositionIndexStore, commandTextStore, showCommandInputStore, dbMutationCounterStore, activeTabStore } from '../stores/uiStore';
     import { libraryCountsStore, refreshLibraryCounts, formatCount } from '../stores/libraryCountsStore.js';
@@ -8,17 +8,18 @@
     import { databasePathStore, databaseLoadedStore, libraryChangedStore } from '../stores/databaseStore';
     import { duelHoldsBoardStore, duelStore } from '../stores/duelStore.js';
     import DuelClocks from './DuelClocks.svelte';
-    import { loadAllPositions } from '../services/positionService.js';
+    import { loadAllPositions, refreshShownAnalysis } from '../services/positionService.js';
     import { watchImportNoticeStore } from '../stores/watchStore.js';
     import { transcriptionResumeStore, refreshTranscriptionResume, resumeTranscriptionAnalysis, dismissTranscriptionResume } from '../services/transcriptionSave.js';
     import { documentResumeStore, refreshDocumentResume, resumeDocument, forgetDocument } from '../services/documentResume.js';
     import { documentImportStore } from '../stores/documentImportStore.js';
     import { transcriptionPromptStore, transcriptionNoticeStore } from '../stores/transcriptionStore.js';
     import { showFileImportModalStore, fileImportModeStore } from '../stores/importModalStore.js';
-    import { activeGroupId, noteGroupJob, libraryWritten } from '../stores/groupActivityStore.js';
+    import { activeGroupId, noteGroupJob, libraryWritten, libraryRereadStore } from '../stores/groupActivityStore.js';
     import { positionsStore, matchContextStore, positionStore as boardPositionStore } from '../stores/positionStore';
     import { commandHistoryStore } from '../stores/commandHistoryStore';
-    import { jobsProgress, runningJobs, waitingJobs, yieldedJobs, startJobsFeed } from '../stores/jobsStore.js';
+    import { jobsProgress, runningJobs, waitingJobs, yieldedJobs, startJobsFeed, unseenAnalysesStore } from '../stores/jobsStore.js';
+    import { keepRate } from '../services/analysisLauncher.js';
     import { gammonNetBatchStore } from '../stores/gammonNetBatchStore';
     import { maintenanceStore, maintenanceEndedStore, startMatchStatsFill, dropMatchStatsFill } from '../stores/maintenanceStore.js';
     import { LoadCommandHistory, SaveCommand } from '../../wailsjs/go/database/Database.js';
@@ -184,21 +185,34 @@
             // The analyses written move the errors, the PR and the statistics of the library.
             if (summary?.evaluated) libraryWritten(summary.group);
         }),
-        EventsOn('gammonnet-batch:cancelled', () => gammonNetBatchStore.set(null)),
+        EventsOn('gammonnet-batch:cancelled', (e) => {
+            gammonNetBatchStore.set(null);
+            // What it wrote before it was stopped stays.
+            libraryWritten(e?.group);
+        }),
         // An automatic batch queued behind the job writing the library says so until it starts.
         EventsOn('gammonnet-batch:waiting', (w) => gammonNetBatchStore.set({ done: 0, total: 0, ...w })),
         EventsOn('gammonnet-batch:error', (e) => {
             gammonNetBatchStore.set(null);
+            libraryWritten(e?.group);
             const error = e?.message ?? '';
-            const message = tMsg('eval.batchFailed', { engine: e?.engine ?? '', error: busyMessage(error) ?? error });
+            const message = tMsg('eval.batchFailed', { engine: e?.engine ?? '', error: failureText(error) });
             if (noteGroupJob(e?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
         }),
+        EventsOn('analysis:rate', keepRate),
         // A gesture stood but its display page could not be rewritten (a folder gone, a disk full).
         EventsOn('direction:page-warning', () => statusBarTextStore.set(tMsg('direction.display.error'))),
         // On a large library the blunders are recounted in the background once a write has
         // forgotten their count: the counter reads it again when it is back.
         EventsOn('library:blunder-count-ready', () => refreshLibraryCounts())
     ];
+    // The position on screen is one of those a job may have analysed.
+    let rereads = $libraryRereadStore;
+    $effect(() => {
+        if ($libraryRereadStore === rereads) return;
+        rereads = $libraryRereadStore;
+        refreshShownAnalysis();
+    });
     onDestroy(startJobsFeed());
     onDestroy(() => unsubGammonNetBatch.forEach((off) => off && off()));
 
@@ -413,6 +427,8 @@
             {#if $yieldedJobs.length > 0}<span class="jobs-chip-yielded" data-testid="jobs-chip-yielded">· {$t('calculs.yielded')}</span>{/if}
             <progress class="jobs-chip-bar" value={$jobsProgress ?? undefined} max="1" aria-label={$t('calculs.progress')}></progress>
         </button>
+    {:else if $unseenAnalysesStore.size > 0}
+        <button type="button" class="jobs-chip" data-testid="jobs-chip-ended" onclick={() => openModal(MODAL.JOBS)}>{$t('calculs.chipEnded', { n: $unseenAnalysesStore.size })}</button>
     {/if}
     {#if $matchContextStore.isMatchMode && $matchContextStore.movePositions.length > 0}
         <span class="position-info">{$t('statusBar.move')} {checkerCountUpTo[$matchContextStore.currentIndex] ?? 0}/{checkerMoves.length}</span>

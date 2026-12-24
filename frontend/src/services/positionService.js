@@ -217,6 +217,16 @@ export async function showPosition(position) {
 
     if (generation !== displayGeneration) return;
 
+    analysisStore.set(shownAnalysis(analysis));
+    commentTextStore.set(comment || '');
+}
+
+/**
+ * A stored analysis as the board shows it: in a match, the move played is the one of the decision
+ * on screen, not of the position, which may recur.
+ * @param {any} analysis
+ */
+function shownAnalysis(analysis) {
     const matchCtx = get(matchContextStore);
     const inMatchMode = get(statusBarModeStore) === 'MATCH' && matchCtx.isMatchMode;
     const isFirstPositionOfGame =
@@ -236,15 +246,35 @@ export async function showPosition(position) {
         currentPlayedCubeAction = analysis?.playedCubeAction || '';
     }
 
-    analysisStore.set({
+    return {
         ...analysisRecord(analysis),
         playedMove: currentPlayedMove,
         playedCubeAction: isFirstPositionOfGame ? '' : currentPlayedCubeAction,
         // The first decision of a game has no cube to judge.
         ...(isFirstPositionOfGame ? { doublingCubeAnalysis: null, allCubeAnalyses: [], playedCubeActions: [] } : {})
-    });
+    };
+}
 
-    commentTextStore.set(comment || '');
+/**
+ * Reads again the analysis of the stored position on screen, which a job may have written, and
+ * nothing else: the board, the list and a comment being typed stay. A board being edited or
+ * evaluated is no stored position.
+ */
+export async function refreshShownAnalysis() {
+    const id = get(positionStore)?.id ?? 0;
+    if (!(id > 0) || !get(databasePathStore) || !['NORMAL', 'MATCH'].includes(get(statusBarModeStore))) return;
+    const generation = displayGeneration;
+    let analysis;
+    try {
+        analysis = await LoadAnalysis(id);
+    } catch (error) {
+        logger.error('Error reading the analysis again:', error);
+        return;
+    }
+    if (!analysis || generation !== displayGeneration || get(positionStore)?.id !== id) return;
+    const shown = shownAnalysis(analysis);
+    // Set for nothing, it would drop the candidate the reader selected.
+    if (JSON.stringify(shown) !== JSON.stringify(get(analysisStore))) analysisStore.set(shown);
 }
 
 /** @param {Position | null | undefined} position */

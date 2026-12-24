@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "{domain} の表から求めた EPC。駒が内奥の外にあります。"
     },
     "jobs": {
+        "disturbed": "別のプログラムがライブラリのファイルを変更しています",
         "busy": "データベース使用中：{job}を実行中",
         "maintenance": "メンテナンス処理",
         "gammonnet": "解析",
@@ -3267,6 +3268,7 @@
             "train": "トレーニング",
             "duel": "ボットとデュエル",
             "log": "アクティビティログ",
+            "analyze": "リストを解析",
             "grid": "コンタクトシート",
             "meta": "データベースのメタデータ",
             "tp2": "テイクポイント（キューブ 2）",
@@ -4110,7 +4112,34 @@
             "defaultMatch": "既定のマッチ"
         }
     },
+    "analyze": {
+        "title": "解析",
+        "menu": "解析…",
+        "menuList": "リストを解析…",
+        "menuSelection": "選択を解析…",
+        "menuMatch": "マッチを解析…",
+        "selection": "選択",
+        "matches": "{n} マッチ",
+        "engine": "エンジン",
+        "others": "他のソースで解析済みのものも",
+        "missing": "解析なし",
+        "go": "解析",
+        "failed": "解析できません: {error}"
+    },
     "calculs": {
+        "restart": "再実行",
+        "evaluated": "解析済み",
+        "recourse": "gammonNet による",
+        "errors": "エラー",
+        "refused": "拒否",
+        "refusedBeaver": "ビーバー",
+        "refusedTable": "エクイティ表",
+        "refusedRange": "スコアまたはキューブ",
+        "refusedMixed": "混在する解析元",
+        "refusedOther": "その他",
+        "failed": "失敗",
+        "chipEnded": "完了した解析: {n}",
+        "otherLibrary": "この計算のライブラリは開かれていません。",
         "title": "計算",
         "chip": "計算 · 実行中 {running} · 待機中 {waiting}",
         "running": "実行中",
@@ -4131,6 +4160,8 @@
         "empty": "計算なし",
         "show": "表示",
         "end_done": "完了",
+        "end_failures": "完了（失敗あり）",
+        "end_nothing": "解析なし",
         "end_cancelled": "キャンセル済み",
         "end_error": "エラー",
         "kind": {

@@ -125,7 +125,9 @@ func MergeCheckerMoves(existing, incoming []domain.CheckerMove) []domain.Checker
 // already carries, keeping one entry per engine (ADR-0013).
 //
 // The primary is the incoming one when present, else the existing one: a
-// caller silent about the cube must not blank it. The set is deduplicated by
+// caller silent about the cube must not blank it. That is the rule of an
+// import, the user's own newer file; a verdict of this build does not take the
+// place of another engine's (Identity.leads). The set is deduplicated by
 // engine, incoming first (a newer XG replaces XG's entry), and sorted so the
 // display does not depend on import order. A single engine needs no set: an
 // array of one is noise in every blob that carries it, and AllCubeAnalyses

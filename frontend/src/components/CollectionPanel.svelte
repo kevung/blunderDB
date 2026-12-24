@@ -44,6 +44,7 @@
     import { menuFor } from '../services/actionCatalog.js';
     import { positionContext } from '../services/positionActions.js';
     import { sendContext } from '../services/sendActions.js';
+    import { offerPositions } from '../services/analysisLauncher.js';
     import { selectedRows } from '../utils/multiSelect.js';
     import { refreshStudied } from '../services/studyQueueService.js';
     import ReferenceSuggest from './ReferenceSuggest.svelte';
@@ -699,6 +700,15 @@
         }
     }
 
+    /** @param {Collection} collection */
+    async function analyzeCollection(collection) {
+        try {
+            offerPositions((await readOfLibrary(() => ListCollectionPositionIDs(collection.id, 0, 0))) || [], collection.name);
+        } catch (error) {
+            if (!isLibraryLeft(error)) logger.error('Error reading the collection:', error);
+        }
+    }
+
     // Pointer-based drag reorder for positions within a collection. A
     // multi-selection moves as a block; anything else is a single-item move.
     /**
@@ -864,6 +874,7 @@
                                   do: {
                                       ...sendContext('collection', collection.id, collection.name).do,
                                       open: () => openCollection(collection),
+                                      analyze: () => analyzeCollection(collection),
                                       print: () => openCollectionPrint(collection),
                                       edit: () => startEditing(collection),
                                       trash: () => deleteCollection(collection, undefined)

@@ -3,6 +3,7 @@
     // une Configuration par bloc, ses candidats avec équité, IC 95 % et JSD.
     import { t } from '../i18n';
     import { formatEquity } from '../utils/analysisRows.js';
+    import { cubeVerdictText } from '../utils/cubeDecision.js';
 
     /** @type {{ rollouts?: any[], live?: any[], liveGames?: number, liveMaxGames?: number, unsaved?: any, isMoney?: boolean }} */
     let { rollouts = [], live = [], liveGames = 0, liveMaxGames = 0, unsaved = null, isMoney = undefined } = $props();
@@ -71,7 +72,7 @@
         {@render table(r.candidates ?? [], r.settings?.jsdLimit ?? 0)}
         {#if r.kind === 'cube' && r.bestCubeAction}
             <p class="note" data-testid="rollout-cube-verdict">
-                {$t('rollout.cubeVerdict', { action: r.bestCubeAction, double: jsd(r.jsdDouble) || '0', take: jsd(r.jsdTake) || '0' })}
+                {$t('rollout.cubeVerdict', { action: cubeVerdictText(r.bestCubeAction, $t), double: jsd(r.jsdDouble) || '0', take: jsd(r.jsdTake) || '0' })}
             </p>
         {/if}
         <p class="note marks">

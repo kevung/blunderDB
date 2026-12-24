@@ -17,6 +17,7 @@
     import SplitPaneHeader from './SplitPaneHeader.svelte';
     import { logger } from '../utils/logger.js';
     import { t } from '../i18n';
+    import { cubeVerdictText } from '../utils/cubeDecision.js';
 
     /** @type {{ group: number, side: 'left' | 'right', name: string, same?: boolean }} */
     let { group, side, name, same = false } = $props();
@@ -194,7 +195,7 @@
                     </tbody>
                 </table>
             {:else if cube?.bestCubeAction}
-                <p><strong>{$t('elsewhere.bestCube')}</strong> {cube.bestCubeAction}</p>
+                <p><strong>{$t('elsewhere.bestCube')}</strong> {cubeVerdictText(cube.bestCubeAction, $t)}</p>
                 <table>
                     <tbody>
                         <tr><td>{$t('split.noDouble')}</td><td class="num">{eq(cube.cubefulNoDoubleEquity)}</td></tr>

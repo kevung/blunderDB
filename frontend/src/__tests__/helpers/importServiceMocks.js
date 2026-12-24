@@ -39,6 +39,7 @@ export function importServiceMocks(own = {}) {
         },
         database: {
             SaveIndividualPosition: fn('SaveIndividualPosition'),
+            GetAllMatches: fn('GetAllMatches'),
             SourceMoverSide: fn('SourceMoverSide', async () => ''),
             SetSourceMoverSide: fn('SetSourceMoverSide', async () => {}),
             SaveAnalysis: fn('SaveAnalysis'),

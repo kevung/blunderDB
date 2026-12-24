@@ -115,7 +115,7 @@ describe('TournamentPanel — match sheet', () => {
         /** @type {any} */ (LoadAnalysis).mockResolvedValue(domain.PositionAnalysis.createFrom(saved));
         try {
             await fireEvent.dblClick(await openTournamentDetail());
-            await vi.waitFor(() => expect(get(analysisStore).allCheckerAnalyses.map((s) => s.analysisEngine)).toEqual(['Grebe', 'gammonNet']));
+            await vi.waitFor(() => expect(get(analysisStore).allCheckerAnalyses.map((s) => s.analysisEngine)).toEqual(['gammonNet', 'Grebe']));
             expect(get(analysisStore).allCubeAnalyses.map((c) => c.analysisEngine)).toEqual(['Grebe', 'gammonNet']);
         } finally {
             /** @type {any} */ (GetMatchMovePositions).mockResolvedValue(MOVES);

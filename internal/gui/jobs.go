@@ -104,7 +104,7 @@ func (a *App) beginVisibleComputation() (end func()) {
 // one the frontend already names in gammonnet-batch:waiting.
 func jobCode(k jobs.Kind) string {
 	switch k {
-	case jobs.GammonNetMissing, jobs.GammonNetStale, jobs.GammonNetMatch:
+	case jobs.GammonNetMissing, jobs.GammonNetStale, jobs.GammonNetMatch, jobs.Analysis:
 		return database.JobGammonNet
 	case jobs.Rollout, jobs.RolloutBatch:
 		return database.JobRollout

@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC calculé depuis la table {domain} : un pion est hors du jan."
     },
     "jobs": {
+        "disturbed": "un autre programme modifie les fichiers de la bibliothèque",
         "busy": "Base occupée : {job} en cours",
         "maintenance": "une opération de maintenance",
         "gammonnet": "une analyse",
@@ -3267,6 +3268,7 @@
             "train": "Entraînement",
             "duel": "Duel contre le Bot",
             "log": "Journal d'activité",
+            "analyze": "Analyser la liste",
             "grid": "Planche-contact",
             "meta": "Métadonnées de la base",
             "tp2": "Takepoints, videau à 2",
@@ -4110,7 +4112,34 @@
             "defaultMatch": "Match par défaut"
         }
     },
+    "analyze": {
+        "title": "Analyser",
+        "menu": "Analyser…",
+        "menuList": "Analyser la liste…",
+        "menuSelection": "Analyser la sélection…",
+        "menuMatch": "Analyser le match…",
+        "selection": "Sélection",
+        "matches": "{n} matchs",
+        "engine": "Moteur",
+        "others": "Aussi celles d'une autre source",
+        "missing": "Sans analyse",
+        "go": "Analyser",
+        "failed": "Analyse impossible : {error}"
+    },
     "calculs": {
+        "restart": "Relancer",
+        "evaluated": "Analysées",
+        "recourse": "Par gammonNet",
+        "errors": "Erreurs",
+        "refused": "Refusées",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Table d'équité",
+        "refusedRange": "Score ou videau",
+        "refusedMixed": "Sources mêlées",
+        "refusedOther": "Autres",
+        "failed": "Échouées",
+        "chipEnded": "Analyses finies : {n}",
+        "otherLibrary": "La bibliothèque de ce calcul n'est plus ouverte.",
         "title": "Calculs",
         "chip": "Calculs · {running} en cours · {waiting} en attente",
         "running": "En cours",
@@ -4131,6 +4160,8 @@
         "empty": "Aucun calcul",
         "show": "Afficher",
         "end_done": "Fini",
+        "end_failures": "Fini, avec des échecs",
+        "end_nothing": "Rien d'analysé",
         "end_cancelled": "Annulé",
         "end_error": "Erreur",
         "kind": {

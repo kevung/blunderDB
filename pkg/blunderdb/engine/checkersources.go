@@ -111,16 +111,25 @@ func MergeCheckerSources(existingMoves []domain.CheckerMove, existingAll []domai
 }
 
 // SortCheckerSources orders sources as the cube analyses are (EnginePriority),
-// the deeper first within an engine, then by label, so that the order is
-// total and a re-merge reproduces the stored bytes.
+// the engines of one priority in the order they come, the deeper first within
+// an engine, then by label. Sorting a sorted set changes nothing, so a re-merge
+// reproduces the stored bytes, and the order an engine was given stays: between
+// two engines of this build, the first one is the reference
+// (Identity.leads).
 func SortCheckerSources(sources []domain.CheckerSourceAnalysis) {
+	first := map[string]int{}
+	for i, s := range sources {
+		if _, ok := first[s.AnalysisEngine]; !ok {
+			first[s.AnalysisEngine] = i
+		}
+	}
 	sort.SliceStable(sources, func(i, j int) bool {
 		a, b := sources[i], sources[j]
 		if pa, pb := EnginePriority(a.AnalysisEngine), EnginePriority(b.AnalysisEngine); pa != pb {
 			return pa < pb
 		}
 		if a.AnalysisEngine != b.AnalysisEngine {
-			return a.AnalysisEngine < b.AnalysisEngine
+			return first[a.AnalysisEngine] < first[b.AnalysisEngine]
 		}
 		if ra, rb := domain.AnalysisDepthRank(a.AnalysisDepth), domain.AnalysisDepthRank(b.AnalysisDepth); ra != rb {
 			return ra > rb

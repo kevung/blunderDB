@@ -25,8 +25,8 @@ est silencieuse, les chiffres changent.
 ## Décision
 
 1. **Source de référence** d'une position : la première de `AllCheckerAnalyses` dans l'ordre
-   de `engine.SortCheckerSources` (XG, puis GNUbg, puis les autres ; la plus profonde d'abord
-   dans un moteur). Sans sources conservées, la vue est sa propre source, lue telle quelle :
+   de `engine.SortCheckerSources` (XG, puis GNUbg, puis les autres dans l'ordre où ils sont
+   venus, ADR-0129 §3 ; la plus profonde d'abord dans un moteur). Sans sources conservées, la vue est sa propre source, lue telle quelle :
    les erreurs qu'une source unique a écrites ne sont pas recalculées.
 2. **L'erreur d'un coup joué** est meilleur − équité **dans la source de référence seule**,
    classée comme son moteur la classe (`RankCheckerMovesDepthFirst`). Une seule fonction la
@@ -47,7 +47,9 @@ est silencieuse, les chiffres changent.
    y compare encore des libellés de moteurs différents pour choisir l'évaluation montrée ;
    cette comparaison ne produit plus aucune erreur.
 5. **Vue fusionnée multi-moteurs sans sources** (écrite avant 2.58.0) : laissée telle quelle,
-   faute de pouvoir reconstituer ce que chaque moteur a dit ; aucune n'a été mesurée.
+   faute de pouvoir reconstituer ce que chaque moteur a dit ; aucune n'a été mesurée. Le
+   verdict d'un moteur embarqué n'y entre pas (`engine.MixesEngines`) : il ne pourrait se
+   ranger que parmi les coups où se mesurent les erreurs. Un lot la compte refusée.
 6. **Recalcul** : le schéma 2.64.0 ne change aucune table. Son pas SQLite décode les analyses
    de pions et ne réécrit que celles qui gardent plusieurs sources : `best_move_equity_error`,
    les coups joués, et les `match_stats` des matchs dont un coup a changé. PostgreSQL fait le

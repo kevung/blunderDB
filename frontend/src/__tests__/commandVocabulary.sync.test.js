@@ -25,6 +25,7 @@ import { processCommand, initCommandProcessor } from '../commandProcessor.js';
 import { activeModal, statusBarTextStore, statusBarModeStore, currentPositionIndexStore, activeTabStore } from '../stores/uiStore.js';
 import { positionsStore } from '../stores/positionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
+import { analysisOfferStore } from '../services/analysisLauncher.js';
 
 // Any property read on the callbacks object means a branch tried to dispatch.
 function trackingCallbacks(/** @type {Set<string>} */ touched) {
@@ -40,7 +41,7 @@ function trackingCallbacks(/** @type {Set<string>} */ touched) {
 }
 
 /** @type {import('svelte/store').Readable<unknown>[]} */
-const OBSERVED = [activeModal, statusBarTextStore, statusBarModeStore, currentPositionIndexStore, activeTabStore];
+const OBSERVED = [activeModal, analysisOfferStore, statusBarTextStore, statusBarModeStore, currentPositionIndexStore, activeTabStore];
 
 describe('commandVocabulary ↔ commandProcessor sync', () => {
     beforeEach(() => {
@@ -50,6 +51,7 @@ describe('commandVocabulary ↔ commandProcessor sync', () => {
         databasePathStore.set('/tmp/test.db');
         positionsStore.set([{ id: 1 }]);
         activeModal.set(null);
+        analysisOfferStore.set(null);
         statusBarTextStore.set('');
         statusBarModeStore.set('');
         currentPositionIndexStore.set(0);

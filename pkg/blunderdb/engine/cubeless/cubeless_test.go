@@ -221,3 +221,34 @@ func TestRepairKnowsTheEnginesLabels(t *testing.T) {
 		}
 	}
 }
+
+// A local verdict stands beside an imported main source; repairing both writes
+// their equities and leaves which one leads.
+func TestRepairKeepsTheMainSource(t *testing.T) {
+	pos := at(7, 5, 0, domain.None)
+	xg := chances(66.65, 41.35, 1.87, 8.60, 0.55)
+	xg.AnalysisEngine, xg.AnalysisDepth, xg.CubelessNoDoubleEquity, xg.CubelessDoubleEquity = "XG", "3-ply", 0.680, 0.680
+	stored := domain.PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: "XG", DoublingCubeAnalysis: &xg}
+	own := chances(66, 41, 1.8, 8.7, 0.6)
+	own.AnalysisEngine, own.AnalysisDepth = gammonnet.EngineVersion, "2-ply"
+	a := gammonnet.Identity.Supersede(&stored, domain.PositionAnalysis{AnalysisType: "DoublingCube", DoublingCubeAnalysis: &own})
+
+	if !cubeless.Repair(&a, cubeless.Row{Position: pos}) {
+		t.Fatal("nothing repaired")
+	}
+	if a.DoublingCubeAnalysis.AnalysisEngine != "XG" || a.AnalysisEngineVersion != "XG" {
+		t.Errorf("main source %s", a.DoublingCubeAnalysis.AnalysisEngine)
+	}
+	entries := append([]domain.DoublingCubeAnalysis{*a.DoublingCubeAnalysis}, a.AllCubeAnalyses...)
+	seen := map[string]bool{}
+	for _, d := range entries {
+		seen[d.AnalysisEngine] = true
+		nd, double, _ := cubeless.Of(&d, pos, nil)
+		if math.Abs(d.CubelessNoDoubleEquity-nd) > 0.001 || math.Abs(d.CubelessDoubleEquity-double) > 0.001 {
+			t.Errorf("%s: %v %v, want %v %v", d.AnalysisEngine, d.CubelessNoDoubleEquity, d.CubelessDoubleEquity, nd, double)
+		}
+	}
+	if !seen["XG"] || !seen[gammonnet.EngineVersion] {
+		t.Errorf("sources %v", seen)
+	}
+}

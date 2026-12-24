@@ -2,6 +2,7 @@
     // Le front web, périmètre verrouillé par l'ADR-0039 : consulter, chercher, réviser, et afficher
     // un tournoi en lecture seule (ADR-0097). Le plateau est dessiné par le même dessinateur que le
     // rapport HTML et l'export d'image.
+    import { cubeVerdictText } from '../utils/cubeDecision.js';
     import { call } from './api.js';
     import { renderPositionSVG } from '../services/diagramService.js';
     import TournamentView from './TournamentView.svelte';
@@ -11,6 +12,12 @@
     // Un `tournoi` qui n'est pas un numéro n'ouvre pas l'application complète : l'adresse voulait
     // un affichage, la page dit qu'elle n'en a pas.
     /** @typedef {import('../stores/positionStore.js').PositionData} PositionData */
+    // This page is written in French and carries no locale: the four verdicts are all it needs.
+    /** @type {Record<string, string>} */
+    const VERDICTS = { no_double: 'Pas de double', double_take: 'Double, prend', double_pass: 'Double, passe', too_good: 'Trop bon pour doubler' };
+    /** @param {string} key */
+    const verdict = (key) => VERDICTS[key.replace('cube.verdicts.', '')] ?? key;
+
     /** @typedef {{ doublingCubeAnalysis?: { bestCubeAction?: string } | null, checkerAnalysis?: { moves?: { move: string, equity?: number, equityError?: number }[] } }} Analysis */
     /** @typedef {{ card: { id: number }, position: PositionData, analysis?: Analysis }} Card */
 
@@ -189,7 +196,7 @@
                     </tbody>
                 </table>
                 {#if currentAnalysis.doublingCubeAnalysis}
-                    <p class="verdict">{currentAnalysis.doublingCubeAnalysis.bestCubeAction}</p>
+                    <p class="verdict">{cubeVerdictText(currentAnalysis.doublingCubeAnalysis.bestCubeAction, verdict)}</p>
                 {/if}
             {:else}
                 <p class="note">Cette position n'a pas d'analyse enregistrée.</p>

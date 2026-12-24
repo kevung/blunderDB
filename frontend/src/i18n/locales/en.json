@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC read from the {domain} table: a chequer is outside the home board."
     },
     "jobs": {
+        "disturbed": "another program is changing the library's files",
         "busy": "Database busy: {job} in progress",
         "maintenance": "a maintenance operation",
         "gammonnet": "an analysis",
@@ -3267,6 +3268,7 @@
             "train": "Training",
             "duel": "Duel against the Bot",
             "log": "Activity log",
+            "analyze": "Analyze the list",
             "grid": "Contact sheet",
             "meta": "Database metadata",
             "tp2": "Take points, cube at 2",
@@ -4110,7 +4112,34 @@
             "defaultMatch": "Default match"
         }
     },
+    "analyze": {
+        "title": "Analyze",
+        "menu": "Analyze…",
+        "menuList": "Analyze the list…",
+        "menuSelection": "Analyze the selection…",
+        "menuMatch": "Analyze the match…",
+        "selection": "Selection",
+        "matches": "{n} matches",
+        "engine": "Engine",
+        "others": "Also those of another source",
+        "missing": "Not analyzed",
+        "go": "Analyze",
+        "failed": "Cannot analyze: {error}"
+    },
     "calculs": {
+        "restart": "Run again",
+        "evaluated": "Analyzed",
+        "recourse": "By gammonNet",
+        "errors": "Errors",
+        "refused": "Refused",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Equity table",
+        "refusedRange": "Score or cube",
+        "refusedMixed": "Mixed sources",
+        "refusedOther": "Other",
+        "failed": "Failed",
+        "chipEnded": "Finished analyses: {n}",
+        "otherLibrary": "The library of this task is no longer open.",
         "title": "Jobs",
         "chip": "Jobs · {running} running · {waiting} waiting",
         "running": "Running",
@@ -4131,6 +4160,8 @@
         "empty": "No jobs",
         "show": "Show",
         "end_done": "Done",
+        "end_failures": "Done, with failures",
+        "end_nothing": "Nothing analyzed",
         "end_cancelled": "Cancelled",
         "end_error": "Error",
         "kind": {

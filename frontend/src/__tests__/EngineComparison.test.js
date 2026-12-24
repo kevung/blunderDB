@@ -29,7 +29,7 @@ describe('la comparaison inter-moteurs', () => {
         expect(container.querySelector('.engine-comparison')).toBeNull();
     });
 
-    test('nomme le désaccord sur le videau', () => {
+    test('nomme le désaccord sur le videau, dans la langue du lecteur', () => {
         render(EngineComparison, {
             props: {
                 kind: 'cube',
@@ -42,8 +42,8 @@ describe('la comparaison inter-moteurs', () => {
             }
         });
         expect(screen.getByText('The engines disagree:')).toBeTruthy();
-        expect(screen.getByText('Double, Take')).toBeTruthy();
-        expect(screen.getByText('No Double')).toBeTruthy();
+        expect(screen.getByText('Double, take')).toBeTruthy();
+        expect(screen.getByText('No double')).toBeTruthy();
     });
 
     test("dit l'accord sans le crier", () => {
@@ -61,8 +61,8 @@ describe('la comparaison inter-moteurs', () => {
         expect(screen.getByText('The engines agree:')).toBeTruthy();
     });
 
-    // La forme que rend le store Go, écrite par TestTwoEngineAnalysisFixture : la liste fusionnée
-    // y attribue les coups communs au dernier moteur et ne laisse à l'autre que ses coups à lui.
+    // La forme que rend le store Go, écrite par TestTwoEngineAnalysisFixture : la liste
+    // principale y est celle du premier moteur ; l'autre ne se lit que dans ses sources.
     test('deux moteurs qui préfèrent le même coup sont d’accord', () => {
         const saved = JSON.parse(readFileSync(resolve(__dirname, '../../../testdata/two_engine_analysis.json'), 'utf8'));
         const { container } = render(EngineComparison, { props: { kind: 'checker', analysis: analysisRecord(domain.PositionAnalysis.createFrom(saved)) } });

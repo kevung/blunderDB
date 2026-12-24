@@ -192,6 +192,12 @@ func (a *PositionAnalysis) BestRollout() *RolloutAnalysis {
 	return best
 }
 
+// Blank reports a cube block that says nothing: what the scratch board writes
+// beside an XGID. It is no engine's evaluation. A nil one is blank too.
+func (c *DoublingCubeAnalysis) Blank() bool {
+	return c == nil || (c.AnalysisDepth == "" && c.BestCubeAction == "")
+}
+
 // HasPrimary reports whether a carries an analysis other than rollouts.
 func (a *PositionAnalysis) HasPrimary() bool {
 	if a == nil {

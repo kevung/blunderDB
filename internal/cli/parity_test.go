@@ -68,7 +68,6 @@ const (
 	whyPureDomain        = "a pure function of the domain, no storage behind it: the GUI and the CLI import the package and call it in Go, only an HTTP client needs it as a route"
 	whyTransport         = "a shape that exists because the transport is HTTP: a streamed JSON exchange, or cancelling a job that has no process to signal"
 	whyPostgresOnly      = "PostgreSQL-only, and the Database wrapper is SQLite-only (storage/postgres has no desktop face)"
-	whyMatchScoped       = "the daemon serves a library, and the match-scoped sweep exists for the transcription that has just written a match (ADR-0045 §8); a client of the daemon asks for the library sweep it already has"
 	whyCtxVariant        = "context.Context variant of the method above (B.13, #181): the daemon already threads its request's own context through Storage directly and never calls the Database wrapper; this one is for the CLI, whose long-running commands (search, list --type stats, export) now cancel on Ctrl-C the way analyze already did"
 	whySearchIndex       = "a navigation aid of the director's console: it feeds the GUI palette so a director reaches a player, a table or an event in one gesture; the CLI and the daemon have the same data in `tournament` and expose nothing of the console (whyDirection)"
 	whyDirection         = "a Direction is what a tournament DIRECTOR decided while running a tournament (ADR-0047). The daemon serves its reads (/v1/directions.*, /v1/rencontres.*, ADR-0057) and, under `serve --direction` and `call`, its gestures (whyDirectionGesture); this method is neither, a tool of the director's console; the CLI's `tournament` subcommand — list, verify, standings, page, export, move, deliberately non-interactive since Nicomaque ships its own TD console — is the other headless face. This accessor hands out the persistence the direction package runs on; it carries no capability of its own"
@@ -201,7 +200,7 @@ var databaseParity = map[string]parityEntry{
 	"AnalyzeImportDatabase":             {Why: whyTwoPhase},
 	"AnalyzeMergeFile":                  {Why: "the desktop's preview of MergeFileWithout, a protected copy decrypted for it: the CLI and the daemon merge without a preview step"},
 	"AnalyzeDatabaseFile":               {CLI: "import --type database", Server: "/v1/imports.dbAnalyze"},
-	"AnalyzeMatchWithGammonNet":         {CLI: "analyze --match", Why: whyMatchScoped},
+	"AnalyzeMatchWithGammonNet":         {CLI: "analyze --match", Server: "/v1/gammonnet.analyzeMissing"},
 	"AnalyzeMissingWithGammonNet":       {CLI: "analyze", Server: "/v1/gammonnet.analyzeMissing"},
 	"AnalyzeStaleGammonNet":             {CLI: "analyze --stale", Server: "/v1/gammonnet.sweepStale"},
 	"CancelSearch":                      {Why: "Escape on the GUI's browsed search, which holds no request of its own to drop; a CLI search is a foreground process stopped by Ctrl-C, and a daemon search stops when its client drops the request, whose context the handler threads into the scan"},
@@ -238,7 +237,7 @@ var databaseParity = map[string]parityEntry{
 	"CopyPositionToCollection":          {Server: "/v1/collections.copyPosition", Why: whyGUIEdit},
 	"CountOrphans":                      {CLI: "verify", Why: "orphaned game/move/analysis rows are the aftermath of the desktop pool enforcing foreign keys on one connection in ten (issue #157); the daemon's SQLite backend has always opened through DSN() and PostgreSQL enforces its keys server-side, so a library never carried any — its integrity is the operator's database tooling"},
 	"CountPositionsWithoutAnalysis":     {CLI: "analyze", Server: "/v1/gammonnet.analyzeMissing"},
-	"CountMatchPositionsToAnalyze":      {CLI: "analyze --match", Why: whyMatchScoped},
+	"CountMatchPositionsToAnalyze":      {CLI: "analyze --match", Server: "/v1/gammonnet.analyzeMissing"},
 	"CountPositionsWithStaleGammonNet":  {CLI: "analyze --stale", Server: "/v1/gammonnet.sweepStale"},
 	"StaleEngineIDs":                    {CLI: "analyze --stale", Server: "/v1/gammonnet.sweepStale"},
 	"CreateAnkiDeck":                    {Server: "/v1/anki.createDeck", Why: "a deck is created from the GUI's current collection or search; the CLI lists, inspects and syncs decks"},

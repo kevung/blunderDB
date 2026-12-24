@@ -239,6 +239,7 @@ export const OUTSIDE = [
     // The registry of tasks lists every library's, each row carrying its own library.
     'jobsStore',
     'coresStore',
+    'unseenAnalysesStore',
     // The lot, the protections and the copies to take back name rows and groups of every library at once:
     // the desktop's memory, kept across a switch, never a library's.
     'transferBasketStore',
@@ -369,6 +370,7 @@ export const OUTSIDE = [
     'importForegroundStore',
     'groupSwitchingStore',
     'librariesWrittenStore',
+    'libraryRereadStore',
     // The split screen follows the groups: each side names one and survives every switch; the
     // shake and the frozen pane's position are the panes', not a library's.
     'splitStore',

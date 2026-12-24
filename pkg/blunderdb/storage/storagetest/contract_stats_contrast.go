@@ -3,6 +3,7 @@ package storagetest
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -98,6 +99,27 @@ func testStatsPlayerContrast(t *testing.T, s storage.Storage) {
 	}
 	if p := got.Positions[1]; p.WellPlayed != "a" || p.TimesA != 1 || p.TimesB != 1 {
 		t.Errorf("aliceWell = %+v, want a well, once each", p)
+	}
+
+	// The errors among a list: whoever played them, at the same threshold.
+	among, err := s.Stats().ErrorsAmong(ctx, "", []int64{bobWell, aliceWell, bobWell})
+	if err != nil {
+		t.Fatalf("ErrorsAmong: %v", err)
+	}
+	if want := []int64{min(aliceWell, bobWell), max(aliceWell, bobWell)}; !slices.Equal(among, want) {
+		t.Errorf("ErrorsAmong = %v, want %v", among, want)
+	}
+	if one, err := s.Stats().ErrorsAmong(ctx, "", []int64{bobWell}); err != nil || !slices.Equal(one, []int64{bobWell}) {
+		t.Errorf("ErrorsAmong(bobWell) = %v, %v; want it alone", one, err)
+	}
+	if err := s.LibrarySettings().Save(ctx, "", storage.LibrarySettings{ErrorThresholdMP: 1000, BlunderThresholdMP: 1000}); err != nil {
+		t.Fatalf("Save settings: %v", err)
+	}
+	if none, err := s.Stats().ErrorsAmong(ctx, "", []int64{bobWell, aliceWell}); err != nil || len(none) != 0 {
+		t.Errorf("ErrorsAmong at a threshold no play reaches = %v, %v; want none", none, err)
+	}
+	if err := s.LibrarySettings().Save(ctx, "", storage.DefaultLibrarySettings()); err != nil {
+		t.Fatalf("Save settings: %v", err)
 	}
 
 	// The order of the players flips the sides, not the set.

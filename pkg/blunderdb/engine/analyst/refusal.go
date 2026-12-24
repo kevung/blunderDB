@@ -6,7 +6,7 @@ import (
 )
 
 // Reason says what an engine lacks to value a position, as a value a caller can
-// translate: gammonNet evaluates what one of them names. "" is the engine's own
+// translate: gammonNet evaluates what one of them names, save ReasonMixed. "" is the engine's own
 // words alone, for what no engine of this build evaluates.
 type Reason string
 
@@ -18,6 +18,10 @@ const (
 	// ReasonRange: the cube stands beyond the last value the engine knows, or
 	// the score is too lopsided for its arithmetic.
 	ReasonRange Reason = "range"
+	// ReasonMixed: the position holds candidate moves of several engines whose
+	// sources were not kept, where no engine's verdict may enter
+	// (engine.MixesEngines). gammonNet's neither.
+	ReasonMixed Reason = "mixed"
 )
 
 // Refusal is an engine declining a position: ErrNotEvaluable, with its reason.

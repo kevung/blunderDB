@@ -910,6 +910,11 @@ type StatsStore interface {
 	// provenance apply. Two players that are one person are ErrInvalid.
 	PlayerContrast(ctx context.Context, scope, playerA, playerB string, filter StatsFilter) (*PlayerContrast, error)
 
+	// ErrorsAmong is the positions of ids, ascending, where a decision played
+	// in a match, whoever played it, is counted and costs at least the
+	// library's Error threshold (ADR-0046).
+	ErrorsAmong(ctx context.Context, scope string, ids []int64) ([]int64, error)
+
 	// PRByWindow is the PR of the filter's players over a sliding calendar
 	// window of `months` months (1 a month, 3 a quarter), one point per
 	// month from the first month with a counted decision to the last, each
