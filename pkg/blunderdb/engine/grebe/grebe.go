@@ -221,7 +221,10 @@ type CubeDecision struct {
 // Evaluator answers decisions one at a time. It holds scratch and a cache of
 // leaves and is not for concurrent use; the network and the bear-off tables are
 // shared between evaluators.
-type Evaluator struct{ searcher }
+type Evaluator struct {
+	searcher
+	turn frame // Roll's
+}
 
 // NewEvaluator loads what the engine needs, once per process, and returns an
 // evaluator.
@@ -442,15 +445,21 @@ func (b *board) after(hops []Move) ([26]int8, bool) {
 // repeats so that no error is ever read there. It is valued as the plays are, so
 // that it is their mean over the rolls.
 func (e *Evaluator) Cube(p *Position) (CubeDecision, bool, error) {
-	x, leafDecision := float32(cubeEfficiency), true
+	x, leafDecision := p.cubeModel()
+	return e.cube(p, cubePly, x, leafDecision)
+}
+
+// cubeModel is the cube's efficiency before the roll, and whether the leaves
+// take their own cube decision.
+func (p *Position) cubeModel() (x float32, leafDecision bool) {
 	switch {
 	case !p.stakes.mayDouble():
-		x = checkerEfficiency
+		return checkerEfficiency, true
 	case !p.board.contact() && (p.board.home(root) || p.board.home(foe)):
 		// The reference keeps its earlier leaves in the bear-off.
-		x, leafDecision = bearoffEfficiency, false
+		return bearoffEfficiency, false
 	}
-	return e.cube(p, cubePly, x, leafDecision)
+	return cubeEfficiency, true
 }
 
 // mayDouble reports whether the rules let the player on roll double.

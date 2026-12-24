@@ -1,11 +1,8 @@
 package rollout
 
 import (
-	"fmt"
-
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
 // maxHalfMoves ends an untruncated game that has not finished — a
@@ -59,51 +56,17 @@ type table struct {
 	// exec runs a batch's games; nil plays them on the rollout's own goroutines.
 	exec     Exec
 	settings Settings
-	bearoff  *race.TwoSided
+	// exact ends a game where the engine's two-sided table covers it.
+	exact  bool
+	engine *gameEngine
+	// done ends the evaluation in flight when the rollout is cancelled.
+	done <-chan struct{}
 }
 
 // outcome is one game of one branch.
 type outcome struct {
 	value   float64 // native, root's view, luck removed
 	chances [gammonnet.NumOutputs]float64
-}
-
-// worker plays games. It owns its searchers; nothing in it is shared.
-type worker struct {
-	t      *table
-	policy *gammonnet.Searcher // Settings.Ply: plays, cube actions, leaves
-	luck   *gammonnet.Searcher // 0-ply: the luck of each roll
-	cands  []gammonnet.Candidate
-}
-
-func newWorker(t *table) (*worker, error) {
-	policy, err := gammonnet.NewSearcher(gammonnet.DefaultConfig(t.settings.Ply))
-	if err != nil {
-		return nil, err
-	}
-	luck, err := gammonnet.NewSearcher(gammonnet.DefaultConfig(0))
-	if err != nil {
-		return nil, err
-	}
-	return &worker{t: t, policy: policy, luck: luck, cands: make([]gammonnet.Candidate, gammonnet.MaxPlays)}, nil
-}
-
-func (t *table) ownerView(c cubeState, mover uint8) gammonnet.CubeOwner {
-	switch c.owner {
-	case noOwner:
-		return gammonnet.CubeCentred
-	case int(mover):
-		return gammonnet.CubeOwned
-	}
-	return gammonnet.CubeOpponent
-}
-
-// state is the match as mover sees it at cube c; nil in money play.
-func (t *table) state(c cubeState, mover uint8) *gammonnet.MatchState {
-	if !t.match {
-		return nil
-	}
-	return &gammonnet.MatchState{AwayOnRoll: t.away[mover], AwayOpponent: t.away[1-mover], Cube: c.value, Crawford: t.crawford}
 }
 
 // toRoot turns a native value from mover's view into the root's.
@@ -117,17 +80,6 @@ func (t *table) toRoot(mover uint8, v float64, c cubeState) float64 {
 	v *= float64(c.value) / float64(t.rootCube)
 	if mover != t.root {
 		return -v
-	}
-	return v
-}
-
-// fromSearch turns a search value (money points per cube, or 2×MWC−1) into
-// the native scale of the same side.
-func (t *table) fromSearch(v float64) float64 {
-	if t.match {
-		// The compiler turns /2 into *0.5 and, once inlined, fuses it into a
-		// caller's 1 - x on arm64: the conversion keeps that product rounded.
-		return float64((v + 1) / 2)
 	}
 	return v
 }
@@ -147,53 +99,6 @@ func (t *table) canDouble(c cubeState, mover uint8) bool {
 	return c.value < maxMoneyCube
 }
 
-// configure aims s at mover's view of the cube and score. SearchConfig has
-// no Jacoby rule: the search values its leaves without it, as gammonNet's
-// own search does. Jacoby enters where the rollout settles a value itself —
-// the cube decision (decide), the truncation leaf and the final stake.
-func (t *table) configure(s *gammonnet.Searcher, ply int, c cubeState, mover uint8) error {
-	cfg := gammonnet.DefaultConfig(ply)
-	if st := t.state(c, mover); st != nil {
-		cfg.UseMatch = true
-		cfg.Match = *st
-	}
-	owner := t.ownerView(c, mover)
-	cfg.UseCube = true
-	cfg.CubeOwner = owner
-	cfg.CubeX = gammonnet.DefaultEfficiency(owner)
-	return s.Reconfigure(cfg)
-}
-
-// decide is mover's cube decision on probs, and the native value of the
-// position to mover once it is taken. noDouble forces the no-double value.
-func (t *table) decide(probs *[gammonnet.NumOutputs]float32, c cubeState, mover uint8, noDouble bool) (gammonnet.CubeAction, float64) {
-	owner := t.ownerView(c, mover)
-	st := t.state(c, mover)
-	eff := gammonnet.DefaultEfficiency(owner)
-	// Plain Decide, never the beaver rule (ADR-0060 rule 4): a beavered game
-	// would have to carry a 4c then 8c cube through a two-answer exchange the
-	// game loop does not model, so a rollout's double/take is without beaver
-	// even under has_beaver.
-	d, ok := gammonnet.Decide(probs, owner, st, eff, t.jacoby && owner == gammonnet.CubeCentred)
-	if !ok {
-		// A cube the model cannot price (beyond its horizon) is held dead.
-		if v, ok := gammonnet.Value(probs, owner, st, eff); ok {
-			return gammonnet.NoDouble, t.fromSearch(v)
-		}
-		return gammonnet.NoDouble, t.fromSearch(gammonnet.CubelessValue(probs, st))
-	}
-	if noDouble || !t.canDouble(c, mover) {
-		return gammonnet.NoDouble, d.EquityNoDouble
-	}
-	switch d.Action {
-	case gammonnet.DoubleTake:
-		return d.Action, d.EquityDoubleTake
-	case gammonnet.DoublePass:
-		return d.Action, d.EquityDoublePass
-	}
-	return d.Action, d.EquityNoDouble
-}
-
 // play runs one game of b with dice and returns its result in the root's
 // view, luck removed.
 //
@@ -204,8 +109,7 @@ func (t *table) decide(probs *[gammonnet.NumOutputs]float32, c cubeState, mover 
 // zero exactly, whatever the network's errors, because the mean is taken
 // over the very function evaluated at the actual roll: the correction
 // lowers the variance and never moves the mean.
-func (w *worker) play(b *branch, dice gameDice) (outcome, error) {
-	t := w.t
+func (t *table) play(w player, b *branch, dice gameDice) (outcome, error) {
 	pos := b.start
 	c := b.cube
 	luck := 0.0
@@ -215,31 +119,29 @@ func (w *worker) play(b *branch, dice gameDice) (outcome, error) {
 			return t.terminal(&pos, c, luck), nil
 		}
 		skipCube := ply == 0 && b.skipFirstCube
-		if v, chances, ok := t.exactBearoff(&pos, c, skipCube); ok {
-			return outcome{value: v - luck, chances: chances}, nil
-		}
-		truncated := t.settings.Truncation > 0 && ply >= t.settings.Truncation
-		if truncated || ply >= maxHalfMoves {
-			if err := t.configure(w.policy, t.settings.Ply, c, mover); err != nil {
+		if t.exact {
+			v, ok, err := w.exact(&pos, c, skipCube)
+			if err != nil {
 				return outcome{}, err
 			}
-			probs, ok := w.policy.Probs(&pos)
-			if !ok {
-				return outcome{}, fmt.Errorf("rollout: position not evaluable at the leaf")
+			if ok {
+				return outcome{value: t.toRoot(mover, v.value, c) - luck, chances: t.rootChances(&v.probs, mover)}, nil
 			}
-			_, v := t.decide(&probs, c, mover, skipCube)
-			return outcome{value: t.toRoot(mover, v, c) - luck, chances: t.rootChances(&probs, mover)}, nil
+		}
+		if (t.settings.Truncation > 0 && ply >= t.settings.Truncation) || ply >= maxHalfMoves {
+			v, err := w.cube(&pos, c, skipCube)
+			if err != nil {
+				return outcome{}, err
+			}
+			return outcome{value: t.toRoot(mover, v.value, c) - luck, chances: t.rootChances(&v.probs, mover)}, nil
 		}
 
 		if !skipCube && t.canDouble(c, mover) {
-			if err := t.configure(w.policy, t.settings.Ply, c, mover); err != nil {
+			v, err := w.cube(&pos, c, false)
+			if err != nil {
 				return outcome{}, err
 			}
-			probs, ok := w.policy.Probs(&pos)
-			if !ok {
-				return outcome{}, fmt.Errorf("rollout: position not evaluable for the cube")
-			}
-			switch action, _ := t.decide(&probs, c, mover, false); action {
+			switch v.action {
 			case gammonnet.DoubleTake:
 				c = cubeState{value: c.value * 2, owner: int(1 - mover)}
 			case gammonnet.DoublePass:
@@ -248,104 +150,15 @@ func (w *worker) play(b *branch, dice gameDice) (outcome, error) {
 		}
 
 		d1, d2 := dice.roll(ply)
-		if err := t.configure(w.luck, 0, c, mover); err != nil {
-			return outcome{}, err
-		}
-		mean, actual, best, moved, err := w.rollLuck(&pos, c, d1, d2)
+		mean, actual, next, err := w.roll(&pos, c, d1, d2)
 		if err != nil {
 			return outcome{}, err
 		}
 		if !t.withoutLuck {
 			luck += t.toRoot(mover, actual, c) - t.toRoot(mover, mean, c)
 		}
-
-		// At 0 ply the luck pass has already found the policy's play.
-		if t.settings.Ply > 0 {
-			if err := t.configure(w.policy, t.settings.Ply, c, mover); err != nil {
-				return outcome{}, err
-			}
-			cand, ok, err := w.policy.BestPlay(&pos, d1, d2)
-			if err != nil {
-				return outcome{}, err
-			}
-			moved = ok
-			best = cand.Play.Result
-		}
-		if moved {
-			pos = best
-		} else {
-			pos.Turn = 1 - pos.Turn
-		}
+		pos = next
 	}
-}
-
-// rollLuck values the 21 rolls from pos at 0 ply (the luck searcher already
-// aimed at mover and c): mean is their weighted average, actual the value of
-// (d1, d2), best the 0-ply play for (d1, d2) and moved false on a dance. The
-// rolls are summed in a fixed order, so the mean is the same bit for bit
-// wherever it is computed.
-func (w *worker) rollLuck(pos *gammonnet.Position, c cubeState, d1, d2 int) (mean, actual float64, best gammonnet.Position, moved bool, err error) {
-	t := w.t
-	hi, lo := d1, d2
-	if lo > hi {
-		hi, lo = lo, hi
-	}
-	sum := 0.0
-	danceValue, danceKnown := 0.0, false
-	for a := 1; a <= 6; a++ {
-		for b := 1; b <= a; b++ {
-			n, err := w.luck.Plays(pos, a, b, w.cands)
-			if err != nil {
-				return 0, 0, gammonnet.Position{}, false, err
-			}
-			var v float64
-			if n > 0 {
-				v = t.fromSearch(w.cands[0].Equity)
-			} else {
-				if !danceKnown {
-					if danceValue, err = w.danceValue(pos, c); err != nil {
-						return 0, 0, gammonnet.Position{}, false, err
-					}
-					danceKnown = true
-				}
-				v = danceValue
-			}
-			weight := 2.0
-			if a == b {
-				weight = 1
-			}
-			sum += float64(weight * v)
-			if a == hi && b == lo {
-				actual = v
-				if n > 0 {
-					best, moved = w.cands[0].Play.Result, true
-				}
-			}
-		}
-	}
-	return sum / 36, actual, best, moved, nil
-}
-
-// danceValue is the native value, to the mover, of passing: the opponent's
-// 0-ply cubeful value of the same board, negated.
-func (w *worker) danceValue(pos *gammonnet.Position, c cubeState) (float64, error) {
-	t := w.t
-	passed := *pos
-	passed.Turn = 1 - pos.Turn
-	probs, ok := w.luck.Probs(&passed)
-	if !ok {
-		return 0, fmt.Errorf("rollout: position not evaluable after a dance")
-	}
-	opp := passed.Turn
-	owner := t.ownerView(c, opp)
-	v, ok := gammonnet.Value(&probs, owner, t.state(c, opp), gammonnet.DefaultEfficiency(owner))
-	if !ok {
-		v = gammonnet.CubelessValue(&probs, t.state(c, opp))
-	}
-	if t.match {
-		return 1 - t.fromSearch(v), nil
-	}
-	return -v, nil
 }
 
 // rootChances turns a mover's distribution into the root's.
@@ -496,59 +309,4 @@ func homeBoard(p *gammonnet.Position, colour int) (home [6]int, allHome bool) {
 		}
 	}
 	return home, true
-}
-
-// exactBearoff values a pure bearoff the two-sided table covers, when both
-// sides have borne a checker off (the table is gammonless, so only then is
-// it exact). Money play reads the table's cubeful equities; at a match score
-// the table's exact winning chance goes through the cube model.
-func (t *table) exactBearoff(p *gammonnet.Position, c cubeState, noDouble bool) (float64, [gammonnet.NumOutputs]float64, bool) {
-	var chances [gammonnet.NumOutputs]float64
-	if t.bearoff == nil || p.Off[gammonnet.White] == 0 || p.Off[gammonnet.Black] == 0 {
-		return 0, chances, false
-	}
-	mover := p.Turn
-	us, ok1 := homeBoard(p, int(mover))
-	them, ok2 := homeBoard(p, int(1-mover))
-	if !ok1 || !ok2 || !t.bearoff.Covers(us, them) {
-		return 0, chances, false
-	}
-	e, err := t.bearoff.Lookup(us, them)
-	if err != nil {
-		return 0, chances, false
-	}
-	probs := [gammonnet.NumOutputs]float32{gammonnet.PWin: float32(e.WinProb)}
-	chances = t.rootChances(&probs, mover)
-
-	var v float64
-	if t.match {
-		_, v = t.decide(&probs, c, mover, noDouble)
-	} else {
-		v = moneyBearoffValue(e, t.ownerView(c, mover), noDouble || !t.canDouble(c, mover))
-	}
-	return t.toRoot(mover, v, c), chances, true
-}
-
-// moneyBearoffValue is the exact money value, per unit of cube, of a
-// bearoff to the side on roll, its cube decision taken optimally unless
-// noDouble.
-func moneyBearoffValue(e race.Entry, owner gammonnet.CubeOwner, noDouble bool) float64 {
-	state := race.CubeCentered
-	switch owner {
-	case gammonnet.CubeOwned:
-		state = race.CubeOwned
-	case gammonnet.CubeOpponent:
-		return e.Against
-	}
-	m := race.MoneyFromEntry(e, state)
-	if noDouble {
-		return m.NoDouble
-	}
-	switch m.Verdict {
-	case race.VerdictDoubleTake:
-		return m.DoubleTake
-	case race.VerdictDoublePass:
-		return m.DoublePass
-	}
-	return m.NoDouble
 }

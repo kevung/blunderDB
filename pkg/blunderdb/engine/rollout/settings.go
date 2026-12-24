@@ -10,12 +10,22 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
-// EngineVersion names this rollout as a Configuration (CONTEXT.md): the
-// rollout procedure on top of the gammonNet Configuration it plays with.
-// A change to the procedure that moves a number (dice, variance reduction,
-// cube policy, leaf valuation) bumps the first part; the second follows the
-// network.
-const EngineVersion = "blunderDB rollout v1 / " + gammonnet.EngineVersion
+// procedure names the rollout procedure. A change to it that moves a number
+// (dice, variance reduction, cube policy, leaf valuation) bumps it.
+const procedure = "blunderDB rollout v1 / "
+
+// EngineVersion names a gammonNet rollout as a Configuration (CONTEXT.md): the
+// procedure on top of the engine that plays with it.
+const EngineVersion = procedure + gammonnet.EngineVersion
+
+// EngineVersion names the Configuration of a rollout of these settings, its
+// engine included: rollouts two engines played are never one series.
+func (s Settings) EngineVersion() string {
+	if e, ok := engineNamed(s.Engine); ok {
+		return procedure + e.version
+	}
+	return procedure + s.Engine
+}
 
 // DefaultSeed is the seed a rollout uses when none is named, so the same
 // command on the same position prints the same numbers.
@@ -29,6 +39,8 @@ const maxGames = 36 * 36 * 36 * 16
 // result: two rollouts with equal Settings (Workers aside) on the same
 // position print the same numbers, bit for bit.
 type Settings struct {
+	// Engine plays the games and values their ends: "" for gammonNet, Grebe.
+	Engine string `json:"engine,omitempty"`
 	// Truncation is how many half-moves each game plays before its position
 	// is valued by the engine; 0 plays every game to its end. A game that
 	// reaches a bearoff the exact table covers stops there whatever this says.
@@ -41,7 +53,7 @@ type Settings struct {
 	// JSDLimit stops a candidate once its gap to the best, in standard
 	// deviations of the difference, reaches it; 0 never stops early.
 	JSDLimit float64 `json:"jsd_limit"`
-	// Ply is the gammonNet depth of every decision inside a game — plays,
+	// Ply is the engine's depth for every decision inside a game — plays,
 	// cube actions — and of the truncation leaf.
 	Ply int `json:"ply"`
 	// Candidates is how many plays a checker rollout rolls when none is
@@ -82,7 +94,10 @@ func Preset(name string) (Settings, bool) {
 
 // Validate refuses settings no rollout can honour.
 func (s Settings) Validate() error {
+	e, ok := engineNamed(s.Engine)
 	switch {
+	case !ok:
+		return fmt.Errorf("rollout: no engine %q", s.Engine)
 	case s.MaxGames < 1 || s.MaxGames > maxGames:
 		return fmt.Errorf("rollout: max games %d outside 1..%d", s.MaxGames, maxGames)
 	case s.MinGames < 0 || s.MinGames > s.MaxGames:
@@ -95,8 +110,8 @@ func (s Settings) Validate() error {
 		return fmt.Errorf("rollout: truncation %d is negative", s.Truncation)
 	case s.JSDLimit < 0:
 		return fmt.Errorf("rollout: JSD limit %g is negative", s.JSDLimit)
-	case s.Ply < 0 || s.Ply > gammonnet.MaxPly:
-		return fmt.Errorf("rollout: ply %d outside 0..%d", s.Ply, gammonnet.MaxPly)
+	case s.Ply < 0 || s.Ply > e.maxPly:
+		return fmt.Errorf("rollout: ply %d outside 0..%d", s.Ply, e.maxPly)
 	case s.Candidates < 0:
 		return fmt.Errorf("rollout: candidates %d is negative", s.Candidates)
 	case s.Workers < 0:
@@ -161,13 +176,13 @@ func (s Settings) signature(plays string) string {
 	}
 	return fmt.Sprintf("%s; cubeful; %s plays, cube and leaves; %s; variance reduction 1-ply; "+
 		"common quasi-random dice (2 plies); seed %d; games <= %d; stop %s; truncation %s; exact bearoff when covered",
-		EngineVersion, gammonnet.DepthLabel(s.Ply), plays, s.Seed, s.MaxGames, stop, trunc)
+		s.EngineVersion(), gammonnet.DepthLabel(s.Ply), plays, s.Seed, s.MaxGames, stop, trunc)
 }
 
 // ParseSpec reads settings from one line of text, the form `analyze --rollout`,
 // the /v1 routes and the MCP tool share: an optional preset name first
 // ("fast"/"rapide", "standard", or "custom"/"libre", which starts from fast),
-// then key=value overrides — games, min-games, truncation, jsd, ply,
+// then key=value overrides — engine, games, min-games, truncation, jsd, ply,
 // candidates, seed — separated by commas or spaces. "games" lowers min-games
 // with it, as the rollout command's --games does. The result is validated.
 func ParseSpec(spec string) (Settings, error) {
@@ -191,6 +206,14 @@ func ParseSpec(spec string) (Settings, error) {
 			continue
 		}
 		key = strings.ToLower(strings.TrimSpace(key))
+		if key == "engine" {
+			name, err := EngineSetting(value)
+			if err != nil {
+				return Settings{}, err
+			}
+			s.Engine = name
+			continue
+		}
 		if key == "jsd" {
 			v, err := strconv.ParseFloat(value, 64)
 			if err != nil {
@@ -224,7 +247,7 @@ func ParseSpec(spec string) (Settings, error) {
 		case "candidates":
 			s.Candidates = v
 		default:
-			return Settings{}, fmt.Errorf("rollout: unknown setting %q (games, min-games, truncation, jsd, ply, candidates, seed)", key)
+			return Settings{}, fmt.Errorf("rollout: unknown setting %q (engine, games, min-games, truncation, jsd, ply, candidates, seed)", key)
 		}
 	}
 	if err := s.Validate(); err != nil {
