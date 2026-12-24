@@ -11,7 +11,10 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/changeset"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/trash"
 )
@@ -188,6 +191,93 @@ func testJSONFormerAnalysis(t *testing.T, s storage.Storage) {
 		}
 		checkUpgraded(t, "stream", loadFormer(t, ctx, s, "", id), former)
 	}
+}
+
+// testFormerAnalysisKeepsItsErrors: a play evaluated by an earlier release keeps
+// the error its source measured before rounding, though the upgrade renames the
+// levels and ranks the plays again, whichever way it comes in and whether or
+// not another engine's verdict joins it.
+func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+	verdict := func(posID int64) {
+		t.Helper()
+		a := unevenAnalysis(gammonnet.EngineVersion, "2-ply", "2-ply", 0.12)
+		if err := rollouts.SaveValuedAnalysis(ctx, s, "", posID, &a, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(what string, matchID, posID int64) {
+		t.Helper()
+		losses, err := s.Stats().MatchDecisionLosses(ctx, "", matchID)
+		if err != nil || len(losses) != 1 || losses[0].ErrorMP == nil || *losses[0].ErrorMP != unevenError {
+			t.Errorf("%s: the play costs %+v (%v), want %d mp", what, losses, err, unevenError)
+		}
+		depth := map[string]string{}
+		for _, m := range engine.ReferenceCheckerMoves(loadFormer(t, ctx, s, "", posID)) {
+			depth[m.Move] = m.AnalysisDepth
+		}
+		if depth["8/6 6/4"] != "Rollout" || depth[unevenPlayed] != "XG Roller+" {
+			t.Errorf("%s: levels %v", what, depth)
+		}
+	}
+	former := func() (matchID, posID int64) {
+		t.Helper()
+		matchID, posID = unevenMatch(t, s)
+		if err := storage.SaveMergedAnalysis(ctx, s.Analyses(), "", posID, unevenAnalysis("XG", "100", "XG Roller", 0)); err != nil {
+			t.Fatal(err)
+		}
+		return matchID, posID
+	}
+	drop := func(matchID int64) {
+		t.Helper()
+		if err := s.Matches().DeleteCascade(ctx, "", matchID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	matchID, posID := former()
+	entry, err := trash.Match(ctx, s, "", matchID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, err := s.Trash().Load(ctx, "", entry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if entry, err = s.Trash().Put(ctx, "", e.Kind, e.Label, unstamp(t, compact(t, e.Payload))); err != nil {
+		t.Fatal(err)
+	}
+	restored, err := trash.Restore(ctx, s, "", entry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	matchID = restored.ID
+	posID = 0
+	for mv, err := range s.Matches().MovesByMatch(ctx, "", matchID) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		posID = mv.PositionID
+	}
+	check("restored", matchID, posID)
+	verdict(posID)
+	check("restored, then a verdict", matchID, posID)
+	drop(matchID)
+
+	matchID, posID = former()
+	var stream bytes.Buffer
+	if err := (ingest.JSONExporter{S: s}).Export(ctx, "", &stream, ingest.ExportOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	drop(matchID)
+	matchID, posID = unevenMatch(t, s)
+	if _, err := (ingest.JSONImporter{S: s}).Import(ctx, "", ingest.Source{Reader: bytes.NewReader(unstamp(t, stream.Bytes()))}, nil); err != nil {
+		t.Fatal(err)
+	}
+	check("streamed", matchID, posID)
+	verdict(posID)
+	check("streamed, then a verdict", matchID, posID)
+	drop(matchID)
 }
 
 // CheckChangeSetFormerAnalysis: a peer of an earlier release sends an analysis
