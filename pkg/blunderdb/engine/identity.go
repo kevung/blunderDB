@@ -155,9 +155,11 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 		out.PlayedCubeActions = []string{out.PlayedCubeAction}
 	}
 	out.PlayedMove, out.PlayedCubeAction = "", ""
+	// Ranked before it becomes a source: its errors are measured from
+	// equities no store has rounded yet.
+	rankVerdict(out.CheckerAnalysis)
 	if existing == nil {
 		out.AllCheckerAnalyses = MergeAnalysisCheckerSources(nil, &out)
-		rankVerdict(out.CheckerAnalysis)
 		return out
 	}
 
@@ -188,9 +190,6 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 			return boolRank(id.Owns(a.AnalysisEngine)) - boolRank(id.Owns(b.AnalysisEngine))
 		})
 		SortCheckerSources(out.AllCheckerAnalyses)
-	}
-	if kept.CheckerAnalysis == nil || out.CheckerAnalysis != kept.CheckerAnalysis {
-		rankVerdict(out.CheckerAnalysis)
 	}
 
 	verdictCube := out.DoublingCubeAnalysis

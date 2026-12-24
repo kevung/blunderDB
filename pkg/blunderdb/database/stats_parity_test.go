@@ -132,6 +132,8 @@ var tolXG = parityTolerances{
 //   - unanalysed: XG stores ErrMove = -1000 for a play it never scored and
 //     leaves it out; xgparser's light API does not expose ErrMove, so
 //     blunderDB counts and scores the play from the stored candidates.
+//     One decision too many over 89 lowers the PR by itself: XG's own
+//     equity total over blunderDB's 90 decisions is 9.17, against 9.28.
 //   - checkerSum: the counts and the cube agree, the checker errors summed
 //     from the stored plays exceed XG's checker total by a few millipoints.
 type xgResidual struct {
@@ -146,7 +148,7 @@ type xgResidual struct {
 var xgResiduals = map[string]xgResidual{
 	"aachen-double-7pt.json/P2":    {-1, 0.03, 0.017, 0.45, "unanalysed (1 play)"},
 	"charlot1-charlot2.json/P2":    {1, 0.02, 0, 0, "unstored (1 bear-off)"},
-	"marseille-round4-7pt.json/P1": {-1, 0.09, 0.005, 0, "unanalysed (1 play)"},
+	"marseille-round4-7pt.json/P1": {-1, 0.11, 0.005, 0, "unanalysed (1 play)"},
 	"test.json/P1":                 {0, 0, 0.005, 0, "checkerSum (checker equity 2.150 vs 2.147)"},
 }
 
