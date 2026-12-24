@@ -9,11 +9,11 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
-	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -22,9 +22,10 @@ import (
 // query is "no analysis row, or one without any evaluation". It lives on *Database so the CLI shares
 // it; gui.App wraps it for progress and cancellation.
 //
-// AnalyzeMissing, AnalyzeStale and AnalyzeMatch run it on any engine; they are
-// functions, not methods, because every method of *Database is bound to the
-// frontend. The GammonNet methods are the same batch at a number of plies.
+// Analyze runs it on any engine and any batch.Scope; AnalyzeMissing, AnalyzeStale
+// and AnalyzeMatch name the usual ones. They are functions, not methods, because
+// every method of *Database is bound to the frontend. The GammonNet methods are
+// the same batch at a number of plies.
 
 // CountPositionsWithoutAnalysis reports how many positions have no analysis
 // row, or only an empty one — the batch's known-in-advance total.
@@ -34,13 +35,64 @@ func (d *Database) CountPositionsWithoutAnalysis() (int, error) {
 	return d.store.Analyses().CountWithoutAnalysis(context.Background(), "")
 }
 
-// positionIDsWithoutAnalysis snapshots the ids to process — a snapshot, not a
-// cursor, so the batch's own writes cannot reappear. A fresh call finds what
-// is still missing: ADR-0013's resume, with no journal.
-func (d *Database) positionIDsWithoutAnalysis() ([]int64, error) {
-	d.mu.RLock()
-	defer d.mu.RUnlock()
-	return d.store.Analyses().WithoutAnalysisIDs(context.Background(), "")
+// AnalysisRun is one batch: what it works on, the engine that evaluates it and
+// what the caller follows it with. Every func may be nil.
+type AnalysisRun struct {
+	Scope    batch.Scope
+	Settings analyst.Settings
+	// Jobs is the number of goroutines, NumCPU when 0 or less.
+	Jobs int
+	// Yield is called by each goroutine before each position; it blocks while
+	// the caller gives priority elsewhere.
+	Yield func()
+	// Progress runs on the single writer goroutine with a monotone count of
+	// positions PROCESSED (evaluated, refused and failed alike).
+	Progress func(done, total int)
+	// Record, when not nil, receives the outcome of each position.
+	Record *batch.Record
+}
+
+// Analyze runs r on the open library. The job slot comes first: a queued batch
+// may wait behind another job, and must list the positions as they are once it
+// runs. A fresh call finds what is still to do: ADR-0013's resume, with no
+// journal.
+func Analyze(ctx context.Context, d *Database, r AnalysisRun) (GammonNetBatchSummary, error) {
+	release, err := d.acquireJob(ctx, JobGammonNet, nil)
+	if err != nil {
+		return GammonNetBatchSummary{}, err
+	}
+	defer release()
+	gen := d.currentGeneration()
+	st, err := d.openStore("analysis batch")
+	if err != nil {
+		return GammonNetBatchSummary{}, err
+	}
+	work, err := batch.Gather(ctx, st, "", r.Scope, r.Settings)
+	if err != nil {
+		return GammonNetBatchSummary{}, err
+	}
+	return d.analyzeWork(ctx, gen, work, r)
+}
+
+// GatherAnalysis lists the positions Analyze would evaluate for scope now. It
+// reads the backend's own pool, without d.mu: a stale scan can last minutes, and
+// the read lock held for as long would stall every write.
+func GatherAnalysis(ctx context.Context, d *Database, scope batch.Scope, settings analyst.Settings) ([]int64, error) {
+	st, err := d.openStore("analyses to run")
+	if err != nil {
+		return nil, err
+	}
+	work, err := batch.Gather(ctx, st, "", scope, settings)
+	return work.IDs, err
+}
+
+// ErrorsAmong is batch.ErrorsAmong on the open library.
+func ErrorsAmong(ctx context.Context, d *Database, ids []int64) ([]int64, error) {
+	st, err := d.openStore("errors among analyses")
+	if err != nil {
+		return nil, err
+	}
+	return batch.ErrorsAmong(ctx, st, "", ids)
 }
 
 // AnalyzeMissing writes the analysis settings asks for on every position that
@@ -55,28 +107,8 @@ func (d *Database) positionIDsWithoutAnalysis() ([]int64, error) {
 // interrupted positions are left unwritten. Each goroutine calls yield before
 // each position, which blocks while the caller gives priority elsewhere; the
 // batch thus yields within at most jobs positions.
-//
-// onProgress runs on the single writer goroutine with a monotone count of
-// positions PROCESSED (evaluated, refused and failed alike).
 func AnalyzeMissing(ctx context.Context, d *Database, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	return d.runAnalysisBatch(ctx, d.positionIDsWithoutAnalysis, settings, jobs, yield, onProgress)
-}
-
-// runAnalysisBatch takes the job slot, then lists the positions gather finds
-// and analyses them. The slot comes first: a queued batch may wait behind
-// another job, and must list the positions as they are once it runs.
-func (d *Database) runAnalysisBatch(ctx context.Context, gather func() ([]int64, error), settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	release, err := d.acquireJob(ctx, JobGammonNet, nil)
-	if err != nil {
-		return GammonNetBatchSummary{}, err
-	}
-	defer release()
-	gen := d.currentGeneration()
-	ids, err := gather()
-	if err != nil {
-		return GammonNetBatchSummary{}, err
-	}
-	return d.analyzeIDs(ctx, gen, ids, settings, jobs, yield, onProgress)
+	return Analyze(ctx, d, AnalysisRun{Settings: settings, Jobs: jobs, Yield: yield, Progress: onProgress})
 }
 
 // AnalyzeMissingWithGammonNet is AnalyzeMissing at ply plies.
@@ -84,9 +116,9 @@ func (d *Database) AnalyzeMissingWithGammonNet(ctx context.Context, ply, pruneK,
 	return AnalyzeMissing(ctx, d, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
 }
 
-// StaleAnalysisIDs is rollouts.StaleAnalysisIDs on the open library.
+// StaleAnalysisIDs is batch.StaleAnalysisIDs on the open library.
 func StaleAnalysisIDs(d *Database, settings analyst.Settings) ([]int64, error) {
-	return rollouts.StaleAnalysisIDs(context.Background(), d.store, "", settings)
+	return GatherAnalysis(context.Background(), d, batch.Scope{Cover: batch.Stale}, settings)
 }
 
 // CountPositionsWithStaleGammonNet is how many positions
@@ -99,14 +131,10 @@ func (d *Database) CountPositionsWithStaleGammonNet(ply int) (int, error) {
 // StaleEngineIDs lists the positions whose analysis by an engine is outdated at
 // one of its levels (analyst.Choice; "" is the default engine and its default
 // level): one scan gives the Maintenance tab both the count and the list its
-// click opens. The scan reads the backend's own pool, without d.mu: held for
-// minutes, the read lock would stall every write.
+// click opens.
 func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
 	settings, err := analyst.Choice{Engine: engineName, Level: level, Batch: true}.Choose(gammonnet.DefaultPly, 0)
 	if err != nil {
-		return nil, err
-	}
-	if _, err := d.openStore("stale analyses"); err != nil {
 		return nil, err
 	}
 	return StaleAnalysisIDs(d, settings)
@@ -119,31 +147,13 @@ func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
 // AnalyzeMissing; a separate pass so ADR-0013 is never read as licensing a
 // general re-analysis switch.
 func AnalyzeStale(ctx context.Context, d *Database, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	gather := func() ([]int64, error) { return StaleAnalysisIDs(d, settings) }
-	return d.runAnalysisBatch(ctx, gather, settings, jobs, yield, onProgress)
+	return Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Cover: batch.Stale}, Settings: settings, Jobs: jobs, Yield: yield, Progress: onProgress})
 }
 
 // AnalyzeStaleGammonNet is AnalyzeStale at ply plies.
 func (d *Database) AnalyzeStaleGammonNet(ctx context.Context, ply, pruneK, candidates, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
 	return AnalyzeStale(ctx, d, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
 }
-
-// gammonNetOutcome is what the batch decided
-// happened to one position, once a write (if any) has been attempted.
-type gammonNetOutcome int
-
-const (
-	// gnEvaluated: a new analysis was computed and written.
-	gnEvaluated gammonNetOutcome = iota
-	// gnRefused: nothing to write, and not a failure — a dance or
-	// analyst.ErrNotEvaluable (score beyond the MET, cube state declined).
-	// Kept apart from gnFailed so it is not retried as a failure forever.
-	gnRefused
-	// gnFailed: the position could not be loaded, could not be evaluated for
-	// a reason other than ErrNotEvaluable, or its analysis could not be
-	// saved. Retried on the next run, unchanged.
-	gnFailed
-)
 
 // GammonNetBatchSummary is a batch's outcome: Evaluated got a new analysis,
 // Refused were legitimately skipped (not an error), Failed are retried next
@@ -180,11 +190,13 @@ func (s GammonNetBatchSummary) Processed() int {
 type gammonNetBatchResult struct {
 	id       int64
 	analysis *PositionAnalysis
-	outcome  gammonNetOutcome
+	outcome  batch.Outcome
 	reason   analyst.Reason
+	// known: an earlier pass refused the position already.
+	known bool
 }
 
-// analyzeIDs is the batch every pass runs: jobs goroutines take ids
+// analyzeWork is the batch every pass runs: r.Jobs goroutines take ids
 // from a shared counter, each reusing ONE evaluator (megabytes to allocate;
 // what it keeps warm cannot change an answer). Its caller holds the job slot.
 //
@@ -193,7 +205,8 @@ type gammonNetBatchResult struct {
 //
 // A cancelled run starts no further position, interrupts the searches in
 // flight and writes the results already computed.
-func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
+func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work, r AnalysisRun) (GammonNetBatchSummary, error) {
+	ids, settings, jobs, yield, onProgress := work.IDs, r.Settings, r.Jobs, r.Yield, r.Progress
 	// Before the empty return: an unknown engine or level is an error even
 	// when there is nothing to analyse.
 	eng, _, err := settings.Resolve()
@@ -302,32 +315,38 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 						own, ownUnbind = s, u
 					}
 				}
-				pos, known := positionsByID[id], false
+				pos, mine := positionsByID[id], work.SettingsFor(id, settings)
 				var analysis *PositionAnalysis
-				if known = pos != nil && refused.Known(library, *pos, settings, metID); !known {
-					analysis, err = analyzeOne(pos, own, met, settings, played[id])
+				var why analyst.Reason
+				known := false
+				if pos != nil {
+					why, known = refused.Known(library, *pos, mine, metID)
+				}
+				if !known {
+					analysis, err = analyzeOne(pos, own, met, mine, played[id])
+					why = analyst.RefusalReason(err)
 				}
 				ownUnbind()
 				release()
 				if analyst.IsCanceled(err) {
 					return // not a failure: the position is picked up on the next run
 				}
-				outcome := gnEvaluated
+				outcome := batch.Evaluated
 				switch {
 				case known:
-					outcome = gnRefused
+					outcome = batch.Refused
 				case errors.Is(err, analyst.ErrNotEvaluable):
-					outcome = gnRefused
+					outcome = batch.Refused
 				case err != nil:
-					outcome = gnFailed
+					outcome = batch.Failed
 					slog.Warn("analysis batch: evaluating a position failed", "engine", eng.Identity().Version, "position_id", id, "error", err)
 				case analysis == nil:
-					outcome = gnRefused
+					outcome = batch.Refused
 				}
-				if outcome == gnRefused && !known {
-					refused.Note(library, *pos, settings, metID)
+				if outcome == batch.Refused && !known {
+					refused.Note(library, *pos, mine, metID, why)
 				}
-				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome, reason: analyst.RefusalReason(err)}
+				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome, reason: why, known: known}
 			}
 		}()
 	}
@@ -341,27 +360,33 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 	done := 0
 	for res := range results {
 		outcome := res.outcome
-		if outcome == gnEvaluated {
+		if outcome == batch.Evaluated {
 			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
 			// A write failure is a skip like an evaluation failure: the
 			// position is picked up again on the next run.
 			if err := d.saveAnalysisAt(gen, res.id, *res.analysis, by, eng); err != nil {
-				outcome = gnFailed
+				outcome = batch.Failed
 				slog.Warn("analysis batch: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.id, "error", err)
 			}
 		}
 
 		switch outcome {
-		case gnEvaluated:
+		case batch.Evaluated:
 			summary.Evaluated++
 			if analyst.ByRecourse(settings, res.analysis) {
 				summary.Recourse++
 			}
-		case gnRefused:
+		case batch.Refused:
 			summary.Refused++
-			summary.Refusals.Count(res.reason)
-		case gnFailed:
+			if !res.known {
+				summary.Refusals.Count(res.reason)
+			}
+		case batch.Failed:
 			summary.Failed++
+		}
+
+		if r.Record != nil {
+			r.Record.Note(res.id, outcome, res.reason)
 		}
 
 		// Monotone over positions PROCESSED, failures and refusals included,
@@ -395,35 +420,22 @@ func analyzeOne(pos *Position, ev analyst.Evaluator, met *engine.MET, settings a
 	return analyst.Analyze(ev, *pos, met, settings, played...)
 }
 
-// positionIDsWithoutAnalysisForMatch is positionIDsWithoutAnalysis narrowed
-// to the positions one match walks through, each once
-// (storage.AnalysisStore.WithoutAnalysisIDsInMatch). A Position shared with
-// another match is analysed all the same — by the gap rule (ADR-0013) it gets
-// the write a full sweep would give.
-func (d *Database) positionIDsWithoutAnalysisForMatch(matchID int64) ([]int64, error) {
-	d.mu.RLock()
-	defer d.mu.RUnlock()
-	return d.store.Analyses().WithoutAnalysisIDsInMatch(context.Background(), "", matchID)
-}
-
 // CountMatchPositionsToAnalyze is how many of this match's positions have no
 // analysis. An unfinished analysis is this count being nonzero, never a
 // stored flag (ADR-0045 §8).
 func (d *Database) CountMatchPositionsToAnalyze(matchID int64) (int, error) {
-	ids, err := d.positionIDsWithoutAnalysisForMatch(matchID)
-	if err != nil {
-		return 0, err
-	}
-	return len(ids), nil
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	ids, err := d.store.Analyses().WithoutAnalysisIDsInMatch(context.Background(), "", matchID)
+	return len(ids), err
 }
 
 // AnalyzeMatch is AnalyzeMissing scoped to one match (ADR-0045 §8), same
-// contract, so a corrected transcription analyses only what changed.
-// Deliberately not an optional match id on the library batch: a "0 means
-// everything" sentinel is how a scoped batch silently becomes a full one.
+// contract, so a corrected transcription analyses only what changed. A position
+// shared with another match is analysed all the same. A match id of 0 is an
+// error (batch.Scope.Validate), never the whole library.
 func AnalyzeMatch(ctx context.Context, d *Database, matchID int64, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	gather := func() ([]int64, error) { return d.positionIDsWithoutAnalysisForMatch(matchID) }
-	return d.runAnalysisBatch(ctx, gather, settings, jobs, yield, onProgress)
+	return Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Matches: []int64{matchID}}, Settings: settings, Jobs: jobs, Yield: yield, Progress: onProgress})
 }
 
 // AnalyzeMatchWithGammonNet is AnalyzeMatch at ply plies.

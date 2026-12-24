@@ -80,6 +80,8 @@ type App struct {
 	gnBatchDone chan struct{}
 	// gnBatchGroup is the library group the batch in flight analyses, 0 when none.
 	gnBatchGroup int
+	// analyses is what the analysis tasks listed work on and did (analyses.go).
+	analyses analysisRuns
 	// closing is set once shutdown has stopped the jobs.
 	closing atomic.Bool
 
@@ -135,7 +137,12 @@ const blunderCountReadyEvent = "library:blunder-count-ready"
 // NewApp creates a new App application struct.
 func NewApp(db *database.Database) *App {
 	a := &App{db: db}
-	a.jobs = jobs.New(func(name string, payload any) { a.emitBatch(name, payload) })
+	a.jobs = jobs.New(func(name string, payload any) {
+		if removed, ok := payload.(map[string]int64); ok && name == jobs.EventRemoved {
+			a.analyses.forget(removed["id"])
+		}
+		a.emitBatch(name, payload)
+	})
 	a.imports.reg = a.jobs
 	a.mcp.engine.db = db
 	a.display.engine.db = db

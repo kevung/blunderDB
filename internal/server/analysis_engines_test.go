@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/internal/server/middleware"
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
@@ -25,11 +27,11 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 	fake := analysttest.Register(t, &analysttest.Fake{})
 	ctx := context.Background()
 	srv, s := newGammonNetTestServer(t)
-	sweep := func(level string, gather gammonnetGather) string {
+	sweep := func(level string, cover batch.Cover) string {
 		req := httptest.NewRequest(http.MethodPost, "/", nil)
 		req.Header.Set(middleware.TenantHeader, "1")
 		rec := httptest.NewRecorder()
-		srv.runAnalysisSweep(rec, req, analyst.Settings{Engine: analysttest.Name, Level: level}, gather)
+		srv.runAnalysisSweep(rec, req, analyst.Settings{Engine: analysttest.Name, Level: level}, batch.Scope{Cover: cover})
 		return rec.Body.String()
 	}
 
@@ -46,12 +48,10 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 		t.Fatal(err)
 	}
 	stale := func(level string) string {
-		return sweep(level, gammonnetPositionsWithStaleAnalysis)
+		return sweep(level, batch.Stale)
 	}
 
-	missing := sweep("Quick", func(ctx context.Context, st storage.Storage, scope string, _ analyst.Settings) ([]domain.Position, error) {
-		return gammonnetPositionsWithoutAnalysis(ctx, st, scope)
-	})
+	missing := sweep("Quick", batch.Missing)
 	if !strings.Contains(missing, `"evaluated":1`) {
 		t.Fatalf("filling the gap: %s", missing)
 	}
@@ -247,5 +247,48 @@ func TestSweepsScoreEveryPlayedMove(t *testing.T) {
 		if judged < step.least {
 			t.Fatalf("%s: %d played moves looked at", step.path, judged)
 		}
+	}
+}
+
+// A request narrows the sweep, adds the engine beside another source, and gets
+// the errors found back; what it cannot mean is a 400, not the whole library.
+func TestSweepScopes(t *testing.T) {
+	analysttest.Register(t, &analysttest.Fake{})
+	ctx := context.Background()
+	srv, s := newGammonNetTestServer(t)
+	var ids []int64
+	for i := range 2 {
+		p := bearoffRacePosition()
+		p.Board.Points[1].Checkers, p.Board.Points[2].Checkers = 1+i, 2-i
+		id, err := s.Positions().Save(ctx, "1", &p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	post := func(route, body string) string {
+		req := httptest.NewRequest(http.MethodPost, route, strings.NewReader(body))
+		req.Header.Set(middleware.TenantHeader, "1")
+		rec := httptest.NewRecorder()
+		srv.Handler().ServeHTTP(rec, req)
+		return rec.Body.String()
+	}
+	one := fmt.Sprintf(`"positions":[%d]`, ids[0])
+	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"gammonNet",`+one+`}`); !strings.Contains(out, `"evaluated":1`) || !strings.Contains(out, `"errorIds":[]`) {
+		t.Fatalf("one position: %s", out)
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake",`+one+`}`); !strings.Contains(out, `"total":0`) {
+		t.Errorf("an analysed position is no gap: %s", out)
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake","cover":"other",`+one+`}`); !strings.Contains(out, `"evaluated":1`) {
+		t.Errorf("beside gammonNet: %s", out)
+	}
+	for _, body := range []string{`{"cover":"stale"}`, `{"cover":"all"}`, `{"matches":[0]}`, `{"query":"nonsense!!"}`, `{"matches":[1],"query":"nd"}`} {
+		if out := post("/v1/gammonnet.analyzeMissing", body); !strings.Contains(out, `"invalid`) {
+			t.Errorf("%s: %s, want a refusal", body, out)
+		}
+	}
+	if out := post("/v1/gammonnet.sweepStale", `{"cover":"missing"}`); !strings.Contains(out, `"invalid`) {
+		t.Errorf("sweepStale fills no gap: %s", out)
 	}
 }

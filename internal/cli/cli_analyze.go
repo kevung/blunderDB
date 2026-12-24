@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
@@ -25,7 +26,7 @@ var NumCPU = runtime.NumCPU
 // older EngineVersion or a different depth than --ply now asks for. The same
 // query/evaluate/write loop the GUI's auto-after-import trigger, its
 // "analyze now" button, and its "re-analyse stale positions" button use
-// (database.AnalyzeMissing / database.AnalyzeStale); a
+// (database.Analyze, over the batch.Scope the flags describe); a
 // CLI run has no interactive evaluation to yield to, so it passes no yield
 // func and simply runs at full speed, on --jobs cores at once.
 func (cli *CLI) runAnalyze(args []string) error {
@@ -40,12 +41,15 @@ func (cli *CLI) runAnalyze(args []string) error {
 	candidates := analyzeCmd.Int("candidates", 10, "Candidate moves kept per checker decision")
 	jobs := analyzeCmd.Int("jobs", NumCPU(), "Positions analysed in parallel (one CPU each)")
 	stale := analyzeCmd.Bool("stale", false, "Re-analyse positions whose analysis by the engine is outdated, instead of filling gaps")
-	matchID := analyzeCmd.Int64("match", 0, "Restrict the sweep to one match's positions (0 = the whole library)")
+	matchIDs := analyzeCmd.String("match", "", "Restrict the sweep to the positions of these matches, comma-separated ids (none = the whole library)")
+	tournamentIDs := analyzeCmd.String("tournament", "", "Restrict the sweep to the positions of these tournaments' matches, comma-separated ids")
+	positionIDs := analyzeCmd.String("position", "", "Restrict the sweep to these positions, comma-separated ids")
+	others := analyzeCmd.Bool("others", false, "Also analyse the positions another source analysed and the engine did not; its analysis stays")
 	compare := analyzeCmd.Bool("compare", false, "Compare gammonNet against the imported analyses instead of writing anything")
 	limit := analyzeCmd.Int("limit", 0, "With --compare: stop after this many positions (0 = all)")
 	format := analyzeCmd.String("format", "text", "Output format: text or json")
 	rolloutSpec := analyzeCmd.String("rollout", "", "Roll out the positions --query selects instead: a preset (fast, standard) or custom settings, e.g. 'standard' or 'games=648,truncation=0,ply=1'")
-	query := analyzeCmd.String("query", "", "With --rollout: the positions to roll out, in the search query language (see search --query-help); empty means every position")
+	query := analyzeCmd.String("query", "", "Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); empty means every position")
 
 	analyzeCmd.Usage = func() { cli.printAnalyzeUsage(analyzeCmd) }
 
@@ -77,31 +81,46 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 
 	if *rolloutSpec != "" {
-		if *stale || *compare || *matchID != 0 {
-			return fmt.Errorf("--rollout is its own sweep, narrowed by --query: it does not combine with --stale, --compare or --match")
+		if *stale || *compare || *others || *matchIDs+*tournamentIDs+*positionIDs != "" {
+			return fmt.Errorf("--rollout is its own sweep, narrowed by --query: it does not combine with --stale, --compare, --others, --match, --tournament or --position")
 		}
 		if err := cli.initDatabase(*dbPath); err != nil {
 			return err
 		}
 		return cli.runAnalyzeRollout(*rolloutSpec, *query, *jobs, text)
 	}
-	if *query != "" {
-		return fmt.Errorf("--query narrows a --rollout sweep; give --rollout")
-	}
 
 	if *compare && *stale {
 		return fmt.Errorf("--compare and --stale ask different questions: --compare writes nothing, --stale rewrites; pick one")
 	}
-	// --match narrows "positions with no analysis"; --stale and --compare
-	// both look at positions that HAVE one, so neither has a narrowing to
-	// combine with. Refused rather than silently ignored: a scope the user
-	// asked for and did not get is the kind of surprise that ends in a
-	// library swept by accident.
-	if *matchID != 0 && (*stale || *compare) {
-		return fmt.Errorf("--match narrows the gap-filling sweep; it means nothing with --stale or --compare")
+	scope := batch.Scope{Query: *query, Cover: batch.Missing}
+	for _, l := range []struct {
+		name string
+		text string
+		ids  *[]int64
+	}{{"match", *matchIDs, &scope.Matches}, {"tournament", *tournamentIDs, &scope.Tournaments}, {"position", *positionIDs, &scope.Positions}} {
+		if *l.ids, err = parseIDList(l.text); err != nil {
+			return fmt.Errorf("--%s: %w", l.name, err)
+		}
+		if l.text != "" && len(*l.ids) == 0 {
+			return fmt.Errorf("--%s names no id", l.name)
+		}
 	}
-	if *matchID < 0 {
-		return fmt.Errorf("--match takes a match id, got %d", *matchID)
+	switch {
+	case *stale && *others:
+		return fmt.Errorf("--stale refreshes the engine's own analyses, --others adds the engine beside other sources; pick one")
+	case *stale:
+		scope.Cover = batch.Stale
+	case *others:
+		scope.Cover = batch.Other
+	}
+	if err := scope.Validate(); err != nil {
+		return err
+	}
+	// Refused rather than silently ignored: --compare would answer for the
+	// whole library.
+	if *compare && (*others || !scope.Library()) {
+		return fmt.Errorf("--compare reads the whole library: it combines with no --match, --tournament, --position, --query or --others")
 	}
 
 	if err := cli.initDatabase(*dbPath); err != nil {
@@ -112,46 +131,31 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return cli.runAnalyzeCompare(ply, settings.PruneK, *candidates, *jobs, *limit, text)
 	}
 
-	var total int
-	switch {
-	case *stale:
-		var ids []int64
-		ids, err = database.StaleAnalysisIDs(cli.db, settings)
-		total = len(ids)
-	case *matchID != 0:
-		total, err = cli.db.CountMatchPositionsToAnalyze(*matchID)
-	default:
-		total, err = cli.db.CountPositionsWithoutAnalysis()
-	}
+	todo, err := database.GatherAnalysis(context.Background(), cli.db, scope, settings)
 	if err != nil {
 		return fmt.Errorf("counting positions to analyze: %w", err)
 	}
+	total := len(todo)
 	if total == 0 {
 		if text {
-			switch {
-			case *stale:
+			if *stale {
 				fmt.Fprintln(cli.stdout(), "Nothing to do: no "+settings.Engine+" analysis is stale at this depth.")
-			case *matchID != 0:
-				fmt.Fprintf(cli.stdout(), "Nothing to do: every position of match %d already has an analysis.\n", *matchID)
-			default:
-				fmt.Fprintln(cli.stdout(), "Nothing to do: every position already has an analysis.")
+			} else {
+				fmt.Fprintf(cli.stdout(), "Nothing to do: every position%s already has an analysis%s.\n", describeReach(scope), describeCover(scope, settings))
 			}
 			return nil
 		}
-		return cli.printJSON(analyzeResult{Stale: *stale, MatchID: *matchID, Jobs: *jobs}.with(settings))
+		return cli.printJSON(analyzeResult{Jobs: *jobs}.with(settings, scope))
 	}
 	if *jobs < 1 {
 		*jobs = 1
 	}
 	verb := "Analyzing"
-	switch {
-	case *stale:
+	if *stale {
 		verb = "Re-analyzing stale"
-	case *matchID != 0:
-		verb = fmt.Sprintf("Analyzing match %d:", *matchID)
 	}
 	if text {
-		fmt.Fprintf(cli.stdout(), "%s %d position(s) with %s (%s, %d job(s))...\n", verb, total, settings.Engine, describeLevel(settings), *jobs)
+		fmt.Fprintf(cli.stdout(), "%s %d position(s)%s with %s (%s, %d job(s))...\n", verb, total, describeReach(scope), settings.Engine, describeLevel(settings), *jobs)
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -184,27 +188,28 @@ func (cli *CLI) runAnalyze(args []string) error {
 		lastReported = pct
 	}
 
-	var summary database.GammonNetBatchSummary
-	switch {
-	case *stale:
-		summary, err = database.AnalyzeStale(ctx, cli.db, settings, *jobs, nil, onProgress)
-	case *matchID != 0:
-		summary, err = database.AnalyzeMatch(ctx, cli.db, *matchID, settings, *jobs, nil, onProgress)
-	default:
-		summary, err = database.AnalyzeMissing(ctx, cli.db, settings, *jobs, nil, onProgress)
-	}
+	var record batch.Record
+	summary, err := database.Analyze(ctx, cli.db, database.AnalysisRun{
+		Scope: scope, Settings: settings, Jobs: *jobs, Progress: onProgress, Record: &record,
+	})
 	cancelled := ctx.Err() != nil && err != nil
 	if err != nil && !cancelled {
 		return fmt.Errorf("analyze failed: %w", err)
 	}
 
+	// Of an interrupted run too: what it wrote is there to be read.
+	found, err := database.ErrorsAmong(context.Background(), cli.db, record.IDs(batch.PartEvaluated))
+	if err != nil {
+		return fmt.Errorf("reading the errors found: %w", err)
+	}
+
 	if !text {
 		return cli.printJSON(analyzeResult{
-			Total: total, Analyzed: analyzed, Cancelled: cancelled, Stale: *stale, MatchID: *matchID,
+			Total: total, Analyzed: analyzed, Cancelled: cancelled, Errors: len(found), ErrorPositionIDs: found,
 			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed,
 			Recourse: summary.Recourse, RefusedBeaver: summary.RefusedBeaver,
 			RefusedTable: summary.RefusedTable, RefusedRange: summary.RefusedRange, Jobs: *jobs,
-		}.with(settings))
+		}.with(settings, scope))
 	}
 	if cancelled {
 		fmt.Fprintln(cli.stdout(), "Cancelled.")
@@ -212,6 +217,9 @@ func (cli *CLI) runAnalyze(args []string) error {
 		fmt.Fprintln(cli.stdout(), "Done.")
 	}
 	fmt.Fprintf(cli.stdout(), "evaluated: %d, refused: %d, failed: %d\n", summary.Evaluated, summary.Refused, summary.Failed)
+	if n := len(found); n > 0 {
+		fmt.Fprintf(cli.stdout(), "errors played: %d\n", n)
+	}
 	if n := summary.Recourse; n > 0 {
 		fmt.Fprintf(cli.stdout(), "%d of them evaluated by gammonNet: %s declines them.\n", n, settings.Engine)
 	}
@@ -243,13 +251,18 @@ type analyzeResult struct {
 	// output prints — a position gammonNet declines to judge is not a
 	// failure, and the JSON must not flatten the two either.
 	Stale bool `json:"stale,omitempty"`
-	// MatchID names the match the sweep was restricted to, absent when it
-	// ran over the whole library — so a caller reading the JSON back can
-	// tell a library figure from a match one.
-	MatchID   int64 `json:"match_id,omitempty"`
-	Evaluated int   `json:"evaluated"`
-	Refused   int   `json:"refused"`
-	Failed    int   `json:"failed"`
+	// Scope names what the sweep was restricted to, absent for the gaps of the
+	// whole library — so a caller reading the JSON back can tell a library
+	// figure from a narrower one. MatchID repeats a single match.
+	Scope     *batch.Scope `json:"scope,omitempty"`
+	MatchID   int64        `json:"match_id,omitempty"`
+	Evaluated int          `json:"evaluated"`
+	Refused   int          `json:"refused"`
+	Failed    int          `json:"failed"`
+	// Errors is the part of Evaluated where a decision played costs at least
+	// the library's Error threshold; ErrorPositionIDs lists them.
+	Errors           int     `json:"errors"`
+	ErrorPositionIDs []int64 `json:"error_position_ids,omitempty"`
 	// Recourse is the part of Evaluated gammonNet evaluated in the place of the
 	// default engine; RefusedBeaver, RefusedTable and RefusedRange the part of
 	// Refused it would evaluate in the place of the engine chosen.
@@ -267,8 +280,15 @@ type analyzeResult struct {
 	Jobs       int    `json:"jobs"`
 }
 
-// with is r naming what it was computed with.
-func (r analyzeResult) with(s analyst.Settings) analyzeResult {
+// with is r naming what it was computed with, and on what.
+func (r analyzeResult) with(s analyst.Settings, scope batch.Scope) analyzeResult {
+	r.Stale = scope.Cover == batch.Stale
+	if !scope.Library() || scope.Cover == batch.Other {
+		r.Scope = &scope
+	}
+	if len(scope.Matches) == 1 {
+		r.MatchID = scope.Matches[0]
+	}
 	r.Candidates = s.Candidates
 	if ply, ok := s.Ply(); ok {
 		r.Ply, r.PruneK = &ply, &s.PruneK
@@ -276,6 +296,34 @@ func (r analyzeResult) with(s analyst.Settings) analyzeResult {
 		r.Engine, r.Level = s.Engine, s.Level
 	}
 	return r
+}
+
+// describeReach is " of ..." for a scope narrower than the library, else "".
+func describeReach(s batch.Scope) string {
+	join := func(one, many string, ids []int64) string {
+		if len(ids) == 1 {
+			return fmt.Sprintf(" of %s %d", one, ids[0])
+		}
+		return fmt.Sprintf(" of %d %s", len(ids), many)
+	}
+	switch {
+	case len(s.Matches) > 0:
+		return join("match", "matches", s.Matches)
+	case len(s.Tournaments) > 0:
+		return join("tournament", "tournaments", s.Tournaments)
+	case len(s.Positions) > 0:
+		return " of the list"
+	case !s.Library():
+		return " found"
+	}
+	return ""
+}
+
+func describeCover(s batch.Scope, settings analyst.Settings) string {
+	if s.Cover == batch.Other {
+		return " by " + settings.Engine + ", or one valued with another match equity table"
+	}
+	return ""
 }
 
 func describeLevel(s analyst.Settings) string {
@@ -407,12 +455,18 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "with --engine Grebe those positions are refused and counted by reason.")
 	fmt.Fprintln(cli.stdout(), "--compare and --rollout stay on gammonNet.")
 	fmt.Fprintln(cli.stdout())
-	fmt.Fprintln(cli.stdout(), "--match restricts the sweep to the positions of a single match,")
-	fmt.Fprintln(cli.stdout(), "the id `blunderdb list --type matches` prints. Same gap rule and")
+	fmt.Fprintln(cli.stdout(), "--match, --tournament, --position or --query, one of them, restricts")
+	fmt.Fprintln(cli.stdout(), "the sweep, --stale included, to the positions of matches, of the")
+	fmt.Fprintln(cli.stdout(), "matches of tournaments, to a list of positions, or to what a search")
+	fmt.Fprintln(cli.stdout(), "finds. The ids are those `blunderdb list` prints. Same gap rule and")
 	fmt.Fprintln(cli.stdout(), "same guarantees, narrower scope: a match just imported or")
 	fmt.Fprintln(cli.stdout(), "transcribed is analysed without sweeping the whole library, and")
 	fmt.Fprintln(cli.stdout(), "a correction re-analysed a second time costs only the positions")
 	fmt.Fprintln(cli.stdout(), "the correction created.")
+	fmt.Fprintln(cli.stdout())
+	fmt.Fprintln(cli.stdout(), "--others adds the positions another source analysed and the engine")
+	fmt.Fprintln(cli.stdout(), "did not. The engine's analysis is stored beside the other, which stays")
+	fmt.Fprintln(cli.stdout(), "and keeps scoring the plays when it comes from XG or GNUbg.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--stale switches to the other sweep: every position whose stored")
 	fmt.Fprintln(cli.stdout(), "analysis by the chosen engine (never an XG/GNUbg/BGBlitz one —")
@@ -447,6 +501,10 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "its MET, a cube state it refuses) is reported separately at the")
 	fmt.Fprintln(cli.stdout(), "end, as \"refused\": not a failure, and not retried to no effect.")
 	fmt.Fprintln(cli.stdout())
+	fmt.Fprintln(cli.stdout(), "\"errors played\" counts, among the positions just evaluated, those where")
+	fmt.Fprintln(cli.stdout(), "a decision played costs at least the library's error threshold; --format")
+	fmt.Fprintln(cli.stdout(), "json lists them.")
+	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "Options:")
 	analyzeCmd.PrintDefaults()
 	fmt.Fprintln(cli.stdout())
@@ -455,6 +513,8 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --jobs 1")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --engine Grebe --level 1-ply")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --match 12")
+	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --tournament 3 --others")
+	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --query '#prime'")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --stale --ply 3")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --format json")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --compare --limit 500")

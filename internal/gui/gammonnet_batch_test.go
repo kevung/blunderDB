@@ -116,7 +116,7 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	cores := gammonnet.ProcessCores()
 	searching := make(chan struct{})
 	done := make(chan struct{})
-	a.runBatch(0, nil, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	runBatch(a, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		defer close(done)
 		s, err := gammonnet.NewBatchSearcher(2, 0)
 		if err != nil {
@@ -191,7 +191,7 @@ func TestStopGroupJobs_StopsABatchParkedBehindAVisibleComputation(t *testing.T) 
 func TestGammonNetBatch_RunsFromTheReturnOfStart(t *testing.T) {
 	a := memoryApp(t)
 	release := make(chan struct{})
-	a.runBatch(0, nil, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	runBatch(a, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		<-release
 		return database.GammonNetBatchSummary{}, nil
 	})

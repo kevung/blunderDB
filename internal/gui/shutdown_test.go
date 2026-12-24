@@ -127,7 +127,7 @@ func TestRunGammonNetBatchSignalsItsEnd(t *testing.T) {
 	a := NewApp(d)
 
 	release := make(chan struct{})
-	a.runBatch(0, nil, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(done, total int)) (database.GammonNetBatchSummary, error) {
+	runBatch(a, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(done, total int)) (database.GammonNetBatchSummary, error) {
 		<-release
 		return database.GammonNetBatchSummary{}, ctx.Err()
 	})

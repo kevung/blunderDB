@@ -1463,8 +1463,9 @@ With `--stale`, the command instead re-runs the chosen engine on every position
 whose analysis of its own was written at an older engine
 version, or at a different level than now asked for — the GUI's
 "re-analyse stale positions" button and `serve`'s `/v1/gammonnet.sweepStale`.
-A position carrying any XG, GNUbg or BGBlitz analysis is never touched by
-either sweep (ADR-0013's protection is unconditional).
+An XG, GNUbg or BGBlitz analysis is never replaced. By default a position that
+carries one is not even evaluated; `--others` stores the engine's analysis
+beside it.
 
 ```bash
 ./blunderDB analyze --db database.db [options]
@@ -1482,8 +1483,13 @@ either sweep (ADR-0013's protection is unconditional).
 - `--jobs` - Positions analysed in parallel (default: the number of CPUs)
 - `--stale` - Re-analyse positions whose analysis by the engine is outdated,
   instead of filling gaps
-- `--match` - Restrict the sweep to the positions of one match (0, the
-  default, means the whole library)
+- `--match`, `--tournament`, `--position` - Restrict the sweep to the positions
+  of these matches, of these tournaments' matches, or to these positions
+  (comma-separated ids); by default, the whole library
+- `--query` - Restrict it to the positions a search finds. One of these four at
+  most
+- `--others` - Also analyse the positions another source analysed and the engine
+  did not
 - `--format` - Output format: `text` (default, progress lines) or `json` (a single summary document, printed at the end)
 
 **Parallelism (`--jobs`).** The positions of a sweep are independent — no
@@ -1502,15 +1508,22 @@ interrupt: Ctrl-C cancels cleanly, nothing already written is lost, and the
 next run picks up exactly where the last one left off — no journal needed,
 because "positions with no analysis" is re-derived fresh every time.
 
-**One match only (`--match`).** With the id `list --type matches` prints, the
-sweep is restricted to the positions that match walks through — the same gap
-rule, the same guarantees, a narrower scope. A match that has just been
-imported gets its analyses without the rest of the library being swept, and a
-match corrected and analysed a second time costs only the positions the
-correction created, since everything else already carries an analysis. It
-combines with neither `--stale` nor `--compare`, which both look at positions
-that already have an analysis; asking for both is an error rather than a
-silently ignored scope.
+**A narrower scope.** With the ids `list` prints, or a search, the sweep is
+restricted to those positions — the same gap rule, the same guarantees. A match
+that has just been imported gets its analyses without the rest of the library
+being swept, and a match corrected and analysed a second time costs only the
+positions the correction created. It narrows `--stale` too; `--compare` reads the
+whole library and refuses it.
+
+**Beside another source (`--others`).** The gap widens to every position the
+engine itself has not analysed. Its analysis is a source of its own: the other
+stays, and scores the plays as before when it comes from XG or GNUbg. A position
+whose analysis was valued with another match equity table than the engine would
+use is left out.
+
+**Errors played.** The summary counts, among the positions just evaluated, those
+where a decision played costs at least the library's error threshold. The JSON
+lists them in `error_position_ids`, after an interruption too.
 
 **What Grebe declines.** A match score when the library uses another match
 equity table than Kazaross-XG2, a money cube the opponent would beaver, a cube
@@ -1541,6 +1554,9 @@ refusal) are retried on the next run.
 
 # One match only, the one just imported
 ./blunderDB analyze --db database.db --match 12
+
+# A tournament, beside the XG analyses it came with
+./blunderDB analyze --db database.db --tournament 3 --others
 
 # Re-analyse everything gammonNet wrote at an outdated version or depth,
 # at 3-ply
@@ -2461,12 +2477,18 @@ beaver, a cube beyond 64 and a match all but decided. Without
 with --engine Grebe those positions are refused and counted by reason.
 --compare and --rollout stay on gammonNet.
 
---match restricts the sweep to the positions of a single match,
-the id `blunderdb list --type matches` prints. Same gap rule and
+--match, --tournament, --position or --query, one of them, restricts
+the sweep, --stale included, to the positions of matches, of the
+matches of tournaments, to a list of positions, or to what a search
+finds. The ids are those `blunderdb list` prints. Same gap rule and
 same guarantees, narrower scope: a match just imported or
 transcribed is analysed without sweeping the whole library, and
 a correction re-analysed a second time costs only the positions
 the correction created.
+
+--others adds the positions another source analysed and the engine
+did not. The engine's analysis is stored beside the other, which stays
+and keeps scoring the plays when it comes from XG or GNUbg.
 
 --stale switches to the other sweep: every position whose stored
 analysis by the chosen engine (never an XG/GNUbg/BGBlitz one —
@@ -2501,6 +2523,10 @@ A position the engine declines to evaluate (a match score beyond
 its MET, a cube state it refuses) is reported separately at the
 end, as "refused": not a failure, and not retried to no effect.
 
+"errors played" counts, among the positions just evaluated, those where
+a decision played costs at least the library's error threshold; --format
+json lists them.
+
 Options:
   -candidates int
     	Candidate moves kept per checker decision (default 10)
@@ -2518,24 +2544,32 @@ Options:
     	Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default) for Grebe; for gammonNet a depth such as 2-ply, in place of --ply
   -limit int
     	With --compare: stop after this many positions (0 = all)
-  -match int
-    	Restrict the sweep to one match's positions (0 = the whole library)
+  -match string
+    	Restrict the sweep to the positions of these matches, comma-separated ids (none = the whole library)
+  -others
+    	Also analyse the positions another source analysed and the engine did not; its analysis stays
   -ply int
     	gammonNet's search depth (canonical: 2, k=12) (default 2)
+  -position string
+    	Restrict the sweep to these positions, comma-separated ids
   -prune-k int
     	gammonNet's pruning width (canonical: 12) (default 12)
   -query string
-    	With --rollout: the positions to roll out, in the search query language (see search --query-help); empty means every position
+    	Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); empty means every position
   -rollout string
     	Roll out the positions --query selects instead: a preset (fast, standard) or custom settings, e.g. 'standard' or 'games=648,truncation=0,ply=1'
   -stale
     	Re-analyse positions whose analysis by the engine is outdated, instead of filling gaps
+  -tournament string
+    	Restrict the sweep to the positions of these tournaments' matches, comma-separated ids
 
 Examples:
   blunderdb analyze --db database.db
   blunderdb analyze --db database.db --jobs 1
   blunderdb analyze --db database.db --engine Grebe --level 1-ply
   blunderdb analyze --db database.db --match 12
+  blunderdb analyze --db database.db --tournament 3 --others
+  blunderdb analyze --db database.db --query '#prime'
   blunderdb analyze --db database.db --stale --ply 3
   blunderdb analyze --db database.db --format json
   blunderdb analyze --db database.db --compare --limit 500

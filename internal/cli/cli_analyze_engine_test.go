@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -72,6 +73,27 @@ func TestAnalyzeChoosesItsEngine(t *testing.T) {
 	if out := run("--engine", "Fake", "--stale"); !strings.Contains(out, "evaluated: 1") {
 		t.Errorf("the stale sweep: %s", out)
 	}
+	// The scope of the flags: the match's positions the imported analyses
+	// already cover, beside them, and the errors played there.
+	match := strconv.FormatInt(matches[0].ID, 10)
+	if out := run("--engine", "Fake", "--match", match); !strings.Contains(out, "every position of match "+match+" already has an analysis") {
+		t.Errorf("the gaps of the match: %s", out)
+	}
+	var beside struct {
+		Evaluated int
+		MatchID   int64 `json:"match_id"`
+		Errors    int
+		Listed    []int64 `json:"error_position_ids"`
+	}
+	if err := json.Unmarshal([]byte(run("--engine", "Fake", "--match", match, "--others", "--format", "json")), &beside); err != nil {
+		t.Fatal(err)
+	}
+	if beside.Evaluated == 0 || beside.MatchID != matches[0].ID || beside.Errors == 0 || beside.Errors != len(beside.Listed) {
+		t.Errorf("beside the imported analyses: %+v", beside)
+	}
+	if out := run("--engine", "Fake", "--query", "ma"+match, "--others"); !strings.Contains(out, "Nothing to do") {
+		t.Errorf("a second time, as a search: %s", out)
+	}
 	db = NewDatabase()
 	if err := db.OpenDatabase(path); err != nil {
 		t.Fatal(err)
@@ -96,6 +118,13 @@ func TestAnalyzeRefusesWhatTheEngineLacks(t *testing.T) {
 		"--engine nobody":                          "unknown analysis engine",
 		"--engine gammonNet --level Quick":         "no level",
 		"--engine gammonNet --level 1-ply --ply 2": "not both",
+		"--match 1 --tournament 1":                 "one of them",
+		"--match 0":                                "0 is no id",
+		"--match ,":                                "names no id",
+		"--position x":                             "--position",
+		"--stale --others":                         "pick one",
+		"--compare --match 1":                      "whole library",
+		"--rollout fast --position 1":              "does not combine",
 	} {
 		err := (&CLI{db: NewDatabase()}).Run(append([]string{"analyze", "--db", "absent.db"}, strings.Fields(args)...))
 		if err == nil || !strings.Contains(err.Error(), want) {

@@ -114,6 +114,7 @@ var Unsupported = []string{
 	"RencontreStore.TournamentTableSettings",
 	"RencontreStore.Update",
 	"SearchStore.Rank",
+	"StatsStore.ErrorsAmong",
 	"StatsStore.FillMatchStats",
 	"StatsStore.MatchSeries",
 	"StatsStore.MatchStats",
@@ -537,6 +538,10 @@ func (rencontreStore) Update(_ context.Context, _ string, _ domain.Rencontre) er
 
 func (searchStore) Rank(_ context.Context, _ string, _ domain.SearchFilters, _ storage.ListOpts) (r0 []storage.SimilarPosition, err error) {
 	return r0, unsupported("SearchStore.Rank")
+}
+
+func (statsStore) ErrorsAmong(_ context.Context, _ string, _ []int64) (r0 []int64, err error) {
+	return r0, unsupported("StatsStore.ErrorsAmong")
 }
 
 func (statsStore) FillMatchStats(_ context.Context, _ string, _ func(done, total int)) (r0 int, err error) {
