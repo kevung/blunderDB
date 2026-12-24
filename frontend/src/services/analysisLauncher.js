@@ -3,11 +3,10 @@
 // cover, and the engine gathers the positions itself (batch.Gather), as for the CLI and the daemon.
 
 import { get, writable } from 'svelte/store';
-import { AnalysisIDs, AnalysisScopeIDs, RestartAnalysis, StartAnalysis } from '../../wailsjs/go/gui/App.js';
+import { AnalysisScopeIDs, StartAnalysis } from '../../wailsjs/go/gui/App.js';
 import { GetAnalysisRate, SaveAnalysisEngine, SaveAnalysisRate } from '../../wailsjs/go/main/Config.js';
 import { translate, tMsg } from '../i18n';
-import { openPositionIDs } from './positionLoader.js';
-import { activateGroup, activeGroupId } from '../stores/libraryGroupStore.js';
+import { activeGroupId } from '../stores/groupActivityStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { browsingLibrary, listedIds, matchContextStore } from '../stores/positionStore.js';
 import { activeCollectionStore } from '../stores/collectionStore.js';
@@ -125,23 +124,3 @@ export function roughDuration(seconds) {
     if (minutes < 60) return unit(minutes, 'minute');
     return [unit(Math.floor(minutes / 60), 'hour'), minutes % 60 ? unit(minutes % 60, 'minute') : ''].filter(Boolean).join(' ');
 }
-
-/**
- * Opens the positions behind one count of a task, in the library it worked on.
- * @param {{ id: number, library: number }} job @param {string} part batch.Part
- * @returns {Promise<boolean>} whether they are on screen
- */
-export async function openAnalysisPart(job, part) {
-    try {
-        const ids = (await AnalysisIDs(job.id, part)) ?? [];
-        if (job.library > 0 && job.library !== get(activeGroupId)) await activateGroup(job.library);
-        openPositionIDs(ids);
-        return true;
-    } catch (error) {
-        say(error);
-        return false;
-    }
-}
-
-/** @param {number} id */
-export const restartAnalysis = (id) => RestartAnalysis(id).catch(say);

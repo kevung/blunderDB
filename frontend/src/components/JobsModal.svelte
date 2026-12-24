@@ -5,7 +5,7 @@
     import { trackWidth } from '../utils/trackWidth.js';
     import { t } from '../i18n';
     import JobAnalysis from './JobAnalysis.svelte';
-    import { restartAnalysis } from '../services/analysisLauncher.js';
+    import { restartAnalysis } from '../services/analysisResult.js';
     import { busyMessage } from '../utils/busyMessage.js';
     import { markJobsSeen, jobsStore, coresStore, runningJobs, waitingJobs, endedJobs, allPaused, pauseJob, resumeJob, cancelJob, removeJob, moveJob, toggleAllPaused } from '../stores/jobsStore.js';
     import { fileImportMinimizedStore, showFileImportModalStore } from '../stores/importModalStore.js';

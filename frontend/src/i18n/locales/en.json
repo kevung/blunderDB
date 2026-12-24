@@ -3267,6 +3267,7 @@
             "train": "Training",
             "duel": "Duel against the Bot",
             "log": "Activity log",
+            "analyze": "Analyze the list",
             "grid": "Contact sheet",
             "meta": "Database metadata",
             "tp2": "Take points, cube at 2",

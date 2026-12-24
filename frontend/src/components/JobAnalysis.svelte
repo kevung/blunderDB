@@ -4,7 +4,7 @@
     import CountLink from './panels/CountLink.svelte';
     import { levelText } from '../utils/depthLabel.js';
     import { formatNumber } from '../utils/format.js';
-    import { openAnalysisPart } from '../services/analysisLauncher.js';
+    import { openAnalysisPart } from '../services/analysisResult.js';
 
     /** @type {{ job: import('../stores/jobsStore.js').JobInfo, onopened?: () => void }} */
     let { job, onopened = () => {} } = $props();

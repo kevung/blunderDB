@@ -3267,6 +3267,7 @@
             "train": "Entrenamiento",
             "duel": "Duelo contra el Bot",
             "log": "Registro de actividad",
+            "analyze": "Analizar la lista",
             "grid": "Hoja de contactos",
             "meta": "Metadatos de la base",
             "tp2": "Take points, cubo a 2",

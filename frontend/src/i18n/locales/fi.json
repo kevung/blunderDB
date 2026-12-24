@@ -3267,6 +3267,7 @@
             "train": "Harjoittelu",
             "duel": "Kaksintaistelu bottia vastaan",
             "log": "Toimintaloki",
+            "analyze": "Analysoi lista",
             "grid": "Kontaktiarkki",
             "meta": "Tietokannan metatiedot",
             "tp2": "Take pointit, kuutio 2:ssa",
