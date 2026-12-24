@@ -28,7 +28,7 @@ describe('acceptUpToPlan', () => {
         const { actions } = ann.document;
         expect(acceptUpToPlan(ann, 3, actions, 2).gesture).toEqual({ Kind: 'assist_accept', To: 2 });
         expect(acceptUpToPlan(ann, 3, actions, 0)).toEqual({ gesture: null, goTo: null });
-        const other = actions.with(1, { ...actions[1], dice: [6, 6] });
+        const other = actions.with(1, { ...actions[1], kind: 'unrecorded' });
         expect(acceptUpToPlan(ann, 3, other).gesture).toEqual({ Kind: 'assist_accept', To: 1 });
         expect(acceptUpToPlan(ann, 3, doc(['sure', 'check', 'sure', 'sure']).document.actions).gesture).toEqual({ Kind: 'assist_accept', To: 1 });
     });
