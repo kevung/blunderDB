@@ -280,7 +280,8 @@ au premier niveau ; les autres sont rangés en sous-menus, marqués ▸ :
   jouée, le premier compris.
 * **Analyser** : évaluer la position, son miroir, ou dans un nouvel onglet ;
   *Rollout rapide* et *Rollout standard*, comme ``ro fast`` et ``ro standard``
-  (voir :ref:`rollouts`).
+  (voir :ref:`rollouts`) ; *Analyser la liste…* (voir :ref:`Lancer une analyse
+  <lancer_analyse>`).
 * **S'entraîner** : ajouter la position à un paquet Anki ; *Défi sur cette
   position* active le défi (*m*), qui masque l'analyse.
 * **Gérer** : *Enregistrer* (*CTRL-S*) le brouillon du plateau de recherche

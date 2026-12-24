@@ -35,6 +35,7 @@ import {
     RefreshSearchStatistics,
     CountPositionsWithoutAnalysis,
     BeginImportBatch,
+    GetAllMatches,
     FinishImportBatch,
     ResumeImportBatch,
     PendingImportFiles,
@@ -46,6 +47,7 @@ import { StartEngineBatch, QueueEngineBatchIn, CancelLibraryImport } from '../..
 import { ClipboardGetText, EventsOn } from '../../wailsjs/runtime/runtime.js';
 
 import { batchSettings } from './analysisEngines.js';
+import { offerMatches } from './analysisLauncher.js';
 import { latestJournalEntries } from './importJournal.js';
 import { openMatchInPanel, openPositionIDs } from './positionLoader.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -1626,18 +1628,25 @@ export async function openImportedPosition(positionID) {
     await showImportedPosition(positionID);
 }
 
-// The report's one action: analyse what came in without analysis. The batch
-// covers the whole database's unanalysed set (StartEngineBatch has no
-// narrowing).
+// The report's one action: the launch of an analysis on the matches that came in, named after the
+// file or the folder they came from.
 export async function analyzeRemainingAfterImport() {
+    const batch = get(fileImportReportStore);
+    if (!batch) return;
+    let matches;
+    try {
+        matches = ((await GetAllMatches()) ?? []).filter((m) => m.import_batch_id === batch.id);
+    } catch (error) {
+        logger.error('could not list the matches imported:', error);
+        setStatusBarMessage(tMsg('status.errorStartingAnalysis', { error }));
+        return;
+    }
     showFileImportModalStore.set(false);
     fileImportModeStore.set('idle');
-    try {
-        await StartEngineBatch(await batchSettings());
-    } catch (error) {
-        logger.error('could not start the analysis after import:', error);
-        setStatusBarMessage(tMsg('status.errorStartingAnalysis', { error }));
-    }
+    offerMatches(
+        matches.map((m) => m.id),
+        batch.source.split(/[\\/]/).pop() ?? ''
+    );
 }
 
 /**

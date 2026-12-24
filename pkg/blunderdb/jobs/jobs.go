@@ -50,18 +50,20 @@ const (
 	GammonNetMissing Kind = "gammonnet-missing"
 	GammonNetStale   Kind = "gammonnet-stale"
 	GammonNetMatch   Kind = "gammonnet-match"
-	Rollout          Kind = "rollout"
-	RolloutBatch     Kind = "rollout-batch"
-	Maintenance      Kind = "maintenance"
-	MatchStatsFill   Kind = "match-stats-fill"
-	Import           Kind = "import"
-	Repair           Kind = "repair"
-	Transfer         Kind = "transfer"
-	BearoffTables    Kind = "bearoff"
-	Sync             Kind = "sync"
-	Export           Kind = "export"
-	PaperArchive     Kind = "paper-archive"
-	PrintSheet       Kind = "print"
+	// Analysis is an analysis the user launched on what they look at.
+	Analysis       Kind = "analysis"
+	Rollout        Kind = "rollout"
+	RolloutBatch   Kind = "rollout-batch"
+	Maintenance    Kind = "maintenance"
+	MatchStatsFill Kind = "match-stats-fill"
+	Import         Kind = "import"
+	Repair         Kind = "repair"
+	Transfer       Kind = "transfer"
+	BearoffTables  Kind = "bearoff"
+	Sync           Kind = "sync"
+	Export         Kind = "export"
+	PaperArchive   Kind = "paper-archive"
+	PrintSheet     Kind = "print"
 )
 
 // Spec describes a task at registration.
@@ -107,6 +109,9 @@ type Info struct {
 	Yielded    bool `json:"yielded"`
 	Pausable   bool `json:"pausable"`
 	Cancelable bool `json:"cancelable"`
+	// Detail is what only the task's owner can say of it, nil for most: the
+	// registry carries it and reads nothing in it.
+	Detail any `json:"detail,omitempty"`
 }
 
 // The events the registry sends to its listener.
@@ -162,6 +167,7 @@ type Job struct {
 	done     int
 	total    int
 	err      string
+	detail   any
 	paused   bool
 	holding  bool // an exclusive task that has its turn
 	stopping bool // Cancel was asked
@@ -427,6 +433,19 @@ func (j *Job) Progress(done, total int) {
 	r.unlockEmit([]event{{EventChanged, r.infoLocked(j)}})
 }
 
+// Describe sets the task's Detail and records done of total, as one change. It
+// still applies once the task has ended, to say what it left. detail is not to
+// be modified afterwards.
+func (j *Job) Describe(done, total int, detail any) {
+	r := j.r
+	r.mu.Lock()
+	if !j.state.Finished() {
+		j.done, j.total = done, total
+	}
+	j.detail = detail
+	r.unlockEmit([]event{{EventChanged, r.infoLocked(j)}})
+}
+
 // Relabel changes what the task is called, once known.
 func (j *Job) Relabel(label string) {
 	r := j.r
@@ -494,7 +513,7 @@ func (r *Registry) trimLocked() []event {
 func (r *Registry) infoLocked(j *Job) Info {
 	in := Info{
 		ID: j.id, Kind: j.spec.Kind, Label: j.spec.Label, Library: j.spec.Library,
-		Priority: j.spec.Priority.String(), State: j.state, Done: j.done, Total: j.total, Error: j.err,
+		Priority: j.spec.Priority.String(), State: j.state, Done: j.done, Total: j.total, Error: j.err, Detail: j.detail,
 		Pausable: j.spec.Pausable, Cancelable: j.spec.Cancel != nil,
 		Yielded: j.yielding && j.state == Running && !j.paused,
 	}

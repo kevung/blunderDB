@@ -8,7 +8,7 @@ import (
 )
 
 // TestSupersedeEntriesKeepsWhatIsNotOurs: gammonNet's earlier entries go
-// whatever their depth; the other engines' entries, the played moves, the
+// whatever their depth, and the new one stands beside XG's; the other engines' entries, the played moves, the
 // creation date and the rollouts stay.
 func TestSupersedeEntriesKeepsWhatIsNotOurs(t *testing.T) {
 	created := time.Date(2025, 1, 2, 3, 4, 5, 0, time.UTC)
@@ -35,9 +35,12 @@ func TestSupersedeEntriesKeepsWhatIsNotOurs(t *testing.T) {
 
 	got := SupersedeEntries(existing, verdict)
 
-	if m := got.CheckerAnalysis.Moves; len(m) != 2 || m[0].Move != "13/11 6/4" || m[1].Move != "24/22 13/11" ||
-		m[1].EquityError == nil || *m[1].EquityError < 0.049 || *m[1].EquityError > 0.051 {
-		t.Errorf("checker moves = %+v, want the 0-ply verdict ranked above XG's", m)
+	if m := got.CheckerAnalysis.Moves; len(m) != 1 || m[0].Move != "24/22 13/11" {
+		t.Errorf("checker moves = %+v, want XG's: a verdict does not take its place", m)
+	}
+	if src := got.AllCheckerAnalyses; len(src) != 2 || src[0].AnalysisEngine != "XG" ||
+		len(src[1].Moves) != 1 || src[1].Moves[0].Move != "13/11 6/4" || src[1].Moves[0].AnalysisDepth != "0-ply" {
+		t.Errorf("checker sources = %+v, want XG's then the 0-ply verdict alone", src)
 	}
 	if got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisEngine != "XG" || got.AllCubeAnalyses != nil {
 		t.Errorf("cube = %+v / %+v, want XG's alone", got.DoublingCubeAnalysis, got.AllCubeAnalyses)

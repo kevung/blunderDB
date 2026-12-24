@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC letto dalla tabella {domain}: una pedina è fuori dalla casa."
     },
     "jobs": {
+        "disturbed": "un altro programma modifica i file della libreria",
         "busy": "Database occupato: {job} in corso",
         "maintenance": "un'operazione di manutenzione",
         "gammonnet": "un'analisi",
@@ -3267,6 +3268,7 @@
             "train": "Allenamento",
             "duel": "Duello contro il Bot",
             "log": "Registro attività",
+            "analyze": "Analizza la lista",
             "grid": "Provino a contatto",
             "meta": "Metadati del database",
             "tp2": "Take point, cubo a 2",
@@ -4109,7 +4111,34 @@
             "defaultMatch": "Match predefinito"
         }
     },
+    "analyze": {
+        "title": "Analizza",
+        "menu": "Analizza…",
+        "menuList": "Analizza la lista…",
+        "menuSelection": "Analizza la selezione…",
+        "menuMatch": "Analizza il match…",
+        "selection": "Selezione",
+        "matches": "{n} match",
+        "engine": "Motore",
+        "others": "Anche quelle di un'altra fonte",
+        "missing": "Senza analisi",
+        "go": "Analizza",
+        "failed": "Analisi impossibile: {error}"
+    },
     "calculs": {
+        "restart": "Rilancia",
+        "evaluated": "Analizzate",
+        "recourse": "Da gammonNet",
+        "errors": "Errori",
+        "refused": "Rifiutate",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Tabella di equità",
+        "refusedRange": "Punteggio o cubo",
+        "refusedMixed": "Fonti mescolate",
+        "refusedOther": "Altre",
+        "failed": "Fallite",
+        "chipEnded": "Analisi finite: {n}",
+        "otherLibrary": "La libreria di questo calcolo non è più aperta.",
         "title": "Calcoli",
         "chip": "Calcoli · {running} in corso · {waiting} in attesa",
         "running": "In corso",
@@ -4130,6 +4159,8 @@
         "empty": "Nessun calcolo",
         "show": "Mostra",
         "end_done": "Fatto",
+        "end_failures": "Finito, con errori",
+        "end_nothing": "Nulla analizzato",
         "end_cancelled": "Annullato",
         "end_error": "Errore",
         "kind": {

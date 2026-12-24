@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -72,6 +73,27 @@ func TestAnalyzeChoosesItsEngine(t *testing.T) {
 	if out := run("--engine", "Fake", "--stale"); !strings.Contains(out, "evaluated: 1") {
 		t.Errorf("the stale sweep: %s", out)
 	}
+	// The scope of the flags: the match's positions the imported analyses
+	// already cover, beside them, and the errors played there.
+	match := strconv.FormatInt(matches[0].ID, 10)
+	if out := run("--engine", "Fake", "--match", match); !strings.Contains(out, "every position of match "+match+" already has an analysis") {
+		t.Errorf("the gaps of the match: %s", out)
+	}
+	var beside struct {
+		Evaluated int
+		MatchID   int64 `json:"match_id"`
+		Errors    int
+		Listed    []int64 `json:"error_position_ids"`
+	}
+	if err := json.Unmarshal([]byte(run("--engine", "Fake", "--match", match, "--others", "--format", "json")), &beside); err != nil {
+		t.Fatal(err)
+	}
+	if beside.Evaluated == 0 || beside.MatchID != matches[0].ID || beside.Errors == 0 || beside.Errors != len(beside.Listed) {
+		t.Errorf("beside the imported analyses: %+v", beside)
+	}
+	if out := run("--engine", "Fake", "--query", "ma"+match, "--others"); !strings.Contains(out, "Nothing to do") {
+		t.Errorf("a second time, as a search: %s", out)
+	}
 	db = NewDatabase()
 	if err := db.OpenDatabase(path); err != nil {
 		t.Fatal(err)
@@ -96,6 +118,13 @@ func TestAnalyzeRefusesWhatTheEngineLacks(t *testing.T) {
 		"--engine nobody":                          "unknown analysis engine",
 		"--engine gammonNet --level Quick":         "no level",
 		"--engine gammonNet --level 1-ply --ply 2": "not both",
+		"--match 1 --tournament 1":                 "one of them",
+		"--match 0":                                "0 is no id",
+		"--match ,":                                "names no id",
+		"--position x":                             "--position",
+		"--stale --others":                         "pick one",
+		"--compare --match 1":                      "whole library",
+		"--rollout fast --position 1":              "does not combine",
 	} {
 		err := (&CLI{db: NewDatabase()}).Run(append([]string{"analyze", "--db", "absent.db"}, strings.Fields(args)...))
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -152,5 +181,35 @@ func TestAnalyzeWithoutAnEngine(t *testing.T) {
 	}
 	if out := run("--level", "0-ply", "--stale"); !strings.Contains(out, "with gammonNet (0-ply") || !strings.Contains(out, "evaluated: 1") {
 		t.Errorf("a level only gammonNet has: %s", out)
+	}
+}
+
+// A reach given empty, or naming nothing in the library, never reads as the
+// whole library nor as one analysed already.
+func TestAnalyzeRefusesAnEmptyReach(t *testing.T) {
+	analysttest.Register(t, &analysttest.Fake{})
+	path := t.TempDir() + "/empty.db"
+	db := NewDatabase()
+	if err := db.SetupDatabase(path); err != nil {
+		t.Fatal(err)
+	}
+	p := domain.InitializePosition()
+	if _, err := db.SavePosition(&p); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	for _, tc := range [][3]string{
+		{"--match", "", "names no id"}, {"--tournament", ",", "names no id"}, {"--position", "", "names no id"},
+		{"--query", "", "is empty"}, {"--match", "999", "match 999"}, {"--position", "999", "none of the positions"},
+	} {
+		c := &CLI{db: NewDatabase()}
+		var err error
+		out := captureOut(t, c, func() {
+			err = c.Run([]string{"analyze", "--db", path, "--engine", analysttest.Name, tc[0], tc[1]})
+		})
+		c.db.Close()
+		if err == nil || !strings.Contains(err.Error(), tc[2]) {
+			t.Errorf("%s %q: %v, %s; want %q", tc[0], tc[1], err, out, tc[2])
+		}
 	}
 }

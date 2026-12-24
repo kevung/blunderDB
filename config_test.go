@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -820,6 +821,33 @@ func TestAnalysisEngineSettings(t *testing.T) {
 	loaded.AnalysisEngine = "Later"
 	if got := loaded.GetAnalysisSettings(); got.Engine != "Grebe" || got.Level != "Smart" {
 		t.Errorf("an engine this build lacks: %+v", got)
+	}
+}
+
+// A speed measured is kept by engine and level, and only a speed is kept.
+func TestAnalysisRates(t *testing.T) {
+	isolateXDGConfig(t)
+	c := NewConfig()
+	if got := c.GetAnalysisRate("Grebe", "Smart"); got != 0 {
+		t.Errorf("a rate nobody measured: %v", got)
+	}
+	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		if err := c.SaveAnalysisRate("Grebe", "Smart", bad); err == nil {
+			t.Errorf("%v was saved as a speed", bad)
+		}
+	}
+	if err := c.SaveAnalysisRate("Grebe", "Smart", 12.5); err != nil {
+		t.Fatal(err)
+	}
+	loaded := NewConfig()
+	if _, err := loaded.LoadConfig(); err != nil {
+		t.Fatal(err)
+	}
+	if got := loaded.GetAnalysisRate("Grebe", "Smart"); got != 12.5 {
+		t.Errorf("the rate of Grebe Smart = %v, want 12.5", got)
+	}
+	if got := loaded.GetAnalysisRate("Grebe", "Quick"); got != 0 {
+		t.Errorf("another level has the rate of Smart: %v", got)
 	}
 }
 

@@ -5,6 +5,8 @@ import {main} from '../models';
 
 export function AssistantConsentURL():Promise<string>;
 
+export function GetAnalysisRate(arg1:string,arg2:string):Promise<number>;
+
 export function GetAnalysisSettings():Promise<analyst.Settings>;
 
 export function GetArkIDDisplay():Promise<main.ArkIDDisplay>;
@@ -94,6 +96,8 @@ export function GetWatchFolder():Promise<main.WatchFolderSettings>;
 export function LoadConfig():Promise<main.Config>;
 
 export function SaveAnalysisEngine(arg1:string,arg2:string):Promise<void>;
+
+export function SaveAnalysisRate(arg1:string,arg2:string,arg3:number):Promise<void>;
 
 export function SaveArkIDDisplay(arg1:main.ArkIDDisplay):Promise<void>;
 

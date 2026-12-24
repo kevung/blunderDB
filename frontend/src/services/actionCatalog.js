@@ -21,6 +21,7 @@ import { chordLabel } from '../utils/keyNames.js';
  * @property {Record<string, (arg?: any) => any>} do   the handlers, by action id
  * @property {number} [positionId]                   the stored position (0: a board not stored)
  * @property {boolean} [dbOpen]
+ * @property {number} [selected]                     how many rows are selected with this position
  * @property {boolean} [studiedMark]                the position carries the studied mark (undefined: not read yet)
  * @property {boolean} [challengeOn]                 the analysis challenge is on
  * @property {{ id: number, name: string }[]} [ankiDecks]
@@ -106,6 +107,9 @@ export const CATALOG = {
         { id: 'evaluateInNewView', label: 'board.menu.evaluateInNewView', group: 'analyze', when: (c) => STUDIED.includes(c.mode ?? '') },
         { id: 'rolloutFast', label: 'actions.rolloutFast', group: 'analyze', when: notSearch },
         { id: 'rolloutStandard', label: 'actions.rolloutStandard', group: 'analyze', when: notSearch },
+        { id: 'analyzeSelection', label: 'analyze.menuSelection', group: 'analyze', when: (c) => (c.selected ?? 0) > 1 },
+        { id: 'analyzeList', label: 'analyze.menuList', group: 'analyze', when: (c) => !!c.dbOpen && STUDIED.includes(c.mode ?? '') && c.mode !== 'MATCH' },
+        { id: 'analyzeMatch', label: 'analyze.menuMatch', group: 'analyze', when: (c) => !!c.dbOpen && c.mode === 'MATCH' },
 
         {
             id: 'addToAnkiDeck',
@@ -129,6 +133,7 @@ export const CATALOG = {
     ],
     match: [
         { id: 'open', label: 'actions.openMatch', group: null, top: true },
+        { id: 'analyze', label: 'analyze.menu', group: null, top: true },
         { id: 'exportMat', label: 'match.exportMat', group: 'copy' },
         { id: 'print', label: 'matchSheet.menu', group: 'copy' },
         { id: 'archive', label: 'paperArchive.menu', group: 'copy' },
@@ -140,6 +145,7 @@ export const CATALOG = {
     ],
     tournament: [
         { id: 'open', label: 'actions.openTournament', group: null, top: true },
+        { id: 'analyze', label: 'analyze.menu', group: null, top: true },
         { id: 'print', label: 'tournament.print', group: 'copy' },
         { id: 'edit', label: 'common.edit', group: 'manage' },
         // A tournament has no trash: it is deleted, after the panel's confirmation.
@@ -148,6 +154,7 @@ export const CATALOG = {
     ],
     collection: [
         { id: 'open', label: 'actions.openCollection', group: null, top: true },
+        { id: 'analyze', label: 'analyze.menu', group: null, top: true },
         { id: 'print', label: 'positionSheet.menu', group: 'copy' },
         { id: 'edit', label: 'common.edit', group: 'manage' },
         { id: 'trash', label: 'actions.trash', group: 'manage' },

@@ -110,7 +110,7 @@ func TestGammonNetAnalyzeMissingFillsOnlyTheGap(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", "")
+	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true}`)
 
 	last := events[len(events)-1]
 	if last["event"] != "done" {
@@ -162,7 +162,7 @@ func TestGammonNetAnalyzeMissingCancelUnknownID(t *testing.T) {
 func TestGammonNetAnalyzeMissingEmptyLibrary(t *testing.T) {
 	srv, _ := newGammonNetTestServer(t)
 
-	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", "")
+	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true}`)
 	if len(events) != 2 || events[0]["event"] != "started" || events[1]["event"] != "done" {
 		t.Fatalf("events = %v, want exactly [started, done]", events)
 	}
@@ -183,7 +183,7 @@ func TestGammonNetAnalyzeMissingReportsEvaluatedCount(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", "")
+	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true}`)
 	last := events[len(events)-1]
 	if last["event"] != "done" {
 		t.Fatalf("last event = %v, want done", last)
@@ -233,7 +233,7 @@ func TestGammonNetSweepStaleRerunsDepthOnlyChange(t *testing.T) {
 	}
 
 	// Fill the gap at 0-ply first.
-	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"ply":0}`)
+	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"ply":0}`)
 	if last := events[len(events)-1]; int(last["evaluated"].(float64)) != 1 {
 		t.Fatalf("initial fill: evaluated = %v, want 1", last["evaluated"])
 	}
@@ -246,13 +246,13 @@ func TestGammonNetSweepStaleRerunsDepthOnlyChange(t *testing.T) {
 	}
 
 	// sweepStale at the SAME depth (0): nothing to do.
-	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"ply":0}`)
+	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":0}`)
 	if last := events[len(events)-1]; int(last["total"].(float64)) != 0 {
 		t.Fatalf("sweepStale at the same depth: total = %v, want 0", last["total"])
 	}
 
 	// sweepStale at a different depth: the mismatch alone makes it stale.
-	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"ply":1}`)
+	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":1}`)
 	last := events[len(events)-1]
 	if last["event"] != "done" {
 		t.Fatalf("last event = %v, want done", last)
@@ -288,7 +288,7 @@ func TestGammonNetSweepStaleKeepsRollouts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"ply":0}`)
+	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"ply":0}`)
 	a, err := s.Analyses().Load(ctx, "t", id)
 	if err != nil {
 		t.Fatal(err)
@@ -298,7 +298,7 @@ func TestGammonNetSweepStaleKeepsRollouts(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	events := postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"ply":1}`)
+	events := postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":1}`)
 	if got := int(events[len(events)-1]["evaluated"].(float64)); got != 1 {
 		t.Fatalf("evaluated = %d, want 1", got)
 	}
@@ -338,7 +338,7 @@ func TestGammonNetAnalyzeMissingScoresAReplyAsTheDoublersDecision(t *testing.T) 
 		t.Fatal("the reply and the double share a row")
 	}
 
-	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", "")
+	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true}`)
 	if last := events[len(events)-1]; last["event"] != "done" || int(last["evaluated"].(float64)) != 2 {
 		t.Fatalf("last event = %v, want done with 2 evaluated", last)
 	}

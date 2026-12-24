@@ -19,7 +19,17 @@ import { matchListStore } from './matchListStore.js';
 import { directionSessionState, forgetDirection, restoreDirection } from './directionStore.js';
 import { takeScopedState, putScopedState } from './libraryScope.js';
 import { forgetTransferGroup } from './transferBasketStore.js';
-import { groupIdsStore, activeGroupId, takeActivity, markStale, libraryReplaced, importForegroundStore as importForegroundStoreRef, groupSwitchingStore, holdingSwitch } from './groupActivityStore.js';
+import {
+    groupIdsStore,
+    activeGroupId,
+    libraryRereadStore,
+    takeActivity,
+    markStale,
+    libraryReplaced,
+    importForegroundStore as importForegroundStoreRef,
+    groupSwitchingStore,
+    holdingSwitch
+} from './groupActivityStore.js';
 
 export { groupIdsStore, activeGroupId, groupActivityStore, importForegroundStore, groupOnScreen, noteGroupJob, groupSwitchingStore } from './groupActivityStore.js';
 import { tMsg, translate } from '../i18n';
@@ -214,7 +224,10 @@ async function refreshAfterShow(countsBefore, stale = false) {
     const list = get(matchListStore);
     if (stale || !list.loaded || get(libraryCountsStore)?.matches !== countsBefore?.matches) matchPanelRefreshTriggerStore.update((n) => n + 1);
     // What reads the library on a write (statistics, the panels) reads it again.
-    if (stale) dbMutationCounterStore.update((n) => n + 1);
+    if (stale) {
+        dbMutationCounterStore.update((n) => n + 1);
+        libraryRereadStore.update((n) => n + 1);
+    }
 }
 
 /**

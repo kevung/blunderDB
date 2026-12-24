@@ -18,9 +18,8 @@ var updateTwoEngines = flag.Bool("update-two-engines", false, "rewrite testdata/
 
 // What the store gives back for a play saved from Eval with gammonNet, then
 // with Grebe, both preferring the same move: the shape
-// frontend/src/__tests__/EngineComparison.test.js mounts. The merged list
-// attributes the shared moves to the last engine and keeps the other's only
-// where it evaluated them alone.
+// frontend/src/__tests__/EngineComparison.test.js mounts. The main list stays the
+// first engine's; the other's is among the sources.
 func TestTwoEngineAnalysisFixture(t *testing.T) {
 	d := newBatchTestDB(t)
 	pos := domain.InitializePosition()

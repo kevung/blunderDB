@@ -101,7 +101,7 @@ func TestOpenPath_FollowsOpenAndClose(t *testing.T) {
 func TestExchange_EveryFieldIsPlaced(t *testing.T) {
 	t.Parallel()
 	library := map[string]bool{
-		"db": true, "store": true, "lock": true, "readOnly": true, "path": true,
+		"db": true, "store": true, "lock": true, "readOnly": true, "path": true, "opening": true,
 		"transcriptSvc": true, "transcriptOn": true, "duelSvc": true, "duelOn": true, "duelBoard": true, "duelScratch": true,
 		"positionsSinceStats": true, "pendingPhaseBackfill": true, "pendingAnkiCardKinds": true,
 		// Moved by bumping, not swapping: both sides change.

@@ -20,7 +20,7 @@ func TestGammonNetSweep_OnePerTenant(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	resp := post(t, ts, "/v1/gammonnet.analyzeMissing", map[string]any{})
+	resp := post(t, ts, "/v1/gammonnet.analyzeMissing", map[string]any{"library": true})
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusConflict {
 		t.Fatalf("status %d, want 409 — a second sweep for the same tenant must be refused", resp.StatusCode)
@@ -38,7 +38,7 @@ func TestGammonNetSweep_OnePerTenant(t *testing.T) {
 
 	// Finishing releases it.
 	srv.gammonnetJobs.finish(held)
-	again := post(t, ts, "/v1/gammonnet.analyzeMissing", map[string]any{})
+	again := post(t, ts, "/v1/gammonnet.analyzeMissing", map[string]any{"library": true})
 	defer again.Body.Close()
 	if again.StatusCode != http.StatusOK {
 		t.Fatalf("the tenant was still blocked after its job finished: %d", again.StatusCode)

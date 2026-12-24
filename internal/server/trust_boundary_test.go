@@ -231,13 +231,23 @@ func TestInternalErrorMasked_NDJSONStreams(t *testing.T) {
 	}{
 		{"positions.list", "/v1/positions.list", func() (io.Reader, string) { return strings.NewReader(`{}`), "application/json" }, "", false},
 		{"exports.json", "/v1/exports.json", func() (io.Reader, string) { return nil, "application/json" }, "", false},
-		{"gammonnet.analyzeMissing", "/v1/gammonnet.analyzeMissing", func() (io.Reader, string) { return strings.NewReader(`{"engine":"gammonNet"}`), "application/json" }, "error", true},
+		{"gammonnet.analyzeMissing", "/v1/gammonnet.analyzeMissing", func() (io.Reader, string) {
+			return strings.NewReader(`{"library":true,"engine":"gammonNet"}`), "application/json"
+		}, "error", true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			srv, log := newLoggedServer(t, nil)
 			ctx, cancel := context.WithCancel(context.Background())
-			cancel()
+			defer cancel()
+			if tc.streamStart {
+				// A cancelled sweep says "cancelled": the storage has to fail.
+				if err := srv.opts.Storage.Close(); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				cancel()
+			}
 			body, ct := tc.body()
 			req := httptest.NewRequest(http.MethodPost, tc.path, body).WithContext(ctx)
 			req.Header.Set(middleware.TenantHeader, testTenant)
@@ -269,8 +279,15 @@ func TestInternalErrorMasked_NDJSONStreams(t *testing.T) {
 				got = env.Error
 			}
 			assertMasked(t, tc.name, got, raw, log.String())
-			if !strings.Contains(log.String(), "context canceled") {
+			cause := "context canceled"
+			if tc.streamStart {
+				cause = "database is closed"
+			}
+			if !strings.Contains(log.String(), cause) {
 				t.Errorf("server log lost the real cause:\n%s", log.String())
+			}
+			if strings.Contains(raw, cause) {
+				t.Errorf("client body leaks %q:\n%s", cause, raw)
 			}
 		})
 	}

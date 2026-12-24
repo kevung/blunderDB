@@ -14,9 +14,13 @@ const mocks = vi.hoisted(() => ({
     PauseJob: vi.fn(() => Promise.resolve()),
     ResumeJob: vi.fn(() => Promise.resolve()),
     MoveJob: vi.fn(() => Promise.resolve()),
-    RemoveJob: vi.fn(() => Promise.resolve())
+    RemoveJob: vi.fn(() => Promise.resolve()),
+    AnalysisIDs: vi.fn(() => Promise.resolve([7, 9])),
+    RestartAnalysis: vi.fn(() => Promise.resolve(12)),
+    openPositionIDs: vi.fn()
 }));
 
+vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: mocks.openPositionIDs }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     ListJobs: mocks.ListJobs,
     JobCores: mocks.JobCores,
@@ -24,7 +28,9 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     PauseJob: mocks.PauseJob,
     ResumeJob: mocks.ResumeJob,
     MoveJob: mocks.MoveJob,
-    RemoveJob: mocks.RemoveJob
+    RemoveJob: mocks.RemoveJob,
+    AnalysisIDs: mocks.AnalysisIDs,
+    RestartAnalysis: mocks.RestartAnalysis
 }));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     EventsOn: vi.fn((name, cb) => {
@@ -33,7 +39,8 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     })
 }));
 
-import { jobsStore, coresStore, yieldedJobs, startJobsFeed, runningJobs, waitingJobs, endedJobs, jobsProgress } from '../stores/jobsStore.js';
+import { statusBarTextStore } from '../stores/uiStore.js';
+import { jobsStore, unseenAnalysesStore, coresStore, yieldedJobs, startJobsFeed, runningJobs, waitingJobs, endedJobs, jobsProgress } from '../stores/jobsStore.js';
 import JobsModal from '../components/JobsModal.svelte';
 
 /** @param {Record<string, any>} [over] */
@@ -214,5 +221,82 @@ describe('JobsModal', () => {
         jobsStore.set([]);
         const { findByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
         await findByTestId('jobs-empty');
+    });
+});
+
+describe("le résultat d'une analyse", () => {
+    const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 120, errors: 14, refused: 3, refusedBeaver: 2, refusedTable: 1, refusedRange: 0, refusedOther: 0, failed: 0 };
+    const analysis = (/** @type {Record<string, any>} */ over) =>
+        job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, pausable: false, cancelable: false, detail, ...over });
+
+    test('chaque compte ouvre ses positions et ferme le panneau', async () => {
+        jobsStore.set([analysis({})]);
+        const onClose = vi.fn();
+        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose } });
+        expect(getByTestId('job-engine').textContent).toContain('Grebe');
+        expect(getByTestId('job-part-refused-beaver').textContent).toBe('2');
+        expect(queryByTestId('job-part-refused-range')).toBeNull();
+        expect(queryByTestId('job-part-failed')).toBeNull();
+        await fireEvent.click(getByTestId('job-part-errors'));
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(mocks.AnalysisIDs).toHaveBeenCalledWith(5, 'errors');
+        expect(mocks.openPositionIDs).toHaveBeenCalledWith([7, 9]);
+    });
+
+    test('une bibliothèque fermée le dit et laisse le panneau ouvert', async () => {
+        jobsStore.set([analysis({})]);
+        mocks.AnalysisIDs.mockRejectedValueOnce(new Error('the library this analysis worked on is no longer open'));
+        const onClose = vi.fn();
+        const { getByTestId } = render(JobsModal, { props: { visible: true, onClose } });
+        await fireEvent.click(getByTestId('job-part-evaluated'));
+        await waitFor(() => expect(get(statusBarTextStore)).toBeTruthy());
+        expect(onClose).not.toHaveBeenCalled();
+        expect(mocks.openPositionIDs).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ['tout refusé', { evaluated: 0, refused: 3, failed: 0, failedReason: '' }, 'Nothing analyzed'],
+        ['des échecs', { evaluated: 120, failed: 185, failedReason: 'sqlite: disk I/O error (8714)' }, 'Done, with failures']
+    ])('%s : la fin le dit, et Relancer est proposé', (_name, over, end) => {
+        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 305, total: 305, detail: { ...detail, ...over } })]);
+        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        expect(getByTestId('job-end').textContent).toBe(end);
+        expect(getByTestId('job-restart')).toBeTruthy();
+        if (over.failedReason) expect(getByTestId('job-failed-reason').textContent).toBe("another program is changing the library's files");
+        else expect(queryByTestId('job-failed-reason')).toBeNull();
+    });
+
+    test('ce que gammonNet a suppléé porte son nom et ouvre ses positions', async () => {
+        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 7 } })]);
+        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        expect(getByTestId('job-engine').textContent).toContain('Grebe');
+        expect(getByTestId('job-part-recourse').textContent).toBe('7');
+        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 120 } })]);
+        await waitFor(() => expect(getByTestId('job-engine').textContent).toBe('gammonNet'));
+        expect(queryByTestId('job-part-recourse')).toBeNull();
+    });
+
+    test("la raison d'un échec se lit, et ce qui reste se relance", async () => {
+        jobsStore.set([analysis({ state: 'error', error: 'disk full' })]);
+        const { getByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        expect(getByTestId('job-error').textContent).toBe('disk full');
+        await fireEvent.click(getByTestId('job-restart'));
+        expect(mocks.RestartAnalysis).toHaveBeenCalledWith(5);
+    });
+
+    test('rien à relancer après une analyse finie sans échec', () => {
+        jobsStore.set([analysis({})]);
+        const { queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        expect(queryByTestId('job-restart')).toBeNull();
+    });
+
+    test("la fin d'une analyse attend d'être regardée", async () => {
+        jobsStore.set([analysis({ state: 'running' })]);
+        const stop = startJobsFeed();
+        mocks.handlers['jobs:changed'](analysis({}));
+        expect([...get(unseenAnalysesStore)]).toEqual([5]);
+        render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        await waitFor(() => expect(get(unseenAnalysesStore).size).toBe(0));
+        stop();
     });
 });

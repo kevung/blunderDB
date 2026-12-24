@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/internal/server/middleware"
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
@@ -25,11 +27,11 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 	fake := analysttest.Register(t, &analysttest.Fake{})
 	ctx := context.Background()
 	srv, s := newGammonNetTestServer(t)
-	sweep := func(level string, gather gammonnetGather) string {
+	sweep := func(level string, cover batch.Cover) string {
 		req := httptest.NewRequest(http.MethodPost, "/", nil)
 		req.Header.Set(middleware.TenantHeader, "1")
 		rec := httptest.NewRecorder()
-		srv.runAnalysisSweep(rec, req, analyst.Settings{Engine: analysttest.Name, Level: level}, gather)
+		srv.runAnalysisSweep(rec, req, analyst.Settings{Engine: analysttest.Name, Level: level}, batch.Scope{Cover: cover})
 		return rec.Body.String()
 	}
 
@@ -38,7 +40,7 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"engine":"gammonNet"}`)
+	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"engine":"gammonNet"}`)
 	theirs := bearoffRacePosition()
 	theirs.Board.Points[1].Checkers, theirs.Board.Points[2].Checkers = 1, 2
 	theirsID, err := s.Positions().Save(ctx, "1", &theirs)
@@ -46,12 +48,10 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 		t.Fatal(err)
 	}
 	stale := func(level string) string {
-		return sweep(level, gammonnetPositionsWithStaleAnalysis)
+		return sweep(level, batch.Stale)
 	}
 
-	missing := sweep("Quick", func(ctx context.Context, st storage.Storage, scope string, _ analyst.Settings) ([]domain.Position, error) {
-		return gammonnetPositionsWithoutAnalysis(ctx, st, scope)
-	})
+	missing := sweep("Quick", batch.Missing)
 	if !strings.Contains(missing, `"evaluated":1`) {
 		t.Fatalf("filling the gap: %s", missing)
 	}
@@ -102,10 +102,10 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + pos + `,"level":"3-PLY"}`, 400, "between 0 and 2"},
 		{"evaluate", `{` + pos + `,"ply":-1}`, 400, "between 0 and 2"},
 		{"evaluate", `{` + pos + `,"engine":"nobody"}`, 400, "unknown analysis engine"},
-		{"analyzeMissing", `{"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
+		{"analyzeMissing", `{"library":true,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
 		{"evaluate", `{` + pos + `,"level":"-2-ply"}`, 400, "no level"},
-		{"sweepStale", `{"engine":"Grebe","ply":3}`, 400, "no number of plies"},
+		{"sweepStale", `{"library":true,"engine":"Grebe","ply":3}`, 400, "no number of plies"},
 		{"compare", `{"engine":"Grebe"}`, 400, "gammonNet only"},
 		{"compare", `{"engine":"gammonnet"}`, 200, ""},
 		{"cubeMatrix", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
@@ -129,7 +129,7 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if code, out := call("/v1/gammonnet.analyzeMissing", `{"engine":"Grebe"}`); code != 200 || !strings.Contains(out, `"evaluated":1`) {
+	if code, out := call("/v1/gammonnet.analyzeMissing", `{"library":true,"engine":"Grebe"}`); code != 200 || !strings.Contains(out, `"evaluated":1`) {
 		t.Fatalf("the sweep: %d %s", code, out)
 	}
 	if a, err := s.Analyses().Load(ctx, "1", id); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version || storedDepth(a) != "Smart" {
@@ -164,11 +164,11 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + scored + `}`, 200, gammonnet.EngineVersion},
 		{"evaluate", `{` + scored + `,"moves":["8/5 6/5"]}`, 200, gammonnet.EngineVersion},
 		{"evaluate", `{` + pos + `}`, 200, analyst.GrebeIdentity.Version},
-		{"analyzeMissing", `{"engine":"Grebe"}`, 200, `"refusedTable":1`},
-		{"analyzeMissing", `{"engine":"Grebe"}`, 200, `"refusedTable":0`},
-		{"analyzeMissing", ``, 200, `"recourse":1`},
-		{"analyzeMissing", ``, 200, `"total":0`},
-		{"sweepStale", ``, 200, `"total":0`},
+		{"analyzeMissing", `{"library":true,"engine":"Grebe"}`, 200, `"refusedTable":1`},
+		{"analyzeMissing", `{"library":true,"engine":"Grebe"}`, 200, `"refusedTable":0`},
+		{"analyzeMissing", `{"library":true}`, 200, `"recourse":1`},
+		{"analyzeMissing", `{"library":true}`, 200, `"total":0`},
+		{"sweepStale", `{"library":true}`, 200, `"total":0`},
 	} {
 		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || !strings.Contains(out, tc.want) {
 			t.Errorf("another table, %s %s: %d %s", tc.path, tc.body, code, out)
@@ -206,8 +206,8 @@ func TestSweepsScoreEveryPlayedMove(t *testing.T) {
 		last       int64 // the last position left analysed before the sweep
 		least      int
 	}{
-		{"analyzeMissing", `{"ply":0,"candidates":3}`, 0, 200},
-		{"sweepStale", `{"ply":1,"candidates":3}`, 60, 20},
+		{"analyzeMissing", `{"library":true,"ply":0,"candidates":3}`, 0, 200},
+		{"sweepStale", `{"library":true,"ply":1,"candidates":3}`, 60, 20},
 	} {
 		before, err := drainPositions(ctx, s, "1")
 		if err != nil {
@@ -247,5 +247,63 @@ func TestSweepsScoreEveryPlayedMove(t *testing.T) {
 		if judged < step.least {
 			t.Fatalf("%s: %d played moves looked at", step.path, judged)
 		}
+	}
+}
+
+// A request narrows the sweep, adds the engine beside another source, and gets
+// the errors found back; what it cannot mean is a 400, not the whole library.
+func TestSweepScopes(t *testing.T) {
+	analysttest.Register(t, &analysttest.Fake{})
+	ctx := context.Background()
+	srv, s := newGammonNetTestServer(t)
+	var ids []int64
+	for i := range 2 {
+		p := bearoffRacePosition()
+		p.Board.Points[1].Checkers, p.Board.Points[2].Checkers = 1+i, 2-i
+		id, err := s.Positions().Save(ctx, "1", &p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	post := func(route, body string) string {
+		req := httptest.NewRequest(http.MethodPost, route, strings.NewReader(body))
+		req.Header.Set(middleware.TenantHeader, "1")
+		rec := httptest.NewRecorder()
+		srv.Handler().ServeHTTP(rec, req)
+		return rec.Body.String()
+	}
+	one := fmt.Sprintf(`"positions":[%d]`, ids[0])
+	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"gammonNet",`+one+`}`); !strings.Contains(out, `"evaluated":1`) || !strings.Contains(out, `"errorIds":[]`) {
+		t.Fatalf("one position: %s", out)
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake",`+one+`}`); !strings.Contains(out, `"total":0`) {
+		t.Errorf("an analysed position is no gap: %s", out)
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake","cover":"other",`+one+`}`); !strings.Contains(out, `"evaluated":1`) {
+		t.Errorf("beside gammonNet: %s", out)
+	}
+	mixed := domain.PositionAnalysis{AnalysisType: "CheckerMove", AnalysisEngineVersion: "XG", CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+		{Move: "2/1", Equity: 0.5, AnalysisEngine: "XG"}, {Move: "1/0", Equity: 0.4, AnalysisEngine: "GNUbg"},
+	}}}
+	if err := s.Analyses().Save(ctx, "1", ids[1], &mixed); err != nil {
+		t.Fatal(err)
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", fmt.Sprintf(`{"engine":"Fake","cover":"other","positions":[%d]}`, ids[1])); !strings.Contains(out, `"refusedMixed":1`) || !strings.Contains(out, `"evaluated":0`) {
+		t.Errorf("an analysis mixing engines: %s", out)
+	}
+	for _, body := range []string{`{"library":true,"cover":"stale"}`, `{"library":true,"cover":"all"}`, `{"matches":[0]}`, `{"query":"nonsense!!"}`, `{"matches":[1],"query":"nd"}`,
+		`{"matches":[],"positions":[]}`, `{"tournaments":[]}`, `{"query":""}`,
+		``, `{}`, `null`, `{"positions":null}`, `{"matches":null}`, `{"tournaments":null}`, `{"query":null}`, `{"cover":"other"}`,
+		`{"match":[99]}`, `{"library":true,"match":[99]}`, `{"library":true,"matches":[99]}`} {
+		if out := post("/v1/gammonnet.analyzeMissing", body); !strings.Contains(out, `"invalid`) {
+			t.Errorf("%s: %s, want a refusal", body, out)
+		}
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", `{"matches":[999]}`); !strings.Contains(out, `"not_found`) {
+		t.Errorf("a match the tenant has not: %s", out)
+	}
+	if out := post("/v1/gammonnet.sweepStale", `{"library":true,"cover":"missing"}`); !strings.Contains(out, `"invalid`) {
+		t.Errorf("sweepStale fills no gap: %s", out)
 	}
 }

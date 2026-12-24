@@ -1,5 +1,7 @@
 package database
 
+import "sync/atomic"
+
 // OpenPath returns the file d has open, "" when none. A function, not a
 // method, so the Wails binding of *Database does not grow; the desktop's
 // library groups compare it to refuse one file in two groups.
@@ -7,6 +9,22 @@ func OpenPath(d *Database) string {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 	return d.path
+}
+
+// openings counts the libraries opened or created by the process.
+var openings atomic.Uint64
+
+// Opening tells the library d has open from every other one opened or created
+// by this process, one at the same path included; 0 when none is open. What it
+// answers follows the library from one handle to another. A function for the
+// reason OpenPath is.
+func Opening(d *Database) uint64 {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	if d.path == "" {
+		return 0
+	}
+	return d.opening
 }
 
 // Exchange swaps the open library of d with other's (a function, not a
@@ -68,6 +86,7 @@ func Exchange(d, other *Database) error {
 	d.lock, other.lock = other.lock, d.lock
 	d.readOnly, other.readOnly = other.readOnly, d.readOnly
 	d.path, other.path = other.path, d.path
+	d.opening, other.opening = other.opening, d.opening
 	dOpen := d.openPath.Load()
 	d.openPath.Store(other.openPath.Load())
 	other.openPath.Store(dOpen)

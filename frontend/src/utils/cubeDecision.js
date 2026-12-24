@@ -106,6 +106,19 @@ function bestOption(/** @type {any} */ equities) {
     return 'no_double';
 }
 
+/**
+ * An engine's stored cube verdict ("No Double", "Double, Take") in the reader's language; as it
+ * stands when it names no decision this build knows.
+ * @param {string | null | undefined} label
+ * @param {(key: string) => string} t
+ */
+export function cubeVerdictText(label, t) {
+    if (/too\s*good/i.test(label ?? '')) return t('cube.verdicts.too_good');
+    if (/beaver/i.test(label ?? '')) return label ?? '';
+    const key = bestFromLabel(label ?? undefined);
+    return key ? t(`cube.verdicts.${key}`) : (label ?? '');
+}
+
 // bestFromLabel maps a stored best-action string onto a canonical row via normalizeCubeAction.
 // Unparseable marks nothing, never a row at random.
 function bestFromLabel(/** @type {string | undefined} */ label) {

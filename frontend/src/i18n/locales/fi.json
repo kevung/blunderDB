@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC luettu taulukosta {domain}: nappula on kotialueen ulkopuolella."
     },
     "jobs": {
+        "disturbed": "toinen ohjelma muuttaa kirjaston tiedostoja",
         "busy": "Tietokanta varattu: {job} käynnissä",
         "maintenance": "huoltotoimenpide",
         "gammonnet": "analyysi",
@@ -3267,6 +3268,7 @@
             "train": "Harjoittelu",
             "duel": "Kaksintaistelu bottia vastaan",
             "log": "Toimintaloki",
+            "analyze": "Analysoi lista",
             "grid": "Kontaktiarkki",
             "meta": "Tietokannan metatiedot",
             "tp2": "Take pointit, kuutio 2:ssa",
@@ -4109,7 +4111,34 @@
             "defaultMatch": "Oletusottelu"
         }
     },
+    "analyze": {
+        "title": "Analysoi",
+        "menu": "Analysoi…",
+        "menuList": "Analysoi lista…",
+        "menuSelection": "Analysoi valinta…",
+        "menuMatch": "Analysoi ottelu…",
+        "selection": "Valinta",
+        "matches": "{n} ottelua",
+        "engine": "Moottori",
+        "others": "Myös toisen lähteen analysoimat",
+        "missing": "Ilman analyysia",
+        "go": "Analysoi",
+        "failed": "Analyysi ei onnistu: {error}"
+    },
     "calculs": {
+        "restart": "Käynnistä uudelleen",
+        "evaluated": "Analysoitu",
+        "recourse": "gammonNetin tekemät",
+        "errors": "Virheet",
+        "refused": "Hylätty",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Equity-taulukko",
+        "refusedRange": "Tilanne tai kuutio",
+        "refusedMixed": "Sekoittuneet lähteet",
+        "refusedOther": "Muut",
+        "failed": "Epäonnistuneet",
+        "chipEnded": "Valmiit analyysit: {n}",
+        "otherLibrary": "Tämän laskennan kirjasto ei ole enää auki.",
         "title": "Laskennat",
         "chip": "Laskennat · {running} käynnissä · {waiting} odottaa",
         "running": "Käynnissä",
@@ -4130,6 +4159,8 @@
         "empty": "Ei laskentoja",
         "show": "Näytä",
         "end_done": "Valmis",
+        "end_failures": "Valmis, osa epäonnistui",
+        "end_nothing": "Mitään ei analysoitu",
         "end_cancelled": "Peruttu",
         "end_error": "Virhe",
         "kind": {

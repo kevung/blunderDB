@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"sync/atomic"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
@@ -24,16 +26,11 @@ import (
 // analysis at all — never a stateless eval(xgid) endpoint. The same gap rule
 // and conversion (analyst.Analyze) the GUI
 // (internal/gui/gammonnet_batch.go) and the CLI (blunderdb analyze) use;
-// composed here from the Storage contract's existing accessors
-// (Positions().List, Analyses().Load/Save) rather than a new contract method,
-// since both backends already satisfy them identically
-// (storagetest/contract.go).
+// batch.Gather lists the positions for the three modes, so a request can narrow
+// the sweep to matches, tournaments, positions or a query as they do.
 //
-// /v1/gammonnet.sweepStale is the same shell run against a different gather:
-// every position whose stored analysis is entirely gammonNet's own but stale
-// at the requested ply — engine.Identity.IsStale is the single predicate
-// the GUI/CLI batch (database/db_gammonnet_batch.go) and this route both
-// call, never a second copy (CLI/GUI/server parity).
+// /v1/gammonnet.sweepStale is the same shell under batch.Stale: every position
+// whose entry by the engine asked for is outdated at the level asked for.
 //
 // gammonNetJobs reuses importRegistry's cancel-by-id bookkeeping under a
 // separate instance, so cancelling an analysis run can never be confused with
@@ -52,6 +49,15 @@ type gammonnetAnalyzeReq struct {
 	Ply        *int `json:"ply,omitempty"`
 	PruneK     int  `json:"pruneK"`
 	Candidates int  `json:"candidates"`
+	// Library asks for the tenant's whole library. A body that names no reach
+	// without it is refused: a list null, misspelt or lost on the way would
+	// otherwise sweep everything.
+	Library bool `json:"library,omitempty"`
+	// The positions to sweep in the place of the library; a reach given empty is
+	// refused.
+	// "cover" is "missing" (the default) or "other" on analyzeMissing, and is
+	// always "stale" on sweepStale.
+	batch.Scope
 }
 
 // gammonNetOnly is the "engine" a request may name on a route that runs on
@@ -84,34 +90,26 @@ func (s *Server) gammonnetRoutes() []route {
 	}
 }
 
-// gammonnetGather snapshots the positions one sweep run should process, from
-// the settings it evaluates with (sweepStale needs them to compute its
-// staleness target; analyzeMissing ignores them).
-type gammonnetGather func(ctx context.Context, s storage.Storage, scope string, settings analyst.Settings) ([]domain.Position, error)
-
 // handleGammonNetAnalyzeMissing streams NDJSON progress exactly like
 // handleImport: {"event":"started",...} once, {"event":"progress",...} as
 // positions complete, then {"event":"done",...} or {"event":"error",...}.
 func (s *Server) handleGammonNetAnalyzeMissing(w http.ResponseWriter, r *http.Request) {
-	s.runGammonNetSweep(w, r, func(ctx context.Context, st storage.Storage, scope string, _ analyst.Settings) ([]domain.Position, error) {
-		return gammonnetPositionsWithoutAnalysis(ctx, st, scope)
-	})
+	s.runGammonNetSweep(w, r, batch.Missing, batch.Other)
 }
 
 // handleGammonNetSweepStale is analyzeMissing's twin for re-analysis: same
-// NDJSON shape, same worker pool, the only difference is which
-// positions get gathered — every one whose analysis is entirely gammonNet's
-// own but stale at the requested ply, instead of every one with no analysis
-// at all.
+// NDJSON shape, same worker pool, over the positions whose entry by the engine
+// asked for is outdated.
 func (s *Server) handleGammonNetSweepStale(w http.ResponseWriter, r *http.Request) {
-	s.runGammonNetSweep(w, r, gammonnetPositionsWithStaleAnalysis)
+	s.runGammonNetSweep(w, r, batch.Stale)
 }
 
-// runGammonNetSweep decodes the request the two routes share and runs the sweep.
-func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, gather gammonnetGather) {
+// runGammonNetSweep decodes the request the two routes share and runs the sweep
+// over one of covers, the first when the request names none.
+func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, covers ...batch.Cover) {
 	var req gammonnetAnalyzeReq
 	if r.ContentLength != 0 {
-		if err := decodeJSON(r, &req); err != nil {
+		if err := decodeStrictJSON(r, &req); err != nil {
 			writeDecodeError(w, "invalid JSON body", err)
 			return
 		}
@@ -133,18 +131,43 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, gathe
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
 	}
-	s.runAnalysisSweep(w, r, settings, gather)
+	if req.Cover == "" {
+		req.Cover = covers[0]
+	}
+	if err := req.Validate(); err != nil {
+		writeErrorCode(w, CodeInvalid, err.Error())
+		return
+	}
+	if whole := req.Scope.Library(); whole != req.Library {
+		msg := `name what to analyse: "matches", "tournaments", "positions", "query", or "library": true for the whole library`
+		if req.Library {
+			msg = `"library" is the whole library: it combines with no "matches", "tournaments", "positions" or "query"`
+		}
+		writeErrorCode(w, CodeInvalid, msg)
+		return
+	}
+	if !slices.Contains(covers, req.Cover) {
+		writeErrorCode(w, CodeInvalid, fmt.Sprintf("this route has no cover %q", req.Cover))
+		return
+	}
+	if req.Query != nil {
+		if _, err := rollouts.ParseQuery(*req.Query); err != nil {
+			writeErrorCode(w, CodeInvalid, err.Error())
+			return
+		}
+	}
+	s.runAnalysisSweep(w, r, settings, req.Scope)
 }
 
 // runAnalysisSweep is the shell every sweep shares, whatever the engine:
 // register a cancellable job, gather the positions to process
-// (the only thing that differs between the two routes), evaluate them on
+// (batch.Gather, the desktop's and the CLI's list too), evaluate them on
 // NumCPU goroutines, and stream NDJSON progress. Evaluated/refused/failed are
 // counted and reported in the final event — a nil analysis with a nil error
 // (a dance) or analyst.ErrNotEvaluable (a match score beyond the MET's
 // horizon) is "refused", not "failed": the two, and a genuine stall, must
 // stay distinguishable from each other.
-func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settings analyst.Settings, gather gammonnetGather) {
+func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settings analyst.Settings, what batch.Scope) {
 	eng, _, err := settings.Resolve()
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
@@ -187,7 +210,16 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 	}
 	emit(map[string]any{"event": "started", "job_id": jobID})
 
-	positions, err := gather(ctx, s.opts.Storage, scope, settings)
+	work, err := batch.Gather(ctx, s.opts.Storage, scope, what, settings)
+	var positions []domain.Position
+	if err == nil {
+		positions, err = s.opts.Storage.Positions().LoadByIDs(ctx, scope, work.IDs)
+	}
+	if err != nil && ctx.Err() != nil {
+		end("cancelled")
+		emit(map[string]any{"event": "cancelled", "done": 0, "total": 0})
+		return
+	}
 	if err != nil {
 		end("error")
 		emit(map[string]any{"event": "error", "error": errorBodyFor(w, err)})
@@ -225,18 +257,13 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 	// not safe for concurrent use, and a single writer also keeps the
 	// progress count monotone under parallelism. The results channel holds
 	// every position, so a slow client never holds up a shared worker.
-	type outcome int
-	const (
-		outcomeEvaluated outcome = iota
-		outcomeRefused
-		outcomeFailed
-	)
-
 	type analysed struct {
 		pos      domain.Position
 		analysis *domain.PositionAnalysis
-		outcome  outcome
+		outcome  batch.Outcome
 		reason   analyst.Reason
+		known    bool // refused without a search, by an earlier sweep or by batch.Work.Refuses
+		err      error
 	}
 
 	var quotaSpent atomic.Bool
@@ -254,9 +281,14 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			ev, release := boundEvaluator(ctx, get, settings)
 			var analysis *domain.PositionAnalysis
 			var err error
-			known := s.refused.Known(scope, pos, settings, metID)
+			mine := work.SettingsFor(pos.ID, settings)
+			why, known := work.Refuses(pos.ID)
 			if !known {
-				analysis, err = analyst.Analyze(ev, pos, met, settings, played[pos.ID]...)
+				why, known = s.refused.Known(scope, pos, mine, metID)
+			}
+			if !known {
+				analysis, err = analyst.Analyze(ev, pos, met, mine, played[pos.ID]...)
+				why = analyst.RefusalReason(err)
 			}
 			release()
 			if !spend(cost()) {
@@ -265,22 +297,21 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			if analyst.IsCanceled(err) {
 				return // not a failure: the position is picked up on the next sweep
 			}
-			oc := outcomeEvaluated
+			oc := batch.Evaluated
 			switch {
 			case known:
-				oc = outcomeRefused
+				oc = batch.Refused
 			case errors.Is(err, analyst.ErrNotEvaluable):
-				oc = outcomeRefused
+				oc = batch.Refused
 			case err != nil:
-				oc = outcomeFailed
-				slog.Warn("analysis sweep: evaluating a position failed", "engine", eng.Identity().Version, "position_id", pos.ID, "error", err)
+				oc = batch.Failed
 			case analysis == nil:
-				oc = outcomeRefused
+				oc = batch.Refused
 			}
-			if oc == outcomeRefused && !known {
-				s.refused.Note(scope, pos, settings, metID)
+			if oc == batch.Refused && !known {
+				s.refused.Note(scope, pos, mine, metID, why)
 			}
-			results <- analysed{pos: pos, analysis: analysis, outcome: oc, reason: analyst.RefusalReason(err)}
+			results <- analysed{pos: pos, analysis: analysis, outcome: oc, reason: why, known: known, err: err}
 		}, true
 	})
 	go func() {
@@ -290,26 +321,37 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 
 	var done, evaluated, recourse, refused, failed int
 	var refusals analyst.Refusals
+	var record batch.Record
 	for res := range results {
 		oc := res.outcome
-		if oc == outcomeEvaluated {
+		if oc == batch.Evaluated {
 			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
 			if err := rollouts.SaveValuedAnalysis(ctx, s.opts.Storage, scope, res.pos.ID, res.analysis, by, eng); err != nil {
-				oc = outcomeFailed
+				oc, res.err = batch.Failed, err
 				slog.Warn("analysis sweep: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.pos.ID, "error", err)
 			}
 		}
+		if res.outcome == batch.Failed {
+			slog.Warn("analysis sweep: evaluating a position failed", "engine", eng.Identity().Version, "position_id", res.pos.ID, "error", res.err)
+		}
 		switch oc {
-		case outcomeEvaluated:
+		case batch.Evaluated:
 			evaluated++
 			if analyst.ByRecourse(settings, res.analysis) {
 				recourse++
 			}
-		case outcomeRefused:
+		case batch.Refused:
 			refused++
-			refusals.Count(res.reason)
-		case outcomeFailed:
+			if !res.known {
+				refusals.Count(res.reason)
+			}
+		case batch.Failed:
 			failed++
+		}
+		if oc == batch.Failed {
+			record.NoteFailure(res.pos.ID, res.err)
+		} else {
+			record.Note(res.pos.ID, oc, res.reason)
 		}
 		// Monotone over positions PROCESSED, refused and failed included: a
 		// sweep with unevaluable positions must still visibly reach total.
@@ -320,12 +362,24 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 	}
 
 	// The final event, however the sweep ends: what was done, the part gammonNet
-	// did in the default engine's place, and the refusals it would evaluate.
+	// did in the default engine's place, the refusals it would evaluate, and the
+	// positions evaluated where a decision played is an Error.
 	tally := func(event string) map[string]any {
+		// Of a sweep cancelled too: what it wrote is there to be read.
+		found, err := batch.ErrorsAmong(context.WithoutCancel(ctx), s.opts.Storage, scope, record.IDs(batch.PartEvaluated))
+		if err != nil {
+			slog.Warn("analysis sweep: reading the errors found failed", "error", err)
+		}
+		if found == nil {
+			found = []int64{}
+		}
+		counts := record.Tally()
 		return map[string]any{
+			"errors": len(found), "errorIds": found,
 			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": recourse,
 			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
-			"refusedRange": refusals.RefusedRange, "failed": failed,
+			"refusedRange": refusals.RefusedRange, "refusedMixed": counts.RefusedMixed,
+			"failed": failed, "failedReason": counts.FailedReason,
 		}
 	}
 	if ctx.Err() != nil {
@@ -365,48 +419,6 @@ func (s *Server) handleGammonNetAnalyzeCancel(w http.ResponseWriter, r *http.Req
 		return
 	}
 	writeJSONResp(w, okResp{OK: true})
-}
-
-// gammonnetPositionsWithoutAnalysis snapshots every position in scope that has
-// no analysis row at all (ADR-0013's gap rule: not "no gammonNet analysis" —
-// a Position already analysed by XG/GNUbg/BGBlitz is never touched).
-//
-// One query, not one per position: with the SQLite backend's single
-// connection, Load cannot run while List still holds its rows, so listing
-// then probing each one would serialize a round trip per row instead of
-// letting the database state the gap in one join.
-//
-// Still a snapshot rather than a live cursor, and deliberately so: the sweep
-// writes the analyses it computes, so a position it has just filled must not
-// be a row the cursor has yet to reach. Draining first is also the resume
-// mechanism ADR-0013 asks for — a fresh call finds whatever is still missing,
-// with no journal.
-func gammonnetPositionsWithoutAnalysis(ctx context.Context, s storage.Storage, scope string) ([]domain.Position, error) {
-	var missing []domain.Position
-	for p, err := range s.Analyses().WithoutAnalysis(ctx, scope, storage.ListOpts{}) {
-		if err != nil {
-			return nil, err
-		}
-		if ctx.Err() != nil {
-			return missing, nil
-		}
-		missing = append(missing, *p)
-	}
-	return missing, nil
-}
-
-// gammonnetPositionsWithStaleAnalysis snapshots the positions
-// rollouts.StaleAnalysisIDs lists, the desktop's and the CLI's list too. A
-// position with no analysis at all is left to analyzeMissing.
-func gammonnetPositionsWithStaleAnalysis(ctx context.Context, s storage.Storage, scope string, settings analyst.Settings) ([]domain.Position, error) {
-	staleIDs, err := rollouts.StaleAnalysisIDs(ctx, s, scope, settings)
-	if err != nil {
-		return nil, err
-	}
-	if ctx.Err() != nil || len(staleIDs) == 0 {
-		return nil, nil
-	}
-	return s.Positions().LoadByIDs(ctx, scope, staleIDs)
 }
 
 func drainPositions(ctx context.Context, s storage.Storage, scope string) ([]domain.Position, error) {

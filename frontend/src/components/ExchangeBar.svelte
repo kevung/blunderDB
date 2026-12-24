@@ -26,6 +26,7 @@
     import { createBaseBeside } from '../services/databaseService.js';
     import { mergeFromFile, exportToFile } from '../services/exchangeFileService.js';
     import { openIdsPrint } from '../services/positionSheetService.js';
+    import { offerPositions } from '../services/analysisLauncher.js';
     import { transferFamilies, rowLeaves } from '../services/transferFamilies.js';
     import { libraryDrag } from '../utils/libraryDrag.js';
     import FamilyDrawer from './FamilyDrawer.svelte';
@@ -278,6 +279,7 @@
                     <button type="button" class="link" data-testid="transfer-lot-print" title={$t('positionSheet.basketTip')} onclick={() => openIdsPrint(lotHere, $t('positionSheet.basketTitle'))}>
                         {$t('positionSheet.basket')}
                     </button>
+                    <button type="button" class="link" data-testid="transfer-lot-analyze" onclick={() => offerPositions(lotHere, $t('positionSheet.basketTitle'))}>{$t('analyze.menu')}</button>
                 {/if}
             </div>
             {#if lotLength > 0}
