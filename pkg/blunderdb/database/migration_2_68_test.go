@@ -43,6 +43,9 @@ func TestMigrate_2_67_0_to_2_68_0_NamesTheXGLevels(t *testing.T) {
 			}
 			out = append(out, r)
 		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
 		return out
 	}
 	// state is each analysis as stored, its columns and the errors of its plays.
