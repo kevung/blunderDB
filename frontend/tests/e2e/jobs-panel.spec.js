@@ -11,7 +11,21 @@ import { installWailsMock } from './helpers/wailsMock.js';
 import { openLibraryMock } from './helpers/fixtures.js';
 
 const base = { yielded: false, library: 1, priority: 'requested', position: 0, pausable: true, cancelable: true };
+const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 120, errors: 14, refused: 6, refusedBeaver: 2, refusedTable: 2, refusedRange: 1, refusedOther: 1, failed: 3 };
 const jobs = [
+    {
+        ...base,
+        id: 50,
+        kind: 'analysis',
+        label: 'Ann – Bob',
+        state: 'error',
+        error: 'a reason as long as the engine cares to make it, '.repeat(6),
+        done: 129,
+        total: 200,
+        pausable: false,
+        cancelable: false,
+        detail
+    },
     ...[1, 2, 3].map((id) => ({ ...base, id, kind: 'rollout', label: `Position ${id} avec un libellé assez long pour déborder`, state: 'running', done: id, total: 100 })),
     ...[1, 2, 3, 4, 5].map((p) => ({ ...base, id: 10 + p, kind: 'gammonnet-match', label: `Match ${p}`, state: p === 3 ? 'paused' : 'waiting', done: 0, total: 50, position: p, pausable: false })),
     ...Array.from({ length: 30 }, (_, k) => ({ ...base, id: 100 + k, kind: 'export', label: `Terminé ${k}`, state: 'done', done: 5, total: 5, pausable: false, cancelable: false }))
@@ -29,7 +43,7 @@ for (const [width, height] of [
         const toggle = page.getByTestId('jobs-ended-toggle');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await toggle.click();
-        await expect(page.getByTestId('job-row')).toHaveCount(38);
+        await expect(page.getByTestId('job-row')).toHaveCount(39);
 
         const scrolling = await page.evaluate(() => {
             const overlay = /** @type {HTMLElement} */ (document.querySelector('.modal-overlay'));

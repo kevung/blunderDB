@@ -248,6 +248,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		outcome  batch.Outcome
 		reason   analyst.Reason
 		known    bool // an earlier sweep refused the position already
+		err      error
 	}
 
 	var quotaSpent atomic.Bool
@@ -286,14 +287,13 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 				oc = batch.Refused
 			case err != nil:
 				oc = batch.Failed
-				slog.Warn("analysis sweep: evaluating a position failed", "engine", eng.Identity().Version, "position_id", pos.ID, "error", err)
 			case analysis == nil:
 				oc = batch.Refused
 			}
 			if oc == batch.Refused && !known {
 				s.refused.Note(scope, pos, mine, metID, why)
 			}
-			results <- analysed{pos: pos, analysis: analysis, outcome: oc, reason: why, known: known}
+			results <- analysed{pos: pos, analysis: analysis, outcome: oc, reason: why, known: known, err: err}
 		}, true
 	})
 	go func() {
@@ -312,6 +312,9 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 				oc = batch.Failed
 				slog.Warn("analysis sweep: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.pos.ID, "error", err)
 			}
+		}
+		if res.outcome == batch.Failed {
+			slog.Warn("analysis sweep: evaluating a position failed", "engine", eng.Identity().Version, "position_id", res.pos.ID, "error", res.err)
 		}
 		switch oc {
 		case batch.Evaluated:
