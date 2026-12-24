@@ -4109,7 +4109,32 @@
             "defaultMatch": "Προεπιλεγμένος αγώνας"
         }
     },
+    "analyze": {
+        "title": "Ανάλυση",
+        "menu": "Ανάλυση…",
+        "menuList": "Ανάλυση της λίστας…",
+        "menuSelection": "Ανάλυση της επιλογής…",
+        "menuMatch": "Ανάλυση του αγώνα…",
+        "selection": "Επιλογή",
+        "matches": "{n} αγώνες",
+        "engine": "Μηχανή",
+        "others": "Και όσες έχει αναλύσει άλλη πηγή",
+        "positions": "Θέσεις",
+        "go": "Ανάλυση",
+        "failed": "Αδύνατη ανάλυση: {error}"
+    },
     "calculs": {
+        "restart": "Επανεκκίνηση",
+        "evaluated": "Αναλυμένες",
+        "errors": "Σφάλματα",
+        "refused": "Απορρίφθηκαν",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Πίνακας equity",
+        "refusedRange": "Σκορ ή κύβος",
+        "refusedOther": "Άλλες",
+        "failed": "Απέτυχαν",
+        "chipEnded": "Ολοκληρωμένες αναλύσεις: {n}",
+        "otherLibrary": "Η βιβλιοθήκη αυτού του υπολογισμού δεν είναι πια ανοιχτή.",
         "title": "Υπολογισμοί",
         "chip": "Υπολογισμοί · {running} σε εξέλιξη · {waiting} σε αναμονή",
         "running": "Σε εξέλιξη",

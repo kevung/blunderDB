@@ -19,6 +19,7 @@
     import PanelTable, { navigationDelta, stepSelection } from './panels/PanelTable.svelte';
     import { menuFor } from '../services/actionCatalog.js';
     import { sendContext, otherBases } from '../services/sendActions.js';
+    import { offerMatches, offerTournament } from '../services/analysisLauncher.js';
     import PanelHeader from './panels/PanelHeader.svelte';
     import CountLink from './panels/CountLink.svelte';
     import { loadPositionsFromSelection, openStatsFor } from '../services/positionLoader.js';
@@ -889,6 +890,7 @@
                                       do: {
                                           ...sendContext('tournament', tournament.id, tournament.name).do,
                                           open: () => selectTournament(tournament),
+                                          analyze: () => offerTournament(tournament),
                                           print: () => printTournament(tournament),
                                           edit: () => startEdit(tournament, undefined),
                                           delete: () => deleteTournamentEntry(tournament, undefined)
@@ -1135,6 +1137,17 @@
                         {/if}
                         <button
                             class="direction-btn"
+                            data-testid="tournament-analyze"
+                            disabled={tournamentMatches.length === 0}
+                            onclick={(e) => {
+                                e.stopPropagation();
+                                offerTournament(selectedTournament);
+                            }}
+                        >
+                            {$t('analyze.menu')}
+                        </button>
+                        <button
+                            class="direction-btn"
                             data-testid="tournament-print"
                             disabled={tournamentMatches.length === 0}
                             onclick={(e) => {
@@ -1185,6 +1198,11 @@
                                 ...sendTournamentMatch(match),
                                 do: {
                                     ...sendTournamentMatch(match).do,
+                                    analyze: () =>
+                                        offerMatches(
+                                            idsFor(tournamentMatches, (/** @type {any} */ m) => m.id, multi, match.id),
+                                            tournamentMatchLabel(match)
+                                        ),
                                     print: () => (printMatchIds = idsFor(tournamentMatches, (/** @type {any} */ m) => m.id, multi, match.id)),
                                     archive: () => (archiveMatchIds = idsFor(tournamentMatches, (/** @type {any} */ m) => m.id, multi, match.id))
                                 }

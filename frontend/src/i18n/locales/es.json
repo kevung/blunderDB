@@ -4109,7 +4109,32 @@
             "defaultMatch": "Partida por defecto"
         }
     },
+    "analyze": {
+        "title": "Analizar",
+        "menu": "Analizar…",
+        "menuList": "Analizar la lista…",
+        "menuSelection": "Analizar la selección…",
+        "menuMatch": "Analizar la partida…",
+        "selection": "Selección",
+        "matches": "{n} partidas",
+        "engine": "Motor",
+        "others": "También las de otra fuente",
+        "positions": "Posiciones",
+        "go": "Analizar",
+        "failed": "Análisis imposible: {error}"
+    },
     "calculs": {
+        "restart": "Relanzar",
+        "evaluated": "Analizadas",
+        "errors": "Errores",
+        "refused": "Rechazadas",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Tabla de equidad",
+        "refusedRange": "Marcador o cubo",
+        "refusedOther": "Otras",
+        "failed": "Fallidas",
+        "chipEnded": "Análisis terminados: {n}",
+        "otherLibrary": "La biblioteca de este cálculo ya no está abierta.",
         "title": "Cálculos",
         "chip": "Cálculos · {running} en curso · {waiting} en espera",
         "running": "En curso",

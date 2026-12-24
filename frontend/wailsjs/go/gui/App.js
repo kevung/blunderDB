@@ -10,6 +10,14 @@ export function AnalysisEngines() {
   return window['go']['gui']['App']['AnalysisEngines']();
 }
 
+export function AnalysisIDs(arg1, arg2) {
+  return window['go']['gui']['App']['AnalysisIDs'](arg1, arg2);
+}
+
+export function AnalysisScopeIDs(arg1) {
+  return window['go']['gui']['App']['AnalysisScopeIDs'](arg1);
+}
+
 export function ArkID(arg1, arg2) {
   return window['go']['gui']['App']['ArkID'](arg1, arg2);
 }
@@ -414,6 +422,10 @@ export function RepairVideoMux(arg1) {
   return window['go']['gui']['App']['RepairVideoMux'](arg1);
 }
 
+export function RestartAnalysis(arg1) {
+  return window['go']['gui']['App']['RestartAnalysis'](arg1);
+}
+
 export function ResumeJob(arg1) {
   return window['go']['gui']['App']['ResumeJob'](arg1);
 }
@@ -460,6 +472,10 @@ export function ShowAlert(arg1) {
 
 export function ShowQuestionDialog(arg1, arg2, arg3, arg4) {
   return window['go']['gui']['App']['ShowQuestionDialog'](arg1, arg2, arg3, arg4);
+}
+
+export function StartAnalysis(arg1) {
+  return window['go']['gui']['App']['StartAnalysis'](arg1);
 }
 
 export function StartEngineBatch(arg1) {

@@ -93,7 +93,7 @@ le beaver et a sa propre table d'équité de match.
 - **Un lot évalue tout coup joué** (`Analyze`), au-delà des candidats demandés et du filtre du
   moteur : une décision sans équité sort des statistiques sans avertir.
 - Une ligne que deux moteurs partagent n'est périmée que sous la table qui l'a évaluée
-  (`rollouts.StaleAnalysisIDs`) : une vue ne classe pas des équités de deux tables.
+  (`batch.StaleAnalysisIDs`) : une vue ne classe pas des équités de deux tables.
 - Le premier chiffre d'un geste est toujours celui de gammonNet 0-ply, seul niveau `Instant` : le
   moteur d'affichage le remplace au repos, sous son nom, et s'annule. Cartes de scores et de jets,
   rollouts, transcription et entraînement restent à gammonNet.

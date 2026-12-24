@@ -28,6 +28,26 @@ export const runningJobs = derived(jobsStore, ($jobs) => $jobs.filter(isRunning)
 export const waitingJobs = derived(jobsStore, ($jobs) => $jobs.filter(isWaiting).sort((a, b) => a.library - b.library || a.position - b.position));
 export const endedJobs = derived(jobsStore, ($jobs) => $jobs.filter(isEnded));
 
+/** The analyses that ended since the panel was last looked at: their results wait to be opened. */
+export const unseenAnalysesStore = writable(/** @type {Set<number>} */ (new Set()));
+
+export const markJobsSeen = () => unseenAnalysesStore.set(new Set());
+
+/** @param {JobInfo | undefined} before @param {JobInfo} job */
+function noteEnd(before, job) {
+    if (!before || isEnded(before) || !isEnded(job) || !job.detail) return;
+    const { evaluated = 0, refused = 0, failed = 0 } = job.detail;
+    if (job.state === 'error' || evaluated + refused + failed > 0) unseenAnalysesStore.update((ids) => new Set(ids).add(job.id));
+}
+
+/** @param {number} id */
+const forgetEnd = (id) =>
+    unseenAnalysesStore.update((ids) => {
+        const left = new Set(ids);
+        left.delete(id);
+        return left;
+    });
+
 /** Running tasks held at their checkpoint by a more urgent computation. */
 export const yieldedJobs = derived(jobsStore, ($jobs) => $jobs.filter((j) => j.state === 'running' && j.yielded));
 
@@ -45,6 +65,10 @@ export const jobsProgress = derived(jobsStore, ($jobs) => {
 
 /** @param {JobInfo} job */
 function upsert(job) {
+    noteEnd(
+        get(jobsStore).find((j) => j.id === job.id),
+        job
+    );
     jobsStore.update(($jobs) => {
         const i = $jobs.findIndex((j) => j.id === job.id);
         if (i < 0) return [...$jobs, job];
@@ -62,7 +86,7 @@ export function startJobsFeed() {
     const offs = [
         EventsOn('jobs:changed', (/** @type {JobInfo} */ job) => job && upsert(job)),
         EventsOn('jobs:cores', (/** @type {{used: number, total: number}} */ c) => c && ((coresSeen = true), coresStore.set(c))),
-        EventsOn('jobs:removed', (/** @type {{id: number}} */ e) => e && (removed.add(e.id), jobsStore.update(($jobs) => $jobs.filter((j) => j.id !== e.id))))
+        EventsOn('jobs:removed', (/** @type {{id: number}} */ e) => e && (removed.add(e.id), forgetEnd(e.id), jobsStore.update(($jobs) => $jobs.filter((j) => j.id !== e.id))))
     ];
     ListJobs().then(
         // An event received before the list is newer than the list: a change stays, a removal holds.

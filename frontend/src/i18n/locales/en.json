@@ -4109,7 +4109,32 @@
             "defaultMatch": "Default match"
         }
     },
+    "analyze": {
+        "title": "Analyze",
+        "menu": "Analyze…",
+        "menuList": "Analyze the list…",
+        "menuSelection": "Analyze the selection…",
+        "menuMatch": "Analyze the match…",
+        "selection": "Selection",
+        "matches": "{n} matches",
+        "engine": "Engine",
+        "others": "Also those of another source",
+        "positions": "Positions",
+        "go": "Analyze",
+        "failed": "Cannot analyze: {error}"
+    },
     "calculs": {
+        "restart": "Run again",
+        "evaluated": "Analyzed",
+        "errors": "Errors",
+        "refused": "Refused",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Equity table",
+        "refusedRange": "Score or cube",
+        "refusedOther": "Other",
+        "failed": "Failed",
+        "chipEnded": "Finished analyses: {n}",
+        "otherLibrary": "The library of this task is no longer open.",
         "title": "Jobs",
         "chip": "Jobs · {running} running · {waiting} waiting",
         "running": "Running",

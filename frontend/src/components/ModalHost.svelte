@@ -8,6 +8,7 @@
 -->
 <script>
     import PositionPrintModal from './PositionPrintModal.svelte';
+    import AnalyzeModal from './AnalyzeModal.svelte';
     import { activeModal, MODAL, closeModal } from '../stores/uiStore.js';
     import {
         showImportProgressModalStore,
@@ -118,6 +119,7 @@
 {/if}
 
 <PositionPrintModal />
+<AnalyzeModal />
 <WarningModal message={$warningMessageStore} visible={$activeModal === MODAL.WARNING} onClose={closeWarningModal} />
 <WarningModal
     message={$confirmModalStore?.message || ''}

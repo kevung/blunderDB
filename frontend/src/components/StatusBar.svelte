@@ -18,7 +18,8 @@
     import { activeGroupId, noteGroupJob, libraryWritten } from '../stores/groupActivityStore.js';
     import { positionsStore, matchContextStore, positionStore as boardPositionStore } from '../stores/positionStore';
     import { commandHistoryStore } from '../stores/commandHistoryStore';
-    import { jobsProgress, runningJobs, waitingJobs, yieldedJobs, startJobsFeed } from '../stores/jobsStore.js';
+    import { jobsProgress, runningJobs, waitingJobs, yieldedJobs, startJobsFeed, unseenAnalysesStore } from '../stores/jobsStore.js';
+    import { keepRate } from '../services/analysisLauncher.js';
     import { gammonNetBatchStore } from '../stores/gammonNetBatchStore';
     import { maintenanceStore, maintenanceEndedStore, startMatchStatsFill, dropMatchStatsFill } from '../stores/maintenanceStore.js';
     import { LoadCommandHistory, SaveCommand } from '../../wailsjs/go/database/Database.js';
@@ -193,6 +194,7 @@
             const message = tMsg('eval.batchFailed', { engine: e?.engine ?? '', error: busyMessage(error) ?? error });
             if (noteGroupJob(e?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
         }),
+        EventsOn('analysis:rate', keepRate),
         // A gesture stood but its display page could not be rewritten (a folder gone, a disk full).
         EventsOn('direction:page-warning', () => statusBarTextStore.set(tMsg('direction.display.error'))),
         // On a large library the blunders are recounted in the background once a write has
@@ -413,6 +415,8 @@
             {#if $yieldedJobs.length > 0}<span class="jobs-chip-yielded" data-testid="jobs-chip-yielded">· {$t('calculs.yielded')}</span>{/if}
             <progress class="jobs-chip-bar" value={$jobsProgress ?? undefined} max="1" aria-label={$t('calculs.progress')}></progress>
         </button>
+    {:else if $unseenAnalysesStore.size > 0}
+        <button type="button" class="jobs-chip" data-testid="jobs-chip-ended" onclick={() => openModal(MODAL.JOBS)}>{$t('calculs.chipEnded', { n: $unseenAnalysesStore.size })}</button>
     {/if}
     {#if $matchContextStore.isMatchMode && $matchContextStore.movePositions.length > 0}
         <span class="position-info">{$t('statusBar.move')} {checkerCountUpTo[$matchContextStore.currentIndex] ?? 0}/{checkerMoves.length}</span>

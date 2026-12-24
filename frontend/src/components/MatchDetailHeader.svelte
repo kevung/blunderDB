@@ -6,6 +6,7 @@
     import { t } from '../i18n';
     import { formatDate } from '../utils/matchTable.js';
     import { finalScore } from '../utils/matchSheet.js';
+    import { offerMatches } from '../services/analysisLauncher.js';
     import ContextMenu from './ContextMenu.svelte';
     import PlayerStatsLink from './PlayerStatsLink.svelte';
 
@@ -39,6 +40,7 @@
 
     let items = $derived([
         { label: $t('match.exportMat'), onClick: onexport },
+        { label: $t('analyze.menu'), onClick: () => offerMatches([match.id], names.join(' – ')) },
         ...(onprint ? [{ label: $t('matchSheet.menu'), onClick: onprint }] : []),
         { label: $t('match.editTranscription'), onClick: onedit },
         { label: $t('match.deleteMatch'), onClick: () => ondelete(new Event('click')) }

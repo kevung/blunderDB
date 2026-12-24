@@ -4,7 +4,10 @@
     import Modal from './Modal.svelte';
     import { trackWidth } from '../utils/trackWidth.js';
     import { t } from '../i18n';
-    import { jobsStore, coresStore, runningJobs, waitingJobs, endedJobs, allPaused, pauseJob, resumeJob, cancelJob, removeJob, moveJob, toggleAllPaused } from '../stores/jobsStore.js';
+    import JobAnalysis from './JobAnalysis.svelte';
+    import { restartAnalysis } from '../services/analysisLauncher.js';
+    import { busyMessage } from '../utils/busyMessage.js';
+    import { markJobsSeen, jobsStore, coresStore, runningJobs, waitingJobs, endedJobs, allPaused, pauseJob, resumeJob, cancelJob, removeJob, moveJob, toggleAllPaused } from '../stores/jobsStore.js';
     import { fileImportMinimizedStore, showFileImportModalStore } from '../stores/importModalStore.js';
     import { tabGroupsStore, groupColorIndex, activateGroup, activeGroupId } from '../stores/libraryGroupStore.js';
 
@@ -16,6 +19,7 @@
         'gammonnet-missing': 'calculs.kind.gammonnet',
         'gammonnet-stale': 'calculs.kind.gammonnet',
         'gammonnet-match': 'calculs.kind.gammonnet',
+        analysis: 'calculs.kind.gammonnet',
         rollout: 'calculs.kind.rollout',
         'rollout-batch': 'calculs.kind.rolloutBatch',
         maintenance: 'calculs.kind.maintenance',
@@ -54,7 +58,15 @@
     const endedOpen = $derived(endedChoice ?? $runningJobs.length + $waitingJobs.length === 0);
     $effect(() => {
         if (!visible) endedChoice = null;
+        else {
+            void $jobsStore;
+            markJobsSeen();
+        }
     });
+
+    // An analysis run again takes what is left: nothing is, once it has ended well with no failure.
+    /** @param {import('../stores/jobsStore.js').JobInfo} job */
+    const restartable = (job) => !!job.detail && (job.state !== 'done' || job.detail.failed > 0);
 
     // Below this width, in ems of the panel's text, the columns no longer hold a row on one line.
     const NARROW_EM = 60;
@@ -133,10 +145,19 @@
                             <button type="button" data-testid="job-remove" onclick={() => removeJob(job.id)}>{$t('calculs.remove')}</button>
                         {:else}
                             <span class="end" data-testid="job-end">{$t(`calculs.end_${job.state}`)}</span>
+                            {#if restartable(job)}
+                                <button type="button" data-testid="job-restart" onclick={() => restartAnalysis(job.id)}>{$t('calculs.restart')}</button>
+                            {/if}
                             <button type="button" data-testid="job-remove" onclick={() => removeJob(job.id)}>{$t('calculs.remove')}</button>
                         {/if}
                     </span>
                 </span>
+                {#if job.detail || job.error}
+                    <span class="result">
+                        {#if job.error}<span class="error" data-testid="job-error">{busyMessage(job.error) ?? job.error}</span>{/if}
+                        {#if job.detail}<JobAnalysis {job} onopened={() => onClose?.()} />{/if}
+                    </span>
+                {/if}
             </li>
         {/each}
     </ul>
@@ -286,6 +307,16 @@
     .ident,
     .meter {
         display: contents;
+    }
+    .result {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+    .error {
+        display: block;
+        color: var(--color-danger);
+        overflow-wrap: anywhere;
+        user-select: text;
     }
     .narrow .list {
         display: block;

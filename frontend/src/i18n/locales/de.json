@@ -4109,7 +4109,32 @@
             "defaultMatch": "Standard-Match"
         }
     },
+    "analyze": {
+        "title": "Analysieren",
+        "menu": "Analysieren…",
+        "menuList": "Liste analysieren…",
+        "menuSelection": "Auswahl analysieren…",
+        "menuMatch": "Match analysieren…",
+        "selection": "Auswahl",
+        "matches": "{n} Matches",
+        "engine": "Engine",
+        "others": "Auch die einer anderen Quelle",
+        "positions": "Positionen",
+        "go": "Analysieren",
+        "failed": "Analyse nicht möglich: {error}"
+    },
     "calculs": {
+        "restart": "Erneut starten",
+        "evaluated": "Analysiert",
+        "errors": "Fehler",
+        "refused": "Abgelehnt",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Equity-Tabelle",
+        "refusedRange": "Spielstand oder Würfel",
+        "refusedOther": "Andere",
+        "failed": "Fehlgeschlagen",
+        "chipEnded": "Fertige Analysen: {n}",
+        "otherLibrary": "Die Bibliothek dieser Berechnung ist nicht mehr geöffnet.",
         "title": "Berechnungen",
         "chip": "Berechnungen · {running} laufen · {waiting} warten",
         "running": "Laufend",

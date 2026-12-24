@@ -4109,7 +4109,32 @@
             "defaultMatch": "既定のマッチ"
         }
     },
+    "analyze": {
+        "title": "解析",
+        "menu": "解析…",
+        "menuList": "リストを解析…",
+        "menuSelection": "選択を解析…",
+        "menuMatch": "マッチを解析…",
+        "selection": "選択",
+        "matches": "{n} マッチ",
+        "engine": "エンジン",
+        "others": "他のソースで解析済みのものも",
+        "positions": "ポジション",
+        "go": "解析",
+        "failed": "解析できません: {error}"
+    },
     "calculs": {
+        "restart": "再実行",
+        "evaluated": "解析済み",
+        "errors": "エラー",
+        "refused": "拒否",
+        "refusedBeaver": "ビーバー",
+        "refusedTable": "エクイティ表",
+        "refusedRange": "スコアまたはキューブ",
+        "refusedOther": "その他",
+        "failed": "失敗",
+        "chipEnded": "完了した解析: {n}",
+        "otherLibrary": "この計算のライブラリは開かれていません。",
         "title": "計算",
         "chip": "計算 · 実行中 {running} · 待機中 {waiting}",
         "running": "実行中",

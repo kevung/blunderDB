@@ -47,6 +47,7 @@ export const COMMANDS = [
     { name: 'duel', aliases: [] },
     { name: 'log', aliases: [] },
     { name: 'grid', aliases: ['gr'] },
+    { name: 'analyze', aliases: ['an'] },
     { name: 'meta', aliases: [] },
     { name: 'tp2', aliases: [] },
     { name: 'tp2_last', aliases: [] },

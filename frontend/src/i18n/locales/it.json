@@ -4109,7 +4109,32 @@
             "defaultMatch": "Match predefinito"
         }
     },
+    "analyze": {
+        "title": "Analizza",
+        "menu": "Analizza…",
+        "menuList": "Analizza la lista…",
+        "menuSelection": "Analizza la selezione…",
+        "menuMatch": "Analizza il match…",
+        "selection": "Selezione",
+        "matches": "{n} match",
+        "engine": "Motore",
+        "others": "Anche quelle di un'altra fonte",
+        "positions": "Posizioni",
+        "go": "Analizza",
+        "failed": "Analisi impossibile: {error}"
+    },
     "calculs": {
+        "restart": "Rilancia",
+        "evaluated": "Analizzate",
+        "errors": "Errori",
+        "refused": "Rifiutate",
+        "refusedBeaver": "Beaver",
+        "refusedTable": "Tabella di equità",
+        "refusedRange": "Punteggio o cubo",
+        "refusedOther": "Altre",
+        "failed": "Fallite",
+        "chipEnded": "Analisi finite: {n}",
+        "otherLibrary": "La libreria di questo calcolo non è più aperta.",
         "title": "Calcoli",
         "chip": "Calcoli · {running} in corso · {waiting} in attesa",
         "running": "In corso",

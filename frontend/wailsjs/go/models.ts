@@ -308,6 +308,31 @@ export namespace assistant {
 
 }
 
+export namespace batch {
+	
+	export class Scope {
+	    matches?: number[];
+	    tournaments?: number[];
+	    positions?: number[];
+	    query?: string;
+	    cover?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Scope(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.matches = source["matches"];
+	        this.tournaments = source["tournaments"];
+	        this.positions = source["positions"];
+	        this.query = source["query"];
+	        this.cover = source["cover"];
+	    }
+	}
+
+}
+
 export namespace capture {
 	
 	export class Doubt {
@@ -726,7 +751,10 @@ export namespace database {
 	    Evaluated: number;
 	    Refused: number;
 	    Failed: number;
-	    RefusedBeaver: number;
+	    Recourse: number;
+	    refusedBeaver?: number;
+	    refusedTable?: number;
+	    refusedRange?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new GammonNetBatchSummary(source);
@@ -737,7 +765,10 @@ export namespace database {
 	        this.Evaluated = source["Evaluated"];
 	        this.Refused = source["Refused"];
 	        this.Failed = source["Failed"];
-	        this.RefusedBeaver = source["RefusedBeaver"];
+	        this.Recourse = source["Recourse"];
+	        this.refusedBeaver = source["refusedBeaver"];
+	        this.refusedTable = source["refusedTable"];
+	        this.refusedRange = source["refusedRange"];
 	    }
 	}
 	export class ImportFilesOptions {
@@ -5239,6 +5270,42 @@ export namespace gui {
 		}
 	}
 	
+	export class AnalysisRequest {
+	    group: number;
+	    scope: batch.Scope;
+	    settings: analyst.Settings;
+	    label: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AnalysisRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.group = source["group"];
+	        this.scope = this.convertValues(source["scope"], batch.Scope);
+	        this.settings = this.convertValues(source["settings"], analyst.Settings);
+	        this.label = source["label"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class AssistantRequest {
 	    preset: string;
 	    baseURL: string;
@@ -6783,6 +6850,7 @@ export namespace jobs {
 	    yielded: boolean;
 	    pausable: boolean;
 	    cancelable: boolean;
+	    detail?: any;
 	
 	    static createFrom(source: any = {}) {
 	        return new Info(source);
@@ -6803,6 +6871,7 @@ export namespace jobs {
 	        this.yielded = source["yielded"];
 	        this.pausable = source["pausable"];
 	        this.cancelable = source["cancelable"];
+	        this.detail = source["detail"];
 	    }
 	}
 
@@ -6983,6 +7052,7 @@ export namespace main {
 	    table_sorts?: Record<string, TableSort>;
 	    bearoff_ts_path?: string;
 	    bearoff_rate?: number;
+	    analysis_rates?: Record<string, number>;
 	    bearoff_cores?: number;
 	    epc_challenge?: boolean;
 	    training_seed_sources?: Record<string, string>;
@@ -7048,6 +7118,7 @@ export namespace main {
 	        this.table_sorts = this.convertValues(source["table_sorts"], TableSort, true);
 	        this.bearoff_ts_path = source["bearoff_ts_path"];
 	        this.bearoff_rate = source["bearoff_rate"];
+	        this.analysis_rates = source["analysis_rates"];
 	        this.bearoff_cores = source["bearoff_cores"];
 	        this.epc_challenge = source["epc_challenge"];
 	        this.training_seed_sources = source["training_seed_sources"];

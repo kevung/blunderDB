@@ -13,6 +13,7 @@ import { logger } from './utils/logger.js';
 import { tMsg } from './i18n';
 import { withDisplayedPositionIDs, searchQueryBoard, showReferencePanel, toggleReferencePanel } from './services/positionService.js';
 import { openContactSheet } from './services/contactSheet.js';
+import { offerBrowsed } from './services/analysisLauncher.js';
 import { runRolloutCommand } from './services/rolloutService.js';
 import { openEvalView } from './services/mapService.js';
 import { EVAL_VIEW } from './stores/mapStore.js';
@@ -188,6 +189,8 @@ export function processCommand(command) {
         openModal(MODAL.LOG);
     } else if (command === 'grid' || command === 'gr') {
         openContactSheet();
+    } else if (command === 'analyze' || command === 'an') {
+        offerBrowsed();
     } else if (command.startsWith('train ')) {
         // `train <exercice>` : scores, pips, bearoff, decision et leurs alias
         // (`exerciseForCommand`). Testé AVANT la forme exacte, que la ligne
