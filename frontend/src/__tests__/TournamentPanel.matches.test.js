@@ -8,6 +8,10 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, screen, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { domain } from '../../wailsjs/go/models.js';
+import { analysisStore, emptyAnalysis } from '../stores/analysisStore.js';
 
 const T_MATCH = { id: 7, player1_name: 'Alice', player2_name: 'Bob', match_length: 7, match_date: '2026-01-15', game_count: 2, pr: 0, mwc_loss: 0 };
 const OTHER = { id: 8, player1_name: 'Carol', player2_name: 'Dave', match_length: 5, match_date: '2026-01-16', game_count: 1, pr: 0, mwc_loss: 0 };
@@ -53,7 +57,7 @@ import { matchListStore } from '../stores/matchListStore.js';
 import { statusBarTextStore } from '../stores/uiStore.js';
 import { answerConfirm } from './confirmHelper.js';
 import { hasSendGroup } from './helpers/sendMenu.js';
-import { GetAllTournaments, GetTournamentMatches, GetMatchMovePositions, TrashMatch, SwapMatchPlayers } from '../../wailsjs/go/database/Database.js';
+import { GetAllTournaments, GetTournamentMatches, GetMatchMovePositions, TrashMatch, SwapMatchPlayers, LoadAnalysis } from '../../wailsjs/go/database/Database.js';
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -101,6 +105,23 @@ describe('TournamentPanel — match sheet', () => {
         const row = await openTournamentDetail();
         await fireEvent.dblClick(row);
         await vi.waitFor(() => expect(get(matchContextStore).isMatchMode).toBe(true));
+    });
+
+    test('a match opened from a tournament keeps what each engine said, cube and moves', async () => {
+        const saved = JSON.parse(readFileSync(resolve(__dirname, '../../../testdata/two_engine_analysis.json'), 'utf8'));
+        const cube = (/** @type {string} */ analysisEngine) => ({ analysisEngine, analysisDepth: '2-ply', bestCubeAction: 'No Double' });
+        saved.allCubeAnalyses = [cube('Grebe'), cube('gammonNet')];
+        /** @type {any} */ (GetMatchMovePositions).mockResolvedValue([{ ...MOVES[0], position: { id: 11 } }]);
+        /** @type {any} */ (LoadAnalysis).mockResolvedValue(domain.PositionAnalysis.createFrom(saved));
+        try {
+            await fireEvent.dblClick(await openTournamentDetail());
+            await vi.waitFor(() => expect(get(analysisStore).allCheckerAnalyses.map((s) => s.analysisEngine)).toEqual(['Grebe', 'gammonNet']));
+            expect(get(analysisStore).allCubeAnalyses.map((c) => c.analysisEngine)).toEqual(['Grebe', 'gammonNet']);
+        } finally {
+            /** @type {any} */ (GetMatchMovePositions).mockResolvedValue(MOVES);
+            /** @type {any} */ (LoadAnalysis).mockResolvedValue(null);
+            analysisStore.set(emptyAnalysis());
+        }
     });
 });
 

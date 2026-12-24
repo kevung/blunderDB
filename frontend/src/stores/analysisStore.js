@@ -33,6 +33,8 @@ export function emptyAnalysis() {
             wrongTakePercentage: 0
         }),
         allCubeAnalyses: /** @type {import('../../wailsjs/go/models').domain.DoublingCubeAnalysis[]} */ ([]),
+        // Every source's evaluation of the moves; checkerAnalysis merges them.
+        allCheckerAnalyses: /** @type {import('../../wailsjs/go/models').domain.CheckerSourceAnalysis[]} */ ([]),
         playedMove: '', // Deprecated: for backward compatibility
         playedCubeAction: '', // Deprecated: for backward compatibility
         playedMoves: /** @type {string[]} */ ([]), // All moves played in this position across different matches
@@ -43,6 +45,19 @@ export function emptyAnalysis() {
 }
 
 /** @typedef {ReturnType<typeof emptyAnalysis>} AnalysisRecord */
+
+/**
+ * A loaded analysis as the store holds it: every field present, the absent ones empty. The one
+ * copy field by field, so that a field added to the record reaches every reader that shows one.
+ *
+ * @param {any} analysis what a binding gave back, null when the position has none
+ * @returns {AnalysisRecord}
+ */
+export function analysisRecord(analysis) {
+    const record = /** @type {any} */ (emptyAnalysis());
+    for (const key of Object.keys(record)) record[key] = analysis?.[key] || record[key];
+    return record;
+}
 
 export const analysisStore = writable(emptyAnalysis());
 

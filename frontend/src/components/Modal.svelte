@@ -8,7 +8,8 @@
   Keyboard handling sits on the dialog element, not on window. The focus trap keeps
   the focus inside the box (the overlay itself carries tabindex="-1", so a click on
   plain text lands on it rather than on <body>), which means every key pressed while
-  the modal is open bubbles through here. Escape is stopped with
+  the modal is open bubbles through here. A control that is disabled or removed while it
+  has the focus loses it to <body>: keyDispatch hands the next key back (holdKeys). Escape is stopped with
   stopImmediatePropagation, as HelpModal did: the global dispatcher is another
   window-level listener, and closing a modal on a key it also handles would let it
   re-process the same event and re-open the dialog (a load-order race).
@@ -20,6 +21,7 @@
 -->
 <script>
     import { trapFocus } from '../utils/focusTrap.js';
+    import { holdKeys } from '../services/keyDispatch.js';
     import { t } from '../i18n';
 
     /**
@@ -56,6 +58,8 @@
 
     const titleId = $props.id();
     let box = $state();
+    /** @type {HTMLElement | undefined} */
+    let overlay = $state();
 
     function handleKeydown(/** @type {KeyboardEvent} */ event) {
         if (event.key === 'Escape') {
@@ -67,6 +71,10 @@
         }
         onkeydown?.(event);
     }
+
+    $effect(() => {
+        if (open && overlay) return holdKeys(overlay, handleKeydown);
+    });
 
     // A drag that starts in the box (selecting text) and ends on the backdrop makes the
     // browser fire `click` on their common ancestor: only a press that began outside
@@ -95,6 +103,7 @@
         onkeydown={handleKeydown}
         onmousedown={handleMouseDown}
         onclick={handleClick}
+        bind:this={overlay}
         use:trapFocus
     >
         <div class="modal-scroll" class:fill={size === 'tall' || size === 'frame'}>

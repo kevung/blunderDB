@@ -22,7 +22,7 @@ import {
 import { databasePathStore } from '../stores/databaseStore.js';
 import { positionStore, positionsStore, matchContextStore, openLibrary, searchSource } from '../stores/positionStore.js';
 import { searchExcludePositionStore, emptySearchBoardPosition, boardHasCheckers } from '../stores/searchExcludePositionStore.js';
-import { analysisStore } from '../stores/analysisStore.js';
+import { analysisStore, analysisRecord } from '../stores/analysisStore.js';
 import { epcDataStore, resetEpcReveal } from '../stores/epcStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
 import { searchEmptyStore } from '../stores/searchParamsStore.js';
@@ -224,8 +224,6 @@ export async function showPosition(position) {
 
     let currentPlayedMove = '';
     let currentPlayedCubeAction = '';
-    let allPlayedMoves = analysis?.playedMoves || [];
-    let allPlayedCubeActions = analysis?.playedCubeActions || [];
 
     if (inMatchMode && matchCtx.movePositions.length > 0) {
         const currentMovePos = matchCtx.movePositions[matchCtx.currentIndex];
@@ -239,21 +237,11 @@ export async function showPosition(position) {
     }
 
     analysisStore.set({
-        positionId: analysis?.positionId || null,
-        xgid: analysis?.xgid || '',
-        player1: analysis?.player1 || '',
-        player2: analysis?.player2 || '',
-        analysisType: analysis?.analysisType || '',
-        analysisEngineVersion: analysis?.analysisEngineVersion || '',
-        checkerAnalysis: analysis?.checkerAnalysis || { moves: [] },
-        doublingCubeAnalysis: isFirstPositionOfGame ? null : analysis?.doublingCubeAnalysis || emptyDoublingCubeAnalysis(),
-        allCubeAnalyses: isFirstPositionOfGame ? [] : analysis?.allCubeAnalyses || [],
+        ...analysisRecord(analysis),
         playedMove: currentPlayedMove,
         playedCubeAction: isFirstPositionOfGame ? '' : currentPlayedCubeAction,
-        playedMoves: allPlayedMoves,
-        playedCubeActions: isFirstPositionOfGame ? [] : allPlayedCubeActions,
-        creationDate: analysis?.creationDate || '',
-        lastModifiedDate: analysis?.lastModifiedDate || ''
+        // The first decision of a game has no cube to judge.
+        ...(isFirstPositionOfGame ? { doublingCubeAnalysis: null, allCubeAnalyses: [], playedCubeActions: [] } : {})
     });
 
     commentTextStore.set(comment || '');
@@ -280,6 +268,7 @@ export async function loadAnalysisForPosition(position) {
                 checkerAnalysis: { moves: [] },
                 doublingCubeAnalysis: null,
                 allCubeAnalyses: [],
+                allCheckerAnalyses: [],
                 playedMove: '',
                 playedCubeAction: '',
                 playedMoves: [],

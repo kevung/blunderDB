@@ -265,3 +265,26 @@ describe('AnalysisPanel — CTRL-HAUT / CTRL-BAS with a move selected', () => {
         expect(get(selectedMoveStore)).toBe('24/21 13/11');
     });
 });
+
+describe('AnalysisPanel — the cube decision before the play on screen', () => {
+    afterEach(() => {
+        cleanup();
+        matchContextStore.update((c) => ({ ...c, isMatchMode: false, movePositions: [], currentIndex: 0 }));
+    });
+
+    test('every engine that judged it is loaded, not only the primary one', async () => {
+        const cube = (/** @type {string} */ analysisEngine) => ({ analysisEngine, analysisDepth: '2-ply', bestCubeAction: 'No Double' });
+        const LoadAnalysis = vi.fn(() => Promise.resolve({ doublingCubeAnalysis: cube('Grebe'), allCubeAnalyses: [cube('Grebe'), cube('gammonNet')] }));
+        // The panel imports the binding on demand, past the module mock: answer below it.
+        vi.stubGlobal('go', { database: { Database: { LoadAnalysis } } });
+        analysisStore.set(/** @type {any} */ ({ analysisType: 'CheckerMove', checkerAnalysis: { moves: [{ move: '8/5 6/5', equity: 0.1 }] }, allCubeAnalyses: [] }));
+        const move = (/** @type {string} */ move_type, /** @type {number} */ move_number) => /** @type {any} */ ({ game_number: 1, move_number, move_type, position: withDice(3, 1) });
+        matchContextStore.update((c) => ({ ...c, isMatchMode: true, movePositions: [move('cube', 4), move('checker', 5)], currentIndex: 1 }));
+        render(AnalysisPanel);
+        try {
+            await vi.waitFor(() => expect(get(analysisStore).allCubeAnalyses?.map((a) => a.analysisEngine)).toEqual(['Grebe', 'gammonNet']));
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+});

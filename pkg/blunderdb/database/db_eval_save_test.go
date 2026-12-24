@@ -1,6 +1,7 @@
 package database
 
 import (
+	"math"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
@@ -45,6 +46,13 @@ func TestSaveDisplayedEvaluationFillsAScratchBoardOnce(t *testing.T) {
 	}
 	if got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisEngine != gammonnet.EngineVersion || got.DoublingCubeAnalysis.AnalysisDepth != "0-ply" {
 		t.Fatalf("stored cube = %+v, want gammonNet 0-ply", got.DoublingCubeAnalysis)
+	}
+	facts, err := gammonnet.EvaluatePosition(pos, 0, 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := got.DoublingCubeAnalysis; c.CubelessNoDoubleEquity == 0 || math.Abs(c.CubelessNoDoubleEquity-facts.PreRoll.CubelessEquity) > 0.0005 {
+		t.Errorf("stored cubeless equity %v, the panel showed %v", c.CubelessNoDoubleEquity, facts.PreRoll.CubelessEquity)
 	}
 	if got.XGID != "XGID=scratch" {
 		t.Errorf("XGID = %q, the scratch board's must be kept", got.XGID)

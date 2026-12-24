@@ -13,6 +13,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
+import { registerKeys } from '../services/keyDispatch.js';
 import ModalFixture from './fixtures/ModalFixture.svelte';
 
 /** @type {HTMLButtonElement} */
@@ -157,5 +158,76 @@ describe('Modal — closing', () => {
     test('renders nothing while closed', () => {
         const { container } = render(ModalFixture, { props: { open: false } });
         expect(container.querySelector('[role="dialog"]')).toBeNull();
+    });
+});
+
+/**
+ * WebKitGTK leaves the focus on <body> once the focused button is disabled or removed; jsdom
+ * does so for a removed one only, hence the explicit blur for the disabled one.
+ */
+describe('Modal — the focus lost by a clicked button', () => {
+    /** @type {(() => void)[]} */
+    let cleanups = [];
+    afterEach(() => {
+        for (const c of cleanups) c();
+        cleanups = [];
+    });
+
+    function openWithShortcuts(/** @type {Record<string, unknown>} */ props = {}) {
+        const shortcuts = vi.fn();
+        cleanups.push(registerKeys('global', shortcuts));
+        const onclose = vi.fn();
+        const view = render(ModalFixture, { props: { open: true, onclose, ...props } });
+        const button = /** @type {HTMLButtonElement} */ (must(view.container.querySelector('#last')));
+        button.focus();
+        return { ...view, shortcuts, onclose, button };
+    }
+    const pressWhereFocusIs = (/** @type {string} */ key) => fireEvent.keyDown(must(document.activeElement), { key });
+
+    test.each([
+        ['removed', (/** @type {HTMLButtonElement} */ b) => b.remove()],
+        [
+            'disabled',
+            (/** @type {HTMLButtonElement} */ b) => {
+                b.blur();
+                b.disabled = true;
+            }
+        ]
+    ])('a button %s: Escape still closes, and nothing behind sees the key', async (_how, lose) => {
+        const { shortcuts, onclose, button } = openWithShortcuts();
+        lose(button);
+        expect(document.activeElement).toBe(document.body);
+        await pressWhereFocusIs('Escape');
+        expect(onclose).toHaveBeenCalledTimes(1);
+        expect(shortcuts).not.toHaveBeenCalled();
+    });
+
+    test('another key goes to the modal, which takes the focus back', async () => {
+        const onkeydown = vi.fn();
+        const { shortcuts, container, button } = openWithShortcuts({ onkeydown });
+        button.remove();
+        await pressWhereFocusIs('j');
+        expect(onkeydown).toHaveBeenCalledTimes(1);
+        expect(shortcuts).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(container.querySelector('[role="dialog"]'));
+    });
+
+    test('a key pressed inside the modal does not act behind it either', async () => {
+        const { shortcuts } = openWithShortcuts();
+        await pressWhereFocusIs('j');
+        expect(shortcuts).not.toHaveBeenCalled();
+    });
+
+    test('of two open modals, the last opened closes; once closed, the shortcuts are back', async () => {
+        const first = openWithShortcuts();
+        const second = openWithShortcuts();
+        second.button.remove();
+        await pressWhereFocusIs('Escape');
+        expect(second.onclose).toHaveBeenCalledTimes(1);
+        expect(first.onclose).not.toHaveBeenCalled();
+        await first.rerender({ open: false });
+        await second.rerender({ open: false });
+        await fireEvent.keyDown(document.body, { key: 'j' });
+        expect(second.shortcuts).toHaveBeenCalledTimes(1);
     });
 });

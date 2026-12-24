@@ -793,6 +793,7 @@ async function importTxtFile(filePath) {
                 wrongTakePercentage: parsedAnalysis.doublingCubeAnalysis.wrongTakePercentage || 0
             },
             allCubeAnalyses: [],
+            allCheckerAnalyses: [],
             playedMove: '',
             playedCubeAction: '',
             playedMoves: [],

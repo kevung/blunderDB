@@ -21,8 +21,12 @@
  * Rules held for every scope, so no handler has to restate them:
  *   - once a handler stops propagation (stopPropagation, stopImmediatePropagation) no later
  *     scope sees the key, as a listener further up the DOM would not;
- *   - while a modal is open (isAnyModalOpen: activeModal or the confirm dialog) no bubble-phase
- *     scope runs: the modal handles its keys on its own element;
+ *   - while a modal is open (one that Modal.svelte holds, activeModal or the confirm dialog) no
+ *     bubble-phase scope runs: the modal handles its keys on its own element;
+ *   - a key pressed while the focus is outside every dialog goes to the last opened modal, which
+ *     takes the focus back. WebKitGTK drops the focus on <body> as soon as the focused button is
+ *     disabled or removed, which is what clicking « Pause » or « Analyse » does to it: the key
+ *     would otherwise miss the dialog on screen;
  *   - the GLOBAL tier skips a key already claimed (defaultPrevented), except Escape, whose
  *     dispatcher branch reads the claim to decide between blurring a field and leaving results.
  *
@@ -61,7 +65,7 @@ function run(event, inPhase) {
     // Japanese) belongs to the composition, not to a shortcut.
     if (event.isComposing) return;
     const bubble = !inPhase(TIER.OVERLAY);
-    if (bubble && get(isAnyModalOpen)) return;
+    if (bubble && (modals.length > 0 || get(isAnyModalOpen))) return;
     // A snapshot: a handler that closes something may unregister an entry mid-dispatch.
     for (const entry of entries.filter((e) => inPhase(e.tier))) {
         if (event.cancelBubble) return;
@@ -73,11 +77,51 @@ function run(event, inPhase) {
 /** @param {KeyboardEvent} event */
 export function dispatchCapture(event) {
     run(event, (tier) => CAPTURE_TIERS.has(tier));
+    if (!event.cancelBubble) reclaimStrayKey(event);
 }
 
 /** @param {KeyboardEvent} event */
 export function dispatchBubble(event) {
     run(event, (tier) => !CAPTURE_TIERS.has(tier));
+}
+
+/** @typedef {{ overlay: HTMLElement, handler: KeyHandler }} OpenModal */
+
+/** @type {OpenModal[]} The last opened at the end. */
+const modals = [];
+
+/**
+ * Declares an open modal: the keys are its own until the returned function is called.
+ *
+ * @param {HTMLElement} overlay the focusable element its keydown handler sits on
+ * @param {KeyHandler} handler
+ * @returns {() => void}
+ */
+export function holdKeys(overlay, handler) {
+    install();
+    const modal = { overlay, handler };
+    modals.push(modal);
+    return () => {
+        const i = modals.indexOf(modal);
+        if (i >= 0) modals.splice(i, 1);
+    };
+}
+
+/**
+ * Gives a key pressed outside every dialog to the last opened modal. A menu opened over the
+ * modal keeps its own. Enter and Space only bring the focus back: they answer the control they
+ * are pressed on, and with the focus lost nobody aimed at one, least of all at « Delete ».
+ *
+ * @param {KeyboardEvent} event
+ */
+function reclaimStrayKey(event) {
+    const modal = modals.at(-1);
+    if (!modal || event.isComposing) return;
+    if (event.target instanceof Element && event.target.closest('[aria-modal="true"], [role="menu"]')) return;
+    modal.overlay.focus({ preventScroll: true });
+    event.stopPropagation();
+    if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
+    else modal.handler(event);
 }
 
 function install() {

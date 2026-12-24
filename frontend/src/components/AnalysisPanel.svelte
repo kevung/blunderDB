@@ -375,6 +375,7 @@
                         analysisStore.update((current) => ({
                             ...current,
                             doublingCubeAnalysis: cubeAnalysis.doublingCubeAnalysis ?? null,
+                            allCubeAnalyses: cubeAnalysis.allCubeAnalyses ?? [],
                             playedCubeAction: cubeAnalysis.playedCubeAction || ''
                         }));
 

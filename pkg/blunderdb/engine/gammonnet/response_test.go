@@ -44,4 +44,11 @@ func TestEvaluateResponseIsTheDoublersDecisionFromTheOtherSide(t *testing.T) {
 		r.PlayerBackgammonChances != d.OpponentBackgammonChances {
 		t.Errorf("reply chances not turned to the answerer: %+v vs %+v", r, d)
 	}
+	if d.CubelessNoDoubleEquity == 0 || r.CubelessNoDoubleEquity != -d.CubelessNoDoubleEquity || r.CubelessDoubleEquity != -d.CubelessDoubleEquity {
+		t.Errorf("reply cubeless equities %v/%v, want the opposite of %v/%v",
+			r.CubelessNoDoubleEquity, r.CubelessDoubleEquity, d.CubelessNoDoubleEquity, d.CubelessDoubleEquity)
+	}
+	if r.CubelessNoDoubleEquity != reply.PreRoll.CubelessEquity {
+		t.Errorf("reply cubeless %v, its facts %v", r.CubelessNoDoubleEquity, reply.PreRoll.CubelessEquity)
+	}
 }

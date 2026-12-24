@@ -209,6 +209,9 @@ func TestGrebeCube(t *testing.T) {
 		if v.PreRoll == nil || 100*v.PreRoll.PlayerWinChance != c.PlayerWinChances {
 			t.Errorf("%s: facts %+v", xgid, v.PreRoll)
 		}
+		if c.CubelessNoDoubleEquity != v.PreRoll.CubelessEquity {
+			t.Errorf("%s: the cube block's cubeless equity %v, the facts' %v", xgid, c.CubelessNoDoubleEquity, v.PreRoll.CubelessEquity)
+		}
 		if pos.IsMoney() {
 			f := v.PreRoll
 			want := 2*f.PlayerWinChance - 1 + f.PlayerGammonChance - f.OpponentGammonChance + f.PlayerBackgammonChance - f.OpponentBackgammonChance
@@ -234,7 +237,8 @@ func TestGrebeCube(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got.Cube.CubefulDoubleTakeEquity != want.Cube.CubefulDoubleTakeEquity || got.Cube.BestCubeAction != want.Cube.BestCubeAction ||
-		got.Cube.PlayerWinChances != want.Cube.OpponentWinChances || got.PreRoll.CubelessEquity != -want.PreRoll.CubelessEquity {
+		got.Cube.PlayerWinChances != want.Cube.OpponentWinChances || got.PreRoll.CubelessEquity != -want.PreRoll.CubelessEquity ||
+		got.Cube.CubelessNoDoubleEquity != got.PreRoll.CubelessEquity || got.Cube.CubelessDoubleEquity != -want.Cube.CubelessDoubleEquity {
 		t.Errorf("the reply %+v, the double %+v", got.Cube, want.Cube)
 	}
 }

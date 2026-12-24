@@ -49,3 +49,35 @@ describe('WarningModal with choices — Enter', () => {
         expect(onChoose).toHaveBeenCalledExactlyOnceWith('open');
     });
 });
+
+describe('WarningModal — a destructive confirmation nobody aimed at', () => {
+    afterEach(() => cleanup());
+
+    function mountDelete() {
+        const behind = document.createElement('button');
+        document.body.appendChild(behind);
+        const onConfirm = vi.fn();
+        const { container } = render(WarningModal, { visible: true, mode: 'confirm', message: 'Delete?', onConfirm, onClose: vi.fn() });
+        return { container, onConfirm, behind };
+    }
+
+    test.each(['body', 'a control behind'])('Enter with the focus on %s only brings the focus back', async (where) => {
+        const { container, onConfirm, behind } = mountDelete();
+        if (where === 'body') /** @type {HTMLElement} */ (must(document.activeElement)).blur();
+        else behind.focus();
+        // false: prevented, so the control behind is not activated either.
+        expect(await fireEvent.keyDown(must(document.activeElement), { key: 'Enter' })).toBe(false);
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(container.querySelector('[role="dialog"]'));
+        behind.remove();
+    });
+
+    test('Enter held down since the button that opened it does not confirm; a new press does', async () => {
+        const { onConfirm, behind } = mountDelete();
+        await fireEvent.keyDown(must(document.activeElement), { key: 'Enter', repeat: true });
+        expect(onConfirm).not.toHaveBeenCalled();
+        await fireEvent.keyDown(must(document.activeElement), { key: 'Enter' });
+        expect(onConfirm).toHaveBeenCalledOnce();
+        behind.remove();
+    });
+});
