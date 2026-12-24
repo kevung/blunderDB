@@ -82,6 +82,8 @@ type App struct {
 	gnBatchGroup int
 	// analyses is what the analysis tasks listed work on and did (analyses.go).
 	analyses analysisRuns
+	// counts are the scopes the launch dialog is reading.
+	counts scopeReads
 	// closing is set once shutdown has stopped the jobs.
 	closing atomic.Bool
 

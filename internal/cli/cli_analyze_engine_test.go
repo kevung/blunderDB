@@ -183,3 +183,33 @@ func TestAnalyzeWithoutAnEngine(t *testing.T) {
 		t.Errorf("a level only gammonNet has: %s", out)
 	}
 }
+
+// A reach given empty, or naming nothing in the library, never reads as the
+// whole library nor as one analysed already.
+func TestAnalyzeRefusesAnEmptyReach(t *testing.T) {
+	analysttest.Register(t, &analysttest.Fake{})
+	path := t.TempDir() + "/empty.db"
+	db := NewDatabase()
+	if err := db.SetupDatabase(path); err != nil {
+		t.Fatal(err)
+	}
+	p := domain.InitializePosition()
+	if _, err := db.SavePosition(&p); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	for _, tc := range [][3]string{
+		{"--match", "", "names no id"}, {"--tournament", ",", "names no id"}, {"--position", "", "names no id"},
+		{"--query", "", "is empty"}, {"--match", "999", "match 999"}, {"--position", "999", "none of the positions"},
+	} {
+		c := &CLI{db: NewDatabase()}
+		var err error
+		out := captureOut(t, c, func() {
+			err = c.Run([]string{"analyze", "--db", path, "--engine", analysttest.Name, tc[0], tc[1]})
+		})
+		c.db.Close()
+		if err == nil || !strings.Contains(err.Error(), tc[2]) {
+			t.Errorf("%s %q: %v, %s; want %q", tc[0], tc[1], err, out, tc[2])
+		}
+	}
+}

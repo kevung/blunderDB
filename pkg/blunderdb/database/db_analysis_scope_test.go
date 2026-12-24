@@ -77,10 +77,9 @@ func TestAnalysisScopes(t *testing.T) {
 		{"match, other sources", batch.Scope{Matches: []int64{match}, Cover: batch.Other}, []string{"xg", "bare"}},
 		{"two matches", batch.Scope{Matches: []int64{match, last}, Cover: batch.Other}, []string{"xg", "bare"}},
 		{"analysed match", batch.Scope{Matches: []int64{between}}, nil},
-		{"unknown match", batch.Scope{Matches: []int64{999}, Cover: batch.Other}, nil},
 		{"positions", batch.Scope{Positions: []int64{ids["bare"], ids["ours"], 12345}}, []string{"bare"}},
 		{"positions, other sources", batch.Scope{Positions: []int64{ids["bare"], ids["ours"], ids["both"], 12345}, Cover: batch.Other}, []string{"ours", "bare"}},
-		{"query", batch.Scope{Query: "ma" + "1", Cover: batch.Other}, []string{"xg", "bare"}},
+		{"query", batch.Scope{Query: ptr("ma1"), Cover: batch.Other}, []string{"xg", "bare"}},
 	} {
 		var want []int64
 		for _, name := range tc.want {
@@ -95,10 +94,24 @@ func TestAnalysisScopes(t *testing.T) {
 		"two reaches":   {Matches: []int64{1}, Positions: []int64{1}},
 		"no match id":   {Matches: []int64{0}},
 		"unknown cover": {Cover: "all"},
-		"unknown token": {Query: "nonsense!!"},
+		"unknown token": {Query: ptr("nonsense!!")},
+		// Each of these would be the whole library, read as no reach at all.
+		"empty match list":      {Matches: []int64{}},
+		"empty tournament list": {Tournaments: []int64{}},
+		"empty position list":   {Positions: []int64{}},
+		"empty query":           {Query: ptr(" ")},
 	} {
 		if _, err := GatherAnalysis(ctx, d, bad, quick); !errors.Is(err, storage.ErrInvalid) {
 			t.Errorf("%s: %v, want ErrInvalid", name, err)
+		}
+	}
+	// What is not there has nothing left to analyse, which is not the same as
+	// being analysed already.
+	for name, absent := range map[string]batch.Scope{
+		"match": {Matches: []int64{match, 999}}, "tournament": {Tournaments: []int64{999}}, "positions": {Positions: []int64{12345}},
+	} {
+		if _, err := GatherAnalysis(ctx, d, absent, quick); !errors.Is(err, storage.ErrNotFound) {
+			t.Errorf("absent %s: %v, want ErrNotFound", name, err)
 		}
 	}
 }

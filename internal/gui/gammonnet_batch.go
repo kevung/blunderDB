@@ -184,11 +184,12 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		}
 	}
 	ctx = database.WaitForDatabase(ctx, waiting)
-	run := &analysisRun{spec: spec, path: database.OpenPath(db)}
+	run := &analysisRun{spec: spec, opening: database.Opening(db)}
 	task := a.jobs.Start(jobs.Spec{
 		Kind: spec.kind, Label: spec.label, Library: group, Priority: spec.priority,
 		Exclusive: true, Pausable: true, Compute: true, Preemptible: true, Cancel: cancel,
 	})
+	run.task = task
 	a.analyses.add(task.ID(), run)
 	task.Describe(0, 0, run.detail())
 	stopped := make(chan struct{})

@@ -131,6 +131,10 @@ type Database struct {
 	// path is the file open here, "" when none; guarded by mu. The desktop
 	// refuses to open one file in two library groups by it (OpenPath).
 	path string
+	// opening numbers the open that brought the file here, across the process;
+	// guarded by mu. It travels with the library (Exchange, Borrow), so it tells
+	// it from a file created again at the same path (Opening).
+	opening uint64
 	// recount is the background blunder recount (blunder_recount.go).
 	recount blunderRecount
 	// statsFill is the background match_stats fill (match_stats_fill.go).
@@ -543,7 +547,7 @@ func (d *Database) setup(path string, erase bool) (err error) {
 			d.releaseFileLock()
 			return
 		}
-		d.path = path
+		d.path, d.opening = path, openings.Add(1)
 	}()
 
 	// Creating/erasing a database requires the write lock. If another instance
@@ -677,7 +681,7 @@ func (d *Database) openDatabase(ctx context.Context, path string, progress func(
 			d.releaseFileLock()
 			return
 		}
-		d.path = path
+		d.path, d.opening = path, openings.Add(1)
 		if path != ":memory:" {
 			sweepMergeOrphans(filepath.Dir(path))
 		}

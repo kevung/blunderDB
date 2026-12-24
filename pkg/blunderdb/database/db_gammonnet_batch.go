@@ -86,6 +86,15 @@ func GatherAnalysis(ctx context.Context, d *Database, scope batch.Scope, setting
 	return work.IDs, err
 }
 
+// HeldPositions is batch.Held on the open library.
+func HeldPositions(ctx context.Context, d *Database, ids []int64) ([]int64, error) {
+	st, err := d.openStore("positions of an analysis")
+	if err != nil {
+		return nil, err
+	}
+	return batch.Held(ctx, st, "", ids)
+}
+
 // ErrorsAmong is batch.ErrorsAmong on the open library.
 func ErrorsAmong(ctx context.Context, d *Database, ids []int64) ([]int64, error) {
 	st, err := d.openStore("errors among analyses")
@@ -192,6 +201,7 @@ type gammonNetBatchResult struct {
 	analysis *PositionAnalysis
 	outcome  batch.Outcome
 	reason   analyst.Reason
+	err      error // of a failure
 	// known: an earlier pass refused the position already.
 	known bool
 }
@@ -346,7 +356,7 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 				if outcome == batch.Refused && !known {
 					refused.Note(library, *pos, mine, metID, why)
 				}
-				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome, reason: why, known: known}
+				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome, reason: why, known: known, err: err}
 			}
 		}()
 	}
@@ -359,13 +369,13 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 	var summary GammonNetBatchSummary
 	done := 0
 	for res := range results {
-		outcome := res.outcome
+		outcome, failure := res.outcome, res.err
 		if outcome == batch.Evaluated {
 			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
 			// A write failure is a skip like an evaluation failure: the
 			// position is picked up again on the next run.
 			if err := d.saveAnalysisAt(gen, res.id, *res.analysis, by, eng); err != nil {
-				outcome = batch.Failed
+				outcome, failure = batch.Failed, err
 				slog.Warn("analysis batch: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.id, "error", err)
 			}
 		}
@@ -386,7 +396,14 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 		}
 
 		if r.Record != nil {
-			r.Record.Note(res.id, outcome, res.reason)
+			switch {
+			case outcome == batch.Failed:
+				r.Record.NoteFailure(res.id, failure)
+			case outcome == batch.Evaluated && analyst.ByRecourse(settings, res.analysis):
+				r.Record.NoteRecourse(res.id)
+			default:
+				r.Record.Note(res.id, outcome, res.reason)
+			}
 		}
 
 		// Monotone over positions PROCESSED, failures and refusals included,

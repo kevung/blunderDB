@@ -28,6 +28,7 @@ type Part string
 const (
 	PartEvaluated     Part = "evaluated"
 	PartErrors        Part = "errors"
+	PartRecourse      Part = "recourse"
 	PartRefused       Part = "refused"
 	PartRefusedBeaver Part = "refused-beaver"
 	PartRefusedTable  Part = "refused-met"
@@ -54,6 +55,9 @@ func partOfReason(r analyst.Reason) Part {
 // Tally counts what a batch did. Refused is the sum of its four parts.
 type Tally struct {
 	Evaluated int `json:"evaluated"`
+	// Recourse is the part of Evaluated gammonNet answered for in the place of
+	// the engine asked.
+	Recourse int `json:"recourse"`
 	// Errors is the part of Evaluated where a decision played is an Error
 	// (ErrorsAmong), known once the batch has ended.
 	Errors        int `json:"errors"`
@@ -63,50 +67,88 @@ type Tally struct {
 	RefusedRange  int `json:"refusedRange"`
 	RefusedOther  int `json:"refusedOther"`
 	Failed        int `json:"failed"`
+	// FailedReason is what the last failure said, empty when there is none.
+	FailedReason string `json:"failedReason,omitempty"`
 }
 
 // Record is what a batch did, position by position, whatever ended it. A
 // position met twice, by a batch that gave its turn away and came back, counts
 // once, with its last outcome. The zero value is ready; safe for concurrent use.
 type Record struct {
-	mu        sync.Mutex
-	evaluated []int64
-	errors    []int64
-	other     map[int64]Part
+	mu      sync.Mutex
+	outcome map[int64]Part
+	// recourse holds the evaluated positions gammonNet answered for in the
+	// place of the engine asked.
+	recourse map[int64]struct{}
+	errors   []int64
+	failure  string
 	// counts holds the length of each part, kept as the notes come: a caller
 	// reads the tally after every position.
 	counts map[Part]int
 }
 
 // Note records the outcome of position id; why is the reason of a refusal.
+// NoteRecourse and NoteFailure say more of an evaluation and of a failure.
 func (r *Record) Note(id int64, o Outcome, why analyst.Reason) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	switch o {
 	case Evaluated:
-		r.setLocked(id, "")
-		r.evaluated = append(r.evaluated, id)
-		return
+		r.fileLocked(id, PartEvaluated)
 	case Refused:
-		r.setLocked(id, partOfReason(why))
+		r.fileLocked(id, partOfReason(why))
 	default:
-		r.setLocked(id, PartFailed)
+		r.fileLocked(id, PartFailed)
 	}
 }
 
-// setLocked files id under p, "" for none.
-func (r *Record) setLocked(id int64, p Part) {
-	if r.other == nil {
-		r.other, r.counts = map[int64]Part{}, map[Part]int{}
+// NoteRecourse records that id was evaluated by gammonNet, in the place of the
+// engine asked.
+func (r *Record) NoteRecourse(id int64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.fileLocked(id, PartEvaluated)
+	if r.recourse == nil {
+		r.recourse = map[int64]struct{}{}
 	}
-	if was, ok := r.other[id]; ok {
+	r.recourse[id] = struct{}{}
+}
+
+// NoteFailure records that id failed, and why.
+func (r *Record) NoteFailure(id int64, err error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.fileLocked(id, PartFailed)
+	if err != nil {
+		r.failure = err.Error()
+	}
+}
+
+func (r *Record) fileLocked(id int64, p Part) {
+	if r.outcome == nil {
+		r.outcome, r.counts = map[int64]Part{}, map[Part]int{}
+	}
+	r.dropLocked(id)
+	r.counts[p]++
+	r.outcome[id] = p
+}
+
+func (r *Record) dropLocked(id int64) {
+	if was, ok := r.outcome[id]; ok {
 		r.counts[was]--
-		delete(r.other, id)
+		delete(r.outcome, id)
+		delete(r.recourse, id)
 	}
-	if p != "" {
-		r.counts[p]++
-		r.other[id] = p
+}
+
+// Forget removes ids from every part: positions the library no longer has.
+func (r *Record) Forget(ids []int64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, id := range ids {
+		r.dropLocked(id)
 	}
+	r.errors = slices.DeleteFunc(slices.Clone(r.errors), func(id int64) bool { return slices.Contains(ids, id) })
 }
 
 // SetErrors records the errors found among the positions evaluated.
@@ -121,12 +163,16 @@ func (r *Record) Tally() Tally {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	c := r.counts
-	return Tally{
-		Evaluated: len(r.evaluated), Errors: len(r.errors), Failed: c[PartFailed],
+	t := Tally{
+		Evaluated: c[PartEvaluated], Recourse: len(r.recourse), Errors: len(r.errors), Failed: c[PartFailed],
 		Refused:       c[PartRefusedBeaver] + c[PartRefusedTable] + c[PartRefusedRange] + c[PartRefusedOther],
 		RefusedBeaver: c[PartRefusedBeaver], RefusedTable: c[PartRefusedTable],
 		RefusedRange: c[PartRefusedRange], RefusedOther: c[PartRefusedOther],
 	}
+	if t.Failed > 0 {
+		t.FailedReason = r.failure
+	}
+	return t
 }
 
 // IDs lists the positions of one part, ascending.
@@ -135,13 +181,15 @@ func (r *Record) IDs(part Part) []int64 {
 	defer r.mu.Unlock()
 	ids := []int64{}
 	switch part {
-	case PartEvaluated:
-		ids = append(ids, r.evaluated...)
 	case PartErrors:
 		ids = append(ids, r.errors...)
+	case PartRecourse:
+		for id := range r.recourse {
+			ids = append(ids, id)
+		}
 	default:
-		for id, p := range r.other {
-			if p == part || (part == PartRefused && p != PartFailed) {
+		for id, p := range r.outcome {
+			if p == part || (part == PartRefused && p != PartFailed && p != PartEvaluated) {
 				ids = append(ids, id)
 			}
 		}

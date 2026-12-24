@@ -41,6 +41,8 @@ export function BearoffPlan(arg1:number,arg2:number):Promise<gui.BearoffPlan>;
 
 export function BearoffStatus():Promise<gui.BearoffStatus>;
 
+export function CancelAnalysisScope():Promise<void>;
+
 export function CancelBearoffGeneration():Promise<void>;
 
 export function CancelEvaluationAtRest():Promise<void>;

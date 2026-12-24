@@ -4,15 +4,15 @@
   "player1": "",
   "player2": "",
   "analysisType": "CheckerMove",
-  "analysisEngineVersion": "Grebe",
+  "analysisEngineVersion": "gammonNet",
   "checkerAnalysis": {
     "moves": [
       {
         "index": 0,
         "analysisDepth": "2-ply",
-        "analysisEngine": "Grebe",
+        "analysisEngine": "gammonNet",
         "move": "24/23 13/9",
-        "equity": 0.006,
+        "equity": 0.004,
         "playerWinChance": 0,
         "playerGammonChance": 0,
         "playerBackgammonChance": 0,
@@ -23,10 +23,10 @@
       {
         "index": 1,
         "analysisDepth": "2-ply",
-        "analysisEngine": "Grebe",
+        "analysisEngine": "gammonNet",
         "move": "13/9 6/5",
-        "equity": -0.002,
-        "equityError": 0.008,
+        "equity": -0.01,
+        "equityError": 0.014,
         "playerWinChance": 0,
         "playerGammonChance": 0,
         "playerBackgammonChance": 0,
@@ -40,7 +40,7 @@
         "analysisEngine": "gammonNet",
         "move": "13/8",
         "equity": -0.03,
-        "equityError": 0.036,
+        "equityError": 0.034,
         "playerWinChance": 0,
         "playerGammonChance": 0,
         "playerBackgammonChance": 0,
@@ -51,39 +51,6 @@
     ]
   },
   "allCheckerAnalyses": [
-    {
-      "analysisEngine": "Grebe",
-      "analysisDepth": "2-ply",
-      "moves": [
-        {
-          "index": 0,
-          "analysisDepth": "2-ply",
-          "analysisEngine": "Grebe",
-          "move": "24/23 13/9",
-          "equity": 0.006,
-          "playerWinChance": 0,
-          "playerGammonChance": 0,
-          "playerBackgammonChance": 0,
-          "opponentWinChance": 0,
-          "opponentGammonChance": 0,
-          "opponentBackgammonChance": 0
-        },
-        {
-          "index": 1,
-          "analysisDepth": "2-ply",
-          "analysisEngine": "Grebe",
-          "move": "13/9 6/5",
-          "equity": -0.002,
-          "equityError": 0.008,
-          "playerWinChance": 0,
-          "playerGammonChance": 0,
-          "playerBackgammonChance": 0,
-          "opponentWinChance": 0,
-          "opponentGammonChance": 0,
-          "opponentBackgammonChance": 0
-        }
-      ]
-    },
     {
       "analysisEngine": "gammonNet",
       "analysisDepth": "2-ply",
@@ -122,6 +89,39 @@
           "move": "13/8",
           "equity": -0.03,
           "equityError": 0.034,
+          "playerWinChance": 0,
+          "playerGammonChance": 0,
+          "playerBackgammonChance": 0,
+          "opponentWinChance": 0,
+          "opponentGammonChance": 0,
+          "opponentBackgammonChance": 0
+        }
+      ]
+    },
+    {
+      "analysisEngine": "Grebe",
+      "analysisDepth": "2-ply",
+      "moves": [
+        {
+          "index": 0,
+          "analysisDepth": "2-ply",
+          "analysisEngine": "Grebe",
+          "move": "24/23 13/9",
+          "equity": 0.006,
+          "playerWinChance": 0,
+          "playerGammonChance": 0,
+          "playerBackgammonChance": 0,
+          "opponentWinChance": 0,
+          "opponentGammonChance": 0,
+          "opponentBackgammonChance": 0
+        },
+        {
+          "index": 1,
+          "analysisDepth": "2-ply",
+          "analysisEngine": "Grebe",
+          "move": "13/9 6/5",
+          "equity": -0.002,
+          "equityError": 0.008,
           "playerWinChance": 0,
           "playerGammonChance": 0,
           "playerBackgammonChance": 0,

@@ -29,10 +29,10 @@ vi.mock('../services/confirmService.js', async (importOriginal) => ({
     confirmAction: vi.fn(() => Promise.resolve(true))
 }));
 
-import { duplicatePositionId, scoreOfPlayedPosition, showDatesAndMetadata, showPosition, loadAnalysisForPosition, updateEPC } from '../services/positionService.js';
+import { duplicatePositionId, scoreOfPlayedPosition, showDatesAndMetadata, showPosition, refreshShownAnalysis, loadAnalysisForPosition, updateEPC } from '../services/positionService.js';
 import { showDatesAndMetadata as direct } from '../services/metadataStatus.js';
-import { statusBarTextStore, currentPositionIndexStore, commentTextStore } from '../stores/uiStore.js';
-import { positionsStore, positionStore } from '../stores/positionStore.js';
+import { statusBarTextStore, statusBarModeStore, currentPositionIndexStore, commentTextStore } from '../stores/uiStore.js';
+import { positionsStore, positionStore, matchContextStore } from '../stores/positionStore.js';
 import { analysisStore, emptyAnalysis } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { analysisOf } from './helpers/fixtures.js';
@@ -163,6 +163,8 @@ describe('out-of-order position views', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        matchContextStore.set({ isMatchMode: false, matchID: null, movePositions: [], currentIndex: 0, player1Name: '', player2Name: '' });
+        statusBarModeStore.set('NORMAL');
         databasePathStore.set('/tmp/test.db');
     });
 
@@ -180,7 +182,7 @@ describe('out-of-order position views', () => {
             const saved = JSON.parse(readFileSync(resolve(__dirname, '../../../testdata/two_engine_analysis.json'), 'utf8'));
             bindings.LoadPositionView.mockResolvedValue({ analysis: domain.PositionAnalysis.createFrom(saved), comment: '' });
             await showPosition(pos(1));
-            expect(get(analysisStore).allCheckerAnalyses.map((s) => s.analysisEngine)).toEqual(['Grebe', 'gammonNet']);
+            expect(get(analysisStore).allCheckerAnalyses.map((s) => s.analysisEngine)).toEqual(['gammonNet', 'Grebe']);
         });
 
         test('une analyse périmée, arrivée après la suivante, est ignorée', async () => {
@@ -214,6 +216,46 @@ describe('out-of-order position views', () => {
             a2.resolve({ analysis: { positionId: 2 }, comment: '' });
             await second;
             expect(get(analysisStore).positionId).toBe(2);
+        });
+
+        test("l'analyse écrite par un lot arrive sur la position affichée, sans toucher au commentaire", async () => {
+            bindings.LoadPositionView.mockResolvedValue({ analysis: null, comment: '' });
+            await showPosition(pos(1));
+            commentTextStore.set('en cours de frappe');
+            bindings.LoadAnalysis.mockResolvedValue({ positionId: 1, analysisType: 'CheckerMove', playedMove: '8/5' });
+            await refreshShownAnalysis();
+            expect(get(analysisStore)).toMatchObject({ positionId: 1, analysisType: 'CheckerMove', playedMove: '8/5' });
+            expect(get(commentTextStore)).toBe('en cours de frappe');
+            const before = get(analysisStore);
+            await refreshShownAnalysis();
+            expect(get(analysisStore)).toBe(before);
+        });
+
+        test('dans un match, le coup joué reste celui de la décision affichée', async () => {
+            bindings.LoadPositionView.mockResolvedValue({ analysis: null, comment: '' });
+            statusBarModeStore.set('MATCH');
+            matchContextStore.set({
+                isMatchMode: true,
+                matchID: 4,
+                movePositions: /** @type {any} */ ([{ move_number: 5, checker_move: '24/20', cube_action: '' }]),
+                currentIndex: 0,
+                player1Name: '',
+                player2Name: ''
+            });
+            await showPosition(pos(1));
+            bindings.LoadAnalysis.mockResolvedValue({ positionId: 1, playedMove: '8/5' });
+            await refreshShownAnalysis();
+            statusBarModeStore.set('NORMAL');
+            expect(get(analysisStore)).toMatchObject({ positionId: 1, playedMove: '24/20' });
+        });
+
+        test('un plateau édité ne reçoit pas une analyse de la bibliothèque', async () => {
+            bindings.LoadPositionView.mockResolvedValue({ analysis: null, comment: '' });
+            await showPosition(pos(1));
+            statusBarModeStore.set('EDIT');
+            await refreshShownAnalysis();
+            statusBarModeStore.set('NORMAL');
+            expect(bindings.LoadAnalysis).not.toHaveBeenCalled();
         });
 
         test('loadAnalysisForPosition respecte le même jeton', async () => {

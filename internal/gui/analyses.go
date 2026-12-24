@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -41,9 +42,11 @@ func (s analysisSpec) matches() []int64 { return append([]int64{}, s.scope.Match
 // analysisRun is a task's definition and record.
 type analysisRun struct {
 	spec analysisSpec
-	// path is the file its ids name positions of: a group may open another.
-	path   string
-	record batch.Record
+	// opening is the library its ids name positions of (database.Opening): a
+	// group may open another, at the same path even.
+	opening uint64
+	record  batch.Record
+	task    *jobs.Job
 }
 
 // AnalysisDetail is the Detail of an analysis task.
@@ -125,7 +128,7 @@ func (a *App) openRun(id int64) (*analysisRun, error) {
 	if r.spec.group != a.libs.active {
 		carrier = a.libs.parked[r.spec.group]
 	}
-	if carrier == nil || database.OpenPath(carrier) != r.path {
+	if carrier == nil || database.Opening(carrier) != r.opening {
 		return nil, ErrAnotherLibrary
 	}
 	return r, nil
@@ -142,7 +145,9 @@ type AnalysisRequest struct {
 }
 
 // AnalysisScopeIDs lists the positions the analysis req describes would
-// evaluate now.
+// evaluate now. A list asked for the same cover while one is read replaces it:
+// the one before ends with an error, its answer being for a choice no longer
+// on screen.
 func (a *App) AnalysisScopeIDs(req AnalysisRequest) ([]int64, error) {
 	settings, err := chosenSettings(req.Settings, true)
 	if err != nil {
@@ -155,7 +160,48 @@ func (a *App) AnalysisScopeIDs(req AnalysisRequest) ([]int64, error) {
 		return nil, err
 	}
 	defer db.Close()
-	return database.GatherAnalysis(a.batchCtx(), db, req.Scope, settings)
+	ctx, done := a.counts.begin(a.batchCtx(), req.Scope.Cover)
+	defer done()
+	return database.GatherAnalysis(ctx, db, req.Scope, settings)
+}
+
+// CancelAnalysisScope stops the lists AnalysisScopeIDs is reading.
+func (a *App) CancelAnalysisScope() { a.counts.cancel() }
+
+// scopeReads holds the lists being read, one per cover: decoding the analyses
+// of a large library takes minutes of the cores the launch is about to need.
+type scopeReads struct {
+	mu   sync.Mutex
+	stop map[batch.Cover]*context.CancelFunc
+}
+
+func (r *scopeReads) begin(ctx context.Context, cover batch.Cover) (context.Context, func()) {
+	ctx, cancel := context.WithCancel(ctx)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if was := r.stop[cover]; was != nil {
+		(*was)()
+	}
+	if r.stop == nil {
+		r.stop = map[batch.Cover]*context.CancelFunc{}
+	}
+	r.stop[cover] = &cancel
+	return ctx, func() {
+		cancel()
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		if r.stop[cover] == &cancel {
+			delete(r.stop, cover)
+		}
+	}
+}
+
+func (r *scopeReads) cancel() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, stop := range r.stop {
+		(*stop)()
+	}
 }
 
 // StartAnalysis runs the analysis req describes in the background and returns
@@ -203,7 +249,34 @@ func (a *App) AnalysisIDs(id int64, part string) ([]int64, error) {
 	if err != nil {
 		return nil, err
 	}
-	return r.record.IDs(batch.Part(part)), nil
+	ids := r.record.IDs(batch.Part(part))
+	// A match deleted since took its positions with it: the counts follow, and
+	// say what the lists open.
+	_, db, err := a.borrowLibrary(r.spec.group)
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	held, err := database.HeldPositions(a.batchCtx(), db, ids)
+	if err != nil || len(held) == len(ids) {
+		return held, err
+	}
+	all := append(append(r.record.IDs(batch.PartEvaluated), r.record.IDs(batch.PartRefused)...), r.record.IDs(batch.PartFailed)...)
+	left, err := database.HeldPositions(a.batchCtx(), db, all)
+	if err != nil {
+		return nil, err
+	}
+	there := make(map[int64]bool, len(left))
+	for _, id := range left {
+		there[id] = true
+	}
+	r.record.Forget(slices.DeleteFunc(all, func(id int64) bool { return there[id] }))
+	for _, j := range a.jobs.List() {
+		if j.ID == id && j.State.Finished() { // a running task says its counts itself
+			r.task.Describe(j.Done, j.Total, r.detail())
+		}
+	}
+	return held, nil
 }
 
 // analysisRateEvent carries the AnalysisRate a run has shown; the frontend

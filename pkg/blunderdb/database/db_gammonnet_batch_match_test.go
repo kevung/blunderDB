@@ -8,6 +8,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
 // linkPositionToMatch writes the move -> game -> match chain that is the
@@ -193,10 +194,9 @@ func TestAnalyzeMatchWithGammonNetFillsOnlyTheGap(t *testing.T) {
 	}
 }
 
-// TestAnalyzeMatchWithGammonNetUnknownMatch: a match id with no game behind
-// it names no position, so the batch is a quiet no-op rather than a
-// library-wide sweep — the failure mode a "0 means everything" sentinel
-// would have.
+// TestAnalyzeMatchWithGammonNetUnknownMatch: a match the library has not is
+// said to be absent, and never becomes a library-wide sweep — the failure mode
+// a "0 means everything" sentinel would have.
 func TestAnalyzeMatchWithGammonNetUnknownMatch(t *testing.T) {
 	t.Parallel()
 	d := newBatchTestDB(t)
@@ -207,8 +207,8 @@ func TestAnalyzeMatchWithGammonNetUnknownMatch(t *testing.T) {
 	}
 
 	summary, err := d.AnalyzeMatchWithGammonNet(context.Background(), 4242, 0, 0, 0, 1, nil, nil)
-	if err != nil {
-		t.Fatalf("AnalyzeMatchWithGammonNet: %v", err)
+	if !errors.Is(err, storage.ErrNotFound) {
+		t.Fatalf("AnalyzeMatchWithGammonNet: %v, want ErrNotFound", err)
 	}
 	if summary.Processed() != 0 {
 		t.Fatalf("summary = %+v, want nothing processed for a match that names no position", summary)

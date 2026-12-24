@@ -93,6 +93,7 @@ var boundAppMethods = []string{
 	"AnalysisEngines",
 	"AnalysisIDs",
 	"AnalysisScopeIDs",
+	"CancelAnalysisScope",
 	"RestartAnalysis",
 	"StartAnalysis",
 	"ExportIssuerIdentity",

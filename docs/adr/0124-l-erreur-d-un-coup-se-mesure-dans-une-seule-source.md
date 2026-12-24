@@ -25,8 +25,8 @@ est silencieuse, les chiffres changent.
 ## Décision
 
 1. **Source de référence** d'une position : la première de `AllCheckerAnalyses` dans l'ordre
-   de `engine.SortCheckerSources` (XG, puis GNUbg, puis les autres ; la plus profonde d'abord
-   dans un moteur). Sans sources conservées, la vue est sa propre source, lue telle quelle :
+   de `engine.SortCheckerSources` (XG, puis GNUbg, puis les autres dans l'ordre où ils sont
+   venus, ADR-0129 §3 ; la plus profonde d'abord dans un moteur). Sans sources conservées, la vue est sa propre source, lue telle quelle :
    les erreurs qu'une source unique a écrites ne sont pas recalculées.
 2. **L'erreur d'un coup joué** est meilleur − équité **dans la source de référence seule**,
    classée comme son moteur la classe (`RankCheckerMovesDepthFirst`). Une seule fonction la

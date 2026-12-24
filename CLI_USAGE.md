@@ -2555,7 +2555,7 @@ Options:
   -prune-k int
     	gammonNet's pruning width (canonical: 12) (default 12)
   -query string
-    	Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); empty means every position
+    	Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); absent, every position
   -rollout string
     	Roll out the positions --query selects instead: a preset (fast, standard) or custom settings, e.g. 'standard' or 'games=648,truncation=0,ply=1'
   -stale

@@ -36,6 +36,7 @@ func Borrow(d *Database) (*Database, error) {
 		db:            d.db,
 		store:         d.store,
 		path:          d.path,
+		opening:       d.opening,
 		readOnly:      d.readOnly,
 		commentAuthor: d.commentAuthor,
 		storeEpoch:    d.storeEpoch,

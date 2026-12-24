@@ -49,7 +49,8 @@ type gammonnetAnalyzeReq struct {
 	Ply        *int `json:"ply,omitempty"`
 	PruneK     int  `json:"pruneK"`
 	Candidates int  `json:"candidates"`
-	// The positions to sweep, the tenant's whole library when none is given.
+	// The positions to sweep, the tenant's whole library when none is given; one
+	// given empty is refused.
 	// "cover" is "missing" (the default) or "other" on analyzeMissing, and is
 	// always "stale" on sweepStale.
 	batch.Scope
@@ -137,9 +138,11 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, cover
 		writeErrorCode(w, CodeInvalid, fmt.Sprintf("this route has no cover %q", req.Cover))
 		return
 	}
-	if _, err := rollouts.ParseQuery(req.Query); err != nil {
-		writeErrorCode(w, CodeInvalid, err.Error())
-		return
+	if req.Query != nil {
+		if _, err := rollouts.ParseQuery(*req.Query); err != nil {
+			writeErrorCode(w, CodeInvalid, err.Error())
+			return
+		}
 	}
 	s.runAnalysisSweep(w, r, settings, req.Scope)
 }
@@ -309,7 +312,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		if oc == batch.Evaluated {
 			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
 			if err := rollouts.SaveValuedAnalysis(ctx, s.opts.Storage, scope, res.pos.ID, res.analysis, by, eng); err != nil {
-				oc = batch.Failed
+				oc, res.err = batch.Failed, err
 				slog.Warn("analysis sweep: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.pos.ID, "error", err)
 			}
 		}
@@ -330,7 +333,11 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		case batch.Failed:
 			failed++
 		}
-		record.Note(res.pos.ID, oc, res.reason)
+		if oc == batch.Failed {
+			record.NoteFailure(res.pos.ID, res.err)
+		} else {
+			record.Note(res.pos.ID, oc, res.reason)
+		}
 		// Monotone over positions PROCESSED, refused and failed included: a
 		// sweep with unevaluable positions must still visibly reach total.
 		done++
@@ -355,7 +362,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			"errors": len(found), "errorIds": found,
 			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": recourse,
 			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
-			"refusedRange": refusals.RefusedRange, "failed": failed,
+			"refusedRange": refusals.RefusedRange, "failed": failed, "failedReason": record.Tally().FailedReason,
 		}
 	}
 	if ctx.Err() != nil {

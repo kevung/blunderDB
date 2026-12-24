@@ -29,25 +29,32 @@ const (
 )
 
 // Scope is what an analysis batch works on. At most one of the four reaches is
-// given; none is the whole library.
+// given; none at all is the whole library. A reach given empty is a mistake
+// (Validate): a caller whose list came out empty asked for nothing, not for
+// everything.
 type Scope struct {
 	Matches     []int64 `json:"matches,omitempty"`
 	Tournaments []int64 `json:"tournaments,omitempty"`
 	// Positions is a list the caller holds: a selection, the results on screen.
 	Positions []int64 `json:"positions,omitempty"`
 	// Query is a search, as the search bar takes it.
-	Query string `json:"query,omitempty"`
+	Query *string `json:"query,omitempty"`
 	// Cover is Missing when empty.
 	Cover Cover `json:"cover,omitempty"`
 }
 
-// Validate refuses two reaches at once, an id that is none and an unknown
-// cover: read in silence, each would analyse something else than was asked.
+// Validate refuses two reaches at once, a reach given empty, an id that is none
+// and an unknown cover: read in silence, each would analyse something else than
+// was asked.
 func (s Scope) Validate() error {
 	n := 0
-	for _, ids := range [][]int64{s.Matches, s.Tournaments, s.Positions} {
-		if len(ids) > 0 {
-			n++
+	for name, ids := range map[string][]int64{"matches": s.Matches, "tournaments": s.Tournaments, "positions": s.Positions} {
+		if ids == nil {
+			continue
+		}
+		n++
+		if len(ids) == 0 {
+			return fmt.Errorf("an empty list of %s names nothing to analyse; give none for the whole library: %w", name, storage.ErrInvalid)
 		}
 		for _, id := range ids {
 			if id <= 0 {
@@ -55,8 +62,11 @@ func (s Scope) Validate() error {
 			}
 		}
 	}
-	if strings.TrimSpace(s.Query) != "" {
+	if s.Query != nil {
 		n++
+		if strings.TrimSpace(*s.Query) == "" {
+			return fmt.Errorf("an empty query names nothing to analyse; give none for the whole library: %w", storage.ErrInvalid)
+		}
 	}
 	if n > 1 {
 		return fmt.Errorf("give matches, tournaments, positions or a query, one of them: %w", storage.ErrInvalid)
@@ -70,7 +80,7 @@ func (s Scope) Validate() error {
 
 // Library reports a scope whose reach is the whole library.
 func (s Scope) Library() bool {
-	return len(s.Matches) == 0 && len(s.Tournaments) == 0 && len(s.Positions) == 0 && strings.TrimSpace(s.Query) == ""
+	return s.Matches == nil && s.Tournaments == nil && s.Positions == nil && s.Query == nil
 }
 
 // Work is a scope gathered: the positions a batch evaluates.
@@ -133,23 +143,67 @@ func (s Scope) reach(ctx context.Context, st storage.Storage, tenant string) (ma
 	if s.Library() {
 		return nil, nil
 	}
-	if len(s.Positions) > 0 {
+	if err := s.exists(ctx, st, tenant); err != nil {
+		return nil, err
+	}
+	if s.Positions != nil {
 		return setOf(s.Positions), nil
 	}
 	var f domain.SearchFilters
 	switch {
-	case len(s.Matches) > 0:
+	case s.Matches != nil:
 		f.MatchIDsFilter = idList(s.Matches)
-	case len(s.Tournaments) > 0:
+	case s.Tournaments != nil:
 		f.TournamentIDsFilter = idList(s.Tournaments)
 	default:
 		var err error
-		if f, err = rollouts.ParseQuery(s.Query); err != nil {
+		if f, err = rollouts.ParseQuery(*s.Query); err != nil {
 			return nil, fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 		}
 	}
 	ids, err := st.Search().FindIDs(ctx, tenant, f, storage.ListOpts{})
 	return setOf(ids), err
+}
+
+// exists refuses a match or a tournament the library does not hold, and a list
+// of positions of which it holds none: gathered in silence, they would read as
+// analysed already.
+func (s Scope) exists(ctx context.Context, st storage.Storage, tenant string) error {
+	for _, id := range s.Matches {
+		if _, err := st.Matches().Get(ctx, tenant, id); err != nil {
+			return fmt.Errorf("match %d: %w", id, err)
+		}
+	}
+	for _, id := range s.Tournaments {
+		if _, err := st.Tournaments().Get(ctx, tenant, id); err != nil {
+			return fmt.Errorf("tournament %d: %w", id, err)
+		}
+	}
+	if s.Positions == nil {
+		return nil
+	}
+	held, err := Held(ctx, st, tenant, s.Positions)
+	if err == nil && len(held) == 0 {
+		err = fmt.Errorf("none of the positions is in the library: %w", storage.ErrNotFound)
+	}
+	return err
+}
+
+// Held is the ids, in their order, whose position the library still has.
+func Held(ctx context.Context, st storage.Storage, tenant string, ids []int64) ([]int64, error) {
+	held := []int64{}
+	for chunk := range slices.Chunk(ids, loadBatch) {
+		positions, err := st.Positions().LoadByIDs(ctx, tenant, chunk)
+		if err != nil {
+			return nil, err
+		}
+		there := make(map[int64]struct{}, len(positions))
+		for i := range positions {
+			there[positions[i].ID] = struct{}{}
+		}
+		held = append(held, within(slices.Clone(chunk), there)...)
+	}
+	return held, nil
 }
 
 // idList writes ids as an id filter reads them. A comma between two ids would
@@ -246,7 +300,7 @@ func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst
 
 // hasEvaluation reports whether a says anything of its position beyond its XGID.
 func hasEvaluation(a *domain.PositionAnalysis) bool {
-	return a != nil && ((a.CheckerAnalysis != nil && len(a.CheckerAnalysis.Moves) > 0) || a.DoublingCubeAnalysis != nil)
+	return a != nil && ((a.CheckerAnalysis != nil && len(a.CheckerAnalysis.Moves) > 0) || !a.DoublingCubeAnalysis.Blank())
 }
 
 // ErrorsAmong is the positions of ids where a decision played in a match of the

@@ -58,6 +58,10 @@ export function BearoffStatus() {
   return window['go']['gui']['App']['BearoffStatus']();
 }
 
+export function CancelAnalysisScope() {
+  return window['go']['gui']['App']['CancelAnalysisScope']();
+}
+
 export function CancelBearoffGeneration() {
   return window['go']['gui']['App']['CancelBearoffGeneration']();
 }

@@ -199,7 +199,8 @@ func TestAnalysisOfALibraryLeft(t *testing.T) {
 		t.Fatal(err)
 	}
 	ended(t, a, id)
-	if err := a.db.SetupDatabase(filepath.Join(t.TempDir(), "other.db")); err != nil {
+	// Created again under the same name: the ids name nothing there.
+	if err := a.db.SetupDatabase(database.OpenPath(a.db)); err != nil {
 		t.Fatal(err)
 	}
 	if ids, err := a.AnalysisIDs(id, string(batch.PartEvaluated)); !errors.Is(err, ErrAnotherLibrary) {
@@ -259,5 +260,48 @@ func TestRateMeter(t *testing.T) {
 	m.held(func() { time.Sleep(20 * time.Millisecond) })
 	if m.lost < 10*time.Second+20*time.Millisecond {
 		t.Errorf("held time not taken off: %v", m.lost)
+	}
+}
+
+// Its match deleted, a task counts what its lists still open.
+func TestAnalysisOfAMatchDeleted(t *testing.T) {
+	a, some := analysedApp(t)
+	id, err := a.StartAnalysis(AnalysisRequest{Scope: batch.Scope{Positions: some, Cover: batch.Other}, Settings: fakeQuick})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, detail := ended(t, a, id); detail.Evaluated == 0 {
+		t.Fatalf("%+v", detail)
+	}
+	matches, err := a.db.GetAllMatches()
+	if err != nil || len(matches) != 1 {
+		t.Fatal(matches, err)
+	}
+	if err := a.db.DeleteMatch(matches[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	ids, err := a.AnalysisIDs(id, string(batch.PartEvaluated))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info, detail := ended(t, a, id); detail.Evaluated != len(ids) || len(ids) == len(some) || detail.Errors != 0 || info.Done != info.Total {
+		t.Errorf("%d listed, counted %+v of %+v", len(ids), detail, info)
+	}
+}
+
+// A choice made while the last one is still being read stops that reading; the
+// other cover's goes on.
+func TestScopeReadsKeepTheLastOfACover(t *testing.T) {
+	var r scopeReads
+	missing, doneMissing := r.begin(context.Background(), batch.Missing)
+	first, doneFirst := r.begin(context.Background(), batch.Other)
+	second, _ := r.begin(context.Background(), batch.Other)
+	if first.Err() == nil || second.Err() != nil || missing.Err() != nil {
+		t.Fatalf("first %v, second %v, missing %v", first.Err(), second.Err(), missing.Err())
+	}
+	doneFirst()
+	doneMissing()
+	if r.cancel(); second.Err() == nil {
+		t.Error("the end of the first reading lost hold of the second")
 	}
 }

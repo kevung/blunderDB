@@ -283,10 +283,14 @@ func TestSweepScopes(t *testing.T) {
 	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake","cover":"other",`+one+`}`); !strings.Contains(out, `"evaluated":1`) {
 		t.Errorf("beside gammonNet: %s", out)
 	}
-	for _, body := range []string{`{"cover":"stale"}`, `{"cover":"all"}`, `{"matches":[0]}`, `{"query":"nonsense!!"}`, `{"matches":[1],"query":"nd"}`} {
+	for _, body := range []string{`{"cover":"stale"}`, `{"cover":"all"}`, `{"matches":[0]}`, `{"query":"nonsense!!"}`, `{"matches":[1],"query":"nd"}`,
+		`{"matches":[],"positions":[]}`, `{"tournaments":[]}`, `{"query":""}`} {
 		if out := post("/v1/gammonnet.analyzeMissing", body); !strings.Contains(out, `"invalid`) {
 			t.Errorf("%s: %s, want a refusal", body, out)
 		}
+	}
+	if out := post("/v1/gammonnet.analyzeMissing", `{"matches":[999]}`); !strings.Contains(out, `"not_found`) {
+		t.Errorf("a match the tenant has not: %s", out)
 	}
 	if out := post("/v1/gammonnet.sweepStale", `{"cover":"missing"}`); !strings.Contains(out, `"invalid`) {
 		t.Errorf("sweepStale fills no gap: %s", out)

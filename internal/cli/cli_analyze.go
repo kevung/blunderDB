@@ -49,7 +49,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	limit := analyzeCmd.Int("limit", 0, "With --compare: stop after this many positions (0 = all)")
 	format := analyzeCmd.String("format", "text", "Output format: text or json")
 	rolloutSpec := analyzeCmd.String("rollout", "", "Roll out the positions --query selects instead: a preset (fast, standard) or custom settings, e.g. 'standard' or 'games=648,truncation=0,ply=1'")
-	query := analyzeCmd.String("query", "", "Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); empty means every position")
+	query := analyzeCmd.String("query", "", "Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); absent, every position")
 
 	analyzeCmd.Usage = func() { cli.printAnalyzeUsage(analyzeCmd) }
 
@@ -80,8 +80,16 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return fmt.Errorf("--compare and --rollout run on gammonNet only: they do not combine with --engine %s", settings.Engine)
 	}
 
+	given := map[string]bool{}
+	analyzeCmd.Visit(func(f *flag.Flag) { given[f.Name] = true })
+	// Given empty, by a script whose list or query came out empty, it would
+	// sweep the whole library.
+	if given["query"] && strings.TrimSpace(*query) == "" {
+		return fmt.Errorf("--query is empty; without it the sweep is of the whole library")
+	}
+
 	if *rolloutSpec != "" {
-		if *stale || *compare || *others || *matchIDs+*tournamentIDs+*positionIDs != "" {
+		if *stale || *compare || *others || given["match"] || given["tournament"] || given["position"] {
 			return fmt.Errorf("--rollout is its own sweep, narrowed by --query: it does not combine with --stale, --compare, --others, --match, --tournament or --position")
 		}
 		if err := cli.initDatabase(*dbPath); err != nil {
@@ -93,7 +101,10 @@ func (cli *CLI) runAnalyze(args []string) error {
 	if *compare && *stale {
 		return fmt.Errorf("--compare and --stale ask different questions: --compare writes nothing, --stale rewrites; pick one")
 	}
-	scope := batch.Scope{Query: *query, Cover: batch.Missing}
+	scope := batch.Scope{Cover: batch.Missing}
+	if given["query"] {
+		scope.Query = query
+	}
 	for _, l := range []struct {
 		name string
 		text string
@@ -102,7 +113,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 		if *l.ids, err = parseIDList(l.text); err != nil {
 			return fmt.Errorf("--%s: %w", l.name, err)
 		}
-		if l.text != "" && len(*l.ids) == 0 {
+		if given[l.name] && len(*l.ids) == 0 {
 			return fmt.Errorf("--%s names no id", l.name)
 		}
 	}
@@ -206,7 +217,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	if !text {
 		return cli.printJSON(analyzeResult{
 			Total: total, Analyzed: analyzed, Cancelled: cancelled, Errors: len(found), ErrorPositionIDs: found,
-			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed,
+			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed, FailedReason: record.Tally().FailedReason,
 			Recourse: summary.Recourse, RefusedBeaver: summary.RefusedBeaver,
 			RefusedTable: summary.RefusedTable, RefusedRange: summary.RefusedRange, Jobs: *jobs,
 		}.with(settings, scope))
@@ -217,6 +228,9 @@ func (cli *CLI) runAnalyze(args []string) error {
 		fmt.Fprintln(cli.stdout(), "Done.")
 	}
 	fmt.Fprintf(cli.stdout(), "evaluated: %d, refused: %d, failed: %d\n", summary.Evaluated, summary.Refused, summary.Failed)
+	if why := record.Tally().FailedReason; why != "" {
+		fmt.Fprintf(cli.stdout(), "last failure: %s\n", why)
+	}
 	if n := len(found); n > 0 {
 		fmt.Fprintf(cli.stdout(), "errors played: %d\n", n)
 	}
@@ -259,6 +273,8 @@ type analyzeResult struct {
 	Evaluated int          `json:"evaluated"`
 	Refused   int          `json:"refused"`
 	Failed    int          `json:"failed"`
+	// FailedReason is what the last failure said.
+	FailedReason string `json:"failed_reason,omitempty"`
 	// Errors is the part of Evaluated where a decision played costs at least
 	// the library's Error threshold; ErrorPositionIDs lists them.
 	Errors           int     `json:"errors"`
