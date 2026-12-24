@@ -139,12 +139,13 @@ describe('viewStore — snapshot/restore across views', () => {
         lastSearchStore.set(search);
         const second = must(ctx.viewStore.addView());
         lastSearchStore.set(null);
-        activeCollectionStore.set({ id: 1, name: 'c' });
+        const collection = { id: 1, name: 'c', description: '', sortOrder: 0, createdAt: '', updatedAt: '', positionCount: 0, filterQuery: '' };
+        activeCollectionStore.set(collection);
         searchEmptyStore.set(true);
         ctx.viewStore.switchTo(1);
         expect([get(lastSearchStore), get(activeCollectionStore), get(searchEmptyStore)]).toEqual([search, null, false]);
         ctx.viewStore.switchTo(second);
-        expect([get(lastSearchStore), get(activeCollectionStore), get(searchEmptyStore)]).toEqual([null, { id: 1, name: 'c' }, true]);
+        expect([get(lastSearchStore), get(activeCollectionStore), get(searchEmptyStore)]).toEqual([null, collection, true]);
     });
 
     test('switching views snapshots the outgoing state and restores the incoming state', async () => {
