@@ -1944,7 +1944,7 @@ les deux lots —, ``2-ply`` par exemple pour gammonNet, à la place de ``ply``.
 analyses des deux moteurs sont deux sources distinctes : ``sweepStale`` ne
 réanalyse que celles du moteur demandé. Un niveau que le moteur n'a pas, ou
 ``ply`` ou ``pruneK`` avec Grebe, répondent 400. Les autres routes
-``gammonnet.*`` et les rollouts n'utilisent que gammonNet, et répondent 400 à un
+``gammonnet.*`` n'utilisent que gammonNet, et répondent 400 à un
 autre ``engine``.
 
 Un appelant qui ne nomme aucun moteur reçoit donc Grebe : ``analyzeMissing``
@@ -1962,7 +1962,8 @@ gammonNet. ``evaluate`` répond aussi 400 à une position qu'aucun moteur n'éva
 ``rollout.position`` joue une position de la bibliothèque (``positionId``) par
 un :ref:`rollout <cli_rollout>` et rend, pour chaque candidat, l'équité, son
 intervalle à 95 % et la JSD ; ``rollout`` porte les réglages (``fast``,
-``standard`` ou ``standard,ply=1``…), ``store`` enregistre le rollout terminé
+``standard`` ou ``standard,ply=1``…), ``engine`` le moteur qui joue les parties
+(``gammonNet`` par défaut, ou ``Grebe``), ``store`` enregistre le rollout terminé
 comme une seconde analyse, à côté de celle que porte la position, qu'il ne
 remplace jamais. Une position nue (un XGID) est refusée : le démon opère sur une
 bibliothèque. ``rollout.filter`` est la forme en lot de
