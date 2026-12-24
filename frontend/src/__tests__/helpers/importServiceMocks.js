@@ -20,8 +20,8 @@ export function importServiceMocks(own = {}) {
             ShowQuestionDialog: fn('ShowQuestionDialog'),
             IsDirectory: fn('IsDirectory'),
             ImportFiles: fn('ImportFiles'),
-            QueueGammonNetBatch: fn('QueueGammonNetBatch'),
-            QueueGammonNetBatchIn: fn('QueueGammonNetBatchIn'),
+            StartEngineBatch: fn('StartEngineBatch'),
+            QueueEngineBatchIn: fn('QueueEngineBatchIn'),
             CancelLibraryImport: fn('CancelLibraryImport'),
             StartPaperArchiveImport: fn('StartPaperArchiveImport'),
             OpenPaperArchiveDialog: fn('OpenPaperArchiveDialog'),
@@ -32,8 +32,7 @@ export function importServiceMocks(own = {}) {
         },
         config: {
             GetGammonNetAutoAnalyze: fn('GetGammonNetAutoAnalyze', async () => false),
-            GetGammonNetAnalysisPly: fn('GetGammonNetAnalysisPly'),
-            GetGammonNetPruneK: fn('GetGammonNetPruneK'),
+            GetAnalysisSettings: fn('GetAnalysisSettings'),
             SaveLanguage: fn('SaveLanguage'),
             GetPasteOrientation: fn('GetPasteOrientation', async () => 'source'),
             SavePasteOrientation: fn('SavePasteOrientation', async () => {})

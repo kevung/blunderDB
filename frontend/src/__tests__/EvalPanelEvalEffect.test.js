@@ -18,14 +18,15 @@ const cancelEvaluationAtRest = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     EvaluatePositionImmediate: (/** @type {any[]} */ ...args) => evaluatePositionImmediate(...args),
-    StartEvaluationAtRest: (/** @type {any[]} */ ...args) => startEvaluationAtRest(...args),
+    AnalysisEngines: vi.fn().mockResolvedValue(null),
+    StartEngineEvaluation: (/** @type {any[]} */ ...args) => startEvaluationAtRest(...args),
     CancelEvaluationAtRest: (/** @type {any[]} */ ...args) => cancelEvaluationAtRest(...args)
 }));
 
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetEpcChallenge: vi.fn().mockResolvedValue(false),
     SaveEpcChallenge: vi.fn().mockResolvedValue(undefined),
-    GetGammonNetDisplayPly: vi.fn().mockResolvedValue(2),
+    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
     GetGammonNetPruneK: vi.fn().mockResolvedValue(12),
     GetGammonNetCandidates: vi.fn().mockResolvedValue(10)
 }));
@@ -105,6 +106,6 @@ describe('EvalPanel eval-escalation effect', () => {
 
         expect(svelteErrors.join('\n')).not.toMatch(/effect_update_depth_exceeded/);
         expect(startEvaluationAtRest).toHaveBeenCalledTimes(1);
-        expect(startEvaluationAtRest.mock.calls[0][1]).toBe(2); // GetGammonNetDisplayPly() mocked to 2
+        expect(startEvaluationAtRest.mock.calls[0][1].level).toBe('2-ply');
     });
 });

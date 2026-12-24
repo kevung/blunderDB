@@ -155,7 +155,7 @@ func (analysisStore) ReencodeAnalyses(_ context.Context, _ string, _ int64, _ in
 	return r0, r1, unsupported("AnalysisStore.ReencodeAnalyses")
 }
 
-func (analysisStore) WithEngine(_ context.Context, _ string, _ string) iter.Seq2[storage.AnalysisRecord, error] {
+func (analysisStore) WithEngine(_ context.Context, _ string, _ ...string) iter.Seq2[storage.AnalysisRecord, error] {
 	return unsupportedSeq[storage.AnalysisRecord]("AnalysisStore.WithEngine")
 }
 

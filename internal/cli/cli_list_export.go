@@ -188,7 +188,7 @@ func (cli *CLI) exportAnalysesCSV(limit int) error {
 		written++
 		return w.Write([]string{
 			strconv.FormatInt(pos.ID, 10),
-			engineName, depth, a.AnalysisType,
+			engineName, domain.AnalysisDepthText(depth), a.AnalysisType,
 			bestMove, bestEquity,
 			strconv.FormatInt(cols.BestMoveEquityError, 10),
 			cols.BestCubeAction,

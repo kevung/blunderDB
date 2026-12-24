@@ -1794,8 +1794,8 @@ export function SourceMoverSide(arg1) {
   return window['go']['database']['Database']['SourceMoverSide'](arg1);
 }
 
-export function StaleGammonNetIDs(arg1) {
-  return window['go']['database']['Database']['StaleGammonNetIDs'](arg1);
+export function StaleEngineIDs(arg1, arg2) {
+  return window['go']['database']['Database']['StaleEngineIDs'](arg1, arg2);
 }
 
 export function Standings(arg1) {

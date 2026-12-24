@@ -245,6 +245,17 @@ func (c *Cores) yield(done <-chan struct{}) (canceled bool) {
 	}
 }
 
+// Yield is what a background search of another engine calls between two steps:
+// it parks while a claim is open, as a gammonNet search given to YieldsTo
+// does, and returns ErrCanceled when done fires first. The goroutine must hold
+// a token of c (HoldBackground).
+func (c *Cores) Yield(done <-chan struct{}) error {
+	if c.yield(done) {
+		return ErrCanceled
+	}
+	return nil
+}
+
 // Cap is the number of tokens of the budget, fixed when it was made (for
 // ProcessCores, GOMAXPROCS at first use, whatever it has become since).
 func (c *Cores) Cap() int { return c.cap }
@@ -283,6 +294,16 @@ func (c *Cores) tryTake(background bool) bool {
 	c.mu.Unlock()
 	c.signal()
 	return true
+}
+
+// TryHold is Hold for a fork of another engine: it takes a token only if one is
+// free, none for a background fork while a visible computation claims the
+// budget. release gives it back; call it once.
+func (c *Cores) TryHold(background bool) (release func(), ok bool) {
+	if !c.tryTake(background) {
+		return nil, false
+	}
+	return c.give, true
 }
 
 func (c *Cores) give() {

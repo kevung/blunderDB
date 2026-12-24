@@ -114,7 +114,7 @@ test('l’a priori du moteur : ses coups parcourus, le réglage éteint puis ral
 
     const setPrior = async (/** @type {boolean} */ on) => {
         await page.locator('button[aria-label="Settings"]').click();
-        await page.getByRole('tab', { name: 'gammonNet' }).click();
+        await page.getByRole('tab', { name: 'Engines' }).click();
         await page.locator('[data-testid="config-engine-prior"]').setChecked(on);
         await page.keyboard.press('Escape');
         await expect(page.locator('.modal-box')).toHaveCount(0);

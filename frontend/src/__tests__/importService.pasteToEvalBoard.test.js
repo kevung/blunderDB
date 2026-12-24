@@ -14,8 +14,7 @@ const SaveIndividualPosition = vi.fn();
 const ClipboardGetText = vi.fn();
 const ParsePositionText = vi.fn();
 
-const GetGammonNetAnalysisPly = vi.fn(() => Promise.resolve(2));
-const GetGammonNetPruneK = vi.fn(() => Promise.resolve(12));
+const GetAnalysisSettings = vi.fn(() => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }));
 const CountPositionsWithoutAnalysis = vi.fn(() => Promise.resolve(0));
 const GetGammonNetAutoAnalyze = vi.fn(() => Promise.resolve(false));
 
@@ -23,8 +22,7 @@ const setStatusBarMessage = vi.fn();
 
 const mocks = importServiceMocks({
     GetGammonNetAutoAnalyze,
-    GetGammonNetAnalysisPly,
-    GetGammonNetPruneK,
+    GetAnalysisSettings,
     SaveIndividualPosition,
     CountPositionsWithoutAnalysis,
     ParsePositionText,

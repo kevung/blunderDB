@@ -3,11 +3,14 @@
 // derived results only: in memory, never written, never exported (ADR-0007).
 //
 // An entry is keyed by everything that changes the answer — the position (every field but its
-// provenance: id, flagged, individually_imported), the pruning width and the candidate count —
-// and is valid only under the match equity table that produced it (metId, which every answer
+// provenance: id, flagged, individually_imported), the engine, its pruning width and the candidate
+// count — and is valid only under the match equity table that produced it (metId, which every answer
 // names). For a position it keeps the deepest evaluation computed: a shallower answer never
 // replaces a deeper one, and each play keeps its own deepest row, so a play re-run alone at a
 // greater depth keeps that depth beside the others.
+
+import { DEFAULT_ENGINE } from './analysisEngines.js';
+import { plyOf } from '../utils/depthLabel.js';
 
 export const EVAL_CACHE_LIMIT = 256;
 
@@ -15,22 +18,13 @@ const PROVENANCE = ['id', 'flagged', 'individually_imported'];
 
 /**
  * @param {any} pos the position as positionStore holds it
- * @param {{ pruneK: number, candidates: number }} settings
+ * @param {{ engine?: string, pruneK: number, candidates: number }} settings the default engine when it names none
  * @returns {string}
  */
-export function evalCacheKey(pos, { pruneK, candidates }) {
+export function evalCacheKey(pos, { engine = DEFAULT_ENGINE, pruneK, candidates }) {
     const game = { ...(pos ?? {}) };
     for (const field of PROVENANCE) delete game[field];
-    return `${JSON.stringify(game)}|${pruneK}|${candidates}`;
-}
-
-/**
- * The ply of a depth label ("2-ply"); -1 when there is none.
- * @param {string | null | undefined} label
- */
-export function plyOf(label) {
-    const m = /^(\d+)-ply$/.exec(label ?? '');
-    return m ? Number(m[1]) : -1;
+    return `${JSON.stringify(game)}|${engine}|${pruneK}|${candidates}`;
 }
 
 /**

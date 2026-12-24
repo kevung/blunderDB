@@ -49,15 +49,15 @@ aussi, reste épinglée au-dessus d'elle ; le reste du panneau (faits, badge,
 décision de videau) reste toujours visible, sans réglage particulier de la
 taille du panneau.
 
-Le tableau de faits et la décision sont calculés par gammonNet, embarqué,
-sans XG ni gnubg. Le calcul suit la position sans jamais figer l'interface :
-une profondeur 0-ply s'affiche immédiatement à chaque geste, puis, après une
-demi-seconde d'immobilité, une évaluation plus profonde (2 plis par défaut,
-réglable dans l'onglet *gammonNet* de la configuration) la remplace en
-arrière-plan — tout nouveau geste annule ce calcul de fond. La profondeur
-affichée dans la bande de badges, ou au sein du badge de régime sur une
-position de course, est toujours celle qui a effectivement produit le
-chiffre montré, jamais celle demandée ; elle ne se répète sur chaque
+Le tableau de faits et la décision sont calculés par un moteur embarqué,
+gammonNet ou Grebe, sans XG ni gnubg. Le calcul suit la position sans jamais
+figer l'interface : gammonNet 0-ply s'affiche immédiatement à chaque geste,
+puis, après une demi-seconde d'immobilité, l'évaluation du **moteur
+d'affichage** (gammonNet à 2 plis par défaut, réglable dans l'onglet *Moteurs*
+de la configuration) la remplace en arrière-plan — tout nouveau geste annule
+ce calcul de fond. Le moteur et la profondeur affichés dans la bande de badges, ou au sein du badge de régime sur une
+position de course, sont toujours ceux qui ont effectivement produit le
+chiffre montré, jamais ceux demandés ; la profondeur ne se répète sur chaque
 ligne, dans une colonne **Profondeur**, que lorsque les coups viennent de
 profondeurs différentes, et la bande donne alors l'étendue (« 2–4-ply »).
 
@@ -66,21 +66,30 @@ position déjà évaluée — par un autre plateau, une autre vue (*Décision*,
 *Scores*, *Jets*) ou un autre score — réaffiche aussitôt le résultat le plus
 profond déjà calculé, sans nouvelle recherche. Une position s'y reconnaît à
 tout ce qui change l'évaluation (plateau, score, videau, dés, règles de la
-séance, élagage, nombre de candidats, table d'équités de match), et pour
-chacune seule l'évaluation la plus profonde est gardée, coup par coup. Ce
+séance, moteur, élagage, nombre de candidats, table d'équités de match), et
+pour chacune seule l'évaluation la plus profonde est gardée, coup par coup. Ce
 cache n'est jamais écrit sur le disque ni exporté.
 
-Le sélecteur de profondeur de la bande relance l'évaluation affichée à la
-profondeur choisie, pour ce panneau seulement : le réglage de la
-configuration ne change pas, et un changement de position y revient. Le
-bouton voisin relance à la profondeur affichée par le sélecteur. Avec des
+Le sélecteur de la bande relance l'évaluation affichée avec le moteur et au
+niveau choisis, pour ce panneau seulement : le réglage de la configuration ne
+change pas, et un changement de position y revient. Le bouton voisin relance
+au niveau affiché par le sélecteur ; pendant une relance, il l'arrête, comme *Esc*. Avec des
 coups sélectionnés (*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces coups
 sont réévalués, le bouton en portant le nombre ; les autres lignes gardent
 leur évaluation et leur profondeur, et le tableau se reclasse. Après une
 relance, la colonne **Δ** donne, pour chaque coup réévalué, l'écart de son
 équité avec celle qu'il affichait avant. Un coup réévalué seul reçoit
 exactement l'équité qu'une évaluation complète à la même profondeur lui
-donne.
+donne. Changer de moteur relance toute la position : les équités de deux
+moteurs ne se mêlent pas dans un même classement.
+
+**Ce que Grebe n'évalue pas** est dit à la place du verdict, jamais remplacé
+par une valeur approchée : en partie d'argent avec beaver, un double auquel
+l'adversaire répondrait par un beaver ; un score de match quand la base
+utilise une autre table d'équité que Kazaross-XG2 ; et la décision de videau
+d'un joueur qui ne peut pas doubler. Les vues *Scores* et *Jets*, les rollouts
+et le classement des coups en transcription restent calculés par gammonNet.
+
 L'équité des coups candidats et de la décision de videau suit le score de
 la position : en money game elle est exprimée en points, à un score de
 match en **équité normalisée** — la même échelle que XG et GNU Backgammon,
@@ -101,8 +110,10 @@ enregistrée : c'est un calcul, pas une analyse. Cliquer un coup
 candidat l'affiche sur le plateau sous forme de flèches, exactement comme
 dans le panneau Analyse. Le bouton **?** discret, dans la bande de
 badges, mène au dépôt du moteur
-`gammonNet <https://github.com/kevung/gammonNet>`_ ; l'attribution complète
-(réseau Strehl, configuration gammonNet) figure dans les Remerciements de
+dont viennent les chiffres,
+`gammonNet <https://github.com/kevung/gammonNet>`_ ou
+`Grebe <https://github.com/chalkstreamdev/grebe>`_ ; l'attribution complète
+de gammonNet (réseau Strehl, configuration gammonNet) figure dans les Remerciements de
 l'aide.
 
 Dans le panneau Analyse, un clic sur l'en-tête d'une colonne trie les coups sur elle ; **Maj+clic**
@@ -131,17 +142,19 @@ la nouvelle position.
 Le bouton **Ajouter à la base**, en fin de bande de badges, après la case *Défi*, enregistre
 dans la base la position posée sur le plateau ; *CTRL-S*, la commande ``w``
 et le bouton *Enregistrer la position* de la barre d'outils font de même.
-L'évaluation gammonNet affichée pour ce plateau (les coups quand les dés
-sont posés, le videau sinon, avec sa profondeur) est enregistrée avec la
+L'évaluation affichée pour ce plateau (les coups quand les dés
+sont posés, le videau sinon, avec son moteur et sa profondeur) est enregistrée avec la
 position, telle que l'analyse par lot l'aurait écrite : la recherche
-``s i ad:gammonnet`` retrouve ces positions (en ligne de commande,
-``--individual`` avec ``--analysis gammonnet``). Si la position figurait déjà dans la base avec
-une analyse (importée, gammonNet à une autre profondeur, rollout), cette
+``s i ad:gammonnet``, ou ``s i ad:grebe``, retrouve ces positions (en ligne de
+commande, ``--individual`` avec ``--analysis gammonnet`` ou ``grebe``). Si la position figurait déjà dans la base avec
+une analyse (importée, du même moteur à une autre profondeur, rollout), cette
 analyse est conservée telle quelle et la barre d'état dit que l'évaluation
-affichée n'a pas été enregistrée ; sans évaluation affichée (moteur en cours
+affichée n'a pas été enregistrée ; si seul l'autre moteur embarqué l'avait
+analysée, avec la même table d'équité, l'évaluation s'ajoute à la sienne comme
+une seconde source ; sans évaluation affichée (moteur en cours
 ou position refusée), seule la position est écrite, de même si la table d'équité de
 match a changé depuis le calcul, ce que la barre d'état signale. Si l'analyse
-automatique gammonNet est activée, son lot démarre ensuite, comme après un
+automatique est activée, son lot démarre ensuite, comme après un
 import. La barre d'état annonce le numéro de la position, y compris quand
 elle figurait déjà dans la base : elle y est alors marquée comme importée
 seule, et le filtre *Importée seule* (``s i``) la retrouve. Le panneau reste ouvert sur le même plateau, qui reste un plateau
@@ -320,7 +333,7 @@ volet porte aussi **Évaluer**, qui bascule la vue Décision à ce score ; il
 passe sous la grille quand le panneau est étroit ; le volet d'une case au
 tiret dit *Refusé* et n'a pas **Évaluer**. Le sélecteur *Match en N* choisit
 la longueur ; sa valeur par défaut (9) se règle dans la configuration, onglet
-gammonNet, ligne *Match par défaut*.
+*Moteurs*, ligne *Match par défaut*.
 
 Les commandes ``sm`` et ``cm`` ouvrent cette vue. Elle remplace l'ancienne
 matrice du videau, dont la grille se calcule toujours hors de l'interface avec
@@ -709,7 +722,7 @@ duquel eXtreme Gammon parle d'erreur. Par décision, tous cas confondus, le gain
 est de 0,0000.
 
 Les 2 plis restent donc le défaut ; 3 et 4 plis se choisissent dans l'onglet
-*gammonNet* de la configuration. À 3 et 4 plis, comme dans GNUbg, seule la
+*Moteurs* de la configuration. À 3 et 4 plis, comme dans GNUbg, seule la
 racine compare plusieurs coups : à chaque nœud intérieur, la réplique retenue
 est la meilleure à 0 pli, seule approfondie. Il ne s'agit pas de dire que 3 plis ne vaut
 rien en général, mais que sur *ce* réseau, avec ce filtre, il ne paie

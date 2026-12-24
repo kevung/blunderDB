@@ -18,7 +18,7 @@ const ImportFiles = vi.fn(
             finishA = () => resolve({ succeeded: paths.length, skipped: 0, failed: 0, errors: [], hadMatches: true, lastPositionID: 0, group: 1, batchClosed: true, report: null, journal: [] });
         })
 );
-const QueueGammonNetBatchIn = vi.fn();
+const QueueEngineBatchIn = vi.fn();
 const CountPositionsWithoutAnalysis = vi.fn(async () => 5);
 /** @type {(v: any) => void} */
 let finishMerge = () => {};
@@ -31,18 +31,16 @@ const CommitImportDatabase = vi.fn(
 
 const CancelLibraryImport = vi.fn(async () => {});
 const GetGammonNetAutoAnalyze = vi.fn(async () => true);
-const GetGammonNetAnalysisPly = vi.fn(async () => 2);
-const GetGammonNetPruneK = vi.fn(async () => 0);
+const GetAnalysisSettings = vi.fn(async () => ({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }));
 
 const setStatusBarMessage = vi.fn();
 
 const mocks = importServiceMocks({
-    QueueGammonNetBatchIn,
+    QueueEngineBatchIn,
     CancelLibraryImport,
     ImportFiles,
     GetGammonNetAutoAnalyze,
-    GetGammonNetAnalysisPly,
-    GetGammonNetPruneK,
+    GetAnalysisSettings,
     CommitImportDatabase,
     BeginImportBatch,
     ResumeImportBatch,
@@ -77,7 +75,7 @@ describe('one file import at a time, attached to its group', () => {
         finishA();
         await first;
         // A's end analyses A, never B: no backlog count on the library on screen.
-        expect(QueueGammonNetBatchIn).toHaveBeenCalledWith(1, 2, 0, 0);
+        expect(QueueEngineBatchIn).toHaveBeenCalledWith(1, { engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
         expect(CountPositionsWithoutAnalysis).not.toHaveBeenCalled();
         expect(get(groupActivityStore).get(1)).toEqual({
             state: 'done',

@@ -41,10 +41,11 @@ import {
     ImportJournal,
     ImportReport
 } from '../../wailsjs/go/database/Database.js';
-import { GetGammonNetAutoAnalyze, GetGammonNetAnalysisPly, GetGammonNetPruneK } from '../../wailsjs/go/main/Config.js';
-import { QueueGammonNetBatch, QueueGammonNetBatchIn, CancelLibraryImport } from '../../wailsjs/go/gui/App.js';
+import { GetGammonNetAutoAnalyze } from '../../wailsjs/go/main/Config.js';
+import { StartEngineBatch, QueueEngineBatchIn, CancelLibraryImport } from '../../wailsjs/go/gui/App.js';
 import { ClipboardGetText, EventsOn } from '../../wailsjs/runtime/runtime.js';
 
+import { batchSettings } from './analysisEngines.js';
 import { latestJournalEntries } from './importJournal.js';
 import { openMatchInPanel, openPositionIDs } from './positionLoader.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -120,7 +121,7 @@ async function leaveMatchModeIfStillIn() {
     await reloadPositions();
 }
 
-// gammonNet auto-analyze after import (ADR-0013): any import completion hands
+// Auto-analyze after import (ADR-0013): any import completion hands
 // the unanalysed backlog to gui.App's batch when the setting is on. No
 // per-import-type case: the batch is a no-op when the count is zero. An import
 // that finished in a library group off screen analyses that group's library.
@@ -133,16 +134,14 @@ export async function maybeAutoAnalyzeAfterImport(group = get(activeGroupId)) {
         if (!auto) return;
         if (!groupOnScreen(group)) {
             // The count would read the library on screen; the batch counts its own.
-            const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
-            await QueueGammonNetBatchIn(group, ply, pruneK, 0);
+            await QueueEngineBatchIn(group, await batchSettings());
             return;
         }
         const remaining = await CountPositionsWithoutAnalysis();
         if (!remaining) return;
-        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
-        await QueueGammonNetBatch(ply, pruneK, 0);
+        await StartEngineBatch(await batchSettings());
     } catch (error) {
-        logger.error('gammonNet auto-analyze check failed:', error);
+        logger.error('auto-analyze check failed:', error);
     }
 }
 
@@ -1627,14 +1626,13 @@ export async function openImportedPosition(positionID) {
 }
 
 // The report's one action: analyse what came in without analysis. The batch
-// covers the whole database's unanalysed set (QueueGammonNetBatch has no
+// covers the whole database's unanalysed set (StartEngineBatch has no
 // narrowing).
 export async function analyzeRemainingAfterImport() {
     showFileImportModalStore.set(false);
     fileImportModeStore.set('idle');
     try {
-        const [ply, pruneK] = await Promise.all([GetGammonNetAnalysisPly(), GetGammonNetPruneK()]);
-        await QueueGammonNetBatch(ply, pruneK, 0);
+        await StartEngineBatch(await batchSettings());
     } catch (error) {
         logger.error('could not start the analysis after import:', error);
         setStatusBarMessage(tMsg('status.errorStartingAnalysis', { error }));

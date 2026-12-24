@@ -27,7 +27,7 @@ const {
     ExportTranscriptionMAT,
     PendingTranscriptionAnalysis,
     OpenExportMatDialog,
-    StartGammonNetMatchBatch,
+    StartEngineMatchesBatch,
     confirmAction
 } = vi.hoisted(() => ({
     FinishTranscription: vi.fn(),
@@ -39,7 +39,7 @@ const {
     SuggestTranscriptionMatFilename: vi.fn(),
     ExportTranscriptionMAT: vi.fn(),
     OpenExportMatDialog: vi.fn(),
-    StartGammonNetMatchBatch: vi.fn(),
+    StartEngineMatchesBatch: vi.fn(),
     confirmAction: vi.fn()
 }));
 
@@ -55,11 +55,10 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     OpenExportMatDialog,
-    StartGammonNetMatchBatch
+    StartEngineMatchesBatch
 }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAnalysisPly: vi.fn().mockResolvedValue(2),
-    GetGammonNetPruneK: vi.fn().mockResolvedValue(12)
+    GetAnalysisSettings: vi.fn().mockResolvedValue({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 })
 }));
 vi.mock('../services/confirmService.js', () => ({ confirmAction, confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) } }));
 
@@ -140,13 +139,13 @@ describe('Terminer', () => {
 
     test("le lot d'analyse ciblé part sur le match écrit", async () => {
         await finishDraft(draft({ actions: clean }));
-        expect(StartGammonNetMatchBatch).toHaveBeenCalledWith(7, 2, 12, 0);
+        expect(StartEngineMatchesBatch).toHaveBeenCalledWith([7], { engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
     });
 
     test('rien à analyser, pas de lot', async () => {
         FinishTranscription.mockResolvedValue({ match_id: 7, replaced: true, to_analyze: 0 });
         await finishDraft(draft({ actions: clean }));
-        expect(StartGammonNetMatchBatch).not.toHaveBeenCalled();
+        expect(StartEngineMatchesBatch).not.toHaveBeenCalled();
     });
 
     test('un brouillon modifié ailleurs : rien écrit, le brouillon frais redessiné et le conflit dit', async () => {
@@ -154,7 +153,7 @@ describe('Terminer', () => {
         const fresh = draft({ actions: [...clean, ...clean] });
         FinishTranscription.mockResolvedValue({ conflict: true, state: { id: 1, annotated: fresh.annotated, can_undo: false, can_redo: false, conflict: true } });
         expect(await finishDraft(draft({ actions: clean }))).toBeNull();
-        expect(StartGammonNetMatchBatch).not.toHaveBeenCalled();
+        expect(StartEngineMatchesBatch).not.toHaveBeenCalled();
         expect(get(transcriptionStore)?.annotated.document.actions).toHaveLength(2);
         expect(get(transcriptionHistoryStore)).toEqual({ canUndo: false, canRedo: false });
         expect(String(get(statusBarTextStore))).toMatch(/changed elsewhere/);
@@ -163,7 +162,7 @@ describe('Terminer', () => {
     test("l'échec de l'écriture ne rend rien et ne lance aucun lot", async () => {
         FinishTranscription.mockRejectedValue(new Error('disk full'));
         expect(await finishDraft(draft({ actions: clean }))).toBeNull();
-        expect(StartGammonNetMatchBatch).not.toHaveBeenCalled();
+        expect(StartEngineMatchesBatch).not.toHaveBeenCalled();
     });
 });
 
@@ -287,7 +286,7 @@ describe("la reprise de l'analyse", () => {
         PendingTranscriptionAnalysis.mockResolvedValue({ match_id: 7, label: '', to_analyze: 12 });
         await refreshTranscriptionResume();
         await resumeTranscriptionAnalysis();
-        expect(StartGammonNetMatchBatch).toHaveBeenCalledWith(7, 2, 12, 0);
+        expect(StartEngineMatchesBatch).toHaveBeenCalledWith([7], { engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
         expect(get(transcriptionResumeStore)).toBeNull();
     });
 
@@ -296,7 +295,7 @@ describe("la reprise de l'analyse", () => {
         await refreshTranscriptionResume();
         dismissTranscriptionResume();
         expect(get(transcriptionResumeStore)).toBeNull();
-        expect(StartGammonNetMatchBatch).not.toHaveBeenCalled();
+        expect(StartEngineMatchesBatch).not.toHaveBeenCalled();
 
         await refreshTranscriptionResume();
         expect(get(transcriptionResumeStore)?.to_analyze).toBe(12);

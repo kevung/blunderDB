@@ -1146,3 +1146,95 @@ func TestMigrate_CheckerSourcesRescoreKeepsTheFloorWithoutSources(t *testing.T) 
 		t.Errorf("metadata after an unreadable cursor: %v; want the pending key alone", keys)
 	}
 }
+
+// TestMigrate_UnscoredPlaysRescoreUnderRLS runs the deferred pass 084 leaves
+// over a two-tenant library whose .mat bear-offs ("6/2 2/0") have no error:
+// each tenant's is scored from its stored analysis and its match_stats
+// dropped, while an error already stored stays, and nothing is journalled.
+func TestMigrate_UnscoredPlaysRescoreUnderRLS(t *testing.T) {
+	ctx := context.Background()
+	s, conn, _ := openAsRLSOwner(t)
+	ms := s.Matches()
+	var seed []string
+	for i, scope := range []string{"1", "2"} {
+		for j, played := range []string{"6/2 2/0", "6/4 6/2"} {
+			matchID, err := ms.Save(ctx, scope, &domain.Match{Player1Name: "Alice", Player2Name: "Bob" + strconv.Itoa(j), MatchLength: 7})
+			if err != nil {
+				t.Fatal(err)
+			}
+			gameID, err := ms.CreateGame(ctx, scope, &domain.Game{MatchID: matchID, GameNumber: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := domain.InitializePosition()
+			p.Board = domain.Board{}
+			p.Board.Points[6] = domain.Point{Checkers: 2, Color: domain.Black}
+			p.Board.Points[2] = domain.Point{Checkers: 2 + i + 2*j, Color: domain.Black}
+			p.Board.Points[24] = domain.Point{Checkers: 2, Color: domain.White}
+			p.Board.Bearoff = [2]int{11 - i - 2*j, 13}
+			p.Dice = [2]int{4, 2}
+			pid, err := s.Positions().Save(ctx, scope, &p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := ms.CreateMove(ctx, scope, &domain.Move{GameID: gameID, MoveNumber: 1, MoveType: "checker",
+				PositionID: pid, Player: 1, CheckerMove: played}); err != nil {
+				t.Fatal(err)
+			}
+			e := 0.123
+			if err := s.Analyses().Save(ctx, scope, pid, &domain.PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+				{Move: "6/4 6/2", AnalysisEngine: "XG", AnalysisDepth: "3-ply", Equity: 0.2},
+				{Move: "6/off", AnalysisEngine: "XG", AnalysisDepth: "3-ply", Equity: 0.077, EquityError: &e, Index: 1},
+			}}}); err != nil {
+				t.Fatal(err)
+			}
+			seed = append(seed,
+				`INSERT INTO match_stats (tenant_id, match_id, seat, checker_moves, mwc_games) VALUES (`+scope+`, `+strconv.FormatInt(matchID, 10)+`, 1, 0, 0)`)
+		}
+	}
+	if err := s.ApplyRLS(ctx); err != nil {
+		t.Fatalf("ApplyRLS: %v", err)
+	}
+	tables := []string{"analysis", "move", "match_stats"}
+	execUnforced(t, conn, tables, append(seed,
+		`UPDATE analysis a SET best_move_equity_error = CASE WHEN m.checker_move LIKE '%/0' THEN NULL ELSE 777 END FROM move m WHERE m.position_id = a.position_id AND m.tenant_id = a.tenant_id`,
+		`UPDATE move SET decision_error_mp = CASE WHEN checker_move LIKE '%/0' THEN NULL ELSE 777 END`,
+		`DELETE FROM metadata WHERE key IN ('unscored_plays_rescored', 'unscored_plays_rescore_pending')`,
+		`DELETE FROM schema_migrations WHERE version = '084_unscored_plays_rescore'`))
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	// state is what one tenant sees: each play's error, its position's column,
+	// the statistics left, and the journal's last entry.
+	state := func(scope string) (plays string, stats, seq int) {
+		asTenant(t, conn, scope, func() {
+			if err := conn.QueryRow(ctx, `SELECT string_agg(mv.checker_move || ' ' || COALESCE(mv.decision_error_mp::text, 'NULL') || ' ' || COALESCE(a.best_move_equity_error::text, 'NULL'), ', ' ORDER BY mv.id),
+				(SELECT count(*) FROM match_stats), (SELECT COALESCE(max(seq), 0) FROM change_log)
+				FROM move mv JOIN analysis a ON a.position_id = mv.position_id`).Scan(&plays, &stats, &seq); err != nil {
+				t.Fatal(err)
+			}
+		})
+		return
+	}
+	_, _, seq1 := state("1")
+	_, _, seq2 := state("2")
+	const before, after = "6/2 2/0 NULL NULL, 6/4 6/2 777 777", "6/2 2/0 123 123, 6/4 6/2 777 777"
+	if ended, err := pg.BackfillUnscoredPlays(ctx, s, 1); err != nil || ended {
+		t.Fatalf("first page: ended %v, %v; want more to do", ended, err)
+	}
+	if got, _, _ := state("2"); got != before {
+		t.Errorf("tenant 2 after one page of tenant 1: %s", got)
+	}
+	for range 2 {
+		// The second run finds the cursor gone and writes nothing.
+		if ended, err := pg.BackfillUnscoredPlays(ctx, s, 0); err != nil || !ended {
+			t.Fatalf("rest of the pass: ended %v, %v", ended, err)
+		}
+	}
+	assertForced(t, conn, tables...)
+	for scope, seq := range map[string]int{"1": seq1, "2": seq2} {
+		if got, stats, now := state(scope); got != after || stats != 1 || now != seq {
+			t.Errorf("tenant %s: %s, %d match_stats, journal %d -> %d; want %s, 1, unchanged", scope, got, stats, seq, now, after)
+		}
+	}
+}

@@ -8,6 +8,16 @@
 // are the same play when they leave the same board.
 
 /**
+ * A step's bear-off as "off": a .mat file writes "2/0". engine.foldBearoff in Go.
+ *
+ * @param {string} tok
+ * @returns {string}
+ */
+export function foldBearoff(tok) {
+    return tok.replace(/\/0(?=$|\()/, '/off');
+}
+
+/**
  * A checker play in a form two engines can be compared on: hit markers dropped, "(n)"
  * expanded, chained hops merged, steps sorted.
  *
@@ -21,7 +31,7 @@ export function canonicalMove(move) {
         .trim()
         .split(/\s+/)
         .filter(Boolean)) {
-        tok = tok.replaceAll('*', '');
+        tok = foldBearoff(tok.replaceAll('*', ''));
         let count = 1;
         const paren = tok.indexOf('(');
         if (paren >= 0 && tok.endsWith(')')) {
@@ -66,7 +76,7 @@ export function canonicalMove(move) {
 export function engineMarksHits(engine) {
     const e = String(engine ?? '');
     if (e.startsWith('blunderDB rollout')) return false;
-    if (e === 'XG' || e.startsWith('gammonNet') || e.startsWith('blunderDB')) return true;
+    if (e === 'XG' || e.startsWith('gammonNet') || e.startsWith('Grebe ') || e.startsWith('blunderDB')) return true;
     if (e === 'GNUbg' || e === 'BGBlitz' || e.startsWith('HedgeHog')) return false;
     return undefined;
 }
@@ -212,7 +222,7 @@ function parsePlay(notation, mover) {
     const index = (label, from) => {
         const l = label.toLowerCase();
         if (l === 'bar') return from ? barOf(mover) : null;
-        if (l === 'off') return from ? null : OFF;
+        if (l === 'off' || l === '0') return from ? null : OFF;
         if (!/^\d+$/.test(l)) return null;
         const n = Number(l);
         if (n < 1 || n > 25) return null;
@@ -267,6 +277,9 @@ export function playBoards(position, notation, marks) {
         bearoff: [...(position.board.bearoff ?? [0, 0])]
     };
     const out = new Set();
+    // A checker may wait on a point its hop skips while another one moves ("bar/15(2)", "8/off(2)"):
+    // only a double needs it, and it adds no reading to a notation that has one.
+    let together = false;
 
     /** @param {Board} b @param {number[]} dice @param {Array<[number, number]>} rest @param {Set<number>} hits */
     const solve = (b, dice, rest, hits) => {
@@ -295,10 +308,18 @@ export function playBoards(position, notation, marks) {
             const h = step.hit ? new Set([...hits, step.to]) : hits;
             const left = [...dice.slice(0, i), ...dice.slice(i + 1)];
             if (step.to === target) solve(nb, left, rest, h);
-            else if (step.to !== OFF && progress(mover, step.to) > progress(mover, target)) advance(nb, left, step.to, target, rest, h);
+            else if (step.to !== OFF && progress(mover, step.to) > progress(mover, target)) {
+                if (together) solve(nb, left, [...rest, [step.to, target]], h);
+                else advance(nb, left, step.to, target, rest, h);
+            }
         });
     };
-    solve(start, d1 === d2 ? [d1, d1, d1, d1] : [d1, d2], segs, new Set());
+    const dice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
+    solve(start, dice, segs, new Set());
+    if (!out.size && d1 === d2) {
+        together = true;
+        solve(start, dice, segs, new Set());
+    }
     return [...out];
 }
 

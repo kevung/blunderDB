@@ -10,17 +10,21 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
 
 // The gammonNet batch (ADR-0013): the loops live on *database.Database, shared
 // with the CLI and daemon; this file is the GUI shell and its events:
 //
-//	gammonnet-batch:waiting   {job, ply, group}
-//	gammonnet-batch:progress  {done, total, ply, group, matches}
-//	gammonnet-batch:done      {evaluated, refused, failed, group, matches}
+//	gammonnet-batch:waiting   {job, ply, engine, level, group}
+//	gammonnet-batch:progress  {done, total, ply, engine, level, group, matches}
+//	gammonnet-batch:done      {evaluated, refused, failed, engine, group, matches}
 //	gammonnet-batch:cancelled {group, matches}
-//	gammonnet-batch:error     {message, group, matches}
+//	gammonnet-batch:error     {message, engine, group, matches}
+//
+// The events keep the name of the default engine whichever one runs: engine
+// and level say which, ply being 0 for an engine that has none.
 //
 // group is the library group the batch analyses: it runs on a handle borrowed
 // from that library (libraries.go), so it keeps analysing it when another
@@ -63,62 +67,73 @@ func (a *App) batchYield(ctx context.Context) func() {
 	}
 }
 
-// StartGammonNetBatch analyses every position without an analysis, in the
-// background, cancelling any batch in flight. No-op when db is nil. While
-// another task writes the library it waits its turn in the library's queue
-// (ADR-0115).
-func (a *App) StartGammonNetBatch(ply, pruneK, candidates int) {
-	a.runGammonNetBatch(0, nil, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
+// StartEngineBatch analyses every position without an analysis with the engine
+// and level of settings, in the background, cancelling any batch in flight.
+// No-op when db is nil. While another task writes the library it waits its turn
+// in the library's queue (ADR-0115). An engine or a level this build does not
+// have, or a match equity table the engine cannot use, ends in
+// "gammonnet-batch:error".
+func (a *App) StartEngineBatch(settings analyst.Settings) {
+	a.QueueEngineBatchIn(0, settings)
 }
 
-// QueueGammonNetBatch is StartGammonNetBatch for the analysis an import
-// starts on its own.
-func (a *App) QueueGammonNetBatch(ply, pruneK, candidates int) {
-	a.runGammonNetBatch(0, nil, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
+// QueueEngineBatchIn is StartEngineBatch for the library of group, on screen or
+// not: an import that finished in a group the user left analyses that group's
+// library, not the one shown. Group 0 is the library on screen.
+func (a *App) QueueEngineBatchIn(group int, settings analyst.Settings) {
+	if s, ok := a.batchSettings(group, nil, settings); ok {
+		a.runBatch(group, nil, s, jobs.GammonNetMissing, a.missingBatch(s))
+	}
 }
 
-// QueueGammonNetBatchIn is QueueGammonNetBatch for the library of group, on
-// screen or not: an import that finished in a group the user left analyses
-// that group's library, not the one shown.
-func (a *App) QueueGammonNetBatchIn(group, ply, pruneK, candidates int) {
-	a.runGammonNetBatch(group, nil, ply, jobs.GammonNetMissing, a.missingBatch(ply, pruneK, candidates))
+// batchSettings is chosenSettings, a mistake emitted as the batch's error.
+func (a *App) batchSettings(group int, matches []int64, settings analyst.Settings) (analyst.Settings, bool) {
+	s, err := chosenSettings(settings, true)
+	if err != nil {
+		if matches == nil {
+			matches = []int64{}
+		}
+		a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "engine": settings.Engine, "group": group, "matches": matches})
+	}
+	return s, err == nil
 }
 
-func (a *App) missingBatch(ply, pruneK, candidates int) batchRun {
+func (a *App) missingBatch(settings analyst.Settings) batchRun {
 	return func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
-		return db.AnalyzeMissingWithGammonNet(ctx, ply, pruneK, candidates, goruntime.NumCPU(),
+		return database.AnalyzeMissing(ctx, db, settings, goruntime.NumCPU(),
 			a.batchYield(ctx), onProgress)
 	}
 }
 
-// StartGammonNetStaleBatch re-runs gammonNet on every position whose analysis
-// is entirely its own but stale: another EngineVersion, or another depth.
-func (a *App) StartGammonNetStaleBatch(ply, pruneK, candidates int) {
-	a.runGammonNetBatch(0, nil, ply, jobs.GammonNetStale, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
-		return db.AnalyzeStaleGammonNet(ctx, ply, pruneK, candidates, goruntime.NumCPU(),
+// StartEngineStaleBatch re-runs a chosen engine on the positions whose entries
+// of its own are stale at the level asked for; the other engines' stay.
+func (a *App) StartEngineStaleBatch(settings analyst.Settings) {
+	s, ok := a.batchSettings(0, nil, settings)
+	if !ok {
+		return
+	}
+	a.runBatch(0, nil, s, jobs.GammonNetStale, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
+		return database.AnalyzeStale(ctx, db, s, goruntime.NumCPU(),
 			a.batchYield(ctx), onProgress)
 	})
 }
 
-// StartGammonNetMatchBatch is StartGammonNetBatch scoped to one match: the
-// batch a transcription's or a duel's save starts (ADR-0045 §8). The caller
-// sets depth.
-func (a *App) StartGammonNetMatchBatch(matchID int64, ply, pruneK, candidates int) {
-	a.StartGammonNetMatchesBatch([]int64{matchID}, ply, pruneK, candidates)
-}
-
-// StartGammonNetMatchesBatch is StartGammonNetMatchBatch for several matches
-// in one batch, one after the other: a Duel series analyses the games it
-// left without an analysis at once, rather than each batch cancelling the
-// last. Progress counts across them.
-func (a *App) StartGammonNetMatchesBatch(matchIDs []int64, ply, pruneK, candidates int) {
+// StartEngineMatchesBatch is StartEngineBatch scoped to matches, in order: the
+// analysis of a match just transcribed, or of the games of a Duel series. One
+// batch over all of them, rather than each cancelling the last; progress counts
+// across them.
+func (a *App) StartEngineMatchesBatch(matchIDs []int64, settings analyst.Settings) {
 	ids := append([]int64{}, matchIDs...)
-	a.runGammonNetBatch(0, ids, ply, jobs.GammonNetMatch, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
+	s, ok := a.batchSettings(0, ids, settings)
+	if !ok {
+		return
+	}
+	a.runBatch(0, ids, s, jobs.GammonNetMatch, func(ctx context.Context, db *database.Database, onProgress func(done, total int)) (database.GammonNetBatchSummary, error) {
 		var sum database.GammonNetBatchSummary
 		var doneBefore, totalBefore int
 		for _, id := range ids {
 			var total int
-			part, err := db.AnalyzeMatchWithGammonNet(ctx, id, ply, pruneK, candidates, goruntime.NumCPU(),
+			part, err := database.AnalyzeMatch(ctx, db, id, s, goruntime.NumCPU(),
 				a.batchYield(ctx), func(d, t int) {
 					total = t
 					onProgress(doneBefore+d, totalBefore+t)
@@ -144,14 +159,15 @@ func (a *App) GammonNetBatchRunning() bool {
 	return a.gnBatchDone != nil
 }
 
-// runGammonNetBatch is the shell every batch shares: run does the work, this
+// runBatch is the shell every batch shares: run does the work, this
 // owns the single-in-flight bookkeeping, the task in the registry and the
 // events. The batch waits its turn in its library's queue, then for any job
 // still holding the library outside the registry. A requested task waiting
 // for the library preempts it: the run stops at its next position, the batch
 // goes back into the queue behind that task and, once its turn comes again,
 // runs anew over what is still missing.
-func (a *App) runGammonNetBatch(group int, matches []int64, ply int, kind jobs.Kind, run batchRun) {
+func (a *App) runBatch(group int, matches []int64, settings analyst.Settings, kind jobs.Kind, run batchRun) {
+	ply, _ := settings.Ply()
 	if a.db == nil {
 		return
 	}
@@ -164,7 +180,7 @@ func (a *App) runGammonNetBatch(group int, matches []int64, ply int, kind jobs.K
 	}
 	group, db, err := a.borrowLibraryLocked(group)
 	if err != nil {
-		a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "group": group, "matches": matches})
+		a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "engine": settings.Engine, "group": group, "matches": matches})
 		return
 	}
 
@@ -174,7 +190,7 @@ func (a *App) runGammonNetBatch(group int, matches []int64, ply int, kind jobs.K
 	}
 	ctx, cancel := context.WithCancel(a.batchCtx())
 	waiting := func(job string) {
-		a.emitBatch("gammonnet-batch:waiting", map[string]any{"job": job, "ply": ply, "group": group})
+		a.emitBatch("gammonnet-batch:waiting", map[string]any{"job": job, "ply": ply, "engine": settings.Engine, "level": settings.Level, "group": group})
 	}
 	ctx = database.WaitForDatabase(ctx, waiting)
 	task := a.jobs.Start(jobs.Spec{
@@ -192,7 +208,7 @@ func (a *App) runGammonNetBatch(group int, matches []int64, ply int, kind jobs.K
 		// waits on it, and the task ends, giving its library back.
 		defer close(stopped)
 		defer task.Finish(errTaskPanicked)
-		defer recoverBackground(a.ctx, "gammonNet batch analysis")
+		defer recoverBackground(a.ctx, "batch analysis")
 		defer db.Close() // lets the borrowed library go; closes nothing
 		var summary database.GammonNetBatchSummary
 		var err error
@@ -208,7 +224,7 @@ func (a *App) runGammonNetBatch(group int, matches []int64, ply int, kind jobs.K
 			var part database.GammonNetBatchSummary
 			part, err = run(context.WithValue(runCtx, taskKey{}, bt), db, func(done, total int) {
 				task.Progress(done, total)
-				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": done, "total": total, "ply": ply, "group": group, "matches": matches})
+				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": done, "total": total, "ply": ply, "engine": settings.Engine, "level": settings.Level, "group": group, "matches": matches})
 			})
 			stopRun()
 			summary.Evaluated += part.Evaluated
@@ -239,13 +255,14 @@ func (a *App) runGammonNetBatch(group int, matches []int64, ply int, kind jobs.K
 				a.emitBatch("gammonnet-batch:cancelled", map[string]any{"group": group, "matches": matches})
 				return
 			}
-			a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "group": group, "matches": matches})
+			a.emitBatch("gammonnet-batch:error", map[string]any{"message": err.Error(), "engine": settings.Engine, "group": group, "matches": matches})
 			return
 		}
 		a.emitBatch("gammonnet-batch:done", map[string]any{
 			"evaluated": summary.Evaluated,
 			"refused":   summary.Refused,
 			"failed":    summary.Failed,
+			"engine":    settings.Engine,
 			"group":     group,
 			"matches":   matches,
 		})

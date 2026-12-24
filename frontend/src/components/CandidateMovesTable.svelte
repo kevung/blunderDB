@@ -1,4 +1,5 @@
 <script>
+    import { depthText } from '../utils/depthLabel.js';
     import { t } from '../i18n';
     import { checkerRows, formatEquity } from '../utils/analysisRows.js';
     import { candidateMarksHits } from '../utils/moveNotation.js';
@@ -182,7 +183,7 @@
                         <td>{cell}</td>
                     {/each}
                     {#if depthCol}
-                        <td data-testid="row-depth">{row.move.analysisDepth ?? ''}</td>
+                        <td data-testid="row-depth">{depthText(row.move.analysisDepth)}</td>
                     {/if}
                     {#if deltaCol}
                         <td data-testid="row-delta">{deltaCell(deltas?.get(row.move.move))}</td>

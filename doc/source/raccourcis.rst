@@ -46,7 +46,7 @@ Position
    "CTRL-X", "Copier l'image du board dans le presse-papier (PNG)."
    "CTRL-X CTRL-X", "Copier l'image du board avec l'analyse dans le presse-papier (PNG)."
    "CTRL-V", "Coller une position depuis le presse-papier (détection automatique du format) ; une capture d'écran du plateau est lue sur le plateau d'édition."
-   "CTRL-S", "Enregistrer une position ; dans le panneau Eval, avec l'évaluation gammonNet affichée, sauf si la position a déjà une analyse (``s i ad:gammonnet`` les retrouve)."
+   "CTRL-S", "Enregistrer une position ; dans le panneau Eval, avec l'évaluation affichée, sauf si la position a déjà une analyse (``s i ad:gammonnet`` ou ``s i ad:grebe`` les retrouve)."
    "CTRL-U", "Mettre à jour une position."
    "Del", "Supprimer la position courante (confirmation demandée)."
    "RETOUR ARRIERE", "En mode édition ou Eval : réinitialiser le board, le cube, le score et les dés."
@@ -286,7 +286,7 @@ Panneau Eval
    "HAUT, k", "Sélectionner le coup précédent (lorsqu'un coup est sélectionné)."
    "BAS, j", "Sélectionner le coup suivant (lorsqu'un coup est sélectionné)."
    "Maj+R", "Lancer le rollout des coups sélectionnés (sans sélection, de la position) avec le réglage choisi ; une seconde pression l'arrête."
-   "Esc", "Arrêter le rollout en cours, sinon désélectionner le coup."
+   "Esc", "Arrêter la relance ou le rollout en cours, sinon désélectionner le coup."
    "Double-clic, ENTRÉE (vue Jets)", "Jouer le meilleur coup du jet sélectionné et afficher les réponses de l'adversaire."
 
 .. _raccourcis_match_panel:

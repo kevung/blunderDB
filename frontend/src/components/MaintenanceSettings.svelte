@@ -18,18 +18,18 @@
     import { busyMessage } from '../utils/busyMessage.js';
     import { formatDateTime } from '../utils/format.js';
     import { logger } from '../utils/logger.js';
-    import { MaintenanceStatus, CountMaintenance, MaintenanceIDs, StaleGammonNetIDs, IsReadOnly, Vacuum } from '../../wailsjs/go/database/Database.js';
-    import { StartMaintenance, StartGammonNetBatch, StartGammonNetStaleBatch } from '../../wailsjs/go/gui/App.js';
+    import { MaintenanceStatus, CountMaintenance, MaintenanceIDs, StaleEngineIDs, IsReadOnly, Vacuum } from '../../wailsjs/go/database/Database.js';
+    import { StartMaintenance, StartEngineBatch, StartEngineStaleBatch } from '../../wailsjs/go/gui/App.js';
 
     /**
      * @typedef {{ kind: string, tier: string, count?: number, unit?: string, listable: boolean, runnable: boolean, applicable: boolean, last?: { finishedAt: number, changed: number, outcome: string } }} Line
      */
 
-    /** @type {{ ply?: number, pruneK?: number, candidates?: number, onLeave?: () => void }} */
-    let { ply = 0, pruneK = 0, candidates = 0, onLeave = () => {} } = $props();
+    /** @type {{ settings?: { engine: string, level: string, pruneK: number, candidates: number }, onLeave?: () => void }} */
+    let { settings = { engine: '', level: '', pruneK: 0, candidates: 0 }, onLeave = () => {} } = $props();
 
-    // The stale gammonNet verdicts are no maintenance kind of the backend: they depend on the
-    // ply set here, and the scan that counts them is the one that lists them.
+    // The stale verdicts are no maintenance kind of the backend: they depend on the
+    // engine and level set here, and the scan that counts them is the one that lists them.
     const STALE = 'analysis.stale';
 
     let lines = $state(/** @type {Line[]} */ ([]));
@@ -78,7 +78,7 @@
         refresh();
     });
 
-    // A gammonNet batch ending changes the analysis counts.
+    // An analysis batch ending changes the analysis counts.
     let batchWasRunning = false;
     const unsubBatch = gammonNetBatchStore.subscribe((b) => {
         if (batchWasRunning && b == null) refresh();
@@ -101,7 +101,7 @@
         counting = { ...counting, [line.kind]: true };
         try {
             if (line.kind === STALE) {
-                staleIDs = (await StaleGammonNetIDs(ply)) ?? [];
+                staleIDs = (await StaleEngineIDs(settings.engine, settings.level)) ?? [];
                 counted = { ...counted, [STALE]: staleIDs.length };
             } else {
                 counted = { ...counted, [line.kind]: await CountMaintenance(line.kind) };
@@ -154,8 +154,8 @@
 
     /** @param {Line} line */
     async function act(line) {
-        if (line.kind === 'analysis.missing') StartGammonNetBatch(ply, pruneK, candidates);
-        else if (line.kind === STALE) StartGammonNetStaleBatch(ply, pruneK, candidates);
+        if (line.kind === 'analysis.missing') StartEngineBatch(settings);
+        else if (line.kind === STALE) StartEngineStaleBatch(settings);
         else if (line.kind === 'vacuum') await vacuum();
         else {
             // Shown at once: the status bar's listeners replace it with the real progress.

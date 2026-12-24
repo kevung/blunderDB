@@ -445,8 +445,9 @@ func runGoBackfills(ctx context.Context, conn migrationConn) error {
 // BackfillDeferred runs the passes Migrate leaves to the open service: the
 // deferred indexes (the best move one 91 s at 10 M analyses, the score and
 // match walk ones about 8.5 s per million positions), then the best move
-// column (about an hour at 15 M), and the rescore of the checker plays at
-// positions with several sources (backfillCheckerSources, ADR-0124). They
+// column (about an hour at 15 M), and the rescores of the checker plays:
+// those at positions with several sources (checkerSourcesRescore, ADR-0124)
+// and those without an error (unscoredPlaysRescore). They
 // take no lock a request waits on, resume where they stopped, and the search
 // is right without the first two: a row not reached yet passes the prefilter
 // to its blob. Then the plans of play, when older rules
@@ -457,10 +458,12 @@ func (s *Storage) BackfillDeferred(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return err
 	}
-	_, cerr := backfillCheckerSources(ctx, s.pool, 0)
-	err = errors.Join(err, cerr)
-	if ctx.Err() != nil {
-		return err
+	for _, p := range []deferredRescore{checkerSourcesRescore, unscoredPlaysRescore} {
+		_, perr := p.run(ctx, s.pool, 0)
+		err = errors.Join(err, perr)
+		if ctx.Err() != nil {
+			return err
+		}
 	}
 	_, rerr := s.ReclassifyStaleGameTypes(ctx, nil)
 	return errors.Join(err, rerr)

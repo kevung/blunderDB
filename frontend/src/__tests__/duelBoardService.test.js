@@ -17,8 +17,8 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     ListDuels: vi.fn(() => Promise.resolve([])),
     DuelOffer: vi.fn()
 }));
-vi.mock('../../wailsjs/go/gui/App.js', () => ({ LegalMoves: vi.fn(), StartGammonNetMatchBatch: vi.fn() }));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({ GetGammonNetAnalysisPly: vi.fn(), GetGammonNetPruneK: vi.fn(), GetDuelForm: vi.fn(), SaveDuelForm: vi.fn() }));
+vi.mock('../../wailsjs/go/gui/App.js', () => ({ LegalMoves: vi.fn(), StartEngineMatchesBatch: vi.fn() }));
+vi.mock('../../wailsjs/go/main/Config.js', () => ({ GetAnalysisSettings: vi.fn(), GetDuelForm: vi.fn(), SaveDuelForm: vi.fn() }));
 
 import { PlayDuel } from '../../wailsjs/go/database/Database.js';
 import { duelStore, duelBoardStore, duelAnimatingStore } from '../stores/duelStore.js';

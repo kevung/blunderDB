@@ -42,6 +42,12 @@ func PlayBoards(p *Position, notation string, marksHits bool) []Position {
 		dice = []int{d1, d1, d1, d1}
 	}
 
+	// together lets a checker wait on a point its hop skips while another one
+	// moves: "bar/15(2)" enters both before either goes on, "8/off(2)" brings
+	// both home before bearing off. Only a double has the dice for it, and its
+	// one die value leaves each hop one path, so it adds no reading to a
+	// notation that has one.
+	together := false
 	var out []Position
 	record := func(pos Position, hits uint32) {
 		if starred&^hits != 0 || (marksHits && hits != starred) {
@@ -95,6 +101,10 @@ func PlayBoards(p *Position, notation string, marksHits bool) []Position {
 					solve(np, left, rest, h)
 				case st.To != Off && progress(mover, st.To) > progress(mover, target):
 					// A point the notation skips: the checker goes on.
+					if together {
+						solve(np, left, append(rest[:len(rest):len(rest)], playSegment{st.To, target}), h)
+						continue
+					}
 					advance(np, left, st.To, target, rest, h)
 				}
 			}
@@ -103,6 +113,10 @@ func PlayBoards(p *Position, notation string, marksHits bool) []Position {
 	start := *p
 	start.Board = emptyNone(start.Board)
 	solve(start, dice, segs, 0)
+	if len(out) == 0 && d1 == d2 {
+		together = true
+		solve(start, dice, segs, 0)
+	}
 	return out
 }
 
@@ -139,7 +153,7 @@ func progress(mover, idx int) int {
 }
 
 // parsePlay reads a notation in mover-relative numbering ("bar/22* 13/11",
-// "8/5*/4", "6/4(2)", "6/off") into its hops and the set of points it stars,
+// "8/5*/4", "6/4(2)", "6/off" or "6/0") into its hops and the set of points it stars,
 // as a bit per board index.
 func parsePlay(notation string, mover int) (segs []playSegment, starred uint32, ok bool) {
 	tokens := strings.Fields(notation)
@@ -181,12 +195,13 @@ func parsePlay(notation string, mover int) (segs []playSegment, starred uint32, 
 }
 
 // pointIndex reads one mover-relative label as a board index: "bar" (or 25)
-// only where a hop starts, "off" only where it ends.
+// only where a hop starts, "off" (or 0, as .mat files write it) only where it
+// ends.
 func pointIndex(mover int, label string, from bool) (int, bool) {
 	switch strings.ToLower(label) {
 	case "bar":
 		return barIndex(mover), from
-	case "off":
+	case "off", "0":
 		return Off, !from
 	}
 	n, err := strconv.Atoi(label)

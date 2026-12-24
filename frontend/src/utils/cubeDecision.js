@@ -17,7 +17,7 @@ export const DECISION_STATE = {
     PENDING: 'pending', // a search is genuinely in flight
     VERDICT: 'verdict', // there is an answer
     NO_DECISION: 'no_decision', // the regime is not entitled to one (estimated, ADR-0009)
-    REFUSED: 'refused', // the engine declined the position (beyond the MET's horizon)
+    REFUSED: 'refused', // the engine declined the position (beyond the MET's horizon, a rule the engine does not have)
     CUBE_OPPONENT: 'cube_opponent', // the opponent owns the cube: nothing to turn
     CRAWFORD: 'crawford' // the Crawford game: no cube in play, by rule
 };
@@ -127,14 +127,17 @@ function bestFromLabel(/** @type {string | undefined} */ label) {
  * @param {Partial<import('../../wailsjs/go/models').domain.DoublingCubeAnalysis> | null=} args.cubeAnalysis domain.DoublingCubeAnalysis from the live evaluation
  * @param {string=} args.verdictKey   the live evaluation's typed verdict (ADR-0020 rule 3)
  * @param {boolean=} args.refused     the engine declined this position
+ * @param {{ reason: string, engine: string }=} args.refusal  who declined it and why, when it says
  * @param {string | null=} args.turnability  cubeTurnability(position)
  * @param {boolean=} args.stored      the record is an imported/stored analysis, not our own computation
  * @param {boolean=} args.settled     an evaluation has come back for THIS position
  */
-export function cubeDecision({ race = null, isRace = false, cubeAnalysis = null, verdictKey = '', refused = false, turnability = null, stored = false, settled = true } = {}) {
+export function cubeDecision({ race = null, isRace = false, cubeAnalysis = null, verdictKey = '', refused = false, refusal = undefined, turnability = null, stored = false, settled = true } = {}) {
     const empty = CUBE_OPTIONS.map((key) => ({ key, equity: null, error: null }));
 
-    if (refused) return { state: DECISION_STATE.REFUSED, options: empty, verdict: null, best: null };
+    // Declined because nobody may double here: that is the answer, and the position says why.
+    if (refused && refusal?.reason === 'noCube' && turnability) return { state: turnability, options: empty, verdict: null, best: null };
+    if (refused) return { state: DECISION_STATE.REFUSED, options: empty, verdict: null, best: null, refusal };
 
     /** @type {{ equities: Record<string, number | null>, errors?: Record<string, number | null>, verdict: string | null, verdictText?: string } | null} */
     let source = null;

@@ -6,6 +6,10 @@ export function ActivateLibraryGroup(arg1) {
   return window['go']['gui']['App']['ActivateLibraryGroup'](arg1);
 }
 
+export function AnalysisEngines() {
+  return window['go']['gui']['App']['AnalysisEngines']();
+}
+
 export function ArkID(arg1, arg2) {
   return window['go']['gui']['App']['ArkID'](arg1, arg2);
 }
@@ -382,12 +386,8 @@ export function PrefetchRollMaps(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['gui']['App']['PrefetchRollMaps'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-export function QueueGammonNetBatch(arg1, arg2, arg3) {
-  return window['go']['gui']['App']['QueueGammonNetBatch'](arg1, arg2, arg3);
-}
-
-export function QueueGammonNetBatchIn(arg1, arg2, arg3, arg4) {
-  return window['go']['gui']['App']['QueueGammonNetBatchIn'](arg1, arg2, arg3, arg4);
+export function QueueEngineBatchIn(arg1, arg2) {
+  return window['go']['gui']['App']['QueueEngineBatchIn'](arg1, arg2);
 }
 
 export function ReadFileContent(arg1) {
@@ -462,6 +462,26 @@ export function ShowQuestionDialog(arg1, arg2, arg3, arg4) {
   return window['go']['gui']['App']['ShowQuestionDialog'](arg1, arg2, arg3, arg4);
 }
 
+export function StartEngineBatch(arg1) {
+  return window['go']['gui']['App']['StartEngineBatch'](arg1);
+}
+
+export function StartEngineEvaluation(arg1, arg2, arg3) {
+  return window['go']['gui']['App']['StartEngineEvaluation'](arg1, arg2, arg3);
+}
+
+export function StartEngineMatchesBatch(arg1, arg2) {
+  return window['go']['gui']['App']['StartEngineMatchesBatch'](arg1, arg2);
+}
+
+export function StartEnginePlaysEvaluation(arg1, arg2, arg3, arg4) {
+  return window['go']['gui']['App']['StartEnginePlaysEvaluation'](arg1, arg2, arg3, arg4);
+}
+
+export function StartEngineStaleBatch(arg1) {
+  return window['go']['gui']['App']['StartEngineStaleBatch'](arg1);
+}
+
 export function StartEvaluationAtRest(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['gui']['App']['StartEvaluationAtRest'](arg1, arg2, arg3, arg4, arg5);
 }
@@ -472,22 +492,6 @@ export function StartExportDatabase(arg1) {
 
 export function StartFolderWatch(arg1, arg2) {
   return window['go']['gui']['App']['StartFolderWatch'](arg1, arg2);
-}
-
-export function StartGammonNetBatch(arg1, arg2, arg3) {
-  return window['go']['gui']['App']['StartGammonNetBatch'](arg1, arg2, arg3);
-}
-
-export function StartGammonNetMatchBatch(arg1, arg2, arg3, arg4) {
-  return window['go']['gui']['App']['StartGammonNetMatchBatch'](arg1, arg2, arg3, arg4);
-}
-
-export function StartGammonNetMatchesBatch(arg1, arg2, arg3, arg4) {
-  return window['go']['gui']['App']['StartGammonNetMatchesBatch'](arg1, arg2, arg3, arg4);
-}
-
-export function StartGammonNetStaleBatch(arg1, arg2, arg3) {
-  return window['go']['gui']['App']['StartGammonNetStaleBatch'](arg1, arg2, arg3);
 }
 
 export function StartMaintenance(arg1) {
@@ -504,10 +508,6 @@ export function StartPaperArchiveExport(arg1, arg2) {
 
 export function StartPaperArchiveImport(arg1) {
   return window['go']['gui']['App']['StartPaperArchiveImport'](arg1);
-}
-
-export function StartPlaysEvaluationAtRest(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['gui']['App']['StartPlaysEvaluationAtRest'](arg1, arg2, arg3, arg4, arg5);
 }
 
 export function StartPositionSheet(arg1, arg2, arg3) {

@@ -722,11 +722,11 @@ func invalidateMatchStatsOnAnalysis(ctx context.Context, tx execer, tenant, posi
 const withEngineBatch = 1000
 
 // WithEngine — see storage.AnalysisStore.
-func (s *analysisStore) WithEngine(ctx context.Context, scope, enginePrefix string) iter.Seq2[storage.AnalysisRecord, error] {
+func (s *analysisStore) WithEngine(ctx context.Context, scope string, enginePrefixes ...string) iter.Seq2[storage.AnalysisRecord, error] {
 	return func(yield func(storage.AnalysisRecord, error) bool) {
 		var last int64
 		for {
-			raw, ids, err := s.engineBatch(ctx, scope, last, enginePrefix)
+			raw, ids, err := s.engineBatch(ctx, scope, last, enginePrefixes)
 			if err != nil {
 				yield(storage.AnalysisRecord{}, fmt.Errorf("postgres: analyses by engine: %w", err))
 				return
@@ -748,13 +748,19 @@ func (s *analysisStore) WithEngine(ctx context.Context, scope, enginePrefix stri
 	}
 }
 
-func (s *analysisStore) engineBatch(ctx context.Context, scope string, last int64, enginePrefix string) (map[int64][]byte, []int64, error) {
+func (s *analysisStore) engineBatch(ctx context.Context, scope string, last int64, enginePrefixes []string) (map[int64][]byte, []int64, error) {
+	args := []any{tenantID(scope), last, withEngineBatch}
+	engines := ""
+	for _, p := range enginePrefixes {
+		args = append(args, len(p), p)
+		engines += fmt.Sprintf(` OR left(analysis_engine, $%d) = $%d`, len(args)-1, len(args))
+	}
 	rows, err := s.db.Query(ctx,
 		`SELECT position_id, data FROM analysis
 		 WHERE tenant_id = $1 AND position_id > $2
-		   AND (analysis_engine IS NULL OR left(analysis_engine, $3) = $4)
-		 ORDER BY position_id LIMIT $5`,
-		tenantID(scope), last, len(enginePrefix), enginePrefix, withEngineBatch)
+		   AND (analysis_engine IS NULL`+engines+`)
+		 ORDER BY position_id LIMIT $3`,
+		args...)
 	if err != nil {
 		return nil, nil, err
 	}

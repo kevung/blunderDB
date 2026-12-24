@@ -3,7 +3,6 @@ package gui
 import (
 	"context"
 	"errors"
-	"fmt"
 	"sync"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -11,7 +10,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
@@ -19,12 +18,8 @@ import (
 // tiers: a synchronous 0-ply call at each gesture (~376µs, not worth a
 // goroutine), and at rest (debounced frontend-side) the display ply in the
 // background, one search at a time, a new gesture cancelling the old: the
-// superseded search stops at its next roll (Searcher.BindContext) and frees
+// superseded search stops at its next roll (analyst.Evaluator.Bind) and frees
 // the shared searcher for the new one.
-
-// gammonNetEngineVersion aliases gammonnet.EngineVersion, shared with the
-// batch job so the label never drifts.
-const gammonNetEngineVersion = gammonnet.EngineVersion
 
 // GammonNetEvalResult is what the Eval panel receives: Moves when dice are
 // set, Cube otherwise, never both. Race carries the "evaluated" regime
@@ -42,18 +37,21 @@ type GammonNetEvalResult struct {
 	// Refused: this build declines the position (e.g. a score beyond the
 	// MET). Data, not an error, so the panel can name it (ADR-0019 rule 4).
 	Refused bool `json:"refused,omitempty"`
+	// RefusalReason is why, as a key the panel translates: "beaver", "met",
+	// "noCube" (analyst.Reason), empty when the engine gives none.
+	RefusalReason string `json:"refusalReason,omitempty"`
 	// METID is the match equity table the verdict was valued with (0: the
 	// built-in one); a save writes it only under that same table (ADR-0068).
 	METID int64 `json:"metId"`
 	// Tag echoes StartEvaluationAtRest's tag, so the panel drops the answer
 	// of a search a newer gesture superseded.
 	Tag int `json:"tag,omitempty"`
-	// Partial: Moves holds only the plays StartPlaysEvaluationAtRest was
+	// Partial: Moves holds only the plays StartEnginePlaysEvaluation was
 	// asked for, not the position's ranking.
 	Partial bool `json:"partial,omitempty"`
 }
 
-// PositionFacts is the JSON mirror of gammonnet.PreRollFacts.
+// PositionFacts is the JSON mirror of analyst.Facts.
 type PositionFacts struct {
 	PlayerWinChance          float64 `json:"playerWinChance"`
 	PlayerGammonChance       float64 `json:"playerGammonChance"`
@@ -70,45 +68,71 @@ func (a *App) EvaluatePositionImmediate(pos domain.Position, pruneK, candidates 
 	return a.evaluateGammonNet(pos, 0, pruneK, candidates)
 }
 
-// gammonNetLivePool shares ONE Searcher and its helpers across the up to
-// three searches of an evaluation and across gestures (fresh helpers on
-// every core per call cost ~190 MB on 16 cores, and a cold cache). It forks
-// into the process budget (gammonnet.CoresFor), so a batch running beside it
-// only ever leaves it the cores it does not use.
+// evalLivePool shares ONE evaluator and its helpers across the up to three
+// searches of an evaluation and across gestures (fresh helpers on every core
+// per call cost ~190 MB on 16 cores, and a cold cache). It forks into the
+// process budget, so a batch running beside it only ever leaves it the cores
+// it does not use.
 //
-// Reconfigure cannot toggle the prune network, so acquire rebuilds when
-// pruneK changes. Below CoresFor's ply-2 floor it bypasses the pool, so the
-// per-keystroke 0-ply tier never waits behind the at-rest search. mu
-// serialises a superseded search, cancelled and unwinding, rather than
-// doubling memory.
-type gammonNetLivePool struct {
-	mu       sync.Mutex
-	searcher *gammonnet.Searcher
-	pruneK   int // the value the current searcher was BUILT with
+// An evaluator serves one engine at one pruning width, at any level, so
+// acquire rebuilds when either changes. An instant level bypasses the pool:
+// the per-keystroke tier never waits behind the at-rest search. mu serialises
+// a superseded search, cancelled and unwinding, rather than doubling memory.
+type evalLivePool struct {
+	mu        sync.Mutex
+	evaluator analyst.Evaluator
+	engine    string // what the current evaluator was BUILT for
+	pruneK    int
 }
 
-// acquire returns a searcher for ply/pruneK and a release to call once the
-// whole (sequential) evaluation has run.
-func (p *gammonNetLivePool) acquire(ply, pruneK int) (*gammonnet.Searcher, func(), error) {
-	if gammonnet.CoresFor(ply) == nil {
-		s, err := gammonnet.NewBatchSearcher(ply, pruneK)
+// acquire returns an evaluator for s and a release to call once the whole
+// (sequential) evaluation has run.
+func (p *evalLivePool) acquire(s analyst.Settings) (analyst.Evaluator, func(), error) {
+	eng, level, err := s.Resolve()
+	if err != nil {
+		return nil, nil, err
+	}
+	if level.Instant {
+		ev, err := eng.NewEvaluator(s, analyst.Budget{})
 		if err != nil {
 			return nil, nil, err
 		}
-		return s, func() {}, nil
+		return ev, func() {}, nil
 	}
 
 	p.mu.Lock()
-	if p.searcher == nil || p.pruneK != pruneK {
-		s, err := gammonnet.NewBatchSearcher(ply, pruneK)
+	name := eng.Identity().Name
+	if p.evaluator == nil || p.engine != name || p.pruneK != s.PruneK {
+		ev, err := eng.NewEvaluator(s, analyst.Budget{})
 		if err != nil {
 			p.mu.Unlock()
 			return nil, nil, err
 		}
-		p.searcher = s
-		p.pruneK = pruneK
+		p.evaluator, p.engine, p.pruneK = ev, name, s.PruneK
 	}
-	return p.searcher, p.mu.Unlock, nil
+	return p.evaluator, p.mu.Unlock, nil
+}
+
+// currentTable is the library's match equity table to value pos with, for the
+// engine s names (analyst.Table): the panel never shows a number another table
+// produced than the one a save would record (ADR-0068). A match score under a
+// table the engine cannot use is a refusal.
+func (a *App) currentTable(pos *domain.Position, s analyst.Settings) (int64, *engine.MET, error) {
+	eng, _, err := s.Resolve()
+	if err != nil || a.db == nil {
+		return 0, nil, err
+	}
+	metID, met, err := database.CurrentMETWithID(a.db)
+	if err != nil {
+		return 0, nil, err
+	}
+	if !pos.IsMoney() {
+		if err := analyst.CheckTable(eng, metID); err != nil {
+			return 0, nil, err
+		}
+	}
+	metID, met = analyst.Table(eng, metID, met)
+	return metID, met, nil
 }
 
 // StartEvaluationAtRest runs the display-depth search in the background,
@@ -116,12 +140,27 @@ func (p *gammonNetLivePool) acquire(ply, pruneK int) (*gammonnet.Searcher, func(
 // "gammonnet-eval:cancelled" when superseded, or "gammonnet-eval:error",
 // each carrying tag: a "done" can land after the gesture that superseded it.
 func (a *App) StartEvaluationAtRest(pos domain.Position, ply, pruneK, candidates, tag int) {
+	a.startEvaluation(pos, analyst.AtPly(ply, pruneK, candidates), tag)
+}
+
+// StartEngineEvaluation is StartEvaluationAtRest on a chosen engine: same slot,
+// same events. An engine or a level this build does not have ends in
+// "gammonnet-eval:error".
+func (a *App) StartEngineEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
+	a.startEvaluation(pos, settings, tag)
+}
+
+func (a *App) startEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
 	ctx, end := a.beginEvaluationAtRest()
 
 	go func() {
-		defer recoverBackground(a.ctx, "gammonNet evaluation at rest")
+		defer recoverBackground(a.ctx, "evaluation at rest")
 		defer end()
-		result, err := a.evaluateGammonNetCtx(ctx, pos, ply, pruneK, candidates)
+		var result GammonNetEvalResult
+		s, err := chosenSettings(settings, false)
+		if err == nil {
+			result, err = a.evaluateLive(ctx, pos, s)
+		}
 		if end() {
 			runtime.EventsEmit(a.ctx, "gammonnet-eval:cancelled", map[string]int{"tag": tag})
 			return
@@ -135,17 +174,25 @@ func (a *App) StartEvaluationAtRest(pos domain.Position, ply, pruneK, candidates
 	}()
 }
 
-// StartPlaysEvaluationAtRest is StartEvaluationAtRest for the named plays
-// only (gammonnet.EvaluatePlaysWithMET), at ply: the panel replaces those
+// StartEnginePlaysEvaluation is StartEngineEvaluation for the named plays
+// only (analyst.Evaluator.EvaluatePlays), at ply: the panel replaces those
 // rows and keeps the others. Same slot, same events; the "done" result has
 // Moves only, and Partial set.
-func (a *App) StartPlaysEvaluationAtRest(pos domain.Position, ply, pruneK int, plays []string, tag int) {
+func (a *App) StartEnginePlaysEvaluation(pos domain.Position, settings analyst.Settings, plays []string, tag int) {
+	a.startPlaysEvaluation(pos, settings, plays, tag)
+}
+
+func (a *App) startPlaysEvaluation(pos domain.Position, settings analyst.Settings, plays []string, tag int) {
 	ctx, end := a.beginEvaluationAtRest()
 
 	go func() {
-		defer recoverBackground(a.ctx, "gammonNet plays evaluation")
+		defer recoverBackground(a.ctx, "plays evaluation")
 		defer end()
-		result, err := a.evaluatePlaysCtx(ctx, pos, ply, pruneK, plays)
+		var result GammonNetEvalResult
+		s, err := chosenSettings(settings, false)
+		if err == nil {
+			result, err = a.evaluatePlaysLive(ctx, pos, s, plays)
+		}
 		if end() {
 			runtime.EventsEmit(a.ctx, "gammonnet-eval:cancelled", map[string]int{"tag": tag})
 			return
@@ -159,28 +206,22 @@ func (a *App) StartPlaysEvaluationAtRest(pos domain.Position, ply, pruneK int, p
 	}()
 }
 
-// evaluatePlaysCtx values plays on the live pool, under the library's table.
-func (a *App) evaluatePlaysCtx(ctx context.Context, pos domain.Position, ply, pruneK int, plays []string) (GammonNetEvalResult, error) {
-	searcher, release, err := a.gnLivePool.acquire(ply, pruneK)
+// evaluatePlaysLive values plays on the live pool, under the library's table.
+func (a *App) evaluatePlaysLive(ctx context.Context, pos domain.Position, s analyst.Settings, plays []string) (GammonNetEvalResult, error) {
+	ev, release, err := a.gnLivePool.acquire(s)
 	if err != nil {
 		return GammonNetEvalResult{}, err
 	}
 	defer release()
-	defer searcher.BindContext(ctx)()
+	defer ev.Bind(ctx)()
 
-	var met *engine.MET
-	var metID int64
-	if a.db != nil {
-		if metID, met, err = database.CurrentMETWithID(a.db); err != nil {
-			return GammonNetEvalResult{}, err
-		}
-	}
-	moves, err := gammonnet.EvaluatePlaysWithMET(searcher, pos, met, ply, pruneK, plays)
+	metID, met, err := a.currentTable(&pos, s)
 	if err != nil {
-		if errors.Is(err, gammonnet.ErrNotEvaluable) {
-			return GammonNetEvalResult{Refused: true}, nil
-		}
-		return GammonNetEvalResult{}, err
+		return refusedOr(err)
+	}
+	moves, err := ev.EvaluatePlays(pos, met, s, plays)
+	if err != nil {
+		return refusedOr(err)
 	}
 	return GammonNetEvalResult{Moves: moves, METID: metID, Partial: true}, nil
 }
@@ -255,203 +296,59 @@ func (a *App) CancelEvaluationAtRest() {
 	a.cancelInteractiveSearch(&a.gnRestSeq)
 }
 
-// evaluateGammonNet serves both tiers. The moves-or-cube conversion is
-// gammonnet.EvaluatePosition, shared with the batch; only the pre-roll facts
-// and race regime are specific to the panel.
+// evaluateGammonNet is evaluateGammonNetCtx, uninterrupted.
 func (a *App) evaluateGammonNet(pos domain.Position, ply, pruneK, candidates int) (GammonNetEvalResult, error) {
 	return a.evaluateGammonNetCtx(context.Background(), pos, ply, pruneK, candidates)
 }
 
-// evaluateGammonNetCtx is evaluateGammonNet interrupted when ctx is done.
+// evaluateGammonNetCtx is evaluateLive at a number of plies.
 func (a *App) evaluateGammonNetCtx(ctx context.Context, pos domain.Position, ply, pruneK, candidates int) (GammonNetEvalResult, error) {
-	searcher, release, err := a.gnLivePool.acquire(ply, pruneK)
+	return a.evaluateLive(ctx, pos, analyst.AtPly(ply, pruneK, candidates))
+}
+
+// evaluateLive serves both tiers, interrupted when ctx is done. The decision
+// is the evaluator's, shared with the batch; only the pre-roll facts and the
+// race regime are specific to the panel, and an engine may have none.
+func (a *App) evaluateLive(ctx context.Context, pos domain.Position, s analyst.Settings) (GammonNetEvalResult, error) {
+	ev, release, err := a.gnLivePool.acquire(s)
 	if err != nil {
 		return GammonNetEvalResult{}, err
 	}
 	defer release()
-	defer searcher.BindContext(ctx)()
+	defer ev.Bind(ctx)()
 
-	// The library's table values the live verdict, as it values the stored
-	// one (ADR-0068): the panel never shows a number another table produced.
-	var met *engine.MET
-	var metID int64
-	if a.db != nil {
-		if metID, met, err = database.CurrentMETWithID(a.db); err != nil {
-			return GammonNetEvalResult{}, err
-		}
-	}
-
-	result, err := gammonnet.EvaluatePositionWithMET(searcher, pos, met, ply, pruneK, candidates)
+	metID, met, err := a.currentTable(&pos, s)
 	if err != nil {
-		// A refusal is an answer ("this build cannot judge that score"), a
-		// breakage is not. Only the first travels as data.
-		if errors.Is(err, gammonnet.ErrNotEvaluable) {
-			return GammonNetEvalResult{Refused: true}, nil
+		return refusedOr(err)
+	}
+
+	v, err := ev.Evaluate(pos, met, s)
+	if err != nil {
+		return refusedOr(err)
+	}
+
+	out := GammonNetEvalResult{Moves: v.Moves, Cube: v.Cube, CubeVerdict: v.CubeVerdict, METID: metID}
+	facts := v.PreRoll
+	if panel, ok := ev.(analyst.PanelEvaluator); ok {
+		out.Race = panel.RaceRegime(&pos, met, s)
+		if facts == nil {
+			facts = panel.PreRollFacts(&pos, met, s)
 		}
-		return GammonNetEvalResult{}, err
+	} else if v.Cube != nil {
+		out.Race = analyst.RaceOf(&pos, v, v.Cube.AnalysisDepth)
 	}
-
-	raceEval := evaluateRaceRegime(searcher, &pos, met, ply, pruneK)
-	preRoll := preRollFacts(searcher, &pos, met, ply, pruneK, result.PreRoll)
-
-	verdict := race.Verdict("")
-	if result.Cube != nil {
-		verdict = raceVerdictFromCubeAction(result.CubeAction)
+	if facts != nil {
+		preRoll := PositionFacts(*facts)
+		out.PreRoll = &preRoll
 	}
-
-	return GammonNetEvalResult{Moves: result.Moves, Cube: result.Cube, Race: raceEval, PreRoll: preRoll, CubeVerdict: verdict, METID: metID}, nil
+	return out, nil
 }
 
-// preRollFacts is the position's fact vector (ADR-0017): relabelled when
-// the Cube branch produced it for free, otherwise a second, dice-free search
-// on the call's already-acquired searcher.
-func preRollFacts(searcher *gammonnet.Searcher, pos *domain.Position, met *engine.MET, ply, pruneK int, free *gammonnet.PreRollFacts) *PositionFacts {
-	if free != nil {
-		return &PositionFacts{
-			PlayerWinChance:          free.PlayerWinChance,
-			PlayerGammonChance:       free.PlayerGammonChance,
-			PlayerBackgammonChance:   free.PlayerBackgammonChance,
-			OpponentWinChance:        free.OpponentWinChance,
-			OpponentGammonChance:     free.OpponentGammonChance,
-			OpponentBackgammonChance: free.OpponentBackgammonChance,
-			CubelessEquity:           free.CubelessEquity,
-		}
+// refusedOr turns an engine's refusal into data: it is an answer ("this build
+// cannot judge that score"), a breakage is not.
+func refusedOr(err error) (GammonNetEvalResult, error) {
+	if errors.Is(err, analyst.ErrNotEvaluable) {
+		return GammonNetEvalResult{Refused: true, RefusalReason: string(analyst.RefusalReason(err))}, nil
 	}
-
-	hasDice := pos.Dice[0] >= 1 && pos.Dice[0] <= 6 && pos.Dice[1] >= 1 && pos.Dice[1] <= 6
-	if !hasDice {
-		return nil // EvaluatePosition declined the cube decision too; nothing to build facts from
-	}
-
-	// Same configuration as the decision (ADR-0016, ADR-0023); an
-	// unevaluable score yields no facts, never a silent fall to money.
-	cfg, state, err := gammonnet.ConfigForPositionMET(pos, met, ply, pruneK)
-	if err != nil {
-		return nil
-	}
-	scale, ok := gammonnet.NewEquityScale(state)
-	if !ok {
-		return nil // no referential to state the equity in (ADR-0019)
-	}
-
-	// Reconfigure keeps the warm cache and worker pool.
-	if err := searcher.Reconfigure(cfg); err != nil {
-		return nil
-	}
-	// FromDomain ignores the dice: gnPos is already pre-roll.
-	gnPos, err := gammonnet.FromDomain(pos)
-	if err != nil {
-		return nil
-	}
-	probs, ok := searcher.Probs(&gnPos)
-	if !ok {
-		return nil
-	}
-	return &PositionFacts{
-		PlayerWinChance:          float64(probs[gammonnet.PWin]),
-		PlayerGammonChance:       float64(probs[gammonnet.PWinGammon]),
-		PlayerBackgammonChance:   float64(probs[gammonnet.PWinBackgammon]),
-		OpponentWinChance:        1 - float64(probs[gammonnet.PWin]),
-		OpponentGammonChance:     float64(probs[gammonnet.PLoseGammon]),
-		OpponentBackgammonChance: float64(probs[gammonnet.PLoseBackgammon]),
-		// ADR-0019: money points at money play, normalised at a score.
-		CubelessEquity: scale.FromSearch(gammonnet.CubelessValue(&probs, state)),
-	}
-}
-
-// evaluateRaceRegime fills the race panel's "evaluated" regime (ADR-0012)
-// for a pure bearoff outside the exact table. race.Evaluate is the cheap
-// domain predicate; exact positions short-circuit unless at a match score,
-// where the money-only exact table is in the wrong scale (the frontend's
-// displayRace merges the two, ADR-0017 decision 4). nil means the panel keeps
-// what it had, never an error.
-//
-// It lives here, not in race, because gammonnet's internal tests import race
-// and race importing gammonnet would be a cycle.
-func evaluateRaceRegime(searcher *gammonnet.Searcher, pos *domain.Position, met *engine.MET, ply, pruneK int) *race.Eval {
-	fast := race.Evaluate(pos)
-	if fast.Race == nil {
-		return nil
-	}
-	hasScore := !gammonnet.IsMoneyPosition(pos)
-	if fast.Race.Regime == race.RegimeExact && !hasScore {
-		return nil // exact and money: nothing this regime can add
-	}
-
-	// Same configuration as the decision next to it (ADR-0023); an
-	// unevaluable score is refused, never degraded to money.
-	cfg, state, err := gammonnet.ConfigForPositionMET(pos, met, ply, pruneK)
-	if err != nil {
-		return nil
-	}
-	if err := searcher.Reconfigure(cfg); err != nil {
-		return nil
-	}
-	depthLabel := fmt.Sprintf("%d-ply", cfg.Ply)
-
-	mover := pos.PlayerOnRoll
-
-	// Pre-roll, like race.Evaluate: dice on the position are ignored.
-	clone := *pos
-	clone.Dice = [2]int{0, 0}
-	gnPos, err := gammonnet.FromDomain(&clone)
-	if err != nil {
-		return nil
-	}
-	probs, ok := searcher.Probs(&gnPos)
-	if !ok {
-		return nil
-	}
-
-	// Read back off cfg so they cannot drift from what the search ran with.
-	owner := cfg.CubeOwner
-	efficiency := cfg.CubeX
-
-	scale, ok := gammonnet.NewEquityScale(state)
-	if !ok {
-		return nil // no referential to state the equity in (ADR-0019)
-	}
-
-	dec, ok := gammonnet.DecideForSession(&probs, owner, state, efficiency, pos)
-	if !ok {
-		return nil
-	}
-
-	money := race.CubeVerdict{
-		// ND/DT/DP whoever owns the cube, as evaluateCube. EquityScale
-		// (ADR-0019) converts each from its own internal scale: the search
-		// gives 2×MWC−1, Decide raw MWC.
-		CubeState:  race.CubeStateFor(pos, mover),
-		Cubeless:   scale.FromSearch(gammonnet.CubelessValue(&probs, state)),
-		NoDouble:   scale.FromDecision(dec.EquityNoDouble),
-		DoubleTake: scale.FromDecision(dec.EquityDoubleTake),
-		DoublePass: scale.FromDecision(dec.EquityDoublePass),
-		Verdict:    raceVerdictFromCubeAction(dec.Action),
-	}
-
-	return &race.Eval{
-		Regime:         race.RegimeEvaluated,
-		OnRoll:         mover,
-		WinProb:        float64(probs[gammonnet.PWin]),
-		WinGammon:      float64(probs[gammonnet.PWinGammon]),
-		WinBackgammon:  float64(probs[gammonnet.PWinBackgammon]),
-		LoseGammon:     float64(probs[gammonnet.PLoseGammon]),
-		LoseBackgammon: float64(probs[gammonnet.PLoseBackgammon]),
-		Money:          &money,
-		Depth:          depthLabel,
-	}
-}
-
-// raceVerdictFromCubeAction renames a gammonnet.CubeAction to race.Verdict.
-func raceVerdictFromCubeAction(a gammonnet.CubeAction) race.Verdict {
-	switch a {
-	case gammonnet.DoubleTake:
-		return race.VerdictDoubleTake
-	case gammonnet.DoublePass:
-		return race.VerdictDoublePass
-	case gammonnet.TooGood:
-		return race.VerdictTooGood
-	default:
-		return race.VerdictNoDouble
-	}
+	return GammonNetEvalResult{}, err
 }

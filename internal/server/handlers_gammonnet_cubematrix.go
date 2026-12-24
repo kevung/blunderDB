@@ -17,6 +17,8 @@ import (
 // cubeMatrixReq asks for one grid. Exactly one of Position or XGID is
 // expected; XGID is the form a script or a paste has to hand.
 type cubeMatrixReq struct {
+	// Engine may only be "gammonNet", which this route runs on.
+	Engine   gammonNetOnly    `json:"engine,omitempty"`
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
 	// MatchLength is the match the grid spans (default 7). Ply defaults to

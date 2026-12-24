@@ -21,12 +21,12 @@ const { calls, fwd } = vi.hoisted(() => {
         MaintenanceStatus: vi.fn(() => Promise.resolve(STATUS)),
         CountMaintenance: vi.fn(() => Promise.resolve(42)),
         MaintenanceIDs: vi.fn((/** @type {string} */ kind) => Promise.resolve(kind === 'stats.matches' ? [7, 8, 9] : [1, 2])),
-        StaleGammonNetIDs: vi.fn(() => Promise.resolve([4])),
+        StaleEngineIDs: vi.fn(() => Promise.resolve([4])),
         IsReadOnly: vi.fn(() => Promise.resolve(false)),
         Vacuum: vi.fn(() => Promise.resolve({})),
         StartMaintenance: vi.fn(() => Promise.resolve()),
-        StartGammonNetBatch: vi.fn(() => Promise.resolve()),
-        StartGammonNetStaleBatch: vi.fn(() => Promise.resolve()),
+        StartEngineBatch: vi.fn(() => Promise.resolve()),
+        StartEngineStaleBatch: vi.fn(() => Promise.resolve()),
         openPositionIDs: vi.fn(),
         openMatchListInPanel: vi.fn(() => Promise.resolve())
     };
@@ -41,14 +41,14 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     MaintenanceStatus: fwd('MaintenanceStatus'),
     CountMaintenance: fwd('CountMaintenance'),
     MaintenanceIDs: fwd('MaintenanceIDs'),
-    StaleGammonNetIDs: fwd('StaleGammonNetIDs'),
+    StaleEngineIDs: fwd('StaleEngineIDs'),
     IsReadOnly: fwd('IsReadOnly'),
     Vacuum: fwd('Vacuum')
 }));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     StartMaintenance: fwd('StartMaintenance'),
-    StartGammonNetBatch: fwd('StartGammonNetBatch'),
-    StartGammonNetStaleBatch: fwd('StartGammonNetStaleBatch')
+    StartEngineBatch: fwd('StartEngineBatch'),
+    StartEngineStaleBatch: fwd('StartEngineStaleBatch')
 }));
 vi.mock('../services/positionLoader.js', () => ({
     openPositionIDs: fwd('openPositionIDs'),
@@ -78,16 +78,18 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
+const SETTINGS = { engine: 'Grebe', level: 'Quick', pruneK: 8, candidates: 10 };
+
 describe('MaintenanceSettings', () => {
     test('mounts with one line per applicable operation, plus the stale verdicts', async () => {
-        const { container } = render(MaintenanceSettings, { props: { ply: 2 } });
+        const { container } = render(MaintenanceSettings, { props: { settings: SETTINGS } });
         await settle();
         expect(calls.MaintenanceStatus).toHaveBeenCalled();
         expect(byId(container, 'maintenance-count-stats.matches').textContent).toContain('3');
         expect(byId(container, 'maintenance-count-analysis.stale')).toBeTruthy();
         expect(byId(container, 'maintenance-count-vacuum')).toBeNull();
         // Counting the stale verdicts is a scan: never on mount.
-        expect(calls.StaleGammonNetIDs).not.toHaveBeenCalled();
+        expect(calls.StaleEngineIDs).not.toHaveBeenCalled();
     });
 
     test('a costly count is computed on demand, then opens the positions it counts', async () => {
@@ -113,17 +115,17 @@ describe('MaintenanceSettings', () => {
         expect(calls.openPositionIDs).not.toHaveBeenCalled();
     });
 
-    test('the stale count keeps its ids and runs at the configured ply', async () => {
-        const { container } = render(MaintenanceSettings, { props: { ply: 3, pruneK: 8, candidates: 10 } });
+    test('the stale count keeps its ids and runs at the configured engine and level', async () => {
+        const { container } = render(MaintenanceSettings, { props: { settings: SETTINGS } });
         await settle();
         await fireEvent.click(byId(container, 'maintenance-countbtn-analysis.stale'));
         await settle();
-        expect(calls.StaleGammonNetIDs).toHaveBeenCalledWith(3);
+        expect(calls.StaleEngineIDs).toHaveBeenCalledWith('Grebe', 'Quick');
         await fireEvent.click(byId(container, 'maintenance-open-analysis.stale'));
         await settle();
         expect(calls.openPositionIDs).toHaveBeenCalledWith([4]);
         await fireEvent.click(byId(container, 'maintenance-run-analysis.stale'));
-        expect(calls.StartGammonNetStaleBatch).toHaveBeenCalledWith(3, 8, 10);
+        expect(calls.StartEngineStaleBatch).toHaveBeenCalledWith(SETTINGS);
     });
 
     test('a run starts in the background and holds the other actions', async () => {

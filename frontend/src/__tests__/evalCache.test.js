@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest';
-import { createEvalCache, evalCacheKey, equityDeltas, mergeMoves, plyOf } from '../services/evalCache.js';
+import { createEvalCache, evalCacheKey, equityDeltas, mergeMoves } from '../services/evalCache.js';
+import { plyOf } from '../utils/depthLabel.js';
 
 const rows = (/** @type {string} */ depth, /** @type {[string, number][]} */ list) => list.map(([move, equity]) => ({ move, equity, analysisDepth: depth }));
 const KEY = 'k';

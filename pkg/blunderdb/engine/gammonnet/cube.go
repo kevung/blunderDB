@@ -345,8 +345,8 @@ func valueFromProbs(probs *[NumOutputs]float32, state *MatchState) float64 {
 	return eq
 }
 
-// CubelessValue is valueFromProbs, exported for internal/gui's race-regime
-// bonus (evaluateRaceRegime).
+// CubelessValue is valueFromProbs, exported for the race panel's
+// evaluated regime (analyst.PanelEvaluator.RaceRegime).
 func CubelessValue(probs *[NumOutputs]float32, state *MatchState) float64 {
 	return valueFromProbs(probs, state)
 }

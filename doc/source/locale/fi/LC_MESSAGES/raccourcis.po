@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:45+0100\n"
+"POT-Creation-Date: 2026-12-23 18:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -197,11 +197,12 @@ msgstr "CTRL-S"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Enregistrer une position ; dans le panneau Eval, avec l'évaluation "
-"gammonNet affichée, sauf si la position a déjà une analyse (``s i "
-"ad:gammonnet`` les retrouve)."
+"affichée, sauf si la position a déjà une analyse (``s i ad:gammonnet`` ou"
+" ``s i ad:grebe`` les retrouve)."
 msgstr ""
-"Tallenna asema; Eval-paneelissa näytetyn gammonNet-evaluoinnin kanssa, "
-"paitsi jos asemalla on jo analyysi (``s i ad:gammonnet`` löytää ne)."
+"Tallenna asema; Eval-paneelissa näytetyn evaluoinnin kanssa, paitsi jos "
+"asemalla on jo analyysi (``s i ad:gammonnet`` tai ``s i ad:grebe`` löytää"
+" ne)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-U"
@@ -1255,8 +1256,10 @@ msgid "Ajouter ou retirer un coup de la sélection à rouler."
 msgstr "Lisää siirto rollattavaan valintaan tai poista se siitä."
 
 #: ../../source/raccourcis.rst:1
-msgid "Arrêter le rollout en cours, sinon désélectionner le coup."
-msgstr "Pysäytä käynnissä oleva rollout, muuten poista siirron valinta."
+msgid "Arrêter la relance ou le rollout en cours, sinon désélectionner le coup."
+msgstr ""
+"Pysäytä käynnissä oleva uudelleenevaluointi tai rollout, muuten poista "
+"siirron valinta."
 
 #: ../../source/raccourcis.rst:1
 msgid "Double-clic, ENTRÉE (vue Jets)"

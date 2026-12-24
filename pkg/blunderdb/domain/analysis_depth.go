@@ -14,6 +14,10 @@ import (
 // the parser did not recognise. Comparing the strings themselves would put
 // "2-ply" above "10-ply".
 //
+// Grebe's levels are names, "Quick" and "Smart": they rank as the depth their
+// checker plays are searched at in contact, 1 and 2 plies, so that a bare
+// 0-ply of another engine does not hide them in a merged view.
+//
 // The rank is monotonic in strength: plies first, then XG's book and
 // rollouts (which XG itself numbers above every ply), then an explicit
 // rollout label. An empty or unknown label ranks lowest, so a labelled
@@ -30,6 +34,9 @@ func AnalysisDepthRank(label string) int {
 		}
 		return -1
 	}
+	if n, named := namedDepth(s); named {
+		return n
+	}
 	switch strings.ToLower(s) {
 	case "book":
 		return 100
@@ -45,4 +52,25 @@ func AnalysisDepthRank(label string) int {
 		return v
 	}
 	return -1
+}
+
+// AnalysisDepthText is how a stored depth label is shown, beside its engine's
+// name: a level that is a name as the plies it ranks at, "2-ply" for "Smart",
+// any other label as it is. What is stored stays the label. The frontend's
+// double is utils/depthLabel.js.
+func AnalysisDepthText(label string) string {
+	if n, named := namedDepth(label); named {
+		return strconv.Itoa(n) + "-ply"
+	}
+	return label
+}
+
+func namedDepth(label string) (plies int, named bool) {
+	switch strings.ToLower(strings.TrimSpace(label)) {
+	case "quick":
+		return 1, true
+	case "smart":
+		return 2, true
+	}
+	return 0, false
 }

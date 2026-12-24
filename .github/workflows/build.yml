@@ -143,7 +143,7 @@ jobs:
               # A failing `go list` inside $( ) would be swallowed and leave an
               # empty list: the step must fail instead of testing nothing.
               pkgs=$(go list ./pkg/...) || exit 1
-              pkgs=$(printf '%s\n' "$pkgs" | grep -v '/pkg/blunderdb/database$' | grep -v '/pkg/blunderdb/storage/sqlite$' | grep -v '/pkg/blunderdb/ingest$' | grep -v -E '/pkg/blunderdb/transcript(ion)?$' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|bearoffgen|rollout)$' | grep -v '/pkg/blunderdb/assist$' | grep -v -E '/pkg/blunderdb/document(/|$)')
+              pkgs=$(printf '%s\n' "$pkgs" | grep -v '/pkg/blunderdb/database$' | grep -v '/pkg/blunderdb/storage/sqlite$' | grep -v '/pkg/blunderdb/ingest$' | grep -v -E '/pkg/blunderdb/transcript(ion)?$' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|grebe|bearoffgen|rollout)$' | grep -v '/pkg/blunderdb/assist$' | grep -v -E '/pkg/blunderdb/document(/|$)')
               test -n "$pkgs" || { echo "rest shard: empty package list" >&2; exit 1; }
               go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
                 $pkgs 2>&1 | tee test-output.txt
@@ -185,9 +185,13 @@ jobs:
           # workers are concurrent, so -race stays and the coverage goes: the
           # test-os and nightly suites still run them.
           # assist decodes whole matches with gammonnet as its prior: same cause,
-          # same shard.
+          # same shard. grebe replays its references without the detector, which
+          # only its shared tables and its forks concern.
           - shard: engine-race
-            run: go test -timeout 1200s -race -count=1 ./pkg/blunderdb/engine/bearoffgen/ ./pkg/blunderdb/engine/rollout/ ./pkg/blunderdb/assist/ 2>&1 | tee test-output.txt
+            run: |
+              go test -timeout 1200s -race -count=1 ./pkg/blunderdb/engine/bearoffgen/ ./pkg/blunderdb/engine/rollout/ ./pkg/blunderdb/assist/ 2>&1 | tee test-output.txt
+              go test -timeout 600s -race -count=1 -run 'Share|Parked|Forked' ./pkg/blunderdb/engine/grebe/ 2>&1 | tee -a test-output.txt
+              go test -timeout 600s -count=1 ./pkg/blunderdb/engine/grebe/ 2>&1 | tee -a test-output.txt
           # -short on pushes and pull requests (~30 s: the 2-ply searches behind
           # testing.Short() are skipped), the full suite on version tags.
           - shard: gammonnet
@@ -426,6 +430,10 @@ jobs:
 
       - name: go test, GOAMD64=v3 (digest, golds, no fused instruction)
         run: go test -count=1 -run 'TestEvaluationBitsMatchThePinnedDigest|TestEngineEmitsNoFusedMultiplyAdd|TestNetworkParityAgainstReference|TestCubeDecideMatchesTheGoldFile|TestSearchMatchesTheGoldFile' -v -timeout 300s ./pkg/blunderdb/engine/gammonnet/
+        shell: bash
+
+      - name: go test, GOAMD64=v3 (grebe digest)
+        run: go test -count=1 -run 'TestEvaluationIsBitIdentical' -v -timeout 300s ./pkg/blunderdb/engine/grebe/
         shell: bash
 
   # Runs the shared storage contract, RLS, SQLite→PostgreSQL migration and

@@ -1,0 +1,95 @@
+Grebe — moteur d'analyse de backgammon
+
+Ce paquet est un portage en Go de Grebe
+(https://github.com/chalkstreamdev/grebe, commit 6c6f970, version
+grebe-483a344b-d6bd25f1), licence MIT : LICENSE.grebe. Les notices ci-dessous
+voyagent avec lui, comme la licence MIT l'exige pour « all copies or substantial
+portions of the Software ». L'inventaire complet de blunderDB est THIRD_PARTY.md,
+à la racine du dépôt.
+
+── HedgeHog ───────────────────────────────────────────────────────────────
+https://gitlab.com/eranlambooij/hedgehog-public
+(commit e8847f498f7be8798c0b71314e83c8b4075f2043, tel que Grebe l'embarque)
+Repris : la génération des coups et l'ordre des successeurs, la valeur au videau
+de Janowski, les règles de disponibilité du videau, l'échelle d'équité de match.
+
+The format specifications docs/OGID.md, docs/OGXM_FORMAT_SPEC.md,
+docs/OGXM_JSON_SPEC.md, docs/OGXM_V1_FORMAT_SPEC.md and
+docs/OGXM_V1_JSON_SPEC.md are licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), as each states, and are not
+covered by the licence below. Everything else in this repository is:
+
+MIT License
+
+Copyright (c) 2026 Eran Lambooij
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+── PureTD ─────────────────────────────────────────────────────────────────
+https://github.com/alexstrehl/puretd
+(commit 18b0a80d258e388a2ed04b0f9d81993fb6723e1b, tel que Grebe l'embarque)
+Repris : le réseau à cinq sorties (puretd-prob5-512-512-256-256.bin, ses poids
+inchangés), l'encodage des positions, la table de sortie unilatérale
+(bearoff-os6.gz, réécrite sans perte), le noyau par tuiles (tiles.go, d'après
+nn_simd.c), et la méthode qui évalue un coup après la
+décision de videau de l'adversaire.
+
+MIT License
+
+Copyright (c) 2026 Alex Strehl
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT, except third_party_opponents/gnubg/gnubg_bench/benchpool.patch, which
+modifies GNU Backgammon and is GPL-3.0-or-later (see its header).
+
+── Table d'équité de match ────────────────────────────────────────────────
+Kazaross-XG2 — œuvre de Neil Kazaross, avec attribution, publiée par Tom Keith :
+https://bkgm.com/articles/Keith/KazarossXG2MET/index.html
+Lue dans la table que blunderDB embarque déjà (engine/met.go).
+
+── Les règles d'issue ─────────────────────────────────────────────────────
+Après le réseau, applyOutcomeRules (leaf.go) annule les gammons et backgammons
+que le damier exclut. Elle est portée de src/outcome_rules.c de Grebe. La note de
+Grebe sur leur origine, reproduite de son NOTICE.md :
+
+After the network answers, Grebe zeroes the gammon and backgammon chances that the board rules out, and keeps the nested outcomes in order (`src/outcome_rules.c`).
+
+- **Where the method comes from.** The rules reached Grebe through PureTD, which applies them in its Prob5Jan player. PureTD's source names the "impossible" rules of `SanityCheck` in GNU Backgammon 1.08 as their origin. GNU Backgammon is GPL software.
+- **How Grebe's code was written.** Grebe does not ship PureTD's function. One session wrote a prose description of what the step must do, from PureTD's code and comments, without reading GNU Backgammon's source. A second session, which read that description and no other code, wrote `src/outcome_rules.c` and `src/outcome_rules.h`. The description is in this repo, word for word: `docs/specs/2026-11-25-grebe-outcome-rules.md`, which the two files cite.
+- **What was checked.** The new function gives the same output as PureTD's, bit for bit, on 240 million comparisons over random boards of every kind. PureTD's function was then removed from `vendor/puretd/c_inference/nn_eval.c`.
+- **The limits of that procedure.** It is not a certified clean room. The writer was an AI model, whose training data may include GNU Backgammon's source, and its isolation was an instruction that its log of opened files confirms. The description states the method's conditions and constants, because the output had to stay the same.
+
+Aucune source de GNU Backgammon n'a été consultée pour ce portage.

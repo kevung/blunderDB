@@ -10,6 +10,7 @@ import (
 
 	"github.com/adrg/xdg"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 )
 
@@ -789,5 +790,38 @@ func TestPasteOrientationSurvivesReload(t *testing.T) {
 	}
 	if got := loaded.GetPasteOrientation(); got != PasteOrientationSource {
 		t.Errorf("GetPasteOrientation() after an unknown value = %q, want %q", got, PasteOrientationSource)
+	}
+}
+
+// The engine chosen survives a reload; gammonNet's level is its own depth
+// setting, and an engine another version saved falls back on gammonNet.
+func TestAnalysisEngineSettings(t *testing.T) {
+	isolateXDGConfig(t)
+	c := NewConfig()
+	if got := c.GetAnalysisSettings(); got != analyst.AtPly(DefaultGammonNetPly, DefaultGammonNetPruneK, DefaultGammonNetCandidates) {
+		t.Errorf("by default: %+v", got)
+	}
+	if err := c.SaveAnalysisEngine("grebe", ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.SaveDisplayEngine("gammonNet", "1-ply"); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.SaveDisplayEngine("Grebe", "3-ply"); err == nil {
+		t.Error("a level Grebe does not have was saved")
+	}
+	loaded := NewConfig()
+	if _, err := loaded.LoadConfig(); err != nil {
+		t.Fatal(err)
+	}
+	if got := loaded.GetAnalysisSettings(); got != (analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: DefaultGammonNetCandidates}) {
+		t.Errorf("the analysis engine: %+v", got)
+	}
+	if got := loaded.GetDisplaySettings(); got.Engine != "gammonNet" || got.Level != "1-ply" || loaded.GetGammonNetDisplayPly() != 1 {
+		t.Errorf("the display engine: %+v", got)
+	}
+	loaded.AnalysisEngine = "Later"
+	if got := loaded.GetAnalysisSettings(); got.Engine != "gammonNet" {
+		t.Errorf("an engine this build lacks: %+v", got)
 	}
 }

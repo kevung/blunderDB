@@ -41,7 +41,7 @@ type EvalResult struct {
 	// (ADR-0017, ADR-0019). Populated only on the no-dice branch, where it
 	// reads the probs already computed; with dice it would cost a second
 	// search, which the live panel pays for itself
-	// (internal/gui/gammonnet_eval.go's preRollFacts).
+	// (analyst.PanelEvaluator.PreRollFacts).
 	PreRoll *PreRollFacts
 	// CubeAction is the cube verdict as a VALUE, alongside the storage string
 	// Cube.BestCubeAction (ADR-0019 rule 6), so a reader gets it in their own

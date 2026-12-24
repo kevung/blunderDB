@@ -408,6 +408,13 @@ func RescoreCheckerSources(ctx context.Context, db *sql.DB) (int, error) {
 	return sqlshared.RescoreCheckerSources(ctx, binder{db: db}.shared(), "")
 }
 
+// RescoreUnscoredPlays looks again for the plays left without an error
+// (sqlshared.RescoreUnscoredPlays): the migration step that follows the
+// reading of more spellings runs it on the raw handle.
+func RescoreUnscoredPlays(ctx context.Context, db *sql.DB) (int, error) {
+	return sqlshared.RescoreUnscoredPlays(ctx, binder{db: db}.shared(), "")
+}
+
 // DropGammonNetResponseAnalyses empties the gammonNet verdicts stored on
 // take/pass positions (sqlshared.DropGammonNetResponseAnalyses): the
 // migration step that moves the transcribed answers runs it on the raw

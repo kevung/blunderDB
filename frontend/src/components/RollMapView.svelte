@@ -13,7 +13,8 @@
     import { positionStore } from '../stores/positionStore';
     import { rollTrailStore, rollPreviewStore } from '../stores/mapStore.js';
     import { descend, climbTo } from '../services/mapService.js';
-    import { evalCache, evalCacheKey, rankMoves, plyOf } from '../services/evalCache.js';
+    import { evalCache, evalCacheKey, rankMoves } from '../services/evalCache.js';
+    import { plyOf } from '../utils/depthLabel.js';
     import { nextSortKeys, sortRank } from '../utils/tableSort.js';
     import { ROLL_COUNT, rollStats, sortRowsBy, deviationScale, signed, rollLabel, rollIndex } from '../utils/rollMap.js';
     import MiniDie from './MiniDie.svelte';
