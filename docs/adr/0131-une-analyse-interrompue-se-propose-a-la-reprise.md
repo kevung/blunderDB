@@ -14,7 +14,8 @@ la bibliothèque et bloquait celles qui attendaient.
 
 1. **Une analyse demandée se note au lancement et s'efface à la fin**, annulation comprise. Il ne
    reste que celles que la fermeture, ou un arrêt brutal, a interrompues ; elles se proposent, elles
-   ne repartent jamais seules.
+   ne repartent jamais seules. Une note appartient à son analyse tant qu'elle tourne, et ne se
+   propose pas ; reprendre rend la même note à la nouvelle analyse, sans en écrire une seconde.
 2. **Elle se note sur le poste** (un fichier par analyse dans `analyses/`, à côté de la
    configuration), et non dans la bibliothèque : une base transmise dirait ce que son lecteur a
    calculé, et une base en lecture seule ne pourrait rien noter. Un fichier par analyse, pour que
@@ -23,23 +24,33 @@ la bibliothèque et bloquait celles qui attendaient.
 3. **On garde la définition, pas la liste** : portée, couverture, moteur, niveau. Reprendre,
    c'est rassembler de nouveau, donc ne trouver que ce qui manque encore. Aucun nom de joueur n'y
    figure : celui d'un match ou d'un tournoi se relit dans la bibliothèque.
-4. **Une entrée appartient à une bibliothèque, pas à un chemin.** Elle porte une empreinte : les
-   premières et les dernières positions, la date d'entrée du premier match. Une bibliothèque
-   refaite au même endroit ou une copie plus ancienne ne se voit rien proposer. La reprise vérifie
-   en plus chaque identifiant de la portée, avant toute écriture ; un seul qui désigne autre chose
-   la fait refuser.
-5. **Une tâche préemptible en pause rend la bibliothèque** à qui attend, puis reprend sa place dans
+4. **Une entrée appartient à une bibliothèque, pas à un chemin.** Elle porte l'identifiant et
+   l'UUID de la position et du match les plus récents. Un identifiant ne
+   sert jamais deux fois : un fichier qui a ces deux objets à leur place, ou dont le journal dit
+   qu'ils ont été supprimés, descend de la bibliothèque du lancement. Une bibliothèque refaite au
+   même endroit ou une copie plus ancienne, même enrichie depuis, ne se voit rien proposer. L'entrée
+   porte aussi une empreinte de l'UUID derrière chaque identifiant de la portée, relue avant toute
+   proposition et toute écriture ; un seul qui désigne autre chose fait refuser. Tout se lit par
+   clé primaire, sans décoder une position : 4000 matchs coûtent une vingtaine de millisecondes, et
+   la fermeture interrompt la lecture.
+5. **Une portée se lance et se reprend sur ce qui en existe encore** (`batch.Gather`, pour les trois
+   modes). Une liste dont plus rien n'existe est refusée, et ne se propose plus.
+6. **Une tâche préemptible en pause rend la bibliothèque** à qui attend, puis reprend sa place dans
    la file. Un lot de rollouts, qui ne se rend pas entre deux positions, la garde : la rendre
    perdrait les parties de la position en cours.
-6. **La durée se compte par nature de position** (contact ou course, pions ou videau) : le débit
+7. **La durée se compte par nature de position** (contact ou course, pions ou videau) : le débit
    est mesuré et retenu par nature, et la durée d'une portée suit sa composition.
-7. **Un jet sans coup légal n'est pas une position sans analyse** (`batch.Unanalysed`). Il n'y a
+8. **Un jet sans coup légal n'est pas une position sans analyse** (`batch.Unanalysed`). Il n'y a
    rien à y décider ; compté, il revenait à chaque lot et le compte n'atteignait jamais zéro.
 
 ## Conséquences
 
 - La reprise ne suit pas la bibliothèque sur un autre poste.
-- Dans le doute, rien n'est proposé : supprimer le dernier match, ou plus de la moitié des
-  positions d'une extrémité, retire l'offre.
-- Compter les positions sans analyse les décode : c'est le prix du point 7. Le démon
+- Dans le doute, rien n'est proposé : une analyse arrêtée pendant que son empreinte se lit n'est
+  pas notée.
+- Une copie faite après le dernier import, puis remise en place, garde l'offre : les identifiants y
+  désignent les mêmes objets, et ce qui manque se rassemble de nouveau.
+- Un identifiant inconnu au milieu d'une liste est passé sous silence, à la ligne de commande et au
+  démon aussi.
+- Compter les positions sans analyse les décode : c'est le prix du point 8. Le démon
   (`analyses.queueStatus`), interrogé en boucle, garde le compte SQL, qui comprend ces jets.

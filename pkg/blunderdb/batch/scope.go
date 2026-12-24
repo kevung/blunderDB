@@ -2,6 +2,7 @@ package batch
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -174,22 +175,23 @@ func (s Scope) reach(ctx context.Context, st storage.Storage, tenant string) (ma
 	return setOf(ids), err
 }
 
-// exists refuses a match or a tournament the library does not hold, and a list
-// of positions of which it holds none: gathered in silence, they would read as
-// analysed already.
+// exists refuses a list of matches, tournaments or positions of which the library
+// holds none: gathered in silence, it would read as analysed already. What is left
+// of a list some of which was deleted is worked on.
 func (s Scope) exists(ctx context.Context, st storage.Storage, tenant string) error {
+	var err error
 	for _, id := range s.Matches {
-		if _, err := st.Matches().Get(ctx, tenant, id); err != nil {
-			return fmt.Errorf("match %d: %w", id, err)
+		if _, err = st.Matches().Get(ctx, tenant, id); !errors.Is(err, storage.ErrNotFound) {
+			return err
 		}
 	}
 	for _, id := range s.Tournaments {
-		if _, err := st.Tournaments().Get(ctx, tenant, id); err != nil {
-			return fmt.Errorf("tournament %d: %w", id, err)
+		if _, err = st.Tournaments().Get(ctx, tenant, id); !errors.Is(err, storage.ErrNotFound) {
+			return err
 		}
 	}
-	if s.Positions == nil {
-		return nil
+	if err != nil || s.Positions == nil {
+		return err
 	}
 	held, err := Held(ctx, st, tenant, s.Positions)
 	if err == nil && len(held) == 0 {

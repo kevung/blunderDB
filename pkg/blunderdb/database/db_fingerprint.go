@@ -2,208 +2,162 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"hash/fnv"
-	"maps"
-	"slices"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
 // Fingerprint is what a batch's ids named in a library: read again later, it
 // says whether they still name it. Nothing of it is written in the library.
+//
+// An id is never issued twice and an object draws its uuid when it comes in, so a
+// file that has, or had, the newest objects at their ids goes back to the library
+// the fingerprint was read in: neither one made anew nor an older copy does,
+// whatever they took in since.
 type Fingerprint struct {
-	// First and Last are the positions at both ends of the ids: the first tell
-	// two libraries apart, the last a library from an older copy of it put back,
-	// or from another one that starts with the same match.
-	First map[int64]uint64 `json:"first"`
-	Last  map[int64]uint64 `json:"last"`
-	// Match is the first match the first positions belong to, 0 for none, and
-	// Imported when it came in: the same file imported in a new library comes in
-	// at another time.
-	Match    int64 `json:"match,omitempty"`
-	Imported int64 `json:"imported,omitempty"`
-	// Named is one digest per id the scope gives, in its order, eight bytes each.
+	Position objectRow `json:"position"`
+	// Match is zero in a library without one.
+	Match objectRow `json:"match,omitzero"`
+	// Named is a digest of the uuid behind each id the scope gives, in its order,
+	// eight bytes each.
 	Named []byte `json:"named,omitempty"`
 }
 
-// fingerprintEnd is how many positions are taken at each end.
-const fingerprintEnd = 4
+// objectRow is where an object stands in its table.
+type objectRow struct {
+	ID   int64  `json:"id"`
+	UUID string `json:"uuid"`
+}
 
-// noDigest stands for an id that names nothing.
-const noDigest = 0
+// digest is 0 for an id that names nothing.
+func (r objectRow) digest() uint64 {
+	if r.ID == 0 {
+		return 0
+	}
+	h := fnv.New64a()
+	_, _ = h.Write([]byte(r.UUID))
+	return h.Sum64()
+}
 
-// FingerprintOf reads what tells the open library and the ids of s, with an
-// empty First when the library holds no position.
-func FingerprintOf(ctx context.Context, d *Database, s batch.Scope) (Fingerprint, error) {
-	var f Fingerprint
-	st, err := d.openStore("fingerprint of the library")
+// FingerprintOf reads what tells the open library and the ids of s, by the
+// primary keys alone: a launch waits for it. ErrNotFound without any position.
+func FingerprintOf(ctx context.Context, d *Database, s batch.Scope) (f Fingerprint, err error) {
+	db, err := d.openDB("fingerprint of the library")
 	if err != nil {
 		return f, err
 	}
-	n, err := st.Positions().Count(ctx, "")
-	if err != nil {
+	if f.Position, err = newest(ctx, db, "position"); err != nil {
 		return f, err
 	}
-	end := func(offset int) (map[int64]uint64, error) {
-		ids, err := st.Positions().ListIDs(ctx, "", storage.ListOpts{Limit: fingerprintEnd, Offset: offset})
-		if err != nil {
-			return nil, err
-		}
-		return hashesOf(ctx, st, ids)
-	}
-	if f.First, err = end(0); err != nil {
+	if f.Match, err = newest(ctx, db, "match"); err != nil && !errors.Is(err, storage.ErrNotFound) {
 		return f, err
 	}
-	if f.Last, err = end(max(0, n-fingerprintEnd)); err != nil {
-		return f, err
-	}
-	ids := slices.Collect(maps.Keys(f.First))
-	matches, err := st.Matches().MatchIDsReachedBy(ctx, "", ids)
-	if err != nil {
-		return f, err
-	}
-	if len(matches) > 0 {
-		f.Match = slices.Min(matches)
-		if f.Imported, err = importedAt(ctx, st, f.Match); err != nil {
-			return f, err
-		}
-	}
-	named, err := digests(ctx, st, s)
-	for _, h := range named {
-		f.Named = binary.LittleEndian.AppendUint64(f.Named, h)
+	named, err := namedBy(ctx, db, s)
+	for _, r := range named {
+		f.Named = binary.LittleEndian.AppendUint64(f.Named, r.digest())
 	}
 	return f, err
 }
 
-// SameLibrary reports whether the open library is the one f was read in: no id
-// may name another position, and of each end at least half must be left, some
-// having been deleted since.
-func SameLibrary(ctx context.Context, d *Database, f Fingerprint) (bool, error) {
-	st, err := d.openStore("fingerprint of the library")
+// SameWork reports whether s can be worked on again in the open library: it is
+// the one f was read in, every id s gives names there what it named or nothing
+// any more, and one at least still does.
+func SameWork(ctx context.Context, d *Database, s batch.Scope, f Fingerprint) (bool, error) {
+	db, err := d.openDB("fingerprint of the library")
 	if err != nil {
 		return false, err
 	}
-	if f.Match != 0 {
-		at, err := importedAt(ctx, st, f.Match)
-		if err != nil {
-			return false, err
-		}
-		if at != 0 && at != f.Imported {
-			return false, nil
-		}
-	}
-	for _, end := range []map[int64]uint64{f.First, f.Last} {
-		now, err := hashesOf(ctx, st, slices.Collect(maps.Keys(end)))
-		if err != nil {
-			return false, err
-		}
-		for id, hash := range now {
-			if end[id] != hash {
-				return false, nil
-			}
-		}
-		if len(now) == 0 || 2*len(now) < len(end) {
-			return false, nil
-		}
-	}
-	return true, nil
-}
-
-// SameScope reports whether every id s gives still names in the open library
-// what it named when f was read, or nothing any more.
-func SameScope(ctx context.Context, d *Database, s batch.Scope, f Fingerprint) (bool, error) {
-	st, err := d.openStore("fingerprint of an analysis")
-	if err != nil {
+	if same, err := held(ctx, db, "position", f.Position); err != nil || !same {
 		return false, err
 	}
-	now, err := digests(ctx, st, s)
+	if f.Match.ID != 0 {
+		if same, err := held(ctx, db, "match", f.Match); err != nil || !same {
+			return false, err
+		}
+	}
+	now, err := namedBy(ctx, db, s)
 	if err != nil || len(f.Named) != 8*len(now) {
 		return false, err
 	}
-	for i, h := range now {
-		if h != noDigest && h != binary.LittleEndian.Uint64(f.Named[8*i:]) {
+	left := len(now) == 0
+	for i, r := range now {
+		if r.ID == 0 {
+			continue
+		}
+		if r.digest() != binary.LittleEndian.Uint64(f.Named[8*i:]) {
 			return false, nil
 		}
+		left = true
 	}
-	return true, nil
+	return left, nil
 }
 
-// digests tells what each id of s names: a position by its hash, a match by its
-// import and the positions it goes through, a tournament by its name. A scope that gives no id
-// describes what it reaches, and has none.
-func digests(ctx context.Context, st storage.Storage, s batch.Scope) ([]uint64, error) {
-	var out []uint64
-	for chunk := range slices.Chunk(s.Positions, 500) {
-		hashes, err := hashesOf(ctx, st, chunk)
-		if err != nil {
-			return nil, err
-		}
-		for _, id := range chunk {
-			out = append(out, hashes[id])
-		}
+func (d *Database) openDB(what string) (*sql.DB, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	if d.db == nil {
+		return nil, fmt.Errorf("%s: no database open", what)
 	}
-	for _, id := range s.Matches {
-		at, err := importedAt(ctx, st, id)
-		if err != nil {
-			return nil, err
-		}
-		h, moves := fnv.New64a(), 0
-		_ = binary.Write(h, binary.LittleEndian, at)
-		for mp, err := range st.Matches().MovePositions(ctx, "", id) {
-			if err != nil {
-				return nil, err
-			}
-			moves++
-			_ = binary.Write(h, binary.LittleEndian, engine.ZobristHash(&mp.Position))
-		}
-		if moves == 0 {
-			out = append(out, noDigest)
-			continue
-		}
-		out = append(out, h.Sum64())
-	}
-	for _, id := range s.Tournaments {
-		tour, err := st.Tournaments().Get(ctx, "", id)
-		if errors.Is(err, storage.ErrNotFound) {
-			out = append(out, noDigest)
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		h := fnv.New64a()
-		_, _ = h.Write([]byte(tour.Name))
-		out = append(out, h.Sum64())
-	}
-	return out, nil
+	return d.db, nil
 }
 
-// importedAt is when match id came in the library, 0 when it is not there.
-func importedAt(ctx context.Context, st storage.Storage, id int64) (int64, error) {
-	m, err := st.Matches().Get(ctx, "", id)
-	if errors.Is(err, storage.ErrNotFound) {
-		return 0, nil
+func newest(ctx context.Context, db *sql.DB, table string) (r objectRow, err error) {
+	err = db.QueryRowContext(ctx, `SELECT id, COALESCE(uuid, '') FROM `+table+` ORDER BY id DESC LIMIT 1`).Scan(&r.ID, &r.UUID)
+	if errors.Is(err, sql.ErrNoRows) {
+		err = storage.ErrNotFound
 	}
-	if err != nil {
-		return 0, err
-	}
-	return m.ImportDate.Unix(), nil
+	return r, err
 }
 
-func hashesOf(ctx context.Context, st storage.Storage, ids []int64) (map[int64]uint64, error) {
-	positions, err := st.Positions().LoadByIDs(ctx, "", ids)
+// held reports whether the library has r where it stood, or journals its deletion.
+func held(ctx context.Context, db *sql.DB, table string, r objectRow) (same bool, err error) {
+	err = db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM `+table+` WHERE id = ?1 AND uuid = ?2)
+		OR EXISTS (SELECT 1 FROM change_log WHERE uuid = ?2 AND op IN ('delete', 'trash'))`, r.ID, r.UUID).Scan(&same)
+	return same, err
+}
+
+// namedBy is the row behind each id s gives, zero for one that names nothing. A
+// scope that gives no id describes what it reaches, and has none.
+func namedBy(ctx context.Context, db *sql.DB, s batch.Scope) ([]objectRow, error) {
+	table, ids := "position", s.Positions
+	switch {
+	case s.Matches != nil:
+		table, ids = "match", s.Matches
+	case s.Tournaments != nil:
+		table, ids = "tournament", s.Tournaments
+	}
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	list, err := json.Marshal(ids)
 	if err != nil {
 		return nil, err
 	}
-	out := make(map[int64]uint64, len(positions))
-	for i := range positions {
-		out[positions[i].ID] = engine.ZobristHash(&positions[i])
+	// Not a join: on a table grown since its statistics, that scans it per id.
+	rows, err := db.QueryContext(ctx, `SELECT id, COALESCE(uuid, '') FROM `+table+` WHERE id IN (SELECT value FROM json_each(?))`, string(list))
+	if err != nil {
+		return nil, err
 	}
-	return out, nil
+	defer rows.Close()
+	found := make(map[int64]objectRow, len(ids))
+	for rows.Next() {
+		var r objectRow
+		if err := rows.Scan(&r.ID, &r.UUID); err != nil {
+			return nil, err
+		}
+		found[r.ID] = r
+	}
+	out := make([]objectRow, len(ids))
+	for i, id := range ids {
+		out[i] = found[id]
+	}
+	return out, rows.Err()
 }
 
 // tournamentName is the name of tournament id, "" when it cannot be read.

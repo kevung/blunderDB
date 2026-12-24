@@ -35,6 +35,9 @@ type analysisSpec struct {
 	// opening is the library a run again must still find (analysisRun.opening),
 	// nil for a first launch.
 	opening *uint64
+	// logged is its entry among the interrupted analyses (interrupted.go), 0
+	// for none.
+	logged int64
 	// work is what a test runs in place of database.Analyze.
 	work batchRun
 }
@@ -51,9 +54,6 @@ type analysisRun struct {
 	record  batch.Record
 	pace    batch.Pace
 	task    *jobs.Job
-	// logged is its entry among the interrupted analyses (interrupted.go), 0
-	// for none.
-	logged atomic.Int64
 	// stop is what stopped it first.
 	stop atomic.Int32
 }
@@ -155,19 +155,6 @@ func (s *analysisRuns) closing(group int) {
 			r.stop.CompareAndSwap(0, stoppedByClosing)
 		}
 	}
-}
-
-// logs reports whether a run under way has the entry id among the interrupted
-// ones.
-func (s *analysisRuns) logs(id int64) bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for _, r := range s.byID {
-		if r.logged.Load() == id {
-			return true
-		}
-	}
-	return false
 }
 
 func (s *analysisRuns) get(id int64) (*analysisRun, error) {
@@ -308,7 +295,7 @@ func (a *App) RestartAnalysis(id int64) (int64, error) {
 		}
 	}
 	spec := r.spec
-	spec.opening = &r.opening
+	spec.opening, spec.logged = &r.opening, 0
 	return a.launch(spec)
 }
 

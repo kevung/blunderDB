@@ -77,6 +77,7 @@ func TestAnalysisScopes(t *testing.T) {
 		{"match", batch.Scope{Matches: []int64{match}}, []string{"bare"}},
 		{"match, other sources", batch.Scope{Matches: []int64{match}, Cover: batch.Other}, []string{"xg", "bare"}},
 		{"two matches", batch.Scope{Matches: []int64{match, last}, Cover: batch.Other}, []string{"xg", "bare"}},
+		{"match, another deleted since", batch.Scope{Matches: []int64{999, match}}, []string{"bare"}},
 		{"analysed match", batch.Scope{Matches: []int64{between}}, nil},
 		{"positions", batch.Scope{Positions: []int64{ids["bare"], ids["ours"], 12345}}, []string{"bare"}},
 		{"positions, other sources", batch.Scope{Positions: []int64{ids["bare"], ids["ours"], ids["both"], 12345}, Cover: batch.Other}, []string{"ours", "bare"}},
@@ -109,7 +110,7 @@ func TestAnalysisScopes(t *testing.T) {
 	// What is not there has nothing left to analyse, which is not the same as
 	// being analysed already.
 	for name, absent := range map[string]batch.Scope{
-		"match": {Matches: []int64{match, 999}}, "tournament": {Tournaments: []int64{999}}, "positions": {Positions: []int64{12345}},
+		"matches": {Matches: []int64{998, 999}}, "tournament": {Tournaments: []int64{999}}, "positions": {Positions: []int64{12345}},
 	} {
 		if _, err := GatherAnalysis(ctx, d, absent, quick); !errors.Is(err, storage.ErrNotFound) {
 			t.Errorf("absent %s: %v, want ErrNotFound", name, err)

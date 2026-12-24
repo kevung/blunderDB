@@ -223,8 +223,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		defer db.Close() // lets the borrowed library go; closes nothing
 		var summary database.GammonNetBatchSummary
 		var err error
-		defer func() { a.logEnd(run, err) }()
-		a.logStart(run, db)
+		a.logStart(ctx, run, db)
 		ran, done, total := false, 0, 0
 		for {
 			if holder, ok := task.Behind(); ok {
@@ -273,6 +272,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		if run.findErrors(db) {
 			task.Describe(done, total, run.detail())
 		}
+		a.logEnd(run, err)
 		task.Finish(err)
 
 		// Only if still the batch in flight: a newer one may have replaced it.
