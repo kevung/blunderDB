@@ -28,6 +28,7 @@ import (
 	"github.com/kevung/blunderdb/internal/server/webui"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/duel"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/events"
 	"github.com/kevung/blunderdb/pkg/blunderdb/events/pgnotify"
@@ -76,8 +77,10 @@ type Server struct {
 	// reuses importRegistry's scope-keyed cancel bookkeeping under its own
 	// instance rather than a new type for the same three methods.
 	gammonnetJobs *importRegistry
-	sweeps        sweepBoard
-	rl            *middleware.RateLimiter // nil when rate limiting is disabled
+	// refused is what the sweeps were declined, by tenant.
+	refused analyst.RefusalMemo
+	sweeps  sweepBoard
+	rl      *middleware.RateLimiter // nil when rate limiting is disabled
 	// spool bounds the total bytes concurrently in-flight imports may hold
 	// spooled to $TMPDIR — see handleImport and Options.MaxSpoolBytes.
 	spool *spoolQuota

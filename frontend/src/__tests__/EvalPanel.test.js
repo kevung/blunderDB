@@ -16,7 +16,7 @@ import { get } from 'svelte/store';
 import { statusBarModeStore } from '../stores/uiStore.js';
 import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { evalVerdictStore, evalAnalysisStore, selectedMoveStore } from '../stores/analysisStore.js';
-import { evalCache } from '../services/evalCache.js';
+import { evalCache, evalCacheKey } from '../services/evalCache.js';
 import EvalPanel from '../components/EvalPanel.svelte';
 import { analysisStrip } from '../services/clipboardService.js';
 import { tick } from 'svelte';
@@ -342,7 +342,7 @@ describe('EvalPanel — depth and cache', () => {
     /** Answers the search the last Start* call started. @param {any} result @param {any} start */
     async function answer(result, start) {
         const tag = must(start.mock.calls.at(-1)).at(-1);
-        handlers['gammonnet-eval:done']({ ...result, metId: 0, tag });
+        handlers['gammonnet-eval:done']({ metId: 0, ...result, tag });
         await tick();
     }
 
@@ -551,6 +551,18 @@ describe('EvalPanel — depth and cache', () => {
             await vi.advanceTimersByTimeAsync(500);
             await answer({ refused: true, refusalReason: 'beaver' }, startEvaluationAtRest);
             expect(container.textContent).toContain('Grebe does not evaluate the beaver');
+        });
+
+        test('what gammonNet answers for the default engine shows and saves as its own', async () => {
+            display.settings = /** @type {any} */ ({ ...GREBE, unchosen: true });
+            const { container } = render(EvalPanel);
+            await vi.advanceTimersByTimeAsync(500);
+            expect(must(startEvaluationAtRest.mock.lastCall)[1]).toMatchObject({ engine: 'Grebe', unchosen: true });
+            const move = { index: 0, move: '8/5 6/5', equity: 0.1, analysisEngine: 'gammonNet 1.0', analysisDepth: '2-ply' };
+            await answer({ metId: 3, moves: [move] }, startEvaluationAtRest);
+            expect(must(container.querySelector('.eval-engine-badge')).getAttribute('title')).toBe('gammonNet');
+            expect(get(evalVerdictStore)).toMatchObject({ metId: 3, analysis: { checkerAnalysis: { moves: [{ analysisEngine: 'gammonNet 1.0' }] } } });
+            expect(evalCache.get(evalCacheKey(get(positionStore), GREBE), 3)).toBeUndefined();
         });
 
         test('the board reset icons stay beside the depth selector', async () => {

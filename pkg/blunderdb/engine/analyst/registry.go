@@ -60,6 +60,11 @@ func Register(e Engine) (unregister func()) {
 // stored before a label told engines apart, and theirs must not change hands.
 func Author(verdict *domain.PositionAnalysis) Engine {
 	label, _, _ := engine.AnalysisProvenance(verdict)
+	return AuthorOf(label)
+}
+
+// AuthorOf is Author read from the label alone.
+func AuthorOf(label string) Engine {
 	for _, e := range Engines() {
 		if e.Identity().Owns(label) {
 			return e

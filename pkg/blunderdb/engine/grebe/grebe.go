@@ -29,6 +29,10 @@ const maxCubeExponent = 6 // of maxCube
 // ErrNotEvaluable marks a position the engine cannot value.
 var ErrNotEvaluable = errors.New("grebe: position not evaluable")
 
+// ErrOutOfRange is the ErrNotEvaluable of a sound position the engine's numbers
+// do not reach: a cube beyond 64, or a match all but decided.
+var ErrOutOfRange = fmt.Errorf("%w: out of range", ErrNotEvaluable)
+
 // stakes is what the game is played for, seen by the player on roll.
 type stakes struct {
 	match  bool
@@ -90,7 +94,10 @@ func FromDomain(p *domain.Position) (Position, error) {
 	case 1 - me:
 		s.owner = foe
 	}
-	if p.Cube.Value < 0 || p.Cube.Value > maxCubeExponent {
+	if p.Cube.Value > maxCubeExponent {
+		return out, fmt.Errorf("%w: cube exponent %d", ErrOutOfRange, p.Cube.Value)
+	}
+	if p.Cube.Value < 0 {
 		return out, fmt.Errorf("%w: cube exponent %d", ErrNotEvaluable, p.Cube.Value)
 	}
 	s.cube = 1 << p.Cube.Value
@@ -107,6 +114,9 @@ func FromDomain(p *domain.Position) (Position, error) {
 		my:       max(p.Score[me], 1),
 		opp:      max(p.Score[1-me], 1),
 		crawford: p.Score[0] == 1 || p.Score[1] == 1,
+	}
+	if !s.score.apart(s.cube) {
+		return out, fmt.Errorf("%w: the match is all but decided at score %v", ErrOutOfRange, p.Score)
 	}
 	return out, nil
 }
@@ -427,21 +437,29 @@ func (b *board) after(hops []Move) ([26]int8, bool) {
 
 // Cube answers the cube decision of the player on roll, the same at both tiers.
 // It reports false when that player may not double: the Crawford game, or the
-// opponent's cube.
+// opponent's cube. The decision then only says what the position is worth: the
+// chances, and one value with the cube as it stands, NoDouble, which DoubleTake
+// repeats so that no error is ever read there. It is valued as the plays are, so
+// that it is their mean over the rolls.
 func (e *Evaluator) Cube(p *Position) (CubeDecision, bool, error) {
 	x, leafDecision := float32(cubeEfficiency), true
-	if !p.board.contact() && (p.board.home(root) || p.board.home(foe)) {
+	switch {
+	case !p.stakes.mayDouble():
+		x = checkerEfficiency
+	case !p.board.contact() && (p.board.home(root) || p.board.home(foe)):
 		// The reference keeps its earlier leaves in the bear-off.
 		x, leafDecision = bearoffEfficiency, false
 	}
 	return e.cube(p, cubePly, x, leafDecision)
 }
 
+// mayDouble reports whether the rules let the player on roll double.
+func (s *stakes) mayDouble() bool {
+	return s.owner != foe && (!s.match || !s.score.crawford)
+}
+
 func (e *Evaluator) cube(p *Position, ply int, x float32, leafDecision bool) (CubeDecision, bool, error) {
 	st := &p.stakes
-	if st.owner == foe || (st.match && st.score.crawford) {
-		return CubeDecision{}, false, nil
-	}
 	e.failed.Store(nil)
 	d := CubeDecision{DoublePass: 1, Ply: ply}
 
@@ -462,6 +480,10 @@ func (e *Evaluator) cube(p *Position, ply int, x float32, leafDecision bool) (Cu
 		d.NoDouble, d.DoubleTake = st.scaled(o.noDouble), st.scaled(o.double)
 	}
 
+	if !st.mayDouble() {
+		d.DoubleTake, d.Verdict = d.NoDouble, NoDouble
+		return d, false, nil
+	}
 	taken := d.DoubleTake <= d.DoublePass
 	switch {
 	case min(d.DoubleTake, d.DoublePass) > d.NoDouble:

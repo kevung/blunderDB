@@ -157,18 +157,6 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 	if s.refuseAnalysis(w, scope) {
 		return
 	}
-	if !eng.Capabilities().MET {
-		// Before the stream opens, so that the refusal is an ordinary 400.
-		metID, _, err := mets.Current(ctx, s.opts.Storage, scope)
-		if err != nil {
-			writeStorageError(w, err)
-			return
-		}
-		if err := analyst.CheckTable(eng, metID); err != nil {
-			writeErrorCode(w, CodeInvalid, err.Error())
-			return
-		}
-	}
 	// One sweep per tenant: two do not go twice as fast, they halve each
 	// other's cores while both write analyses into the rows the other is
 	// reading as missing. The refusal comes BEFORE the NDJSON stream opens,
@@ -218,8 +206,6 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		return
 	}
 
-	metID, met = analyst.Table(eng, metID, met)
-
 	ids := make([]int64, total)
 	for i := range positions {
 		ids[i] = positions[i].ID
@@ -266,7 +252,12 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		return func(get searcherFor) {
 			cost := get.clock()
 			ev, release := boundEvaluator(ctx, get, settings)
-			analysis, err := analyst.Analyze(ev, pos, met, settings, played[pos.ID]...)
+			var analysis *domain.PositionAnalysis
+			var err error
+			known := s.refused.Known(scope, pos, settings, metID)
+			if !known {
+				analysis, err = analyst.Analyze(ev, pos, met, settings, played[pos.ID]...)
+			}
 			release()
 			if !spend(cost()) {
 				quotaSpent.Store(true)
@@ -276,6 +267,8 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			}
 			oc := outcomeEvaluated
 			switch {
+			case known:
+				oc = outcomeRefused
 			case errors.Is(err, analyst.ErrNotEvaluable):
 				oc = outcomeRefused
 			case err != nil:
@@ -283,6 +276,9 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 				slog.Warn("analysis sweep: evaluating a position failed", "engine", eng.Identity().Version, "position_id", pos.ID, "error", err)
 			case analysis == nil:
 				oc = outcomeRefused
+			}
+			if oc == outcomeRefused && !known {
+				s.refused.Note(scope, pos, settings, metID)
 			}
 			results <- analysed{pos: pos, analysis: analysis, outcome: oc, reason: analyst.RefusalReason(err)}
 		}, true
@@ -292,11 +288,13 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		close(results)
 	}()
 
-	var done, evaluated, refused, refusedBeaver, failed int
+	var done, evaluated, recourse, refused, failed int
+	var refusals analyst.Refusals
 	for res := range results {
 		oc := res.outcome
 		if oc == outcomeEvaluated {
-			if err := rollouts.SaveValuedAnalysis(ctx, s.opts.Storage, scope, res.pos.ID, res.analysis, metID); err != nil {
+			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
+			if err := rollouts.SaveValuedAnalysis(ctx, s.opts.Storage, scope, res.pos.ID, res.analysis, by, eng); err != nil {
 				oc = outcomeFailed
 				slog.Warn("analysis sweep: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.pos.ID, "error", err)
 			}
@@ -304,11 +302,12 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		switch oc {
 		case outcomeEvaluated:
 			evaluated++
+			if analyst.ByRecourse(settings, res.analysis) {
+				recourse++
+			}
 		case outcomeRefused:
 			refused++
-			if res.reason == analyst.ReasonBeaver {
-				refusedBeaver++
-			}
+			refusals.Count(res.reason)
 		case outcomeFailed:
 			failed++
 		}
@@ -320,20 +319,31 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		emit(map[string]any{"event": "progress", "done": done, "total": total})
 	}
 
+	// The final event, however the sweep ends: what was done, the part gammonNet
+	// did in the default engine's place, and the refusals it would evaluate.
+	tally := func(event string) map[string]any {
+		return map[string]any{
+			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": recourse,
+			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
+			"refusedRange": refusals.RefusedRange, "failed": failed,
+		}
+	}
 	if ctx.Err() != nil {
 		end("cancelled")
-		emit(map[string]any{"event": "cancelled", "done": done, "total": total, "evaluated": evaluated, "refused": refused, "failed": failed})
+		emit(tally("cancelled"))
 		return
 	}
 	if quotaSpent.Load() && done < total {
 		// The tenant's engine time for the day ran out mid-sweep: what was
 		// computed is saved, the rest waits for tomorrow's allowance.
 		end("quota_exceeded")
-		emit(map[string]any{"event": "quota_exceeded", "quota": "analysisSecondsPerDay", "done": done, "total": total, "evaluated": evaluated, "refused": refused, "failed": failed})
+		ev := tally("quota_exceeded")
+		ev["quota"] = "analysisSecondsPerDay"
+		emit(ev)
 		return
 	}
 	end("done")
-	emit(map[string]any{"event": "done", "done": done, "total": total, "evaluated": evaluated, "refused": refused, "refusedBeaver": refusedBeaver, "failed": failed})
+	emit(tally("done"))
 }
 
 type gammonnetCancelReq struct {

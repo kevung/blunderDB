@@ -3,6 +3,7 @@ package analyst_test
 import (
 	"context"
 	"errors"
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -252,29 +253,125 @@ func TestGrebeRefusesWhatItLacks(t *testing.T) {
 	if _, err := ev.Evaluate(ahead, nil, quick); err != nil {
 		t.Errorf("a double no one beavers: %v", err)
 	}
-	theirs := opening(t, "00")
-	theirs.Cube = domain.Cube{Owner: 1 - theirs.PlayerOnRoll, Value: 1}
-	theirs.DecisionType = domain.CheckerAction
-	far := opening(t, "00")
-	far.Score = [2]int{30, 30}
+	ahead.Score = [2]int{-1, -1}
+	score := func(a, b int) domain.Position {
+		pos := opening(t, "00")
+		pos.Score = [2]int{a, b}
+		return pos
+	}
+	high := opening(t, "31")
+	high.Cube = domain.Cube{Owner: high.PlayerOnRoll, Value: 7}
+	g := analyst.AtPly(0, 0, 0)
+	other := &engine.MET{Name: "another table"}
+	if v, err := ev.Evaluate(behind, nil, quick); err == nil || v.PreRoll == nil {
+		t.Errorf("a refused beaver keeps its facts: %+v, %v", v, err)
+	}
 	for _, tc := range []struct {
 		name string
 		pos  domain.Position
+		met  *engine.MET
 		want analyst.Reason
-	}{{"beaver", behind, analyst.ReasonBeaver}, {"their cube", theirs, analyst.ReasonNoCube}, {"30-away", far, ""}} {
-		_, err := ev.Evaluate(tc.pos, nil, quick)
+	}{
+		{"beaver", behind, nil, analyst.ReasonBeaver},
+		{"another table", score(3, 5), other, analyst.ReasonTable},
+		{"cube 128", high, nil, analyst.ReasonRange},
+		{"decided match", score(1, 60), nil, analyst.ReasonRange},
+		{"65-away", score(65, 65), nil, ""},
+	} {
+		_, err := ev.Evaluate(tc.pos, tc.met, quick)
 		if !errors.Is(err, analyst.ErrNotEvaluable) || analyst.RefusalReason(err) != tc.want {
 			t.Errorf("%s: %v, reason %q, want %q", tc.name, err, analyst.RefusalReason(err), tc.want)
 		}
+		if tc.want == "" {
+			continue
+		}
+		// What names a reason is what gammonNet evaluates, and says so.
+		if !strings.Contains(err.Error(), "choose gammonNet") {
+			t.Errorf("%s: no recourse in %q", tc.name, err)
+		}
+		if _, err := analyst.Analyze(nil, tc.pos, tc.met, g); err != nil {
+			t.Errorf("%s: gammonNet declines it too: %v", tc.name, err)
+		}
+		// Not chosen, Grebe leaves it to gammonNet, under gammonNet's name.
+		unchosen := quick
+		unchosen.Unchosen = true
+		a, err := analyst.Analyze(ev, tc.pos, tc.met, unchosen)
+		if err != nil || a.AnalysisEngineVersion != gammonnet.EngineVersion || !analyst.ByRecourse(unchosen, a) {
+			t.Errorf("%s, no engine chosen: %+v, %v", tc.name, a, err)
+		}
 	}
+	// Money needs no table: the engine asked for answers.
+	if a, err := analyst.Analyze(ev, ahead, other, quick); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version {
+		t.Errorf("money under another table: %+v, %v", a, err)
+	}
+}
 
-	e, _ := analyst.ByName("Grebe")
-	g, _ := analyst.ByName("gammonNet")
-	if err := analyst.CheckTable(e, 3); analyst.RefusalReason(err) != analyst.ReasonTable {
-		t.Errorf("another match equity table: %v", err)
+// before is the value of pos before the roll read off the engine's own answers
+// to the 21 rolls. pos must leave a play to every roll.
+func beforeTheRoll(t *testing.T, ev analyst.Evaluator, pos domain.Position, s analyst.Settings) float64 {
+	t.Helper()
+	sum := 0.0
+	for d1 := 1; d1 <= 6; d1++ {
+		for d2 := d1; d2 <= 6; d2++ {
+			pos.Dice = [2]int{d1, d2}
+			v, err := ev.Evaluate(pos, nil, s)
+			if err != nil || len(v.Moves) == 0 {
+				t.Fatalf("%v: %d plays, %v", pos.Dice, len(v.Moves), err)
+			}
+			weight := 2.0
+			if d1 == d2 {
+				weight = 1
+			}
+			sum += weight * v.Moves[0].Equity
+		}
 	}
-	if analyst.CheckTable(e, 0) != nil || analyst.CheckTable(g, 3) != nil {
-		t.Error("a table the engine can use is refused")
+	return sum / 36
+}
+
+// Where the player on roll may not double, Grebe says what the position is
+// worth: its own mean over the 21 rolls, close to gammonNet, and no decision.
+func TestGrebeValuesWithoutACubeDecision(t *testing.T) {
+	ev := grebeEvaluator(t, analyst.Budget{})
+	g := analyst.AtPly(2, 0, 0)
+	for name, xgid := range map[string]string{
+		"their cube, money":         "-b----E-C---eE---c-e----B-:1:-1:1:00:0:0:0:0:10",
+		"their cube, a score":       "-b----E-C---eE---c-e----B-:1:-1:1:00:2:3:0:9:10",
+		"their cube, White on roll": "-b----E-C---eE---c-e----B-:1:1:-1:00:2:3:0:9:10",
+		"their cube, behind":        "-b-B--D-C---eD---d-d---AA-:2:-1:1:00:0:0:0:0:10",
+		"Crawford, trailing":        "-b----E-C---eE---c-e----B-:0:0:1:00:2:6:1:7:10",
+		"Crawford, leading":         "-b----E-C---eE---c-e----B-:0:0:1:00:6:2:1:7:10",
+		"their cube, race":          "-BBBBBB------------bbbbbb-:1:-1:1:00:0:0:0:0:10",
+		"their cube, exact race":    "-ABBA---------------a-bb--:1:-1:1:00:0:0:0:0:10",
+		"their cube, exact, score":  "-ABBA---------------a-bb--:1:-1:1:00:1:3:0:7:10",
+		"Crawford, exact":           "-ABBA---------------a-bb--:0:0:1:00:6:2:1:7:10",
+		"a dead cube":               "-b----E-C---eE---c-e----B-:1:1:1:00:5:3:0:7:10",
+		"30 points":                 "-b----E-C---eE---c-e----B-:1:-1:1:00:0:3:0:30:10",
+	} {
+		pos := decode(t, xgid)
+		v, err := ev.Evaluate(pos, nil, smart)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		c := v.Cube
+		if v.CubeVerdict != race.VerdictNoDouble || c.BestCubeAction != "No Double" || c.CubefulNoDoubleError != 0 || c.CubefulDoubleTakeEquity > c.CubefulNoDoubleEquity {
+			t.Errorf("%s: a decision made up: %s, %+v", name, v.CubeVerdict, c)
+		}
+		if want := beforeTheRoll(t, ev, pos, quick); math.Abs(c.CubefulNoDoubleEquity-want) > 0.01 {
+			t.Errorf("%s: %.4f, the 21 rolls give %.4f", name, c.CubefulNoDoubleEquity, want)
+		}
+		theirs, err := analyst.Analyze(nil, pos, nil, g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gv := theirs.DoublingCubeAnalysis
+		if d := c.CubefulNoDoubleEquity - gv.CubefulNoDoubleEquity; math.Abs(d) > 0.12 {
+			t.Errorf("%s: %.4f, gammonNet %.4f", name, c.CubefulNoDoubleEquity, gv.CubefulNoDoubleEquity)
+		}
+		if d := c.PlayerWinChances - gv.PlayerWinChances; math.Abs(d) > 4 {
+			t.Errorf("%s: %.1f %% to win, gammonNet %.1f", name, c.PlayerWinChances, gv.PlayerWinChances)
+		}
+		t.Logf("%s: %.4f, 21 rolls %.4f, gammonNet %.4f; cubeless %.4f", name, c.CubefulNoDoubleEquity, beforeTheRoll(t, ev, pos, quick), gv.CubefulNoDoubleEquity, v.PreRoll.CubelessEquity)
 	}
 }
 
@@ -312,6 +409,11 @@ func TestChoose(t *testing.T) {
 		{analyst.Choice{Engine: "nobody"}, analyst.Settings{}},
 	} {
 		got, err := tc.c.Choose(2, 12)
+		// The default engine is nobody's choice; any other answer is one.
+		if want := tc.c.Engine == "" && got.Engine == "Grebe"; got.Unchosen != want {
+			t.Errorf("%+v: unchosen %v, want %v", tc.c, got.Unchosen, want)
+		}
+		got.Unchosen = false
 		if got != tc.want || (err == nil) != (tc.want != analyst.Settings{}) {
 			t.Errorf("%+v: %+v, %v; want %+v", tc.c, got, err, tc.want)
 		}

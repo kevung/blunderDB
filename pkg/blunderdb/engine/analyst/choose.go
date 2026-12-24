@@ -10,9 +10,10 @@ import (
 // Choice is an engine as a user names it: on the command line, in a request
 // body or in a setting of the desktop. A nil or empty field was not given.
 type Choice struct {
-	// Engine is an engine's name, in any case. "" is the default engine, unless
-	// another field names what it lacks: a Ply, a PruneK or a level only
-	// another engine has is a request for that engine.
+	// Engine is an engine's name, in any case. "" is the default engine, which
+	// no one then chose (Settings.Unchosen), unless another field names what it
+	// lacks: a Ply, a PruneK or a level only another engine has is a request for
+	// that engine.
 	Engine string
 	// Level is one of the engine's levels, in any case, or the depth it is
 	// shown as ("2-ply" for Grebe's Smart).
@@ -74,7 +75,7 @@ func (c Choice) Choose(ply, pruneK int) (Settings, error) {
 			level = levels[len(levels)-1].Name
 		}
 	}
-	s := Settings{Engine: name, Level: level, Candidates: c.Candidates}
+	s := Settings{Engine: name, Level: level, Candidates: c.Candidates, Unchosen: c.Engine == ""}
 	if e.Capabilities().Pruning {
 		s.PruneK = pruneK
 	}

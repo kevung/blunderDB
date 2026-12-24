@@ -260,8 +260,8 @@ export async function installWailsMock(page, overrides = {}) {
                             SaveWindowDimensions: asyncVoid,
                             LoadConfig: () => Promise.resolve({}),
                             GetStatsFilter: asyncNull,
-                            GetDisplaySettings: constant({ engine: 'Grebe', level: 'Quick', pruneK: 0, candidates: 10 }),
-                            GetAnalysisSettings: constant({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10 }),
+                            GetDisplaySettings: constant({ engine: 'Grebe', level: 'Quick', pruneK: 0, candidates: 10, unchosen: true }),
+                            GetAnalysisSettings: constant({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10, unchosen: true }),
                             SaveStatsFilter: asyncVoid,
                             SaveConfig: asyncVoid
                         },

@@ -147,18 +147,38 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	if err := s.MatchEquityTables().SetCurrent(ctx, "1", table.ID); err != nil {
 		t.Fatal(err)
 	}
+	matchPos := bearoffRacePosition()
+	matchPos.Score = [2]int{3, 5}
+	matchID, err := s.Positions().Save(ctx, "1", &matchPos)
+	if err != nil {
+		t.Fatal(err)
+	}
 	scored := strings.Replace(pos, ":0:0:0:0:10", ":1:2:0:7:10", 1)
 	for _, tc := range []struct {
 		path, body string
 		code       int
+		want       string
 	}{
-		{"evaluate", `{` + scored + `,"engine":"Grebe"}`, 400},
-		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200},
-		{"analyzeMissing", `{"engine":"Grebe"}`, 400},
+		{"evaluate", `{` + scored + `,"engine":"Grebe"}`, 400, "choose gammonNet"},
+		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200, analyst.GrebeIdentity.Version},
+		{"evaluate", `{` + scored + `}`, 200, gammonnet.EngineVersion},
+		{"evaluate", `{` + scored + `,"moves":["8/5 6/5"]}`, 200, gammonnet.EngineVersion},
+		{"evaluate", `{` + pos + `}`, 200, analyst.GrebeIdentity.Version},
+		{"analyzeMissing", `{"engine":"Grebe"}`, 200, `"refusedTable":1`},
+		{"analyzeMissing", `{"engine":"Grebe"}`, 200, `"refusedTable":0`},
+		{"analyzeMissing", ``, 200, `"recourse":1`},
+		{"analyzeMissing", ``, 200, `"total":0`},
+		{"sweepStale", ``, 200, `"total":0`},
 	} {
-		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || (code == 400) != strings.Contains(out, "Kazaross-XG2") {
+		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || !strings.Contains(out, tc.want) {
 			t.Errorf("another table, %s %s: %d %s", tc.path, tc.body, code, out)
 		}
+	}
+	if a, err := s.Analyses().Load(ctx, "1", matchID); err != nil || a.AnalysisEngineVersion != gammonnet.EngineVersion {
+		t.Errorf("the match score: %+v, %v", a, err)
+	}
+	if met, err := s.MatchEquityTables().OfAnalysis(ctx, "1", matchID); err != nil || met != table.ID {
+		t.Errorf("the match score is tagged %d, %v", met, err)
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"sync"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -73,6 +74,9 @@ type jobGate struct {
 	// imports counts the imports in flight on the library's handles; a
 	// vacuum waits for none.
 	imports int
+	// refused is what the analysis batches were declined, by file: a batch on
+	// a borrowed handle has to find what the previous one met.
+	refused analyst.RefusalMemo
 }
 
 // acquireVacuum takes the library's slot for a vacuum, refused while a job

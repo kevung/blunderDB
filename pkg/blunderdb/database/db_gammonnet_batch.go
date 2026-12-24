@@ -152,9 +152,12 @@ type GammonNetBatchSummary struct {
 	Evaluated int
 	Refused   int
 	Failed    int
-	// RefusedBeaver is how many of Refused the engine declined for want of the
-	// beaver rule: another engine would evaluate them.
-	RefusedBeaver int
+	// Recourse is how many of Evaluated gammonNet evaluated because the default
+	// engine, which no one chose, declined them.
+	Recourse int
+	// Refusals is the part of Refused gammonNet would evaluate, by what the
+	// engine lacks: what this pass found, not what an earlier one reported.
+	analyst.Refusals
 }
 
 // Add counts o's positions with s's.
@@ -162,7 +165,8 @@ func (s *GammonNetBatchSummary) Add(o GammonNetBatchSummary) {
 	s.Evaluated += o.Evaluated
 	s.Refused += o.Refused
 	s.Failed += o.Failed
-	s.RefusedBeaver += o.RefusedBeaver
+	s.Recourse += o.Recourse
+	s.Refusals.Add(o.Refusals)
 }
 
 // Processed is Evaluated+Refused+Failed — the positions this run actually
@@ -224,17 +228,20 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 		return GammonNetBatchSummary{}, err
 	}
 
-	if err := analyst.CheckTable(eng, metID); err != nil {
-		return GammonNetBatchSummary{}, err
-	}
-	metID, met = analyst.Table(eng, metID, met)
-
 	if jobs <= 0 {
 		jobs = runtime.NumCPU()
 	}
 	if jobs > total {
 		jobs = total
 	}
+
+	library := ""
+	if open := d.openPath.Load(); open != nil {
+		library = *open
+	}
+	d.cancelMu.Lock()
+	refused := &d.gateLocked().refused
+	d.cancelMu.Unlock()
 
 	// 0/total at once: the first position of a deep batch can take minutes,
 	// and the caller shows the batch from its start.
@@ -295,7 +302,11 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 						own, ownUnbind = s, u
 					}
 				}
-				analysis, err := analyzeOne(positionsByID[id], own, met, settings, played[id])
+				pos, known := positionsByID[id], false
+				var analysis *PositionAnalysis
+				if known = pos != nil && refused.Known(library, *pos, settings, metID); !known {
+					analysis, err = analyzeOne(pos, own, met, settings, played[id])
+				}
 				ownUnbind()
 				release()
 				if analyst.IsCanceled(err) {
@@ -303,6 +314,8 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 				}
 				outcome := gnEvaluated
 				switch {
+				case known:
+					outcome = gnRefused
 				case errors.Is(err, analyst.ErrNotEvaluable):
 					outcome = gnRefused
 				case err != nil:
@@ -310,6 +323,9 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 					slog.Warn("analysis batch: evaluating a position failed", "engine", eng.Identity().Version, "position_id", id, "error", err)
 				case analysis == nil:
 					outcome = gnRefused
+				}
+				if outcome == gnRefused && !known {
+					refused.Note(library, *pos, settings, metID)
 				}
 				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome, reason: analyst.RefusalReason(err)}
 			}
@@ -326,9 +342,10 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 	for res := range results {
 		outcome := res.outcome
 		if outcome == gnEvaluated {
+			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
 			// A write failure is a skip like an evaluation failure: the
 			// position is picked up again on the next run.
-			if err := d.saveAnalysisAt(gen, res.id, *res.analysis, metID); err != nil {
+			if err := d.saveAnalysisAt(gen, res.id, *res.analysis, by, eng); err != nil {
 				outcome = gnFailed
 				slog.Warn("analysis batch: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.id, "error", err)
 			}
@@ -337,11 +354,12 @@ func (d *Database) analyzeIDs(ctx context.Context, gen uint64, ids []int64, sett
 		switch outcome {
 		case gnEvaluated:
 			summary.Evaluated++
+			if analyst.ByRecourse(settings, res.analysis) {
+				summary.Recourse++
+			}
 		case gnRefused:
 			summary.Refused++
-			if res.reason == analyst.ReasonBeaver {
-				summary.RefusedBeaver++
-			}
+			summary.Refusals.Count(res.reason)
 		case gnFailed:
 			summary.Failed++
 		}

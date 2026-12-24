@@ -60,7 +60,7 @@ When you provide a CLI command as the first argument, it automatically runs in h
 - `capture` - Read a position from a screen capture of an XG board
 - `rollout` - Roll out a position's plays or cube decision (gammonNet)
 - `bearoff` - Generate, list, verify and delete the bearoff tables
-- `analyze` - Write a gammonNet analysis for every position missing one
+- `analyze` - Write an analysis (Grebe or gammonNet) for every position missing one
 - `duel` - Play a Duel one Action per call (create, show, move, double, take, pass, stop)
 - `transcribe` - Replay a .mat, a match or a draft and report its inconsistencies
 - `tournament` - Read a directed tournament (list, verify, standings, page, export)
@@ -1512,9 +1512,13 @@ combines with neither `--stale` nor `--compare`, which both look at positions
 that already have an analysis; asking for both is an error rather than a
 silently ignored scope.
 
-**Refused, not failed.** A position the engine declines to evaluate — a match
-score beyond its table, a money cube Grebe's opponent would beaver, which
-`--engine gammonNet` evaluates — reports
+**What Grebe declines.** A match score when the library uses another match
+equity table than Kazaross-XG2, a money cube the opponent would beaver, a cube
+beyond 64 and a match all but decided. Without `--engine`, gammonNet evaluates
+those positions, under its own name, and the summary counts them apart; with
+`--engine Grebe` they are refused and counted by reason.
+
+**Refused, not failed.** A position the engine declines to evaluate reports
 "refused" in the end-of-run summary, not "failed": it is not retried to no
 effect, because the same request would be refused again every time. The
 summary always breaks the run down as `evaluated / refused / failed`; only
@@ -2448,10 +2452,14 @@ it left off, with no journal needed.
 (Quick), or 2-ply (Smart), deeper, slower and the default; or
 gammonNet, at --ply plies. Without --engine, --ply, --prune-k or a
 level only gammonNet has (0-ply, 3-ply, 4-ply) choose gammonNet. Both
-Grebe levels go to 2 plies in a race and for the cube. Their analyses are two sources: neither replaces the
-other's. Grebe takes no --ply and has no pruning width, values a match score with
+Grebe levels go to 2 plies in a race and for the cube. Their analyses
+are two sources: neither replaces the other's. Grebe takes no --ply and
+has no pruning width, values a match score with
 Kazaross-XG2 only, and declines a money cube the opponent would
-beaver; --compare and --rollout stay on gammonNet.
+beaver, a cube beyond 64 and a match all but decided. Without
+--engine, gammonNet evaluates what Grebe declines, under its own name;
+with --engine Grebe those positions are refused and counted by reason.
+--compare and --rollout stay on gammonNet.
 
 --match restricts the sweep to the positions of a single match,
 the id `blunderdb list --type matches` prints. Same gap rule and

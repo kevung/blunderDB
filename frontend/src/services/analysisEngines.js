@@ -11,7 +11,8 @@ import { GetAnalysisSettings } from '../../wailsjs/go/main/Config.js';
  */
 export const GAMMONNET = 'gammonNet';
 
-/** @typedef {{ engine: string, level: string }} EngineChoice */
+/** unchosen: the engine is the default, not anyone's choice; gammonNet then answers for what it declines.
+ * @typedef {{ engine: string, level: string, unchosen?: boolean }} EngineChoice */
 /** @typedef {{ name: string, version: string, levels: { name: string, instant: boolean }[], beavers: boolean, met: boolean, pruning: boolean }} AnalysisEngine */
 
 /** No engine chosen as far as the screen knows: until the backend has answered. @type {EngineChoice} */

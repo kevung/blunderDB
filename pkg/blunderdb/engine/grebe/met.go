@@ -4,10 +4,12 @@ package grebe
 
 import "github.com/kevung/blunderdb/pkg/blunderdb/engine"
 
-// maxAway is the match equity table's horizon, in points to go.
-const maxAway = 25
+// maxAway is the match equity table's horizon, in points to go: gammonNet's.
+// Kazaross-XG2 stops at 25 points; past it engine.GnuBGGetME answers with the
+// Zadeh model, for both engines alike.
+const maxAway = engine.MaxScore
 
-// metTable is Kazaross-XG2 in the reference's float32 form. pre is read before
+// metTable is Kazaross-XG2, extended, in the reference's float32 form. pre is read before
 // the Crawford game and for the Crawford game itself; post[a] is the chance of
 // a trailer a points away once the leader is one point away and the Crawford
 // game is over.
@@ -19,7 +21,7 @@ type metTable struct {
 // met is read out of blunderDB's own table, the same published one, so that
 // the two engines cannot drift apart on it.
 var met = func() (t metTable) {
-	const length = 64
+	const length = maxAway + 1
 	after := func(away0, away1, winner int, crawford bool) float32 {
 		return float32(engine.GnuBGGetME(length-away0, length-away1, length, 0, 1, winner, crawford))
 	}
@@ -81,8 +83,16 @@ func (s matchScore) anchors(cube int) (lo, hi float32) {
 	return s.after(-cube), s.after(cube)
 }
 
-// normalised maps a match-winning chance onto the scale the anchors fix. The
-// anchors never meet within the table's horizon (TestMETAnchorsNeverMeet).
+// apart reports whether the anchors are far enough from each other for a float32
+// chance to be told on the scale they fix: not when one side is some 34 points
+// ahead, where the match is as good as over.
+func (s matchScore) apart(cube int) bool {
+	lo, hi := s.anchors(cube)
+	return hi-lo >= 1e-4
+}
+
+// normalised maps a match-winning chance onto the scale the anchors fix, which
+// are apart.
 func normalised(mwc, lo, hi float32) float32 {
 	return float32((mwc-lo)/(hi-lo)*2) - 1
 }

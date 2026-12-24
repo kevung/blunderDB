@@ -84,24 +84,12 @@ func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request)
 	if s.refuseAnalysis(w, scope) {
 		return
 	}
-	eng, _, err := settings.Resolve()
-	if err != nil {
-		writeErrorCode(w, CodeInvalid, err.Error())
-		return
-	}
 	// The tenant's table values the verdict, as it values its analyses (ADR-0068).
-	metID, met, err := mets.Current(r.Context(), s.opts.Storage, scope)
+	_, met, err := mets.Current(r.Context(), s.opts.Storage, scope)
 	if err != nil {
 		writeStorageError(w, err)
 		return
 	}
-	if !pos.IsMoney() {
-		if err := analyst.CheckTable(eng, metID); err != nil {
-			writeErrorCode(w, CodeInvalid, err.Error())
-			return
-		}
-	}
-	_, met = analyst.Table(eng, metID, met)
 	// One position, queued on the shared workers like a sweep's: it waits its
 	// tenant's turn, never more than a position's time per tenant ahead.
 	// A client gone before its turn costs neither engine time nor quota.
@@ -111,7 +99,7 @@ func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request)
 		ev, release := boundEvaluator(r.Context(), get, settings)
 		if ev == nil {
 			// The worker could not build one: this says why.
-			ev, err = eng.NewEvaluator(settings, analyst.Budget{})
+			ev, err = settings.NewEvaluator(analyst.Budget{})
 		}
 		switch {
 		case err != nil:

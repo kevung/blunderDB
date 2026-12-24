@@ -127,7 +127,11 @@ describe('StatusBar — réactivité', () => {
         done({ evaluated: 2, refused: 1, refusedBeaver: 0, failed: 0, engine: 'Grebe' });
         expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDone', i18nParams: { engine: 'Grebe' } });
         done({ evaluated: 2, refused: 2, refusedBeaver: 1, failed: 0, engine: 'Grebe' });
-        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneBeaver', i18nParams: { engine: 'Grebe', refusedBeaver: 1 } });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRefused', i18nParams: { engine: 'Grebe', refusedBeaver: 1, refusedTable: 0 } });
+        done({ evaluated: 2, refused: 2, refusedTable: 1, failed: 0, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRefused', i18nParams: { refusedTable: 1 } });
+        done({ evaluated: 2, recourse: 1, refused: 0, failed: 0, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRecourse', i18nParams: { engine: 'Grebe', recourse: 1 } });
     });
 
     // ── Test 4 : latence de mise à jour ──────────────────────────────────────

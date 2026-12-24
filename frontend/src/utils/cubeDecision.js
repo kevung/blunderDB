@@ -135,8 +135,6 @@ function bestFromLabel(/** @type {string | undefined} */ label) {
 export function cubeDecision({ race = null, isRace = false, cubeAnalysis = null, verdictKey = '', refused = false, refusal = undefined, turnability = null, stored = false, settled = true } = {}) {
     const empty = CUBE_OPTIONS.map((key) => ({ key, equity: null, error: null }));
 
-    // Declined because nobody may double here: that is the answer, and the position says why.
-    if (refused && refusal?.reason === 'noCube' && turnability) return { state: turnability, options: empty, verdict: null, best: null };
     if (refused) return { state: DECISION_STATE.REFUSED, options: empty, verdict: null, best: null, refusal };
 
     /** @type {{ equities: Record<string, number | null>, errors?: Record<string, number | null>, verdict: string | null, verdictText?: string } | null} */

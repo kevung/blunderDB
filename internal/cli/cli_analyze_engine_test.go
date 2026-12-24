@@ -104,8 +104,9 @@ func TestAnalyzeRefusesWhatTheEngineLacks(t *testing.T) {
 	}
 }
 
-// Without --engine, the default engine sweeps at its batch level and says whom
-// to ask for the cubes it refuses; what only gammonNet does still runs on it.
+// A chosen engine says whom to ask for the cubes it refuses. Without --engine,
+// the default one sweeps at its batch level and gammonNet stands in for it there;
+// what only gammonNet does still runs on it.
 func TestAnalyzeWithoutAnEngine(t *testing.T) {
 	path := t.TempDir() + "/default.db"
 	db := NewDatabase()
@@ -131,10 +132,10 @@ func TestAnalyzeWithoutAnEngine(t *testing.T) {
 			}
 		})
 	}
-	if out := run(); !strings.Contains(out, "with Grebe (2-ply (Smart)") || !strings.Contains(out, "--engine gammonNet evaluates them") {
-		t.Errorf("by default: %s", out)
+	if out := run("--engine", "Grebe"); !strings.Contains(out, "refused 1 position(s) where the opponent would beaver") || !strings.Contains(out, "--engine gammonNet evaluates them") {
+		t.Errorf("Grebe chosen: %s", out)
 	}
-	if out := run("--format", "json"); !strings.Contains(out, `"refused_beaver": 1`) {
+	if out := run("--engine", "Grebe", "--format", "json"); !strings.Contains(out, `"refused_beaver": 1`) {
 		t.Errorf("json: %s", out)
 	}
 	if out := run("--compare"); !strings.Contains(out, "Nothing to compare") {
@@ -143,7 +144,13 @@ func TestAnalyzeWithoutAnEngine(t *testing.T) {
 	if out := run("--rollout", "games=36,truncation=1", "--query", "s E>5000"); strings.Contains(out, "Grebe") {
 		t.Errorf("--rollout: %s", out)
 	}
-	if out := run("--level", "0-ply"); !strings.Contains(out, "with gammonNet (0-ply") || !strings.Contains(out, "evaluated: 1") {
+	if out := run(); !strings.Contains(out, "with Grebe (2-ply (Smart)") || !strings.Contains(out, "1 of them evaluated by gammonNet") {
+		t.Errorf("by default: %s", out)
+	}
+	if out := run(); !strings.Contains(out, "Nothing to do") {
+		t.Errorf("a second time: %s", out)
+	}
+	if out := run("--level", "0-ply", "--stale"); !strings.Contains(out, "with gammonNet (0-ply") || !strings.Contains(out, "evaluated: 1") {
 		t.Errorf("a level only gammonNet has: %s", out)
 	}
 }

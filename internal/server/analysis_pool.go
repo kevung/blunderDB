@@ -62,9 +62,10 @@ type workerEngine struct {
 // searcherFor is the name a unit knows its worker's engine by.
 type searcherFor = *workerEngine
 
-// evaluator is the worker's evaluator for settings, whatever its candidates.
+// evaluator is the worker's evaluator for settings, whatever its candidates and
+// whoever chose the engine.
 func (e *workerEngine) evaluator(settings analyst.Settings) analyst.Evaluator {
-	settings.Candidates = 0
+	settings.Candidates, settings.Unchosen = 0, false
 	if ev, ok := e.evaluators[settings]; ok {
 		return ev
 	}

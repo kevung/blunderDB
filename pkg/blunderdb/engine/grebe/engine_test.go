@@ -389,14 +389,40 @@ func TestEvaluatorsShareTheBearoffTables(t *testing.T) {
 	}
 }
 
-// normalised divides by the distance between the anchors.
+// normalised divides by the distance between the anchors. They only come too
+// close when one side is all but sure of the match, past the published table.
 func TestMETAnchorsNeverMeet(t *testing.T) {
 	for my := 1; my <= maxAway; my++ {
 		for opp := 1; opp <= maxAway; opp++ {
 			for cube := 1; cube <= maxCube; cube *= 2 {
-				if lo, hi := (matchScore{my: my, opp: opp}).anchors(cube); hi-lo < 1e-4 {
+				s := matchScore{my: my, opp: opp}
+				lo, hi := s.anchors(cube)
+				if !(hi > lo) && s.apart(cube) {
 					t.Errorf("%d-away %d-away, cube %d: %v and %v", my, opp, cube, lo, hi)
 				}
+				if !s.apart(cube) && max(my, opp)-min(my, opp) < 34 {
+					t.Errorf("%d-away %d-away, cube %d is refused", my, opp, cube)
+				}
+			}
+		}
+	}
+}
+
+// Past 25 points the table goes on with the model gammonNet's goes on with, and
+// the published part keeps its values.
+func TestMETGoesOnAsGammonNets(t *testing.T) {
+	for my := 2; my <= maxAway; my++ {
+		for opp := 2; opp <= maxAway; opp++ {
+			s := matchScore{my: my, opp: opp}
+			state := gammonnet.MatchState{AwayOnRoll: my, AwayOpponent: opp, Cube: 1}
+			scale, ok := gammonnet.NewEquityScale(&state)
+			if !ok || !s.apart(1) {
+				continue
+			}
+			lo, hi := s.anchors(1)
+			// The chance halfway between the anchors is worth 0 on both scales.
+			if eq := scale.FromDecision((float64(lo) + float64(hi)) / 2); math.Abs(eq) > 2e-3 {
+				t.Fatalf("%d-away %d-away: the anchors are %v apart from gammonNet's", my, opp, eq)
 			}
 		}
 	}
@@ -406,7 +432,8 @@ func TestFromDomainRefusesWhatItCannotValue(t *testing.T) {
 	_, ok := mustPosition(t, "XGID=-b----E-C---eE---c-e----B-:0:0:1:41:0:0:0:5:10")
 	for name, spoil := range map[string]func(*domain.Position){
 		"half a score":   func(p *domain.Position) { p.Score[0] = -1 },
-		"beyond the MET": func(p *domain.Position) { p.Score[1] = maxAway + 1 },
+		"beyond the MET": func(p *domain.Position) { p.Score = [2]int{maxAway + 1, maxAway + 1} },
+		"decided match":  func(p *domain.Position) { p.Score = [2]int{1, maxAway} },
 		"cube 128":       func(p *domain.Position) { p.Cube.Value = 7 },
 		"cube 2^64":      func(p *domain.Position) { p.Cube.Value = 64 },
 		"empty side": func(p *domain.Position) {
@@ -448,9 +475,12 @@ func TestEvaluationIsBitIdentical(t *testing.T) {
 		}
 		p, dp := mustPosition(t, a.XGID)
 		if dp.Dice[0] == 0 {
-			d, _, err := e.Cube(&p)
+			d, ok, err := e.Cube(&p)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if !ok { // the reference gives no number there
+				d = CubeDecision{}
 			}
 			mix(d.Probs[:]...)
 			mix(d.NoDouble, d.DoubleTake)

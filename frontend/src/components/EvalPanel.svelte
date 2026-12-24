@@ -256,7 +256,7 @@
             GetDisplaySettings()
                 .then((settings) => {
                     if (generation !== evalGeneration) return;
-                    globalChoice = { engine: settings.engine, level: settings.level };
+                    globalChoice = { engine: settings.engine, level: settings.level, unchosen: settings.unchosen };
                     const key = evalCacheKey(pos, settings);
                     const cached = evalCache.get(key, settings.engine === GAMMONNET ? evalMetId : 0);
                     if (cached && cached.ply >= plyOf(settings.level)) {
@@ -340,8 +340,11 @@
     function applyRunResult(result) {
         const run = pendingRun;
         rerunning = false;
-        const entry = result?.refused ? null : evalCache.put(run.key, result);
-        if (run.kind === 'auto' || !entry) {
+        // An answer gammonNet gave in the default engine's place is not that engine's entry.
+        const label = result?.cube?.analysisEngine ?? result?.moves?.[0]?.analysisEngine;
+        const own = !label || engineOf(label) === run.engine;
+        const entry = result?.refused || !own ? null : evalCache.put(run.key, result);
+        if (run.kind === 'auto' || result?.refused) {
             applyEvalResult(entry ? entryResult(entry, result.metId ?? 0) : result, escalationSignature, run.engine);
             return;
         }
@@ -394,7 +397,7 @@
             .then((list) => (engines = list))
             .catch((error) => logger.error('analysis engines unavailable:', error));
         GetDisplaySettings()
-            .then((settings) => (globalChoice = { engine: settings.engine, level: settings.level }))
+            .then((settings) => (globalChoice = { engine: settings.engine, level: settings.level, unchosen: settings.unchosen }))
             .catch((error) => logger.error('display engine unavailable:', error));
         GetEpcChallenge()
             .then((v) => epcChallengeStore.set(!!v))

@@ -105,8 +105,8 @@ export function refusalText(refusal, t) {
             return t('cube.refusedBeaver', { engine: refusal.engine });
         case 'met':
             return t('cube.refusedMet', { engine: refusal.engine });
-        case 'noCube':
-            return t('cube.noDecision');
+        case 'range':
+            return t('cube.refusedRange', { engine: refusal.engine });
         default:
             return t('cube.refused');
     }
