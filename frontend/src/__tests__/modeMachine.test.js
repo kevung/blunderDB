@@ -79,6 +79,7 @@ import {
     leaveSubSearchResults
 } from '../services/modeMachine.js';
 import { openCollectionOf } from './collectionFixture.js';
+import { openPositionIDs, openedListLabel } from '../services/positionLoader.js';
 import * as positionService from '../services/positionService.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -865,5 +866,49 @@ describe('COLLECTION → brouillon → COLLECTION (#406 : un plateau brouillon n
         await exitEditMode();
 
         expect(get(statusBarModeStore)).toBe(MODE.MATCH);
+    });
+});
+
+describe('le résultat d’une analyse rend l’endroit d’où l’on vient', () => {
+    test('la liste de la bibliothèque, sa position et son onglet', async () => {
+        setLibrary();
+        activeTabStore.set('stats');
+        openPositionIDs([3, 1], { comeBack: true });
+        expect(get(positionsStore).ids).toEqual([3, 1]);
+        expect(get(activeTabStore)).toBe('analysis');
+        expect(await leaveSubSearchResults()).toBe(true);
+        expect(get(positionsStore).ids).toEqual([1, 2, 3]);
+        expect(get(currentPositionIndexStore)).toBe(1);
+        expect(get(positionStore).id).toBe(2);
+        expect(get(activeTabStore)).toBe('stats');
+        expect(await leaveSubSearchResults()).toBe(false);
+    });
+
+    test('le match au coup laissé, même après un second résultat', async () => {
+        setMatch(2);
+        openPositionIDs([3], { comeBack: true });
+        openPositionIDs([1, 2], { comeBack: true });
+        expect(get(statusBarModeStore)).toBe(MODE.NORMAL);
+        expect(await leaveSubSearchResults()).toBe(true);
+        expect(get(statusBarModeStore)).toBe(MODE.MATCH);
+        expect(get(matchContextStore)).toMatchObject({ matchID: 7, currentIndex: 2 });
+        expect(get(positionStore).id).toBe(103);
+    });
+
+    test('une autre liste ouverte depuis oublie le retour', async () => {
+        setLibrary();
+        openPositionIDs([3], { comeBack: true });
+        openPositionIDs([1, 2]);
+        expect(await leaveSubSearchResults()).toBe(false);
+    });
+
+    test('la liste ouverte porte son nom, jamais celui de la recherche d’avant', () => {
+        setLibrary();
+        lastSearchStore.set({ command: 's E>100', position: '{}' });
+        openPositionIDs([3, 1], { label: 'Ann – Bob · Refusées' });
+        expect(get(lastSearchStore)).toBeNull();
+        expect(openedListLabel()).toBe('Ann – Bob · Refusées');
+        positionsStore.setIds([1]);
+        expect(openedListLabel()).toBe('');
     });
 });

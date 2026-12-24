@@ -8,6 +8,8 @@
  * `ss` and session restore.
  */
 
+import { lastSearchStore } from '../stores/searchHistoryStore.js';
+import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { listOriginStore, LIBRARY_ORIGIN } from '../stores/listOriginStore.js';
 import { get } from 'svelte/store';
 // NOTE: these UI messages are translated at emission time via the non-reactive
@@ -27,7 +29,7 @@ import { currentPositionIndexStore } from '../stores/uiStore.js';
 import { tournamentOpenRequestStore, tournamentIDsFilterStore } from '../stores/tournamentStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { statsFilterStore, statsTabStore, initStatsFilter, patchStatsFilter, playerTableFilterStore, drillDownFilter } from '../stores/statsStore.js';
-import { leaveStudiedModeForList, forgetSubSearchOrigin } from './modeMachine.js';
+import { leaveStudiedModeForList, forgetSubSearchOrigin, photographList, returnTo } from './modeMachine.js';
 
 /**
  * Push a list of position IDs into the analysis view.
@@ -60,9 +62,13 @@ export async function loadPositionsFromSelection(ids, { focusIndex = 0 } = {}) {
  * Open exactly these positions, in this order, without a round trip through the search: a
  * list of any length (a Maintenance count), where a filter's CSV restriction would not hold.
  *
+ * With `comeBack`, Escape then returns to what was on screen, and to the library group `fromGroup`
+ * when the positions are another library's.
+ *
  * @param {number[]} ids
+ * @param {{ comeBack?: boolean, fromGroup?: number, label?: string }} [options] label names the list
  */
-export function openPositionIDs(ids) {
+export function openPositionIDs(ids, { comeBack = false, fromGroup, label = '' } = {}) {
     if (!get(databasePathStore)) {
         statusBarTextStore.set(tMsg('commands.noDatabaseLoaded'));
         return;
@@ -71,7 +77,19 @@ export function openPositionIDs(ids) {
         statusBarTextStore.set(tMsg('commands.noPositionsFound'));
         return;
     }
+    const origin = comeBack ? photographList() : null;
     showPositionIDs(ids, 0);
+    named = { ids, label };
+    if (origin) returnTo(fromGroup ? { ...origin, group: fromGroup } : origin, ids);
+}
+
+/** The last list opened by its ids, and its name. */
+let named = { ids: /** @type {number[]} */ ([]), label: '' };
+
+/** What the list on screen was opened as, '' when it came another way. */
+export function openedListLabel() {
+    const shown = get(positionsStore)?.ids ?? [];
+    return shown.length === named.ids.length && shown.every((id, i) => id === named.ids[i]) ? named.label : '';
 }
 
 /**
@@ -82,6 +100,9 @@ function showPositionIDs(ids, focusIndex) {
     // Out of MATCH first: there the board ignores the index set below.
     leaveStudiedModeForList();
     forgetSubSearchOrigin();
+    // The list no longer comes from the last search: nothing is to be named after it.
+    lastSearchStore.set(null);
+    searchEmptyStore.set(false);
     positionsStore.setIds(Array.isArray(ids) ? ids : []);
     listOriginStore.set(LIBRARY_ORIGIN);
 

@@ -19,6 +19,8 @@ export function AnalysisEngines():Promise<Array<gui.AnalysisEngine>>;
 
 export function AnalysisIDs(arg1:number,arg2:string):Promise<Array<number>>;
 
+export function AnalysisNatures(arg1:Array<number>):Promise<Record<string, number>>;
+
 export function AnalysisScopeIDs(arg1:gui.AnalysisRequest):Promise<Array<number>>;
 
 export function ArkID(arg1:domain.Position,arg2:boolean):Promise<string>;
@@ -105,6 +107,8 @@ export function ExportIssuerIdentity(arg1:string):Promise<string>;
 
 export function FolderWatchStatus():Promise<gui.WatchStatus>;
 
+export function ForgetAnalysis(arg1:number):Promise<void>;
+
 export function GammonNetBatchRunning():Promise<boolean>;
 
 export function GenerateBearoffQuestion(arg1:race.BearoffRequest):Promise<race.BearoffQuestion>;
@@ -128,6 +132,8 @@ export function ImportFiles(arg1:Array<string>,arg2:boolean):Promise<gui.ImportF
 export function ImportFilesIn(arg1:number,arg2:Array<string>,arg3:string):Promise<gui.ImportFilesSummary>;
 
 export function ImportIssuerIdentity(arg1:string,arg2:string):Promise<domain.IssuerIdentityInfo>;
+
+export function InterruptedAnalyses():Promise<Array<gui.InterruptedAnalysis>>;
 
 export function IsBlunderDBArchive(arg1:string):Promise<boolean>;
 
@@ -226,6 +232,8 @@ export function RemoveJob(arg1:number):Promise<void>;
 export function RepairVideoMux(arg1:string):Promise<gui.VideoRepair>;
 
 export function RestartAnalysis(arg1:number):Promise<number>;
+
+export function ResumeAnalysis(arg1:number):Promise<number>;
 
 export function ResumeJob(arg1:number):Promise<void>;
 

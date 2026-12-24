@@ -162,6 +162,7 @@ func (a *App) EnsureBearoffTables() {
 			if ctx.Err() != nil {
 				return
 			}
+			task.Relabel(d.String())
 			task.Progress(i, len(missing))
 			if err = a.generateOne(ctx, dir, d, DefaultBearoffCores(0)); err != nil {
 				if ctx.Err() == nil { // a real failure, not a cancellation
@@ -169,6 +170,7 @@ func (a *App) EnsureBearoffTables() {
 				}
 				return
 			}
+			task.Progress(i+1, len(missing))
 		}
 	}()
 }

@@ -105,23 +105,7 @@ func (s *syncState) store(m map[string]syncEntry) error {
 	if err != nil {
 		return err
 	}
-	path := s.file()
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), "sync-state-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(raw); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), path)
+	return replaceFile(s.file(), raw)
 }
 
 // syncKey names one library's exchange with one server: the cursors are

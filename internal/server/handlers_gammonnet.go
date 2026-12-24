@@ -306,7 +306,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			case err != nil:
 				oc = batch.Failed
 			case analysis == nil:
-				oc = batch.Refused
+				oc, why = batch.Refused, analyst.ReasonNoMove
 			}
 			if oc == batch.Refused && !known {
 				s.refused.Note(scope, pos, mine, metID, why)
@@ -319,7 +319,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		close(results)
 	}()
 
-	var done, evaluated, recourse, refused, failed int
+	var done, evaluated, recourse, refused, failed, noMove int
 	var refusals analyst.Refusals
 	var record batch.Record
 	for res := range results {
@@ -341,6 +341,10 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 				recourse++
 			}
 		case batch.Refused:
+			if res.reason == analyst.ReasonNoMove {
+				noMove++
+				break
+			}
 			refused++
 			if !res.known {
 				refusals.Count(res.reason)
@@ -356,7 +360,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		// Monotone over positions PROCESSED, refused and failed included: a
 		// sweep with unevaluable positions must still visibly reach total.
 		done++
-		progress.Done, progress.Evaluated, progress.Refused, progress.Failed = done, evaluated, refused, failed
+		progress.Done, progress.Evaluated, progress.Refused, progress.Failed, progress.NoMove = done, evaluated, refused, failed, noMove
 		s.sweeps.set(scope, progress)
 		emit(map[string]any{"event": "progress", "done": done, "total": total})
 	}
@@ -379,7 +383,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": recourse,
 			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
 			"refusedRange": refusals.RefusedRange, "refusedMixed": counts.RefusedMixed,
-			"failed": failed, "failedReason": counts.FailedReason,
+			"failed": failed, "failedReason": counts.FailedReason, "noMove": noMove,
 		}
 	}
 	if ctx.Err() != nil {

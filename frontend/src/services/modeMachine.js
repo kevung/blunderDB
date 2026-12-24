@@ -114,7 +114,10 @@ const NO_MATCH_CONTEXT = Object.freeze({
  *               or { mode: MATCH, matchContext, resultIds }. The way back is
  *               offered only while `resultIds` is still the list shown. A
  *               sub-search inside those results keeps it; a library search,
- *               reload, or opened match/collection drops it.
+ *               reload, or opened match/collection drops it. The result of an
+ *               analysis takes the same slot (photographList), from any list:
+ *               { mode: NORMAL, list, positionIndex, position, … } too, with the
+ *               tab left and the library group to come back to.
  */
 /**
  * Annotated because every slot starts `null`, which the checker would infer.
@@ -313,6 +316,43 @@ export function noteSubSearchOrigin(isSubSearch, resultIds) {
     return savedContext.beforeSubSearch?.mode ?? null;
 }
 
+/**
+ * What a list opened from elsewhere can give way to on Escape: the match, the collection or the
+ * list on screen, its tab and its library group. Taken before anything is changed; results
+ * already on screen keep the way back they have.
+ */
+export function photographList() {
+    if (subSearchResultsOnScreen()) return savedContext.beforeSubSearch;
+    const tab = get(activeTabStore);
+    const mode = currentMode();
+    // Behind a scratch board, whose tab comes back and enters its mode anew.
+    const behind = mode === MODE.EVAL ? savedContext.beforeEval : mode === MODE.TRANSCRIBE ? savedContext.beforeTranscribe : null;
+    if (behind?.mode === MODE.MATCH && behind.matchContext?.isMatchMode) return { mode: MODE.MATCH, matchContext: { ...behind.matchContext }, tab };
+    const studied = subSearchOriginNow();
+    if (studied) return { ...studied, tab };
+    const positionIndex = get(currentPositionIndexStore);
+    const onScreen = mode === MODE.NORMAL ? get(positionStore) : positionsStore.peek(positionIndex);
+    return {
+        mode: get(activeCollectionStore) ? MODE.COLLECTION : MODE.NORMAL,
+        collection: get(activeCollectionStore),
+        list: positionsStore.snapshotList(),
+        positionIndex,
+        position: onScreen ? JSON.parse(JSON.stringify(onScreen)) : null,
+        listOrigin: get(listOriginStore),
+        search: getSearchState(),
+        lastSearch: get(lastSearchStore),
+        tab
+    };
+}
+
+/**
+ * Makes Escape give the list on screen up for `origin`.
+ * @param {any} origin photographList's @param {number[]} resultIds the list shown now
+ */
+export function returnTo(origin, resultIds) {
+    savedContext.beforeSubSearch = { ...origin, resultIds: [...resultIds] };
+}
+
 /** Forget where a sub-search came from: the list it could return to is gone. */
 export function forgetSubSearchOrigin() {
     savedContext.beforeSubSearch = null;
@@ -349,15 +389,31 @@ export async function leaveSubSearchResults() {
         statusBarModeStore.set(MODE.MATCH);
         const movePos = saved.matchContext.movePositions?.[saved.matchContext.currentIndex];
         if (movePos) await showPosition(movePos.position);
+        await returnToPlace(saved);
         return true;
     }
 
     activeCollectionStore.set(saved.collection);
-    statusBarModeStore.set(MODE.COLLECTION);
+    statusBarModeStore.set(saved.mode);
+    if (saved.mode === MODE.NORMAL) {
+        setSearchState(saved.search);
+        lastSearchStore.set(saved.lastSearch);
+        listOriginStore.set(saved.listOrigin);
+    }
     positionsStore.restoreList(saved.list);
     currentPositionIndexStore.set(saved.positionIndex);
     if (saved.position) await showPosition(saved.position);
+    await returnToPlace(saved);
     return true;
+}
+
+/** The tab, then the library group, a photographed list was left from. @param {{ tab?: string, group?: number }} saved */
+async function returnToPlace({ tab, group }) {
+    if (tab) activeTabStore.set(tab);
+    if (!group) return;
+    // Imported here: the groups load this module.
+    const { activateGroup } = await import('../stores/libraryGroupStore.js');
+    await activateGroup(group);
 }
 
 async function persistLastVisitedMatchPosition() {

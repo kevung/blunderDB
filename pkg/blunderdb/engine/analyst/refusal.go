@@ -6,7 +6,8 @@ import (
 )
 
 // Reason says what an engine lacks to value a position, as a value a caller can
-// translate: gammonNet evaluates what one of them names, save ReasonMixed. "" is the engine's own
+// translate: gammonNet evaluates what one of them names, save ReasonMixed and
+// ReasonNoMove. "" is the engine's own
 // words alone, for what no engine of this build evaluates.
 type Reason string
 
@@ -22,6 +23,9 @@ const (
 	// sources were not kept, where no engine's verdict may enter
 	// (engine.MixesEngines). gammonNet's neither.
 	ReasonMixed Reason = "mixed"
+	// ReasonNoMove: the roll has no legal play. Nothing is lacking, there is
+	// nothing to decide, and no refusal is counted.
+	ReasonNoMove Reason = "no-move"
 )
 
 // Refusal is an engine declining a position: ErrNotEvaluable, with its reason.

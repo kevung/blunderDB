@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC calculé depuis la table {domain} : un pion est hors du jan."
     },
     "jobs": {
+        "locked": "un autre programme tient la bibliothèque verrouillée",
         "disturbed": "un autre programme modifie les fichiers de la bibliothèque",
         "busy": "Base occupée : {job} en cours",
         "maintenance": "une opération de maintenance",
@@ -4126,6 +4127,14 @@
         "failed": "Analyse impossible : {error}"
     },
     "calculs": {
+        "chipLast": "Dernière analyse",
+        "analyses": "Analyses",
+        "services": "Service",
+        "interrupted": "Interrompues",
+        "paused": "En pause",
+        "noMove": "Sans coup légal",
+        "positions": "{n} positions",
+        "chipInterrupted": "Analyses à reprendre : {n}",
         "restart": "Relancer",
         "evaluated": "Analysées",
         "recourse": "Par gammonNet",

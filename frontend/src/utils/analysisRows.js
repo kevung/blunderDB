@@ -5,6 +5,7 @@
 // Pure: no store, no DOM, no i18n import — `t` is a parameter, so the canvas (`translate`) and
 // a component (`$t`) get identical labels.
 
+import { engineAt, engineName } from './engineLabel.js';
 import { depthText } from './depthLabel.js';
 import { CUBE_OPTIONS, DECISION_STATE } from './cubeDecision.js';
 
@@ -17,12 +18,12 @@ import { CUBE_OPTIONS, DECISION_STATE } from './cubeDecision.js';
  * A cube Decision (utils/cubeDecision.js): the one shape every regime's verdict takes.
  * @typedef {{ state: string, options: CubeOption[], verdict?: string | null, verdictText?: string, best: string | null, refusal?: { reason: string, engine: string } }} CubeDecision
  */
-/** @typedef {{ label: string, cells: string[] }} TableRow */
+/** @typedef {{ label: string, cells: string[], title?: string }} TableRow */
 /** @typedef {{ key: string, label: string, cells: string[], highlight: boolean, best: boolean }} CubeRow */
 /** @typedef {{ label: string, text: string, unavailable: boolean }} CubeVerdict */
 /** @typedef {{ header: string[], rows: TableRow[] }} FactRows */
 /** @typedef {{ columns: string[], header: string[], headerTitles: string[], baseline: TableRow | null, rows: CheckerRow[] }} CheckerRowSet */
-/** @typedef {{ key: string | number, move: CheckerMove, label: string, cells: (string | null)[], highlight: boolean }} CheckerRow */
+/** @typedef {{ key: string | number, move: CheckerMove, label: string, cells: (string | null)[], highlight: boolean, engineTitle?: string }} CheckerRow */
 /**
  * The pre-roll vector shown above a candidate list.
  * @typedef {{ cubelessEquity?: number, playerWinChance?: number, playerGammonChance?: number, playerBackgammonChance?: number, opponentWinChance?: number, opponentGammonChance?: number, opponentBackgammonChance?: number }} ChanceVector
@@ -182,9 +183,12 @@ export function cubeRows(decision, { t, cubeValue = 0, isPlayedCubeAction = () =
  * @returns {TableRow[]}
  */
 export function cubeInfoRows(cubeAnalysis, { t, engineFallback = '' }) {
+    const version = cubeAnalysis?.analysisEngine || engineFallback || '';
+    const engine = engineAt(version, cubeAnalysis?.analysisDepth);
     return [
         { label: t('analysis.analysisDepth'), cells: [depthText(cubeAnalysis?.analysisDepth)] },
-        { label: t('analysis.engine'), cells: [cubeAnalysis?.analysisEngine || engineFallback || ''] }
+        // The build stays within reach, in the tooltip.
+        { label: t('analysis.engine'), cells: [engine], ...(engine === version ? {} : { title: version }) }
     ];
 }
 
@@ -454,7 +458,8 @@ export function checkerRows(moves, { t, isPlayedMove = () => false, showProvenan
             key: move.index ?? move.move,
             move,
             label: moveLabel(move.move),
-            cells: [formatEquity(move.equity) ?? DASH, formatEquity(move.equityError ?? 0), ...chances(move), ...provenance([depthText(move.analysisDepth), move.analysisEngine ?? ''])],
+            cells: [formatEquity(move.equity) ?? DASH, formatEquity(move.equityError ?? 0), ...chances(move), ...provenance([depthText(move.analysisDepth), engineName(move.analysisEngine)])],
+            engineTitle: engineName(move.analysisEngine) === (move.analysisEngine ?? '') ? undefined : move.analysisEngine,
             highlight: isPlayedMove(move)
         }))
     };

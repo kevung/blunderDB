@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -27,12 +28,13 @@ import (
 // every method of *Database is bound to the frontend. The GammonNet methods are
 // the same batch at a number of plies.
 
-// CountPositionsWithoutAnalysis reports how many positions have no analysis
-// row, or only an empty one — the batch's known-in-advance total.
+// CountPositionsWithoutAnalysis reports how many positions lack an analysis
+// (batch.Unanalysed) — the batch's known-in-advance total.
 func (d *Database) CountPositionsWithoutAnalysis() (int, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
-	return d.store.Analyses().CountWithoutAnalysis(context.Background(), "")
+	ids, err := batch.Unanalysed(context.Background(), d.store, "")
+	return len(ids), err
 }
 
 // AnalysisRun is one batch: what it works on, the engine that evaluates it and
@@ -50,6 +52,8 @@ type AnalysisRun struct {
 	Progress func(done, total int)
 	// Record, when not nil, receives the outcome of each position.
 	Record *batch.Record
+	// Pace, when not nil, times the evaluations.
+	Pace *batch.Pace
 }
 
 // Analyze runs r on the open library. The job slot comes first: a queued batch
@@ -171,6 +175,8 @@ type GammonNetBatchSummary struct {
 	Evaluated int
 	Refused   int
 	Failed    int
+	// NoMove is the rolls without a legal play: nothing to evaluate.
+	NoMove int
 	// Recourse is how many of Evaluated gammonNet evaluated because the default
 	// engine, which no one chose, declined them.
 	Recourse int
@@ -184,14 +190,15 @@ func (s *GammonNetBatchSummary) Add(o GammonNetBatchSummary) {
 	s.Evaluated += o.Evaluated
 	s.Refused += o.Refused
 	s.Failed += o.Failed
+	s.NoMove += o.NoMove
 	s.Recourse += o.Recourse
 	s.Refusals.Add(o.Refusals)
 }
 
-// Processed is Evaluated+Refused+Failed — the positions this run actually
+// Processed is Evaluated+Refused+Failed+NoMove — the positions this run actually
 // looked at, the number progress reporting counts up to.
 func (s GammonNetBatchSummary) Processed() int {
-	return s.Evaluated + s.Refused + s.Failed
+	return s.Evaluated + s.Refused + s.Failed + s.NoMove
 }
 
 // gammonNetBatchResult is one position's outcome on its way from a worker
@@ -239,6 +246,8 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 	for i := range loaded {
 		positionsByID[loaded[i].ID] = &loaded[i]
 	}
+	r.Pace.Plan(loaded)
+	defer r.Pace.Stop()
 
 	played, err := storage.PlayedCheckerMoves(ctx, d.store, "", ids, d.mu.RLocker())
 	if err != nil {
@@ -330,6 +339,7 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 				var analysis *PositionAnalysis
 				var why analyst.Reason
 				known := false
+				began := time.Now()
 				if pos != nil {
 					why, known = work.Refuses(id)
 				}
@@ -342,6 +352,7 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 				}
 				ownUnbind()
 				release()
+				spent := time.Since(began)
 				if analyst.IsCanceled(err) {
 					return // not a failure: the position is picked up on the next run
 				}
@@ -355,7 +366,14 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 					outcome = batch.Failed
 					slog.Warn("analysis batch: evaluating a position failed", "engine", eng.Identity().Version, "position_id", id, "error", err)
 				case analysis == nil:
-					outcome = batch.Refused
+					outcome, why = batch.Refused, analyst.ReasonNoMove
+				}
+				if pos != nil {
+					if outcome == batch.Evaluated {
+						r.Pace.Took(*pos, spent)
+					} else {
+						r.Pace.Skipped(*pos)
+					}
 				}
 				if outcome == batch.Refused && !known {
 					refused.Note(library, *pos, mine, metID, why)
@@ -391,6 +409,10 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 				summary.Recourse++
 			}
 		case batch.Refused:
+			if res.reason == analyst.ReasonNoMove {
+				summary.NoMove++
+				break
+			}
 			summary.Refused++
 			if !res.known {
 				summary.Refusals.Count(res.reason)
@@ -447,7 +469,7 @@ func analyzeOne(pos *Position, ev analyst.Evaluator, met *engine.MET, settings a
 func (d *Database) CountMatchPositionsToAnalyze(matchID int64) (int, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
-	ids, err := d.store.Analyses().WithoutAnalysisIDsInMatch(context.Background(), "", matchID)
+	ids, err := batch.UnanalysedInMatch(context.Background(), d.store, "", matchID)
 	return len(ids), err
 }
 

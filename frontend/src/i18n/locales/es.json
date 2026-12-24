@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC leído de la tabla {domain}: una ficha está fuera del cuadro."
     },
     "jobs": {
+        "locked": "otro programa mantiene bloqueada la biblioteca",
         "disturbed": "otro programa modifica los archivos de la biblioteca",
         "busy": "Base de datos ocupada: {job} en curso",
         "maintenance": "una operación de mantenimiento",
@@ -4126,6 +4127,14 @@
         "failed": "Análisis imposible: {error}"
     },
     "calculs": {
+        "chipLast": "Último análisis",
+        "analyses": "Análisis",
+        "services": "Servicio",
+        "interrupted": "Interrumpidos",
+        "paused": "En pausa",
+        "noMove": "Sin jugada legal",
+        "positions": "{n} posiciones",
+        "chipInterrupted": "Análisis por reanudar: {n}",
         "restart": "Relanzar",
         "evaluated": "Analizadas",
         "recourse": "Por gammonNet",

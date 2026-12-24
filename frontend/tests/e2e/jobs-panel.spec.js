@@ -1,9 +1,8 @@
 /**
  * jobs-panel.spec.js
  *
- * Le panneau Calculs garde son en-tête en place et défile par une seule zone, sans
- * défilement horizontal, qu'il soit large (une ligne par tâche, colonnes alignées d'un groupe
- * à l'autre) ou étroit (deux lignes).
+ * Le volet Calculs se range à côté du plateau, qui reste utilisable ; il garde son en-tête en
+ * place et défile par une seule zone, sans défilement horizontal, sur un écran large ou étroit.
  */
 
 import { test, expect } from '@playwright/test';
@@ -40,14 +39,14 @@ for (const [width, height] of [
         await installWailsMock(page, openLibraryMock({ app: { ListJobs: jobs, JobCores: { used: 3, total: 8 } } }));
         await page.goto('/');
         await page.getByTestId('jobs-chip').click();
-        const toggle = page.getByTestId('jobs-ended-toggle');
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        await toggle.click();
+        const toggles = page.getByTestId('jobs-ended-toggle');
+        await expect(toggles).toHaveCount(2);
+        for (const toggle of await toggles.all()) if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
         await expect(page.getByTestId('job-row')).toHaveCount(39);
 
         const scrolling = await page.evaluate(() => {
-            const overlay = /** @type {HTMLElement} */ (document.querySelector('.modal-overlay'));
-            return [overlay, ...overlay.querySelectorAll('*')]
+            const panel = /** @type {HTMLElement} */ (document.querySelector('[data-testid="jobs-panel"]'));
+            return [panel, ...panel.querySelectorAll('*')]
                 .filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY))
                 .map((e) => /** @type {HTMLElement} */ (e).dataset.testid || e.className);
         });
@@ -61,13 +60,26 @@ for (const [width, height] of [
         expect(outside).toBe(0);
         await expect(page.getByTestId('jobs-head')).toBeInViewport();
 
-        if (width >= 1024) {
-            const columns = await page.evaluate(() =>
-                ['job-library', 'job-count'].map(
-                    (id) => new Set([...document.querySelectorAll(`[data-testid="${id}"]`)].map((e) => Math.round(e.getBoundingClientRect()[id === 'job-count' ? 'right' : 'left']))).size
-                )
-            );
-            expect(columns).toEqual([1, 1]);
-        }
+        // The page itself never overflows, and the board keeps its place beside the panel.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await expect(page.locator('.modal-overlay')).toHaveCount(0);
     });
 }
+
+test('the board answers while the panel is open', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await installWailsMock(page, openLibraryMock({ app: { ListJobs: jobs, JobCores: { used: 3, total: 8 } } }));
+    await page.goto('/');
+    await page.getByTestId('jobs-chip').click();
+    const panel = page.getByTestId('jobs-panel');
+    await expect(panel).toBeVisible();
+    await expect(page.getByTestId('jobs-analyses').getByTestId('job-row').first()).toContainText('Position 3');
+
+    const [board, drawer] = [await page.locator('#backgammon-board').boundingBox(), await panel.boundingBox()];
+    expect(board && drawer && board.x + board.width <= drawer.x + 1).toBe(true);
+    const status = page.getByTestId('status-bar');
+    await expect(status).toContainText('3 / 3');
+    await page.keyboard.press('ArrowLeft');
+    await expect(status).toContainText('2 / 3');
+    await expect(panel).toBeVisible();
+});

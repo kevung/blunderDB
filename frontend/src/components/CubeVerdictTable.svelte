@@ -70,7 +70,7 @@
             {#each info as row (row.label)}
                 <tr>
                     <th>{row.label}</th>
-                    <td>{row.cells[0]}</td>
+                    <td title={row.title}>{row.cells[0]}</td>
                 </tr>
             {/each}
         </tbody>

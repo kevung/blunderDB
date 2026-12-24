@@ -15,6 +15,8 @@ type sweepProgress struct {
 	Evaluated int    `json:"evaluated"`
 	Refused   int    `json:"refused"`
 	Failed    int    `json:"failed"`
+	// NoMove is the rolls without a legal play.
+	NoMove int `json:"noMove"`
 }
 
 // sweepBoard keeps the latest sweepProgress per tenant. It is the only state

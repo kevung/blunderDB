@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "{domain} の表から求めた EPC。駒が内奥の外にあります。"
     },
     "jobs": {
+        "locked": "別のプログラムがライブラリをロックしています",
         "disturbed": "別のプログラムがライブラリのファイルを変更しています",
         "busy": "データベース使用中：{job}を実行中",
         "maintenance": "メンテナンス処理",
@@ -4126,6 +4127,14 @@
         "failed": "解析できません: {error}"
     },
     "calculs": {
+        "chipLast": "最後の解析",
+        "analyses": "解析",
+        "services": "サービス",
+        "interrupted": "中断",
+        "paused": "一時停止中",
+        "noMove": "合法手なし",
+        "positions": "{n} 局面",
+        "chipInterrupted": "再開できる解析: {n}",
         "restart": "再実行",
         "evaluated": "解析済み",
         "recourse": "gammonNet による",

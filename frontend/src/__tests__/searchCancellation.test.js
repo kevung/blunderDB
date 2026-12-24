@@ -87,6 +87,15 @@ describe('la recherche se montre avant d’être comptée', () => {
         expect(isSearching()).toBe(false);
     });
 
+    test('une recherche qui trouve efface « aucune position » de la précédente', async () => {
+        bindings.SearchPositionIDs.mockResolvedValueOnce([]);
+        await loadPositionsByFilters({});
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'status.noMatchingPositions' });
+        bindings.SearchPositionIDs.mockResolvedValueOnce([1, 2]);
+        await loadPositionsByFilters({});
+        expect(get(statusBarTextStore)).toBe('');
+    });
+
     test('une fenêtre courte est la liste entière : pas de compte', async () => {
         bindings.SearchPositionIDs.mockResolvedValue([7, 8]);
         await loadPositionsByFilters({});

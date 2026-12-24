@@ -203,26 +203,34 @@ suivantes:
   Calculs. « Analyses finies : 1 » la remplace tant que le résultat d'une analyse
   n'a pas été regardé dans le panneau.
 
+  « Dernière analyse » reste ensuite, tant que le panneau garde ce résultat ; « Analyses à reprendre : 1 »
+  annonce celles que la fermeture de l'application a arrêtées.
+
 .. note:: Dans le cas de positions issues d'une recherche par l'utilisateur, le
    nombre de positions indiqué dans la barre d'état correspond au nombre de
    positions filtrées.
 
 .. _manuel_calculs:
 
-Le panneau **Calculs** range les tâches de toutes les bibliothèques en trois
-groupes : *En cours*, *En attente*, *Terminés*. Chaque ligne donne le genre de
-la tâche, son objet, la bibliothèque qui la porte (pastille de la couleur de son
+Le panneau **Calculs** s'ouvre à droite du plateau, qui reste utilisable. Il se ferme par sa croix,
+un second clic sur la puce ou ÉCHAP. Il range les tâches de toutes les bibliothèques en deux
+parties : les *Analyses* (analyses et rollouts) et le *Service* (import, export, maintenance…),
+la plus récente en haut.
+
+Chaque ligne donne la tâche, son état, la bibliothèque qui la porte (pastille de la couleur de son
 groupe), une barre de progression et le compteur « fait / total », qui ouvre la
 bibliothèque de la tâche. Une tâche en cours se met en *Pause* (et se
-*Reprend*) quand elle le permet — une analyse gammonNet, un rollout —, et
+*Reprend*) quand elle le permet, et
 s'*Annule* quand elle peut s'arrêter ; une tâche d'import réduite se rouvre par
 *Afficher*. Une tâche en attente *Monte*, *Descend* dans la file de sa
-bibliothèque ou se *Retire* ; mise en pause, elle reste dans *En attente*,
-marquée *Pause*, avec *Reprendre*. Une tâche terminée dit son issue (*Fini*,
+bibliothèque ou se *Retire*. Une analyse *En pause* laisse passer les suivantes ; un lot de
+rollouts en pause garde la bibliothèque. Une tâche terminée dit son issue (*Fini*,
 *Fini, avec des échecs*, *Rien d'analysé*, *Annulé*, *Erreur*) et se *Retire* de la liste. *Tout en pause* met en pause
 les tâches en attente et celles des tâches en cours qui le permettent ; le
 bouton devient alors *Tout reprendre*. La liste vit le temps de la session.
-ÉCHAP ferme le panneau.
+
+Une analyse porte dès son lancement le nom de sa portée — le match, le tournoi, la recherche ou le
+nombre de positions — et, pendant qu'elle court, sa vitesse et le temps restant.
 
 Une analyse donne sous sa ligne son moteur, son niveau et ce qu'elle a fait :
 positions *Analysées*, *Par gammonNet* (celles que Grebe a refusées), *Erreurs* (parmi elles, celles où une décision jouée dans
@@ -231,6 +239,13 @@ moteur, avec leur motif, *Échouées*, avec la raison du dernier échec. Chaque 
 l'analyse, une fois finie ou après son annulation ; les erreurs se comptent
 quand elle s'arrête. Une tâche en erreur affiche sa raison. *Relancer* reprend ce
 qu'une analyse annulée, en erreur, refusée ou en partie échouée a laissé.
+
+*Sans coup légal* compte à part les jets où il n'y a rien à jouer. Des positions ouvertes par un
+compte, ÉCHAP ramène à la liste, à la position et à l'onglet d'où l'on vient.
+
+Une analyse que la fermeture de l'application a arrêtée se retrouve sous *Interrompues* à la
+réouverture de sa bibliothèque : *Reprendre* continue avec ce qui manque encore, *Retirer*
+l'efface. Cette liste reste sur le poste ; la bibliothèque n'en garde rien.
 
 Le groupe *Terminés* reste replié tant qu'une tâche est en cours ou en attente ;
 son titre le déplie ou le replie, *Effacer* retire toutes les tâches terminées.
@@ -928,7 +943,7 @@ statistiques se lance tout seul, à l'ouverture.
 
 * **Positions sans analyse** — les positions qui ne portent aucune analyse ;
   l'action est l'analyse par lot décrite plus bas. Les positions que
-  le moteur refuse d'évaluer (une danse, un score hors de la table de match)
+  le moteur refuse d'évaluer (un score hors de la table de match)
   restent dans ce compte, qui n'atteint donc pas forcément zéro.
 * **Analyses périmées** — décrites plus bas.
 * **Matchs sans statistiques** — les matchs dont les statistiques ne sont pas
@@ -1080,6 +1095,9 @@ nombres s'affichent, et chacun ouvre ses positions ; quand tout porte déjà une
 cochée d'avance. Entrée lance l'analyse. La durée
 annoncée vient du dernier lot fait sur ce poste avec ce moteur et ce niveau ;
 sans mesure, rien ne s'affiche.
+
+La durée suit la nature des positions : contact ou course, pions ou videau. Dans un match, une position
+sans analyse propose *Analyser le match…* à la place du résultat.
 
 .. _rollout_reglage:
 

@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC luettu taulukosta {domain}: nappula on kotialueen ulkopuolella."
     },
     "jobs": {
+        "locked": "toinen ohjelma pitää kirjastoa lukittuna",
         "disturbed": "toinen ohjelma muuttaa kirjaston tiedostoja",
         "busy": "Tietokanta varattu: {job} käynnissä",
         "maintenance": "huoltotoimenpide",
@@ -4126,6 +4127,14 @@
         "failed": "Analyysi ei onnistu: {error}"
     },
     "calculs": {
+        "chipLast": "Viimeisin analyysi",
+        "analyses": "Analyysit",
+        "services": "Palvelu",
+        "interrupted": "Keskeytyneet",
+        "paused": "Tauolla",
+        "noMove": "Ei laillista siirtoa",
+        "positions": "{n} asemaa",
+        "chipInterrupted": "Jatkettavia analyyseja: {n}",
         "restart": "Käynnistä uudelleen",
         "evaluated": "Analysoitu",
         "recourse": "gammonNetin tekemät",

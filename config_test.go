@@ -824,30 +824,29 @@ func TestAnalysisEngineSettings(t *testing.T) {
 	}
 }
 
-// A speed measured is kept by engine and level, and only a speed is kept.
+// A speed measured is kept by engine, level and nature, and only a speed is kept.
 func TestAnalysisRates(t *testing.T) {
 	isolateXDGConfig(t)
 	c := NewConfig()
-	if got := c.GetAnalysisRate("Grebe", "Smart"); got != 0 {
-		t.Errorf("a rate nobody measured: %v", got)
-	}
 	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		if err := c.SaveAnalysisRate("Grebe", "Smart", bad); err == nil {
+		if err := c.SaveAnalysisRates("Grebe", "Smart", map[string]float64{"race": bad}); err == nil {
 			t.Errorf("%v was saved as a speed", bad)
 		}
 	}
-	if err := c.SaveAnalysisRate("Grebe", "Smart", 12.5); err != nil {
-		t.Fatal(err)
+	for _, rates := range []map[string]float64{{"race": 12.5, "contact": 3}, {"contact": 4}} {
+		if err := c.SaveAnalysisRates("Grebe", "Smart", rates); err != nil {
+			t.Fatal(err)
+		}
 	}
 	loaded := NewConfig()
 	if _, err := loaded.LoadConfig(); err != nil {
 		t.Fatal(err)
 	}
-	if got := loaded.GetAnalysisRate("Grebe", "Smart"); got != 12.5 {
-		t.Errorf("the rate of Grebe Smart = %v, want 12.5", got)
+	if got := loaded.GetAnalysisRates("Grebe", "Smart"); len(got) != 2 || got["race"] != 12.5 || got["contact"] != 4 {
+		t.Errorf("the rates of Grebe Smart = %v", got)
 	}
-	if got := loaded.GetAnalysisRate("Grebe", "Quick"); got != 0 {
-		t.Errorf("another level has the rate of Smart: %v", got)
+	if got := loaded.GetAnalysisRates("Grebe", "Quick"); len(got) != 0 {
+		t.Errorf("another level has the rates of Smart: %v", got)
 	}
 }
 

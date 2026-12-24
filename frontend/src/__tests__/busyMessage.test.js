@@ -10,7 +10,7 @@ vi.mock('../i18n', () => ({
     }
 }));
 
-const { busyMessage } = await import('../utils/busyMessage.js');
+const { busyMessage, failureText } = await import('../utils/busyMessage.js');
 
 describe('busyMessage', () => {
     it('names each job code Go refuses with', () => {
@@ -22,5 +22,9 @@ describe('busyMessage', () => {
     it('leaves any other message to its caller', () => {
         expect(busyMessage('database is read-only')).toBeNull();
         expect(busyMessage(undefined)).toBeNull();
+    });
+
+    it('says a locked library in words', () => {
+        expect(failureText('sqlite: begin tx: database is locked (5) (SQLITE_BUSY)')).toBe('un autre programme tient la bibliothèque verrouillée');
     });
 });

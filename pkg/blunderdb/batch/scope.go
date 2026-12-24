@@ -244,13 +244,50 @@ func within(ids []int64, reach map[int64]struct{}) []int64 {
 func (s Scope) missing(ctx context.Context, st storage.Storage, tenant string, reach map[int64]struct{}) ([]int64, error) {
 	// One match has an index of its own; anything else scans the ids.
 	if len(s.Matches) == 1 {
-		return st.Analyses().WithoutAnalysisIDsInMatch(ctx, tenant, s.Matches[0])
+		return UnanalysedInMatch(ctx, st, tenant, s.Matches[0])
 	}
 	if reach != nil && len(reach) == 0 {
 		return nil, nil
 	}
-	ids, err := st.Analyses().WithoutAnalysisIDs(ctx, tenant)
+	ids, err := Unanalysed(ctx, st, tenant)
 	return within(ids, reach), err
+}
+
+// Unanalysed lists the positions of the library that lack an analysis, ascending:
+// those without any, less the rolls without a legal play, which no engine has
+// anything to say of and every batch would meet again.
+func Unanalysed(ctx context.Context, st storage.Storage, tenant string) ([]int64, error) {
+	var ids []int64
+	for p, err := range st.Analyses().WithoutAnalysis(ctx, tenant, storage.ListOpts{}) {
+		if err != nil {
+			return nil, err
+		}
+		if !domain.NothingToPlay(p) {
+			ids = append(ids, p.ID)
+		}
+	}
+	return ids, nil
+}
+
+// UnanalysedInMatch is Unanalysed over the positions of one match.
+func UnanalysedInMatch(ctx context.Context, st storage.Storage, tenant string, match int64) ([]int64, error) {
+	ids, err := st.Analyses().WithoutAnalysisIDsInMatch(ctx, tenant, match)
+	if err != nil {
+		return nil, err
+	}
+	idle := map[int64]bool{}
+	for chunk := range slices.Chunk(ids, loadBatch) {
+		positions, err := st.Positions().LoadByIDs(ctx, tenant, chunk)
+		if err != nil {
+			return nil, err
+		}
+		for i := range positions {
+			if domain.NothingToPlay(&positions[i]) {
+				idle[positions[i].ID] = true
+			}
+		}
+	}
+	return slices.DeleteFunc(ids, func(id int64) bool { return idle[id] }), nil
 }
 
 // unheard is the positions of reach (nil: the library) some source evaluated
