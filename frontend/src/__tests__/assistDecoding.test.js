@@ -356,11 +356,11 @@ describe('the anchor', () => {
         expect(anchorSlot(request, before.slice(0, 1))).toBe(1);
     });
 
-    test('a double of the user without an instant stays before it, what closes a game after', () => {
+    test('a double of the user without an instant stays before it, and so does its answer, the assistant’s included', () => {
         const request = { id: 1, trace: null, at: 2 };
         const doubled = [roll(1000), { kind: 'double' }];
         anchorSlot(request, doubled);
-        expect(anchorSlot(request, [...doubled, { kind: 'pass', tick_ms: 1000, assist: { state: 'uncertain', reason: 'gameEnd' } }])).toBe(2);
+        expect(anchorSlot(request, [...doubled, { kind: 'pass', tick_ms: 1000, assist: { state: 'uncertain', reason: 'gameEnd' } }])).toBe(3);
     });
 
     test('a roll the user typed is his even where its play is proposed', () => {

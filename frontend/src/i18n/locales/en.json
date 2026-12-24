@@ -1603,6 +1603,7 @@
                 "rests": "Boards {pct}%",
                 "decoding": "Calculating…",
                 "landing": "Proposing…",
+                "unanswered": "Double unanswered",
                 "noRepere": "Roll without mark",
                 "noRepereTooltip": "A roll has no place in the video: give it one with Shift+V at its instant"
             }

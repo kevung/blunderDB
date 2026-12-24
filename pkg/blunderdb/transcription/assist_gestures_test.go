@@ -196,21 +196,113 @@ func keepFixture(t *testing.T, name string, said any) {
 }
 
 // step is one exchange of a correction: a gesture of the user and its answer, with the
-// plays of the roll the Cursor is then on; or a decoding asked from a slot, each batch
-// and the draft it leaves.
+// plays of the roll the Cursor is then on; a decoding asked from a slot, each batch
+// and the draft it leaves; or a decoding the user overtakes, whose batches come Late, at
+// the step that says Comes, or never.
 type step struct {
 	said
 	Candidates []Candidate   `json:"candidates,omitempty"`
 	At         *int          `json:"at,omitempty"`
 	Batches    []AssistBatch `json:"batches,omitempty"`
 	After      []said        `json:"after,omitempty"`
+	Late       []AssistBatch `json:"late,omitempty"`
+	Comes      bool          `json:"comes,omitempty"`
 }
+
+// exchange records what a panel and the Service say to each other over a draft: the
+// panel's test replays the user's keys against these answers and has to ask for the same
+// decodings, so that neither side stands on a double alone.
+type exchange struct {
+	t     *testing.T
+	svc   *Service
+	st    *State
+	trace assist.Trace
+	steps []step
+}
+
+func newExchange(t *testing.T, doc transcript.Document, shown []assisttest.Roll, typed int) *exchange {
+	t.Helper()
+	x := &exchange{t: t, svc: New(newStore(t), Options{})}
+	if err := x.trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
+		t.Fatal(err)
+	}
+	x.st = draft(t, x.svc, doc.Header, doc.Actions[:typed])
+	x.steps = []step{{said: saidOf(t, nil, x.st)}}
+	return x
+}
+
+func (x *exchange) batches(at int, each func(AssistBatch)) {
+	x.t.Helper()
+	for b, err := range x.svc.Assist(context.Background(), "", x.st.ID, AssistRequest{At: at, Trace: x.trace, NoPrior: true}, nil) {
+		if err != nil {
+			x.t.Fatal(err)
+		}
+		each(b)
+	}
+}
+
+func (x *exchange) decode(at int) {
+	x.t.Helper()
+	s := step{At: &at}
+	x.batches(at, func(b AssistBatch) {
+		x.st = play(x.t, x.svc, "", x.st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}})
+		s.Batches = append(s.Batches, b)
+		s.After = append(s.After, saidOf(x.t, nil, x.st))
+	})
+	s.said = saidOf(x.t, nil, x.st)
+	x.steps = append(x.steps, s)
+}
+
+// overtaken is a decoding asked from a slot and not over when the user goes on.
+func (x *exchange) overtaken(at int) {
+	x.t.Helper()
+	s := step{said: saidOf(x.t, nil, x.st), At: &at}
+	x.batches(at, func(b AssistBatch) { s.Late = append(s.Late, b) })
+	x.steps = append(x.steps, s)
+}
+
+// comes is the first batch of the overtaken decoding reaching the panel.
+func (x *exchange) comes() {
+	x.steps = append(x.steps, step{said: saidOf(x.t, nil, x.st), Comes: true})
+}
+
+func (x *exchange) plays() []Candidate {
+	x.t.Helper()
+	if e := x.st.Annotated.Entry; e == nil || e.Dice[1] == 0 {
+		return nil
+	}
+	c, err := x.svc.Candidates(context.Background(), "", x.st.ID, "", 0, nil)
+	if err != nil {
+		x.t.Fatal(err)
+	}
+	return c.Candidates
+}
+
+func (x *exchange) does(gs ...transcript.Gesture) {
+	x.t.Helper()
+	for _, g := range gs {
+		x.st = play(x.t, x.svc, "", x.st, []transcript.Gesture{g})
+		x.steps = append(x.steps, step{said: saidOf(x.t, &g, x.st), Candidates: x.plays()})
+	}
+}
+
+func (x *exchange) picks(steps []domain.CheckerStep) {
+	x.t.Helper()
+	plays := x.plays()
+	at := slices.IndexFunc(plays, func(c Candidate) bool { return samePlay(c.Steps, steps) })
+	if at < 0 {
+		x.t.Fatal("the play is not among those of the roll")
+	}
+	x.does(transcript.Gesture{Kind: transcript.GestureSelectCandidate, Candidate: at, Steps: plays[at].Steps})
+}
+
+func (x *exchange) actions() []transcript.Action { return x.st.Annotated.Document.Actions }
 
 // The dice and the board of one roll are misread, and what is proposed after it starts
 // from a wrong board; or the video misses the roll, the assistant fills the gap at an
-// instant of its own and the user, who saw it fall later, inserts it. The user corrects that one
-// roll, and the decoding that starts over right after it gives the match as it was played. The panel's test replays the user's keys against these
-// answers and has to ask for the same decodings: neither side stands on a double alone.
+// instant of its own and the user, who saw it fall later, inserts it. The user corrects
+// that one roll, and the decoding that starts over right after it gives the match as it
+// was played.
 func TestAssist_ACorrectionGivesTheRestOfTheMatchBack(t *testing.T) {
 	const wrong = 3
 	out := map[string][]step{}
@@ -224,81 +316,144 @@ func TestAssist_ACorrectionGivesTheRestOfTheMatchBack(t *testing.T) {
 			} else {
 				shown = slices.Delete(shown, wrong, wrong+1)
 			}
-			trace := assist.Trace{}
-			if err := trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
-				t.Fatal(err)
-			}
-			svc := New(newStore(t), Options{})
-			st := draft(t, svc, doc.Header, nil)
-			steps := []step{{said: saidOf(t, nil, st)}}
-			decode := func(at int) {
-				s := step{At: &at}
-				for b, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{At: at, Trace: trace, NoPrior: true}, nil) {
-					if err != nil {
-						t.Fatal(err)
-					}
-					st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}})
-					s.Batches = append(s.Batches, b)
-					s.After = append(s.After, saidOf(t, nil, st))
-				}
-				s.said = saidOf(t, nil, st)
-				steps = append(steps, s)
-			}
-			plays := func() []Candidate {
-				if e := st.Annotated.Entry; e == nil || e.Dice[1] == 0 {
-					return nil
-				}
-				c, err := svc.Candidates(context.Background(), "", st.ID, "", 0, nil)
-				if err != nil {
-					t.Fatal(err)
-				}
-				return c.Candidates
-			}
-			does := func(g transcript.Gesture) {
-				st = play(t, svc, "", st, []transcript.Gesture{g})
-				steps = append(steps, step{said: saidOf(t, &g, st), Candidates: plays()})
-			}
-
-			decode(0)
+			x := newExchange(t, doc, shown, 0)
+			x.decode(0)
 			if name == "misread" {
-				got, want := st.Annotated.Actions, transcript.Replay(doc, 0).Actions
+				got, want := x.st.Annotated.Actions, transcript.Replay(doc, 0).Actions
 				if len(got) <= wrong+1 || got[wrong].After == want[wrong].After || got[wrong+1].After == want[wrong+1].After {
 					t.Fatal("the decoding was right without a correction, or right again at once")
 				}
 			}
 
 			truth := doc.Actions[wrong]
-			does(transcript.Gesture{Kind: transcript.GestureCursorTo, At: wrong})
+			x.does(transcript.Gesture{Kind: transcript.GestureCursorTo, At: wrong})
 			first := transcript.Gesture{Kind: transcript.GestureEnterDie, Die: truth.Dice[0]}
 			second := transcript.Gesture{Kind: transcript.GestureEnterDie, Die: truth.Dice[1]}
 			validate := transcript.Gesture{Kind: transcript.GestureValidate}
 			if name == "missed" {
-				does(transcript.Gesture{Kind: transcript.GestureInsertBefore})
+				x.does(transcript.Gesture{Kind: transcript.GestureInsertBefore})
 				tick := *truth.RollTickMS + 1800
 				first.HasTick, first.TickMS = true, tick
 				second.HasTick, second.TickMS = true, tick
 				validate.HasTick, validate.TickMS = true, tick
 			}
-			does(first)
-			does(second)
-			at := slices.IndexFunc(plays(), func(c Candidate) bool { return samePlay(c.Steps, truth.Steps) })
-			if at < 0 {
-				t.Fatal("the play is not among those of the roll")
-			}
-			does(transcript.Gesture{Kind: transcript.GestureSelectCandidate, Candidate: at, Steps: plays()[at].Steps})
-			does(validate)
+			x.does(first, second)
+			x.picks(truth.Steps)
+			x.does(validate)
 
-			decode(wrong + 1)
-			sameFacts(t, st.Annotated.Document.Actions, doc.Actions[:8])
-			for i, a := range st.Annotated.Document.Actions {
+			x.decode(wrong + 1)
+			sameFacts(t, x.actions(), doc.Actions[:8])
+			for i, a := range x.actions() {
 				if (i == wrong) != (a.Assist == nil) {
 					t.Errorf("action %d: %+v", i, a.Assist)
 				}
 			}
-			out[name] = steps
+			out[name] = x.steps
 		})
 	}
 	if !t.Failed() {
 		keepFixture(t, "assist-recalc.json", out)
 	}
+}
+
+// A double the user types among Propositions, on one, or at the end: nothing can be
+// decoded after it before its answer, and everything is once it has one. Undone, the
+// decoding starts from where it was.
+func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
+	to4, insert := transcript.Gesture{Kind: transcript.GestureCursorTo, At: 4}, transcript.Gesture{Kind: transcript.GestureInsertBefore}
+	undo, redo := transcript.Gesture{Kind: transcript.GestureUndo}, transcript.Gesture{Kind: transcript.GestureRedo}
+	cube := func(k transcript.GestureKind, ms int64) transcript.Gesture {
+		return transcript.Gesture{Kind: k, HasTick: ms > 0, TickMS: ms}
+	}
+	double, take, pass := transcript.GestureDouble, transcript.GestureTake, transcript.GesturePass
+	stories := map[string]struct {
+		typed int
+		tells func(x *exchange)
+		// at is where the double is found at the end, -1 without one.
+		at int
+	}{
+		"insertedTake": {2, func(x *exchange) {
+			x.does(to4, insert, cube(double, 48000), cube(take, 49000))
+			x.decode(6)
+		}, 4},
+		"insertedPass": {2, func(x *exchange) {
+			x.does(to4, insert, cube(double, 48000), cube(pass, 49000))
+			x.decode(6)
+		}, 4},
+		// On a Proposition, the double comes after the play it confirms.
+		"onAProposition": {2, func(x *exchange) {
+			x.does(to4, cube(double, 0), cube(take, 58500))
+			x.decode(7)
+		}, 5},
+		"atTheEnd": {9, func(x *exchange) {
+			x.does(cube(double, 95000), cube(take, 96000))
+			x.decode(11)
+		}, 9},
+		"undone": {2, func(x *exchange) {
+			x.does(to4, insert, cube(double, 48000), undo)
+			x.decode(4)
+		}, -1},
+		"answerUndone": {2, func(x *exchange) {
+			x.does(to4, insert, cube(double, 48000), cube(take, 49000))
+			x.overtaken(6)
+			x.does(undo, redo)
+			x.decode(6)
+		}, 4},
+	}
+	out := map[string][]step{}
+	for name, story := range stories {
+		t.Run(name, func(t *testing.T) {
+			doc, shown := filmedRollsOf(t, 9)
+			x := newExchange(t, doc, shown, story.typed)
+			x.decode(story.typed)
+			story.tells(x)
+			got := x.actions()
+			if story.at >= 0 {
+				if got[story.at].Kind != transcript.KindDouble || got[story.at].Assist != nil || got[story.at+1].Assist != nil {
+					t.Fatalf("the double and its answer: %+v", got[story.at:story.at+2])
+				}
+				got = slices.Delete(slices.Clone(got), story.at, story.at+2)
+			}
+			if name != "insertedPass" {
+				sameFacts(t, got, doc.Actions[:8])
+			}
+			out[name] = x.steps
+		})
+	}
+	if !t.Failed() {
+		keepFixture(t, "assist-doubles.json", out)
+	}
+}
+
+// The user types a proposed roll again as it was while the batch that would replace it
+// comes: it waits, the roll is written, and what lies on both sides of it is decoded again.
+func TestAssist_ARollTypedAgainAsItWasIsKept(t *testing.T) {
+	doc, shown := filmedRollsOf(t, 9)
+	x := newExchange(t, doc, shown, 2)
+	x.decode(2)
+	x.does(transcript.Gesture{Kind: transcript.GestureCursorTo, At: 1})
+	x.picks(x.plays()[3].Steps)
+	x.does(transcript.Gesture{Kind: transcript.GestureValidate})
+	x.overtaken(2)
+	again := x.actions()[3]
+	x.does(
+		transcript.Gesture{Kind: transcript.GestureCursorTo, At: 3},
+		transcript.Gesture{Kind: transcript.GestureEnterDie, Die: again.Dice[0]},
+		transcript.Gesture{Kind: transcript.GestureEnterDie, Die: again.Dice[1]})
+	x.picks(x.plays()[0].Steps)
+	// Nothing of the draft tells it from the Proposition looked at.
+	if e := x.st.Annotated.Entry; e.Notation != x.st.Annotated.Actions[3].Notation || e.Notation != x.plays()[0].Notation {
+		t.Fatalf("the roll typed again reads %q", e.Notation)
+	}
+	x.comes()
+	x.does(transcript.Gesture{Kind: transcript.GestureValidate})
+	x.decode(2)
+	kept := slices.IndexFunc(x.actions(), func(a transcript.Action) bool {
+		return a.Assist == nil && a.Dice == again.Dice && a.RollTickMS != nil && *a.RollTickMS == *again.RollTickMS
+	})
+	if kept < 0 {
+		t.Fatalf("the roll typed again is gone: %+v", x.actions())
+	}
+	x.decode(kept + 1)
+	keepFixture(t, "assist-retyped.json", map[string][]step{"retyped": x.steps})
 }

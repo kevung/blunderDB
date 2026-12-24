@@ -36,6 +36,19 @@ function repereOf(action) {
     return (ROLLS.has(action?.kind) ? action.roll_tick_ms : null) ?? action?.tick_ms ?? null;
 }
 
+/** @param {any[]} actions @param {number} slot passé la réponse au double qui le précède, si elle y est */
+function pastAnswer(actions, slot) {
+    return actions[slot - 1]?.kind === 'double' && ['take', 'pass'].includes(actions[slot]?.kind) ? slot + 1 : slot;
+}
+
+/**
+ * Un double sans réponse précède ce rang : qui joue ensuite n'est pas connu, et Go refuse d'en partir. La
+ * réponse, ou le double retiré, donne une nouvelle demande.
+ *
+ * @param {any[]} actions @param {number} slot
+ */
+export const awaitsAnswer = (actions, slot) => actions[slot - 1]?.kind === 'double';
+
 /**
  * Le rang de l'ancre dans le document d'aujourd'hui. Un rang ne survit pas à un retrait ni à une
  * annulation plus haut : c'est l'instant de l'action qui la précède qui la retient.
@@ -45,12 +58,13 @@ function repereOf(action) {
  */
 export function anchorSlot(request, actions) {
     if (request.afterMs === undefined) {
-        const before = actions.slice(0, request.at).map(repereOf);
+        const slot = pastAnswer(actions, Math.min(request.at, actions.length));
+        const before = actions.slice(0, slot).map(repereOf);
         request.afterMs = before.findLast((ms) => ms !== null) ?? null;
-        return Math.min(request.at, actions.length);
+        return slot;
     }
     const ms = request.afterMs;
-    if (ms === null) return Math.min(request.at, actions.length);
+    if (ms === null) return pastAnswer(actions, Math.min(request.at, actions.length));
     // The action itself first: a Proposition after it may carry an earlier instant, the one the decoder
     // gave to the very roll the user has just inserted.
     let before = actions.findLastIndex((a) => repereOf(a) === ms && !isWhollyProposed(a));
@@ -58,7 +72,7 @@ export function anchorSlot(request, actions) {
     if (before < 0) before = actions.findLastIndex((a) => (repereOf(a) ?? ms) < ms);
     let slot = before + 1;
     while (slot < actions.length && !isWhollyProposed(actions[slot]) && repereOf(actions[slot]) === null) slot++;
-    return slot;
+    return pastAnswer(actions, slot);
 }
 
 /**
@@ -172,8 +186,8 @@ export function onlyMarksBefore(was, now, before) {
  *   pose un geste sur cette révision, tant que `wanted`, et rend le brouillon qu'il laisse ; `null` si le
  *   brouillon n'y est plus
  * @param {(reason: unknown) => void} [options.onerror]
- * @param {(phase: 'waiting' | 'landing' | 'done') => void} [options.onphase] `waiting` : ce qui est au document après l'ancre ne vaut
- *   plus et attend le premier lot ; `landing` : les lots arrivent ; `done` : arrêté ou fini
+ * @param {(phase: 'waiting' | 'unanswered' | 'landing' | 'done') => void} [options.onphase] `waiting` : ce qui est au document après l'ancre ne vaut
+ *   plus et attend le premier lot ; `unanswered` : de même, tant que le double qui précède l'ancre est sans réponse ; `landing` : les lots arrivent ; `done` : arrêté ou fini
  * @returns {() => void} l'arrêt
  */
 export function decodeDraft(request, { noPrior, draft, record, onerror, onphase = () => {} }) {
@@ -218,6 +232,10 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
         }
         doc = now;
         const at = slotOf(doc.actions);
+        if (awaitsAnswer(doc.actions, at)) {
+            onphase('unanswered');
+            return;
+        }
         from =
             doc.actions
                 .slice(0, at)

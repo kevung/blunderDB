@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { installWailsMock } from './helpers/wailsMock.js';
 import { openLibraryMock } from './helpers/fixtures.js';
+import { recalculations, stateOf } from '../../src/__tests__/helpers/assistExchange.js';
 import { installTranscriptionEngine, resetGestures, sentGestures } from './helpers/transcriptionDraft.js';
 
 const VIDEO = readFileSync(fileURLToPath(new URL('./fixtures/board-play.mp4', import.meta.url)));
@@ -43,8 +44,8 @@ export function computeTrace({ signal, onprogress }) {
     );
 }
 
-/** @param {import('@playwright/test').Page} page @param {any} [decoded] @param {any} [assist] */
-async function open(page, decoded = undefined, assist = {}) {
+/** @param {import('@playwright/test').Page} page @param {any} [decoded] @param {any} [assist] @param {() => Promise<void>} [engine] put over the frozen one */
+async function open(page, decoded = undefined, assist = {}, engine = async () => {}) {
     await page.route('**/__e2e/video', (route) => {
         const [, from, to] = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? '') ?? [null, '0', ''];
         const last = to ? Number(to) : VIDEO.length - 1;
@@ -58,6 +59,7 @@ async function open(page, decoded = undefined, assist = {}) {
     await stubPasses(page);
     await installWailsMock(page, openLibraryMock({ config: { GetPanelPosition: 'bottom' } }));
     await installTranscriptionEngine(page, { video: '/videos/board.mp4', ticks: TICKS, decoded, assist });
+    await engine();
     await page.addInitScript((c) => localStorage.setItem('blunderdb.transcription.videoCalibrations.42', JSON.stringify({ items: [c], active: c.name })), CALIBRATION);
     await page.goto('/');
     await page.locator('[data-testid="tab-transcription"]').click();
@@ -115,4 +117,60 @@ test('la saisie d’un videau reste libre pendant que l’assistant calcule', as
     await expect.poll(async () => (await sentGestures(page)).map((g) => g.Kind)).toEqual(['double']);
     await page.keyboard.press('t');
     await expect.poll(async () => (await sentGestures(page)).map((g) => g.Kind)).toEqual(['double', 'take']);
+});
+
+test('un double inséré parmi les Propositions attend sa réponse, puis la suite est décodée après elle', async ({ page }) => {
+    // What the engine and the decoder of Go answered (assist_gestures_test.go), not the frozen document.
+    const story = recalculations.insertedTake;
+    const states = (/** @type {any} */ step) => (step.after ?? [step]).map((/** @type {any} */ s) => ({ ...stateOf(s, '/videos/board.mp4'), id: 42 }));
+    const engine = () =>
+        page.addInitScript(
+            ({ first, script, decodings }) => {
+                const db = window.go.database.Database;
+                const app = window.go.gui.App;
+                let now = first;
+                db.OpenTranscription = () => Promise.resolve(now);
+                db.TranscriptionCandidates = () => Promise.resolve({ unranked: true, candidates: [{ index: 0, notation: '8/5 6/5', steps: [] }] });
+                const freeze = db.ApplyTranscriptionGesture;
+                db.ApplyTranscriptionGesture = (/** @type {any} */ id, /** @type {any} */ gesture) => {
+                    freeze(id, gesture);
+                    // What the video or the list moves is not of the story.
+                    if (script.length && gesture.Kind === script[0].kind) now = /** @type {any} */ (script.shift()).state;
+                    return Promise.resolve(now);
+                };
+                app.StartTranscriptionAssist = (/** @type {any} */ _id, /** @type {string} */ body, /** @type {number} */ tag) => {
+                    const { batches, error } = decodings[JSON.parse(body).at] ?? { batches: [], error: 'the double before this slot has no answer' };
+                    setTimeout(() => {
+                        for (const b of batches) window.__wailsEvents['transcription-assist:batch']({ tag, ...b });
+                        if (error) window.__wailsEvents['transcription-assist:error']({ tag, message: error });
+                    });
+                    return Promise.resolve();
+                };
+            },
+            {
+                first: states(story[0])[0],
+                script: story.slice(1).flatMap((step) => states(step).map((/** @type {any} */ state) => ({ kind: step.batches ? 'assist_propose' : step.gesture.Kind, state }))),
+                decodings: Object.fromEntries(story.filter((step) => step.batches).map((step) => [step.at, { batches: step.batches, error: '' }]))
+            }
+        );
+    await open(page, undefined, {}, engine);
+    const cell = (/** @type {number} */ i) => page.locator(`#transcriptionPanel .cell[data-index="${i}"]`);
+    await turnOn(page);
+    await page.evaluate(() => /** @type {any} */ (window).__passes.finish());
+    await expect(cell(7)).toHaveAttribute('data-assist', /./);
+    await expect(progress(page)).toHaveCount(0);
+
+    // The bottom dock is one row high, under the header of the list.
+    await cell(4).dispatchEvent('click');
+    await page.locator('#transcriptionPanel').focus();
+    await page.keyboard.press('i');
+    await page.keyboard.press('d');
+    await expect(cell(8)).toHaveAttribute('data-stale', 'true');
+    await expect(progress(page)).toHaveAttribute('data-state', 'decoding');
+    expect(await asked(page)).toEqual([2]);
+    await page.keyboard.press('t');
+    await expect.poll(() => asked(page)).toEqual([2, 6]);
+    await expect(progress(page)).toHaveCount(0);
+    await expect(cell(9)).toHaveAttribute('data-assist', /./);
+    await expect(page.locator('#transcriptionPanel .cell[data-stale]')).toHaveCount(0);
 });

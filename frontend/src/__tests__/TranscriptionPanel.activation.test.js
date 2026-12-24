@@ -52,7 +52,15 @@ vi.mock('../services/assistTrace.js', () => ({
 import { ApplyTranscriptionGesture, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, transcriptionDecodingStore, transcriptionAssistProgressStore, transcriptionHistoryActionStore, clearTranscription, setAssistOn } from '../stores/transcriptionStore.js';
+import {
+    transcriptionStore,
+    transcriptionDecodingStore,
+    transcriptionAssistProgressStore,
+    transcriptionHistoryActionStore,
+    transcriptionAssistStore,
+    clearTranscription,
+    setAssistOn
+} from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { press, settle, twoPlayDraft } from './helpers/transcriptionPanel.js';
@@ -231,41 +239,102 @@ async function decoded(name) {
 }
 
 describe('a correction, against the engine and the decoder of Go', () => {
-    /** Plays the user and the decoder over a recorded recalculation. @param {string} name */
-    async function replay(name) {
+    /**
+     * Plays the user and the decoder over a recorded exchange.
+     *
+     * @param {string} name @param {string[]} [off] the gestures made with the assistant off
+     */
+    async function replay(name, off = []) {
         const story = recalculations[name];
         const { engine } = await over(story);
+        /** @type {number[]} */
+        const slots = [];
+        /** @type {any[]} */
+        let late = [];
         for (const step of story.slice(1)) {
-            if (step.batches) {
-                expect(asked().at(-1), 'the slot decoded from').toBe(step.at);
-                for (const b of step.batches) await batch(b);
-                expect(stale()).toEqual([]);
+            if (step.at !== undefined) {
+                slots.push(step.at);
+                if (!get(transcriptionAssistStore)) setAssistOn(true);
+                await vi.waitFor(() => expect(asked(), 'the slots decoded from').toEqual(slots), { timeout: QUIET_MS + 1000 });
+                late = step.late ?? [];
+                for (const b of step.batches ?? []) await batch(b);
+                if (step.batches) expect(stale()).toEqual([]);
+                expect(get(transcriptionAssistProgressStore)?.problem).toBeUndefined();
+                continue;
+            }
+            if (step.comes) {
+                const held = engine.now();
+                await batch(late[0]);
+                expect(engine.now(), 'the lot waits').toBe(held);
                 continue;
             }
             // The panel holds the first play listed without a click.
             if (engine.now() === step) continue;
             const g = step.gesture;
+            if (off.includes(g.Kind)) {
+                setAssistOn(false);
+                await settle();
+            }
             fakeVideo.now = g.TickMS ?? null;
             if (g.Kind === 'cursor_to') await click(cell(g.At));
-            else if (g.Kind === 'insert_before') await key('KeyI');
-            else if (g.Kind === 'enter_die') await key(`Digit${g.Die}`);
             else if (g.Kind === 'select_candidate') await click(document.querySelectorAll('.plain-candidate')[g.Candidate ?? 0]);
-            else await key('Enter');
+            else if (g.Kind === 'undo' || g.Kind === 'redo') await history(g.Kind);
+            else if (g.Kind === 'enter_die') await key(`Digit${g.Die}`);
+            else await key(/** @type {Record<string, string>} */ ({ insert_before: 'KeyI', double: 'KeyD', take: 'KeyT', pass: 'KeyP', validate: 'Enter' })[g.Kind]);
+            if (g.Kind === 'double' && get(transcriptionAssistStore)) {
+                expect(asked(), 'nothing is asked before the answer').toEqual(slots);
+                expect(get(transcriptionAssistProgressStore)).toEqual({ stage: 'decoding', phase: 'unanswered' });
+            }
         }
         expect(engine.left()).toBe(0);
+        expect(asked()).toEqual(slots);
         expect(get(transcriptionStore)?.annotated?.document?.actions).toEqual(story.at(-1).actions);
-        return story;
+        expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
+        expect(get(transcriptionAssistProgressStore)).toBeNull();
+        expect(passes.runs).toHaveLength(1);
     }
 
     test.each([
         ['a roll the video misread, retyped in place', 'misread'],
         ['a roll the video missed, inserted', 'missed']
-    ])('%s: the rest is decoded again right after it, and the match is given back', async (_, name) => {
-        const story = await replay(name);
-        expect(asked()).toEqual(story.filter((s) => s.batches).map((s) => s.at));
-        expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
-        expect(passes.runs).toHaveLength(1);
+    ])('%s: the rest is decoded again right after it, and the match is given back', (_, name) => replay(name));
+
+    test.each([
+        ['inserted, taken', 'insertedTake'],
+        ['inserted, passed', 'insertedPass'],
+        ['on a Proposition', 'onAProposition'],
+        ['at the end', 'atTheEnd'],
+        ['undone', 'undone'],
+        ['its answer undone and redone', 'answerUndone']
+    ])('a double, %s: decoded after its answer, never before', (_, name) => replay(name));
+
+    test.each([
+        ['both typed with the assistant off', ['double', 'take']],
+        ['the answer alone', ['take']]
+    ])('a double, %s: turned on again, it goes on after the answer', (_, off) => replay('insertedTake', off));
+
+    test('turned on again on a double nobody answered, it says so, asks nothing, and goes on once answered', async () => {
+        const story = recalculations.insertedTake;
+        const { engine } = await over(story);
+        for (const b of story[1].batches) await batch(b);
+        await click(cell(4));
+        await key('KeyI');
+        fakeVideo.now = 48000;
+        await key('KeyD');
+        setAssistOn(false);
+        await settle();
+        setAssistOn(true);
+        await settle(30);
+        expect(asked()).toEqual([2]);
+        expect(button('assist-progress')?.textContent?.trim()).toBeTruthy();
+        expect(get(transcriptionAssistProgressStore)).toEqual({ stage: 'decoding', phase: 'unanswered' });
+        expect(engine.now().actions[4].kind).toBe('double');
+        fakeVideo.now = 49000;
+        await key('KeyT');
+        expect(asked()).toEqual([2, 6]);
     });
+
+    test('a proposed roll typed again as it was, while a lot that would take it away comes: it is kept', () => replay('retyped'));
 });
 
 describe('a change of the document once everything is proposed', () => {

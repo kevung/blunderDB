@@ -24,7 +24,13 @@
         {:else if progress.stage === 'events'}
             {$t('transcription.assist.progress.events')}
         {:else if progress.stage === 'decoding'}
-            {progress.phase === 'landing' ? $t('transcription.assist.progress.landing') : $t('transcription.assist.progress.decoding')}
+            {#if progress.phase === 'landing'}
+                {$t('transcription.assist.progress.landing')}
+            {:else if progress.phase === 'unanswered'}
+                {$t('transcription.assist.progress.unanswered')}
+            {:else}
+                {$t('transcription.assist.progress.decoding')}
+            {/if}
         {:else}
             {$t('transcription.assist.progress.prepare')}
         {/if}

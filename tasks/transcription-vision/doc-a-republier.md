@@ -135,7 +135,8 @@ posées restent marquées.
 
 Corriger ou insérer une action avant des propositions décode la suite depuis elle : les
 propositions qui suivent se grisent jusqu'au premier lot nouveau. Il en va de même pour une
-saisie en fin de document. Confirmer une proposition ne change rien et ne relance rien ;
+saisie en fin de document. Un double attend sa réponse : « Double sans réponse » reste affiché
+jusqu'à ce que la prise ou le refus soit saisi, puis le décodage repart. Confirmer une proposition ne change rien et ne relance rien ;
 en retirer une ou défaire un lot arrête le décodage jusqu'à la prochaine saisie, ou
 jusqu'à ce que l'assistant soit rallumé.
 

@@ -1603,6 +1603,7 @@
                 "rests": "盤面 {pct}%",
                 "decoding": "計算中…",
                 "landing": "提案中…",
+                "unanswered": "ダブルへの返答待ち",
                 "noRepere": "マークのないロール",
                 "noRepereTooltip": "動画に位置のないロールがあります。その時刻で Shift+V を押してマークを付けてください"
             }

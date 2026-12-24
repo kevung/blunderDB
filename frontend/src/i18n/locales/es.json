@@ -1603,6 +1603,7 @@
                 "rests": "Tableros {pct} %",
                 "decoding": "Cálculo…",
                 "landing": "Propuestas…",
+                "unanswered": "Doble sin respuesta",
                 "noRepere": "Tirada sin marca",
                 "noRepereTooltip": "Una tirada no tiene lugar en el vídeo: ponerle uno con Mayús+V en su instante"
             }

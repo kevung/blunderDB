@@ -1603,6 +1603,7 @@
                 "rests": "Bretter {pct} %",
                 "decoding": "Berechnung…",
                 "landing": "Vorschläge…",
+                "unanswered": "Doppel ohne Antwort",
                 "noRepere": "Wurf ohne Marke",
                 "noRepereTooltip": "Ein Wurf hat keinen Platz im Video: mit Umschalt+V an seinem Zeitpunkt setzen"
             }

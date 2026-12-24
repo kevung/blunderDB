@@ -1112,7 +1112,7 @@
             draft: () => pending.then(decodedDraft),
             record: recordBatch,
             onphase: (phase) => {
-                if (phase !== 'done') transcriptionSuiteStore.update((suite) => (phase === 'waiting' ? { ...suite, stale: true, lots: 0 } : { ...suite, stale: false }));
+                if (phase !== 'done') transcriptionSuiteStore.update((suite) => (phase === 'landing' ? { ...suite, stale: false } : { ...suite, stale: true, lots: 0 }));
                 transcriptionAssistProgressStore.update((p) => (phase !== 'done' ? { stage: 'decoding', phase } : p?.stage === 'decoding' && !p.problem ? null : p));
             },
             onerror: (reason) => {
@@ -1267,6 +1267,16 @@
     let conflictEpoch = 0;
 
     /**
+     * The Action whose roll was typed over and not written yet, null without one: typed as it was, nothing
+     * in the draft says so.
+     *
+     * @type {number | null}
+     */
+    let retyped = null;
+    /** What leaves a roll under way as it is. */
+    const KEEPS_ROLL = new Set(['select_candidate', 'enter_play', 'set_header', 'set_score', 'set_post_crawford', 'set_video', 'set_timecode', 'assist_propose', 'assist_withdraw', 'assist_accept']);
+
+    /**
      * One round trip, the panel redrawn with its answer; false when the gesture was not recorded.
      *
      * @param {number} id @param {any} gesture @param {() => boolean} stillOurs
@@ -1275,6 +1285,10 @@
         const before = decodedDraft().actions;
         const next = await ApplyTranscriptionGesture(id, gesture);
         if (!stillOurs()) return false;
+        // Before the store: a batch waiting on it looks at both.
+        const at = next?.annotated?.entry;
+        if (gesture.Kind === 'enter_die') retyped = at?.replacing && !next.conflict ? at.at : null;
+        else if (!KEEPS_ROLL.has(gesture.Kind)) retyped = null;
         setTranscription(next);
         followGesture(id, next?.conflict ? '' : gesture.Kind, next?.moved, before);
         if (!next?.conflict) return true;
@@ -1301,7 +1315,7 @@
     function correctsAfter(at) {
         const ann = get(transcriptionStore)?.annotated;
         const e = ann?.entry;
-        return !!e?.replacing && e.at >= at && isWhollyProposed(ann.document?.actions?.[e.at]) && isTyping(ann, get(transcriptionKeyStore));
+        return !!e?.replacing && e.at >= at && isWhollyProposed(ann.document?.actions?.[e.at]) && (retyped === e.at || isTyping(ann, get(transcriptionKeyStore)));
     }
 
     /** Waits for the correction under way to be written or left. @param {() => boolean} busyTyping */

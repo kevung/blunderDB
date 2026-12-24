@@ -1603,6 +1603,7 @@
                 "rests": "Plance {pct} %",
                 "decoding": "Calcolo…",
                 "landing": "Proposte…",
+                "unanswered": "Raddoppio senza risposta",
                 "noRepere": "Tiro senza marca",
                 "noRepereTooltip": "Un tiro non ha posto nel video: dargliene uno con Maiusc+V al suo istante"
             }

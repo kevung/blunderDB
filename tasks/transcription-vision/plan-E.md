@@ -319,6 +319,8 @@ sont réajustés comme avant.
   de la première image quand l'adversaire peut danser ; niveau 3 de la porte de fidélité sur N297 et N299 (les vidéos sont
   sur disque, la chaîne complète dans la webview n'a pas de banc écrit : il demande les huit coins de chaque match) ; durée de
   la seconde passe sur une vraie vidéo et sous WebKitGTK.
+- Double de l'utilisateur sans réponse avant l'ancre : rien n'est demandé à Go (`awaitsAnswer`), état `unanswered` ; la réponse,
+  ou le double défait, repose une demande.
 - Tests : vitest (`assistRecalc`, `assistTrace`, `transcriptionAssist`, `TranscriptionPanel.activation`, `assistDecoding`,
   `vision.checkerWorker`, `vision.trace`) ; e2e `transcription-activation.spec.js` (activation en cours, désactivation pendant un calcul,
   saisie de videau pendant un décodage).
