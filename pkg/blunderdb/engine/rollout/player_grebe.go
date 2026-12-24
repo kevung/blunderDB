@@ -15,12 +15,17 @@ const Grebe = "Grebe"
 // grebeMaxPly is Grebe's deepest search: its Smart level.
 const grebeMaxPly = 2
 
-var grebeCubePly = 0
+// grebeCubePly is the least depth of Grebe's cube decisions and of the value of
+// a truncated game. At 0-ply the cube model alone doubles too freely: against
+// exact bearoffs its mean error is three times that of 1-ply, for a sixth less
+// computing time.
+const grebeCubePly = 1
 
 var grebeGameEngine = gameEngine{
 	name:     Grebe,
 	version:  analyst.GrebeIdentity.Version,
 	maxPly:   grebeMaxPly,
+	cubePly:  grebeCubePly,
 	hasTable: func() bool { return true },
 	accepts: func(pos *domain.Position) error {
 		_, err := grebe.FromDomain(pos)

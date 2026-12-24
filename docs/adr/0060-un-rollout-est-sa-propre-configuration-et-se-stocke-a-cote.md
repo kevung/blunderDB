@@ -120,6 +120,9 @@ de videau, et ses intervalles sont optimistes.
    deux rollouts, jamais une série plus longue de l'un. Grebe joue de 0 à 2 plis, choisit ses candidats
    à Smart, et arrête une partie sur sa propre table two-sided (six pions par camp), présente dans tout
    binaire et exacte au score comme en money ; la table de la machine ne change pas ses nombres.
+   Son videau se décide à 1-ply au moins, et la `Signature` le dit : à 0-ply, son erreur moyenne contre
+   les valeurs exactes de 72 sorties était de 0,0062 (max 0,186), à 1-ply de 0,0020 (max 0,036), pour
+   un sixième de calcul en plus. gammonNet garde son videau au pli de la partie, et ses bits.
 
 ## Jauge
 

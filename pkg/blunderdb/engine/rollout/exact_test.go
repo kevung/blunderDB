@@ -3,6 +3,8 @@ package rollout
 import (
 	"context"
 	"math"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
@@ -283,6 +285,48 @@ func TestGrebeStopsOnTheExactValue(t *testing.T) {
 					t.Errorf("%s, cube %+v, declined %v: %.5f, optimum %.5f", tail, c, skip, got.value, want)
 				}
 			}
+		}
+	}
+}
+
+// TestGrebeSharesItsTableAcrossGames: the games of a rollout fill one two-sided
+// table together, at a score as at money, and the numbers do not say who filled
+// it.
+func TestGrebeSharesItsTableAcrossGames(t *testing.T) {
+	longer := map[int]int{2: 3, 4: 2, 6: 3, 19: -3, 21: -2, 23: -2}
+	for _, tail := range []string{"0:0:1:00:0:0:0:0:10", "0:0:1:00:2:1:0:7:10"} {
+		var want *Result
+		for _, workers := range []int{1, 5} {
+			s := Settings{Engine: Grebe, MaxGames: 36, Seed: 3, Workers: workers}
+			r, err := Run(context.Background(), decode(t, xgid(longer, tail)), s, Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !r.ExactBearoff {
+				t.Error("Grebe's table is in every build")
+			}
+			if want == nil {
+				want = r
+			} else if !slices.Equal(r.Candidates, want.Candidates) {
+				t.Errorf("%s: %d workers print other numbers", tail, workers)
+			}
+		}
+	}
+}
+
+// TestSignatureSaysTheDepthOfTheCube: Grebe's cube is a ply deeper than its
+// plays, and a rollout must say so to be reproduced.
+func TestSignatureSaysTheDepthOfTheCube(t *testing.T) {
+	for _, c := range []struct {
+		settings Settings
+		want     string
+	}{
+		{Settings{}, "0-ply plays, cube and leaves"},
+		{Settings{Engine: Grebe}, "0-ply plays, 1-ply cube and leaves"},
+		{Settings{Engine: Grebe, Ply: 2}, "2-ply plays, cube and leaves"},
+	} {
+		if got := c.settings.Signature(); !strings.Contains(got, c.want) {
+			t.Errorf("signature %q does not say %q", got, c.want)
 		}
 	}
 }

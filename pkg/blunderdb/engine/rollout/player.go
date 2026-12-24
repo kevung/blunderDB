@@ -47,6 +47,8 @@ type gameEngine struct {
 	// version names the engine in EngineVersion, thus in every Signature.
 	version string
 	maxPly  int
+	// cubePly is the least depth of its cube decisions and leaves.
+	cubePly int
 	// hasTable says whether exact ever answers on this machine.
 	hasTable func() bool
 	// accepts refuses a position the engine cannot play from.

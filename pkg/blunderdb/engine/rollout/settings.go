@@ -174,9 +174,13 @@ func (s Settings) signature(plays string) string {
 	if s.JSDLimit > 0 {
 		stop = fmt.Sprintf("JSD >= %g after %d games", s.JSDLimit, s.MinGames)
 	}
-	return fmt.Sprintf("%s; cubeful; %s plays, cube and leaves; %s; variance reduction 1-ply; "+
+	depths := gammonnet.DepthLabel(s.Ply) + " plays, cube and leaves"
+	if e, ok := engineNamed(s.Engine); ok && e.cubePly > s.Ply {
+		depths = fmt.Sprintf("%s plays, %s cube and leaves", gammonnet.DepthLabel(s.Ply), gammonnet.DepthLabel(e.cubePly))
+	}
+	return fmt.Sprintf("%s; cubeful; %s; %s; variance reduction 1-ply; "+
 		"common quasi-random dice (2 plies); seed %d; games <= %d; stop %s; truncation %s; exact bearoff when covered",
-		s.EngineVersion(), gammonnet.DepthLabel(s.Ply), plays, s.Seed, s.MaxGames, stop, trunc)
+		s.EngineVersion(), depths, plays, s.Seed, s.MaxGames, stop, trunc)
 }
 
 // ParseSpec reads settings from one line of text, the form `analyze --rollout`,

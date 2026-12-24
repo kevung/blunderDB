@@ -84,9 +84,11 @@ func heavy(t *testing.T) {
 	}
 }
 
-func rollPair(t *testing.T, p xgPair) map[string]Candidate {
+func rollPair(t *testing.T, engine string, p xgPair) map[string]Candidate {
 	t.Helper()
-	r, err := Run(context.Background(), decode(t, p.xgid), Fast(), Options{Moves: []string{p.best, p.second}, NoBearoffTable: true})
+	s := Fast()
+	s.Engine = engine
+	r, err := Run(context.Background(), decode(t, p.xgid), s, Options{Moves: []string{p.best, p.second}, NoBearoffTable: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,22 +107,26 @@ func rollPair(t *testing.T, p xgPair) map[string]Candidate {
 // order must be XG's.
 func TestGaugeAgainstXGRollouts(t *testing.T) {
 	heavy(t)
-	sum := 0.0
 	pairs := gaugePairs(t)
-	for _, p := range pairs {
-		ro := rollPair(t, p)
-		gap := ro[p.best].Equity - ro[p.second].Equity
-		xgGap := p.xgBest - p.xgSecond
-		sum += math.Abs(gap - xgGap)
-		separated := ro[p.best].JSD >= 3 || ro[p.second].JSD >= 3
-		if (xgGap >= 0.01 || separated) && gap <= 0 {
-			t.Errorf("%s: rollout prefers %s (gap %+.4f), XG prefers %s by %.3f", p.xgid, p.second, gap, p.best, xgGap)
-		}
-	}
-	if mean := sum / float64(len(pairs)); mean > 0.015 {
-		t.Errorf("mean gap difference to XG Roller++ %.4f over %d decisions, want <= 0.015", mean, len(pairs))
-	} else {
-		t.Logf("mean gap difference to XG Roller++ %.4f over %d decisions", mean, len(pairs))
+	for name, engine := range engines {
+		t.Run(name, func(t *testing.T) {
+			sum := 0.0
+			for _, p := range pairs {
+				ro := rollPair(t, engine, p)
+				gap := ro[p.best].Equity - ro[p.second].Equity
+				xgGap := p.xgBest - p.xgSecond
+				sum += math.Abs(gap - xgGap)
+				separated := ro[p.best].JSD >= 3 || ro[p.second].JSD >= 3
+				if (xgGap >= 0.01 || separated) && gap <= 0 {
+					t.Errorf("%s: rollout prefers %s (gap %+.4f), XG prefers %s by %.3f", p.xgid, p.second, gap, p.best, xgGap)
+				}
+			}
+			mean := sum / float64(len(pairs))
+			t.Logf("mean gap difference to XG Roller++ %.4f over %d decisions", mean, len(pairs))
+			if mean > 0.015 {
+				t.Errorf("mean gap difference to XG Roller++ %.4f, want <= 0.015", mean)
+			}
+		})
 	}
 }
 
@@ -138,7 +144,7 @@ func TestRolloutOverturnsTheSearch(t *testing.T) {
 	if len(eval.Moves) == 0 || eval.Moves[0].Move != p.second {
 		t.Fatalf("2-ply no longer plays %s: the case no longer tests a reversal", p.second)
 	}
-	ro := rollPair(t, p)
+	ro := rollPair(t, "", p)
 	if ro[p.best].Equity <= ro[p.second].Equity || ro[p.second].JSD < 3 {
 		t.Fatalf("rollout %s %+.4f, %s %+.4f (JSD %.2f): want %s ahead with JSD >= 3",
 			p.best, ro[p.best].Equity, p.second, ro[p.second].Equity, ro[p.second].JSD, p.best)

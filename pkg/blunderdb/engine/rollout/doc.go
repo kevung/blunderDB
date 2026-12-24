@@ -24,8 +24,8 @@
 //     workers or on their scheduling.
 //
 // Rollouts are cubeful: inside a game the cube is offered, taken or passed
-// by the engine's cube decision at the rollout's ply, and a truncated game is
-// valued by the cube model. Both lean on the model, which is why every
+// by the engine's cube decision at the rollout's ply — 1-ply at least for
+// Grebe — and a truncated game is valued by the cube model. Both lean on the model, which is why every
 // Result carries CubefulBias: trust the ranking more than the absolute
 // equity.
 //
