@@ -11,6 +11,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -446,6 +447,7 @@ type importRun struct {
 	importDB    *sql.DB
 	carrier     *mets.Carrier
 	srcMET      map[int64]int64
+	srcMETs     cubeless.Tables
 	commentCols sourceCommentColumns
 	targetOf    map[int64]int64
 	// analysesSkipped counts the source analyses not merged because the
@@ -493,6 +495,7 @@ func (r *importRun) carryAnalysis(id, positionID int64, pos *Position) (bool, er
 		return false, nil
 	}
 	ingest.NameSourceXGLevels(r.sourceVersion, pos, &imported)
+	ingest.RepairSourceCubeless(r.sourceVersion, pos, &imported, r.srcMETs, r.srcMET[id])
 	unreadable, err := r.receiverBlobUnreadable(positionID)
 	if err != nil {
 		return false, err
@@ -725,7 +728,7 @@ func (d *Database) CommitImportDatabaseCapped(importPath string, maxPositions in
 	// The tables the source's analyses cite travel with them (ADR-0068,
 	// rule 5). A failure to carry one fails the import: the analysis would be
 	// read as valued with Kazaross-XG2.
-	carrier, srcMET, err := readImportMETs(ctx, importDB, stx)
+	carrier, srcMET, srcMETs, err := readImportMETs(ctx, importDB, stx)
 	if err != nil {
 		return nil, err
 	}
@@ -772,7 +775,7 @@ func (d *Database) CommitImportDatabaseCapped(importPath string, maxPositions in
 	// targetOf maps each source position id to the id it holds here, for the
 	// collections merged after the positions.
 	targetOf := map[int64]int64{}
-	run := &importRun{ctx: ctx, stx: stx, importDB: importDB, carrier: carrier, srcMET: srcMET, commentCols: commentCols, targetOf: targetOf, sourceVersion: importDBVersion}
+	run := &importRun{ctx: ctx, stx: stx, importDB: importDB, carrier: carrier, srcMET: srcMET, srcMETs: srcMETs, commentCols: commentCols, targetOf: targetOf, sourceVersion: importDBVersion}
 
 	for rows.Next() {
 		// Check for cancellation
@@ -1028,37 +1031,41 @@ func readImportCollections(ctx context.Context, importDB *sql.DB) ([]ingest.Sour
 }
 
 // readImportMETs reads the source's tables and the table of each analysis
-// citing one, and returns a carrier into the receiver. A source from before
+// citing one, and returns a carrier into the receiver, with their values. A source from before
 // the tables (schema < 2.31.0) cites none.
-func readImportMETs(ctx context.Context, importDB *sql.DB, dst storage.Stores) (*mets.Carrier, map[int64]int64, error) {
+func readImportMETs(ctx context.Context, importDB *sql.DB, dst storage.Stores) (*mets.Carrier, map[int64]int64, cubeless.Tables, error) {
 	ofPosition := map[int64]int64{}
 	var tables []*domain.MatchEquityTable
 	if sqlite.TableExists(ctx, importDB, "match_equity_table") {
 		itx, err := importDB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		defer itx.Rollback()
 		if tables, err = mets.ReadTables(ctx, sqlite.WrapTx(itx).MatchEquityTables(), ""); err != nil {
-			return nil, nil, fmt.Errorf("reading the source's match equity tables: %w", err)
+			return nil, nil, nil, fmt.Errorf("reading the source's match equity tables: %w", err)
 		}
 		rows, err := itx.QueryContext(ctx, `SELECT position_id, met_id FROM analysis WHERE met_id IS NOT NULL`)
 		if err != nil {
-			return nil, nil, fmt.Errorf("reading the source analyses' match equity tables: %w", err)
+			return nil, nil, nil, fmt.Errorf("reading the source analyses' match equity tables: %w", err)
 		}
 		defer rows.Close()
 		for rows.Next() {
 			var pos, met int64
 			if err := rows.Scan(&pos, &met); err != nil {
-				return nil, nil, err
+				return nil, nil, nil, err
 			}
 			ofPosition[pos] = met
 		}
 		if err := rows.Err(); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 	}
-	return mets.NewCarrier("import", dst.MatchEquityTables(), "", tables), ofPosition, nil
+	values := cubeless.Tables{}
+	for _, t := range tables {
+		values.Add(t.ID, t.Source)
+	}
+	return mets.NewCarrier("import", dst.MatchEquityTables(), "", tables), ofPosition, values, nil
 }
 
 // readImportLessons reads the source's Lessons like readImportCollections; a

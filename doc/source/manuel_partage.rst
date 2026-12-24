@@ -64,6 +64,13 @@ ne remplace pas ce qui est déjà là.
   Roller » collé en texte est juste ; un rollout qu'une analyse XG Roller du
   même match avait remplacé.
 
+* **Une équité sans videau fausse se corrige.** Avant le schéma 2.69.0, celle du
+  double pouvait recopier celle sans double, une réponse à un double importée
+  d'XG montrait celle du doubleur, et gammonNet et Grebe les laissaient à zéro.
+  L'ouverture de la base les recalcule depuis les chances enregistrées. Pour
+  une analyse BGBlitz d'un match, réimporter le fichier ``.bgf`` ; pour l'équité
+  du double exacte d'XG, qui l'évalue à part, réimporter le fichier ``.xg``.
+
 * **Une analyse illisible n'empêche pas l'import du match.** Une décision dont
   l'analyse contient une valeur qui n'est pas un nombre fini (NaN ou infini,
   que portent certains fichiers XG) est importée sans cette analyse ; le reste

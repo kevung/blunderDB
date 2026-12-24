@@ -155,9 +155,7 @@ func (d *Database) countImported(o ingest.FileOutcome) {
 			d.importBatchCounts.AnalysesDeepened += o.Deepened
 		}
 	}
-	if o.Status == ingest.FileImported || o.Status == ingest.FileEnriched {
-		d.importBatchCounts.PositionsSaved += o.Positions
-	}
+	d.importBatchCounts.PositionsSaved += o.Positions
 	if o.ProbableDuplicate != nil {
 		d.importBatchCounts.ProbableDuplicates = append(d.importBatchCounts.ProbableDuplicates, *o.ProbableDuplicate)
 	}

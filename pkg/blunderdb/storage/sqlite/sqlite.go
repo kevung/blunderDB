@@ -408,6 +408,13 @@ func RescoreCheckerSources(ctx context.Context, db *sql.DB) (int, error) {
 	return sqlshared.RescoreCheckerSources(ctx, binder{db: db}.shared(), "")
 }
 
+// RepairCubelessPage writes again, one page past analysis id after, the
+// cubeless equities stored wrong (sqlshared.RepairCubelessPage), on the raw
+// handle the migration holds.
+func RepairCubelessPage(ctx context.Context, db *sql.DB, after int64) (changed int, last int64, err error) {
+	return sqlshared.RepairCubelessPage(ctx, binder{db: db}.shared(), "", after, time.Time{})
+}
+
 // RepairXGLevelsPage names again, one page past analysis id after, the XG
 // levels importers misnamed (sqlshared.RepairXGLevelsPage), on the raw handle
 // of a library being migrated.

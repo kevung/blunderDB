@@ -3833,7 +3833,8 @@
             "repair_move_error": "erreurs des coups",
             "zobrist_rule_flags": "empreintes Zobrist",
             "rederive_columns": "colonnes dérivées",
-            "xg_levels": "niveaux XG"
+            "xg_levels": "niveaux XG",
+            "cubeless": "équités sans videau"
         },
         "migrationCancelled": "Migration annulée",
         "reopenedReadOnly": "{reason} — « {name} » rouverte en lecture seule : une autre fenêtre l'a prise entre-temps",

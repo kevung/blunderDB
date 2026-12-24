@@ -2,12 +2,14 @@ package ingest
 
 import (
 	"fmt"
+	"math/bits"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 	"github.com/kevung/xgparser/xgparser"
 )
 
@@ -800,7 +802,6 @@ func buildCubeAnalysisFromText(analysis *xgparser.CubeAnalysis, playedCubeAction
 		OpponentGammonChances:     float64(analysis.Player2GammonRate) * 100.0,
 		OpponentBackgammonChances: float64(analysis.Player2BgRate) * 100.0,
 		CubelessNoDoubleEquity:    float64(analysis.CubelessNoDouble),
-		CubelessDoubleEquity:      float64(analysis.CubelessDouble),
 		CubefulNoDoubleEquity:     float64(analysis.CubefulNoDouble),
 		CubefulDoubleTakeEquity:   float64(analysis.CubefulDoubleTake),
 		CubefulDoublePassEquity:   float64(analysis.CubefulDoublePass),
@@ -811,15 +812,16 @@ func buildCubeAnalysisFromText(analysis *xgparser.CubeAnalysis, playedCubeAction
 }
 
 // swapCubeChancesPerspective flips the Player/Opponent win, gammon and
-// backgammon chances of a DoublingCubeAnalysis in place.
+// backgammon chances of a DoublingCubeAnalysis in place, and turns its
+// cubeless equities.
 //
 // buildCubeAnalysisFromText always attributes analysis.Player1WinRate (and
 // its gammon/backgammon siblings) to "Player" — correct for the doubler's
 // own decision node. mapDoubleTakeMove and mapSingleCubeMove reuse that same
 // analysis for the SYNTHESIZED take/pass position, whose PlayerOnRoll they
-// flip to the opponent, so the chances must flip with it (the text parser's
-// playerOnRoll == 1 swap is the same correction). BestCubeAction and the
-// cube's equities are not player-attributed.
+// flip to the opponent, so the chances must flip with it, and the cubeless
+// equities they make. BestCubeAction and the cubeful equities stay the
+// doubler's.
 func swapCubeChancesPerspective(pa *domain.PositionAnalysis) {
 	if pa == nil || pa.DoublingCubeAnalysis == nil {
 		return
@@ -828,6 +830,56 @@ func swapCubeChancesPerspective(pa *domain.PositionAnalysis) {
 	d.PlayerWinChances, d.OpponentWinChances = d.OpponentWinChances, d.PlayerWinChances
 	d.PlayerGammonChances, d.OpponentGammonChances = d.OpponentGammonChances, d.PlayerGammonChances
 	d.PlayerBackgammonChances, d.OpponentBackgammonChances = d.OpponentBackgammonChances, d.PlayerBackgammonChances
+	d.CubelessNoDoubleEquity, d.CubelessDoubleEquity = -d.CubelessNoDoubleEquity, -d.CubelessDoubleEquity
+}
+
+// setXGCubelessDouble gives pa's cube analysis the cubeless equity of the
+// double. XG evaluates the double by itself: EvalDouble holds the chances it
+// finds there, whose equity it prints beside "Double". The equity EvalDouble
+// carries is priced at the stake before the double, so only its chances serve.
+// pos is any position of the game at that score; the analysis may be attached
+// to the play that follows a double taken, so the cube is the one it names.
+func setXGCubelessDouble(pa *domain.PositionAnalysis, pos *domain.Position, doubled *xgparser.EngineStructDoubleAction) {
+	if pa == nil || pa.DoublingCubeAnalysis == nil {
+		return
+	}
+	if doubled == nil {
+		deriveCubelessDouble(pa, pos)
+		return
+	}
+	before := *pos
+	if doubled.Cube > 0 {
+		before.Cube.Value = bits.Len32(uint32(doubled.Cube)) - 1
+	}
+	e := doubled.EvalDouble
+	if e == [7]float32{} && doubled.Eval == e {
+		return // XG did not analyse this decision
+	}
+	percent := func(p float32) float64 { return float64(p) * 100 }
+	own := domain.DoublingCubeAnalysis{
+		PlayerWinChances: 100 - percent(e[2]), PlayerGammonChances: percent(e[4]), PlayerBackgammonChances: percent(e[5]),
+		OpponentWinChances: percent(e[2]), OpponentGammonChances: percent(e[1]), OpponentBackgammonChances: percent(e[0]),
+	}
+	_, double, ok := cubeless.Of(&own, &before, nil)
+	if !ok || e == [7]float32{} {
+		deriveCubelessDouble(pa, &before)
+		return
+	}
+	pa.DoublingCubeAnalysis.CubelessDoubleEquity = double
+}
+
+// deriveCubelessDouble gives pa's cube analysis, made at pos, the cubeless
+// equity its chances make at twice the stake: no engine but XG states one.
+// Without chances the equity is twice the no-double one, as at money.
+func deriveCubelessDouble(pa *domain.PositionAnalysis, pos *domain.Position) {
+	if pa == nil || pa.DoublingCubeAnalysis == nil {
+		return
+	}
+	d := pa.DoublingCubeAnalysis
+	d.CubelessDoubleEquity = 2 * d.CubelessNoDoubleEquity
+	if _, double, ok := cubeless.Of(d, pos, nil); ok {
+		d.CubelessDoubleEquity = double
+	}
 }
 
 // buildRawCubeForChecker builds a DoublingCube domain.PositionAnalysis from a
@@ -868,7 +920,7 @@ func buildRawCubeForNoDouble(doubled *xgparser.EngineStructDoubleAction) *domain
 
 // rawCubeParams maps an EngineStructDoubleAction's Eval array to cubeAnalysisParams.
 // XG Eval layout: [0]=opp bg, [1]=opp gammon, [2]=opp win, [4]=player gammon,
-// [5]=player bg, [6]=cubeless equity.
+// [5]=player bg, [6]=cubeless equity. setXGCubelessDouble completes it.
 func rawCubeParams(doubled *xgparser.EngineStructDoubleAction) cubeAnalysisParams {
 	return cubeAnalysisParams{
 		Depth:                     translateAnalysisDepth(int(doubled.Level)),
@@ -880,7 +932,6 @@ func rawCubeParams(doubled *xgparser.EngineStructDoubleAction) cubeAnalysisParam
 		OpponentGammonChances:     float64(doubled.Eval[1]) * 100.0,
 		OpponentBackgammonChances: float64(doubled.Eval[0]) * 100.0,
 		CubelessNoDoubleEquity:    float64(doubled.Eval[6]),
-		CubelessDoubleEquity:      float64(doubled.Eval[6]),
 		CubefulNoDoubleEquity:     float64(doubled.EquB),
 		CubefulDoubleTakeEquity:   float64(doubled.EquDouble),
 		CubefulDoublePassEquity:   float64(doubled.EquDrop),

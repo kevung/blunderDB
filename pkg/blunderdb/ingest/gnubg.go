@@ -218,6 +218,7 @@ func mapGnuBGCheckerMove(moveNumber int32, moveRec *gnubgparser.MoveRecord, posP
 			convertGnuBGCubeMWCToEMG(&cubeAnalysis, game.Score[0], game.Score[1], player, posPtr.CubeValue, matchLength, game.CrawfordGame)
 		}
 		if a := buildGnuBGCubeForChecker(&cubeAnalysis); a != nil {
+			deriveCubelessDouble(a, pos)
 			analyses = append(analyses, a)
 		}
 	}
@@ -275,6 +276,7 @@ func mapGnuBGCubeMove(moveNumber int32, moveRec *gnubgparser.MoveRecord, posPtr 
 			convertGnuBGCubeMWCToEMG(&cubeAnalysis, game.Score[0], game.Score[1], player, posPtr.CubeValue, matchLength, game.CrawfordGame)
 		}
 		if a := buildGnuBGCubeAnalysis(&cubeAnalysis, cubeAction); a != nil {
+			deriveCubelessDouble(a, pos)
 			analyses = append(analyses, a)
 		}
 	}

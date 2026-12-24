@@ -325,7 +325,6 @@ func gnuBGCubeParams(analysis *gnubgparser.CubeAnalysis) cubeAnalysisParams {
 		OpponentGammonChances:     float64(analysis.Player2GammonRate) * 100.0,
 		OpponentBackgammonChances: float64(analysis.Player2BackgammonRate) * 100.0,
 		CubelessNoDoubleEquity:    analysis.CubelessEquity,
-		CubelessDoubleEquity:      analysis.CubelessEquity,
 		CubefulNoDoubleEquity:     analysis.CubefulNoDouble,
 		CubefulDoubleTakeEquity:   analysis.CubefulDoubleTake,
 		CubefulDoublePassEquity:   analysis.CubefulDoublePass,
