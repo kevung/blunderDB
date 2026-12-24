@@ -27,6 +27,19 @@ func StaleResponseVerdict(sourceVersion string, pos *domain.Position, a *domain.
 	return strings.HasPrefix(label, "gammonNet")
 }
 
+// xgLevelsRightFrom is the first schema version whose importers name XG's
+// levels as XG does.
+var xgLevelsRightFrom = [3]int{2, 68, 0}
+
+// NameSourceXGLevels gives a, the analysis of pos read from a source database
+// at schema sourceVersion, the XG level names opening the source would give
+// it (engine.NameXGLevels). A version that does not parse is taken as current.
+func NameSourceXGLevels(sourceVersion string, pos *domain.Position, a *domain.PositionAnalysis) {
+	if a != nil && versionBefore(sourceVersion, xgLevelsRightFrom) {
+		engine.NameXGLevels(a, pos.IndividuallyImported)
+	}
+}
+
 // versionBefore reports whether the schema version v ("MAJOR.MINOR.PATCH")
 // is older than ref; false when v does not parse.
 func versionBefore(v string, ref [3]int) bool {

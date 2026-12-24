@@ -3826,7 +3826,8 @@
             "position_scalars": "positioiden hakusarakkeet",
             "repair_move_error": "siirtojen virheet",
             "zobrist_rule_flags": "Zobrist-tiivisteet",
-            "rederive_columns": "johdetut sarakkeet"
+            "rederive_columns": "johdetut sarakkeet",
+            "xg_levels": "XG-tasot"
         },
         "migrationCancelled": "Migraatio peruutettu",
         "reopenedReadOnly": "{reason} — \"{name}\" avattiin uudelleen vain luku -tilassa: toinen ikkuna otti sen välissä",

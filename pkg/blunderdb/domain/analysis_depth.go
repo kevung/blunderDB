@@ -9,8 +9,8 @@ import (
 // into CheckerMove.AnalysisDepth and CubeDecision.AnalysisDepth, so that
 // "the deeper analysis wins" on a merge is decided numerically. The labels
 // come from three sources with one shape each: "N-ply" (XG, gnuBG, BGF and
-// gammonNet), "Book" / "XG Roller" / "XG Roller++" (XG's codes 998–1002,
-// see ingest.translateAnalysisDepth), and a bare integer for a gnuBG depth
+// gammonNet), "Book" / "XG Roller" / "XG Roller+" / "XG Roller++" / "Rollout"
+// (XG's codes 998–1002 and 100, see ingest.translateAnalysisDepth), and a bare integer for a gnuBG depth
 // the parser did not recognise. Comparing the strings themselves would put
 // "2-ply" above "10-ply".
 //
@@ -23,6 +23,9 @@ import (
 // rollout label. An empty or unknown label ranks lowest, so a labelled
 // analysis always wins over an unlabelled one and two unknown labels tie —
 // and on a tie the caller keeps its own preference (the incoming move).
+//
+// The ranks from the book up are stored (analysis.analysis_depth) and
+// compared in SQL (the `ad:` search filter): changing one takes a migration.
 func AnalysisDepthRank(label string) int {
 	s := strings.TrimSpace(label)
 	if s == "" {
@@ -39,8 +42,10 @@ func AnalysisDepthRank(label string) int {
 	}
 	switch strings.ToLower(s) {
 	case "book":
-		return 100
+		return DepthRankBook
 	case "xg roller":
+		return DepthRankXGRoller
+	case "xg roller+":
 		return 101
 	case "xg roller++":
 		return 102
@@ -53,6 +58,13 @@ func AnalysisDepthRank(label string) int {
 	}
 	return -1
 }
+
+// The ranks the `ad:book` and `ad:rollout` filters compare with: the opening
+// book, and the shallowest evaluation XG plays out.
+const (
+	DepthRankBook     = 99
+	DepthRankXGRoller = 100
+)
 
 // AnalysisDepthText is how a stored depth label is shown, beside its engine's
 // name: a level that is a name as the plies it ranks at, "2-ply" for "Smart",

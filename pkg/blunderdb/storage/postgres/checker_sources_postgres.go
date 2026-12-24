@@ -6,14 +6,15 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared"
 )
 
-// deferredRescore is a pass that scores stored checker plays again, tenant by
-// tenant, once the service is open.
+// deferredRescore is a pass over the stored analyses that derives again what
+// a former rule got wrong, tenant by tenant, once the service is open.
 type deferredRescore struct {
 	name string // in the logs and the errors
 	// pendingKey is the cursor the pass's migration writes, in
@@ -44,6 +45,29 @@ var unscoredPlaysRescore = deferredRescore{
 	page:       sqlshared.RescoreUnscoredPlaysPage,
 }
 
+// xgLevelsSinceKey dates the 085 migration: an analysis written since was
+// read by an importer that names XG's levels right.
+const xgLevelsSinceKey = "xg_levels_repair_since"
+
+// xgLevelsRepair names again the XG levels importers misnamed; 085 lists the
+// tenants.
+var xgLevelsRepair = deferredRescore{
+	name:       "XG levels repair",
+	pendingKey: "xg_levels_repair_pending",
+	doneKey:    "xg_levels_repaired",
+	page: func(ctx context.Context, db sqlshared.Execer, scope string, after int64) (int, int64, error) {
+		var raw string
+		if err := db.QueryRow(ctx, `SELECT value FROM metadata WHERE key = ?`, xgLevelsSinceKey).Scan(&raw); err != nil {
+			return 0, after, fmt.Errorf("read %s: %w", xgLevelsSinceKey, err)
+		}
+		since, err := time.Parse(time.RFC3339, raw)
+		if err != nil {
+			return 0, after, fmt.Errorf("read %s: %w", xgLevelsSinceKey, err)
+		}
+		return sqlshared.RepairXGLevelsPage(ctx, db, scope, after, since)
+	},
+}
+
 // run rescores at most maxBatches pages of every tenant's analyses (0: all),
 // and reports whether the pass has ended. Each page is one
 // transaction bound to its tenant, as the best move pass: FORCEd RLS shows
@@ -54,7 +78,7 @@ func (p deferredRescore) run(ctx context.Context, conn beginner, maxBatches int)
 	written := 0
 	defer func() {
 		if written > 0 {
-			slog.Info(p.name+": plays scored", "rows", written)
+			slog.Info(p.name+": analyses and plays written", "rows", written)
 		}
 	}()
 	for batches := 0; maxBatches == 0 || batches < maxBatches; batches++ {

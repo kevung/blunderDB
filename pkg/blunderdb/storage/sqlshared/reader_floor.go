@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -43,13 +44,19 @@ func RaiseReaderFloor(ctx context.Context, db Execer) error {
 // RaiseReaderFloorForAnalysis raises the floor to what the blob of a needs
 // to be read and scored (domain.CheckerScoringReaderVersion when it carries
 // per-source checker evaluations: a reader older than it would score them
-// across engines), in the caller's transaction; an analysis any reader
+// across engines; domain.XGLevelsReaderVersion when it carries an
+// "XG Roller+" entry, which an older one does not rank), in the caller's transaction; an analysis any reader
 // reads costs nothing.
 func RaiseReaderFloorForAnalysis(ctx context.Context, db Execer, a *domain.PositionAnalysis) error {
-	if a == nil || len(a.AllCheckerAnalyses) == 0 {
+	switch {
+	case a == nil:
 		return nil
+	case engine.HasXGRollerPlus(a):
+		return RaiseReaderFloorTo(ctx, db, domain.XGLevelsReaderVersion)
+	case len(a.AllCheckerAnalyses) > 0:
+		return RaiseReaderFloorTo(ctx, db, domain.CheckerScoringReaderVersion)
 	}
-	return RaiseReaderFloorTo(ctx, db, domain.CheckerScoringReaderVersion)
+	return nil
 }
 
 // RaiseReaderFloorForMatch raises the floor to domain.MatchResultReaderVersion

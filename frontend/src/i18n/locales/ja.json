@@ -3826,7 +3826,8 @@
             "position_scalars": "局面の検索列",
             "repair_move_error": "手のエラー",
             "zobrist_rule_flags": "Zobrist ハッシュ",
-            "rederive_columns": "派生列"
+            "rederive_columns": "派生列",
+            "xg_levels": "XGのレベル"
         },
         "migrationCancelled": "移行を中止しました",
         "reopenedReadOnly": "{reason} — 「{name}」を読み取り専用で再度開きました：その間に別のウィンドウが使用しました",

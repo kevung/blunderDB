@@ -3826,7 +3826,8 @@
             "position_scalars": "поисковые столбцы позиций",
             "repair_move_error": "ошибки ходов",
             "zobrist_rule_flags": "хеши Зобриста",
-            "rederive_columns": "производные столбцы"
+            "rederive_columns": "производные столбцы",
+            "xg_levels": "уровни XG"
         },
         "migrationCancelled": "Миграция отменена",
         "reopenedReadOnly": "{reason} — «{name}» открыта заново только для чтения: за это время её заняло другое окно",

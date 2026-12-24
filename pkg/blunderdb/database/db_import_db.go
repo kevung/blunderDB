@@ -492,6 +492,7 @@ func (r *importRun) carryAnalysis(id, positionID int64, pos *Position) (bool, er
 		slog.Warn("decoding import analysis", "positionID", id, "err", err)
 		return false, nil
 	}
+	ingest.NameSourceXGLevels(r.sourceVersion, pos, &imported)
 	unreadable, err := r.receiverBlobUnreadable(positionID)
 	if err != nil {
 		return false, err
@@ -560,6 +561,7 @@ func (r *importRun) mergeExisting(id, existingPositionID int64, importPosition *
 		}
 	}
 
+	importPosition.IndividuallyImported = sourceIndividual
 	written, err := r.carryAnalysis(id, existingPositionID, importPosition)
 	if err != nil {
 		return false, err
