@@ -118,8 +118,13 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	}
 
 	for _, path := range []string{"/v1/rollout.position", "/v1/rollout.filter"} {
-		if code, out := call(path, `{"positionId":1,"engine":"Grebe"}`); code != 400 || !strings.Contains(out, "gammonNet only") {
-			t.Errorf("%s: %d %s", path, code, out)
+		for body, want := range map[string]string{
+			`{"positionId":1,"engine":"nobody"}`:                  "no engine",
+			`{"positionId":1,"engine":"Grebe","rollout":"ply=3"}`: "ply 3 outside 0..2",
+		} {
+			if code, out := call(path, body); code != 400 || !strings.Contains(out, want) {
+				t.Errorf("%s %s: %d %s", path, body, code, out)
+			}
 		}
 	}
 

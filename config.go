@@ -1384,7 +1384,10 @@ func (c *Config) SaveStatsFilter(filter StatsFilterPersisted) error {
 // ("fast", "standard") or "custom" with its own settings. An empty Preset is
 // the standard one.
 type RolloutChoice struct {
-	Preset string            `json:"preset"`
+	Preset string `json:"preset"`
+	// Engine is rollout.Settings.Engine, whatever the preset; a choice saved
+	// without one is gammonNet's.
+	Engine string            `json:"engine,omitempty"`
 	Custom *rollout.Settings `json:"custom,omitempty"`
 }
 

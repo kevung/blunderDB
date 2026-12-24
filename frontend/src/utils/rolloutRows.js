@@ -75,3 +75,11 @@ export function rolloutFor(rollouts, move, moveMarks, position) {
 export function cubeRollouts(stored = [], unsaved = null) {
     return [...(unsaved ? [unsaved] : []), ...(stored ?? [])].filter((r) => r?.kind === 'cube');
 }
+
+/**
+ * The engine that played a stored rollout's games, as a user reads it; '' when it names none.
+ * @param {string | null | undefined} analysisEngine "blunderDB rollout v1 / Grebe 483a344b-d6bd25f1"
+ */
+export function rolloutPlayedBy(analysisEngine) {
+    return /^blunderDB rollout \S+ \/ (\S+)/.exec(analysisEngine ?? '')?.[1] ?? '';
+}

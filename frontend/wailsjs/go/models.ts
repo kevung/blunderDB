@@ -6967,6 +6967,7 @@ export namespace main {
 	}
 	export class RolloutChoice {
 	    preset: string;
+	    engine?: string;
 	    custom?: rollout.Settings;
 	
 	    static createFrom(source: any = {}) {
@@ -6976,6 +6977,7 @@ export namespace main {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.preset = source["preset"];
+	        this.engine = source["engine"];
 	        this.custom = this.convertValues(source["custom"], rollout.Settings);
 	    }
 	
@@ -7966,6 +7968,7 @@ export namespace rollout {
 	}
 	
 	export class Settings {
+	    engine?: string;
 	    truncation: number;
 	    min_games: number;
 	    max_games: number;
@@ -7981,6 +7984,7 @@ export namespace rollout {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.engine = source["engine"];
 	        this.truncation = source["truncation"];
 	        this.min_games = source["min_games"];
 	        this.max_games = source["max_games"];

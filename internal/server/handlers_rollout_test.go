@@ -126,19 +126,28 @@ func TestRolloutOnPoolMatchesItsOwnWorkers(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var got rolloutPositionResp
-	postDecode(t, ts, "/v1/rollout.position", rolloutPositionReq{PositionID: id, Rollout: tinyRollout}, &got)
+	for _, engine := range []string{"", rollout.Grebe} {
+		var got rolloutPositionResp
+		postDecode(t, ts, "/v1/rollout.position", rolloutPositionReq{PositionID: id, Rollout: tinyRollout, Engine: engine, Store: true}, &got)
 
-	settings, err := rollout.ParseSpec(tinyRollout)
-	if err != nil {
-		t.Fatal(err)
+		settings, err := rollout.ParseSpec(tinyRollout)
+		if err != nil {
+			t.Fatal(err)
+		}
+		settings.Engine = engine
+		want, err := rollout.Run(context.Background(), pos, settings, rollout.Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Result == nil || !reflect.DeepEqual(got.Result.Candidates, want.Candidates) || got.Result.Games != want.Games || got.Result.Signature != want.Signature {
+			t.Fatalf("%q: rollout on the pool differs from its own workers:\n%+v\n%+v", engine, got.Result, want)
+		}
 	}
-	want, err := rollout.Run(context.Background(), pos, settings, rollout.Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.Result == nil || !reflect.DeepEqual(got.Result.Candidates, want.Candidates) || got.Result.Games != want.Games {
-		t.Fatalf("rollout on the pool differs from its own workers:\n%+v\n%+v", got.Result, want)
+	// Same settings, two engines: two rollouts, neither in the other's place.
+	var stored rolloutListResp
+	postDecode(t, ts, "/v1/rollout.list", positionIDReq{PositionID: id}, &stored)
+	if len(stored.Rollouts) != 2 || stored.Rollouts[0].AnalysisEngine == stored.Rollouts[1].AnalysisEngine {
+		t.Errorf("stored %+v, want one rollout of each engine", stored.Rollouts)
 	}
 }
 

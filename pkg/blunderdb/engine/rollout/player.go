@@ -97,3 +97,20 @@ func EngineSetting(name string) (string, error) {
 	}
 	return "", fmt.Errorf("rollout: no engine %q; %s and %s play rollouts", name, gammonnet.Identity.Name, Grebe)
 }
+
+// PlayedBy is s with the engine a caller names beside it; "" leaves s as it is.
+// An engine s already names must be that one.
+func (s Settings) PlayedBy(name string) (Settings, error) {
+	if name == "" {
+		return s, nil
+	}
+	setting, err := EngineSetting(name)
+	if err != nil {
+		return s, err
+	}
+	if s.Engine != "" && s.Engine != setting {
+		return s, fmt.Errorf("rollout: engine %q, but the settings name %s", name, s.Engine)
+	}
+	s.Engine = setting
+	return s, s.Validate()
+}

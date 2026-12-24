@@ -111,6 +111,16 @@ de videau, et ses intervalles sont optimistes.
    `Signature`, d'où la reprise), la boucle et l'écriture sont `pkg/blunderdb/rollouts`, sur le
    contrat de stockage, partagés par la GUI et la CLI (via `Database`) et par `serve`.
 
+9. **Deux moteurs jouent, par une couture étroite** (`player`) : la valeur exacte d'une sortie, la
+   décision de videau avant le jet et ce que vaut la position une fois prise, un jet avec sa chance et
+   le coup joué. Les dés, les enjeux, le compte des points et les moyennes sont au rollout, communs aux
+   deux. `Settings.Engine` le nomme ; vide, c'est gammonNet, si bien qu'un réglage et un rollout
+   stockés sans moteur gardent leur sens et leurs bits (`TestGammonNetRolloutsKeepTheirBits`). Le
+   moteur entre dans `EngineVersion`, donc dans la `Signature` : deux moteurs aux mêmes réglages font
+   deux rollouts, jamais une série plus longue de l'un. Grebe joue de 0 à 2 plis, choisit ses candidats
+   à Smart, et arrête une partie sur sa propre table two-sided (six pions par camp), présente dans tout
+   binaire et exacte au score comme en money ; la table de la machine ne change pas ses nombres.
+
 ## Jauge
 
 Le corpus `testdata` ne contient aucun rollout complet XG ; il contient des décisions analysées

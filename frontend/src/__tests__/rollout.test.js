@@ -61,7 +61,7 @@ const RolloutResults = (await import('../components/RolloutResults.svelte')).def
 const RolloutSettings = (await import('../components/RolloutSettings.svelte')).default;
 const RolloutStrip = (await import('../components/RolloutStrip.svelte')).default;
 const AnalysisPanel = (await import('../components/AnalysisPanel.svelte')).default;
-const { runRolloutCommand, toggleRollout, initRolloutChoice } = await import('../services/rolloutService.js');
+const { runRolloutCommand, toggleRollout, initRolloutChoice, chosenSettings, settingsForWire } = await import('../services/rolloutService.js');
 const { canonicalMove, candidateMarksHits, resolveBoard } = await import('../utils/moveNotation.js');
 const { rolloutsByMove, rolloutFor } = await import('../utils/rolloutRows.js');
 
@@ -85,7 +85,7 @@ const stored = (over = {}) => ({
 beforeEach(() => {
     vi.clearAllMocks();
     rolloutStore.set(idleRollout());
-    rolloutChoiceStore.set({ preset: 'standard', custom: null });
+    rolloutChoiceStore.set({ preset: 'standard', engine: '', custom: null });
     databasePathStore.set('/tmp/x.db');
     positionStore.update((p) => ({ ...p, id: 7 }));
     displayedIDs.mockReturnValue([3, 5, 8]);
@@ -252,7 +252,7 @@ describe('RolloutSettings', () => {
         render(RolloutSettings);
         await fireEvent.click(await screen.findByTestId('rollout-preset-fast'));
         expect(get(rolloutChoiceStore).preset).toBe('fast');
-        expect(saveChoice).toHaveBeenCalledWith({ preset: 'fast', custom: null });
+        expect(saveChoice).toHaveBeenCalledWith({ preset: 'fast', engine: '', custom: null });
     });
 
     test('Custom exposes every setting and persists the edited values', async () => {
@@ -277,6 +277,17 @@ describe('RolloutSettings', () => {
         await fireEvent.change(await screen.findByTestId('rollout-seed'), { target: { value: '18014398509481984' } });
         expect(saveChoice).not.toHaveBeenCalled();
         expect(container.querySelector('.note.error')?.textContent).toMatch(/seed/i);
+    });
+
+    test('the engine is kept across the presets and goes with what is started', async () => {
+        render(RolloutSettings);
+        await fireEvent.click(await screen.findByTestId('rollout-engine-Grebe'));
+        await fireEvent.click(await screen.findByTestId('rollout-preset-fast'));
+        const choice = get(rolloutChoiceStore);
+        expect(saveChoice).toHaveBeenLastCalledWith({ preset: 'fast', engine: 'Grebe', custom: null });
+        const presets = /** @type {any} */ ({ fast: { max_games: 216 }, standard: { max_games: 1296 } });
+        expect(chosenSettings(choice, presets)).toMatchObject({ engine: 'Grebe', max_games: 216 });
+        expect(settingsForWire(chosenSettings(choice, presets)).engine).toBe('Grebe');
     });
 
     test('the persisted choice is read back at start', async () => {
@@ -341,7 +352,7 @@ describe('the candidate moves table', () => {
         expect(row('13/11 13/7').classList.contains('selected')).toBe(true);
         expect(row('24/18 13/11').classList.contains('selected')).toBe(false);
         await fireEvent.contextMenu(row('13/11 13/7'), { clientX: 10, clientY: 10 });
-        const item = await screen.findByText(/Rollout \(Standard\)/);
+        const item = await screen.findByText(/Rollout \(gammonNet, Standard\)/);
         await fireEvent.click(item);
         await waitFor(() => expect(startRollout).toHaveBeenCalledTimes(1));
         const req = startRollout.mock.calls[0][0];
@@ -361,12 +372,12 @@ describe('the candidate moves table', () => {
 
     test('a right-click on a row outside the selection makes it the selection', async () => {
         withCheckerAnalysis();
-        rolloutChoiceStore.set({ preset: 'fast', custom: null });
+        rolloutChoiceStore.set({ preset: 'fast', engine: '', custom: null });
         await renderPanel();
         await fireEvent.click(row('13/7* 8/7'));
         await fireEvent.contextMenu(row('24/18 13/11'), { clientX: 10, clientY: 10 });
         expect(get(selectedMoveStore)).toBe('24/18 13/11');
-        await fireEvent.click(await screen.findByText('Rollout (Fast)'));
+        await fireEvent.click(await screen.findByText('Rollout (gammonNet, Fast)'));
         await waitFor(() => expect(startRollout).toHaveBeenCalledTimes(1));
         expect(startRollout.mock.calls[0][0].moves).toEqual(['24/18 13/11']);
         expect(startRollout.mock.calls[0][0].settings.max_games).toBe(216);
@@ -535,9 +546,15 @@ describe('guards', () => {
 describe('command', () => {
     test('rollout fast starts the fast preset; stop cancels', async () => {
         await runRolloutCommand('fast');
-        expect(startRollout.mock.calls[0][0].settings.max_games).toBe(216);
+        expect(startRollout.mock.calls[0][0].settings).toMatchObject({ max_games: 216, engine: '' });
         await runRolloutCommand('stop');
         expect(cancelRollout).toHaveBeenCalled();
+    });
+
+    test('a preset named by the command is played by the chosen engine', async () => {
+        rolloutChoiceStore.set({ preset: 'standard', engine: 'Grebe', custom: null });
+        await runRolloutCommand('fast');
+        expect(startRollout.mock.calls[0][0].settings).toMatchObject({ max_games: 216, engine: 'Grebe' });
     });
 
     test('a job that ends before the start call returns keeps its outcome', async () => {

@@ -13,6 +13,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 )
 
 // NumCPU is the core count a flag defaults to. cmd/cli-doc-gen replaces it,
@@ -68,6 +69,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 	text := formatLower != "json"
 
+	rolloutEngine := *engineName
 	if *engineName == "" && (*compare || *rolloutSpec != "") {
 		*engineName = gammonnet.Identity.Name
 	}
@@ -76,8 +78,11 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return err
 	}
 	ply, plies := settings.Ply()
-	if !plies && (*compare || *rolloutSpec != "") {
-		return fmt.Errorf("--compare and --rollout run on gammonNet only: they do not combine with --engine %s", settings.Engine)
+	if !plies && *compare {
+		return fmt.Errorf("--compare runs on gammonNet only: it does not combine with --engine %s", settings.Engine)
+	}
+	if *rolloutSpec != "" && *level != "" {
+		return fmt.Errorf("--rollout takes no --level: the depth of its games is ply= in its settings")
 	}
 
 	given := map[string]bool{}
@@ -92,10 +97,17 @@ func (cli *CLI) runAnalyze(args []string) error {
 		if *stale || *compare || *others || given["match"] || given["tournament"] || given["position"] {
 			return fmt.Errorf("--rollout is its own sweep, narrowed by --query: it does not combine with --stale, --compare, --others, --match, --tournament or --position")
 		}
+		s, err := rollout.ParseSpec(*rolloutSpec)
+		if err == nil {
+			s, err = s.PlayedBy(rolloutEngine)
+		}
+		if err != nil {
+			return err
+		}
 		if err := cli.initDatabase(*dbPath); err != nil {
 			return err
 		}
-		return cli.runAnalyzeRollout(*rolloutSpec, *query, *jobs, text)
+		return cli.runAnalyzeRollout(s, *query, *jobs, text)
 	}
 
 	if *compare && *stale {
@@ -475,7 +487,8 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "beaver, a cube beyond 64 and a match all but decided. Without")
 	fmt.Fprintln(cli.stdout(), "--engine, gammonNet evaluates what Grebe declines, under its own name;")
 	fmt.Fprintln(cli.stdout(), "with --engine Grebe those positions are refused and counted by reason.")
-	fmt.Fprintln(cli.stdout(), "--compare and --rollout stay on gammonNet.")
+	fmt.Fprintln(cli.stdout(), "--compare stays on gammonNet, and so does --rollout unless --engine")
+	fmt.Fprintln(cli.stdout(), "names Grebe.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--match, --tournament, --position or --query, one of them, restricts")
 	fmt.Fprintln(cli.stdout(), "the sweep, --stale included, to the positions of matches, of the")
@@ -514,7 +527,7 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "written beside its analysis — never in its place. The value is a")
 	fmt.Fprintln(cli.stdout(), "preset (fast: 216 games truncated at 7; standard: 1296 games")
 	fmt.Fprintln(cli.stdout(), "truncated at 11) or custom settings: an optional preset first, then")
-	fmt.Fprintln(cli.stdout(), "games=, min-games=, truncation=, jsd=, ply=, candidates=, seed=,")
+	fmt.Fprintln(cli.stdout(), "engine=, games=, min-games=, truncation=, jsd=, ply=, candidates=, seed=,")
 	fmt.Fprintln(cli.stdout(), "comma-separated. A position already carrying a rollout with the")
 	fmt.Fprintln(cli.stdout(), "same settings is skipped, so an interrupted run resumes; the")
 	fmt.Fprintln(cli.stdout(), "position in hand when Ctrl-C arrives is dropped whole.")
@@ -542,4 +555,5 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --compare --limit 500")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout fast --query 'E>80'")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout 'standard,ply=1' --query 'c'")
+	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout standard --engine Grebe --query 'c'")
 }

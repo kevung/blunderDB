@@ -15,6 +15,8 @@ const Grebe = "Grebe"
 // grebeMaxPly is Grebe's deepest search: its Smart level.
 const grebeMaxPly = 2
 
+var grebeCubePly = 0
+
 var grebeGameEngine = gameEngine{
 	name:     Grebe,
 	version:  analyst.GrebeIdentity.Version,
@@ -99,7 +101,7 @@ func (w *grebePlayer) exact(p *gammonnet.Position, c cubeState, noDouble bool) (
 
 func (w *grebePlayer) cube(p *gammonnet.Position, c cubeState, noDouble bool) (worth, error) {
 	g := w.at(p, c)
-	v, err := w.ev.Worth(&g, w.t.settings.Ply)
+	v, err := w.ev.Worth(&g, max(w.t.settings.Ply, grebeCubePly))
 	if err != nil {
 		return worth{}, err
 	}

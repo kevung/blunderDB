@@ -4,6 +4,7 @@
     import { t } from '../i18n';
     import { formatEquity } from '../utils/analysisRows.js';
     import { cubeVerdictText } from '../utils/cubeDecision.js';
+    import { rolloutPlayedBy } from '../utils/rolloutRows.js';
 
     /** @type {{ rollouts?: any[], live?: any[], liveGames?: number, liveMaxGames?: number, unsaved?: any, isMoney?: boolean }} */
     let { rollouts = [], live = [], liveGames = 0, liveMaxGames = 0, unsaved = null, isMoney = undefined } = $props();
@@ -66,6 +67,7 @@
     <section class="rollout-block" aria-label={$t('rollout.stored')} data-testid="rollout-block">
         <h3>
             {$t('rollout.title')}
+            {rolloutPlayedBy(r.analysisEngine)}
             {r.analysisDepth || ''}
             {#if r === unsaved}<span class="muted">· {$t('rollout.notStored')}</span>{/if}
         </h3>
