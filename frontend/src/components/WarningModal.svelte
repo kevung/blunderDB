@@ -23,6 +23,8 @@
             // preventDefault so a focused button's own native Enter-activates-click doesn't
             // also fire — this handler is the single source of truth for what Enter does here.
             event.preventDefault();
+            // Held down since the button that opened the dialog: nobody has read the question yet.
+            if (event.repeat) return;
             if (choices.length) {
                 // Several answers: Enter answers with the one the user moved the focus to.
                 const button = event.target instanceof Element ? event.target.closest('button') : null;

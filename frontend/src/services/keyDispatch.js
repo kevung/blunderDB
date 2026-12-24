@@ -109,7 +109,8 @@ export function holdKeys(overlay, handler) {
 
 /**
  * Gives a key pressed outside every dialog to the last opened modal. A menu opened over the
- * modal keeps its own.
+ * modal keeps its own. Enter and Space only bring the focus back: they answer the control they
+ * are pressed on, and with the focus lost nobody aimed at one, least of all at « Delete ».
  *
  * @param {KeyboardEvent} event
  */
@@ -119,7 +120,8 @@ function reclaimStrayKey(event) {
     if (event.target instanceof Element && event.target.closest('[aria-modal="true"], [role="menu"]')) return;
     modal.overlay.focus({ preventScroll: true });
     event.stopPropagation();
-    modal.handler(event);
+    if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
+    else modal.handler(event);
 }
 
 function install() {
