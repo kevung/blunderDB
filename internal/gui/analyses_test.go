@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -21,24 +22,57 @@ func runBatch(a *App, settings analyst.Settings, kind jobs.Kind, run batchRun) {
 	a.runLibraryBatch(analysisSpec{settings: settings, kind: kind, work: run})
 }
 
-// matchApp is an app on a file library holding one XG match, and the match.
-func matchApp(t *testing.T) (*App, int64) {
+// matchLibrary is the file of a library holding one XG match, imported once for
+// every test that wants one.
+var matchLibrary = sync.OnceValues(func() ([]byte, error) {
+	dir, err := os.MkdirTemp("", "blunderdb-analyses")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "lib.db")
+	db := database.NewDatabase()
+	if err := db.SetupDatabase(path); err != nil {
+		return nil, err
+	}
+	_, err = db.ImportXGMatch(filepath.Join("..", "..", "testdata", "test.xg"))
+	if err := errors.Join(err, db.Close()); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(path)
+})
+
+// analysedApp is an app on a file library holding one XG match, and a few of
+// its positions, errors among them: a whole match is a minute's writing under
+// the race detector.
+func analysedApp(t *testing.T) (*App, []int64) {
 	t.Helper()
 	analysttest.Register(t, &analysttest.Fake{})
-	db := database.NewDatabase()
-	if err := db.SetupDatabase(filepath.Join(t.TempDir(), "lib.db")); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { db.Close() })
-	src := filepath.Join("..", "..", "testdata", "test.xg")
-	if _, err := os.Stat(src); err != nil {
-		t.Fatal(err)
-	}
-	id, err := db.ImportXGMatch(src)
+	file, err := matchLibrary()
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewApp(db), id
+	path := filepath.Join(t.TempDir(), "lib.db")
+	if err := os.WriteFile(path, file, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	db := database.NewDatabase()
+	if err := db.OpenDatabase(path); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	a := NewApp(db)
+	all, err := a.AnalysisScopeIDs(AnalysisRequest{Scope: batch.Scope{Cover: batch.Other}, Settings: fakeQuick})
+	if err != nil {
+		t.Fatal(err)
+	}
+	errs, err := database.ErrorsAmong(context.Background(), db, all)
+	if err != nil || len(errs) < 2 || len(all) < 8 {
+		t.Fatalf("%d positions, %d errors, %v", len(all), len(errs), err)
+	}
+	some := append(slices.Clone(errs[:2]), all[:6]...)
+	slices.Sort(some)
+	return a, slices.Compact(some)
 }
 
 // ended waits for the task and returns it as listed.
@@ -66,8 +100,8 @@ var fakeQuick = analyst.Settings{Engine: analysttest.Name, Level: "Quick"}
 // from the start, and opens afterwards what it evaluated and the errors there;
 // run again, nothing is left.
 func TestAnalysisLeadsToItsResult(t *testing.T) {
-	a, match := matchApp(t)
-	req := AnalysisRequest{Scope: batch.Scope{Matches: []int64{match}, Cover: batch.Other}, Settings: fakeQuick, Label: "A – B"}
+	a, some := analysedApp(t)
+	req := AnalysisRequest{Scope: batch.Scope{Positions: some, Cover: batch.Other}, Settings: fakeQuick, Label: "A – B"}
 	announced, err := a.AnalysisScopeIDs(req)
 	if err != nil || len(announced) == 0 {
 		t.Fatalf("announced %v, %v", announced, err)
@@ -111,8 +145,8 @@ func TestAnalysisLeadsToItsResult(t *testing.T) {
 func TestStoppedAnalysisKeepsWhatItDid(t *testing.T) {
 	for name, stop := range map[string]error{"cancelled": context.Canceled, "error": errors.New("disk full")} {
 		t.Run(name, func(t *testing.T) {
-			a, match := matchApp(t)
-			spec := analysisSpec{scope: batch.Scope{Matches: []int64{match}, Cover: batch.Other}, settings: fakeQuick, kind: jobs.Analysis, label: "x"}
+			a, some := analysedApp(t)
+			spec := analysisSpec{scope: batch.Scope{Positions: some, Cover: batch.Other}, settings: fakeQuick, kind: jobs.Analysis, label: "x"}
 			all, err := a.AnalysisScopeIDs(AnalysisRequest{Scope: spec.scope, Settings: fakeQuick})
 			if err != nil {
 				t.Fatal(err)
@@ -159,8 +193,8 @@ func TestStoppedAnalysisKeepsWhatItDid(t *testing.T) {
 // The ids of a task name positions of the file it worked on: once its group
 // has opened another, they open nothing and the task does not restart there.
 func TestAnalysisOfALibraryLeft(t *testing.T) {
-	a, match := matchApp(t)
-	id, err := a.StartAnalysis(AnalysisRequest{Scope: batch.Scope{Matches: []int64{match}, Cover: batch.Other}, Settings: fakeQuick})
+	a, some := analysedApp(t)
+	id, err := a.StartAnalysis(AnalysisRequest{Scope: batch.Scope{Positions: some, Cover: batch.Other}, Settings: fakeQuick})
 	if err != nil {
 		t.Fatal(err)
 	}
