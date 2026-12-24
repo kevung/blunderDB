@@ -58,13 +58,16 @@ var xgLevelsRepair = deferredRescore{
 	page:       since(xgLevelsSinceKey, sqlshared.RepairXGLevelsPage),
 }
 
+// cubelessSinceKey dates the 086 migration.
+const cubelessSinceKey = "cubeless_repair_since"
+
 // cubelessRepair writes again the cubeless equities stored wrong; 086 lists the
-// tenants and dates the migration.
+// tenants.
 var cubelessRepair = deferredRescore{
 	name:       "cubeless equities repair",
 	pendingKey: "cubeless_repair_pending",
 	doneKey:    "cubeless_repaired",
-	page:       since("cubeless_repair_since", sqlshared.RepairCubelessPage),
+	page:       since(cubelessSinceKey, sqlshared.RepairCubelessPage),
 }
 
 // since is page told the date its migration wrote under key.

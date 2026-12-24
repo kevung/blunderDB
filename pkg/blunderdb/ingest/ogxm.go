@@ -44,7 +44,9 @@ import (
 // which a match file nearly always holds. blunderDB's MET (Kazaross-XG2)
 // stands in only where the opponent never faced that cube at that score. A
 // double/pass that strays from the MET's winning anchor means the block does
-// not hold MWC as assumed: its cube analysis is then left out whole.
+// not hold MWC as assumed: its cube analysis is then left out whole. The
+// cubeless equities, which the file does not state, are its chances priced with
+// blunderDB's MET.
 
 // MapOGXM maps an .ogxm file into a backend-independent MatchGraph.
 func MapOGXM(path string) (*MatchGraph, error) {
@@ -310,6 +312,7 @@ func mapOGXMGame(f *ogxmparser.File, g *ogxmparser.Game, rp ogxmparser.GameRepla
 							CreationDate:          time.Now(),
 							LastModifiedDate:      time.Now(),
 						})
+						deriveCubeless(mg.Analyses[len(mg.Analyses)-1], pos)
 					}
 				}
 			}
@@ -356,6 +359,7 @@ func mapOGXMGame(f *ogxmparser.File, g *ogxmparser.Game, rp ogxmparser.GameRepla
 						CreationDate:          time.Now(),
 						LastModifiedDate:      time.Now(),
 					})
+					deriveCubeless(mg.Analyses[len(mg.Analyses)-1], pos)
 				}
 			}
 			out = append(out, mg)

@@ -37,6 +37,15 @@ func Of(d *domain.DoublingCubeAnalysis, pos *domain.Position, met *engine.MET) (
 	return s.equity(s.value(won, lost, 1)), s.equity(s.value(won, lost, 2)), true
 }
 
+// Swing is what winning rather than losing the cube of pos is worth to the
+// player on roll at its match score, in match winning chances under met (nil:
+// the built-in table): the 2 between the ±1 of a normalised equity. ok is false
+// at money and at a score no table prices.
+func Swing(pos *domain.Position, met *engine.MET) (float64, bool) {
+	s, ok := stakeOf(pos, pos.Cube.Value, met)
+	return s.cash - s.pass, ok && !s.money
+}
+
 // branch splits a side's chances, nested as engines give them, into single
 // games, gammons and backgammons.
 func branch(all, gammon, backgammon float64) [3]float64 {

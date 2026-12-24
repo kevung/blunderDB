@@ -79,7 +79,7 @@ func TestBGFTooGoodLabel(t *testing.T) {
 	} {
 		cube := map[string]interface{}{"stateOnMove": "TO_GOOD", "stateOther": c.other,
 			"eqNoDouble": 1.2, "eqDoubleTake": 1.5, "eqDoublePass": 1.0}
-		pa := buildBGFCubeAnalysis(equity, cube, "")
+		pa := buildBGFCubeAnalysis(equity, cube, "", &domain.Position{})
 		if got := pa.DoublingCubeAnalysis.BestCubeAction; got != c.want {
 			t.Errorf("TO_GOOD/%s: %q, want %q", c.other, got, c.want)
 		}
@@ -121,7 +121,7 @@ func TestEveryCubeImporterTooGoodReadsAlike(t *testing.T) {
 		CubefulNoDoubleEquity: nd, CubefulDoubleTakeEquity: dt, CubefulDoublePassEquity: dp})
 	gnu := buildGnuBGCubeAnalysis(&gnubgparser.CubeAnalysis{CubefulNoDouble: nd, CubefulDoubleTake: dt, CubefulDoublePass: dp}, "")
 	bgb := buildBGFCubeAnalysis(map[string]interface{}{}, map[string]interface{}{"stateOnMove": "TO_GOOD", "stateOther": "REJECT",
-		"eqNoDouble": nd, "eqDoubleTake": dt, "eqDoublePass": dp}, "")
+		"eqNoDouble": nd, "eqDoubleTake": dt, "eqDoublePass": dp}, "", &domain.Position{})
 	const want = "Too good to double, pass"
 	for _, d := range []*domain.DoublingCubeAnalysis{&xg, gnu.DoublingCubeAnalysis, hh, bgb.DoublingCubeAnalysis} {
 		if d == nil {

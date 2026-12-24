@@ -35,8 +35,8 @@ var (
 // one. An entry of another engine is never touched, "Book" neither.
 //
 // The equities stay, and so does the order of the candidates, except where a
-// rollout stands beside an XG Roller: it was ranked under it. It reports
-// whether a changed.
+// rollout stands beside an XG Roller, under either of the names it was given:
+// it was ranked under it. It reports whether a changed.
 func NameXGLevels(a *domain.PositionAnalysis, pasted bool) bool {
 	pasted = pasted || a.XGID != "" || strings.HasPrefix(a.AnalysisEngineVersion, XGPasteVersionPrefix)
 	rename := func(engine string, depth *string) bool {
@@ -96,7 +96,8 @@ func NameXGLevels(a *domain.PositionAnalysis, pasted bool) bool {
 }
 
 // rankRolloutsFirst ranks again the candidates of one engine when some are
-// rollouts and others XG Rollers, as an import ranks them.
+// rollouts and others XG Rollers, as an import ranks them. "Book" is one of
+// them or the opening book, which ranks under a rollout all the same.
 func rankRolloutsFirst(moves []domain.CheckerMove) {
 	rollout, roller := false, false
 	for _, m := range moves {
@@ -104,7 +105,7 @@ func rankRolloutsFirst(moves []domain.CheckerMove) {
 			return
 		}
 		rollout = rollout || m.AnalysisDepth == "Rollout"
-		roller = roller || strings.HasPrefix(m.AnalysisDepth, xgRollerLevel)
+		roller = roller || strings.HasPrefix(m.AnalysisDepth, xgRollerLevel) || m.AnalysisDepth == "Book"
 	}
 	if rollout && roller {
 		RankCheckerMovesDepthFirst(moves)

@@ -285,6 +285,8 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Trash/MatchRestores", testTrashMatchRestores},
 		{"Trash/PositionKeepsMarks", testTrashPositionKeepsMarks},
 		{"Trash/KeepsUUIDs", testTrashKeepsUUIDs},
+		{"Trash/FormerAnalysis", testTrashFormerAnalysis},
+		{"Ingest/JSONFormerAnalysis", testJSONFormerAnalysis},
 		{"ChangeJournal", testChangeJournal},
 		{"ChangeJournal/TrashMatch", testChangeJournalTrashMatch},
 		{"ChangeJournal/Reanalysis", testChangeJournalReanalysis},

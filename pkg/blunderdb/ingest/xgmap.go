@@ -882,6 +882,14 @@ func deriveCubelessDouble(pa *domain.PositionAnalysis, pos *domain.Position) {
 	}
 }
 
+// deriveCubeless gives pa's cube analysis, made at pos, both the cubeless
+// equities its chances make, for a source that states neither.
+func deriveCubeless(pa *domain.PositionAnalysis, pos *domain.Position) {
+	if nd, double, ok := cubeless.Of(pa.DoublingCubeAnalysis, pos, nil); ok {
+		pa.DoublingCubeAnalysis.CubelessNoDoubleEquity, pa.DoublingCubeAnalysis.CubelessDoubleEquity = nd, double
+	}
+}
+
 // buildRawCubeForChecker builds a DoublingCube domain.PositionAnalysis from a
 // raw EngineStructDoubleAction, to attach the cube decision to a checker
 // position (the "press d on a checker move" case). It sets no played action.

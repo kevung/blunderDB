@@ -15,8 +15,9 @@ import (
 
 // TestMigrate_CubelessUnderRLS runs the deferred pass 086 leaves over a
 // two-tenant library: the equities the stored chances settle are written, those
-// of a pasted analysis and of a write made while the
-// pass was pending are not; nothing is journalled.
+// of a pasted analysis are not; a row written while the pass was pending is not
+// skipped, but keeps a double that a current import may have stated so; nothing
+// is journalled.
 func TestMigrate_CubelessUnderRLS(t *testing.T) {
 	ctx := context.Background()
 	s, conn, _ := openAsRLSOwner(t)
@@ -36,7 +37,8 @@ func TestMigrate_CubelessUnderRLS(t *testing.T) {
 		{xg(0.680, 0.680), false, false, 0.680, 1.462},
 		{xg(0.680, 1.360), false, false, 0.680, 1.462},
 		{xg(0.680, 0.680), true, false, 0.680, 0.680},
-		{xg(0.680, 0.680), false, true, 0.680, 0.680},
+		{xg(0.680, 0.680), false, true, 0.680, 1.462},
+		{xg(0.680, 1.360), false, true, 0.680, 1.360},
 	}
 	ids := map[string][]int64{}
 	for _, scope := range []string{"1", "2"} {

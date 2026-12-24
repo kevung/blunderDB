@@ -151,17 +151,3 @@ func TestKnownFileUnderTheCubelessFloor(t *testing.T) {
 		t.Errorf("known once imported again: %v, %v", ok, err)
 	}
 }
-
-// A library brought in is repaired as an opened one is, unless its schema says
-// its equities are already right.
-func TestRepairSourceCubeless(t *testing.T) {
-	pos := &domain.Position{DecisionType: domain.CubeAction, Score: [2]int{7, 5}, Cube: domain.Cube{Owner: domain.None}}
-	for version, want := range map[string]bool{"2.68.0": true, "2.69.0": false, "?": false} {
-		a := &domain.PositionAnalysis{DoublingCubeAnalysis: &domain.DoublingCubeAnalysis{AnalysisEngine: "gammonNet v1.9.0", PlayerWinChances: 60, OpponentWinChances: 40}}
-		RepairSourceCubeless(version, pos, a, nil, 0)
-		if got := a.DoublingCubeAnalysis.CubelessDoubleEquity != 0; got != want {
-			t.Errorf("source %s repaired = %v, want %v", version, got, want)
-		}
-	}
-	RepairSourceCubeless("2.68.0", pos, nil, nil, 0)
-}

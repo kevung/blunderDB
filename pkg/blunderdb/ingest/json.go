@@ -11,6 +11,8 @@ import (
 	"slices"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -21,7 +23,10 @@ import (
 type positionBundle struct {
 	Position *domain.Position         `json:"position"`
 	Analysis *domain.PositionAnalysis `json:"analysis,omitempty"`
-	Comments []string                 `json:"comments,omitempty"`
+	// SchemaVersion is the schema Analysis was written under, "" from an
+	// exporter that did not say.
+	SchemaVersion string   `json:"schemaVersion,omitempty"`
+	Comments      []string `json:"comments,omitempty"`
 	// CommentAuthors[i] signs Comments[i]; absent, or shorter than Comments,
 	// for comments nobody signed. A separate list keeps every older record
 	// readable, and an import never signs in the importer's name.
@@ -98,7 +103,7 @@ func (e JSONExporter) Export(ctx context.Context, scope string, w io.Writer, _ E
 		a, err := e.S.Analyses().Load(ctx, scope, p.ID)
 		switch {
 		case err == nil:
-			b.Analysis = a
+			b.Analysis, b.SchemaVersion = a, domain.DatabaseVersion
 			if b.MET, err = e.S.MatchEquityTables().OfAnalysis(ctx, scope, p.ID); err != nil {
 				return err
 			}
@@ -171,6 +176,7 @@ func (im JSONImporter) Import(ctx context.Context, scope string, src Source, pro
 
 	var sum Summary
 	tables := mets.NewCarrier("import", tx.MatchEquityTables(), scope, nil)
+	values := cubeless.Tables{}
 	dec := json.NewDecoder(r)
 	for dec.More() {
 		if err := ctx.Err(); err != nil {
@@ -182,6 +188,7 @@ func (im JSONImporter) Import(ctx context.Context, scope string, src Source, pro
 		}
 		if b.Table != nil {
 			tables.Add(b.Table)
+			values.Add(b.Table.ID, b.Table.Source)
 		}
 		if b.Position == nil {
 			continue
@@ -203,6 +210,7 @@ func (im JSONImporter) Import(ctx context.Context, scope string, src Source, pro
 			if err != nil {
 				return sum, fmt.Errorf("ingest: position %d: %w", sum.SavedPositions+1, err)
 			}
+			former.Analysis(b.Position, b.Analysis, former.Source{Version: former.Stamp(b.SchemaVersion), Tables: values, MET: b.MET})
 			// An analysis held here that cannot be decoded is left and
 			// counted, as the database import leaves it (mergeRecordAnalysis).
 			if _, err := MergeDBAnalysis(ctx, tx, scope, id, b.Analysis, met); errors.Is(err, storage.ErrUndecodableAnalysis) {

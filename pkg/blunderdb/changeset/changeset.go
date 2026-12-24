@@ -303,6 +303,10 @@ func loadPayload(ctx context.Context, s storage.Stores, uuids storage.ObjectUUID
 	if err != nil {
 		return false, err
 	}
+	if p, ok := content.(positionPayload); ok && p.Analysis != nil {
+		p.SchemaVersion = domain.DatabaseVersion
+		content = p
+	}
 	rec.Payload, err = json.Marshal(content)
 	return err == nil, err
 }
@@ -407,6 +411,11 @@ func Import(ctx context.Context, s storage.Stores, scope string, set Set) (Repor
 			rep.Clamped++
 		}
 		r.ChangedAt = at
+		if r.Family == "position" && len(r.Payload) > 0 {
+			if r.Payload, err = upgradePosition(r.Payload); err != nil {
+				return rep, err
+			}
+		}
 		var res outcome
 		var missing []string
 		rctx := context.WithValue(ctx, missingKey{}, &missing)

@@ -90,3 +90,11 @@ func otherTimeline(t *testing.T, hex string) uint64 {
 	}
 	return n + 1
 }
+
+func TestChangeSetFormerAnalysis_Postgres(t *testing.T) {
+	s, _ := openRLS(t)
+	ctx := context.Background()
+	storagetest.CheckChangeSetFormerAnalysis(t, func(t *testing.T) *storagetest.ChangeSetPair {
+		return storagetest.NewChangeSetPair(t, s, storage.WithTenant(ctx, 2), "2", s, storage.WithTenant(ctx, 3), "3")
+	})
+}

@@ -2,6 +2,8 @@ package ingest
 
 import (
 	"fmt"
+	"math"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -9,6 +11,7 @@ import (
 
 	"github.com/kevung/bgfparser"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 )
 
 // Pure BGBlitz (.bgf) → domain mappers. BGF data arrives as untyped
@@ -401,13 +404,43 @@ func buildBGFCheckerAnalysis(moveAnalysis []interface{}, playedMoveStr string) *
 	return posAnalysis
 }
 
-// bgfCubeParams maps a BGF equity + cubeDecision pair to cubeAnalysisParams.
-func bgfCubeParams(equity, cubeDecision map[string]interface{}) cubeAnalysisParams {
-	// At a match score eqCubeLess is a match winning chance; emg is the same
-	// value as an equity, under BGBlitz's own table.
-	noDouble := bgfGetFloat(cubeDecision, "eqCubeLess")
-	if bgfGetBool(equity, "useMatchEquity") && bgfGetBool(equity, "hasEMG") {
-		noDouble = bgfGetFloat(equity, "emg")
+// bgfSwing is what winning rather than losing the cube of pos is worth to the
+// player on roll, in match winning chances under BGBlitz's own table, which a
+// file never carries: it is read off the one value stated both ways, the
+// cubeless chance and its normalised equity emg, against cash, the chance after
+// a pass. Where the two sit on the cash the ratio vanishes and blunderDB's
+// table answers; 0 says no table does.
+func bgfSwing(chance, emg, cash float64, pos *domain.Position) float64 {
+	const readable = 1e-4 // the file rounds at the eighth decimal
+	if math.Abs(1-emg) > readable {
+		if swing := 2 * (cash - chance) / (1 - emg); swing > 0 && swing <= 1 {
+			return swing
+		}
+	}
+	swing, _ := cubeless.Swing(pos, nil)
+	return swing
+}
+
+// bgfCubeParams maps a BGF equity + cubeDecision pair, the player on roll's at
+// pos, to cubeAnalysisParams. At a match score every value of cubeDecision is a
+// match winning chance, normalised here so that ±1 is the current cube
+// (ADR-0019); emg already is one, of the cubeless value. ok is false when the
+// score gives the cube no worth to normalise by.
+func bgfCubeParams(equity, cubeDecision map[string]interface{}, pos *domain.Position) (p cubeAnalysisParams, ok bool) {
+	cubelessND := bgfGetFloat(cubeDecision, "eqCubeLess")
+	nd, dt, dp := bgfGetFloat(cubeDecision, "eqNoDouble"), bgfGetFloat(cubeDecision, "eqDoubleTake"), bgfGetFloat(cubeDecision, "eqDoublePass")
+	if bgfGetBool(equity, "useMatchEquity") {
+		emg := 1.0
+		if bgfGetBool(equity, "hasEMG") {
+			emg = bgfGetFloat(equity, "emg")
+		}
+		cash := dp
+		swing := bgfSwing(cubelessND, emg, cash, pos)
+		if swing <= 0 {
+			return cubeAnalysisParams{}, false
+		}
+		norm := func(chance float64) float64 { return 1 - 2*(cash-chance)/swing }
+		cubelessND, nd, dt, dp = norm(cubelessND), norm(nd), norm(dt), 1
 	}
 	return cubeAnalysisParams{
 		Depth:                     "2-ply",
@@ -418,17 +451,21 @@ func bgfCubeParams(equity, cubeDecision map[string]interface{}) cubeAnalysisPara
 		OpponentWinChances:        bgfGetFloat(equity, "oppWins") * 100.0,
 		OpponentGammonChances:     bgfGetFloat(equity, "oppGammon") * 100.0,
 		OpponentBackgammonChances: bgfGetFloat(equity, "oppBackGammon") * 100.0,
-		CubelessNoDoubleEquity:    noDouble,
-		CubefulNoDoubleEquity:     bgfGetFloat(cubeDecision, "eqNoDouble"),
-		CubefulDoubleTakeEquity:   bgfGetFloat(cubeDecision, "eqDoubleTake"),
-		CubefulDoublePassEquity:   bgfGetFloat(cubeDecision, "eqDoublePass"),
-	}
+		CubelessNoDoubleEquity:    cubelessND,
+		CubefulNoDoubleEquity:     nd,
+		CubefulDoubleTakeEquity:   dt,
+		CubefulDoublePassEquity:   dp,
+	}, true
 }
 
 // buildBGFCubeAnalysis builds a DoublingCube fragment for a cube decision,
 // overriding the best action from BGF's stateOnMove/stateOther when available.
-func buildBGFCubeAnalysis(equity, cubeDecision map[string]interface{}, playedCubeAction string) *domain.PositionAnalysis {
-	cube := buildDoublingCubeAnalysis(bgfCubeParams(equity, cubeDecision))
+func buildBGFCubeAnalysis(equity, cubeDecision map[string]interface{}, playedCubeAction string, pos *domain.Position) *domain.PositionAnalysis {
+	params, ok := bgfCubeParams(equity, cubeDecision, pos)
+	if !ok {
+		return nil
+	}
+	cube := buildDoublingCubeAnalysis(params)
 
 	stateOnMove := bgfGetString(cubeDecision, "stateOnMove")
 	stateOther := bgfGetString(cubeDecision, "stateOther")
@@ -463,8 +500,12 @@ func buildBGFCubeAnalysis(equity, cubeDecision map[string]interface{}, playedCub
 
 // buildBGFCubeForChecker builds a cube fragment to attach to a checker position
 // (AnalysisType "CheckerMove"), with no best-action override or played action.
-func buildBGFCubeForChecker(equity, cubeDecision map[string]interface{}) *domain.PositionAnalysis {
-	cube := buildDoublingCubeAnalysis(bgfCubeParams(equity, cubeDecision))
+func buildBGFCubeForChecker(equity, cubeDecision map[string]interface{}, pos *domain.Position) *domain.PositionAnalysis {
+	params, ok := bgfCubeParams(equity, cubeDecision, pos)
+	if !ok {
+		return nil
+	}
+	cube := buildDoublingCubeAnalysis(params)
 	return &domain.PositionAnalysis{
 		AnalysisType:          "CheckerMove",
 		AnalysisEngineVersion: "BGBlitz",
@@ -652,9 +693,56 @@ func buildBGFTextCheckerAnalysis(bgfPos *bgfparser.Position) *domain.PositionAna
 	return posAnalysis
 }
 
+var (
+	bgfTextChancesRow = regexp.MustCompile(`^\s*(\S.*?)\s+(\d+[.,]\d+)\s+(\d+[.,]\d+)\s+(\d+[.,]\d+)\s*$`)
+	bgfTextNumber     = regexp.MustCompile(`[-+]?\d+[.,]\d+`)
+)
+
+// bgfTextChances reads the two rows of chances (wins, gammons, backgammons, in
+// percent) BGBlitz prints above the cubeless equity of a cube decision, which
+// the parser leaves: the player on roll's first. The equity tells which row is
+// theirs, whatever the language; ok is false when neither row makes it.
+func bgfTextChances(content string) (own, other [3]float64, ok bool) {
+	number := func(s string) float64 {
+		v, _ := strconv.ParseFloat(strings.Replace(s, ",", ".", 1), 64)
+		return v
+	}
+	type row struct {
+		name    string
+		chances [3]float64
+	}
+	var rows []row
+	for _, line := range strings.Split(content, "\n") {
+		if m := bgfTextChancesRow.FindStringSubmatch(strings.TrimRight(line, "\r")); m != nil {
+			rows = append(rows, row{m[1], [3]float64{number(m[2]), number(m[3]), number(m[4])}})
+			continue
+		}
+		stated := bgfTextNumber.FindString(line)
+		if len(rows) != 2 || stated == "" {
+			rows = nil
+			continue
+		}
+		makes := func(a, b [3]float64) bool {
+			money := (a[0] - b[0] + a[1] - b[1] + a[2] - b[2]) / 100
+			return math.Abs(a[0]+b[0]-100) < 0.15 && math.Abs(money-number(stated)) < 0.005
+		}
+		a, b := rows[0], rows[1]
+		first, second := makes(a.chances, b.chances), makes(b.chances, a.chances)
+		switch {
+		case first && (!second || strings.Contains(line, a.name)):
+			return a.chances, b.chances, true
+		case second:
+			return b.chances, a.chances, true
+		}
+		return own, other, false
+	}
+	return own, other, false
+}
+
 // buildBGFTextCubeAnalysis builds a DoublingCube PositionAnalysis fragment from
-// a BGBlitz text position's cube decisions.
-func buildBGFTextCubeAnalysis(bgfPos *bgfparser.Position) *domain.PositionAnalysis {
+// a BGBlitz text position's cube decisions; pos is the position, content the
+// text it was read from.
+func buildBGFTextCubeAnalysis(bgfPos *bgfparser.Position, pos *domain.Position, content string) *domain.PositionAnalysis {
 	if len(bgfPos.CubeDecisions) == 0 {
 		return nil
 	}
@@ -686,16 +774,24 @@ func buildBGFTextCubeAnalysis(bgfPos *bgfparser.Position) *domain.PositionAnalys
 	}
 
 	cube := buildDoublingCubeAnalysis(cubeAnalysisParams{
-		Depth:                  "2-ply",
-		Engine:                 "BGBlitz",
-		CubelessNoDoubleEquity: bgfPos.CubelessEquity,
-		// The text prints a money equity whatever the score, and no chances the
-		// parser gives: its double is twice it.
-		CubelessDoubleEquity:    2 * bgfPos.CubelessEquity,
+		Depth:                   "2-ply",
+		Engine:                  "BGBlitz",
 		CubefulNoDoubleEquity:   cubefulNoDouble,
 		CubefulDoubleTakeEquity: cubefulDoubleTake,
 		CubefulDoublePassEquity: cubefulDoublePass,
 	})
+	if own, other, ok := bgfTextChances(content); ok {
+		cube.PlayerWinChances, cube.PlayerGammonChances, cube.PlayerBackgammonChances = own[0], own[1], own[2]
+		cube.OpponentWinChances, cube.OpponentGammonChances, cube.OpponentBackgammonChances = other[0], other[1], other[2]
+	}
+	// The text prints a money equity whatever the score. At money it stands as
+	// it is, its double being twice it, where the parser knows the language; at
+	// a score the chances make both, and without them neither is known.
+	if pos.IsMoney() && bgfPos.CubelessEquity != 0 {
+		cube.CubelessNoDoubleEquity, cube.CubelessDoubleEquity = bgfPos.CubelessEquity, 2*bgfPos.CubelessEquity
+	} else if nd, double, ok := cubeless.Of(&cube, pos, nil); ok {
+		cube.CubelessNoDoubleEquity, cube.CubelessDoubleEquity = nd, double
+	}
 
 	return &domain.PositionAnalysis{
 		XGID:                  bgfPos.XGID,

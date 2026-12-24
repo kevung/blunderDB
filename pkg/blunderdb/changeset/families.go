@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/trash"
 )
@@ -44,6 +45,11 @@ func findPosition(ctx context.Context, s storage.Stores, scope, ref string) (int
 type positionPayload struct {
 	Position domain.Position          `json:"position"`
 	Analysis *domain.PositionAnalysis `json:"analysis,omitempty"`
+	// SchemaVersion is the schema Analysis was written under. An export writes
+	// it and an import takes it off (upgradePosition): between two contents it
+	// is no difference. It is in the payload because a server that hands records
+	// on keeps that whole.
+	SchemaVersion string `json:"schemaVersion,omitempty"`
 	// PublicID is opaque: carried and restored as given.
 	PublicID string `json:"publicId,omitempty"`
 	// Drawing is the whole drawing of the position. DrawingAt dates it: no date
@@ -55,6 +61,31 @@ type positionPayload struct {
 	// DrawingAt does the drawing.
 	DerivedFrom *derivationPayload `json:"derivedFrom,omitempty"`
 	DerivedAt   string             `json:"derivedAt,omitempty"`
+}
+
+// upgradePosition gives the analysis of a position payload what the upgrades of
+// its library would have (former.Relayed), before it is compared or written:
+// the same change sent again then reads as the one already held. A payload that
+// does not read is left to the codec to refuse.
+func upgradePosition(raw json.RawMessage) (json.RawMessage, error) {
+	var p positionPayload
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(raw, &p) != nil || json.Unmarshal(raw, &fields) != nil {
+		return raw, nil
+	}
+	_, stamped := fields["schemaVersion"]
+	changed := former.Relayed(&p.Position, p.Analysis, p.SchemaVersion)
+	if !stamped && !changed {
+		return raw, nil
+	}
+	delete(fields, "schemaVersion")
+	if changed {
+		var err error
+		if fields["analysis"], err = json.Marshal(p.Analysis); err != nil {
+			return nil, err
+		}
+	}
+	return json.Marshal(fields)
 }
 
 type derivationPayload struct {
