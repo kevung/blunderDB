@@ -500,9 +500,8 @@ func TestClubTools(t *testing.T) {
 	if def["depth"] != "Quick" {
 		t.Errorf("evaluate without ply searches at %v; want Grebe's Quick", def["depth"])
 	}
-	def = call(t, cs, "evaluate", obj{"text": "XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:0:10", "engine": "gammonNet", "candidates": 1})
-	if def["depth"] != "2-ply" {
-		t.Errorf("evaluate with gammonNet searches at %v; want 2-ply", def["depth"])
+	if msg := callErr(t, cs, "evaluate", obj{"text": "XGID=-b----E-C---eE---c-e----B-:0:0:1:52:0:0:0:0:10", "engine": "gammonNet"}); !strings.Contains(msg, "Grebe makes the new ones") {
+		t.Errorf("evaluate with a retired engine: %s", msg)
 	}
 	if msg := callErr(t, cs, "evaluate", obj{"text": ""}); !strings.Contains(msg, "XGID") {
 		t.Errorf("evaluate without text: %s", msg)

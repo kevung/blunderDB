@@ -151,8 +151,13 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	scored := strings.Replace(pos, ":0:0:0:0:10", ":1:2:0:7:10", 1)
+	_, builtIn := call("/v1/gammonnet.evaluate", `{`+scored+`}`)
 	if err := s.MatchEquityTables().SetCurrent(ctx, "1", table.ID); err != nil {
 		t.Fatal(err)
+	}
+	if _, out := call("/v1/gammonnet.evaluate", `{`+scored+`}`); strings.Replace(out, `,"builtInMet":true`, "", 1) != builtIn || out == builtIn {
+		t.Errorf("a score under another table: %s, with the built-in one %s", out, builtIn)
 	}
 	matchPos := bearoffRacePosition()
 	matchPos.Score = [2]int{3, 5}
@@ -160,7 +165,6 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	scored := strings.Replace(pos, ":0:0:0:0:10", ":1:2:0:7:10", 1)
 	for _, tc := range []struct {
 		path, body string
 		code       int

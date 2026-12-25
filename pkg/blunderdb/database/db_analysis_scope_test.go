@@ -179,3 +179,38 @@ func TestAnalysisLeavesMixedEnginesAlone(t *testing.T) {
 		t.Errorf("%+v, %v; was %+v", after, err, before)
 	}
 }
+
+// Asked beside every source, a refusal leaves an analysed position as it was
+// and a bare one bare: nothing answers in the engine's place.
+func TestRefusalWritesNothing(t *testing.T) {
+	d := newBatchTestDB(t)
+	ctx := context.Background()
+	var ids []int64
+	for _, pip := range []int{6, 5} {
+		p := racePosition(pip, 19, domain.White)
+		p.Score = [2]int{1, 60}
+		id, err := d.SavePosition(&p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	if err := d.SaveAnalysis(ids[0], PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: "XG", DoublingCubeAnalysis: &DoublingCubeAnalysis{AnalysisEngine: "XG", AnalysisDepth: "4-ply", BestCubeAction: "No Double"}}); err != nil {
+		t.Fatal(err)
+	}
+	before, err := d.LoadAnalysis(ids[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	quick := analyst.Settings{Engine: "Grebe", Level: "Quick", Unchosen: true}
+	sum, err := Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Positions: ids, Cover: batch.Other}, Settings: quick, Jobs: 1})
+	if err != nil || sum.Refused != 2 || sum.Evaluated != 0 {
+		t.Errorf("%+v, %v", sum, err)
+	}
+	if after, err := d.LoadAnalysis(ids[0]); err != nil || !reflect.DeepEqual(after, before) {
+		t.Errorf("%+v, %v; was %+v", after, err, before)
+	}
+	if a, err := d.LoadAnalysis(ids[1]); err == nil {
+		t.Errorf("a refused position received %+v", a)
+	}
+}
