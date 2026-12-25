@@ -19,6 +19,9 @@ import (
 	"fmt"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
+	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -100,7 +103,7 @@ func snapshotPosition(ctx context.Context, s storage.Stores, scope string, posit
 	}
 	switch a, err := s.Analyses().Load(ctx, scope, positionID); {
 	case err == nil:
-		payload.Analysis = a
+		payload.Analysis, payload.SchemaVersion = a, domain.DatabaseVersion
 		if payload.MET, err = s.MatchEquityTables().OfAnalysis(ctx, scope, positionID); err != nil {
 			return domain.TrashPositionPayload{}, err
 		}
@@ -429,8 +432,34 @@ func restorePosition(ctx context.Context, s storage.Stores, scope string, entry 
 	if err := json.Unmarshal(entry.Payload, &payload); err != nil {
 		return 0, fmt.Errorf("trash entry %d: %w", entry.ID, err)
 	}
+	if err := upgradeAnalyses(ctx, s, scope, &payload); err != nil {
+		return 0, err
+	}
 	id, _, err := restorePositionPayload(ctx, s, scope, payload, false)
 	return id, err
+}
+
+// upgradeAnalyses gives the analyses of payloads what the library's upgrades
+// have written in its rows since they were put in the trash.
+func upgradeAnalyses(ctx context.Context, s storage.Stores, scope string, payloads ...*domain.TrashPositionPayload) error {
+	var tables cubeless.Tables
+	for _, p := range payloads {
+		if p.Analysis == nil || p.SchemaVersion == domain.DatabaseVersion {
+			continue
+		}
+		if tables == nil {
+			sources, err := mets.ReadTables(ctx, s.MatchEquityTables(), scope)
+			if err != nil {
+				return err
+			}
+			tables = cubeless.Tables{}
+			for _, t := range sources {
+				tables.Add(t.ID, t.Source)
+			}
+		}
+		former.Analysis(&p.Position, p.Analysis, former.Source{Version: former.Stamp(p.SchemaVersion), Tables: tables, MET: p.MET})
+	}
+	return nil
 }
 
 // restorePositionPayload re-Saves a snapshotted position and puts back its

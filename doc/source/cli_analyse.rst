@@ -246,7 +246,8 @@ ou d'une base (``--db`` et ``--id``) ; sans ``--store``, rien n'est enregistré.
 * ``--preset`` — Réglage de départ : ``fast`` (défaut : 216 parties tronquées
   à 7 demi-coups, arrêt à JSD 3 après 108) ou ``standard`` (1296 parties
   tronquées à 11, arrêt à JSD 3 après 324). Les deux jouent à 0 ply — le
-  réseau seul, pour les coups, le videau et les feuilles ; ``--ply 1`` ou plus
+  réseau seul, pour les coups, le videau et les feuilles —, sauf que Grebe joue
+  toujours le videau et les feuilles à 1 ply au moins ; ``--ply 1`` ou plus
   joue plus profond, pour un temps plusieurs fois plus long. Les options
   suivantes remplacent le préréglage une à une.
 * ``--games``, ``--min-games``, ``--truncation``, ``--jsd``, ``--ply``,

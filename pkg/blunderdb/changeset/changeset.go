@@ -33,6 +33,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/trash"
 )
@@ -111,6 +112,13 @@ type codec struct {
 	// greater tieKey simply wins. It keeps what the winner would lose for no
 	// reason; a same result on both sides is what lets them converge.
 	merge func(winner, loser json.RawMessage) (json.RawMessage, error)
+	// upgrade gives an incoming content, before it is compared, what the upgrades
+	// of its library would have; id is 0 when the object is not held here. nil
+	// when no upgrade reaches the family.
+	upgrade func(ctx context.Context, s storage.Stores, scope string, id int64, payload json.RawMessage) (json.RawMessage, error)
+	// settle gives a content that won, right before it replaces the one held as
+	// id, what the latter has better of the same facts; nil for nothing of the kind.
+	settle func(ctx context.Context, s storage.Stores, scope string, id int64, payload json.RawMessage) (json.RawMessage, error)
 	// twins says a record found under another uuid by locate is merged with the
 	// local content whatever the dates say, instead of the later one winning.
 	twins bool
@@ -302,6 +310,10 @@ func loadPayload(ctx context.Context, s storage.Stores, uuids storage.ObjectUUID
 	}
 	if err != nil {
 		return false, err
+	}
+	if p, ok := content.(positionPayload); ok && p.Analysis != nil {
+		p.SchemaVersion = former.StampOf(&p.Position, p.Analysis)
+		content = p
 	}
 	rec.Payload, err = json.Marshal(content)
 	return err == nil, err
@@ -524,6 +536,15 @@ func apply(ctx context.Context, s storage.Stores, scope string, cd codec, r Reco
 			r.UUID, twin = uuid, true
 		}
 	}
+	if cd.upgrade != nil && len(r.Payload) > 0 {
+		at := id
+		if !held {
+			at = 0
+		}
+		if r.Payload, err = cd.upgrade(ctx, s, scope, at, r.Payload); err != nil {
+			return lost, err
+		}
+	}
 	local, err := journal.Entry(ctx, scope, r.UUID)
 	hasEntry := err == nil
 	if err != nil && !errors.Is(err, storage.ErrNotFound) {
@@ -649,6 +670,11 @@ func apply(ctx context.Context, s storage.Stores, scope string, cd codec, r Reco
 			}
 		}
 	default:
+		if held && cd.settle != nil {
+			if r.Payload, err = cd.settle(ctx, s, scope, id, r.Payload); err != nil {
+				return lost, err
+			}
+		}
 		if held {
 			err = cd.update(ctx, s, scope, id, r.Payload)
 		} else {

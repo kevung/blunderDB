@@ -104,7 +104,8 @@ func rollPair(t *testing.T, engine string, p xgPair) map[string]Candidate {
 // two plays differs from XG's by 0.0066 on average where gammonNet 2-ply
 // differs by 0.0146; the bound sits between the two. Wherever XG separates
 // the plays by 0.01 or more, or the rollout separates them at JSD 3, the
-// order must be XG's.
+// order must be XG's — unless XG itself ties them: in a game already lost the
+// rollout separates plays 1e-7 apart, and there is no order to agree with.
 func TestGaugeAgainstXGRollouts(t *testing.T) {
 	heavy(t)
 	pairs := gaugePairs(t)
@@ -116,7 +117,7 @@ func TestGaugeAgainstXGRollouts(t *testing.T) {
 				gap := ro[p.best].Equity - ro[p.second].Equity
 				xgGap := p.xgBest - p.xgSecond
 				sum += math.Abs(gap - xgGap)
-				separated := ro[p.best].JSD >= 3 || ro[p.second].JSD >= 3
+				separated := xgGap > 1e-5 && (ro[p.best].JSD >= 3 || ro[p.second].JSD >= 3)
 				if (xgGap >= 0.01 || separated) && gap <= 0 {
 					t.Errorf("%s: rollout prefers %s (gap %+.4f), XG prefers %s by %.3f", p.xgid, p.second, gap, p.best, xgGap)
 				}

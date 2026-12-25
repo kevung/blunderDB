@@ -34,3 +34,12 @@ func TestChangeSetCardTwinBeforeTheJournal_SQLite(t *testing.T) {
 		}
 	})
 }
+
+func TestChangeSetFormerAnalysis_SQLite(t *testing.T) {
+	ctx := context.Background()
+	storagetest.CheckChangeSetFormerAnalysis(t, func(t *testing.T) *storagetest.ChangeSetPair {
+		a, _ := openLib(t)
+		b, _ := openLib(t)
+		return storagetest.NewChangeSetPair(t, a, ctx, "", b, ctx, "")
+	})
+}

@@ -151,8 +151,9 @@ l'on s'est arrêté. L'avancement survit à la fermeture du panneau.
 gnubg, blunderDB compte les plis à partir de zéro, un de moins qu'XG : un 2-ply correspond au
 « 3-ply » d'XG. L'analyse directe suffit quand un coup domine ; un
 rollout **Rapide** départage deux choix qu'elle sépare de quelques centièmes, et
-**Standard** ceux que l'intervalle de confiance du premier laisse ensemble. Les
-rollouts des deux moteurs sont deux sources : aucun ne remplace l'autre.
+**Standard** ceux que l'intervalle de confiance du premier laisse ensemble. Au
+videau, une différence de moins de 0,02 entre deux décisions reste indécise même
+après un rollout. Les rollouts des deux moteurs sont deux sources : aucun ne remplace l'autre.
 
 Une base ouverte **en lecture seule**, parce qu'une autre instance de
 blunderDB la tient, refuse d'emblée un rollout qui serait stocké : un message

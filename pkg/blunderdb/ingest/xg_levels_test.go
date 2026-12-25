@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
 	"github.com/kevung/xgparser/xgparser"
 )
@@ -113,19 +112,5 @@ func TestARolloutOutranksTheXGRollers(t *testing.T) {
 			t.Errorf("%v: view %s, cube %s", order, a.CheckerAnalysis.Moves[0].AnalysisDepth, a.DoublingCubeAnalysis.AnalysisDepth)
 		}
 		s.Close()
-	}
-}
-
-func TestNameSourceXGLevels(t *testing.T) {
-	for _, tc := range []struct {
-		version string
-		pasted  bool
-		want    string
-	}{{"2.67.0", false, "XG Roller+"}, {"2.67.0", true, "XG Roller"}, {"2.68.0", false, "XG Roller"}, {"?", false, "XG Roller"}} {
-		a := domain.PositionAnalysis{DoublingCubeAnalysis: &domain.DoublingCubeAnalysis{AnalysisEngine: "XG", AnalysisDepth: "XG Roller"}}
-		NameSourceXGLevels(tc.version, &domain.Position{IndividuallyImported: tc.pasted}, &a)
-		if got := a.DoublingCubeAnalysis.AnalysisDepth; got != tc.want {
-			t.Errorf("source %s, pasted %v: %q, want %q", tc.version, tc.pasted, got, tc.want)
-		}
 	}
 }

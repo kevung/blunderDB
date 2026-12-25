@@ -78,6 +78,9 @@ WHERE analysis.tenant_id = excluded.tenant_id`
 // analyses) stays in the caller, which loads, merges, then calls Save.
 func (s *analysisStore) Save(ctx context.Context, scope string, positionID int64, a *domain.PositionAnalysis) error {
 	tenant := tenantID(scope)
+	if err := dateWritten(ctx, s.db, a); err != nil {
+		return err
+	}
 	c, err := s.prepare(ctx, tenant, positionID, a, nil)
 	if err != nil {
 		return err
@@ -105,16 +108,17 @@ func (s *analysisStore) Merge(ctx context.Context, scope string, positionID int6
 func (s *analysisStore) merge(ctx context.Context, scope string, positionID int64, played *storage.PlayedActions, merge func(*domain.PositionAnalysis) *domain.PositionAnalysis) (bool, error) {
 	tenant := tenantID(scope)
 	var (
-		data   []byte
-		stored storedPlayedColumns
+		data               []byte
+		stored             storedPlayedColumns
+		levels, cubelessAt *string
 	)
 	load := func() error {
 		return s.db.QueryRow(ctx,
 			`SELECT data, `+sqlshared.TenantActionLabelOrEmptySQL("analysis.best_cube_action")+`, COALESCE(cube_error,0), COALESCE(best_move_equity_error,0),
-			        best_move_equity_error IS NULL, COALESCE(is_forced,FALSE), COALESCE(is_close_cube,FALSE)
+			        best_move_equity_error IS NULL, COALESCE(is_forced,FALSE), COALESCE(is_close_cube,FALSE), `+deferredUpgradesSQL+`
 			 FROM analysis WHERE position_id = $1 AND tenant_id = $2
 			 FOR UPDATE`, positionID, tenant).
-			Scan(&data, &stored.bestCube, &stored.cubeErr, &stored.bestMoveErr, &stored.bestMoveUnscored, &stored.forced, &stored.closeCube)
+			Scan(&data, &stored.bestCube, &stored.cubeErr, &stored.bestMoveErr, &stored.bestMoveUnscored, &stored.forced, &stored.closeCube, &levels, &cubelessAt)
 	}
 	fresh := storage.IsFreshPosition(ctx, positionID)
 	err := pgx.ErrNoRows // a position created in this transaction has no analysis yet
@@ -143,6 +147,13 @@ func (s *analysisStore) merge(ctx context.Context, scope string, positionID int6
 		if err != nil {
 			return false, fmt.Errorf("postgres: decode analysis for position %d: %w: %w", positionID, storage.ErrUndecodableAnalysis, err)
 		}
+		upgrades, err := newDeferredUpgrades(levels, cubelessAt)
+		if err != nil {
+			return false, err
+		}
+		if err := upgrades.apply(ctx, s.db, scope, map[int64]*domain.PositionAnalysis{positionID: &a}); err != nil {
+			return false, err
+		}
 		// The key is taken before merge runs: merge may share and mutate
 		// existing's slices.
 		if oldKey, err = engine.AnalysisContentKey(&a); err != nil {
@@ -153,6 +164,9 @@ func (s *analysisStore) merge(ctx context.Context, scope string, positionID int6
 	merged := merge(existing)
 	if merged == nil {
 		return false, nil
+	}
+	if err := dateWritten(ctx, s.db, merged); err != nil {
+		return false, err
 	}
 	c, err := s.prepare(ctx, tenant, positionID, merged, played)
 	if err != nil {
@@ -320,9 +334,10 @@ func (s *analysisStore) write(ctx context.Context, tenant, positionID int64, a *
 // compressed payload is transparently decompressed.
 func (s *analysisStore) Load(ctx context.Context, scope string, positionID int64) (*domain.PositionAnalysis, error) {
 	var data []byte
+	var levels, cubelessAt *string
 	err := s.db.QueryRow(ctx,
-		`SELECT data FROM analysis WHERE position_id = $1 AND tenant_id = $2`,
-		positionID, tenantID(scope)).Scan(&data)
+		`SELECT data, `+deferredUpgradesSQL+` FROM analysis WHERE position_id = $1 AND tenant_id = $2`,
+		positionID, tenantID(scope)).Scan(&data, &levels, &cubelessAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, fmt.Errorf("postgres: load analysis for position %d: %w", positionID, storage.ErrNotFound)
 	}
@@ -333,7 +348,11 @@ func (s *analysisStore) Load(ctx context.Context, scope string, positionID int64
 	if err != nil {
 		return nil, fmt.Errorf("postgres: decode analysis for position %d: %w", positionID, err)
 	}
-	return &a, nil
+	upgrades, err := newDeferredUpgrades(levels, cubelessAt)
+	if err != nil {
+		return nil, err
+	}
+	return &a, upgrades.apply(ctx, s.db, scope, map[int64]*domain.PositionAnalysis{positionID: &a})
 }
 
 // Delete removes the analysis for positionID.
@@ -398,6 +417,7 @@ func deref(s *string) string {
 // (engine.DecodeAnalysesConcurrently).
 func (s *analysisStore) LoadMany(ctx context.Context, scope string, ids []int64) (map[int64]*domain.PositionAnalysis, error) {
 	raw := make(map[int64][]byte, len(ids))
+	var levels, cubelessAt *string
 	for start := 0; start < len(ids); start += loadByIDsChunk {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -405,7 +425,7 @@ func (s *analysisStore) LoadMany(ctx context.Context, scope string, ids []int64)
 		batch := ids[start:min(start+loadByIDsChunk, len(ids))]
 		if err := func() error {
 			rows, err := s.db.Query(ctx,
-				`SELECT position_id, data FROM analysis WHERE position_id = ANY($1) AND tenant_id = $2`,
+				`SELECT position_id, data, `+deferredUpgradesSQL+` FROM analysis WHERE position_id = ANY($1) AND tenant_id = $2`,
 				batch, tenantID(scope))
 			if err != nil {
 				return err
@@ -414,7 +434,7 @@ func (s *analysisStore) LoadMany(ctx context.Context, scope string, ids []int64)
 			for rows.Next() {
 				var id int64
 				var data []byte
-				if err := rows.Scan(&id, &data); err != nil {
+				if err := rows.Scan(&id, &data, &levels, &cubelessAt); err != nil {
 					return err
 				}
 				raw[id] = data
@@ -428,7 +448,11 @@ func (s *analysisStore) LoadMany(ctx context.Context, scope string, ids []int64)
 	for id, err := range failed {
 		slog.Warn("decoding stored analysis", "positionID", id, "err", err)
 	}
-	return decoded, nil
+	upgrades, err := newDeferredUpgrades(levels, cubelessAt)
+	if err != nil {
+		return nil, err
+	}
+	return decoded, upgrades.apply(ctx, s.db, scope, decoded)
 }
 
 // RepairDenormalisedColumns — see storage.AnalysisStore. Scoped to the tenant,
@@ -726,7 +750,7 @@ func (s *analysisStore) WithEngine(ctx context.Context, scope string, enginePref
 	return func(yield func(storage.AnalysisRecord, error) bool) {
 		var last int64
 		for {
-			raw, ids, err := s.engineBatch(ctx, scope, last, enginePrefixes)
+			raw, ids, upgrades, err := s.engineBatch(ctx, scope, last, enginePrefixes)
 			if err != nil {
 				yield(storage.AnalysisRecord{}, fmt.Errorf("postgres: analyses by engine: %w", err))
 				return
@@ -739,6 +763,10 @@ func (s *analysisStore) WithEngine(ctx context.Context, scope string, enginePref
 			for id, err := range failed {
 				slog.Warn("decoding stored analysis", "positionID", id, "err", err)
 			}
+			if err := upgrades.apply(ctx, s.db, scope, decoded); err != nil {
+				yield(storage.AnalysisRecord{}, err)
+				return
+			}
 			for _, id := range ids {
 				if a, ok := decoded[id]; ok && !yield(storage.AnalysisRecord{PositionID: id, Analysis: a}, nil) {
 					return
@@ -748,7 +776,7 @@ func (s *analysisStore) WithEngine(ctx context.Context, scope string, enginePref
 	}
 }
 
-func (s *analysisStore) engineBatch(ctx context.Context, scope string, last int64, enginePrefixes []string) (map[int64][]byte, []int64, error) {
+func (s *analysisStore) engineBatch(ctx context.Context, scope string, last int64, enginePrefixes []string) (map[int64][]byte, []int64, deferredUpgrades, error) {
 	args := []any{tenantID(scope), last, withEngineBatch}
 	engines := ""
 	for _, p := range enginePrefixes {
@@ -756,27 +784,32 @@ func (s *analysisStore) engineBatch(ctx context.Context, scope string, last int6
 		engines += fmt.Sprintf(` OR left(analysis_engine, $%d) = $%d`, len(args)-1, len(args))
 	}
 	rows, err := s.db.Query(ctx,
-		`SELECT position_id, data FROM analysis
+		`SELECT position_id, data, `+deferredUpgradesSQL+` FROM analysis
 		 WHERE tenant_id = $1 AND position_id > $2
 		   AND (analysis_engine IS NULL`+engines+`)
 		 ORDER BY position_id LIMIT $3`,
 		args...)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, deferredUpgrades{}, err
 	}
 	defer rows.Close()
 	raw := make(map[int64][]byte, withEngineBatch)
 	var ids []int64
+	var levels, cubelessAt *string
 	for rows.Next() {
 		var id int64
 		var data []byte
-		if err := rows.Scan(&id, &data); err != nil {
-			return nil, nil, err
+		if err := rows.Scan(&id, &data, &levels, &cubelessAt); err != nil {
+			return nil, nil, deferredUpgrades{}, err
 		}
 		raw[id] = data
 		ids = append(ids, id)
 	}
-	return raw, ids, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, nil, deferredUpgrades{}, err
+	}
+	upgrades, err := newDeferredUpgrades(levels, cubelessAt)
+	return raw, ids, upgrades, err
 }
 
 // ReencodeAnalyses — see storage.AnalysisStore.
@@ -809,6 +842,13 @@ func (s *analysisStore) SaveMany(ctx context.Context, scope string, analyses map
 	codes := map[string]int64{}
 	for start := 0; start < len(fresh); start += saveManyChunk {
 		chunk := fresh[start:min(start+saveManyChunk, len(fresh))]
+		written := make([]*domain.PositionAnalysis, len(chunk))
+		for i, id := range chunk {
+			written[i] = analyses[id]
+		}
+		if err := dateWritten(ctx, s.db, written...); err != nil {
+			return err
+		}
 		plays, err := s.playPositions(ctx, tenant, chunk)
 		if err != nil {
 			return err
@@ -900,6 +940,13 @@ func (s *analysisStore) SaveFresh(ctx context.Context, scope string, items []sto
 	for start := 0; start < len(items); start += saveManyChunk {
 		chunk := items[start:min(start+saveManyChunk, len(items))]
 		rows := make([][]any, len(chunk))
+		written := make([]*domain.PositionAnalysis, len(chunk))
+		for i, it := range chunk {
+			written[i] = it.Analysis
+		}
+		if err := dateWritten(ctx, s.db, written...); err != nil {
+			return err
+		}
 		var responses []int64
 		for i, it := range chunk {
 			c, err := s.prepare(ctx, tenant, it.PositionID, it.Analysis, it.Played)

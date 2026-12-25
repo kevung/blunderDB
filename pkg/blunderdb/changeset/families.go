@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/trash"
 )
@@ -44,6 +45,12 @@ func findPosition(ctx context.Context, s storage.Stores, scope, ref string) (int
 type positionPayload struct {
 	Position domain.Position          `json:"position"`
 	Analysis *domain.PositionAnalysis `json:"analysis,omitempty"`
+	// SchemaVersion is the schema Analysis was written under, former.Unknown
+	// where the library cannot tell. An export writes
+	// it and an import takes it off (upgradePosition): between two contents it
+	// is no difference. It is in the payload because a server that hands records
+	// on keeps that whole.
+	SchemaVersion string `json:"schemaVersion,omitempty"`
 	// PublicID is opaque: carried and restored as given.
 	PublicID string `json:"publicId,omitempty"`
 	// Drawing is the whole drawing of the position. DrawingAt dates it: no date
@@ -55,6 +62,51 @@ type positionPayload struct {
 	// DrawingAt does the drawing.
 	DerivedFrom *derivationPayload `json:"derivedFrom,omitempty"`
 	DerivedAt   string             `json:"derivedAt,omitempty"`
+}
+
+// upgradePosition gives the analysis of a position payload what the upgrades of
+// its library would have (former.Relayed), before it is compared or written:
+// the same change sent again then reads as the one already held. A payload that
+// does not read is left to the codec to refuse.
+func upgradePosition(ctx context.Context, s storage.Stores, scope string, id int64, raw json.RawMessage) (json.RawMessage, error) {
+	var p positionPayload
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(raw, &p) != nil || json.Unmarshal(raw, &fields) != nil {
+		return raw, nil
+	}
+	var held *domain.PositionAnalysis
+	if id != 0 && p.Analysis != nil && former.Upgrades(p.SchemaVersion) {
+		var err error
+		if held, err = heldAnalysis(ctx, s, scope, id); err != nil {
+			return nil, err
+		}
+	}
+	_, stamped := fields["schemaVersion"]
+	changed := former.Relayed(&p.Position, p.Analysis, held, former.Source{Version: p.SchemaVersion})
+	if !stamped && !changed {
+		return raw, nil
+	}
+	delete(fields, "schemaVersion")
+	if changed {
+		var err error
+		if fields["analysis"], err = json.Marshal(p.Analysis); err != nil {
+			return nil, err
+		}
+	}
+	return json.Marshal(fields)
+}
+
+// heldAnalysis is the analysis held of position id, nil for none. One that does
+// not read proves nothing, and counts as none.
+func heldAnalysis(ctx context.Context, s storage.Stores, scope string, id int64) (*domain.PositionAnalysis, error) {
+	a, err := s.Analyses().Load(ctx, scope, id)
+	switch {
+	case ctx.Err() != nil:
+		return nil, ctx.Err()
+	case err != nil:
+		return nil, nil
+	}
+	return a, nil
 }
 
 type derivationPayload struct {
@@ -135,6 +187,8 @@ var positionCodec = codec{
 		w.Position.Flagged = w.Position.Flagged || l.Position.Flagged
 		if w.Analysis == nil {
 			w.Analysis = l.Analysis
+		} else {
+			former.Settle(&w.Position, w.Analysis, l.Analysis)
 		}
 		if w.PublicID == "" {
 			w.PublicID = l.PublicID
@@ -146,6 +200,18 @@ var positionCodec = codec{
 			w.DerivedFrom, w.DerivedAt = l.DerivedFrom, l.DerivedAt
 		}
 		return json.Marshal(w)
+	},
+	upgrade: upgradePosition,
+	settle: func(ctx context.Context, s storage.Stores, scope string, id int64, raw json.RawMessage) (json.RawMessage, error) {
+		var p positionPayload
+		if json.Unmarshal(raw, &p) != nil || p.Analysis == nil {
+			return raw, nil
+		}
+		held, err := heldAnalysis(ctx, s, scope, id)
+		if err != nil || !former.Settle(&p.Position, p.Analysis, held) {
+			return raw, err
+		}
+		return json.Marshal(p)
 	},
 	// The same board under two uuids (two libraries named it before they met):
 	// the older uuid, which sorts first, is kept on both sides. Whatever

@@ -10,7 +10,8 @@ import (
 // truncation.
 const maxHalfMoves = 2000
 
-// maxMoneyCube stops a money cube from doubling past it inside a game.
+// maxMoneyCube stops a money cube from doubling past it inside a game: a value
+// for gammonNet, a multiple of the root's cube for Grebe (gameEngine.moneyCap).
 const maxMoneyCube = 1 << 12
 
 // noOwner is a centred cube in cubeState.owner.
@@ -50,6 +51,7 @@ type table struct {
 	match    bool
 	away     [2]int // indexed by colour
 	crawford bool
+	moneyCap int  // money only: the cube that no longer turns
 	jacoby   bool // money only
 	// withoutLuck keeps the luck out of the result (Options.withoutLuck).
 	withoutLuck bool
@@ -96,7 +98,7 @@ func (t *table) canDouble(c cubeState, mover uint8) bool {
 	if t.match {
 		return c.value < t.away[mover]
 	}
-	return c.value < maxMoneyCube
+	return c.value < t.moneyCap
 }
 
 // play runs one game of b with dice and returns its result in the root's

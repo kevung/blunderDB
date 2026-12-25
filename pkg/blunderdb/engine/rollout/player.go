@@ -50,6 +50,9 @@ type gameEngine struct {
 	maxPly  int
 	// cubePly is the least depth of its cube decisions and leaves.
 	cubePly int
+	// moneyCap is the value a money cube stops turning at in the games of a
+	// position whose cube is root.
+	moneyCap func(root int) int
 	// hasTable says whether exact ever answers on this machine.
 	hasTable func() bool
 	// accepts refuses a position the engine cannot play from.
@@ -60,8 +63,10 @@ type gameEngine struct {
 }
 
 var gammonNetEngine = gameEngine{
-	version:  gammonnet.EngineVersion,
-	maxPly:   gammonnet.MaxPly,
+	version: gammonnet.EngineVersion,
+	maxPly:  gammonnet.MaxPly,
+	// The same value from any root, so that a stored rollout is reproduced.
+	moneyCap: func(int) int { return maxMoneyCube },
 	hasTable: func() bool { return race.Resolve() != nil },
 	accepts:  func(*domain.Position) error { return nil },
 	best: func(_ context.Context, pos *domain.Position, ply, k int) ([]string, error) {

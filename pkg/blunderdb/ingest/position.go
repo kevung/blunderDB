@@ -3,6 +3,7 @@ package ingest
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -120,14 +121,11 @@ var ErrNoPosition = fmt.Errorf("%w: no position found in text", storage.ErrInval
 // PositionGraph. A BGBlitz text position carries either move evaluations (checker) or cube
 // decisions, never both, so it yields a single analysis fragment.
 func MapBGFTextPosition(path string) ([]PositionGraph, error) {
-	bgfPos, err := guardParse(func() (*bgfparser.Position, error) { return bgfparser.ParseTXT(path) })
+	content, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("ingest: parse bgf text position: %w", err)
 	}
-	if !hasBGFTextChecker(bgfPos) {
-		return nil, ErrNoPosition
-	}
-	return mapBGFTextPosition(bgfPos), nil
+	return MapBGFTextPositionText(string(content))
 }
 
 // MapBGFTextPositionText maps a BGBlitz text position from string content (e.g.
@@ -142,7 +140,7 @@ func MapBGFTextPositionText(content string) ([]PositionGraph, error) {
 	if !hasBGFTextChecker(bgfPos) {
 		return nil, ErrNoPosition
 	}
-	return mapBGFTextPosition(bgfPos), nil
+	return mapBGFTextPosition(bgfPos, content), nil
 }
 
 // hasBGFTextChecker reports whether the parser found at least one checker,
@@ -156,14 +154,14 @@ func hasBGFTextChecker(p *bgfparser.Position) bool {
 	return p.OnBar["X"] > 0 || p.OnBar["O"] > 0
 }
 
-func mapBGFTextPosition(bgfPos *bgfparser.Position) []PositionGraph {
+func mapBGFTextPosition(bgfPos *bgfparser.Position, content string) []PositionGraph {
 	pos := convertBGFTextPosition(bgfPos)
 
 	var an []*domain.PositionAnalysis
 	if a := buildBGFTextCheckerAnalysis(bgfPos); a != nil {
 		an = append(an, a)
 	}
-	if a := buildBGFTextCubeAnalysis(bgfPos); a != nil {
+	if a := buildBGFTextCubeAnalysis(bgfPos, pos, content); a != nil {
 		an = append(an, a)
 	}
 	return []PositionGraph{{Position: pos, Analyses: an}}

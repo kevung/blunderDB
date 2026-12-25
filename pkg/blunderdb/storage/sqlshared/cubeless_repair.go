@@ -22,14 +22,15 @@ const CubelessImportFloorKey = "cubeless_import_floor"
 // most cubelessPageSize of them), the cubeless equities cubeless.Repair proves
 // wrong. It returns how many analyses changed and the last id read, equal to
 // after when none was left. An analysis written since, when since is not zero,
-// is left out: it was written right.
+// was written right: only what is wrong on its face is written there
+// (cubeless.Row.AgeUnknown).
 //
 // The page is read without a lock, so each write names the blob read; a row
 // rewritten in between is left out. No column is derived from these equities,
 // and every library repairs its own: the journal is told nothing.
 func RepairCubelessPage(ctx context.Context, db Execer, scope string, after int64, since time.Time) (changed int, last int64, err error) {
 	const what = "read analyses to repair their cubeless equities"
-	tables, err := cubelessTables(ctx, db, scope)
+	tables, err := CubelessTables(ctx, db, scope)
 	if err != nil {
 		return 0, after, err
 	}
@@ -79,10 +80,12 @@ func RepairCubelessPage(ctx context.Context, db Execer, scope string, after int6
 	decoded, _ := engine.DecodeAnalysesConcurrently(blobs)
 	for _, r := range page {
 		a := decoded[r.id]
-		if a == nil || !since.IsZero() && !a.LastModifiedDate.Before(since) {
+		if a == nil {
 			continue
 		}
-		if !cubeless.Repair(a, tables.Row(&r.pos, r.met, r.engine)) {
+		row := tables.Row(&r.pos, r.met, r.engine)
+		row.AgeUnknown = !since.IsZero() && !a.LastModifiedDate.Before(since)
+		if !cubeless.Repair(a, row) {
 			continue
 		}
 		blob, err := engine.EncodeAnalysisForStorage(a)
@@ -131,7 +134,8 @@ func RepairCubelessPage(ctx context.Context, db Execer, scope string, after int6
 	return changed, last, nil
 }
 
-func cubelessTables(ctx context.Context, db Execer, scope string) (cubeless.Tables, error) {
+// CubelessTables reads the match equity tables of scope, by id.
+func CubelessTables(ctx context.Context, db Execer, scope string) (cubeless.Tables, error) {
 	tenant, targs := db.TenantFilter("", scope)
 	rows, err := db.Query(ctx, `SELECT id, source FROM match_equity_table WHERE `+tenant, targs...)
 	if err != nil {

@@ -13,6 +13,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
@@ -146,8 +147,7 @@ func (im DBImporter) Import(ctx context.Context, scope string, src Source, prog 
 		if StaleResponseVerdict(srcVersion, p, rec.analysis) {
 			rec.analysis = nil
 		}
-		NameSourceXGLevels(srcVersion, p, rec.analysis)
-		RepairSourceCubeless(srcVersion, p, rec.analysis, srcMETs, srcMET[p.ID])
+		former.Analysis(p, rec.analysis, former.Source{Version: srcVersion, Tables: srcMETs, MET: srcMET[p.ID]})
 		rec.comments = srcComments[p.ID]
 		rec.drawing = srcDrawings[p.ID]
 		records = append(records, rec)

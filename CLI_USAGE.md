@@ -5370,7 +5370,7 @@ Options:
   -move value
     	A play to roll out, in blunderDB notation (repeatable)
   -ply int
-    	Depth of the plays, cube actions and leaves inside the games, 0 to 4 with gammonNet, 0 to 2 with Grebe (-1 = the preset's) (default -1)
+    	Depth of the plays, cube actions and leaves inside the games, 0 to 4 with gammonNet, 0 to 2 with Grebe, whose cube actions and leaves take at least 1 (-1 = the preset's) (default -1)
   -preset string
     	Starting settings, both at 0 ply: fast (216 games, truncated at 7) or standard (1296 games, truncated at 11); the flags below override it, --ply plays deeper (default "fast")
   -seed uint

@@ -35,8 +35,8 @@ var (
 // one. An entry of another engine is never touched, "Book" neither.
 //
 // The equities stay, and so does the order of the candidates, except where a
-// rollout stands beside an XG Roller: it was ranked under it. It reports
-// whether a changed.
+// rollout stands beside an XG Roller, under either of the names it was given:
+// it was ranked under it. It reports whether a changed.
 func NameXGLevels(a *domain.PositionAnalysis, pasted bool) bool {
 	pasted = pasted || a.XGID != "" || strings.HasPrefix(a.AnalysisEngineVersion, XGPasteVersionPrefix)
 	rename := func(engine string, depth *string) bool {
@@ -53,50 +53,149 @@ func NameXGLevels(a *domain.PositionAnalysis, pasted bool) bool {
 		}
 		return false
 	}
-	renameMoves := func(moves []domain.CheckerMove) bool {
-		changed := false
-		for i := range moves {
-			changed = rename(moves[i].AnalysisEngine, &moves[i].AnalysisDepth) || changed
-		}
-		if changed {
-			rankRolloutsFirst(moves)
-		}
-		return changed
-	}
-
 	changed := false
+	cubes := func(depth string) bool {
+		return slices.ContainsFunc(a.AllCubeAnalyses, func(o domain.DoublingCubeAnalysis) bool { return o.AnalysisEngine == "XG" && o.AnalysisDepth == depth })
+	}
+	// An entry beside one that already bears the name is another evaluation.
+	beside := cubes(xgRollerPlus)
+	renameCube := func(d *domain.DoublingCubeAnalysis) {
+		if !beside || d.AnalysisDepth != xgRollerLevel {
+			changed = rename(d.AnalysisEngine, &d.AnalysisDepth) || changed
+		}
+	}
 	if d := a.DoublingCubeAnalysis; d != nil {
-		changed = rename(d.AnalysisEngine, &d.AnalysisDepth)
+		renameCube(d)
 	}
 	for i := range a.AllCubeAnalyses {
-		changed = rename(a.AllCubeAnalyses[i].AnalysisEngine, &a.AllCubeAnalyses[i].AnalysisDepth) || changed
+		renameCube(&a.AllCubeAnalyses[i])
 	}
-	if ca := a.CheckerAnalysis; ca != nil {
-		changed = renameMoves(ca.Moves) || changed
+	named := func(m domain.CheckerMove) string {
+		rename(m.AnalysisEngine, &m.AnalysisDepth)
+		return m.AnalysisDepth
 	}
-	sources := false
-	for i := range a.AllCheckerAnalyses {
-		s := &a.AllCheckerAnalyses[i]
-		renamed := rename(s.AnalysisEngine, &s.AnalysisDepth)
-		if renameMoves(s.Moves) {
-			renamed = true
-			// A source is labelled by its deepest move (CheckerSourcesOf).
-			for _, m := range s.Moves {
-				if domain.AnalysisDepthRank(m.AnalysisDepth) > domain.AnalysisDepthRank(s.AnalysisDepth) {
-					s.AnalysisDepth = m.AnalysisDepth
-				}
+	next := make([]domain.CheckerSourceAnalysis, len(a.AllCheckerAnalyses))
+	for i, s := range a.AllCheckerAnalyses {
+		rename(s.AnalysisEngine, &s.AnalysisDepth)
+		next[i] = renameSource(s, func(_ int, m domain.CheckerMove) string { return named(m) })
+	}
+	return RenameSources(a, next, named) || changed
+}
+
+// renameSource is s with its plays under the level names name gives them,
+// labelled by the deepest (CheckerSourcesOf) when one changed.
+func renameSource(s domain.CheckerSourceAnalysis, name func(i int, m domain.CheckerMove) string) domain.CheckerSourceAnalysis {
+	s.Moves = slices.Clone(s.Moves)
+	changed := false
+	for i := range s.Moves {
+		if n := name(i, s.Moves[i]); n != s.Moves[i].AnalysisDepth {
+			s.Moves[i].AnalysisDepth, changed = n, true
+		}
+	}
+	if changed {
+		s.AnalysisDepth = s.Moves[0].AnalysisDepth
+		for _, m := range s.Moves {
+			if domain.AnalysisDepthRank(m.AnalysisDepth) > domain.AnalysisDepthRank(s.AnalysisDepth) {
+				s.AnalysisDepth = m.AnalysisDepth
 			}
 		}
-		sources = renamed || sources
+		rankRolloutsFirst(s.Moves)
 	}
-	if sources {
-		a.AllCheckerAnalyses = onePerSource(a.AllCheckerAnalyses)
+	return s
+}
+
+// RenameSource is renameSource for the names of each play of s, in order.
+func RenameSource(s domain.CheckerSourceAnalysis, names []string) domain.CheckerSourceAnalysis {
+	return renameSource(s, func(i int, _ domain.CheckerMove) string { return names[i] })
+}
+
+// RenameSources gives a the sources next, its own in the same order under other
+// level names, and the merged view the names its plays now have there; other
+// names a play no source holds. It reports whether a changed.
+//
+// A set holds one source per engine and level: one that would take the label of
+// another, with a play the two do not evaluate alike, keeps its names, as
+// dropping either would lose an evaluation.
+func RenameSources(a *domain.PositionAnalysis, next []domain.CheckerSourceAnalysis, other func(domain.CheckerMove) string) bool {
+	was := a.AllCheckerAnalyses
+	relabelled := func(i int) bool { return sourceNames(was[i]) != sourceNames(next[i]) }
+	for again := true; again; {
+		again = false
+		for i := range next {
+			if relabelled(i) && slices.ContainsFunc(next, func(o domain.CheckerSourceAnalysis) bool {
+				return o.AnalysisEngine == next[i].AnalysisEngine && o.AnalysisDepth == next[i].AnalysisDepth && !covers(o, next[i]) && !covers(next[i], o)
+			}) {
+				next[i], again = was[i], true
+			}
+		}
 	}
-	return changed || sources
+	changed := false
+	if ca := a.CheckerAnalysis; ca != nil {
+		for i, m := range ca.Moves {
+			name, held := m.AnalysisDepth, false
+			for j, s := range was {
+				at := slices.IndexFunc(s.Moves, func(o domain.CheckerMove) bool { return o.AnalysisDepth == m.AnalysisDepth && sameFigures(o, m) })
+				if at < 0 {
+					continue
+				}
+				held = true
+				if !relabelled(j) {
+					name = m.AnalysisDepth
+					break
+				}
+				k := slices.IndexFunc(next[j].Moves, func(o domain.CheckerMove) bool { return sameFigures(o, m) })
+				name = next[j].Moves[k].AnalysisDepth
+			}
+			if !held {
+				name = other(m)
+			}
+			if name != m.AnalysisDepth {
+				ca.Moves[i].AnalysisDepth, changed = name, true
+			}
+		}
+		if changed {
+			rankRolloutsFirst(ca.Moves)
+		}
+	}
+	for i := range next {
+		if relabelled(i) {
+			a.AllCheckerAnalyses = onePerSource(next)
+			return true
+		}
+	}
+	return changed
+}
+
+func sourceNames(s domain.CheckerSourceAnalysis) string {
+	names := []string{s.AnalysisDepth}
+	for _, m := range s.Moves {
+		names = append(names, m.Move, m.AnalysisDepth)
+	}
+	return strings.Join(names, "\n")
+}
+
+// covers reports whether s evaluates every play of o as o does.
+func covers(s, o domain.CheckerSourceAnalysis) bool {
+	for _, m := range o.Moves {
+		if !slices.ContainsFunc(s.Moves, func(n domain.CheckerMove) bool { return sameFigures(n, m) }) {
+			return false
+		}
+	}
+	return true
+}
+
+// sameFigures reports whether a and b evaluate one play of one engine alike at
+// storage precision, whatever the names of their levels.
+func sameFigures(a, b domain.CheckerMove) bool {
+	return a.AnalysisEngine == b.AnalysisEngine && a.Move == b.Move && RoundToMillipoint(a.Equity) == RoundToMillipoint(b.Equity) &&
+		RoundToHundredthPercent(a.PlayerWinChance) == RoundToHundredthPercent(b.PlayerWinChance) &&
+		RoundToHundredthPercent(a.PlayerGammonChance) == RoundToHundredthPercent(b.PlayerGammonChance) &&
+		RoundToHundredthPercent(a.OpponentGammonChance) == RoundToHundredthPercent(b.OpponentGammonChance)
 }
 
 // rankRolloutsFirst ranks again the candidates of one engine when some are
-// rollouts and others XG Rollers, as an import ranks them.
+// rollouts and others XG Rollers, as an import ranks them. "Book" is one of
+// them or the opening book, which ranks under a rollout all the same.
 func rankRolloutsFirst(moves []domain.CheckerMove) {
 	rollout, roller := false, false
 	for _, m := range moves {
@@ -104,25 +203,26 @@ func rankRolloutsFirst(moves []domain.CheckerMove) {
 			return
 		}
 		rollout = rollout || m.AnalysisDepth == "Rollout"
-		roller = roller || strings.HasPrefix(m.AnalysisDepth, xgRollerLevel)
+		roller = roller || strings.HasPrefix(m.AnalysisDepth, xgRollerLevel) || m.AnalysisDepth == "Book"
 	}
 	if rollout && roller {
 		RankCheckerMovesDepthFirst(moves)
 	}
 }
 
-// onePerSource keeps one entry per engine and depth, the one with the most
-// candidates, and no set at all for a single source (MergeCheckerSources).
+// onePerSource drops a source whose every play another of its engine and level
+// evaluates alike, and gives no set at all for a single source
+// (MergeCheckerSources).
 func onePerSource(sources []domain.CheckerSourceAnalysis) []domain.CheckerSourceAnalysis {
 	var kept []domain.CheckerSourceAnalysis
 	for _, s := range sources {
 		at := slices.IndexFunc(kept, func(k domain.CheckerSourceAnalysis) bool {
-			return k.AnalysisEngine == s.AnalysisEngine && k.AnalysisDepth == s.AnalysisDepth
+			return k.AnalysisEngine == s.AnalysisEngine && k.AnalysisDepth == s.AnalysisDepth && (covers(k, s) || covers(s, k))
 		})
 		switch {
 		case at < 0:
 			kept = append(kept, s)
-		case len(s.Moves) > len(kept[at].Moves):
+		case !covers(kept[at], s):
 			kept[at] = s
 		}
 	}

@@ -296,9 +296,10 @@ func mapBGFCheckerMove(moveData, gameData map[string]interface{}, matchLen int, 
 	}
 	if equity := bgfGetMap(moveData, "equity"); equity != nil {
 		if cd := bgfGetMap(equity, "cubeDecision"); cd != nil && bgfGetString(cd, "stateOnMove") != "" {
-			a := buildBGFCubeForChecker(equity, cd)
-			deriveCubelessDouble(a, pos)
-			analyses = append(analyses, a)
+			if a := buildBGFCubeForChecker(equity, cd, pos); a != nil {
+				deriveCubelessDouble(a, pos)
+				analyses = append(analyses, a)
+			}
 		}
 	}
 
@@ -330,9 +331,10 @@ func mapBGFCubeMove(moveData, gameData map[string]interface{}, matchLen int, boa
 	var analyses []*domain.PositionAnalysis
 	if equity := bgfGetMap(moveData, "equity"); equity != nil {
 		if cd := bgfGetMap(equity, "cubeDecision"); cd != nil {
-			a := buildBGFCubeAnalysis(equity, cd, cubeAction)
-			deriveCubelessDouble(a, pos)
-			analyses = append(analyses, a)
+			if a := buildBGFCubeAnalysis(equity, cd, cubeAction, pos); a != nil {
+				deriveCubelessDouble(a, pos)
+				analyses = append(analyses, a)
+			}
 		}
 	}
 

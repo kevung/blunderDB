@@ -248,6 +248,7 @@ func prepare(ctx context.Context, pos domain.Position, s Settings, opt Options) 
 		jacoby:   state == nil && pos.HasJacoby != 0,
 		answer:   answer,
 	}
+	t.moneyCap = eng.moneyCap(t.rootCube)
 	if state != nil {
 		t.match = true
 		t.away[t.root] = state.AwayOnRoll
