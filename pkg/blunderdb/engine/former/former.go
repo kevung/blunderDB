@@ -6,6 +6,7 @@
 package former
 
 import (
+	"reflect"
 	"strconv"
 	"strings"
 
@@ -80,10 +81,11 @@ func Relayed(pos *domain.Position, a, held *domain.PositionAnalysis, src Source)
 	}
 	raw := clone(a)
 	changed := relayed(pos, a, src)
-	if changed {
-		echo(pos, a, raw, held)
+	if held == nil || src.Version != "" && !Before(src.Version, cubelessRight) {
+		return changed
 	}
-	return changed
+	echo(pos, a, raw, held)
+	return !reflect.DeepEqual(a, raw)
 }
 
 func relayed(pos *domain.Position, a *domain.PositionAnalysis, src Source) bool {

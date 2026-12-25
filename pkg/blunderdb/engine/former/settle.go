@@ -87,9 +87,9 @@ func Settle(pos *domain.Position, a, held *domain.PositionAnalysis) bool {
 
 // echo undoes on a, just upgraded from raw, the guesses held answers. An "XG
 // Roller" sent back as it is held here comes from here, or from the same source,
-// and its age proves nothing against it. An equity of a double the upgrade made
-// up says no more than the one held, unless that one surely is a fault: twice
-// the no-double equity may be right.
+// and its age proves nothing against it. An equity of a double that is once or
+// twice the no-double one says nothing, nor does what the upgrade made of it: the
+// one held stays, unless it surely is a fault.
 func echo(pos *domain.Position, a, raw, held *domain.PositionAnalysis) {
 	if held == nil {
 		return
@@ -104,7 +104,8 @@ func echo(pos *domain.Position, a, raw, held *domain.PositionAnalysis) {
 			if was.AnalysisDepth == h.AnalysisDepth && was.AnalysisDepth == "XG Roller" {
 				d.AnalysisDepth = was.AnalysisDepth
 			}
-			if was.CubelessDoubleEquity != d.CubelessDoubleEquity && !repairs(pos, held, h, true) {
+			traced := was.CubelessDoubleEquity != d.CubelessDoubleEquity || once(was) || twice(was)
+			if traced && !repairs(pos, held, h, true) {
 				d.CubelessNoDoubleEquity, d.CubelessDoubleEquity = h.CubelessNoDoubleEquity, h.CubelessDoubleEquity
 			}
 		}
@@ -177,25 +178,35 @@ func repairs(pos *domain.Position, a *domain.PositionAnalysis, d *domain.Doublin
 
 // doubleRank says how much the cubeless equity of the double of d, an entry of
 // a, tells of its source: nothing where it carries the trace of an earlier
-// release, once or twice the no-double equity; no more than the chances where it
+// release, the no-double equity or, right at money and now and then at a score,
+// twice it; no more than the chances where it
 // is the one they make; most where nothing here can make it, so the source gave
 // it. A millipoint off what the chances make is that of a source as well, and
 // comes between.
 func doubleRank(pos *domain.Position, a *domain.PositionAnalysis, d *domain.DoublingCubeAnalysis) int {
-	nd, double := d.CubelessNoDoubleEquity, d.CubelessDoubleEquity
-	if repairs(pos, a, d, false) {
-		return 0
-	}
+	double := d.CubelessDoubleEquity
 	made, ok := cubeless.Double(d, pos)
 	switch {
 	case ok && near(double, made, exactly):
+		return 2
+	case twice(d):
 		return 1
-	case near(double, nd, equityRounding), near(double, 2*nd, equityRounding):
+	case once(d), repairs(pos, a, d, false):
 		return 0
 	case ok && near(double, made, equityRounding):
-		return 2
+		return 3
 	}
-	return 3
+	return 4
+}
+
+// once and twice report the traces of an earlier release: an equity of the
+// double that is the no-double one, or twice it.
+func once(d *domain.DoublingCubeAnalysis) bool {
+	return near(d.CubelessDoubleEquity, d.CubelessNoDoubleEquity, equityRounding)
+}
+
+func twice(d *domain.DoublingCubeAnalysis) bool {
+	return near(d.CubelessDoubleEquity, 2*d.CubelessNoDoubleEquity, equityRounding)
 }
 
 // listsOf gives the lists of plays of a: the merged view, if any, and those of

@@ -48,6 +48,7 @@ func TestSettleKeepsTheBetterCopy(t *testing.T) {
 		"a double given over one made":        {withDouble("3-ply", 1.431), withDouble("3-ply", made)},
 		"a millipoint off is given too":       {withDouble("3-ply", made+0.001), withDouble("3-ply", made)},
 		"a double made over twice the other":  {withDouble("3-ply", made), withDouble("3-ply", 1.360)},
+		"twice, right at money, over a copy":  {withDouble("3-ply", 1.360), withDouble("3-ply", 0.680)},
 		"a rollout once a bare code":          {plays("Rollout", []float64{0.1}, nil, "a"), plays("100", []float64{0.1}, nil, "a")},
 		"3-ply red once a bare code":          {plays("3-ply", []float64{0.1}, nil, "a"), plays("12", []float64{0.1}, nil, "a")},
 		"the error measured before rounding":  {plays("3-ply", []float64{0.5, 0.436}, []float64{0, 0.065}, "a", "b"), plays("3-ply", []float64{0.5, 0.436}, []float64{0, 0.064}, "a", "b")},
