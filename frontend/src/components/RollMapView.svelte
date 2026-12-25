@@ -8,8 +8,8 @@
     // cancels that prefetch.
     import { onMount, onDestroy, untrack } from 'svelte';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
-    import { StartRollMap, CancelRollMap, PrefetchRollMaps, CancelRollMapPrefetch, EvaluatePositionImmediate } from '../../wailsjs/go/gui/App.js';
-    import { GetGammonNetDisplayPly, GetGammonNetPruneK, GetGammonNetCandidates } from '../../wailsjs/go/main/Config.js';
+    import { StartRollMap, CancelRollMap, PrefetchRollMaps, CancelRollMapPrefetch, EvaluateInstantly } from '../../wailsjs/go/gui/App.js';
+    import { GetDisplaySettings } from '../../wailsjs/go/main/Config.js';
     import { positionStore } from '../stores/positionStore';
     import { rollTrailStore, rollPreviewStore } from '../stores/mapStore.js';
     import { descend, climbTo } from '../services/mapService.js';
@@ -41,7 +41,8 @@
     // ready[i] is the depth the replies to row i are prefetched to; a row is marked once they
     // stand at the map's own depth, the one a descent shows.
     let ready = $state(/** @type {Array<number>} */ (Array(ROLL_COUNT).fill(-1)));
-    let pruneK = 0;
+    // The engine and the level of the panel, which the map is drawn with.
+    let settings = /** @type {any} */ ({});
     let tag = nextMapTag();
 
     let trail = $derived($rollTrailStore);
@@ -72,7 +73,7 @@
 
     /** @param {any} map @param {number} focus */
     function prefetch(map, focus) {
-        PrefetchRollMaps(/** @type {any} */ (shown), map.rows ?? [], targetPly, pruneK, focus, tag).catch((/** @type {any} */ e) => logger.error('roll map prefetch:', e));
+        PrefetchRollMaps(/** @type {any} */ (shown), map.rows ?? [], settings, focus, tag).catch((/** @type {any} */ e) => logger.error('roll map prefetch:', e));
     }
 
     async function start() {
@@ -85,17 +86,20 @@
         hovered = null;
         ready = Array(ROLL_COUNT).fill(-1);
         let ply = MAX_PLY;
-        pruneK = 0;
+        /** @type {any} */
+        let chosen = {};
         try {
-            ply = Math.min(MAX_PLY, Math.max(0, await GetGammonNetDisplayPly()));
-            pruneK = await GetGammonNetPruneK();
+            chosen = await GetDisplaySettings();
+            const asked = plyOf(chosen.level);
+            if (asked >= 0) ply = asked;
         } catch (e) {
             logger.error('roll map settings:', e);
         }
         if (mine !== tag) return;
         targetPly = ply;
+        settings = chosen;
         try {
-            await StartRollMap(/** @type {any} */ (shown), ply, pruneK, mine);
+            await StartRollMap(/** @type {any} */ (shown), settings, mine);
         } catch (e) {
             if (mine === tag) error = String(e);
         }
@@ -223,10 +227,10 @@
         /** @type {any} */
         let entry = null;
         try {
-            const [pruneK, candidates] = await Promise.all([GetGammonNetPruneK(), GetGammonNetCandidates()]);
-            const result = await EvaluatePositionImmediate(/** @type {any} */ (rolled), pruneK, candidates);
+            const chosen = await GetDisplaySettings();
+            const result = await EvaluateInstantly(/** @type {any} */ (rolled), chosen.candidates);
             // A deeper ranking of this roll, computed earlier in the Eval panel, takes precedence.
-            entry = result?.refused ? null : evalCache.put(evalCacheKey(rolled, { pruneK, candidates }), result);
+            entry = result?.refused ? null : evalCache.put(evalCacheKey(rolled, chosen), result);
         } catch (e) {
             logger.error('roll map: other plays:', e);
         }

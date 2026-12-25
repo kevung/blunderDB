@@ -1,4 +1,12 @@
-package gammonnet
+// Package compare measures what an engine of this build is worth on a user's own
+// library: where it disagrees with the imported analyses, and what the
+// disagreement costs.
+//
+// It holds the comparison (what counts as the same answer, pricing,
+// aggregation); each storage mode gathers its own ids and feeds One. Nothing
+// here writes: ADR-0013 protects an imported analysis unconditionally, so the
+// comparison can run on any library.
+package compare
 
 import (
 	"errors"
@@ -10,27 +18,21 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
-// What gammonNet is worth on a user's own library: where it disagrees with
-// the imported analyses, and what the disagreement costs.
-//
-// This file holds the comparison (what counts as the same answer, pricing,
-// aggregation); each storage mode gathers its own ids and feeds CompareOne.
-// Nothing here writes: ADR-0013 protects an imported analysis
-// unconditionally, so the comparison can run on any library.
-
-// AnalysisComparison is what one comparison sweep found.
+// Report is what one comparison sweep found.
 //
 // Rates are over the decisions actually compared: a position with no stored
-// move, or that gammonNet declines, is counted (Refused) and left out.
-type AnalysisComparison struct {
+// move, or that the engine declines, is counted (Refused) and left out.
+type Report struct {
+	// Engine and Level are what was compared with the imported analyses.
+	Engine string `json:"engine"`
+	Level  string `json:"level"`
 	// Compared is the number of decisions both engines answered.
 	Compared int `json:"compared"`
-	// Refused is how many positions gammonNet declined (a match score beyond
-	// its match equity table, a cube state it refuses). Not a failure.
+	// Refused is how many positions the engine declined (a match all but
+	// decided), or answered with another kind of decision. Not a failure.
 	Refused int `json:"refused"`
 	// Failed is how many could not be loaded or evaluated for another reason.
 	Failed int `json:"failed"`
@@ -47,7 +49,7 @@ type AnalysisComparison struct {
 	CubeCompared    int `json:"cubeCompared"`
 	CubeSameBest    int `json:"cubeSameBest"`
 
-	// CostQuantiles are the distribution of what following gammonNet would
+	// CostQuantiles are the distribution of what following the engine would
 	// have cost ACCORDING TO THE STORED ANALYSIS, in its units (ADR-0019):
 	// zero when they agree. Priced in one direction only, since pricing a
 	// disagreement twice invites reading the smaller number.
@@ -56,63 +58,63 @@ type AnalysisComparison struct {
 	CostP95  float64 `json:"costP95"`
 	CostMax  float64 `json:"costMax"`
 	// OverThreshold counts the decisions whose cost exceeds
-	// ComparisonBlunderThreshold — the disagreements worth looking at.
+	// BlunderThreshold — the disagreements worth looking at.
 	OverThreshold int `json:"overThreshold"`
 
 	// ByPhase splits the disagreement rate by the position's derived phase
 	// (ADR-0035), which is what answers "concentrated where". Keyed by the
 	// phase's stable token.
-	ByPhase map[string]ComparisonBucket `json:"byPhase"`
+	ByPhase map[string]Bucket `json:"byPhase"`
 
 	// Worst lists the most expensive disagreements, worst first.
-	Worst []ComparisonDisagreement `json:"worst,omitempty"`
+	Worst []Disagreement `json:"worst,omitempty"`
 }
 
-// ComparisonBucket is one slice of a comparison.
-type ComparisonBucket struct {
+// Bucket is one slice of a comparison.
+type Bucket struct {
 	Compared int     `json:"compared"`
 	SameBest int     `json:"sameBest"`
 	CostMean float64 `json:"costMean"`
 }
 
-// ComparisonDisagreement is one decision the two engines answered differently.
-type ComparisonDisagreement struct {
+// Disagreement is one decision the two engines answered differently.
+type Disagreement struct {
 	PositionID int64   `json:"positionId"`
 	Kind       string  `json:"kind"` // "checker" or "cube"
 	Phase      string  `json:"phase"`
-	Stored     string  `json:"stored"`    // the imported engine's answer
-	GammonNet  string  `json:"gammonNet"` // gammonNet's answer
-	Engine     string  `json:"engine"`    // who wrote the stored analysis
-	Cost       float64 `json:"cost"`      // priced on the stored analysis's scale
+	Stored     string  `json:"stored"`   // the imported engine's answer
+	Computed   string  `json:"computed"` // the compared engine's answer
+	Engine     string  `json:"engine"`   // who wrote the stored analysis
+	Cost       float64 `json:"cost"`     // priced on the stored analysis's scale
 }
 
-// ComparisonBlunderThreshold is the equity above which a disagreement is worth
+// BlunderThreshold is the equity above which a disagreement is worth
 // a user's attention — the same 0.05 integration_gate_test.go blocks on.
-const ComparisonBlunderThreshold = 0.05
+const BlunderThreshold = 0.05
 
-// MaxComparisonDisagreements is how many disagreements the report names. Ten:
+// MaxDisagreements is how many disagreements the report names. Ten:
 // enough to see whether they share a shape, few enough to read.
-const MaxComparisonDisagreements = 10
+const MaxDisagreements = 10
 
-// CompareOne evaluates one position and compares gammonNet's answer with the
-// stored one. It never writes.
-func CompareOne(pos *domain.Position, stored *domain.PositionAnalysis, id int64, searcher *Searcher, ply, pruneK, candidates int) ComparisonSample {
+// One evaluates one position on ev at the level of s and compares its answer
+// with the stored one. It never writes.
+func One(ev analyst.Evaluator, s analyst.Settings, pos *domain.Position, stored *domain.PositionAnalysis, id int64) Sample {
 	if pos == nil || stored == nil {
-		return ComparisonSample{outcome: GNFailed}
+		return Sample{outcome: failed}
 	}
-	result, err := EvaluatePositionWith(searcher, *pos, ply, pruneK, candidates)
+	result, err := ev.Evaluate(*pos, nil, s)
 	if err != nil {
-		if cores.IsCanceled(err) {
-			return ComparisonSample{canceled: true}
+		if analyst.IsCanceled(err) {
+			return Sample{canceled: true}
 		}
-		if errors.Is(err, board.ErrNotEvaluable) {
-			return ComparisonSample{outcome: GNRefused}
+		if errors.Is(err, analyst.ErrNotEvaluable) {
+			return Sample{outcome: refused}
 		}
-		slog.Warn("gammonnet comparison: evaluating a position failed", "position_id", id, "error", err)
-		return ComparisonSample{outcome: GNFailed}
+		slog.Warn("comparison: evaluating a position failed", "position_id", id, "error", err)
+		return Sample{outcome: failed}
 	}
 
-	dis := ComparisonDisagreement{
+	dis := Disagreement{
 		PositionID: id,
 		Phase:      engine.ClassifyGamePhase(pos).String(),
 	}
@@ -124,49 +126,49 @@ func CompareOne(pos *domain.Position, stored *domain.PositionAnalysis, id int64,
 	case result.Cube != nil && stored.DoublingCubeAnalysis != nil:
 		dis.Kind = "cube"
 		dis.Engine = stored.DoublingCubeAnalysis.AnalysisEngine
-		dis.GammonNet = result.Cube.BestCubeAction
+		dis.Computed = result.Cube.BestCubeAction
 		dis.Stored = stored.DoublingCubeAnalysis.BestCubeAction
-		same := cubeActionKind(dis.GammonNet) == cubeActionKind(dis.Stored)
+		same := cubeActionKind(dis.Computed) == cubeActionKind(dis.Stored)
 		if !same {
-			dis.Cost = cubeDisagreementCost(stored.DoublingCubeAnalysis, dis.GammonNet)
+			dis.Cost = cubeDisagreementCost(stored.DoublingCubeAnalysis, dis.Computed)
 		}
-		return ComparisonSample{dis: dis, same: same, cube: true}
+		return Sample{dis: dis, same: same, cube: true}
 	}
 	// One side answered a kind of decision the other did not: nothing to
 	// compare, and not a failure of either.
-	return ComparisonSample{outcome: GNRefused}
+	return Sample{outcome: refused}
 }
 
 // compareCheckerAnswer compares one checker decision: the stored best move
-// against the move gammonNet prefers, by the boards they leave
+// against the move the engine prefers, by the boards they leave
 // (engine.SamePlay), so a difference of dialect is never reported as a
-// difference of opinion. gammonNet writes its hits; the stored engine is read
+// difference of opinion. The engine writes its hits; the stored engine is read
 // in its dialect. A stored move that leaves no single board (an unmarked
 // notation that may or may not hit) cannot be compared: refused, not guessed.
-func compareCheckerAnswer(pos *domain.Position, stored *domain.PositionAnalysis, ours, phase string, id int64) ComparisonSample {
+func compareCheckerAnswer(pos *domain.Position, stored *domain.PositionAnalysis, ours, phase string, id int64) Sample {
 	moves := stored.CheckerAnalysis.Moves
-	dis := ComparisonDisagreement{
+	dis := Disagreement{
 		PositionID: id,
 		Kind:       "checker",
 		Phase:      phase,
 		Engine:     moves[0].AnalysisEngine,
 		Stored:     moves[0].Move,
-		GammonNet:  ours,
+		Computed:   ours,
 	}
 	marks := engine.CandidateMarksHits(moves)
 	same, ok := engine.SamePlay(pos, ours, true, dis.Stored, marks[moves[0].AnalysisEngine])
 	if !ok {
-		return ComparisonSample{outcome: GNRefused}
+		return Sample{outcome: refused}
 	}
 	if !same {
 		dis.Cost = checkerDisagreementCost(pos, moves, ours)
 	}
-	return ComparisonSample{dis: dis, same: same}
+	return Sample{dis: dis, same: same}
 }
 
-// checkerDisagreementCost prices gammonNet's preferred move on the STORED
+// checkerDisagreementCost prices the engine's preferred move on the STORED
 // analysis's scale: the stored best move's equity minus the stored equity of
-// the move gammonNet prefers.
+// the move the engine prefers.
 //
 // A move the stored analysis does not list cannot be priced and costs 0, a
 // known limit; candidacy is integration_gate_test.go's criterion 3.
@@ -174,7 +176,7 @@ func checkerDisagreementCost(pos *domain.Position, moves []domain.CheckerMove, w
 	if len(moves) == 0 {
 		return 0
 	}
-	// gammonNet's notation is complete, so PlayedCandidate's lenient reading
+	// The engine's notation is complete, so PlayedCandidate's lenient reading
 	// of a played move finds its one board.
 	found := engine.PlayedCandidate(pos, moves, want)
 	if found == nil {
@@ -184,7 +186,7 @@ func checkerDisagreementCost(pos *domain.Position, moves []domain.CheckerMove, w
 	return math.Max(0, best-found.Equity)
 }
 
-// cubeDisagreementCost prices gammonNet's cube action on the stored analysis's
+// cubeDisagreementCost prices the engine's cube action on the stored analysis's
 // scale, from the three cubeful equities the stored analysis carries.
 func cubeDisagreementCost(a *domain.DoublingCubeAnalysis, want string) float64 {
 	// Engines word their actions differently: match on the substance.
@@ -208,7 +210,7 @@ func cubeDisagreementCost(a *domain.DoublingCubeAnalysis, want string) float64 {
 }
 
 // String renders a comparison as the block the CLI prints.
-func (c AnalysisComparison) String() string {
+func (c Report) String() string {
 	if c.Compared == 0 {
 		return "No decision could be compared."
 	}
@@ -226,9 +228,9 @@ func (c AnalysisComparison) String() string {
 	if c.CubeCompared > 0 {
 		s += fmt.Sprintf("  cube decision:  %s\n", pct(c.CubeSameBest, c.CubeCompared))
 	}
-	s += "cost of following gammonNet, on the imported analysis's own scale:\n"
+	s += fmt.Sprintf("cost of following %s, on the imported analysis's own scale:\n", c.Engine)
 	s += fmt.Sprintf("  mean %.4f  median %.4f  p95 %.4f  max %.4f\n", c.CostMean, c.CostP50, c.CostP95, c.CostMax)
-	s += fmt.Sprintf("  above %.2f: %s\n", ComparisonBlunderThreshold, pct(c.OverThreshold, c.Compared))
+	s += fmt.Sprintf("  above %.2f: %s\n", BlunderThreshold, pct(c.OverThreshold, c.Compared))
 	if len(c.ByPhase) > 0 {
 		s += "by phase:\n"
 		phases := make([]string, 0, len(c.ByPhase))
@@ -244,8 +246,8 @@ func (c AnalysisComparison) String() string {
 	if len(c.Worst) > 0 {
 		s += "worst disagreements:\n"
 		for i, d := range c.Worst {
-			s += fmt.Sprintf("  %2d. position %d (%s, %s)  %s said %q, gammonNet says %q  cost %.4f\n",
-				i+1, d.PositionID, d.Kind, d.Phase, d.Engine, d.Stored, d.GammonNet, d.Cost)
+			s += fmt.Sprintf("  %2d. position %d (%s, %s)  %s said %q, %s says %q  cost %.4f\n",
+				i+1, d.PositionID, d.Kind, d.Phase, d.Engine, d.Stored, c.Engine, d.Computed, d.Cost)
 		}
 	}
 	return s
@@ -275,44 +277,44 @@ const (
 	cubeDoublePass
 )
 
-// ComparisonSample is one compared decision, produced by CompareOne and
+// Sample is one compared decision, produced by One and
 // folded by Aggregate; its fields are this file's affair.
-type ComparisonSample struct {
+type Sample struct {
 	outcome  int
-	dis      ComparisonDisagreement
+	dis      Disagreement
 	same     bool
 	cube     bool
 	canceled bool
 }
 
-// Canceled reports a sample whose search was stopped through its searcher's
+// Canceled reports a sample whose search was stopped through its evaluator's
 // bound context: it answers nothing and belongs in no count, not even Failed.
-func (s ComparisonSample) Canceled() bool { return s.canceled }
+func (s Sample) Canceled() bool { return s.canceled }
 
 // Outcome codes for a comparison sample, mirroring the analysis batch's
 // split: a legitimately declined position is REFUSED, not failed.
 const (
-	// GNCompared: both engines answered, and the sample carries the comparison.
-	GNCompared = iota
-	// GNRefused: nothing to compare — the engine declined the position, or the
+	// compared: both engines answered, and the sample carries the comparison.
+	compared = iota
+	// refused: nothing to compare — the engine declined the position, or the
 	// two answered different kinds of decision.
-	GNRefused
-	// GNFailed: the position could not be loaded or evaluated.
-	GNFailed
+	refused
+	// failed: the position could not be loaded or evaluated.
+	failed
 )
 
-// Aggregate folds a stream of samples into one comparison, so both storage
-// modes count the same way.
-func Aggregate(samples []ComparisonSample) AnalysisComparison {
-	cmp := AnalysisComparison{ByPhase: map[string]ComparisonBucket{}}
+// Aggregate folds the samples of a comparison run with s, so both storage modes
+// count the same way.
+func Aggregate(s analyst.Settings, samples []Sample) Report {
+	cmp := Report{Engine: s.Engine, Level: s.Level, ByPhase: map[string]Bucket{}}
 	var costs []float64
 	phaseCost := map[string]float64{}
 	for _, res := range samples {
 		switch res.outcome {
-		case GNRefused:
+		case refused:
 			cmp.Refused++
 			continue
-		case GNFailed:
+		case failed:
 			cmp.Failed++
 			continue
 		}
@@ -331,7 +333,7 @@ func Aggregate(samples []ComparisonSample) AnalysisComparison {
 			}
 		}
 		costs = append(costs, res.dis.Cost)
-		if res.dis.Cost > ComparisonBlunderThreshold {
+		if res.dis.Cost > BlunderThreshold {
 			cmp.OverThreshold++
 		}
 		b := cmp.ByPhase[res.dis.Phase]
@@ -369,8 +371,8 @@ func Aggregate(samples []ComparisonSample) AnalysisComparison {
 		}
 		return cmp.Worst[i].PositionID < cmp.Worst[j].PositionID
 	})
-	if len(cmp.Worst) > MaxComparisonDisagreements {
-		cmp.Worst = cmp.Worst[:MaxComparisonDisagreements]
+	if len(cmp.Worst) > MaxDisagreements {
+		cmp.Worst = cmp.Worst[:MaxDisagreements]
 	}
 	return cmp
 }

@@ -5,27 +5,28 @@ import (
 	"net/http"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 )
 
 // /v1/gammonnet.cubeMatrix — the cube verdict at every score of a match. The
 // grid is a property of a position, not a library: nothing to gather, store
 // or scope. It takes a position rather than an id because the board is often
-// unsaved, and shares gammonnet.ComputeCubeMatrix with the Eval panel.
+// unsaved, and shares evalmap with the Eval panel.
 
 // cubeMatrixReq asks for one grid. Exactly one of Position or XGID is
 // expected; XGID is the form a script or a paste has to hand.
 type cubeMatrixReq struct {
-	// Engine may only be "gammonNet", which this route runs on.
-	Engine   gammonNetOnly    `json:"engine,omitempty"`
+	// Engine is an engine of this build, "Grebe", also the one of an absent name.
+	Engine   string           `json:"engine,omitempty"`
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
-	// MatchLength is the match the grid spans (default 7). Ply defaults to
-	// the canonical 2.
+	// MatchLength is the match the grid spans (default 7). Ply is 0 to 2
+	// (default 0).
 	MatchLength int `json:"matchLength"`
 	Ply         int `json:"ply"`
-	PruneK      int `json:"pruneK"`
+	// PruneK is refused: no engine prunes.
+	PruneK *int `json:"pruneK,omitempty"`
 }
 
 func (s *Server) handleGammonNetCubeMatrix(w http.ResponseWriter, r *http.Request) {
@@ -49,12 +50,10 @@ func (s *Server) handleGammonNetCubeMatrix(w http.ResponseWriter, r *http.Reques
 	}
 	// The depth bound every in-line computation on a bare position keeps
 	// (ADR-0116); length and defaults stay the matrix's own.
-	if err := gammonnet.ValidateMapPly(req.Ply); err != nil {
+	settings, err := evalmap.Request{Engine: req.Engine, Ply: req.Ply, PruneK: req.PruneK}.Settings()
+	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
-	}
-	if req.PruneK <= 0 {
-		req.PruneK = 12
 	}
 
 	scope := scopeOf(r)
@@ -67,7 +66,7 @@ func (s *Server) handleGammonNetCubeMatrix(w http.ResponseWriter, r *http.Reques
 		writeStorageError(w, err)
 		return
 	}
-	matrix, err := gammonnet.ComputeCubeMatrixExec(r.Context(), pos, met, req.MatchLength, req.Ply, req.PruneK, s.analysisExec(r, scope, req.Ply, req.PruneK))
+	matrix, err := evalmap.ComputeCubeMatrix(r.Context(), pos, met, req.MatchLength, settings, s.analysisExec(r, scope, settings))
 	writeMapResult(w, matrix, err)
 }
 

@@ -10,13 +10,11 @@ const app = vi.hoisted(() => ({
     CancelRollMap: vi.fn().mockResolvedValue(undefined),
     PrefetchRollMaps: vi.fn().mockResolvedValue(undefined),
     CancelRollMapPrefetch: vi.fn().mockResolvedValue(undefined),
-    EvaluatePositionImmediate: vi.fn()
+    EvaluateInstantly: vi.fn()
 }));
 vi.mock('../../wailsjs/go/gui/App.js', () => app);
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetDisplayPly: vi.fn().mockResolvedValue(2),
-    GetGammonNetPruneK: vi.fn().mockResolvedValue(0),
-    GetGammonNetCandidates: vi.fn().mockResolvedValue(8)
+    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 8 })
 }));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     EventsOn: vi.fn((name, fn) => {
@@ -73,8 +71,8 @@ describe('RollMapView', () => {
     test('starts the map of the position and draws its 21 rows and the grid', async () => {
         const { container, findByText } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalledTimes(1));
-        const tag = app.StartRollMap.mock.calls[0][3];
-        expect(app.StartRollMap.mock.calls[0][1]).toBe(2);
+        const tag = app.StartRollMap.mock.calls[0][2];
+        expect(app.StartRollMap.mock.calls[0][1]).toMatchObject({ engine: 'Grebe', level: 'Smart' });
         await feed(tag);
         expect(container.querySelectorAll('tbody tr')).toHaveLength(21);
         expect(container.querySelectorAll('.grid .cell')).toHaveLength(36);
@@ -89,7 +87,7 @@ describe('RollMapView', () => {
     test('Shift+click on a header adds a ranked sort criterion', async () => {
         const { container } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalledTimes(1));
-        await feed(app.StartRollMap.mock.calls[0][3]);
+        await feed(app.StartRollMap.mock.calls[0][2]);
         const [roll, move, equity] = container.querySelectorAll('thead th');
         await fireEvent.click(must(equity.querySelector('button')));
         await fireEvent.click(must(move.querySelector('button')), { shiftKey: true });
@@ -104,7 +102,7 @@ describe('RollMapView', () => {
     test('an answer of an older start is dropped', async () => {
         const { container } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalled());
-        await feed(app.StartRollMap.mock.calls[0][3] + 99);
+        await feed(app.StartRollMap.mock.calls[0][2] + 99);
         expect(container.querySelectorAll('tbody tr')).toHaveLength(0);
     });
 
@@ -117,7 +115,7 @@ describe('RollMapView', () => {
     test('descending plays the roll, moves the board and asks for the replies', async () => {
         const { container, getByText } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalled());
-        await feed(app.StartRollMap.mock.calls[0][3]);
+        await feed(app.StartRollMap.mock.calls[0][2]);
         // 6-4 is the row the engine numbers 8 + ... : pick the 4-6 row through the table
         const row = [...container.querySelectorAll('tbody tr')].find((r) => r.querySelector('.roll').textContent === '4-6');
         await fireEvent.click(row);
@@ -143,15 +141,15 @@ describe('RollMapView', () => {
     test('a finished map prefetches its replies, follows the row selected, and stops when left', async () => {
         const { container } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalledTimes(1));
-        const tag = app.StartRollMap.mock.calls[0][3];
+        const tag = app.StartRollMap.mock.calls[0][2];
         await feed(tag);
         expect(app.PrefetchRollMaps).not.toHaveBeenCalled();
         const rows = ROLLS.map(([die1, die2]) => ({ die1, die2, weight: die1 === die2 ? 1 : 2, move: '24/14', equity: 0, ply: 2 }));
         handlers['gammonnet-rolls:done']({ tag, map: { ply: 2, rows, average: 0, cubeAccess: false } });
         await vi.waitFor(() => expect(app.PrefetchRollMaps).toHaveBeenCalledTimes(1));
-        const [, sent, ply, , focus, sentTag] = app.PrefetchRollMaps.mock.calls[0];
+        const [, sent, settings, focus, sentTag] = app.PrefetchRollMaps.mock.calls[0];
         expect(sent).toHaveLength(21);
-        expect([ply, focus, sentTag]).toEqual([2, -1, tag]);
+        expect([settings.level, focus, sentTag]).toEqual(['Smart', -1, tag]);
 
         // marked only once the replies stand at the map's depth
         handlers['gammonnet-rolls:prefetched']({ tag, index: 0, ply: 1 });
@@ -163,7 +161,7 @@ describe('RollMapView', () => {
         const row = [...container.querySelectorAll('tbody tr')].find((r) => r.querySelector('.roll').textContent === '4-6');
         await fireEvent.click(row);
         await vi.waitFor(() => expect(app.PrefetchRollMaps).toHaveBeenCalledTimes(2));
-        expect(app.PrefetchRollMaps.mock.calls[1][4]).toBe(ROLLS.findIndex(([a, b]) => a === 4 && b === 6));
+        expect(app.PrefetchRollMaps.mock.calls[1][3]).toBe(ROLLS.findIndex(([a, b]) => a === 4 && b === 6));
 
         positionStore.set({ ...opening(), player_on_roll: 1 });
         await vi.waitFor(() => expect(app.CancelRollMapPrefetch).toHaveBeenCalled());
@@ -172,14 +170,14 @@ describe('RollMapView', () => {
     test('a view mounted anew takes no answer meant for the one it replaced', async () => {
         const first = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalledTimes(1));
-        const old = app.StartRollMap.mock.calls[0][3];
+        const old = app.StartRollMap.mock.calls[0][2];
         first.unmount();
         const { container } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalledTimes(2));
-        expect(app.StartRollMap.mock.calls[1][3]).toBeGreaterThan(old);
+        expect(app.StartRollMap.mock.calls[1][2]).toBeGreaterThan(old);
         await feed(old);
         expect(container.querySelectorAll('tbody tr')).toHaveLength(0);
-        await feed(app.StartRollMap.mock.calls[1][3]);
+        await feed(app.StartRollMap.mock.calls[1][2]);
         expect(container.querySelectorAll('tbody tr')).toHaveLength(21);
     });
 
@@ -190,7 +188,7 @@ describe('RollMapView', () => {
         const before = get(positionStore);
         const { container, unmount } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalled());
-        await feed(app.StartRollMap.mock.calls[0][3]);
+        await feed(app.StartRollMap.mock.calls[0][2]);
         expect(get(rollPreviewStore)).toBeNull();
         await fireEvent.click(row46(container));
         expect(get(rollPreviewStore)).toEqual({ dice: [4, 6], move: '24/14' });
@@ -213,7 +211,7 @@ describe('RollMapView', () => {
     test('a double-click or Enter descends, and the trail shows the roll as dice on its side', async () => {
         const { container } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalled());
-        await feed(app.StartRollMap.mock.calls[0][3]);
+        await feed(app.StartRollMap.mock.calls[0][2]);
         await fireEvent.dblClick(row46(container));
         expect(get(rollTrailStore).steps).toHaveLength(1);
         expect(get(rollTrailStore).steps[0]).toMatchObject({ die1: 4, die2: 6, move: '24/14' });
@@ -223,7 +221,7 @@ describe('RollMapView', () => {
         expect(container.querySelector('.trail .crumb.pending.him')).not.toBeNull();
 
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalledTimes(2));
-        await feed(app.StartRollMap.mock.calls[1][3]);
+        await feed(app.StartRollMap.mock.calls[1][2]);
         await fireEvent.click(row46(container));
         await fireEvent.keyDown(container.querySelector('.roll-map'), { key: 'Enter' });
         expect(get(rollTrailStore).steps).toHaveLength(2);
@@ -231,15 +229,15 @@ describe('RollMapView', () => {
 
     test('the chevron lists the other plays under the row, each against the best; hover previews, a click descends', async () => {
         const move = (m, equity) => ({ move: m, equity, analysisDepth: '0-ply' });
-        app.EvaluatePositionImmediate.mockResolvedValue({ metId: 0, moves: [move('13/7 13/9', 0.1), move('24/14', 0.3), move('24/18 13/9', 0.05)] });
+        app.EvaluateInstantly.mockResolvedValue({ metId: 0, moves: [move('13/7 13/9', 0.1), move('24/14', 0.3), move('24/18 13/9', 0.05)] });
         const { container, findAllByText } = render(RollMapView, { active: true });
         await vi.waitFor(() => expect(app.StartRollMap).toHaveBeenCalled());
-        await feed(app.StartRollMap.mock.calls[0][3]);
+        await feed(app.StartRollMap.mock.calls[0][2]);
         expect(container.querySelector('.chevron')).toBeNull();
         await fireEvent.click(row46(container));
         await fireEvent.click(container.querySelector('.chevron'));
         await findAllByText('13/7 13/9');
-        expect(app.EvaluatePositionImmediate.mock.calls[0][0].dice).toEqual([4, 6]);
+        expect(app.EvaluateInstantly.mock.calls[0][0].dice).toEqual([4, 6]);
         const others = [...container.querySelectorAll('tbody tr.other')];
         expect(others.map((r) => r.querySelector('.move').textContent)).toEqual(['13/7 13/9', '24/18 13/9']);
         expect(others[0].querySelector('.gap').textContent.trim()).toBe('-0.200');

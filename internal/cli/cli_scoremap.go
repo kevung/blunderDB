@@ -7,23 +7,23 @@ import (
 	"fmt"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
 )
 
 // runScoreMap handles the scoremap command: the best decision of one
 // position at every away × away score of a match — the best play when the
 // position has dice, the cube verdict otherwise. A command of its own rather
 // than a cubematrix flag, so cubematrix's scripts keep their output and
-// defaults. Pure computation: gammonnet.ComputeScoreMap, as the GUI and
+// defaults. Pure computation: evalmap, as the GUI and
 // daemon call it.
 func (cli *CLI) runScoreMap(args []string) error {
 	cmd := flag.NewFlagSet("scoremap", flag.ContinueOnError)
 
 	format := cmd.String("format", "text", "Output format: text, json")
-	length := cmd.Int("match-length", gammonnet.DefaultMapMatchLength, "Match length the grid spans (odd, 3-15)")
+	length := cmd.Int("match-length", evalmap.DefaultMatchLength, "Match length the grid spans (odd, 3-15)")
 	ply := cmd.Int("ply", 2, "Search depth for every cell (0-2)")
-	pruneK := cmd.Int("prune-k", 12, "Candidate moves kept by the prune network")
-	jobs := cmd.Int("jobs", 0, "Parallel searches (0 = one per core)")
+	cmd.Int("prune-k", 0, "Refused: no engine prunes")
+	jobs := cmd.Int("jobs", 0, "Decisions searched at once (0 = automatic)")
 
 	cmd.Usage = func() {
 		fmt.Fprintln(cli.stdout(), "Usage: blunderdb scoremap [options] <XGID|OGID|ArkID>")
@@ -51,10 +51,11 @@ func (cli *CLI) runScoreMap(args []string) error {
 		cmd.Usage()
 		return fmt.Errorf("expected exactly one XGID, OGID or ArkID argument")
 	}
-	if err := gammonnet.ValidateMapMatchLength(*length); err != nil {
+	if err := evalmap.ValidateMatchLength(*length); err != nil {
 		return err
 	}
-	if err := gammonnet.ValidateMapPly(*ply); err != nil {
+	settings, err := mapSettings(cmd, *ply)
+	if err != nil {
 		return err
 	}
 
@@ -63,8 +64,8 @@ func (cli *CLI) runScoreMap(args []string) error {
 		return fmt.Errorf("invalid XGID, OGID or ArkID: %w", err)
 	}
 
-	m, err := gammonnet.Maps().ScoreMap(context.Background(), "", pos, nil, *length, *ply, *pruneK,
-		gammonnet.LocalExec(*jobs, *ply, *pruneK), nil)
+	m, err := evalmap.Process().ScoreMap(context.Background(), "", pos, nil, *length, settings,
+		evalmap.LocalExec(*jobs, settings), nil)
 	if err != nil {
 		return err
 	}
@@ -75,7 +76,7 @@ func (cli *CLI) runScoreMap(args []string) error {
 		return enc.Encode(m)
 	}
 	if m.Decision == "cube" {
-		matrix := gammonnet.CubeMatrix{MatchLength: m.MatchLength, Ply: m.Ply}
+		matrix := evalmap.CubeMatrix{MatchLength: m.MatchLength, Ply: m.Ply, Level: m.Level}
 		for _, c := range m.Cells {
 			matrix.Cells = append(matrix.Cells, c.CubeMatrixCell)
 		}
@@ -88,9 +89,9 @@ func (cli *CLI) runScoreMap(args []string) error {
 
 // printScoreMap lists the checker cells, one per line: a grid of plays would
 // not fit a terminal.
-func (cli *CLI) printScoreMap(m gammonnet.ScoreMap) {
+func (cli *CLI) printScoreMap(m evalmap.ScoreMap) {
 	fmt.Fprintf(cli.stdout(), "Score map, %d-point match, %s (away on roll / away opponent)\n\n",
-		m.MatchLength, gammonnet.DepthLabel(m.Ply))
+		m.MatchLength, m.Level)
 	fmt.Fprintf(cli.stdout(), "%-7s %9s  %-22s %7s  %s\n", "score", "equity", "best play", "gap", "second play")
 	for _, c := range m.Cells {
 		score := fmt.Sprintf("%d/%d", c.AwayOnRoll, c.AwayOpponent)

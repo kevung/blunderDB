@@ -46,8 +46,6 @@
         SaveMapMatchLength,
         GetAnalysisSettings,
         SaveAnalysisEngine,
-        GetGammonNetDisplayPly,
-        SaveGammonNetDisplayPly,
         GetGammonNetTranscriptionPly,
         SaveGammonNetTranscriptionPly,
         GetGammonNetPruneK,
@@ -67,7 +65,7 @@
         GetLikeMaxOrder,
         SaveLikeMaxDistance
     } from '../../wailsjs/go/main/Config.js';
-    import { GAMMONNET, NO_CHOICE, loadEngines } from '../services/analysisEngines.js';
+    import { NO_CHOICE, loadEngines } from '../services/analysisEngines.js';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import { watchStatusStore } from '../stores/watchStore.js';
     import { themeStore, setTheme } from '../stores/themeStore.js';
@@ -552,9 +550,6 @@
     // Depth of the plays ranked while typing a match: 0 to 2, 0 by default.
     let gnTranscriptionPly = $state(0);
     const TRANSCRIPTION_PLY_OPTIONS = [0, 1, 2];
-    // The maps run gammonNet at its display depth, their own setting once another engine displays.
-    let gnMapPly = $state(2);
-    const MAX_MAP_PLY = 2;
     let gnPruneK = $state(12);
     let gnCandidates = $state(10);
     let gnAutoAnalyze = $state(false);
@@ -615,11 +610,10 @@
 
     async function refreshGammonNet() {
         try {
-            [engines, displayEngine, analysisEngine, gnMapPly, gnTranscriptionPly, gnPruneK, gnCandidates, gnAutoAnalyze] = await Promise.all([
+            [engines, displayEngine, analysisEngine, gnTranscriptionPly, gnPruneK, gnCandidates, gnAutoAnalyze] = await Promise.all([
                 loadEngines(),
                 GetDisplaySettings(),
                 GetAnalysisSettings(),
-                GetGammonNetDisplayPly(),
                 GetGammonNetTranscriptionPly(),
                 GetGammonNetPruneK(),
                 GetGammonNetCandidates(),
@@ -653,11 +647,6 @@
     function onAnalysisEngineChange(choice) {
         analysisEngine = choice;
         SaveAnalysisEngine(choice.engine, choice.level).catch((error) => logger.error('Error saving the analysis engine:', error));
-    }
-
-    function onGnMapPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
-        gnMapPly = Number(event.currentTarget.value);
-        SaveGammonNetDisplayPly(gnMapPly).catch((error) => logger.error('Error saving the depth of the maps:', error));
     }
 
     function onGnTranscriptionPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
@@ -1069,16 +1058,6 @@
                         onchange={onDisplayEngineChange}
                     />
                 </div>
-                {#if displayEngine.engine && displayEngine.engine !== GAMMONNET}
-                    <div class="setting-row">
-                        <label for="config-gn-map-ply">{$t('config.gammonnetMapPly')}</label>
-                        <select id="config-gn-map-ply" class="setting-select" value={Math.min(MAX_MAP_PLY, gnMapPly)} onchange={onGnMapPlyChange}>
-                            {#each { length: MAX_MAP_PLY + 1 }, ply (ply)}
-                                <option value={ply}>gammonNet {$t('config.gammonnetPly', { n: ply })}</option>
-                            {/each}
-                        </select>
-                    </div>
-                {/if}
                 <div class="setting-row">
                     <label for="config-map-match-length">{$t('maps.config.defaultMatch')}</label>
                     <select id="config-map-match-length" class="setting-select" value={mapMatchLength} onchange={onMapMatchLengthChange}>

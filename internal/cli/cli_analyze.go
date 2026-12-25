@@ -12,7 +12,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/compare"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 )
 
@@ -34,11 +34,11 @@ func (cli *CLI) runAnalyze(args []string) error {
 	analyzeCmd := flag.NewFlagSet("analyze", flag.ContinueOnError)
 
 	dbPath := analyzeCmd.String("db", "", "Path to the database file (required)")
-	engineName := analyzeCmd.String("engine", "", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or ")+" (default "+analyst.Default().Identity().Name+"; --compare runs on gammonNet)")
-	level := analyzeCmd.String("level", "", "Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default); with --compare, gammonNet's depth")
+	engineName := analyzeCmd.String("engine", "", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or ")+" (default "+analyst.Default().Identity().Name+")")
+	level := analyzeCmd.String("level", "", "Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default)")
 	// Read back by analyzeSettings, which must know whether they were given.
-	analyzeCmd.Int("ply", 2, "Depth of the level, in place of --level; with --compare, gammonNet's search depth")
-	analyzeCmd.Int("prune-k", 12, "With --compare only: gammonNet's pruning width")
+	analyzeCmd.Int("ply", 2, "Depth of the level, in place of --level")
+	analyzeCmd.Int("prune-k", 12, "Refused: no engine prunes")
 	candidates := analyzeCmd.Int("candidates", 10, "Candidate moves kept per checker decision")
 	jobs := analyzeCmd.Int("jobs", NumCPU(), "Positions analysed in parallel (one CPU each)")
 	stale := analyzeCmd.Bool("stale", false, "Re-analyse positions whose analysis by the engine is outdated, instead of filling gaps")
@@ -46,7 +46,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	tournamentIDs := analyzeCmd.String("tournament", "", "Restrict the sweep to the positions of these tournaments' matches, comma-separated ids")
 	positionIDs := analyzeCmd.String("position", "", "Restrict the sweep to these positions, comma-separated ids")
 	others := analyzeCmd.Bool("others", false, "Also analyse the positions another source analysed and the engine did not; its analysis stays")
-	compare := analyzeCmd.Bool("compare", false, "Compare gammonNet against the imported analyses instead of writing anything")
+	comparing := analyzeCmd.Bool("compare", false, "Compare the engine with the imported analyses instead of writing anything")
 	limit := analyzeCmd.Int("limit", 0, "With --compare: stop after this many positions (0 = all)")
 	format := analyzeCmd.String("format", "text", "Output format: text or json")
 	rolloutSpec := analyzeCmd.String("rollout", "", "Roll out the positions --query selects instead: a preset (fast, standard) or custom settings, e.g. 'standard' or 'games=648,truncation=0,ply=1'")
@@ -74,14 +74,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 		// Read by the rollout alone, whose players are its own.
 		*engineName = ""
 	}
-	settings, err := analyzeSettings(analyzeCmd, *engineName, *level, *candidates)
-	comparePly, comparePruneK := 0, 0
-	if *compare {
-		if *engineName != "" && !strings.EqualFold(*engineName, gammonnet.Identity.Name) {
-			return fmt.Errorf("--compare runs on gammonNet only: it does not combine with --engine %s", *engineName)
-		}
-		comparePly, comparePruneK, err = compareDepth(analyzeCmd, *level)
-	}
+	settings, err := analyzeSettings(analyzeCmd, *engineName, *level, *candidates, *comparing)
 	if err != nil {
 		return err
 	}
@@ -98,7 +91,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 
 	if *rolloutSpec != "" {
-		if *stale || *compare || *others || given["match"] || given["tournament"] || given["position"] {
+		if *stale || *comparing || *others || given["match"] || given["tournament"] || given["position"] {
 			return fmt.Errorf("--rollout is its own sweep, narrowed by --query: it does not combine with --stale, --compare, --others, --match, --tournament or --position")
 		}
 		s, err := rollout.ParseSpec(*rolloutSpec)
@@ -114,7 +107,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return cli.runAnalyzeRollout(s, *query, *jobs, text)
 	}
 
-	if *compare && *stale {
+	if *comparing && *stale {
 		return fmt.Errorf("--compare and --stale ask different questions: --compare writes nothing, --stale rewrites; pick one")
 	}
 	scope := batch.Scope{Cover: batch.Missing}
@@ -146,7 +139,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 	// Refused rather than silently ignored: --compare would answer for the
 	// whole library.
-	if *compare && (*others || !scope.Library()) {
+	if *comparing && (*others || !scope.Library()) {
 		return fmt.Errorf("--compare reads the whole library: it combines with no --match, --tournament, --position, --query or --others")
 	}
 
@@ -154,8 +147,8 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return err
 	}
 
-	if *compare {
-		return cli.runAnalyzeCompare(comparePly, comparePruneK, *candidates, *jobs, *limit, text)
+	if *comparing {
+		return cli.runAnalyzeCompare(settings, *jobs, *limit, text)
 	}
 
 	todo, err := database.GatherAnalysis(context.Background(), cli.db, scope, settings)
@@ -389,9 +382,10 @@ func describeLevel(s analyst.Settings) string {
 
 // analyzeSettings reads --engine, --level, --ply and --prune-k: the last two
 // count as given only when they are on the command line, so that another engine
-// refuses them rather than ignores them.
-func analyzeSettings(fs *flag.FlagSet, engine, level string, candidates int) (analyst.Settings, error) {
-	c := analyst.Choice{Engine: engine, Level: level, Candidates: candidates, Batch: true}
+// refuses them rather than ignores them. A comparison stores nothing: it may run
+// at any level, the strongest unless told, as a batch.
+func analyzeSettings(fs *flag.FlagSet, engine, level string, candidates int, compare bool) (analyst.Settings, error) {
+	c := analyst.Choice{Engine: engine, Level: level, Candidates: candidates}
 	fs.Visit(func(f *flag.Flag) {
 		if g, ok := f.Value.(flag.Getter); ok {
 			n, _ := g.Get().(int)
@@ -403,22 +397,8 @@ func analyzeSettings(fs *flag.FlagSet, engine, level string, candidates int) (an
 			}
 		}
 	})
+	c.Batch = !compare || (c.Level == "" && c.Ply == nil)
 	return c.Choose()
-}
-
-// compareDepth is the depth and the pruning width of gammonNet's --compare.
-func compareDepth(fs *flag.FlagSet, level string) (ply, pruneK int, err error) {
-	number := func(name string) int {
-		n, _ := fs.Lookup(name).Value.(flag.Getter).Get().(int)
-		return n
-	}
-	ply = number("ply")
-	if level != "" {
-		if _, err := fmt.Sscanf(level, "%d-ply", &ply); err != nil {
-			return 0, 0, fmt.Errorf("--compare: gammonNet has no level %q; give a depth such as 2-ply", level)
-		}
-	}
-	return ply, number("prune-k"), nil
 }
 
 // runAnalyzeCompare is `blunderdb analyze --compare`: how does the embedded
@@ -429,7 +409,7 @@ func compareDepth(fs *flag.FlagSet, level string) (ply, pruneK int, err error) {
 // protects an imported analysis unconditionally, and the value of this command
 // is precisely that it can be run on a library one is not willing to have
 // rewritten.
-func (cli *CLI) runAnalyzeCompare(ply, pruneK, candidates, jobs, limit int, text bool) error {
+func (cli *CLI) runAnalyzeCompare(settings analyst.Settings, jobs, limit int, text bool) error {
 	total, err := cli.db.CountPositionsWithForeignAnalysis()
 	if err != nil {
 		return fmt.Errorf("counting positions to compare: %w", err)
@@ -439,7 +419,7 @@ func (cli *CLI) runAnalyzeCompare(ply, pruneK, candidates, jobs, limit int, text
 			fmt.Fprintln(cli.stdout(), "Nothing to compare: no position carries an analysis written by another engine.")
 			return nil
 		}
-		return cli.printJSON(gammonnet.Aggregate(nil))
+		return cli.printJSON(compare.Aggregate(settings, nil))
 	}
 	if limit > 0 && limit < total {
 		total = limit
@@ -448,8 +428,8 @@ func (cli *CLI) runAnalyzeCompare(ply, pruneK, candidates, jobs, limit int, text
 		jobs = 1
 	}
 	if text {
-		fmt.Fprintf(cli.stdout(), "Comparing gammonNet with the imported analyses of %d position(s) (%d-ply, k=%d, %d job(s))...\n",
-			total, ply, pruneK, jobs)
+		fmt.Fprintf(cli.stdout(), "Comparing %s with the imported analyses of %d position(s) (%s, %d job(s))...\n",
+			settings.Engine, total, describeLevel(settings), jobs)
 		fmt.Fprintln(cli.stdout(), "Nothing is written.")
 	}
 
@@ -479,7 +459,7 @@ func (cli *CLI) runAnalyzeCompare(ply, pruneK, candidates, jobs, limit int, text
 		lastReported = pct
 	}
 
-	cmp, err := cli.db.CompareWithGammonNet(ctx, ply, pruneK, candidates, jobs, limit, onProgress)
+	cmp, err := cli.db.CompareWithImported(ctx, settings, jobs, limit, onProgress)
 	if err != nil && ctx.Err() == nil {
 		return fmt.Errorf("comparison failed: %w", err)
 	}
@@ -515,8 +495,7 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "that concerns; it declines a match all but decided. gammonNet makes no")
 	fmt.Fprintln(cli.stdout(), "analysis any more: those it wrote stay, and Grebe takes the first place")
 	fmt.Fprintln(cli.stdout(), "over them when --others analyses their positions.")
-	fmt.Fprintln(cli.stdout(), "--compare stays on gammonNet, alone in reading --prune-k, and so does")
-	fmt.Fprintln(cli.stdout(), "--rollout unless --engine names Grebe.")
+	fmt.Fprintln(cli.stdout(), "--rollout stays on gammonNet unless --engine names Grebe.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--match, --tournament, --position or --query, one of them, restricts")
 	fmt.Fprintln(cli.stdout(), "the sweep, --stale included, to the positions of matches, of the")
@@ -544,7 +523,7 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--compare answers a different question and WRITES NOTHING: on the")
 	fmt.Fprintln(cli.stdout(), "positions carrying an analysis somebody else wrote (XG, GNUbg,")
-	fmt.Fprintln(cli.stdout(), "BGBlitz), how often does gammonNet name the same best move or the")
+	fmt.Fprintln(cli.stdout(), "BGBlitz), how often does the engine name the same best move or the")
 	fmt.Fprintln(cli.stdout(), "same cube action, and what would following it have cost on the")
 	fmt.Fprintln(cli.stdout(), "imported analysis's own scale? The answer is broken down by game")
 	fmt.Fprintln(cli.stdout(), "phase, which is what says where the disagreements sit. Use --limit")

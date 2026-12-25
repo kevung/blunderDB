@@ -156,10 +156,13 @@ func TestEvaluationAtRestAnswers(t *testing.T) {
 	pos := domain.InitializePosition()
 	pos.Dice, pos.Score = [2]int{3, 1}, [2]int{3, 5}
 
-	a.StartEvaluationAtRest(pos, 1, 12, 3, 7)
+	if now, err := a.EvaluateInstantly(pos, 3); err != nil || len(now.Moves) != 3 || now.Moves[0].AnalysisDepth != "Instant" {
+		t.Errorf("instantly: %+v, %v", now, err)
+	}
+	a.StartEngineEvaluation(pos, analyst.Settings{Engine: "Grebe", Level: "Quick", Candidates: 3}, 7)
 	e := <-events
 	got, ok := e.payload.(GammonNetEvalResult)
-	if e.name != "gammonnet-eval:done" || !ok || got.Tag != 7 || len(got.Moves) != 3 || got.Moves[0].AnalysisDepth != "1-ply" || got.Moves[0].AnalysisEngine != gammonNetEngineVersion {
+	if e.name != "gammonnet-eval:done" || !ok || got.Tag != 7 || len(got.Moves) != 3 || got.Moves[0].AnalysisDepth != "Quick" || got.Moves[0].AnalysisEngine != analyst.GrebeIdentity.Version {
 		t.Errorf("%s: %+v", e.name, e.payload)
 	}
 	a.StartEngineEvaluation(pos, analyst.Settings{Engine: "gammonNet", Level: "1-ply"}, 8)

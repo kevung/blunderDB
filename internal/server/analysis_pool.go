@@ -66,7 +66,7 @@ type searcherFor = *workerEngine
 // evaluator is the worker's evaluator for settings, whatever its candidates and
 // whoever chose the engine.
 func (e *workerEngine) evaluator(settings analyst.Settings) analyst.Evaluator {
-	settings.Candidates, settings.Unchosen = 0, false
+	settings.Candidates, settings.Unchosen, settings.Searched = 0, false, false
 	if ev, ok := e.evaluators[settings]; ok {
 		return ev
 	}
