@@ -93,7 +93,7 @@ beforeEach(() => {
     positionStore.set({ ...emptyPosition(), id: 42 });
     databasePathStore.set('');
     rolloutStore.set(idleRollout());
-    rolloutChoiceStore.set({ preset: 'fast', custom: null });
+    rolloutChoiceStore.set({ preset: 'fast', engine: '', custom: null });
     selectedMoveStore.set(null);
 });
 afterEach(() => {
@@ -111,7 +111,7 @@ describe('EvalPanel rollouts', () => {
         await fireEvent.contextMenu(row('13/10 13/11'), { clientX: 5, clientY: 5 });
         expect(screen.getByText('Copy position and analysis')).toBeTruthy();
         expect(screen.getByText('Copy position and selected moves')).toBeTruthy();
-        await fireEvent.click(screen.getByText(/Rollout \(Fast\)/));
+        await fireEvent.click(screen.getByText(/Rollout \(gammonNet, Fast\)/));
         await waitFor(() => expect(startRollout).toHaveBeenCalledTimes(1));
         const req = startRollout.mock.calls[0][0];
         expect(req.positionId).toBe(0);
@@ -137,7 +137,7 @@ describe('EvalPanel rollouts', () => {
         const { container } = render(EvalPanel);
         await waitFor(() => expect(container.querySelector('.eval-content')).toBeTruthy());
         await fireEvent.contextMenu(/** @type {HTMLElement} */ (container.querySelector('.eval-content')), { clientX: 5, clientY: 5 });
-        expect(screen.getByText(/Rollout \(Fast\)/)).toBeTruthy();
+        expect(screen.getByText(/Rollout \(gammonNet, Fast\)/)).toBeTruthy();
         expect(screen.getByText('Copy position and analysis')).toBeTruthy();
         expect(screen.queryByText('Copy position and selected moves')).toBeNull();
     });

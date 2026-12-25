@@ -193,7 +193,7 @@ n'ouvre pas les données de rollout du fichier ``.xg`` et n'en retient donc ni
 le nombre d'essais ni l'écart type. Une analyse XG collée en texte garde en
 revanche littéralement son étiquette, « Rollout » comprise.
 
-blunderDB fait en revanche ses propres rollouts, avec l'évaluateur embarqué :
+blunderDB fait en revanche ses propres rollouts, joués par Grebe ou par gammonNet :
 le panneau Analyse roule la position affichée ou toute la liste affichée, et
 le résultat est stocké à côté de l'analyse, jamais à sa place (voir
 :ref:`rollouts`).

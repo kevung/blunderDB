@@ -4,8 +4,9 @@
 // implements it, so a second engine is one more entry in the registry.
 //
 // What is built on gammonNet's own search stays on engine/gammonnet: the
-// rollouts, the Duel, the transcription and its assistant, the score, roll
-// and cube maps, the comparison with the imported analyses.
+// Duel, the transcription and its assistant, the score, roll
+// and cube maps, the comparison with the imported analyses. A rollout has its
+// own seam, engine/rollout's player.
 package analyst
 
 import (

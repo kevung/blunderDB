@@ -217,7 +217,7 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 	}
 	// The match state the cubeless equity is stated in; a score it does not
 	// cover is refused before any search.
-	_, state, err := gammonnet.ConfigForPosition(&pos, 0, 0)
+	state, err := board.StateOf(&pos, nil)
 	if err != nil {
 		return Verdict{}, notEvaluable(err)
 	}

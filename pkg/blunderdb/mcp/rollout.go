@@ -7,24 +7,24 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const rolloutDescription = `Roll a position of this database out with gammonNet: its plays when it has dice, its cube decision otherwise. ` +
+const rolloutDescription = `Roll a position of this database out with gammonNet, or with Grebe on demand: its plays when it has dice, its cube decision otherwise. ` +
 	`Each candidate plays the same dice, the luck of every roll is taken out, and the result gives per candidate the equity, ` +
 	`its 95 % interval (ci95), the games played and the JSD (gap to the best in standard deviations; 3 or more separates them). ` +
 	`The cube is played inside the games: trust the ranking more than the absolute equity. ` +
 	`rollout is "fast" (216 games truncated at 7 half-moves, seconds), "standard" (1296 games truncated at 11, a minute or more), ` +
-	`or custom: a preset then key=value among games, min-games, truncation, jsd, ply, candidates, seed (games a multiple of 36), e.g. "standard,ply=1".`
+	`or custom: a preset then key=value among engine (gammonNet or Grebe), games, min-games, truncation, jsd, ply, candidates, seed (games a multiple of 36), e.g. "standard,engine=Grebe".`
 
 // rolloutArgs is what both forms of the tool take; rolloutStoreArgs adds the
 // write, offered only on a server that writes.
 type rolloutArgs struct {
 	PositionID int64    `json:"positionId" jsonschema:"a position id of this database (save_position adds one given as text)"`
-	Rollout    string   `json:"rollout,omitempty" jsonschema:"fast (default), standard, or custom settings such as 'standard,ply=1'"`
+	Rollout    string   `json:"rollout,omitempty" jsonschema:"fast (default), standard, or custom settings such as 'standard,engine=Grebe'"`
 	Moves      []string `json:"moves,omitempty" jsonschema:"plays to roll out, in blunderDB notation; empty rolls the best candidates"`
 }
 
 type rolloutStoreArgs struct {
 	PositionID int64    `json:"positionId" jsonschema:"a position id of this database (save_position adds one given as text)"`
-	Rollout    string   `json:"rollout,omitempty" jsonschema:"fast (default), standard, or custom settings such as 'standard,ply=1'"`
+	Rollout    string   `json:"rollout,omitempty" jsonschema:"fast (default), standard, or custom settings such as 'standard,engine=Grebe'"`
 	Moves      []string `json:"moves,omitempty" jsonschema:"plays to roll out, in blunderDB notation; empty rolls the best candidates"`
 	Store      bool     `json:"store,omitempty" jsonschema:"write the finished rollout on the position (positionId), beside its analysis and never in its place"`
 }

@@ -277,8 +277,9 @@ export async function loadRolloutPresets() {
  */
 export function chosenSettings(choice, available) {
     if (!available) return null;
-    if (choice.preset === 'custom') return choice.custom ?? { ...available.standard };
-    return /** @type {Record<string, RolloutSettingsWire>} */ (available)[choice.preset] ?? available.standard;
+    const engine = choice.engine ?? '';
+    const settings = choice.preset === 'custom' ? choice.custom : /** @type {Record<string, RolloutSettingsWire>} */ (available)[choice.preset];
+    return /** @type {RolloutSettingsWire} */ ({ ...(settings ?? available.standard), engine });
 }
 
 const FIELDS = ['truncation', 'min_games', 'max_games', 'jsd_limit', 'ply', 'candidates', 'seed', 'workers'];
@@ -305,6 +306,7 @@ export function settingsProblem(s) {
  */
 export function settingsForWire(s) {
     return {
+        engine: s.engine ?? '',
         truncation: Number(s.truncation),
         min_games: Number(s.min_games),
         max_games: Number(s.max_games),
@@ -482,7 +484,7 @@ const PRESETS = ['fast', 'standard', 'custom'];
 export async function initRolloutChoice() {
     try {
         const saved = await GetRolloutChoice();
-        if (saved && PRESETS.includes(saved.preset)) rolloutChoiceStore.set({ preset: saved.preset, custom: saved.custom ?? null });
+        if (saved && PRESETS.includes(saved.preset)) rolloutChoiceStore.set({ preset: saved.preset, engine: saved.engine ?? '', custom: saved.custom ?? null });
     } catch (err) {
         logger.error('could not read the rollout setting:', err);
     }
@@ -496,7 +498,7 @@ export function setRolloutChoice(choice) {
     rolloutChoiceStore.set(choice);
     const custom = choice.custom && !settingsProblem(choice.custom) ? settingsForWire(choice.custom) : null;
     if (choice.preset === 'custom' && !custom) return;
-    const wire = /** @type {import('../../wailsjs/go/models.js').main.RolloutChoice} */ (/** @type {unknown} */ ({ preset: choice.preset, custom }));
+    const wire = /** @type {import('../../wailsjs/go/models.js').main.RolloutChoice} */ (/** @type {unknown} */ ({ preset: choice.preset, engine: choice.engine ?? '', custom }));
     SaveRolloutChoice(wire).catch((err) => logger.error('could not save the rollout setting:', err));
 }
 
@@ -508,7 +510,7 @@ async function mayReplaceRunning() {
 
 /**
  * The command `rollout [fast|standard|stop|search [fast|standard]]` (alias `ro`): the same actions
- * as the panel, with the stored choice when no preset is named.
+ * as the panel, with the stored choice when no preset is named; the engine is the chosen one either way.
  * @param {string} args
  */
 export async function runRolloutCommand(args) {
@@ -530,7 +532,8 @@ export async function runRolloutCommand(args) {
         say('rollout.unavailable');
         return;
     }
-    const settings = chosenSettings(name ? { preset: name, custom: null } : get(rolloutChoiceStore), available);
+    const choice = get(rolloutChoiceStore);
+    const settings = chosenSettings(name ? { ...choice, preset: name } : choice, available);
     activeTabStore.set('analysis');
     if (!(await mayReplaceRunning())) return;
     const err = await (batch ? startRolloutOfSearch(settings) : startRolloutOfCurrent(settings));

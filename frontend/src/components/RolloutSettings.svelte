@@ -1,5 +1,5 @@
 <script>
-    // Le réglage des rollouts (Réglages > gammonNet) : Rapide, Standard, ou Libre et ses champs.
+    // Le réglage des rollouts : le moteur qui joue les parties, puis Rapide, Standard, ou Libre et ses champs.
     // Le menu des coups et la touche R le lisent ; il est gardé dans la configuration.
     import { onMount } from 'svelte';
     import { t } from '../i18n';
@@ -17,14 +17,15 @@
 
     /** @param {string} preset */
     function choose(preset) {
-        if (preset === 'custom') setRolloutChoice({ preset, custom: { ...(choice.custom ?? settings ?? presets?.standard) } });
-        else setRolloutChoice({ preset, custom: choice.custom });
+        if (preset === 'custom') setRolloutChoice({ ...choice, preset, custom: { ...(choice.custom ?? settings ?? presets?.standard) } });
+        else setRolloutChoice({ ...choice, preset });
     }
 
     /** @param {string} key @param {Event} event */
     function edit(key, event) {
         const value = /** @type {HTMLInputElement} */ (event.currentTarget).value;
         setRolloutChoice({
+            ...choice,
             preset: 'custom',
             custom: /** @type {import('../../wailsjs/go/models.js').rollout.Settings} */ (/** @type {unknown} */ ({ ...choice.custom, [key]: value === '' ? '' : Number(value) }))
         });
@@ -46,6 +47,11 @@
         ['seed', 'rollout.seed', 'rollout.seedHint', 1],
         ['workers', 'rollout.workers', 'rollout.workersHint', 1]
     ];
+    // Le nom du moteur dans les réglages : vide pour gammonNet, comme un rollout stocké sans moteur.
+    const ENGINES = [
+        ['Grebe', 'Grebe'],
+        ['', 'gammonNet']
+    ];
     const PRESETS = [
         ['fast', 'rollout.fast'],
         ['standard', 'rollout.standard'],
@@ -54,6 +60,16 @@
 </script>
 
 <div class="rollout-settings" title={$t('rollout.settingNote')} data-testid="rollout-settings">
+    <div class="row engines">
+        <span class="label">{$t('rollout.engine')}</span>
+        <div class="presets" role="group" aria-label={$t('rollout.engine')} title={$t('rollout.engineHint')}>
+            {#each ENGINES as [engine, name] (name)}
+                <button type="button" class="preset" aria-pressed={choice.engine === engine} onclick={() => setRolloutChoice({ ...choice, engine })} data-testid={'rollout-engine-' + name}>
+                    {name}
+                </button>
+            {/each}
+        </div>
+    </div>
     <div class="row">
         <span class="label">{$t('rollout.setting')}</span>
         <div class="presets" role="group" aria-label={$t('rollout.setting')}>
@@ -88,6 +104,9 @@
         align-items: center;
         gap: var(--space-3);
         flex-wrap: wrap;
+    }
+    .engines {
+        margin-bottom: var(--space-2);
     }
     .presets {
         display: flex;

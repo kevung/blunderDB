@@ -3,7 +3,7 @@
     import { t } from '../i18n';
     import { checkerRows, formatEquity } from '../utils/analysisRows.js';
     import { candidateMarksHits } from '../utils/moveNotation.js';
-    import { rolloutFor } from '../utils/rolloutRows.js';
+    import { rolloutFor, rolloutPlayedBy } from '../utils/rolloutRows.js';
 
     // Lays out ranked checker-move candidates for AnalysisPanel and EvalPanel;
     // sorting, selection and highlighting stay with the caller, cells come from
@@ -86,7 +86,7 @@
         const c = entry.candidate;
         const r = entry.record;
         const lines = [
-            entry.live ? $t('rollout.live') : r?.analysisDepth || $t('rollout.title'),
+            entry.live ? $t('rollout.live') : [rolloutPlayedBy(r?.analysisEngine), r?.analysisDepth || $t('rollout.title')].filter(Boolean).join(' · '),
             `${$t('rollout.ci95')} ±${spread(c.ci95)} · ${$t('rollout.stdErr', { value: spread(c.stdErr) })}`,
             `${$t('rollout.games')} ${c.games}${c.jsd > 0 ? ` · ${$t('rollout.jsd')} ${c.jsd.toFixed(1)}` : ''}`
         ];

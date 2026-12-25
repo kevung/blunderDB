@@ -20,8 +20,8 @@ import { positionAfterPlay, candidateMarksHits } from '../utils/moveNotation.js'
  */
 export function analysisMenuItems(moves, options = {}, candidates = []) {
     const tr = get(t);
-    const choice = get(rolloutChoiceStore).preset;
-    const preset = tr(`rollout.${choice === 'custom' || choice === 'fast' ? choice : 'standard'}`);
+    const { preset: choice, engine } = get(rolloutChoiceStore);
+    const preset = `${engine || 'gammonNet'}, ${tr(`rollout.${choice === 'custom' || choice === 'fast' ? choice : 'standard'}`)}`;
     /** @type {{ label: string, shortcut?: string, disabled?: boolean, onClick: () => void }[]} */
     const items = get(rolloutStore).running
         ? [{ label: tr('rollout.menuCancel'), shortcut: 'Shift+R', onClick: cancelRollout }]

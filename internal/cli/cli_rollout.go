@@ -30,11 +30,12 @@ func (cli *CLI) runRollout(args []string) error {
 
 	format := cmd.String("format", "text", "Output format: text, json")
 	preset := cmd.String("preset", "fast", "Starting settings, both at 0 ply: fast (216 games, truncated at 7) or standard (1296 games, truncated at 11); the flags below override it, --ply plays deeper")
+	engineName := cmd.String("engine", "", "Engine that plays the games: gammonNet (default) or Grebe")
 	games := cmd.Int("games", 0, "Most games per candidate (0 = the preset's)")
 	minGames := cmd.Int("min-games", -1, "Games before the JSD rule may stop a candidate (-1 = the preset's)")
 	truncation := cmd.Int("truncation", -1, "Half-moves per game before the engine values it; 0 plays to the end (-1 = the preset's)")
 	jsd := cmd.Float64("jsd", -1, "Stop a candidate when its gap to the best reaches this many standard deviations; 0 never stops early (-1 = the preset's)")
-	ply := cmd.Int("ply", -1, "gammonNet depth of the plays, cube actions and leaves inside the games (-1 = the preset's)")
+	ply := cmd.Int("ply", -1, "Depth of the plays, cube actions and leaves inside the games, 0 to 4 with gammonNet, 0 to 2 with Grebe (-1 = the preset's)")
 	candidates := cmd.Int("candidates", 0, "Plays rolled out when no --move is given, best first at max(--ply, 2) (0 = the preset's)")
 	seed := cmd.Uint64("seed", rollout.DefaultSeed, "Dice seed: the same seed gives the same numbers")
 	jobs := cmd.Int("jobs", 0, "Games played at once (0 = one per core); never changes the numbers")
@@ -49,7 +50,7 @@ func (cli *CLI) runRollout(args []string) error {
 		fmt.Fprintln(cli.stdout(), "Usage: blunderdb rollout [options] <XGID|OGID|ArkID>")
 		fmt.Fprintln(cli.stdout(), "       blunderdb rollout --db <file> --id <position> [--store] [options]")
 		fmt.Fprintln(cli.stdout())
-		fmt.Fprintln(cli.stdout(), "Roll a position out with gammonNet: its plays when the position has dice,")
+		fmt.Fprintln(cli.stdout(), "Roll a position out with gammonNet or Grebe: its plays when it has dice,")
 		fmt.Fprintln(cli.stdout(), "its cube decision otherwise. Each candidate plays the same dice; the luck")
 		fmt.Fprintln(cli.stdout(), "of every roll is taken out of each game (variance reduction); the first two")
 		fmt.Fprintln(cli.stdout(), "rolls are stratified; a game stops where the two-sided bearoff table")
@@ -70,6 +71,7 @@ func (cli *CLI) runRollout(args []string) error {
 		fmt.Fprintln(cli.stdout(), "  blunderdb rollout 'XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10'")
 		fmt.Fprintln(cli.stdout(), "  blunderdb rollout --move '8/5 6/5' --move '24/23 13/10' '<XGID>'")
 		fmt.Fprintln(cli.stdout(), "  blunderdb rollout --preset standard --format json '<XGID>'")
+		fmt.Fprintln(cli.stdout(), "  blunderdb rollout --engine Grebe --preset standard '<XGID>'")
 		fmt.Fprintln(cli.stdout(), "  blunderdb rollout --games 648 --truncation 0 --ply 1 '<XGID>'")
 		fmt.Fprintln(cli.stdout(), "  blunderdb rollout --db library.db --id 42 --preset standard --store")
 		fmt.Fprintln(cli.stdout(), "  blunderdb rollout --db library.db --id 42 --list")
@@ -121,7 +123,11 @@ func (cli *CLI) runRollout(args []string) error {
 	}
 	s.Seed = *seed
 	s.Workers = *jobs
-
+	engineSetting, err := rollout.EngineSetting(*engineName)
+	if err != nil {
+		return err
+	}
+	s.Engine = engineSetting
 	if err := s.Validate(); err != nil {
 		return err
 	}

@@ -11,11 +11,7 @@ import (
 
 // runAnalyzeRollout is `analyze --rollout`: database.RolloutPositions over the
 // positions query selects, the loop the GUI and serve run too.
-func (cli *CLI) runAnalyzeRollout(spec, query string, jobs int, text bool) error {
-	s, err := rollout.ParseSpec(spec)
-	if err != nil {
-		return err
-	}
+func (cli *CLI) runAnalyzeRollout(s rollout.Settings, query string, jobs int, text bool) error {
 	s.Workers = max(jobs, 0)
 	filters, err := rollouts.ParseQuery(query)
 	if err != nil {

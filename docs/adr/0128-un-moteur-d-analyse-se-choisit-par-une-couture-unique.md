@@ -72,9 +72,10 @@ le beaver et a sa propre table d'équité de match.
      `level` seul choisit le premier moteur qui a ce niveau. Restent des 400 : un niveau, un
      nombre de plis ou un élagage que le moteur nommé n'a pas, et, pour `evaluate`, une position
      que le moteur nommé, ou les deux, refusent. Une table d'équité n'en est plus un pour un lot.
-10. **Restent sur gammonNet directement** : rollouts, Duel, transcription et son assistant, cartes
+10. **Restent sur gammonNet directement** : Duel, transcription et son assistant, cartes
    de scores, de jets et de videau, questions d'entraînement, comparaison avec les analyses
-   importées. Tous tiennent à sa recherche, pas seulement à son verdict.
+   importées. Tous tiennent à sa recherche, pas seulement à son verdict. Les rollouts ont leur
+   propre couture, plus étroite (`rollout.player`, ADR-0060 §9).
 
 ## Conséquences
 
@@ -96,7 +97,7 @@ le beaver et a sa propre table d'équité de match.
   (`batch.StaleAnalysisIDs`) : une vue ne classe pas des équités de deux tables.
 - Le premier chiffre d'un geste est toujours celui de gammonNet 0-ply, seul niveau `Instant` : le
   moteur d'affichage le remplace au repos, sous son nom, et s'annule. Cartes de scores et de jets,
-  rollouts, transcription et entraînement restent à gammonNet.
+  transcription et entraînement restent à gammonNet.
 - Une étiquette de profondeur sans « -ply » est inconnue de `domain.AnalysisDepthRank` : le moteur
   qui en introduit une lui donne son rang, sinon la fusion la classe sous toutes les autres.
   Quick et Smart valent 1 et 2 plis.
