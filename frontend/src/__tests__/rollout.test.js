@@ -281,7 +281,7 @@ describe('RolloutSettings', () => {
 
     test('a setting saved for gammonNet, engine unnamed, is played by Grebe within its depth', async () => {
         const custom = { truncation: 7, min_games: 108, max_games: 216, jsd_limit: 3, candidates: 5, seed: 1, workers: 0, engine: '', ply: 4 };
-        getChoice.mockResolvedValueOnce({ preset: 'custom', custom });
+        getChoice.mockResolvedValueOnce(/** @type {any} */ ({ preset: 'custom', custom }));
         await initRolloutChoice();
         const choice = get(rolloutChoiceStore);
         const presets = /** @type {any} */ ({ fast: { max_games: 216 }, standard: { max_games: 1296 } });

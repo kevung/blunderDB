@@ -93,7 +93,7 @@ beforeEach(() => {
     positionStore.set({ ...emptyPosition(), id: 42 });
     databasePathStore.set('');
     rolloutStore.set(idleRollout());
-    rolloutChoiceStore.set({ preset: 'fast', engine: '', custom: null });
+    rolloutChoiceStore.set({ preset: 'fast', custom: null });
     selectedMoveStore.set(null);
 });
 afterEach(() => {
