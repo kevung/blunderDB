@@ -20,8 +20,6 @@ for f in "${staged[@]}"; do
   esac
   case "$f" in
     frontend/wailsjs/*|frontend/dist/*) ;;
-    # A module of its own, which the go tool skips under ./...
-    */_asm/*|*/_convert/*) ;;
     *.go) go_files+=("$f") ;;
     frontend/*.js|frontend/*.mjs|frontend/*.svelte|frontend/*.json|frontend/*.css)
       # package*.json are written by npm (2 spaces) and outside format:check.
@@ -41,7 +39,8 @@ if [ ${#go_files[@]} -gt 0 ]; then
   pkgs=()
   while IFS= read -r d; do pkgs+=("./$d"); done < <(
     for f in "${go_files[@]}"; do dirname "$f"; done | sort -u |
-      while read -r d; do [ -d "$d" ] && ls "$d"/*.go >/dev/null 2>&1 && echo "$d"; done)
+      # A directory with its own go.mod is another module: go vet refuses it here.
+      while read -r d; do [ -d "$d" ] && [ ! -e "$d/go.mod" ] && ls "$d"/*.go >/dev/null 2>&1 && echo "$d"; done)
   pkgs=("${pkgs[@]/#.\/./.}")
   if [ ${#pkgs[@]} -gt 0 ]; then
     echo "pre-commit: go vet + go test -short on ${pkgs[*]}"
