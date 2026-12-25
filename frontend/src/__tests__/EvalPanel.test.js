@@ -503,7 +503,7 @@ describe('EvalPanel — depth and cache', () => {
             expect(startRerun).toHaveBeenCalledTimes(2);
             expect(startPlaysEvaluationAtRest).not.toHaveBeenCalled();
             await answer({ moves: ONE }, startRerun);
-            const saved = must(get(evalVerdictStore)).analysis.checkerAnalysis.moves;
+            const saved = must(must(get(evalVerdictStore)).analysis.checkerAnalysis).moves;
             expect(new Set(saved.map((/** @type {any} */ m) => m.analysisDepth))).toEqual(new Set(['Quick']));
         });
 
