@@ -9,6 +9,8 @@ import (
 	"math/rand"
 	"os"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The cube gold corpus: a fixed list of (distribution, owner, efficiency,
@@ -38,8 +40,8 @@ const (
 )
 
 type cubeGoldCase struct {
-	probs        [NumOutputs]float32
-	owner        CubeOwner
+	probs        [board.NumOutputs]float32
+	owner        board.CubeOwner
 	efficiency   float64
 	jacoby       bool
 	hasState     bool
@@ -69,7 +71,7 @@ func buildCubeCorpus() []cubeGoldCase {
 		{1.0, 0.6, 0.1, 0.0, 0.0},         // p(win) = 1: the win-side degenerate case
 		{0.0, 0.0, 0.0, 0.3, 0.05},        // p(win) = 0: the lose-side degenerate case
 	}
-	owners := []CubeOwner{CubeCentred, CubeOwned, CubeOpponent}
+	owners := []board.CubeOwner{board.CubeCentred, board.CubeOwned, board.CubeOpponent}
 	effs := []float64{0.0, 0.566, 0.687, 0.688, 1.0}
 
 	// Money.
@@ -196,7 +198,7 @@ func decodeCubeCorpus(t *testing.T, raw []byte) []cubeGoldCase {
 		_ = binary.Read(r, binary.LittleEndian, &out[i].awayOpponent)
 		_ = binary.Read(r, binary.LittleEndian, &out[i].cube)
 		_ = binary.Read(r, binary.LittleEndian, &crawford)
-		out[i].owner = CubeOwner(owner)
+		out[i].owner = board.CubeOwner(owner)
 		out[i].jacoby = jacoby != 0
 		out[i].hasState = hasState != 0
 		out[i].crawford = crawford != 0
@@ -307,9 +309,9 @@ func TestCubeDecideMatchesTheGoldFile(t *testing.T) {
 	var worst string
 	var ties int
 	for i, c := range cases {
-		var state *MatchState
+		var state *board.MatchState
 		if c.hasState {
-			state = &MatchState{
+			state = &board.MatchState{
 				AwayOnRoll:   int(c.awayOnRoll),
 				AwayOpponent: int(c.awayOpponent),
 				Cube:         int(c.cube),

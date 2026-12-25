@@ -116,7 +116,7 @@ func TestAnalyzeMissingWithGammonNetFillsOnlyTheGap(t *testing.T) {
 }
 
 // TestAnalyzeMissingWithGammonNetRefusesBeyondMET: a position
-// gammonnet.ErrNotEvaluable declines to answer — here, a match score past
+// board.ErrNotEvaluable declines to answer — here, a match score past
 // the MET's away-score horizon (engine.MaxScore = 64) — is counted as
 // Refused, never Failed: the same score is refused every time, so retrying
 // it as a failure would loop forever.

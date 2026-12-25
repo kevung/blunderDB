@@ -338,7 +338,7 @@ func TestGnuBGGetMEIsAntisymmetricInPlayer(t *testing.T) {
 
 // The horizon. GnuBGGetME CLAMPS an away score past MaxScore (64) to the
 // table's last row: callers filter (ConvertEMGLossToMWCLoss returns NaN,
-// gammonnet.MatchState.IsValid refuses), and this pins what the degradation
+// board.MatchState.IsValid refuses), and this pins what the degradation
 // yields — 0.5 for a 70-point match is the table's corner MET[63][63], not an
 // equity.
 
@@ -369,7 +369,7 @@ func TestGnuBGGetMEClampsBeyondTheHorizon(t *testing.T) {
 		t.Errorf("65-away vs 63-away answers the corner: the clamp hit both sides")
 	}
 	// The refusal lives one layer up, and must stay there: MaxScore is what
-	// gammonnet.matchMaxAway reads.
+	// board.MaxAway reads.
 	if MaxScore != gnuBGMaxScore {
 		t.Errorf("MaxScore = %d, want %d", MaxScore, gnuBGMaxScore)
 	}

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -211,7 +212,7 @@ func TestBoundSearcherStopsOnCancel(t *testing.T) {
 	searcher, release := boundSearcher(ctx, get, 2, 0)
 	_, err = gammonnet.EvaluatePositionWithMET(searcher, pos, nil, 2, 0, 0)
 	release()
-	if !gammonnet.IsCanceled(err) {
+	if !cores.IsCanceled(err) {
 		t.Fatalf("err = %v, want a cancelled search", err)
 	}
 
@@ -242,7 +243,7 @@ func TestUnitCostCountsLentTime(t *testing.T) {
 	}
 	pos.Dice = [2]int{0, 0}
 
-	e := &workerEngine{cores: gammonnet.NewCores(4), searchers: map[[2]int]*gammonnet.Searcher{}}
+	e := &workerEngine{cores: cores.New(4), searchers: map[[2]int]*gammonnet.Searcher{}}
 	cost := e.clock()
 	start := time.Now()
 	searcher, release := boundSearcher(context.Background(), e, 2, 0)

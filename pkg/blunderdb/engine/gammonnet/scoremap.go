@@ -10,6 +10,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // The score map: the cube matrix generalised to checker play. For a position
@@ -91,15 +93,15 @@ func (c *MapCache) ScoreMap(ctx context.Context, scope string, pos domain.Positi
 	if !checker {
 		pos.Dice = [2]int{0, 0}
 	}
-	gnPos, err := FromDomain(&pos)
+	gnPos, err := board.FromDomain(&pos)
 	if err != nil {
 		return ScoreMap{}, err
 	}
-	var notations map[Position]string
+	var notations map[board.Position]string
 	if checker {
 		legal := domain.LegalMoves(&pos)
 		if len(legal) == 0 {
-			return ScoreMap{}, fmt.Errorf("%w: %d-%d has no legal play", ErrNotEvaluable, pos.Dice[0], pos.Dice[1])
+			return ScoreMap{}, fmt.Errorf("%w: %d-%d has no legal play", errNotEvaluable, pos.Dice[0], pos.Dice[1])
 		}
 		notations = notationIndex(legal, pos.PlayerOnRoll)
 	}
@@ -178,7 +180,7 @@ func (c *MapCache) ScoreMap(ctx context.Context, scope string, pos domain.Positi
 // the longest match.
 func scoreMapOrder(pos *domain.Position, matchLength int) []int {
 	homeRoll, homeOpp := matchLength, matchLength
-	if state, ok := MatchStateFromPosition(pos); ok {
+	if state, ok := board.MatchStateFromPosition(pos); ok {
 		homeRoll = min(max(state.AwayOnRoll, 1), matchLength)
 		homeOpp = min(max(state.AwayOpponent, 1), matchLength)
 	}
@@ -241,8 +243,8 @@ type cubeRefusal struct {
 	text       string
 }
 
-func (r *cubeRefusal) Error() string { return ErrNotEvaluable.Error() + ": " + r.text }
-func (r *cubeRefusal) Unwrap() error { return ErrNotEvaluable }
+func (r *cubeRefusal) Error() string { return errNotEvaluable.Error() + ": " + r.text }
+func (r *cubeRefusal) Unwrap() error { return errNotEvaluable }
 
 func refusedCell(onRoll, opponent, depth int, err error) ScoreMapCell {
 	c := ScoreMapCell{Ply: depth}
@@ -252,7 +254,7 @@ func refusedCell(onRoll, opponent, depth int, err error) ScoreMapCell {
 	if errors.As(err, &r) {
 		c.ReasonCode, c.ReasonCube, c.ReasonAway = r.code, r.cube, r.away
 	}
-	c.stopped = IsCanceled(err)
+	c.stopped = cores.IsCanceled(err)
 	return c
 }
 
@@ -261,7 +263,7 @@ func scoreMapCubeCell(ctx context.Context, pos domain.Position, met *engine.MET,
 	// A take/pass position stands where the doubler's could double from.
 	reach, reachOnRoll, reachOpponent := pos, onRoll, opponent
 	if IsResponsePosition(&pos) {
-		reach, reachOnRoll, reachOpponent = DoublerPosition(pos), opponent, onRoll
+		reach, reachOnRoll, reachOpponent = board.DoublerPosition(pos), opponent, onRoll
 	}
 	if err := cubeReachableAt(&reach, reachOnRoll, reachOpponent, false); err != nil {
 		return refusedCell(onRoll, opponent, depth, err)
@@ -273,7 +275,7 @@ func scoreMapCubeCell(ctx context.Context, pos domain.Position, met *engine.MET,
 }
 
 // scoreMapCheckerCell ranks pos's plays at one score.
-func scoreMapCheckerCell(ctx context.Context, pos domain.Position, gnPos Position, notations map[Position]string, met *engine.MET, onRoll, opponent int, s *Searcher, depth, pruneK int) ScoreMapCell {
+func scoreMapCheckerCell(ctx context.Context, pos domain.Position, gnPos board.Position, notations map[board.Position]string, met *engine.MET, onRoll, opponent int, s *Searcher, depth, pruneK int) ScoreMapCell {
 	crawford := (onRoll == 1) != (opponent == 1)
 	cell := rankAtScore(ctx, pos, gnPos, notations, met, onRoll, opponent, crawford, s, depth, pruneK)
 	cell.Crawford = crawford
@@ -282,7 +284,7 @@ func scoreMapCheckerCell(ctx context.Context, pos domain.Position, gnPos Positio
 
 // rankAtScore is scoreMapCheckerCell's search, crawford saying whether the
 // 1-away side plays the Crawford game.
-func rankAtScore(ctx context.Context, pos domain.Position, gnPos Position, notations map[Position]string, met *engine.MET, onRoll, opponent int, crawford bool, s *Searcher, depth, pruneK int) ScoreMapCell {
+func rankAtScore(ctx context.Context, pos domain.Position, gnPos board.Position, notations map[board.Position]string, met *engine.MET, onRoll, opponent int, crawford bool, s *Searcher, depth, pruneK int) ScoreMapCell {
 	if err := cubeReachableAt(&pos, onRoll, opponent, crawford); err != nil {
 		return refusedCell(onRoll, opponent, depth, err)
 	}
@@ -295,9 +297,9 @@ func rankAtScore(ctx context.Context, pos domain.Position, gnPos Position, notat
 	if err != nil {
 		return refusedCell(onRoll, opponent, depth, err)
 	}
-	scale, ok := NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
-		return refusedCell(onRoll, opponent, depth, fmt.Errorf("%w: no equity referential at this score", ErrNotEvaluable))
+		return refusedCell(onRoll, opponent, depth, fmt.Errorf("%w: no equity referential at this score", errNotEvaluable))
 	}
 	if s == nil {
 		if s, err = NewBatchSearcher(depth, pruneK); err != nil {
@@ -315,7 +317,7 @@ func rankAtScore(ctx context.Context, pos domain.Position, gnPos Position, notat
 		return refusedCell(onRoll, opponent, depth, err)
 	}
 	if n == 0 {
-		return refusedCell(onRoll, opponent, depth, fmt.Errorf("%w: no legal play", ErrNotEvaluable))
+		return refusedCell(onRoll, opponent, depth, fmt.Errorf("%w: no legal play", errNotEvaluable))
 	}
 	cell := ScoreMapCell{Ply: depth}
 	cell.AwayOnRoll, cell.AwayOpponent = onRoll, opponent

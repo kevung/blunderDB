@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 )
 
@@ -145,12 +147,12 @@ func TestThreePlyMeasure(t *testing.T) {
 // same search assigns to every candidate, so the deeper one can price the
 // shallower one's choice.
 type threePlyResult struct {
-	play       Position
+	play       board.Position
 	bestEquity float64
-	byPlay     map[Position]float64
+	byPlay     map[board.Position]float64
 }
 
-func (r threePlyResult) equityOf(p Position) float64 {
+func (r threePlyResult) equityOf(p board.Position) float64 {
 	if v, ok := r.byPlay[p]; ok {
 		return v
 	}
@@ -158,14 +160,14 @@ func (r threePlyResult) equityOf(p Position) float64 {
 }
 
 // threePlyChoice runs one search and returns its ranking of every legal play.
-func threePlyChoice(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDecision, workers int) (threePlyResult, bool) {
+func threePlyChoice(t *testing.T, net, prune *neural.Network, cfg SearchConfig, d gateDecision, workers int) (threePlyResult, bool) {
 	t.Helper()
 	pos := *d.pos
 	pos.Dice = [2]int{d.dice[0], d.dice[1]}
 	if len(domain.LegalMoves(&pos)) < 2 {
 		return threePlyResult{}, false
 	}
-	var state *MatchState
+	var state *board.MatchState
 	if pos.Score[0] >= 0 && pos.Score[1] >= 0 {
 		m, _, ok := matchStateFor(&pos, d.crawford)
 		if !ok {
@@ -173,18 +175,18 @@ func threePlyChoice(t *testing.T, net, prune *Network, cfg SearchConfig, d gateD
 		}
 		state = &m
 	}
-	s, ok := searcherFor(t, net, prune, cfg, state, CubeOwnerOf(&pos))
+	s, ok := searcherFor(t, net, prune, cfg, state, board.CubeOwnerOf(&pos))
 	if !ok {
 		return threePlyResult{}, false
 	}
 	if workers > 1 {
 		s = s.WithWorkers(workers)
 	}
-	gpos, err := FromDomain(&pos)
+	gpos, err := board.FromDomain(&pos)
 	if err != nil {
 		return threePlyResult{}, false
 	}
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	n, err := s.Plays(&gpos, d.dice[0], d.dice[1], out)
 	if err != nil || n == 0 {
 		return threePlyResult{}, false
@@ -192,7 +194,7 @@ func threePlyChoice(t *testing.T, net, prune *Network, cfg SearchConfig, d gateD
 	res := threePlyResult{
 		play:       out[0].Play.Result,
 		bestEquity: out[0].Equity,
-		byPlay:     make(map[Position]float64, n),
+		byPlay:     make(map[board.Position]float64, n),
 	}
 	for _, p := range out[:n] {
 		res.byPlay[p.Play.Result] = p.Equity

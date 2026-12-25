@@ -7,10 +7,13 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // waitCores blocks until ok holds on c, woken by c's own change signal.
-func waitCores(t *testing.T, c *Cores, what string, ok func() bool) {
+func waitCores(t *testing.T, c *cores.Cores, what string, ok func() bool) {
 	t.Helper()
 	deadline := time.After(10 * time.Second)
 	for !ok() {
@@ -22,19 +25,17 @@ func waitCores(t *testing.T, c *Cores, what string, ok func() bool) {
 	}
 }
 
-func (c *Cores) parkedNow() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.parked
+func parkedNow(c *cores.Cores) int {
+	_, parked, _ := c.Counts()
+	return parked
 }
 
-func (c *Cores) heldNow() int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.held
+func heldNow(c *cores.Cores) int {
+	held, _, _ := c.Counts()
+	return held
 }
 
-func holdBackground(t *testing.T, c *Cores) func() {
+func holdBackground(t *testing.T, c *cores.Cores) func() {
 	t.Helper()
 	release, err := c.HoldBackground(context.Background())
 	if err != nil {
@@ -43,140 +44,11 @@ func holdBackground(t *testing.T, c *Cores) func() {
 	return release
 }
 
-// A claim parks a background goroutine at its next roll and lends its token:
-// the claimant takes it without waiting, the background resumes once the
-// claim ends, and a background Hold waits for the claim rather than take a
-// lent token.
-func TestCoresClaimLendsTheBackgroundToken(t *testing.T) {
-	c := NewCores(1)
-	release := holdBackground(t, c)
-	end := c.Claim()
-
-	parked := make(chan struct{})
-	go func() {
-		defer close(parked)
-		c.yield(nil)
-	}()
-	waitCores(t, c, "the background to park", func() bool { return c.InUse() == 0 })
-
-	got := make(chan struct{})
-	go func() {
-		defer close(got)
-		holdBackground(t, c)()
-	}()
-	if c.tryTake(true) {
-		t.Fatal("a background fork took a token lent to the claim")
-	}
-	if !c.tryTake(false) {
-		t.Fatal("the claimant found no token while the background was parked")
-	}
-	select {
-	case <-parked:
-		t.Fatal("the background resumed under the claim")
-	default:
-	}
-	c.give()
-	select {
-	case <-got:
-		t.Fatal("a background Hold took a token lent to the claim")
-	default:
-	}
-
-	end()
-	end() // a second call releases nothing twice
-	<-parked
-	release()
-	<-got
-	if c.InUse() != 0 {
-		t.Fatalf("in use %d after every release", c.InUse())
-	}
-}
-
-// Claims stack: the background resumes only once the last is released.
-func TestCoresStackedClaimsResumeAfterTheLast(t *testing.T) {
-	c := NewCores(1)
-	release := holdBackground(t, c)
-	defer release()
-	first, second := c.Claim(), c.Claim()
-	parked := make(chan struct{})
-	go func() {
-		defer close(parked)
-		c.yield(nil)
-	}()
-	waitCores(t, c, "the background to park", func() bool { return c.parkedNow() == 1 })
-	first()
-	select {
-	case <-parked:
-		t.Fatal("the background resumed while a claim was still open")
-	default:
-	}
-	second()
-	<-parked
-}
-
-// A claimant still holding a lent token once its claim ends keeps the
-// background parked until it gives the token back: the budget is never
-// exceeded.
-func TestCoresResumeWaitsForTheClaimantsTokens(t *testing.T) {
-	c := NewCores(1)
-	release := holdBackground(t, c)
-	defer release()
-	end := c.Claim()
-	parked := make(chan struct{})
-	go func() {
-		defer close(parked)
-		c.yield(nil)
-	}()
-	waitCores(t, c, "the background to park", func() bool { return c.parkedNow() == 1 })
-	lent := c.Hold()
-	end()
-	select {
-	case <-parked:
-		t.Fatal("the background resumed while the claimant still ran on its token")
-	default:
-	}
-	if c.InUse() > c.Cap() {
-		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
-	}
-	lent()
-	<-parked
-}
-
-// A parked goroutine woken by its context unwinds at once, the claimant still
-// running on the token it was lent, and takes that token back on no account:
-// what runs never exceeds the budget, and every token comes back.
-func TestCoresCancelledParkedUnwindsOnItsLentToken(t *testing.T) {
-	c := NewCores(1)
-	release := holdBackground(t, c)
-	end := c.Claim()
-	defer end()
-	done := make(chan struct{})
-	unwound := make(chan bool, 1)
-	go func() { unwound <- c.yield(done) }()
-	waitCores(t, c, "the background to park", func() bool { return c.parkedNow() == 1 })
-	lent := c.Hold()
-	close(done)
-	if !<-unwound {
-		t.Fatal("the cancelled goroutine was not told to unwind")
-	}
-	if c.InUse() > c.Cap() {
-		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
-	}
-	release()
-	if c.InUse() > c.Cap() {
-		t.Fatalf("in use %d over a budget of %d", c.InUse(), c.Cap())
-	}
-	lent()
-	if c.heldNow() != 0 || c.parkedNow() != 0 {
-		t.Fatalf("held %d, parked %d once every token is back", c.heldNow(), c.parkedNow())
-	}
-}
-
 // A background goroutine parked or waiting under a claim ends as soon as its
 // context does, not when the claim ends.
 func TestCoresCancelReachesTheParkedBackground(t *testing.T) {
 	p := openingPosition(t)
-	c := NewCores(2)
+	c := cores.New(2)
 	s, err := NewSearcher(DefaultConfig(2))
 	if err != nil {
 		t.Fatal(err)
@@ -200,13 +72,13 @@ func TestCoresCancelReachesTheParkedBackground(t *testing.T) {
 		_, err := c.HoldBackground(ctx)
 		waiting <- err
 	}()
-	waitCores(t, c, "the search to park", func() bool { return c.parkedNow() > 0 })
+	waitCores(t, c, "the search to park", func() bool { return parkedNow(c) > 0 })
 	// The claimant runs on every token, the lent one included, through the
 	// cancellation: the search unwinds without waiting for one.
 	lent := []func(){c.Hold(), c.Hold()}
 
 	cancel()
-	if err := <-done; !IsCanceled(err) {
+	if err := <-done; !cores.IsCanceled(err) {
 		t.Fatalf("parked search returned %v, want ErrCanceled", err)
 	}
 	if c.InUse() > c.Cap() {
@@ -218,7 +90,7 @@ func TestCoresCancelReachesTheParkedBackground(t *testing.T) {
 	if err := <-waiting; err == nil {
 		t.Fatal("a background Hold under the claim outlived its context")
 	}
-	waitCores(t, c, "every token back", func() bool { return c.InUse() == 0 && c.parkedNow() == 0 })
+	waitCores(t, c, "every token back", func() bool { return c.InUse() == 0 && parkedNow(c) == 0 })
 }
 
 type claimAnswer struct {
@@ -233,7 +105,7 @@ func TestCoresClaimParksABatchSearchWithoutChangingIt(t *testing.T) {
 	p := openingPosition(t)
 	want := referencePlay(t, p)
 	for _, width := range []int{1, 3} {
-		c := NewCores(width)
+		c := cores.New(width)
 		s, err := NewSearcher(DefaultConfig(2))
 		if err != nil {
 			t.Fatal(err)
@@ -268,7 +140,7 @@ func TestCoresClaimParksABatchSearchWithoutChangingIt(t *testing.T) {
 func TestCoresRepeatedClaimsMidForkLeaveTheAnswer(t *testing.T) {
 	p := openingPosition(t)
 	want := referencePlay(t, p)
-	c := NewCores(3)
+	c := cores.New(3)
 	s, err := NewSearcher(DefaultConfig(2))
 	if err != nil {
 		t.Fatal(err)
@@ -289,15 +161,15 @@ func TestCoresRepeatedClaimsMidForkLeaveTheAnswer(t *testing.T) {
 	for !finished.Load() {
 		// Claim only once the search has helpers out, so the park lands
 		// inside a fork.
-		waitCores(t, c, "helpers out", func() bool { return c.heldNow() > 1 || finished.Load() })
+		waitCores(t, c, "helpers out", func() bool { return heldNow(c) > 1 || finished.Load() })
 		end := c.Claim()
 		claims++
-		waitCores(t, c, "a park or the end", func() bool { return c.parkedNow() > 0 || finished.Load() })
-		if c.parkedNow() > 0 && c.heldNow() > 1 {
+		waitCores(t, c, "a park or the end", func() bool { return parkedNow(c) > 0 || finished.Load() })
+		if parkedNow(c) > 0 && heldNow(c) > 1 {
 			parks++ // parked while helpers held tokens: mid-fork
 		}
 		end()
-		waitCores(t, c, "the resumption", func() bool { return c.parkedNow() == 0 || finished.Load() })
+		waitCores(t, c, "the resumption", func() bool { return parkedNow(c) == 0 || finished.Load() })
 	}
 	got := <-done
 	if got.err != nil || !got.ok || got.m != want {
@@ -308,7 +180,7 @@ func TestCoresRepeatedClaimsMidForkLeaveTheAnswer(t *testing.T) {
 	}
 }
 
-func referencePlay(t *testing.T, p Position) Candidate {
+func referencePlay(t *testing.T, p board.Position) Candidate {
 	t.Helper()
 	ref, err := NewSearcher(DefaultConfig(2))
 	if err != nil {

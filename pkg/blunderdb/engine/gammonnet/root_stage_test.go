@@ -7,6 +7,8 @@ import (
 	"math"
 	"os"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The staged root (filtre-de-coups-spec §8), held to the same properties as
@@ -63,7 +65,7 @@ func rootStageCorpus(t *testing.T, count int) []goldCase {
 
 func rankingOf(t *testing.T, s *Searcher, c goldCase) []Candidate {
 	t.Helper()
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	pos := c.pos
 	n, err := s.Plays(&pos, int(c.d1), int(c.d2), out)
 	if err != nil {
@@ -149,10 +151,10 @@ func TestRootStageIsTheCompositionWrittenInTheSpec(t *testing.T) {
 		}
 	}
 	value := func(c Candidate, depth int) float64 {
-		if c.Play.Result.isOver() {
+		if c.Play.Result.IsOver() {
 			return c.Equity // exact already: never deepened
 		}
-		v, ok := deep[depth].positionEquity(&c.Play.Result, depth, 1, nil, CubeCentred)
+		v, ok := deep[depth].positionEquity(&c.Play.Result, depth, 1, nil, board.CubeCentred)
 		if !ok {
 			t.Fatal("positionEquity refused")
 		}
@@ -197,7 +199,7 @@ func TestPreRollEquityIgnoresTheStage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range rootStageCorpus(t, 1) {
-		var got [2][NumOutputs]float32
+		var got [2][board.NumOutputs]float32
 		for i, cfg := range []SearchConfig{plain, staged} {
 			s, err := NewSearcher(cfg)
 			if err != nil {

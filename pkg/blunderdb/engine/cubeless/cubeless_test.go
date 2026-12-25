@@ -8,6 +8,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
@@ -37,21 +38,21 @@ func TestOfAgreesWithTheEngine(t *testing.T) {
 		pos.PlayerOnRoll = rng.IntN(2)
 		asked := *pos
 		sign := 1.0
-		probs := [gammonnet.NumOutputs]float32{float32(d.PlayerWinChances / 100), float32(d.PlayerGammonChances / 100),
+		probs := [board.NumOutputs]float32{float32(d.PlayerWinChances / 100), float32(d.PlayerGammonChances / 100),
 			float32(d.PlayerBackgammonChances / 100), float32(d.OpponentGammonChances / 100), float32(d.OpponentBackgammonChances / 100)}
 		if domain.IsResponsePosition(pos) {
-			asked, sign = gammonnet.DoublerPosition(*pos), -1
-			probs = [gammonnet.NumOutputs]float32{float32(d.OpponentWinChances / 100), probs[3], probs[4], probs[1], probs[2]}
+			asked, sign = board.DoublerPosition(*pos), -1
+			probs = [board.NumOutputs]float32{float32(d.OpponentWinChances / 100), probs[3], probs[4], probs[1], probs[2]}
 		}
-		var state *gammonnet.MatchState
+		var state *board.MatchState
 		if !pos.IsMoney() {
-			st, ok := gammonnet.MatchStateFromPosition(&asked)
+			st, ok := board.MatchStateFromPosition(&asked)
 			if !ok {
 				t.Fatalf("%+v is no match state", asked.Score)
 			}
 			state = &st
 		}
-		scale, ok := gammonnet.NewEquityScale(state)
+		scale, ok := board.NewEquityScale(state)
 		nd, double, priced := cubeless.Of(&d, pos, nil)
 		if ok != priced {
 			t.Fatalf("score %v cube %d: priced %v, the engine %v", pos.Score, pos.Cube.Value, priced, ok)

@@ -10,6 +10,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist/assisttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -45,7 +46,7 @@ func newDecoder(t *testing.T, trace []byte, o assist.Options) *assist.Decoder {
 		t.Fatal(err)
 	}
 	if o.Each == nil {
-		o.Each = assist.OnCores(gammonnet.ProcessCores())
+		o.Each = assist.OnCores(cores.Process())
 	}
 	d, err := assist.NewDecoder(context.Background(), read, o)
 	if err != nil {
@@ -159,7 +160,7 @@ func TestDecode_StopsWithItsContext(t *testing.T) {
 		if rounds++; rounds == 3 {
 			cancel()
 		}
-		return assist.OnCores(gammonnet.ProcessCores())(ctx, n, unit)
+		return assist.OnCores(cores.Process())(ctx, n, unit)
 	}})
 	err := d.Decode(ctx, atStart, func([]assist.Play) bool { t.Error("a play was settled"); return true })
 	if !errors.Is(err, context.Canceled) || rounds != 3 {

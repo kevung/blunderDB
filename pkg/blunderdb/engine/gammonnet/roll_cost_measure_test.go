@@ -10,6 +10,8 @@ import (
 	"sort"
 	"testing"
 	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // TestProbeRollCost mesure le coût de chacun des 21 lancers, pour fonder
@@ -19,9 +21,9 @@ func TestProbeRollCost(t *testing.T) {
 	if os.Getenv("BLUNDERDB_PROBE") == "" {
 		t.Skip("set BLUNDERDB_PROBE to measure; this test asserts nothing")
 	}
-	var positions []Position
+	var positions []board.Position
 	for _, c := range buildCorpus() {
-		if c.pos.isOver() {
+		if c.pos.IsOver() {
 			continue
 		}
 		positions = append(positions, c.pos)
@@ -39,8 +41,8 @@ func TestProbeRollCost(t *testing.T) {
 		t.Fatal(err)
 	}
 	gen := s.genAt(0)
-	buf := make([]Play, MaxPlays)
-	cands := make([]Candidate, MaxPlays)
+	buf := make([]board.Play, board.MaxPlays)
+	cands := make([]Candidate, board.MaxPlays)
 
 	for _, p := range positions {
 		for r := 0; r < NumRolls; r++ {
@@ -52,7 +54,7 @@ func TestProbeRollCost(t *testing.T) {
 			s.ResetCounters()
 			coldCaches(s)
 			start := time.Now()
-			_, _ = s.oneRoll(&pos, 2, 0, r, nil, CubeCentred, cands)
+			_, _ = s.oneRoll(&pos, 2, 0, r, nil, board.CubeCentred, cands)
 			elapsed[r] += time.Since(start)
 			e, pe, _ := s.Counters()
 			evals[r] += e + pe

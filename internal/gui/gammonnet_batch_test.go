@@ -12,6 +12,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
@@ -113,7 +114,7 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	if err != nil {
 		t.Fatal(err)
 	}
-	cores := gammonnet.ProcessCores()
+	cores := cores.Process()
 	searching := make(chan struct{})
 	done := make(chan struct{})
 	runBatch(a, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {

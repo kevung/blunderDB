@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 )
 
@@ -118,7 +119,7 @@ func TestMeasureCubeXLeafGap(t *testing.T) {
 			money++
 			continue
 		}
-		if owner == CubeCentred {
+		if owner == board.CubeCentred {
 			centred++
 		} else {
 			turned++
@@ -129,7 +130,7 @@ func TestMeasureCubeXLeafGap(t *testing.T) {
 		cfg := DefaultConfig(0)
 		cfg.UseMatch, cfg.Match = true, state
 		s := newSearcherWith(cfg, net, prune)
-		pos, err := FromDomain(d.pos)
+		pos, err := board.FromDomain(d.pos)
 		if err != nil {
 			continue
 		}
@@ -140,7 +141,7 @@ func TestMeasureCubeXLeafGap(t *testing.T) {
 
 		// Money, per unit of cube: an OWNED leaf at 0.566 against 0.687, and
 		// its mirror.
-		for _, o := range []CubeOwner{CubeOwned, CubeOpponent} {
+		for _, o := range []board.CubeOwner{board.CubeOwned, board.CubeOpponent} {
 			local, ok1 := Value(&probs, o, nil, DefaultEfficiency(o))
 			foreign, ok2 := Value(&probs, o, nil, DefaultEfficiency(o.Mirror()))
 			if ok1 && ok2 {
@@ -185,7 +186,7 @@ func TestMeasureCubeXDecisionEDT(t *testing.T) {
 	edtGap := &deltaStats{}
 	tpGap := &deltaStats{}
 	var flips, decided int
-	byOwner := map[CubeOwner]int{}
+	byOwner := map[board.CubeOwner]int{}
 
 	for i, d := range corpus {
 		state, owner, ok := matchStateFor(d.pos, d.crawford)
@@ -195,7 +196,7 @@ func TestMeasureCubeXDecisionEDT(t *testing.T) {
 		cfg := DefaultConfig(0)
 		cfg.UseMatch, cfg.Match = true, state
 		s := newSearcherWith(cfg, net, prune)
-		pos, err := FromDomain(d.pos)
+		pos, err := board.FromDomain(d.pos)
 		if err != nil {
 			continue
 		}
@@ -205,12 +206,12 @@ func TestMeasureCubeXDecisionEDT(t *testing.T) {
 		}
 
 		x := DefaultEfficiency(owner)
-		xOpp := DefaultEfficiency(CubeOpponent)
+		xOpp := DefaultEfficiency(board.CubeOpponent)
 		dec, ok := Decide(&probs, owner, &state, x, false)
 		if !ok {
 			continue
 		}
-		outcomes := probsExclusive(&probs)
+		outcomes := board.Exclusive(&probs)
 		in := CubeInputsFromProbs(&probs)
 		levels, count := buildLevels(state, outcomes)
 		if count < 2 {
@@ -220,24 +221,24 @@ func TestMeasureCubeXDecisionEDT(t *testing.T) {
 		// eDT takes the OPPONENT branch's — the only two coefficients the
 		// two curves were ever fitted for.
 		eND := levelBlend(&levels[0], in.Win, owner, x)
-		eDTLocal := levelBlend(&levels[1], in.Win, CubeOpponent, xOpp)
+		eDTLocal := levelBlend(&levels[1], in.Win, board.CubeOpponent, xOpp)
 		eDP := levels[0].cash
-		tpLocal := levelSolve(&levels[1], CubeOpponent, xOpp, eDP)
+		tpLocal := levelSolve(&levels[1], board.CubeOpponent, xOpp, eDP)
 
 		decided++
 		byOwner[owner]++
 		edtGap.add(dec.EquityDoubleTake-eDTLocal, fmt.Sprintf("#%d %v %v", i, owner, state))
 		tpGap.add(dec.TakePoint-tpLocal, fmt.Sprintf("#%d %v", i, owner))
-		if owner != CubeOpponent && Verdict(eND, dec.EquityDoubleTake, eDP) != Verdict(eND, eDTLocal, eDP) {
+		if owner != board.CubeOpponent && board.Verdict(eND, dec.EquityDoubleTake, eDP) != board.Verdict(eND, eDTLocal, eDP) {
 			flips++
 			t.Logf("  BASCULE #%d %v %v: %v -> %v (eDT %.6f -> %.6f, eND %.6f, eDP %.6f)",
-				i, owner, state, Verdict(eND, dec.EquityDoubleTake, eDP),
-				Verdict(eND, eDTLocal, eDP), dec.EquityDoubleTake, eDTLocal, eND, eDP)
+				i, owner, state, board.Verdict(eND, dec.EquityDoubleTake, eDP),
+				board.Verdict(eND, eDTLocal, eDP), dec.EquityDoubleTake, eDTLocal, eND, eDP)
 		}
 	}
 
 	t.Logf("décisions de videau au score évaluées: %d (centré %d, possédé %d, adverse %d)",
-		decided, byOwner[CubeCentred], byOwner[CubeOwned], byOwner[CubeOpponent])
+		decided, byOwner[board.CubeCentred], byOwner[board.CubeOwned], byOwner[board.CubeOpponent])
 	edtGap.report(t, "écart eDT (MWC, avant normalisation)")
 	tpGap.report(t, "déplacement du take point")
 	t.Logf("verdicts qui basculent: %d / %d", flips, decided)
@@ -275,7 +276,7 @@ func TestMeasureCubeXSearchSensitivity(t *testing.T) {
 			continue
 		}
 		state, owner, ok := matchStateFor(d.pos, d.crawford)
-		if !ok || owner == CubeCentred {
+		if !ok || owner == board.CubeCentred {
 			continue // only a turned cube can mis-price a mirrored leaf
 		}
 		pos := *d.pos
@@ -283,14 +284,14 @@ func TestMeasureCubeXSearchSensitivity(t *testing.T) {
 		if len(domain.LegalMoves(&pos)) < 2 {
 			continue
 		}
-		gp, err := FromDomain(&pos)
+		gp, err := board.FromDomain(&pos)
 		if err != nil {
 			continue
 		}
 
 		var best [2]Candidate
 		okBoth := true
-		for k, x := range [2]float64{DefaultEfficiency(CubeOwned), DefaultEfficiency(CubeOpponent)} {
+		for k, x := range [2]float64{DefaultEfficiency(board.CubeOwned), DefaultEfficiency(board.CubeOpponent)} {
 			cfg := DefaultConfig(2)
 			cfg.UseMatch, cfg.Match = true, state
 			cfg.UseCube, cfg.CubeOwner, cfg.CubeX = true, owner, x

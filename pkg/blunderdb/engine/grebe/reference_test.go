@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // The references are Grebe's own records at the pinned commit, copied by
@@ -365,7 +365,7 @@ func TestAnswersMatchTheReference(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			e := newTestEvaluator(t)
-			e.SetCores(gammonnet.ProcessCores(), false)
+			e.SetCores(cores.Process(), false)
 			var probs, equity gap
 			for i := range answers {
 				if sampled(i, 4) {

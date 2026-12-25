@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -28,9 +29,9 @@ func perDecision(b *testing.B, n int) {
 }
 
 // onCores runs f on one core, then on all of them.
-func onCores(b *testing.B, name string, f func(b *testing.B, cores *gammonnet.Cores)) {
+func onCores(b *testing.B, name string, f func(b *testing.B, cores *cores.Cores)) {
 	b.Run(name+"/cores=1", func(b *testing.B) { f(b, nil) })
-	b.Run(name+"/cores=all", func(b *testing.B) { f(b, gammonnet.NewCores(runtime.GOMAXPROCS(0)-1)) })
+	b.Run(name+"/cores=all", func(b *testing.B) { f(b, cores.New(runtime.GOMAXPROCS(0)-1)) })
 }
 
 // BenchmarkDecision prices one decision, each on a cold cache, on one core and
@@ -46,7 +47,7 @@ func BenchmarkDecision(b *testing.B) {
 			if kind.cube && tier != Quick {
 				continue // the same decision at every tier
 			}
-			onCores(b, kind.name+"/grebe-"+tier.Name(), func(b *testing.B, cores *gammonnet.Cores) {
+			onCores(b, kind.name+"/grebe-"+tier.Name(), func(b *testing.B, cores *cores.Cores) {
 				e := newTestEvaluator(b)
 				e.SetCores(cores, false)
 				for range b.N {
@@ -72,7 +73,7 @@ func BenchmarkDecision(b *testing.B) {
 			})
 		}
 		for ply := 1; ply <= 3; ply++ {
-			onCores(b, kind.name+"/gammonnet-"+gammonnet.DepthLabel(ply), func(b *testing.B, cores *gammonnet.Cores) {
+			onCores(b, kind.name+"/gammonnet-"+gammonnet.DepthLabel(ply), func(b *testing.B, cores *cores.Cores) {
 				for range b.N {
 					for i := range positions {
 						s, err := gammonnet.NewBatchSearcher(ply, gammonnet.DefaultPruneK)

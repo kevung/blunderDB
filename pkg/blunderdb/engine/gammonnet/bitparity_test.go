@@ -8,6 +8,8 @@ import (
 	"math"
 	"os"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // evaluationDigest pins, bit for bit, what the engine answers on the two gold
@@ -38,7 +40,7 @@ func TestEvaluationBitsMatchThePinnedDigest(t *testing.T) {
 	}
 
 	searchers := map[SearchConfig]*Searcher{}
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	for i, c := range decodeCorpus(t, raw) {
 		if c.ply > 1 {
 			c.ply = 1
@@ -66,9 +68,9 @@ func TestEvaluationBitsMatchThePinnedDigest(t *testing.T) {
 	}
 
 	for _, c := range decodeCubeCorpus(t, cubeRaw) {
-		var state *MatchState
+		var state *board.MatchState
 		if c.hasState {
-			state = &MatchState{
+			state = &board.MatchState{
 				AwayOnRoll:   int(c.awayOnRoll),
 				AwayOpponent: int(c.awayOpponent),
 				Cube:         int(c.cube),

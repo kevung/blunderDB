@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // TestMoneyRolloutsIgnoreTheSizeOfTheCube: equities are per unit of the cube of
@@ -56,7 +56,7 @@ func TestMoneyRolloutsIgnoreTheSizeOfTheCube(t *testing.T) {
 // rollout's must therefore be one: every double allowed is weighed, up to the
 // last, and none is made past it.
 func TestGrebeWeighsEveryDoubleARolloutAllows(t *testing.T) {
-	const board = "XGID=-a-a--E-C---eE---c-e----B-:"
+	const layout = "XGID=-a-a--E-C---eE---c-e----B-:"
 	for _, tail := range []string{
 		"0:0:1:00:0:0:0:0:10",  // money
 		"6:1:1:00:0:0:0:0:10",  // money, 64-cube
@@ -64,7 +64,7 @@ func TestGrebeWeighsEveryDoubleARolloutAllows(t *testing.T) {
 		"0:0:1:00:4:1:1:5:10",  // Crawford
 		"0:0:1:00:0:4:0:25:10", // 25-away 21-away
 	} {
-		setup, err := prepare(context.Background(), decode(t, board+tail), Settings{Engine: Grebe, MaxGames: 36, Seed: 1}, Options{noDecision: true})
+		setup, err := prepare(context.Background(), decode(t, layout+tail), Settings{Engine: Grebe, MaxGames: 36, Seed: 1}, Options{noDecision: true})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -97,7 +97,7 @@ func TestGrebeWeighsEveryDoubleARolloutAllows(t *testing.T) {
 					if v.DoubleTake == v.NoDouble {
 						t.Errorf("%s, cube %+v: the double is allowed and not weighed", tail, c)
 					}
-				} else if got.action != gammonnet.NoDouble {
+				} else if got.action != board.NoDouble {
 					t.Errorf("%s, cube %+v: doubles a cube that may not turn", tail, c)
 				}
 			}

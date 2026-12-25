@@ -8,6 +8,7 @@ import (
 	"github.com/kevung/blunderdb/internal/cputime"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // budgetPerQuestion is the stated cost of one question — walk AND truth —
@@ -35,7 +36,7 @@ func TestTheCostOfAQuestionStaysUnderItsBudget(t *testing.T) {
 	// see kernel_noasm.go) is an order of magnitude slower, so stand aside
 	// rather than state a second, unmeasured budget.
 
-	if kernel := gammonnet.KernelName(); kernel == "go" {
+	if kernel := neural.KernelName(); kernel == "go" {
 		t.Skipf("kernel %q is the pure-Go fallback: the budget is stated for a vectorised one (#151)", kernel)
 	}
 	rng := seededRNG()

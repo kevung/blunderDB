@@ -4,17 +4,8 @@ package gammonnet
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"sync/atomic"
 )
-
-// ErrCanceled is what a search interrupted through BindContext returns. It
-// wraps context.Canceled so a caller that only knows contexts recognises it.
-var ErrCanceled = fmt.Errorf("gammonnet: search canceled: %w", context.Canceled)
-
-// IsCanceled reports whether err comes from an interrupted search.
-func IsCanceled(err error) bool { return errors.Is(err, ErrCanceled) }
 
 // stopSwitch is the cancellation point a searcher and its workers share. Each
 // binding gets a flag of its own, so a context that fires after its binding
@@ -24,7 +15,7 @@ type stopSwitch struct {
 }
 
 // binding is one BindContext: the flag the recursion reads, and the context's
-// done channel, which wakes a search parked behind a claim (Cores.yield).
+// done channel, which wakes a search parked behind a claim (Cores.Yield).
 type binding struct {
 	stop atomic.Bool
 	done <-chan struct{}

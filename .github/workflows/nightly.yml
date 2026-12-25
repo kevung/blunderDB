@@ -133,12 +133,12 @@ jobs:
       # timeout even under the race detector's slowdown. The roll/score map
       # tests are not shortened (their cache and prefetcher are concurrent, so
       # they belong under -race) and take ~11 min of the package's ~18.
-      - name: go test -race -short (full gammonnet package)
-        run: go test -race -short -count=1 -timeout 1800s -v ./pkg/blunderdb/engine/gammonnet/
+      - name: go test -race -short (gammonnet and the packages under it)
+        run: go test -race -short -count=1 -timeout 1800s -v ./pkg/blunderdb/engine/gammonnet/ ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/ ./pkg/blunderdb/engine/cores/
         shell: bash
 
   # Benchmark trend gate (E.9, #225). Runs the stable subset (storage/sqlite,
-  # storage/sqlshared, engine/gammonnet -short — the packages the plan names
+  # storage/sqlshared, engine/{gammonnet,neural} -short — the packages the plan names
   # as already carrying real benchmarks; B.10/B.11 and C.7-C.10's own gold),
   # then benchstats the fresh run against the versioned tasks/bench/baseline.txt
   # (scripts/bench-compare.sh), failing on a sec/op regression past ±10%.
@@ -186,6 +186,7 @@ jobs:
             ./pkg/blunderdb/storage/sqlite/... \
             ./pkg/blunderdb/storage/sqlshared/... \
             ./pkg/blunderdb/engine/gammonnet/... \
+            ./pkg/blunderdb/engine/neural/... \
             > new-bench.txt
         shell: bash
 

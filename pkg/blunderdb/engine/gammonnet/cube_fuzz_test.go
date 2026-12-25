@@ -5,6 +5,8 @@ package gammonnet
 import (
 	"math"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // FuzzDecide drives Decide and Value over arbitrary distributions and match
@@ -17,7 +19,7 @@ import (
 // four, and where doubling is off the table (cube against, Crawford game) it
 // is NoDouble with the double branch priced at the no-double value. For a
 // NESTED distribution the MWC lies in [0, 1] and Value in [-1, 1]. A
-// non-nested one is only finite: probsExclusive floors negative masses but
+// non-nested one is only finite: Exclusive floors negative masses but
 // renormalises nothing, as gn_probs_exclusive does (seed below).
 //
 // NaN, infinities and values outside [0, 1] are skipped: the sigmoid never
@@ -45,7 +47,7 @@ func FuzzDecide(f *testing.F) {
 	f.Add(float32(1), float32(0.1), float32(1), float32(0), float32(0), uint8(1), int16(2), int16(2), int32(1), false, 41.0, false, false)
 
 	f.Fuzz(func(t *testing.T, p0, p1, p2, p3, p4 float32, ownerRaw uint8, away1, away2 int16, cube int32, crawford bool, efficiency float64, jacoby, money bool) {
-		probs := [NumOutputs]float32{p0, p1, p2, p3, p4}
+		probs := [board.NumOutputs]float32{p0, p1, p2, p3, p4}
 		for _, p := range probs {
 			if math.IsNaN(float64(p)) || p < 0 || p > 1 {
 				t.Skip("outside the model's domain")
@@ -58,12 +60,12 @@ func FuzzDecide(f *testing.F) {
 		if efficiency > 1 {
 			efficiency = math.Mod(efficiency, 1)
 		}
-		owner := CubeOwner(ownerRaw % 3)
+		owner := board.CubeOwner(ownerRaw % 3)
 		nested := p0 >= p1 && p1 >= p2 && 1-p0 >= p3 && p3 >= p4
 
-		var state *MatchState
+		var state *board.MatchState
 		if !money {
-			state = &MatchState{AwayOnRoll: int(away1), AwayOpponent: int(away2), Cube: int(cube), Crawford: crawford}
+			state = &board.MatchState{AwayOnRoll: int(away1), AwayOpponent: int(away2), Cube: int(cube), Crawford: crawford}
 		}
 
 		dec, ok := Decide(&probs, owner, state, efficiency, jacoby)
@@ -77,7 +79,7 @@ func FuzzDecide(f *testing.F) {
 			return
 		}
 
-		if dec.Action < NoDouble || dec.Action > TooGood {
+		if dec.Action < board.NoDouble || dec.Action > board.TooGood {
 			t.Fatalf("Action %d is not one of the four", dec.Action)
 		}
 		for name, v := range map[string]float64{
@@ -92,7 +94,7 @@ func FuzzDecide(f *testing.F) {
 		if dec.EquityDouble != math.Min(dec.EquityDoubleTake, dec.EquityDoublePass) && !(state != nil && state.Crawford) {
 			t.Fatalf("EquityDouble %v is not min(take %v, pass %v)", dec.EquityDouble, dec.EquityDoubleTake, dec.EquityDoublePass)
 		}
-		if owner == CubeOpponent && dec.Action != NoDouble {
+		if owner == board.CubeOpponent && dec.Action != board.NoDouble {
 			t.Fatalf("a cube the opponent owns was turned: %v", dec.Action)
 		}
 
@@ -114,7 +116,7 @@ func FuzzDecide(f *testing.F) {
 			}
 		}
 		if state.Crawford {
-			if dec.Action != NoDouble {
+			if dec.Action != board.NoDouble {
 				t.Fatalf("Crawford game doubled: %v", dec.Action)
 			}
 			if dec.EquityDouble != dec.EquityNoDouble || dec.EquityDoubleTake != dec.EquityNoDouble {

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 )
 
@@ -23,7 +24,7 @@ import (
 // levelSolveBisection is the inversion levelSolve replaced, kept as the
 // reference the closed form is held to: sixty bisection steps converging on
 // inf{p : f(p) >= target}.
-func levelSolveBisection(lv *matchLevel, owner CubeOwner, blend, target float64) float64 {
+func levelSolveBisection(lv *matchLevel, owner board.CubeOwner, blend, target float64) float64 {
 	low, high := 0.0, 1.0
 	for i := 0; i < 60; i++ {
 		mid := 0.5 * (low + high)
@@ -48,7 +49,7 @@ func closedFormLevels(t testing.TB) []struct {
 	label string
 } {
 	t.Helper()
-	mixes := [][numOutcomes]float64{
+	mixes := [][board.NumOutcomes]float64{
 		{0.50, 0.00, 0.00, 0.50, 0.00, 0.00},
 		{0.40, 0.10, 0.01, 0.35, 0.13, 0.01},
 		{0.20, 0.25, 0.05, 0.30, 0.18, 0.02},
@@ -63,7 +64,7 @@ func closedFormLevels(t testing.TB) []struct {
 	for _, away := range [][2]int{{1, 1}, {1, 2}, {2, 1}, {2, 2}, {3, 5}, {5, 3}, {5, 5}, {7, 4}, {11, 2}, {15, 15}, {2, 25}} {
 		for _, cube := range []int{1, 2, 4, 8} {
 			for _, crawford := range []bool{false, true} {
-				st := MatchState{AwayOnRoll: away[0], AwayOpponent: away[1], Cube: cube, Crawford: crawford}
+				st := board.MatchState{AwayOnRoll: away[0], AwayOpponent: away[1], Cube: cube, Crawford: crawford}
 				if !st.IsValid() {
 					continue
 				}
@@ -96,7 +97,7 @@ func closedFormTargets(lv *matchLevel) []float64 {
 	out := []float64{lv.pass, lv.cash, lv.loseAvg, lv.winAvg}
 	for k := 0; k <= 20; k++ {
 		p := float64(k) / 20.0
-		out = append(out, levelDead(lv, p), levelLive(lv, p, CubeCentred))
+		out = append(out, levelDead(lv, p), levelLive(lv, p, board.CubeCentred))
 	}
 	return out
 }
@@ -109,7 +110,7 @@ func TestClosedFormAgreesWithBisection(t *testing.T) {
 	if len(corpus) == 0 {
 		t.Fatal("corpus vide")
 	}
-	owners := []CubeOwner{CubeCentred, CubeOwned, CubeOpponent}
+	owners := []board.CubeOwner{board.CubeCentred, board.CubeOwned, board.CubeOpponent}
 	blends := []float64{-1.0, 0.0, 0.566, 0.687, 0.688, 1.0}
 
 	const tol = 1e-9
@@ -145,8 +146,8 @@ func TestClosedFormAgreesWithBisection(t *testing.T) {
 // score que BenchmarkDecision2PlyMatch.
 func benchLevel(b *testing.B) (matchLevel, matchLevel) {
 	b.Helper()
-	st := MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
-	mix := [numOutcomes]float64{0.40, 0.10, 0.01, 0.35, 0.13, 0.01}
+	st := board.MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
+	mix := [board.NumOutcomes]float64{0.40, 0.10, 0.01, 0.35, 0.13, 0.01}
 	var levels [maxCubeLevels]matchLevel
 	count := buildLevelAnchors(st, mix, &levels)
 	if count < 2 {
@@ -163,7 +164,7 @@ func BenchmarkLevelSolveBisection(b *testing.B) {
 	b.ResetTimer()
 	var sink float64
 	for i := 0; i < b.N; i++ {
-		sink += levelSolveBisection(&next, CubeOwned, -1.0, cur.pass)
+		sink += levelSolveBisection(&next, board.CubeOwned, -1.0, cur.pass)
 	}
 	runtimeSink = sink
 }
@@ -176,7 +177,7 @@ func BenchmarkLevelSolveClosed(b *testing.B) {
 	b.ResetTimer()
 	var sink float64
 	for i := 0; i < b.N; i++ {
-		sink += levelSolve(&next, CubeOwned, -1.0, cur.pass)
+		sink += levelSolve(&next, board.CubeOwned, -1.0, cur.pass)
 	}
 	runtimeSink = sink
 }
@@ -184,8 +185,8 @@ func BenchmarkLevelSolveClosed(b *testing.B) {
 // BenchmarkBuildLevels est la chaîne d'enjeux entière — ancres ET points de
 // rupture — telle que chaque feuille au score la paye.
 func BenchmarkBuildLevels(b *testing.B) {
-	st := MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
-	mix := [numOutcomes]float64{0.40, 0.10, 0.01, 0.35, 0.13, 0.01}
+	st := board.MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
+	mix := [board.NumOutcomes]float64{0.40, 0.10, 0.01, 0.35, 0.13, 0.01}
 	b.ReportAllocs()
 	b.ResetTimer()
 	var sink int
@@ -202,8 +203,8 @@ func BenchmarkBuildLevels(b *testing.B) {
 // sans une seule bissection. La différence avec BenchmarkBuildLevels est le
 // coût des points de rupture, qui est ce que la forme close supprime.
 func BenchmarkBuildLevelAnchors(b *testing.B) {
-	st := MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
-	mix := [numOutcomes]float64{0.40, 0.10, 0.01, 0.35, 0.13, 0.01}
+	st := board.MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
+	mix := [board.NumOutcomes]float64{0.40, 0.10, 0.01, 0.35, 0.13, 0.01}
 	b.ReportAllocs()
 	b.ResetTimer()
 	var levels [maxCubeLevels]matchLevel
@@ -220,12 +221,12 @@ func BenchmarkBuildLevelAnchors(b *testing.B) {
 // calculée : la chaîne, puis le take point rapporté.
 func BenchmarkCubeDecisionAtScore(b *testing.B) {
 	probs := benchCubeProbs(b)
-	state := MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
-	x := DefaultEfficiency(CubeCentred)
+	state := board.MatchState{AwayOnRoll: 5, AwayOpponent: 5, Cube: 1}
+	x := DefaultEfficiency(board.CubeCentred)
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, ok := Decide(&probs, CubeCentred, &state, x, false); !ok {
+		if _, ok := Decide(&probs, board.CubeCentred, &state, x, false); !ok {
 			b.Fatal("Decide a refusé")
 		}
 	}
@@ -236,11 +237,11 @@ func BenchmarkCubeDecisionAtScore(b *testing.B) {
 // entre les deux repères EST le coût de la récursion au score.
 func BenchmarkCubeDecisionMoney(b *testing.B) {
 	probs := benchCubeProbs(b)
-	x := DefaultEfficiency(CubeCentred)
+	x := DefaultEfficiency(board.CubeCentred)
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, ok := Decide(&probs, CubeCentred, nil, x, false); !ok {
+		if _, ok := Decide(&probs, board.CubeCentred, nil, x, false); !ok {
 			b.Fatal("Decide a refusé")
 		}
 	}
@@ -249,14 +250,14 @@ func BenchmarkCubeDecisionMoney(b *testing.B) {
 // benchCubeProbs est une distribution 0-ply réelle de la position d'ouverture,
 // plutôt qu'un vecteur inventé : les six sorties d'un réseau ne sont pas six
 // nombres arbitraires, et les points de rupture dépendent de leur mélange.
-func benchCubeProbs(b *testing.B) [NumOutputs]float32 {
+func benchCubeProbs(b *testing.B) [board.NumOutputs]float32 {
 	b.Helper()
 	dp, err := domain.DecodeXGID(openingXGID)
 	if err != nil {
 		b.Fatal(err)
 	}
 	dp.PlayerOnRoll = domain.White
-	p, err := FromDomain(&dp)
+	p, err := board.FromDomain(&dp)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -362,25 +363,25 @@ func batchBenchPositions(b *testing.B) []domain.Position {
 // left bound, and a NaN target or curve answers NaN rather than a plausible 1.
 func TestLevelSolveConventions(t *testing.T) {
 	lv := matchLevel{loseAvg: 0.2, winAvg: 0.9, pass: 0.4, cash: 0.7, tp: 0.3, cp: 0.6}
-	if got := levelSolve(&lv, CubeOwned, -1.0, 0.1); got != 0 {
+	if got := levelSolve(&lv, board.CubeOwned, -1.0, 0.1); got != 0 {
 		t.Errorf("under f(0): %v, want 0", got)
 	}
-	if got := levelSolve(&lv, CubeOwned, -1.0, 0.95); got != 1 {
+	if got := levelSolve(&lv, board.CubeOwned, -1.0, 0.95); got != 1 {
 		t.Errorf("above f(1): %v, want 1", got)
 	}
-	if got := levelSolve(&lv, CubeOwned, -1.0, 0.7); got != lv.cp {
+	if got := levelSolve(&lv, board.CubeOwned, -1.0, 0.7); got != lv.cp {
 		t.Errorf("at the breakpoint: %v, want %v", got, lv.cp)
 	}
 	flat := matchLevel{loseAvg: 0.5, winAvg: 0.9, cash: 0.5, cp: 0.4}
-	if got := levelSolve(&flat, CubeOwned, -1.0, 0.5); got != 0 {
+	if got := levelSolve(&flat, board.CubeOwned, -1.0, 0.5); got != 0 {
 		t.Errorf("flat piece: %v, want its left bound 0", got)
 	}
-	if got := levelSolve(&lv, CubeOwned, -1.0, math.NaN()); !math.IsNaN(got) {
+	if got := levelSolve(&lv, board.CubeOwned, -1.0, math.NaN()); !math.IsNaN(got) {
 		t.Errorf("NaN target: %v, want NaN", got)
 	}
 	bad := lv
 	bad.cash = math.NaN()
-	if got := levelSolve(&bad, CubeOwned, -1.0, 0.5); !math.IsNaN(got) {
+	if got := levelSolve(&bad, board.CubeOwned, -1.0, 0.5); !math.IsNaN(got) {
 		t.Errorf("NaN curve: %v, want NaN", got)
 	}
 }

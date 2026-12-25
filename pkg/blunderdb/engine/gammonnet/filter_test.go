@@ -5,6 +5,8 @@ package gammonnet
 import (
 	"math"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 func rankedEquities(eqs ...float64) []Candidate {
@@ -50,7 +52,7 @@ func TestFilterSurvivors(t *testing.T) {
 func TestFilterWidestRaisesPruneKeep(t *testing.T) {
 	cfg := DefaultConfig(2)
 	cfg.PruneK = 2
-	s := &Searcher{cfg: cfg, prune: &Network{}}
+	s := &Searcher{cfg: cfg, prune: &neural.Network{}}
 	want := cfg.Filter[2] + cfg.FilterExtra[2]
 	if got := s.pruneKeep(2); got != max(2, want) {
 		t.Errorf("pruneKeep(2) = %d, want %d", got, max(2, want))

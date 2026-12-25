@@ -2,7 +2,7 @@ package rollout
 
 import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // maxHalfMoves ends an untruncated game that has not finished — a
@@ -28,7 +28,7 @@ type cubeState struct {
 // skipFirstCube says its side on roll has already made the cube decision of
 // this turn — the "no double" branch of a cube rollout.
 type branch struct {
-	start         gammonnet.Position
+	start         board.Position
 	cube          cubeState
 	skipFirstCube bool
 }
@@ -68,7 +68,7 @@ type table struct {
 // outcome is one game of one branch.
 type outcome struct {
 	value   float64 // native, root's view, luck removed
-	chances [gammonnet.NumOutputs]float64
+	chances [board.NumOutputs]float64
 }
 
 // toRoot turns a native value from mover's view into the root's.
@@ -144,9 +144,9 @@ func (t *table) play(w player, b *branch, dice gameDice) (outcome, error) {
 				return outcome{}, err
 			}
 			switch v.action {
-			case gammonnet.DoubleTake:
+			case board.DoubleTake:
 				c = cubeState{value: c.value * 2, owner: int(1 - mover)}
-			case gammonnet.DoublePass:
+			case board.DoublePass:
 				return t.passed(mover, c, luck), nil
 			}
 		}
@@ -164,19 +164,19 @@ func (t *table) play(w player, b *branch, dice gameDice) (outcome, error) {
 }
 
 // rootChances turns a mover's distribution into the root's.
-func (t *table) rootChances(p *[gammonnet.NumOutputs]float32, mover uint8) [gammonnet.NumOutputs]float64 {
-	var out [gammonnet.NumOutputs]float64
+func (t *table) rootChances(p *[board.NumOutputs]float32, mover uint8) [board.NumOutputs]float64 {
+	var out [board.NumOutputs]float64
 	if mover == t.root {
 		for i := range out {
 			out[i] = float64(p[i])
 		}
 		return out
 	}
-	out[gammonnet.PWin] = 1 - float64(p[gammonnet.PWin])
-	out[gammonnet.PWinGammon] = float64(p[gammonnet.PLoseGammon])
-	out[gammonnet.PWinBackgammon] = float64(p[gammonnet.PLoseBackgammon])
-	out[gammonnet.PLoseGammon] = float64(p[gammonnet.PWinGammon])
-	out[gammonnet.PLoseBackgammon] = float64(p[gammonnet.PWinBackgammon])
+	out[board.PWin] = 1 - float64(p[board.PWin])
+	out[board.PWinGammon] = float64(p[board.PLoseGammon])
+	out[board.PWinBackgammon] = float64(p[board.PLoseBackgammon])
+	out[board.PLoseGammon] = float64(p[board.PWinGammon])
+	out[board.PLoseBackgammon] = float64(p[board.PWinBackgammon])
 	return out
 }
 
@@ -187,10 +187,10 @@ func (t *table) passed(mover uint8, c cubeState, luck float64) outcome {
 
 // terminal ends a finished game: its winner takes the stake times the cube,
 // gammons not counting under Jacoby while the cube is centred.
-func (t *table) terminal(p *gammonnet.Position, c cubeState, luck float64) outcome {
-	winner := gammonnet.White
-	if p.Off[gammonnet.Black] == gammonnet.NumCheckers {
-		winner = gammonnet.Black
+func (t *table) terminal(p *board.Position, c cubeState, luck float64) outcome {
+	winner := board.White
+	if p.Off[board.Black] == board.NumCheckers {
+		winner = board.Black
 	}
 	stake := stakeOf(p, winner)
 	if t.jacoby && c.owner == noOwner {
@@ -203,19 +203,19 @@ func (t *table) settle(winner, stake int, c cubeState, luck float64) outcome {
 	rootWins := winner == int(t.root)
 	var o outcome
 	if rootWins {
-		o.chances[gammonnet.PWin] = 1
+		o.chances[board.PWin] = 1
 		if stake >= 2 {
-			o.chances[gammonnet.PWinGammon] = 1
+			o.chances[board.PWinGammon] = 1
 		}
 		if stake >= 3 {
-			o.chances[gammonnet.PWinBackgammon] = 1
+			o.chances[board.PWinBackgammon] = 1
 		}
 	} else {
 		if stake >= 2 {
-			o.chances[gammonnet.PLoseGammon] = 1
+			o.chances[board.PLoseGammon] = 1
 		}
 		if stake >= 3 {
-			o.chances[gammonnet.PLoseBackgammon] = 1
+			o.chances[board.PLoseBackgammon] = 1
 		}
 	}
 	points := stake * c.value
@@ -243,26 +243,26 @@ func (t *table) mwcAfter(points int, rootWins bool) float64 {
 }
 
 // over reports a finished game.
-func over(p *gammonnet.Position) bool {
-	return p.Off[gammonnet.White] == gammonnet.NumCheckers || p.Off[gammonnet.Black] == gammonnet.NumCheckers
+func over(p *board.Position) bool {
+	return p.Off[board.White] == board.NumCheckers || p.Off[board.Black] == board.NumCheckers
 }
 
 // homeLow is the first index of colour's home board: White bears off
-// towards index 0, Black towards 23 (gammonnet.Position).
+// towards index 0, Black towards 23 (board.Position).
 func homeLow(colour int) int {
-	if colour == gammonnet.White {
+	if colour == board.White {
 		return 0
 	}
 	return 18
 }
 
 // owns reports colour's checkers on board index i.
-func owns(p *gammonnet.Position, colour, i int) int {
+func owns(p *board.Position, colour, i int) int {
 	n := int(p.Points[i])
-	if colour == gammonnet.White && n > 0 {
+	if colour == board.White && n > 0 {
 		return n
 	}
-	if colour == gammonnet.Black && n < 0 {
+	if colour == board.Black && n < 0 {
 		return -n
 	}
 	return 0
@@ -272,7 +272,7 @@ func owns(p *gammonnet.Position, colour, i int) int {
 // borne off any checker loses a single game; otherwise a checker on the bar
 // or in the winner's home board makes it a backgammon, and anything else a
 // gammon.
-func stakeOf(p *gammonnet.Position, winner int) int {
+func stakeOf(p *board.Position, winner int) int {
 	loser := 1 - winner
 	if p.Off[loser] > 0 {
 		return 1
@@ -291,12 +291,12 @@ func stakeOf(p *gammonnet.Position, winner int) int {
 
 // homeBoard is colour's one-sided bearoff board (home[i] on its (i+1)-point)
 // and whether every checker it has left is there.
-func homeBoard(p *gammonnet.Position, colour int) (home [6]int, allHome bool) {
+func homeBoard(p *board.Position, colour int) (home [6]int, allHome bool) {
 	if p.Bar[colour] > 0 {
 		return home, false
 	}
 	low := homeLow(colour)
-	for i := 0; i < gammonnet.NumPoints; i++ {
+	for i := 0; i < board.NumPoints; i++ {
 		n := owns(p, colour, i)
 		if n == 0 {
 			continue
@@ -304,7 +304,7 @@ func homeBoard(p *gammonnet.Position, colour int) (home [6]int, allHome bool) {
 		if i < low || i >= low+6 {
 			return home, false
 		}
-		if colour == gammonnet.White {
+		if colour == board.White {
 			home[i] = n
 		} else {
 			home[23-i] = n

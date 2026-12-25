@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
@@ -98,10 +99,10 @@ func TestBearoffFloorMeasure(t *testing.T) {
 	states := []struct {
 		name string
 		rc   race.CubeState
-		gn   CubeOwner
+		gn   board.CubeOwner
 	}{
-		{"centered", race.CubeCentered, CubeCentred},
-		{"owned", race.CubeOwned, CubeOwned},
+		{"centered", race.CubeCentered, board.CubeCentred},
+		{"owned", race.CubeOwned, board.CubeOwned},
 	}
 
 	for ply := 0; ply <= maxPly; ply++ {
@@ -128,9 +129,9 @@ func TestBearoffFloorMeasure(t *testing.T) {
 				money := race.MoneyFromEntry(s.entry, st.rc)
 				rows = append(rows, floorRow{
 					pExact:   s.entry.WinProb,
-					pGN:      float64(probs[PWin]),
+					pGN:      float64(probs[board.PWin]),
 					cubeless: s.entry.Cubeless,
-					cubelGN:  float64(moneyEquity(&probs)),
+					cubelGN:  float64(board.MoneyEquity(&probs)),
 					ndExact:  money.NoDouble,
 					dtExact:  money.DoubleTake,
 					dpExact:  money.DoublePass,
@@ -156,7 +157,7 @@ type floorRow struct {
 	ndExact, dtExact, dpExact float64
 	ndGN, dtGN, dpGN          float64
 	vExact                    race.Verdict
-	vGN                       CubeAction
+	vGN                       board.CubeAction
 	checkers                  int
 	us, them                  [6]int
 }
@@ -171,35 +172,35 @@ func sum6(h [6]int) int {
 
 // exactValue is the exact equity of an action, opponent replying optimally
 // to a double (takes iff DT < DP). TooGood is "play on" = ND.
-func (r floorRow) exactValue(a CubeAction) float64 {
+func (r floorRow) exactValue(a board.CubeAction) float64 {
 	switch a {
-	case DoubleTake, DoublePass:
+	case board.DoubleTake, board.DoublePass:
 		return math.Min(r.dtExact, r.dpExact)
 	default:
 		return r.ndExact
 	}
 }
 
-func (r floorRow) exactAction() CubeAction {
+func (r floorRow) exactAction() board.CubeAction {
 	switch r.vExact {
 	case race.VerdictDoubleTake:
-		return DoubleTake
+		return board.DoubleTake
 	case race.VerdictDoublePass:
-		return DoublePass
+		return board.DoublePass
 	default:
-		return NoDouble
+		return board.NoDouble
 	}
 }
 
-func actionName(a CubeAction) string {
+func actionName(a board.CubeAction) string {
 	switch a {
-	case NoDouble:
+	case board.NoDouble:
 		return "ND"
-	case DoubleTake:
+	case board.DoubleTake:
 		return "DT"
-	case DoublePass:
+	case board.DoublePass:
 		return "DP"
-	case TooGood:
+	case board.TooGood:
 		return "TG"
 	}
 	return "?"
@@ -227,7 +228,7 @@ func formatFloorReport(label string, rows []floorRow) string {
 	type worstCase struct {
 		cost float64
 		r    floorRow
-		gn   CubeAction
+		gn   board.CubeAction
 	}
 	var worst []worstCase
 	for _, r := range rows {
@@ -238,12 +239,12 @@ func formatFloorReport(label string, rows []floorRow) string {
 		ex := r.exactAction()
 		gnRaw := r.vGN
 		gn := gnRaw
-		if gn == TooGood {
-			gn = NoDouble
+		if gn == board.TooGood {
+			gn = board.NoDouble
 		}
 		// Double / no double: the mover's decision.
-		exD := ex != NoDouble
-		gnD := gn != NoDouble
+		exD := ex != board.NoDouble
+		gnD := gn != board.NoDouble
 		c := r.exactValue(ex) - r.exactValue(gn)
 		if c < 0 {
 			c = 0 // quantisation ties

@@ -9,6 +9,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // The roll map: for a position where a player is about to roll, what each of
@@ -102,7 +104,7 @@ func (c *MapCache) RollMap(ctx context.Context, scope string, pos domain.Positio
 // map prefetched to a shallower depth serves the one later asked at ply.
 func (c *MapCache) rollMap(ctx context.Context, scope string, pos domain.Position, met *engine.MET, ply, pruneK, upTo int, exec CellExec, onRow RollMapRowFunc) (RollMap, error) {
 	if IsResponsePosition(&pos) {
-		return RollMap{}, fmt.Errorf("%w: a take/pass decision has no rolls", ErrNotEvaluable)
+		return RollMap{}, fmt.Errorf("%w: a take/pass decision has no rolls", errNotEvaluable)
 	}
 	if ply < 0 || ply > MaxPly {
 		return RollMap{}, fmt.Errorf("gammonnet: ply %d is outside 0-%d", ply, MaxPly)
@@ -135,7 +137,7 @@ func (c *MapCache) rollMap(ctx context.Context, scope string, pos domain.Positio
 			mu.Lock()
 			defer mu.Unlock()
 			if err != nil {
-				if firstErr == nil && !IsCanceled(err) {
+				if firstErr == nil && !cores.IsCanceled(err) {
 					firstErr = err
 				}
 				return
@@ -228,8 +230,8 @@ func PositionAfterPlay(pos domain.Position, d1, d2 int, move string) (domain.Pos
 
 // hasCubeAccess: the roller may double — the cube is theirs or centred, and
 // this is not the Crawford game.
-func hasCubeAccess(owner CubeOwner, state *MatchState) bool {
-	if owner == CubeOpponent {
+func hasCubeAccess(owner board.CubeOwner, state *board.MatchState) bool {
+	if owner == board.CubeOpponent {
 		return false
 	}
 	return state == nil || !state.Crawford
@@ -238,10 +240,10 @@ func hasCubeAccess(owner CubeOwner, state *MatchState) bool {
 // rollMapJob is what every row of one phase shares.
 type rollMapJob struct {
 	pos    domain.Position
-	gnPos  Position
+	gnPos  board.Position
 	cfg    SearchConfig
-	state  *MatchState
-	scale  EquityScale
+	state  *board.MatchState
+	scale  board.EquityScale
 	access bool
 	rolls  [NumRolls]diceRoll
 }
@@ -249,20 +251,20 @@ type rollMapJob struct {
 // newRollMapJob is the shared part of pos's rows, configured at ply.
 func newRollMapJob(pos domain.Position, met *engine.MET, ply, pruneK int) (rollMapJob, error) {
 	pos.Dice = [2]int{0, 0}
-	gnPos, err := FromDomain(&pos)
+	gnPos, err := board.FromDomain(&pos)
 	if err != nil {
 		return rollMapJob{}, err
 	}
-	if gnPos.isOver() {
-		return rollMapJob{}, fmt.Errorf("%w: the game is over", ErrNotEvaluable)
+	if gnPos.IsOver() {
+		return rollMapJob{}, fmt.Errorf("%w: the game is over", errNotEvaluable)
 	}
 	cfg, state, err := ConfigForPositionMET(&pos, met, ply, pruneK)
 	if err != nil {
 		return rollMapJob{}, err
 	}
-	scale, ok := NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
-		return rollMapJob{}, fmt.Errorf("%w: no equity referential at score %v", ErrNotEvaluable, pos.Score)
+		return rollMapJob{}, fmt.Errorf("%w: no equity referential at score %v", errNotEvaluable, pos.Score)
 	}
 	return rollMapJob{pos: pos, gnPos: gnPos, cfg: cfg, state: state, scale: scale, access: hasCubeAccess(cfg.CubeOwner, state), rolls: buildRolls()}, nil
 }
@@ -288,7 +290,7 @@ func (j *rollMapJob) row(ctx context.Context, i int, s *Searcher, pruneK int) (R
 	}
 	defer s.BindContext(ctx)()
 
-	var child *MatchState
+	var child *board.MatchState
 	if j.state != nil {
 		c := j.state.Swap()
 		child = &c
@@ -297,8 +299,8 @@ func (j *rollMapJob) row(ctx context.Context, i int, s *Searcher, pruneK int) (R
 
 	// after is the position the opponent rolls from; afterProbs, once known,
 	// its 0-ply distribution from the opponent's side.
-	var after Position
-	var afterProbs *[NumOutputs]float32
+	var after board.Position
+	var afterProbs *[board.NumOutputs]float32
 
 	n, err := s.Plays(&j.gnPos, d1, d2, s.scratch())
 	switch {
@@ -309,7 +311,7 @@ func (j *rollMapJob) row(ctx context.Context, i int, s *Searcher, pruneK int) (R
 		// the search gives it, as its own roll loop does.
 		row.Dance = true
 		after = j.gnPos
-		after.swapTurn()
+		after.SwapTurn()
 		v, ok := s.positionEquity(&after, depth, 0, child, theirOwner)
 		if !ok {
 			return row, j.failure(s)
@@ -344,9 +346,9 @@ func (j *rollMapJob) row(ctx context.Context, i int, s *Searcher, pruneK int) (R
 // distribution is searched one ply short of the row (the network's answer at
 // 0- and 1-ply, already at hand for a play), which keeps the map at the cost
 // of its plays. ok is false where the model declines the decision.
-func (j *rollMapJob) marketLost(s *Searcher, after *Position, known *[NumOutputs]float32, depth int, child *MatchState, theirOwner CubeOwner) (lost, ok bool, err error) {
+func (j *rollMapJob) marketLost(s *Searcher, after *board.Position, known *[board.NumOutputs]float32, depth int, child *board.MatchState, theirOwner board.CubeOwner) (lost, ok bool, err error) {
 	probsDepth := max(depth-1, 0)
-	var theirs [NumOutputs]float32
+	var theirs [board.NumOutputs]float32
 	if known != nil && probsDepth == 0 {
 		theirs = *known
 	} else {
@@ -368,9 +370,9 @@ func (j *rollMapJob) marketLost(s *Searcher, after *Position, known *[NumOutputs
 // player keeping the cube for the gammon, not one the opponent has fled.
 func losesMarket(dec Decision) bool {
 	switch dec.Action {
-	case DoublePass:
+	case board.DoublePass:
 		return true
-	case TooGood:
+	case board.TooGood:
 		return dec.EquityDoubleTake > dec.EquityDoublePass
 	}
 	return false
@@ -379,7 +381,7 @@ func losesMarket(dec Decision) bool {
 // failure names why a search returned nothing: cancelled, or broken.
 func (j *rollMapJob) failure(s *Searcher) error {
 	if s.stopped() {
-		return ErrCanceled
+		return cores.ErrCanceled
 	}
 	return errors.New("gammonnet: the position could not be evaluated")
 }

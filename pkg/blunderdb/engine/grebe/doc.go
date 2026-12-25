@@ -28,11 +28,11 @@
 // # The arithmetic
 //
 // The reference is C++ in float32, and the port keeps its operations and their
-// order. Its forward pass is gammonnet's arithmetic, whose features are the same
+// order. Its forward pass is neural's arithmetic, whose features are the same
 // bits but which starts each sum from the bias where the reference adds the
 // bias last; that is why equities agree to a tolerance rather than to the bit
 // (reference_test.go states it). With AVX2 a kernel of the package's own runs
-// it faster to the same bits (tiles.go); elsewhere gammonnet's runs.
+// it faster to the same bits (tiles.go); elsewhere neural's runs.
 // Every product that is summed is rounded on its own, float32(a*b), so that no
 // platform fuses it (ADR-0106).
 //

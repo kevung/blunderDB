@@ -62,7 +62,7 @@ jobs:
           - { pkg: ./pkg/blunderdb/engine, target: FuzzDecodeAnalysisFromStorage }
           - { pkg: ./pkg/blunderdb/engine, target: FuzzUnmarshalAnalysisBinary }
           - { pkg: ./pkg/blunderdb/ingest, target: FuzzBGFApplyCheckerMove }
-          - { pkg: ./pkg/blunderdb/engine/gammonnet, target: FuzzLoadBGNN }
+          - { pkg: ./pkg/blunderdb/engine/neural, target: FuzzLoadBGNN }
           - { pkg: ./pkg/blunderdb/engine/gammonnet, target: FuzzDecide }
           - { pkg: ./pkg/blunderdb/domain, target: FuzzDecodeOGID }
           - { pkg: ./pkg/blunderdb/searchquery, target: FuzzParse }
@@ -214,7 +214,7 @@ jobs:
       - name: Kernel identity, full sweep, NEON forced
         env:
           BLUNDERDB_GAMMONNET_KERNEL: neon
-        run: go test -count=1 -run 'TestKernel|TestDenseKernelsAgree|TestNEON' -v -timeout 600s ./pkg/blunderdb/engine/gammonnet/
+        run: go test -count=1 -run 'TestKernel|TestDenseKernelsAgree|TestNEON' -v -timeout 600s ./pkg/blunderdb/engine/neural/
         shell: bash
 
       - name: Install benchstat
@@ -226,7 +226,7 @@ jobs:
           set -euo pipefail
           for k in go neon; do
             BLUNDERDB_GAMMONNET_KERNEL=$k go test -run '^$' -bench 'BenchmarkEvaluateBatchKernel' \
-              -count=6 -benchtime=1s ./pkg/blunderdb/engine/gammonnet/ > "bench-$k.txt"
+              -count=6 -benchtime=1s ./pkg/blunderdb/engine/neural/ > "bench-$k.txt"
           done
           benchstat go=bench-go.txt neon=bench-neon.txt | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

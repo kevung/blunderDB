@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -66,7 +67,7 @@ func TestTranscriptionCandidates_NeverWaitsForACore(t *testing.T) {
 			t.Fatalf("enter die: %v", err)
 		}
 	}
-	for range gammonnet.ProcessCores().Cap() {
+	for range cores.Process().Cap() {
 		release := gammonnet.HoldCore()
 		defer release()
 	}

@@ -14,6 +14,9 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // TestProbeVisibleLatencyUnderBatch mesure le délai entre la demande d'un
@@ -30,10 +33,10 @@ func TestProbeVisibleLatencyUnderBatch(t *testing.T) {
 	p := openingPosition(t)
 	reps := 6
 	width := runtime.GOMAXPROCS(0)
-	fmt.Printf("noyau %s, GOMAXPROCS=%d, %d répétitions\n\n", KernelName(), width, reps)
+	fmt.Printf("noyau %s, GOMAXPROCS=%d, %d répétitions\n\n", neural.KernelName(), width, reps)
 
 	for _, claim := range []bool{false, true} {
-		c := NewCores(width)
+		c := cores.New(width)
 		var stop atomic.Bool
 		var wg sync.WaitGroup
 		for range width {

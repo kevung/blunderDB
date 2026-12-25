@@ -7,6 +7,9 @@ import (
 	"math"
 	"os"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // TestAlternateNetworkParityAgainstReference holds AlternateNetwork to the C
@@ -25,22 +28,22 @@ func TestAlternateNetworkParityAgainstReference(t *testing.T) {
 		t.Fatal("reference16_alternate.bin: unexpected magic")
 	}
 	count := int(binary.LittleEndian.Uint32(raw[4:]))
-	if count != ref.count || int(binary.LittleEndian.Uint32(raw[8:])) != NumOutputs || len(raw) != 12+4*count*NumOutputs {
+	if count != ref.count || int(binary.LittleEndian.Uint32(raw[8:])) != board.NumOutputs || len(raw) != 12+4*count*board.NumOutputs {
 		t.Fatalf("reference16_alternate.bin: shape does not match reference16.bin")
 	}
 	net, err := AlternateNetwork()
 	if err != nil {
 		t.Fatal(err)
 	}
-	ev := NewEvaluator(net)
-	var probs [NumOutputs]float32
+	ev := neural.NewEvaluator(net)
+	var probs [board.NumOutputs]float32
 	var worst float64
 	for i := 0; i < count; i++ {
-		if err := ev.Evaluate(ref.features[i*NumFeatures:(i+1)*NumFeatures], &probs); err != nil {
+		if err := ev.Evaluate(ref.features[i*neural.NumFeatures:(i+1)*neural.NumFeatures], &probs); err != nil {
 			t.Fatal(err)
 		}
-		for k := 0; k < NumOutputs; k++ {
-			want := math.Float32frombits(binary.LittleEndian.Uint32(raw[12+4*(i*NumOutputs+k):]))
+		for k := 0; k < board.NumOutputs; k++ {
+			want := math.Float32frombits(binary.LittleEndian.Uint32(raw[12+4*(i*board.NumOutputs+k):]))
 			worst = math.Max(worst, math.Abs(float64(probs[k])-float64(want)))
 		}
 	}

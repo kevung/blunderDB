@@ -4,7 +4,7 @@
 // normalised by the cube before the double; the second prices the same game at
 // twice the stake, which is twice the first at money and not at a match score.
 //
-// The arithmetic is gammonnet.EquityScale.CubelessEquities, restated on
+// The arithmetic is board.EquityScale.CubelessEquities, restated on
 // engine.MET alone: the storage and ingest layers price equities already found,
 // and need no network to. The two are held equal by a test.
 package cubeless

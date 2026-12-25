@@ -8,7 +8,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 	"github.com/kevung/blunderdb/pkg/blunderdb/maintenance"
 )
@@ -202,7 +202,7 @@ func TestVisibleComputation_RolloutListedAsYielded(t *testing.T) {
 // The cores in use reach the listener after a change, and the last state is
 // never lost however fast the tokens move.
 func TestWatchCores_SendsTheLastCount(t *testing.T) {
-	c := gammonnet.NewCores(3)
+	c := cores.New(3)
 	got := make(chan JobCores, 16)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

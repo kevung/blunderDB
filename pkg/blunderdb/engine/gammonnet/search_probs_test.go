@@ -10,10 +10,11 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 func TestInvertProbsIsAnInvolution(t *testing.T) {
-	in := [NumOutputs]float32{0.6, 0.2, 0.05, 0.1, 0.02}
+	in := [board.NumOutputs]float32{0.6, 0.2, 0.05, 0.1, 0.02}
 	once := invertProbs(&in)
 	twice := invertProbs(&once)
 	for i := range in {
@@ -47,12 +48,12 @@ func TestProbsMoneyEquityMatchesPositionEquity(t *testing.T) {
 				onRoll = domain.Black
 			}
 			b := randomBoard(rng, onRoll)
-			pos, err := FromDomain(&b)
-			if err != nil || pos.isOver() {
+			pos, err := board.FromDomain(&b)
+			if err != nil || pos.IsOver() {
 				continue
 			}
 
-			wantEquity, ok := s.positionEquity(&pos, cfg.Ply, 0, nil, CubeCentred)
+			wantEquity, ok := s.positionEquity(&pos, cfg.Ply, 0, nil, board.CubeCentred)
 			if !ok {
 				t.Fatalf("ply=%d: positionEquity refused", ply)
 			}
@@ -61,7 +62,7 @@ func TestProbsMoneyEquityMatchesPositionEquity(t *testing.T) {
 			if !ok {
 				t.Fatalf("ply=%d: Probs refused", ply)
 			}
-			gotEquity := float64(moneyEquity(&probs))
+			gotEquity := float64(board.MoneyEquity(&probs))
 
 			if math.Abs(gotEquity-wantEquity) > 1e-4 {
 				t.Errorf("ply=%d trial=%d: moneyEquity(Probs(pos))=%v, positionEquity(pos)=%v (Δ=%v)",
@@ -74,19 +75,19 @@ func TestProbsMoneyEquityMatchesPositionEquity(t *testing.T) {
 // randomTerminalPosition builds a finished game at a random stake: plain,
 // gammon, or backgammon via the bar. Turn names the loser, matching the
 // convention terminalEquity and terminalProbs both document.
-func randomTerminalPosition(rng *rand.Rand) Position {
-	winner := White
+func randomTerminalPosition(rng *rand.Rand) board.Position {
+	winner := board.White
 	if rng.Intn(2) == 1 {
-		winner = Black
+		winner = board.Black
 	}
-	loser := Black
-	if winner == Black {
-		loser = White
+	loser := board.Black
+	if winner == board.Black {
+		loser = board.White
 	}
 
-	var p Position
+	var p board.Position
 	p.Turn = uint8(loser)
-	p.Off[winner] = NumCheckers
+	p.Off[winner] = board.NumCheckers
 	switch rng.Intn(3) {
 	case 0:
 		p.Off[loser] = 1 // plain: the loser has borne off at least once
@@ -106,7 +107,7 @@ func TestTerminalProbsMatchesTerminalEquity(t *testing.T) {
 	for i := 0; i < 20; i++ {
 		p := randomTerminalPosition(rng)
 		probs := terminalProbs(&p)
-		got := float64(moneyEquity(&probs))
+		got := float64(board.MoneyEquity(&probs))
 		want := terminalEquity(&p)
 		if math.Abs(got-want) > 1e-6 {
 			t.Errorf("trial %d: moneyEquity(terminalProbs)=%v, terminalEquity=%v", i, got, want)
@@ -164,13 +165,13 @@ func BenchmarkProbsParallel2Ply(b *testing.B) {
 	}
 }
 
-func probsBenchPosition() (Position, error) {
+func probsBenchPosition() (board.Position, error) {
 	dp, err := domain.DecodeXGID(openingXGID)
 	if err != nil {
-		return Position{}, err
+		return board.Position{}, err
 	}
 	dp.PlayerOnRoll = domain.White
-	return FromDomain(&dp)
+	return board.FromDomain(&dp)
 }
 
 // TestShallowQueryOnDeepParallelSearcherIsBitIdentical holds the two root
@@ -194,7 +195,7 @@ func TestShallowQueryOnDeepParallelSearcherIsBitIdentical(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := make([]Candidate, MaxPlays)
+	want := make([]Candidate, board.MaxPlays)
 	pw := p
 	nWant, err := serial1.Plays(&pw, 3, 1, want)
 	if err != nil {
@@ -227,7 +228,7 @@ func TestShallowQueryOnDeepParallelSearcherIsBitIdentical(t *testing.T) {
 				t.Fatal(err)
 			}
 			par1 = par1.WithWorkers(nw)
-			out := make([]Candidate, MaxPlays)
+			out := make([]Candidate, board.MaxPlays)
 			pg := p
 			n, err := par1.Plays(&pg, 3, 1, out)
 			if err != nil {

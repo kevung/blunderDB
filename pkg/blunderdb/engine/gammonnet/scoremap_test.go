@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // scoreMapChecker: the opening 3-1 at 3-away/5-away in a 9-point match.
@@ -97,7 +99,7 @@ func TestScoreMap_UnreachableCubeIsRefused(t *testing.T) {
 		if c.Refused != wantRefused {
 			t.Errorf("%d/%d: refused %v (%s), want %v", c.AwayOnRoll, c.AwayOpponent, c.Refused, c.Reason, wantRefused)
 		}
-		if c.Refused && !strings.Contains(c.Reason, ErrNotEvaluable.Error()) {
+		if c.Refused && !strings.Contains(c.Reason, board.ErrNotEvaluable.Error()) {
 			t.Errorf("%d/%d: reason %q does not name a refusal", c.AwayOnRoll, c.AwayOpponent, c.Reason)
 		}
 		// The interface words the reason from its code, in its own language.
@@ -117,7 +119,7 @@ func TestScoreMap_UnreachableCubeIsRefused(t *testing.T) {
 // The refinement starts at the position's own score and moves outwards.
 func TestScoreMap_RefinesFromThePositionsScore(t *testing.T) {
 	pos := decodeXGIDForTest(t, scoreMapCheckerXGID)
-	state, ok := MatchStateFromPosition(&pos)
+	state, ok := board.MatchStateFromPosition(&pos)
 	if !ok {
 		t.Fatal("no match state")
 	}
@@ -161,7 +163,7 @@ func TestScoreMap_Refusals(t *testing.T) {
 	}
 	dance := decodeXGIDForTest(t, allDanceXGID)
 	dance.Dice = [2]int{6, 6}
-	if _, err := ComputeScoreMap(context.Background(), dance, nil, 5, 0, 0, LocalExec(2, 0, 0), nil); !errors.Is(err, ErrNotEvaluable) {
+	if _, err := ComputeScoreMap(context.Background(), dance, nil, 5, 0, 0, LocalExec(2, 0, 0), nil); !errors.Is(err, board.ErrNotEvaluable) {
 		t.Fatalf("a dance: err = %v", err)
 	}
 }
@@ -221,7 +223,7 @@ func TestScoreMap_ResponsePositionIsTheDoublersDecision(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	doubler, err := ComputeCubeMatrix(context.Background(), DoublerPosition(pos), 5, 0, 0, 2)
+	doubler, err := ComputeCubeMatrix(context.Background(), board.DoublerPosition(pos), 5, 0, 0, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +250,7 @@ func TestScoreMap_ResponsePositionIsTheDoublersDecision(t *testing.T) {
 	}
 
 	// At the position's own score, the cell is the Eval panel's verdict.
-	state, ok := MatchStateFromPosition(&pos)
+	state, ok := board.MatchStateFromPosition(&pos)
 	if !ok {
 		t.Fatal("no match state")
 	}

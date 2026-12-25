@@ -3,6 +3,7 @@ package rollout
 import (
 	"fmt"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -25,29 +26,29 @@ func newGammonNetPlayer(t *table) (player, error) {
 	if err != nil {
 		return nil, err
 	}
-	w := &gammonNetPlayer{t: t, policy: policy, luck: luck, cands: make([]gammonnet.Candidate, gammonnet.MaxPlays)}
+	w := &gammonNetPlayer{t: t, policy: policy, luck: luck, cands: make([]gammonnet.Candidate, board.MaxPlays)}
 	if t.exact {
 		w.bearoff = race.Resolve()
 	}
 	return w, nil
 }
 
-func (t *table) ownerView(c cubeState, mover uint8) gammonnet.CubeOwner {
+func (t *table) ownerView(c cubeState, mover uint8) board.CubeOwner {
 	switch c.owner {
 	case noOwner:
-		return gammonnet.CubeCentred
+		return board.CubeCentred
 	case int(mover):
-		return gammonnet.CubeOwned
+		return board.CubeOwned
 	}
-	return gammonnet.CubeOpponent
+	return board.CubeOpponent
 }
 
 // state is the match as mover sees it at cube c; nil in money play.
-func (t *table) state(c cubeState, mover uint8) *gammonnet.MatchState {
+func (t *table) state(c cubeState, mover uint8) *board.MatchState {
 	if !t.match {
 		return nil
 	}
-	return &gammonnet.MatchState{AwayOnRoll: t.away[mover], AwayOpponent: t.away[1-mover], Cube: c.value, Crawford: t.crawford}
+	return &board.MatchState{AwayOnRoll: t.away[mover], AwayOpponent: t.away[1-mover], Cube: c.value, Crawford: t.crawford}
 }
 
 // fromSearch turns a search value (money points per cube, or 2×MWC−1) into
@@ -80,7 +81,7 @@ func (t *table) configure(s *gammonnet.Searcher, ply int, c cubeState, mover uin
 
 // decide is mover's cube decision on probs, and the native value of the
 // position to mover once it is taken. noDouble forces the no-double value.
-func (t *table) decide(probs *[gammonnet.NumOutputs]float32, c cubeState, mover uint8, noDouble bool) (gammonnet.CubeAction, float64) {
+func (t *table) decide(probs *[board.NumOutputs]float32, c cubeState, mover uint8, noDouble bool) (board.CubeAction, float64) {
 	owner := t.ownerView(c, mover)
 	st := t.state(c, mover)
 	eff := gammonnet.DefaultEfficiency(owner)
@@ -88,27 +89,27 @@ func (t *table) decide(probs *[gammonnet.NumOutputs]float32, c cubeState, mover 
 	// would have to carry a 4c then 8c cube through a two-answer exchange the
 	// game loop does not model, so a rollout's double/take is without beaver
 	// even under has_beaver.
-	d, ok := gammonnet.Decide(probs, owner, st, eff, t.jacoby && owner == gammonnet.CubeCentred)
+	d, ok := gammonnet.Decide(probs, owner, st, eff, t.jacoby && owner == board.CubeCentred)
 	if !ok {
 		// A cube the model cannot price (beyond its horizon) is held dead.
 		if v, ok := gammonnet.Value(probs, owner, st, eff); ok {
-			return gammonnet.NoDouble, t.fromSearch(v)
+			return board.NoDouble, t.fromSearch(v)
 		}
-		return gammonnet.NoDouble, t.fromSearch(gammonnet.CubelessValue(probs, st))
+		return board.NoDouble, t.fromSearch(board.CubelessValue(probs, st))
 	}
 	if noDouble || !t.canDouble(c, mover) {
-		return gammonnet.NoDouble, d.EquityNoDouble
+		return board.NoDouble, d.EquityNoDouble
 	}
 	switch d.Action {
-	case gammonnet.DoubleTake:
+	case board.DoubleTake:
 		return d.Action, d.EquityDoubleTake
-	case gammonnet.DoublePass:
+	case board.DoublePass:
 		return d.Action, d.EquityDoublePass
 	}
 	return d.Action, d.EquityNoDouble
 }
 
-func (w *gammonNetPlayer) cube(p *gammonnet.Position, c cubeState, noDouble bool) (worth, error) {
+func (w *gammonNetPlayer) cube(p *board.Position, c cubeState, noDouble bool) (worth, error) {
 	t, mover := w.t, p.Turn
 	if err := t.configure(w.policy, t.settings.Ply, c, mover); err != nil {
 		return worth{}, err
@@ -121,7 +122,7 @@ func (w *gammonNetPlayer) cube(p *gammonnet.Position, c cubeState, noDouble bool
 	return worth{action: action, value: v, probs: probs}, nil
 }
 
-func (w *gammonNetPlayer) roll(p *gammonnet.Position, c cubeState, d1, d2 int) (mean, actual float64, next gammonnet.Position, err error) {
+func (w *gammonNetPlayer) roll(p *board.Position, c cubeState, d1, d2 int) (mean, actual float64, next board.Position, err error) {
 	t, mover := w.t, p.Turn
 	if err := t.configure(w.luck, 0, c, mover); err != nil {
 		return 0, 0, next, err
@@ -154,7 +155,7 @@ func (w *gammonNetPlayer) roll(p *gammonnet.Position, c cubeState, d1, d2 int) (
 // (d1, d2), best the 0-ply play for (d1, d2) and moved false on a dance. The
 // rolls are summed in a fixed order, so the mean is the same bit for bit
 // wherever it is computed.
-func (w *gammonNetPlayer) rollLuck(pos *gammonnet.Position, c cubeState, d1, d2 int) (mean, actual float64, best gammonnet.Position, moved bool, err error) {
+func (w *gammonNetPlayer) rollLuck(pos *board.Position, c cubeState, d1, d2 int) (mean, actual float64, best board.Position, moved bool, err error) {
 	t := w.t
 	hi, lo := d1, d2
 	if lo > hi {
@@ -166,7 +167,7 @@ func (w *gammonNetPlayer) rollLuck(pos *gammonnet.Position, c cubeState, d1, d2 
 		for b := 1; b <= a; b++ {
 			n, err := w.luck.Plays(pos, a, b, w.cands)
 			if err != nil {
-				return 0, 0, gammonnet.Position{}, false, err
+				return 0, 0, board.Position{}, false, err
 			}
 			var v float64
 			if n > 0 {
@@ -174,7 +175,7 @@ func (w *gammonNetPlayer) rollLuck(pos *gammonnet.Position, c cubeState, d1, d2 
 			} else {
 				if !danceKnown {
 					if danceValue, err = w.danceValue(pos, c); err != nil {
-						return 0, 0, gammonnet.Position{}, false, err
+						return 0, 0, board.Position{}, false, err
 					}
 					danceKnown = true
 				}
@@ -198,7 +199,7 @@ func (w *gammonNetPlayer) rollLuck(pos *gammonnet.Position, c cubeState, d1, d2 
 
 // danceValue is the native value, to the mover, of passing: the opponent's
 // 0-ply cubeful value of the same board, negated.
-func (w *gammonNetPlayer) danceValue(pos *gammonnet.Position, c cubeState) (float64, error) {
+func (w *gammonNetPlayer) danceValue(pos *board.Position, c cubeState) (float64, error) {
 	t := w.t
 	passed := *pos
 	passed.Turn = 1 - pos.Turn
@@ -210,7 +211,7 @@ func (w *gammonNetPlayer) danceValue(pos *gammonnet.Position, c cubeState) (floa
 	owner := t.ownerView(c, opp)
 	v, ok := gammonnet.Value(&probs, owner, t.state(c, opp), gammonnet.DefaultEfficiency(owner))
 	if !ok {
-		v = gammonnet.CubelessValue(&probs, t.state(c, opp))
+		v = board.CubelessValue(&probs, t.state(c, opp))
 	}
 	if t.match {
 		return 1 - t.fromSearch(v), nil
@@ -222,9 +223,9 @@ func (w *gammonNetPlayer) danceValue(pos *gammonnet.Position, c cubeState) (floa
 // sides have borne a checker off (the table is gammonless, so only then is
 // it exact). Money play reads the table's cubeful equities; at a match score
 // the table's exact winning chance goes through the cube model.
-func (w *gammonNetPlayer) exact(p *gammonnet.Position, c cubeState, noDouble bool) (worth, bool, error) {
+func (w *gammonNetPlayer) exact(p *board.Position, c cubeState, noDouble bool) (worth, bool, error) {
 	t := w.t
-	if w.bearoff == nil || p.Off[gammonnet.White] == 0 || p.Off[gammonnet.Black] == 0 {
+	if w.bearoff == nil || p.Off[board.White] == 0 || p.Off[board.Black] == 0 {
 		return worth{}, false, nil
 	}
 	mover := p.Turn
@@ -237,7 +238,7 @@ func (w *gammonNetPlayer) exact(p *gammonnet.Position, c cubeState, noDouble boo
 	if err != nil {
 		return worth{}, false, nil
 	}
-	probs := [gammonnet.NumOutputs]float32{gammonnet.PWin: float32(e.WinProb)}
+	probs := [board.NumOutputs]float32{board.PWin: float32(e.WinProb)}
 
 	var v float64
 	if t.match {
@@ -251,12 +252,12 @@ func (w *gammonNetPlayer) exact(p *gammonnet.Position, c cubeState, noDouble boo
 // moneyBearoffValue is the exact money value, per unit of cube, of a
 // bearoff to the side on roll, its cube decision taken optimally unless
 // noDouble.
-func moneyBearoffValue(e race.Entry, owner gammonnet.CubeOwner, noDouble bool) float64 {
+func moneyBearoffValue(e race.Entry, owner board.CubeOwner, noDouble bool) float64 {
 	state := race.CubeCentered
 	switch owner {
-	case gammonnet.CubeOwned:
+	case board.CubeOwned:
 		state = race.CubeOwned
-	case gammonnet.CubeOpponent:
+	case board.CubeOpponent:
 		return e.Against
 	}
 	m := race.MoneyFromEntry(e, state)

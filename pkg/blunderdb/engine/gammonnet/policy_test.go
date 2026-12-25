@@ -11,6 +11,8 @@ import (
 	"math"
 	"os"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // testdata/policy_reference16.bin is gammonNet's reference corpus for the
@@ -36,9 +38,9 @@ type policyCase struct {
 	want  PolicyAction
 }
 
-func readPolicyPosition(b []byte) Position {
-	var p Position
-	for i := 0; i < NumPoints; i++ {
+func readPolicyPosition(b []byte) board.Position {
+	var p board.Position
+	for i := 0; i < board.NumPoints; i++ {
 		p.Points[i] = int8(b[i])
 	}
 	p.Bar = [2]uint8{b[24], b[25]}
@@ -77,7 +79,7 @@ func readPolicyCorpus(t *testing.T) []policyCase {
 			D1:           int(i32(r, 40)),
 			D2:           int(i32(r, 44)),
 			Cube:         int(i32(r, 48)),
-			CubeOwner:    CubeOwner(i32(r, 52)),
+			CubeOwner:    board.CubeOwner(i32(r, 52)),
 			Jacoby:       i32(r, 56) != 0,
 			UseMatch:     i32(r, 60) != 0,
 			AwayOnRoll:   int(i32(r, 64)),
@@ -95,7 +97,7 @@ func readPolicyCorpus(t *testing.T) []policyCase {
 		}
 		c.want.Play.NumMoves = int(i32(r, 96))
 		for m := 0; m < c.want.Play.NumMoves; m++ {
-			c.want.Play.Moves[m] = Move{From: int8(r[100+2*m]), To: int8(r[101+2*m])}
+			c.want.Play.Moves[m] = board.Move{From: int8(r[100+2*m]), To: int8(r[101+2*m])}
 		}
 		if c.want.Kind == ActionMove && c.rc == 0 {
 			c.want.Play.Result = readPolicyPosition(r[108:137])
@@ -184,7 +186,7 @@ func TestPolicyRefusesAnUnknownLevel(t *testing.T) {
 // samePolicyPlay: the same board reached with the same number of dice. The
 // sub-moves that lead there are the generator's representative of a set of
 // paths deduplicated by result, and the board is what is played.
-func samePolicyPlay(a, b *Play) bool {
+func samePolicyPlay(a, b *board.Play) bool {
 	return a.NumMoves == b.NumMoves && a.Result == b.Result
 }
 
@@ -202,7 +204,7 @@ func policyTie(t *testing.T, p *Policy, c *policyCase, got *PolicyAction) bool {
 	if !p.configure(&shape, &c.in) {
 		return false
 	}
-	ranked := make([]Candidate, MaxPlays)
+	ranked := make([]Candidate, board.MaxPlays)
 	n, err := p.s.Plays(&c.in.Position, c.in.D1, c.in.D2, ranked)
 	if err != nil {
 		return false

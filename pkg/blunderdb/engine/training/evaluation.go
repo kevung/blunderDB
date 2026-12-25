@@ -37,6 +37,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -226,7 +227,7 @@ func (g *Generator) evaluation(req EvaluationRequest, rng *rand.Rand, now func()
 		pos := *req.Seed
 		pos.Dice = [2]int{0, 0}
 		pos.DecisionType = domain.CubeAction
-		if _, err := gammonnet.FromDomain(&pos); err != nil || gameOver(&pos.Board) {
+		if _, err := board.FromDomain(&pos); err != nil || gameOver(&pos.Board) {
 			return EvaluationQuestion{Source: req.Source, Refusal: RefusalNotAGame}
 		}
 		return g.ask(EvaluationQuestion{Generated: true, Source: SourceLibrary, Position: pos})
@@ -289,13 +290,13 @@ func answerFor(v race.Verdict) string {
 
 // verdictOf renames gammonNet's cube action into the verdict the rest of the
 // application reads — the same four values, one to one.
-func verdictOf(a gammonnet.CubeAction) race.Verdict {
+func verdictOf(a board.CubeAction) race.Verdict {
 	switch a {
-	case gammonnet.DoubleTake:
+	case board.DoubleTake:
 		return race.VerdictDoubleTake
-	case gammonnet.DoublePass:
+	case board.DoublePass:
 		return race.VerdictDoublePass
-	case gammonnet.TooGood:
+	case board.TooGood:
 		return race.VerdictTooGood
 	default:
 		return race.VerdictNoDouble
@@ -327,17 +328,17 @@ func gameOver(b *domain.Board) bool {
 // seedOf reads a seed off a board the user brought: its geometry and its
 // roller, in gammonNet's representation, or false when it is not a game in
 // progress. A seed that names no roller gets one drawn, as race.rollerOf does.
-func seedOf(p *domain.Position, rng *rand.Rand) (gammonnet.Position, bool) {
+func seedOf(p *domain.Position, rng *rand.Rand) (board.Position, bool) {
 	pos := *p
 	if pos.PlayerOnRoll != domain.Black && pos.PlayerOnRoll != domain.White {
 		pos.PlayerOnRoll = rng.IntN(2)
 	}
 	if gameOver(&pos.Board) {
-		return gammonnet.Position{}, false
+		return board.Position{}, false
 	}
-	gp, err := gammonnet.FromDomain(&pos)
+	gp, err := board.FromDomain(&pos)
 	if err != nil {
-		return gammonnet.Position{}, false
+		return board.Position{}, false
 	}
 	return gp, true
 }

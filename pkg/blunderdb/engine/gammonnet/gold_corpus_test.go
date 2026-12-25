@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The gold corpus: a fixed list of (position, dice, ply) decisions that both
@@ -33,7 +34,7 @@ const (
 )
 
 type goldCase struct {
-	pos    Position
+	pos    board.Position
 	d1, d2 int8
 	ply    int8
 
@@ -44,7 +45,7 @@ type goldCase struct {
 	cube         int8
 	crawford     bool
 	useCube      bool
-	owner        CubeOwner
+	owner        board.CubeOwner
 	x            float64
 }
 
@@ -54,7 +55,7 @@ func (c goldCase) config() SearchConfig {
 	cfg := DefaultConfig(int(c.ply))
 	if c.useMatch {
 		cfg.UseMatch = true
-		cfg.Match = MatchState{AwayOnRoll: int(c.awayOnRoll), AwayOpponent: int(c.awayOpponent), Cube: int(c.cube), Crawford: c.crawford}
+		cfg.Match = board.MatchState{AwayOnRoll: int(c.awayOnRoll), AwayOpponent: int(c.awayOpponent), Cube: int(c.cube), Crawford: c.crawford}
 	}
 	if c.useCube {
 		cfg.UseCube = true
@@ -73,7 +74,7 @@ func buildCorpus() []goldCase {
 	// The opening, every distinct roll, at 0-ply and the four canonical ones at 2-ply.
 	dp, _ := domain.DecodeXGID(openingXGID)
 	dp.PlayerOnRoll = domain.White
-	opening, _ := FromDomain(&dp)
+	opening, _ := board.FromDomain(&dp)
 	for d1 := int8(1); d1 <= 6; d1++ {
 		for d2 := d1; d2 <= 6; d2++ {
 			cases = append(cases, goldCase{pos: opening, d1: d1, d2: d2, ply: 0})
@@ -91,8 +92,8 @@ func buildCorpus() []goldCase {
 			onRoll = domain.Black
 		}
 		b := randomBoard(rng, onRoll)
-		p, err := FromDomain(&b)
-		if err != nil || p.isOver() {
+		p, err := board.FromDomain(&b)
+		if err != nil || p.IsOver() {
 			continue
 		}
 		d1 := int8(1 + rng.Intn(6))
@@ -124,16 +125,16 @@ func buildSearchCubeCorpus() []goldCase {
 
 	dp, _ := domain.DecodeXGID(openingXGID)
 	dp.PlayerOnRoll = domain.White
-	opening, _ := FromDomain(&dp)
+	opening, _ := board.FromDomain(&dp)
 
 	type ctx struct {
 		useMatch        bool
 		away, opp, cube int8
 		crawford        bool
-		owner           CubeOwner
+		owner           board.CubeOwner
 	}
-	x := func(o CubeOwner) float64 { return DefaultEfficiency(o) }
-	mk := func(pos Position, d1, d2, ply int8, c ctx, useCube bool) goldCase {
+	x := func(o board.CubeOwner) float64 { return DefaultEfficiency(o) }
+	mk := func(pos board.Position, d1, d2, ply int8, c ctx, useCube bool) goldCase {
 		g := goldCase{pos: pos, d1: d1, d2: d2, ply: ply, useMatch: c.useMatch,
 			awayOnRoll: c.away, awayOpponent: c.opp, cube: c.cube, crawford: c.crawford}
 		if useCube {
@@ -142,8 +143,8 @@ func buildSearchCubeCorpus() []goldCase {
 		return g
 	}
 
-	gammonGo := ctx{useMatch: true, away: 4, opp: 2, cube: 1, owner: CubeCentred}
-	gammonSave := ctx{useMatch: true, away: 2, opp: 4, cube: 1, owner: CubeCentred}
+	gammonGo := ctx{useMatch: true, away: 4, opp: 2, cube: 1, owner: board.CubeCentred}
+	gammonSave := ctx{useMatch: true, away: 2, opp: 4, cube: 1, owner: board.CubeCentred}
 	// The opening at 2 ply where the cube changes the play (6-4, 5-4, 2-1)
 	// and one where it does not (3-1), both scores, cubeful; 6-4 cubeless too,
 	// so the gold pins the contrast and not just one side of it.
@@ -152,7 +153,7 @@ func buildSearchCubeCorpus() []goldCase {
 	}
 	cases = append(cases, mk(opening, 6, 4, 2, gammonGo, false))
 	// Money with the cube, every owner, at 2 ply on the 3-1 and 0 ply on all rolls.
-	for _, o := range []CubeOwner{CubeCentred, CubeOwned, CubeOpponent} {
+	for _, o := range []board.CubeOwner{board.CubeCentred, board.CubeOwned, board.CubeOpponent} {
 		c := ctx{cube: 1, owner: o}
 		cases = append(cases, mk(opening, 3, 1, 2, c, true))
 		for d1 := int8(1); d1 <= 6; d1++ {
@@ -164,18 +165,18 @@ func buildSearchCubeCorpus() []goldCase {
 
 	// Random boards through a cycle of states: 0-ply broad, 1-ply regular, 2-ply rare.
 	states := []ctx{
-		{useMatch: true, away: 3, opp: 5, cube: 1, owner: CubeCentred},
-		{useMatch: true, away: 2, opp: 2, cube: 1, owner: CubeCentred},
-		{useMatch: true, away: 7, opp: 3, cube: 2, owner: CubeOwned},
-		{useMatch: true, away: 5, opp: 4, cube: 2, owner: CubeOpponent},
-		{useMatch: true, away: 1, opp: 4, cube: 1, crawford: true, owner: CubeCentred},
-		{useMatch: true, away: 4, opp: 1, cube: 1, crawford: true, owner: CubeCentred},
-		{useMatch: true, away: 2, opp: 1, cube: 1, owner: CubeCentred},
-		{useMatch: true, away: 1, opp: 3, cube: 1, owner: CubeCentred},
-		{useMatch: true, away: 11, opp: 9, cube: 4, owner: CubeOwned},
-		{cube: 1, owner: CubeCentred},
-		{cube: 1, owner: CubeOwned},
-		{cube: 1, owner: CubeOpponent},
+		{useMatch: true, away: 3, opp: 5, cube: 1, owner: board.CubeCentred},
+		{useMatch: true, away: 2, opp: 2, cube: 1, owner: board.CubeCentred},
+		{useMatch: true, away: 7, opp: 3, cube: 2, owner: board.CubeOwned},
+		{useMatch: true, away: 5, opp: 4, cube: 2, owner: board.CubeOpponent},
+		{useMatch: true, away: 1, opp: 4, cube: 1, crawford: true, owner: board.CubeCentred},
+		{useMatch: true, away: 4, opp: 1, cube: 1, crawford: true, owner: board.CubeCentred},
+		{useMatch: true, away: 2, opp: 1, cube: 1, owner: board.CubeCentred},
+		{useMatch: true, away: 1, opp: 3, cube: 1, owner: board.CubeCentred},
+		{useMatch: true, away: 11, opp: 9, cube: 4, owner: board.CubeOwned},
+		{cube: 1, owner: board.CubeCentred},
+		{cube: 1, owner: board.CubeOwned},
+		{cube: 1, owner: board.CubeOpponent},
 	}
 	added := 0
 	for added < 48 {
@@ -184,8 +185,8 @@ func buildSearchCubeCorpus() []goldCase {
 			onRoll = domain.Black
 		}
 		b := randomBoard(rng, onRoll)
-		p, err := FromDomain(&b)
-		if err != nil || p.isOver() {
+		p, err := board.FromDomain(&b)
+		if err != nil || p.IsOver() {
 			continue
 		}
 		d1 := int8(1 + rng.Intn(6))
@@ -208,7 +209,7 @@ func buildSearchCubeCorpus() []goldCase {
 	// at a score, cubeful, one per ply — the only cases that compare
 	// terminal_value with the C. Appended last so earlier gold entries stay
 	// byte-for-byte.
-	terminal := ctx{useMatch: true, away: int8(terminalState.AwayOnRoll), opp: int8(terminalState.AwayOpponent), cube: int8(terminalState.Cube), owner: CubeCentred}
+	terminal := ctx{useMatch: true, away: int8(terminalState.AwayOnRoll), opp: int8(terminalState.AwayOpponent), cube: int8(terminalState.Cube), owner: board.CubeCentred}
 	for i, board := range terminalBoards() {
 		cases = append(cases, mk(board, terminalD1, terminalD2, int8(i), terminal, true))
 	}
@@ -250,7 +251,7 @@ func decodeSearchCubeCorpus(t *testing.T, raw []byte) []goldCase {
 	out := make([]goldCase, n)
 	for i := range out {
 		b := raw[8+i*entry:]
-		for j := 0; j < NumPoints; j++ {
+		for j := 0; j < board.NumPoints; j++ {
 			out[i].pos.Points[j] = int8(b[j])
 		}
 		out[i].pos.Bar = [2]uint8{b[24], b[25]}
@@ -261,7 +262,7 @@ func decodeSearchCubeCorpus(t *testing.T, raw []byte) []goldCase {
 		out[i].awayOnRoll, out[i].awayOpponent, out[i].cube = int8(b[33]), int8(b[34]), int8(b[35])
 		out[i].crawford = b[36] != 0
 		out[i].useCube = b[37] != 0
-		out[i].owner = CubeOwner(b[38])
+		out[i].owner = board.CubeOwner(b[38])
 		out[i].x = math.Float64frombits(binary.LittleEndian.Uint64(b[40:]))
 	}
 	return out
@@ -294,7 +295,7 @@ func decodeCorpus(t testing.TB, raw []byte) []goldCase {
 	out := make([]goldCase, n)
 	for i := range out {
 		b := raw[8+i*entry:]
-		for j := 0; j < NumPoints; j++ {
+		for j := 0; j < board.NumPoints; j++ {
 			out[i].pos.Points[j] = int8(b[j])
 		}
 		out[i].pos.Bar = [2]uint8{b[24], b[25]}

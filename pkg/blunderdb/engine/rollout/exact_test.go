@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -59,7 +60,7 @@ type expectation struct {
 }
 
 type state struct {
-	pos  gammonnet.Position
+	pos  board.Position
 	cube cubeState
 	skip bool
 }
@@ -81,9 +82,9 @@ func (e *expectation) of(tb testing.TB, s state) outcome {
 			tb.Fatal(err)
 		}
 		switch v.action {
-		case gammonnet.DoublePass:
+		case board.DoublePass:
 			return e.t.passed(mover, c, 0)
-		case gammonnet.DoubleTake:
+		case board.DoubleTake:
 			c = cubeState{c.value * 2, int(1 - mover)}
 		}
 	}
@@ -133,7 +134,7 @@ func TestRolloutConvergesToTheExactMean(t *testing.T) {
 				for b, br := range setup.branches {
 					exact := e.of(t, state{br.start, br.cube, br.skipFirstCube})
 					var over accumulator
-					var chances [gammonnet.NumOutputs]float64
+					var chances [board.NumOutputs]float64
 					for seed := range uint64(seeds) {
 						var a accumulator
 						for g := range s.MaxGames {
@@ -199,7 +200,7 @@ func (o *optimum) of(tb testing.TB, s state) float64 {
 		o.memo[s] = v
 		return v
 	}
-	cands := make([]gammonnet.Candidate, gammonnet.MaxPlays)
+	cands := make([]gammonnet.Candidate, board.MaxPlays)
 	sum := 0.0
 	for d1 := 1; d1 <= 6; d1++ {
 		for d2 := 1; d2 <= 6; d2++ {
@@ -207,7 +208,7 @@ func (o *optimum) of(tb testing.TB, s state) float64 {
 			if err != nil || n == 0 {
 				tb.Fatalf("no play in a bear-off: %v", err)
 			}
-			boards := make([]gammonnet.Position, n)
+			boards := make([]board.Position, n)
 			for i := range boards {
 				boards[i] = cands[i].Play.Result
 			}

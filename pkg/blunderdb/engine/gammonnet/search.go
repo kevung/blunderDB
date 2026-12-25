@@ -9,6 +9,10 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // Expectiminimax over dice, 0 to 4 ply, ported from gammonNet's gn_search.
@@ -58,15 +62,15 @@ var embeddedPruneWeights []byte
 
 var (
 	pruneOnce sync.Once
-	pruneNet  *Network
+	pruneNet  *neural.Network
 	pruneErr  error
 )
 
 // embeddedPruneNetwork returns the pruning network (196→32→5, distilled from
 // the big one), which sorts candidates so the big network scores only the
 // survivors.
-func embeddedPruneNetwork() (*Network, error) {
-	pruneOnce.Do(func() { pruneNet, pruneErr = Load(embeddedPruneWeights) })
+func embeddedPruneNetwork() (*neural.Network, error) {
+	pruneOnce.Do(func() { pruneNet, pruneErr = neural.Load(embeddedPruneWeights) })
 	return pruneNet, pruneErr
 }
 
@@ -115,7 +119,7 @@ type SearchConfig struct {
 	// search swaps it at every ply itself (swap_sides). One Searcher per
 	// score, as per Ply (or Reconfigure).
 	UseMatch bool
-	Match    MatchState
+	Match    board.MatchState
 
 	// UseCube, CubeOwner and CubeX value every LEAF through the cube model
 	// (gn_search.c's use_cube, t34-videau-spec §8 step 2, ADR-0023): Value at
@@ -130,7 +134,7 @@ type SearchConfig struct {
 	// "correcting" it here would turn the cube gold red. Per-leaf efficiency
 	// was measured negligible; the model keeps the root's (ADR-0029).
 	UseCube   bool
-	CubeOwner CubeOwner
+	CubeOwner board.CubeOwner
 	CubeX     float64
 }
 
@@ -279,10 +283,10 @@ func DepthLabel(ply int) string {
 
 // Candidate is one legal play with what the search concluded about it.
 type Candidate struct {
-	Play Play
+	Play board.Play
 	// Probs is the distribution of the RESULTING position, from the opponent's
 	// point of view — the network's raw answer, before the negation.
-	Probs [NumOutputs]float32
+	Probs [board.NumOutputs]float32
 	// Equity is the play's value to the player who made it.
 	Equity float64
 }
@@ -291,11 +295,11 @@ type Candidate struct {
 // a Searcher is not, and each goroutine takes its own.
 type Searcher struct {
 	cfg   SearchConfig
-	net   *Network
-	prune *Network
+	net   *neural.Network
+	prune *neural.Network
 
-	ev      *Evaluator
-	pruneEv *Evaluator
+	ev      *neural.Evaluator
+	pruneEv *neural.Evaluator
 	cache   *evalCache
 	rolls   [NumRolls]diceRoll
 
@@ -332,7 +336,7 @@ type Searcher struct {
 	stop *stopSwitch
 	// yieldTo is the budget whose claims this search parks behind at each
 	// roll (YieldsTo); nil for a search that never yields.
-	yieldTo *Cores
+	yieldTo *cores.Cores
 
 	// La file aplatie de deepenGroups et ses résultats, gardées avec le
 	// brouillon pour ne pas allouer par décision.
@@ -349,7 +353,7 @@ type Searcher struct {
 	// résolu hors groupe.
 	probeCands  [NumRolls][]Candidate
 	probeGroups [][]Candidate
-	probePassed [NumRolls]Position
+	probePassed [NumRolls]board.Position
 	probeDanced [NumRolls]bool
 
 	// matchStates holds the only two match states a decision's recursion
@@ -357,13 +361,13 @@ type Searcher struct {
 	// away scores). seedMatchState fixes both at level 0; deeper levels index
 	// them (childMatchState) instead of allocating a swapped copy per step.
 	// hasMatchState is false for money; a helper is lent a copy of the pair.
-	matchStates   [2]MatchState
+	matchStates   [2]board.MatchState
 	hasMatchState bool
 
-	gen   [MaxPly + 2]*Generator
-	plays [MaxPly + 2][]Play
+	gen   [MaxPly + 2]*board.Generator
+	plays [MaxPly + 2][]board.Play
 	cands [MaxPly + 2][]Candidate
-	feat  [NumFeatures]float32
+	feat  [neural.NumFeatures]float32
 
 	// best is the candidate buffer (164 Ko) for the entry points that do not
 	// take one: BestPlay and evaluateMoves. Allocated on first use, since a
@@ -374,9 +378,9 @@ type Searcher struct {
 	// alloué une fois. batchOf[l] est le candidat de la voie l : le lot ne
 	// contient que les survivants (ni terminaux ni hits de cache), donc les
 	// voies ne suivent pas les indices des candidats.
-	batchFeat  [EvalBatchWidth][NumFeatures]float32
-	batchProbs [EvalBatchWidth][NumOutputs]float32
-	batchOf    [EvalBatchWidth]int
+	batchFeat  [neural.EvalBatchWidth][neural.NumFeatures]float32
+	batchProbs [neural.EvalBatchWidth][board.NumOutputs]float32
+	batchOf    [neural.EvalBatchWidth]int
 }
 
 // NewSearcher builds a searcher over the embedded networks. A UseMatch config
@@ -384,13 +388,13 @@ type Searcher struct {
 // (ADR-0016).
 func NewSearcher(cfg SearchConfig) (*Searcher, error) {
 	if cfg.UseMatch && !cfg.Match.IsValid() {
-		return nil, fmt.Errorf("%w: match state %+v", ErrNotEvaluable, cfg.Match)
+		return nil, fmt.Errorf("%w: match state %+v", errNotEvaluable, cfg.Match)
 	}
 	net, err := embeddedNetwork()
 	if err != nil {
 		return nil, err
 	}
-	var pn *Network
+	var pn *neural.Network
 	if cfg.PruneK > 0 {
 		if pn, err = embeddedPruneNetwork(); err != nil {
 			return nil, err
@@ -401,12 +405,12 @@ func NewSearcher(cfg SearchConfig) (*Searcher, error) {
 
 // newSearcherWith builds a searcher over explicit networks. prune may be nil,
 // which turns pruning off whatever PruneK says.
-func newSearcherWith(cfg SearchConfig, net, prune *Network) *Searcher {
+func newSearcherWith(cfg SearchConfig, net, prune *neural.Network) *Searcher {
 	return newSearcherWithCache(cfg, net, prune, defaultCacheLog2)
 }
 
 // newSearcherWithCache is newSearcherWith with the cache size broken out.
-func newSearcherWithCache(cfg SearchConfig, net, prune *Network, cacheLog2 uint) *Searcher {
+func newSearcherWithCache(cfg SearchConfig, net, prune *neural.Network, cacheLog2 uint) *Searcher {
 	if cfg.Ply < 0 {
 		cfg.Ply = 0
 	}
@@ -417,13 +421,13 @@ func newSearcherWithCache(cfg SearchConfig, net, prune *Network, cacheLog2 uint)
 		cfg:   cfg,
 		net:   net,
 		prune: prune,
-		ev:    NewEvaluator(net),
+		ev:    neural.NewEvaluator(net),
 		cache: newEvalCache(cacheLog2),
 		rolls: buildRolls(),
 		stop:  new(stopSwitch),
 	}
 	if prune != nil {
-		s.pruneEv = NewEvaluator(prune)
+		s.pruneEv = neural.NewEvaluator(prune)
 	}
 	return s
 }
@@ -432,25 +436,25 @@ func newSearcherWithCache(cfg SearchConfig, net, prune *Network, cacheLog2 uint)
 // usage : un auxiliaire par cœur les multiplie, et une décision à 2 ply ne
 // descend que trois niveaux sur six. Aucun verrou : un Searcher appartient à
 // une goroutine.
-func (s *Searcher) playsAt(level int) []Play {
+func (s *Searcher) playsAt(level int) []board.Play {
 	if s.plays[level] == nil {
-		s.plays[level] = make([]Play, MaxPlays)
+		s.plays[level] = make([]board.Play, board.MaxPlays)
 	}
 	return s.plays[level]
 }
 
 func (s *Searcher) candsAt(level int) []Candidate {
 	if s.cands[level] == nil {
-		s.cands[level] = make([]Candidate, MaxPlays)
+		s.cands[level] = make([]Candidate, board.MaxPlays)
 	}
 	return s.cands[level]
 }
 
 // genAt est le générateur de coups du niveau level, alloué au premier usage
 // (166 Ko chacun, la moitié du coût de construction d'un chercheur).
-func (s *Searcher) genAt(level int) *Generator {
+func (s *Searcher) genAt(level int) *board.Generator {
 	if s.gen[level] == nil {
-		s.gen[level] = &Generator{}
+		s.gen[level] = &board.Generator{}
 	}
 	return s.gen[level]
 }
@@ -468,7 +472,7 @@ func (s *Searcher) pruneKeep(depth int) int {
 }
 
 // matchState is s.cfg.Match as a pointer, or nil under money valuation.
-func (s *Searcher) matchState() *MatchState {
+func (s *Searcher) matchState() *board.MatchState {
 	if !s.cfg.UseMatch {
 		return nil
 	}
@@ -478,7 +482,7 @@ func (s *Searcher) matchState() *MatchState {
 
 // Plays scores every legal play for the given dice and writes them into out,
 // best first. It returns how many there are; 0 means a dance.
-func (s *Searcher) Plays(pos *Position, d1, d2 int, out []Candidate) (int, error) {
+func (s *Searcher) Plays(pos *board.Position, d1, d2 int, out []Candidate) (int, error) {
 	if !pos.Valid() {
 		return 0, fmt.Errorf("gammonnet: position is not structurally valid")
 	}
@@ -488,7 +492,7 @@ func (s *Searcher) Plays(pos *Position, d1, d2 int, out []Candidate) (int, error
 	n := s.rankRoot(pos, d1, d2, out)
 	if n < 0 {
 		if s.stopped() {
-			return 0, ErrCanceled
+			return 0, cores.ErrCanceled
 		}
 		return 0, fmt.Errorf("gammonnet: play generation refused or overflowed")
 	}
@@ -501,7 +505,7 @@ func (s *Searcher) Plays(pos *Position, d1, d2 int, out []Candidate) (int, error
 // depth gives it when it reaches the last pass — deepen is that very pass —
 // whatever the filters would have done with it. Nothing is pruned: a play the
 // pruning network would cut can be asked for.
-func (s *Searcher) ScorePlays(pos *Position, d1, d2 int, keep func(result *Position) bool, out []Candidate) (int, error) {
+func (s *Searcher) ScorePlays(pos *board.Position, d1, d2 int, keep func(result *board.Position) bool, out []Candidate) (int, error) {
 	if !pos.Valid() {
 		return 0, fmt.Errorf("gammonnet: position is not structurally valid")
 	}
@@ -512,7 +516,7 @@ func (s *Searcher) ScorePlays(pos *Position, d1, d2 int, keep func(result *Posit
 	n := s.rankPlaysShallowKeep(pos, d1, d2, 0, 0, s.matchState(), owner, out)
 	if n < 0 {
 		if s.stopped() {
-			return 0, ErrCanceled
+			return 0, cores.ErrCanceled
 		}
 		return 0, fmt.Errorf("gammonnet: play generation refused or overflowed")
 	}
@@ -525,7 +529,7 @@ func (s *Searcher) ScorePlays(pos *Position, d1, d2 int, keep func(result *Posit
 	}
 	if kept > 0 && s.cfg.Ply > 0 && !s.deepen(out, kept, s.cfg.Ply, 0, owner) {
 		if s.stopped() {
-			return 0, ErrCanceled
+			return 0, cores.ErrCanceled
 		}
 		return 0, fmt.Errorf("gammonnet: deep search refused")
 	}
@@ -536,14 +540,14 @@ func (s *Searcher) ScorePlays(pos *Position, d1, d2 int, keep func(result *Posit
 // rankPlaysShallow fait les phases une et deux de rankPlays — générer,
 // élaguer, valoriser, trier — sans approfondir, pour que la racine de probsAt
 // assemble plusieurs groupes avant d'approfondir.
-func (s *Searcher) rankPlaysShallow(pos *Position, d1, d2, depth, level int, state *MatchState, owner CubeOwner, out []Candidate) int {
+func (s *Searcher) rankPlaysShallow(pos *board.Position, d1, d2, depth, level int, state *board.MatchState, owner board.CubeOwner, out []Candidate) int {
 	return s.rankPlaysShallowKeep(pos, d1, d2, s.pruneKeep(depth), level, state, owner, out)
 }
 
 // rankPlaysShallowKeep is rankPlaysShallow with the pruning pass keeping an
 // explicit keep (0: no pruning) — gn_search.c's rank_plays_prune_to followed
 // by rank_plays_shallow, so the staged root can widen it.
-func (s *Searcher) rankPlaysShallowKeep(pos *Position, d1, d2, keep, level int, state *MatchState, owner CubeOwner, out []Candidate) int {
+func (s *Searcher) rankPlaysShallowKeep(pos *board.Position, d1, d2, keep, level int, state *board.MatchState, owner board.CubeOwner, out []Candidate) int {
 	if level >= len(s.plays) {
 		return -1
 	}
@@ -580,7 +584,7 @@ func (s *Searcher) rankPlaysShallowKeep(pos *Position, d1, d2, keep, level int, 
 }
 
 // BestPlay returns the highest-valued play. It reports false on a dance.
-func (s *Searcher) BestPlay(pos *Position, d1, d2 int) (Candidate, bool, error) {
+func (s *Searcher) BestPlay(pos *board.Position, d1, d2 int) (Candidate, bool, error) {
 	n, err := s.Plays(pos, d1, d2, s.scratch())
 	if err != nil || n == 0 {
 		return Candidate{}, false, err
@@ -592,7 +596,7 @@ func (s *Searcher) BestPlay(pos *Position, d1, d2 int) (Candidate, bool, error) 
 // like every other piece of a Searcher's scratch.
 func (s *Searcher) scratch() []Candidate {
 	if s.best == nil {
-		s.best = make([]Candidate, MaxPlays)
+		s.best = make([]Candidate, board.MaxPlays)
 	}
 	return s.best
 }
@@ -604,7 +608,7 @@ func (s *Searcher) scratch() []Candidate {
 // theirs and theirOwner (swapped/mirrored once) value the results and go to
 // the deep pass, both derived from the same unswapped pair, as in
 // gn_search.c's rank_plays_finish/rank_plays_deepen.
-func (s *Searcher) rankPlays(pos *Position, d1, d2, depth, level int, state *MatchState, owner CubeOwner, out []Candidate) int {
+func (s *Searcher) rankPlays(pos *board.Position, d1, d2, depth, level int, state *board.MatchState, owner board.CubeOwner, out []Candidate) int {
 	// Phases one et deux : générer, élaguer, valoriser, trier.
 	written := s.rankPlaysShallow(pos, d1, d2, depth, level, state, owner, out)
 	if written <= 0 {
@@ -625,7 +629,7 @@ func (s *Searcher) rankPlays(pos *Position, d1, d2, depth, level int, state *Mat
 // themselves — phase three of rankPlays, and each pass of the staged root.
 // out ranks pos's plays at level; owner is pos's mover's. A finished game
 // keeps the exact value of the shallow sweep.
-func (s *Searcher) deepen(out []Candidate, searched, depth, level int, owner CubeOwner) bool {
+func (s *Searcher) deepen(out []Candidate, searched, depth, level int, owner board.CubeOwner) bool {
 	theirs := s.childMatchState(level)
 	theirOwner := owner.Mirror()
 	// À la racine, tous les candidats partent dans une seule file
@@ -641,7 +645,7 @@ func (s *Searcher) deepen(out []Candidate, searched, depth, level int, owner Cub
 		}
 	case depth >= splitDepth && searched > 1 && s.parallel():
 		ok := s.fork(searched, func(w *Searcher, i int) bool {
-			if out[i].Play.Result.isOver() {
+			if out[i].Play.Result.IsOver() {
 				return true // keeps the exact terminal value from the sweep
 			}
 			v, ok := w.positionEquity(&out[i].Play.Result, depth, level+1, theirs, theirOwner)
@@ -653,7 +657,7 @@ func (s *Searcher) deepen(out []Candidate, searched, depth, level int, owner Cub
 		}
 	default:
 		for i := 0; i < searched; i++ {
-			if out[i].Play.Result.isOver() {
+			if out[i].Play.Result.IsOver() {
 				continue // keeps the exact terminal value from the sweep
 			}
 			v, ok := s.positionEquity(&out[i].Play.Result, depth, level+1, theirs, theirOwner)
@@ -680,7 +684,7 @@ func (s *Searcher) deepen(out []Candidate, searched, depth, level int, owner Cub
 //
 // Every candidate keeps the equity of the deepest pass it reached: plays at
 // Ply plies first, then the stage's other survivors, then the 0-ply rest.
-func (s *Searcher) rankRoot(pos *Position, d1, d2 int, out []Candidate) int {
+func (s *Searcher) rankRoot(pos *board.Position, d1, d2 int, out []Candidate) int {
 	depth, state, owner := s.cfg.Ply, s.matchState(), s.cfg.CubeOwner
 	if !s.cfg.rootStageActive(depth) {
 		return s.rankPlays(pos, d1, d2, depth, 0, state, owner, out)
@@ -706,7 +710,7 @@ func (s *Searcher) rankRoot(pos *Position, d1, d2 int, out []Candidate) int {
 
 // seedMatchState fixes matchStates[0]/[1] from state as pos's mover sees it
 // at level 0. Called wherever a chain begins at level 0; idempotent.
-func (s *Searcher) seedMatchState(state *MatchState) {
+func (s *Searcher) seedMatchState(state *board.MatchState) {
 	if state == nil {
 		s.hasMatchState = false
 		return
@@ -718,7 +722,7 @@ func (s *Searcher) seedMatchState(state *MatchState) {
 
 // childMatchState is the state seen from the other side at level+1 —
 // gn_search.c's swap_sides, as an index into matchStates. nil for money.
-func (s *Searcher) childMatchState(level int) *MatchState {
+func (s *Searcher) childMatchState(level int) *board.MatchState {
 	if !s.hasMatchState {
 		return nil
 	}
@@ -736,24 +740,24 @@ func (s *Searcher) childMatchState(level int) *MatchState {
 // est l'affaire du noyau). Le lot cherche en cache avant de ranger, ce qui
 // peut rendre quelques hits de plus : seuls les compteurs bougent, un hit
 // rend les bits d'un calcul (cache.go).
-func (s *Searcher) shallowFill(ev *Evaluator, cands []Candidate, useCache bool) {
+func (s *Searcher) shallowFill(ev *neural.Evaluator, cands []Candidate, useCache bool) {
 	filled, lanes := 0, 0
 	for i := range cands {
 		res := &cands[i].Play.Result
-		if res.isOver() {
-			cands[i].Probs = [NumOutputs]float32{}
+		if res.IsOver() {
+			cands[i].Probs = [board.NumOutputs]float32{}
 			continue
 		}
 		if useCache && s.cache.lookup(res, &cands[i].Probs) {
 			s.cacheHits++
 			continue
 		}
-		// encodeLegal : une position générée est légale par construction, et
+		// EncodeLegal : une position générée est légale par construction, et
 		// les points d'entrée publics valident une fois, à l'entrée.
-		encodeLegal(res, &s.batchFeat[lanes])
+		neural.EncodeLegal(res, &s.batchFeat[lanes])
 		s.batchOf[lanes] = i
 		lanes++
-		if lanes == EvalBatchWidth {
+		if lanes == neural.EvalBatchWidth {
 			s.flushBatch(ev, cands, lanes, useCache)
 			filled += lanes
 			lanes = 0
@@ -764,9 +768,9 @@ func (s *Searcher) shallowFill(ev *Evaluator, cands []Candidate, useCache bool) 
 		filled += lanes
 	}
 	// Les tranches sont pleines sauf la dernière : les voies occupées sont
-	// exactement batchSlots(filled).
+	// exactement BatchSlots(filled).
 	s.batchFilled += uint64(filled)
-	s.batchSlotted += uint64(batchSlots(filled))
+	s.batchSlotted += uint64(neural.BatchSlots(filled))
 }
 
 // flushBatch évalue les n premières voies du brouillon et redistribue les
@@ -776,7 +780,7 @@ func (s *Searcher) shallowFill(ev *Evaluator, cands []Candidate, useCache bool) 
 // Le repli scalaire est inatteignable en pratique (EvaluateBatch ne refuse
 // que ce qu'Evaluate refuse) ; il reproduit l'évaluation unitaire plutôt que
 // d'inventer une valeur.
-func (s *Searcher) flushBatch(ev *Evaluator, cands []Candidate, n int, useCache bool) {
+func (s *Searcher) flushBatch(ev *neural.Evaluator, cands []Candidate, n int, useCache bool) {
 	err := ev.EvaluateBatch(&s.batchFeat, n, &s.batchProbs)
 	for l := 0; l < n; l++ {
 		i := s.batchOf[l]
@@ -797,10 +801,10 @@ func (s *Searcher) flushBatch(ev *Evaluator, cands []Candidate, n int, useCache 
 // valueSweep turns each candidate's distribution into its value to the player
 // who made the play — hence the negation. state and owner are as the
 // RESULTING position's mover sees them.
-func (s *Searcher) valueSweep(cands []Candidate, state *MatchState, owner CubeOwner) {
+func (s *Searcher) valueSweep(cands []Candidate, state *board.MatchState, owner board.CubeOwner) {
 	for i := range cands {
 		res := &cands[i].Play.Result
-		if res.isOver() {
+		if res.IsOver() {
 			cands[i].Equity = -terminalValue(res, state)
 			continue
 		}
@@ -809,15 +813,15 @@ func (s *Searcher) valueSweep(cands []Candidate, state *MatchState, owner CubeOw
 }
 
 // nodeValue is the value of one evaluated node from its own mover's view:
-// valueFromProbs, or under UseCube Value at owner, on the same scale. A
+// CubelessValue, or under UseCube Value at owner, on the same scale. A
 // failure values as 0.
 //
 // gn_search.c's node_value also reads the exact two-sided table for money
 // leaves; this port never does, and the search gold is produced with no
 // table loaded — a documented divergence.
-func (s *Searcher) nodeValue(probs *[NumOutputs]float32, state *MatchState, owner CubeOwner) float64 {
+func (s *Searcher) nodeValue(probs *[board.NumOutputs]float32, state *board.MatchState, owner board.CubeOwner) float64 {
 	if !s.cfg.UseCube {
-		return valueFromProbs(probs, state)
+		return board.CubelessValue(probs, state)
 	}
 	s.cubeValuations++
 	v, ok := Value(probs, owner, state, s.cfg.CubeX)
@@ -834,11 +838,11 @@ func (s *Searcher) nodeValue(probs *[NumOutputs]float32, state *MatchState, owne
 // From splitDepth on a parallel searcher, the 21 rolls are handed out longest
 // first (rollsByCost), each into its own slot, and summed after the barrier in
 // ascending roll index — the order of the serial loop.
-func (s *Searcher) positionEquity(pos *Position, depth, level int, state *MatchState, owner CubeOwner) (float64, bool) {
+func (s *Searcher) positionEquity(pos *board.Position, depth, level int, state *board.MatchState, owner board.CubeOwner) (float64, bool) {
 	if level == 0 {
 		s.seedMatchState(state) // only a direct test entry point takes this in production
 	}
-	if pos.isOver() {
+	if pos.IsOver() {
 		return terminalValue(pos, state), true
 	}
 	if depth <= 0 {
@@ -879,8 +883,8 @@ func (s *Searcher) positionEquity(pos *Position, depth, level int, state *MatchS
 // oneRoll is the value of the best reply to one roll. state and owner are
 // pos's own — unswapped, since pos and its mover are unchanged by which dice
 // came up.
-func (s *Searcher) oneRoll(pos *Position, depth, level, r int, state *MatchState, owner CubeOwner, cands []Candidate) (float64, bool) {
-	if s.yieldTo != nil && s.yieldTo.yield(s.stopDone()) {
+func (s *Searcher) oneRoll(pos *board.Position, depth, level, r int, state *board.MatchState, owner board.CubeOwner, cands []Candidate) (float64, bool) {
+	if s.yieldTo != nil && s.yieldTo.Yield(s.stopDone()) != nil {
 		// Woken by the context before its hook set the flag: set it here,
 		// so not one evaluation runs on the forfeited token and the search
 		// still reports ErrCanceled.
@@ -899,7 +903,7 @@ func (s *Searcher) oneRoll(pos *Position, depth, level, r int, state *MatchState
 	}
 	// No legal play: the turn passes, so state is swapped and owner mirrored.
 	passed := *pos
-	passed.swapTurn()
+	passed.SwapTurn()
 	v, ok := s.positionEquity(&passed, depth-1, level+1, s.childMatchState(level), owner.Mirror())
 	if !ok {
 		return 0, false
@@ -911,7 +915,7 @@ func (s *Searcher) oneRoll(pos *Position, depth, level, r int, state *MatchState
 // fixé avant que la file ne démarre : l'ordonnancement choisit qui calcule,
 // jamais l'ordre d'addition.
 type rollTask struct {
-	pos  *Position
+	pos  *board.Position
 	roll int // index du lancer dans s.rolls, 0..20
 	slot int // index dans le tableau de résultats du niveau
 }
@@ -945,7 +949,7 @@ var rollsByCost = [NumRolls]int{10, 14, 7, 12, 3, 9, 16, 19, 4, 1, 6, 8, 15, 17,
 //
 // state et owner sont ceux de la position résultante, déjà échangés et
 // miroités, les mêmes pour tous les groupes.
-func (s *Searcher) deepenGroups(groups [][]Candidate, depth int, state *MatchState, owner CubeOwner) bool {
+func (s *Searcher) deepenGroups(groups [][]Candidate, depth int, state *board.MatchState, owner board.CubeOwner) bool {
 	need := 0
 	for _, g := range groups {
 		need += len(g) * NumRolls
@@ -975,7 +979,7 @@ func (s *Searcher) deepenGroups(groups [][]Candidate, depth int, state *MatchSta
 		for g, cands := range groups {
 			base := groupOffset[g] * NumRolls
 			for i := range cands {
-				if cands[i].Play.Result.isOver() {
+				if cands[i].Play.Result.IsOver() {
 					continue // la valeur terminale du sweep est déjà la bonne
 				}
 				tasks = append(tasks, rollTask{pos: &cands[i].Play.Result, roll: r, slot: base + i*NumRolls + r})
@@ -990,7 +994,7 @@ func (s *Searcher) deepenGroups(groups [][]Candidate, depth int, state *MatchSta
 	for g, cands := range groups {
 		base := groupOffset[g] * NumRolls
 		for i := range cands {
-			if cands[i].Play.Result.isOver() {
+			if cands[i].Play.Result.IsOver() {
 				continue
 			}
 			var sum float64
@@ -1013,7 +1017,7 @@ func (s *Searcher) deepenGroups(groups [][]Candidate, depth int, state *MatchSta
 // quand l'appelant exécute lui-même une tâche. state (déjà échangé) est
 // matchStates[1], ce que childMatchState(0) rend : le niveau 1 lit la même
 // paire que la récursion sérielle.
-func (s *Searcher) runRollTasks(tasks []rollTask, depth int, state *MatchState, owner CubeOwner, out []float64) bool {
+func (s *Searcher) runRollTasks(tasks []rollTask, depth int, state *board.MatchState, owner board.CubeOwner, out []float64) bool {
 	return s.fork(len(tasks), func(w *Searcher, k int) bool {
 		t := tasks[k]
 		v, ok := w.oneRoll(t.pos, depth, 1, t.roll, state, owner, w.candsAt(1))
@@ -1025,10 +1029,10 @@ func (s *Searcher) runRollTasks(tasks []rollTask, depth int, state *MatchState, 
 // leafValue is the value of a position from its own turn's point of view:
 // evaluate once, then nodeValue — cubeless money equity with no match state,
 // 2×MWC−1 otherwise, either one through the cube model under UseCube.
-func (s *Searcher) leafValue(pos *Position, state *MatchState, owner CubeOwner) float64 {
-	var probs [NumOutputs]float32
+func (s *Searcher) leafValue(pos *board.Position, state *board.MatchState, owner board.CubeOwner) float64 {
+	var probs [board.NumOutputs]float32
 	if !s.cache.lookup(pos, &probs) {
-		encodeLegal(pos, &s.feat)
+		neural.EncodeLegal(pos, &s.feat)
 		_ = s.ev.Evaluate(s.feat[:], &probs)
 		s.evals++
 		s.cache.store(pos, &probs)
@@ -1110,7 +1114,7 @@ func (s *Searcher) ResetCounters() {
 // WithWorkers lets the searcher's search spread over at most n goroutines of
 // its own (its own budget, n-1 helpers beside the caller): the measurement
 // and test entry point. A search that runs beside others takes WithCores
-// (ProcessCores()) instead, so that nothing stacked asks for more than the
+// (cores.Process()) instead, so that nothing stacked asks for more than the
 // machine.
 //
 // The answer is unchanged, bit for bit (parallel.go).
@@ -1118,13 +1122,13 @@ func (s *Searcher) WithWorkers(n int) *Searcher {
 	if n <= 1 {
 		return s.WithCores(nil)
 	}
-	return s.WithCores(NewCores(n - 1))
+	return s.WithCores(cores.New(n - 1))
 }
 
 // WithCores lets the searcher hand subtrees out to helpers whenever c has a
 // free token; nil makes it serial again. Its cache becomes shared with the
 // helpers (one lock per slice of slots).
-func (s *Searcher) WithCores(c *Cores) *Searcher {
+func (s *Searcher) WithCores(c *cores.Cores) *Searcher {
 	if c == nil {
 		s.team = nil
 		return s
@@ -1140,13 +1144,13 @@ func (s *Searcher) WithCores(c *Cores) *Searcher {
 // search must hold a token of c (Cores.HoldBackground). A parked search wakes
 // when its BindContext context ends, and unwinds as cancelled. nil never yields. The
 // answer is unchanged, bit for bit: parking only delays the next roll.
-func (s *Searcher) YieldsTo(c *Cores) *Searcher {
+func (s *Searcher) YieldsTo(c *cores.Cores) *Searcher {
 	s.yieldTo = c
 	return s
 }
 
 // CoresFor is the budget a search at ply should fork into: the process's
-// (ProcessCores) from 2 ply, nil (serial) below, where the hand-offs cost more
+// (cores.Process) from 2 ply, nil (serial) below, where the hand-offs cost more
 // than they return (ADR-0011). The 2-ply floor is measured:
 //
 //	0 ply  286 µs serial, 352 µs with eight goroutines — there is no roll
@@ -1161,11 +1165,11 @@ func (s *Searcher) YieldsTo(c *Cores) *Searcher {
 // fills the machine leaves no token to fork into, and one that does not —
 // its tail, a match of five positions — lends the idle cores to the searches
 // still running. Nothing stacked ever asks for more than GOMAXPROCS.
-func CoresFor(ply int) *Cores {
+func CoresFor(ply int) *cores.Cores {
 	if ply < 2 {
 		return nil
 	}
-	return ProcessCores()
+	return cores.Process()
 }
 
 // Reconfigure points an existing searcher at a new configuration — same
@@ -1178,7 +1182,7 @@ func CoresFor(ply int) *Cores {
 // network. An invalid match state is refused, like NewSearcher.
 func (s *Searcher) Reconfigure(cfg SearchConfig) error {
 	if cfg.UseMatch && !cfg.Match.IsValid() {
-		return fmt.Errorf("%w: match state %+v", ErrNotEvaluable, cfg.Match)
+		return fmt.Errorf("%w: match state %+v", errNotEvaluable, cfg.Match)
 	}
 	if cfg.Ply < 0 {
 		cfg.Ply = 0

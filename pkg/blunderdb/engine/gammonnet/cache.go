@@ -2,7 +2,11 @@
 
 package gammonnet
 
-import "sync"
+import (
+	"sync"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+)
 
 // The evaluation cache: a direct-mapped table from a position to the raw leaf
 // distribution the network produced for it.
@@ -35,8 +39,8 @@ const (
 )
 
 type cacheEntry struct {
-	key      Position
-	probs    [NumOutputs]float32
+	key      board.Position
+	probs    [board.NumOutputs]float32
 	occupied bool
 }
 
@@ -74,7 +78,7 @@ func (c *evalCache) share() {
 
 // hashPosition is FNV-1a over the 29 bytes the reference hashes, in the same
 // order: points, then bar, then off, then turn.
-func hashPosition(p *Position) uint64 {
+func hashPosition(p *board.Position) uint64 {
 	h := uint64(fnvOffset64)
 	for _, b := range p.Points {
 		h ^= uint64(uint8(b))
@@ -96,7 +100,7 @@ func hashPosition(p *Position) uint64 {
 // lookup returns the stored distribution for p, if any. The full key is
 // compared, so a hash collision never produces a wrong answer — it produces a
 // miss.
-func (c *evalCache) lookup(p *Position, out *[NumOutputs]float32) bool {
+func (c *evalCache) lookup(p *board.Position, out *[board.NumOutputs]float32) bool {
 	i := hashPosition(p) & c.mask
 	e := &c.entries[i]
 	if c.locks == nil {
@@ -118,7 +122,7 @@ func (c *evalCache) lookup(p *Position, out *[NumOutputs]float32) bool {
 
 // store writes p's distribution, replacing whatever shared its slot. Newest
 // wins: no probing, no chaining.
-func (c *evalCache) store(p *Position, probs *[NumOutputs]float32) {
+func (c *evalCache) store(p *board.Position, probs *[board.NumOutputs]float32) {
 	i := hashPosition(p) & c.mask
 	e := &c.entries[i]
 	if c.locks == nil {

@@ -5,15 +5,17 @@ package gammonnet
 import (
 	"math"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
-func probs(win, winG, winBG, loseG, loseBG float32) *[NumOutputs]float32 {
-	var p [NumOutputs]float32
-	p[PWin] = win
-	p[PWinGammon] = winG
-	p[PWinBackgammon] = winBG
-	p[PLoseGammon] = loseG
-	p[PLoseBackgammon] = loseBG
+func probs(win, winG, winBG, loseG, loseBG float32) *[board.NumOutputs]float32 {
+	var p [board.NumOutputs]float32
+	p[board.PWin] = win
+	p[board.PWinGammon] = winG
+	p[board.PWinBackgammon] = winBG
+	p[board.PLoseGammon] = loseG
+	p[board.PLoseBackgammon] = loseBG
 	return &p
 }
 
@@ -36,7 +38,7 @@ func TestLivePointsTextbookGammonless(t *testing.T) {
 // At the exact 50/50 gammonless point, a fully live centred cube is worth
 // nothing to either side — the dead and live branches agree.
 func TestJanowskiEquityEvenGameIsZero(t *testing.T) {
-	got := janowskiEquity(0.5, 1, 1, CubeCentred, 1.0)
+	got := janowskiEquity(0.5, 1, 1, board.CubeCentred, 1.0)
 	closeEnough(t, "equity", got, 0.0, 1e-12)
 }
 
@@ -59,11 +61,11 @@ func TestCubeInputsFromProbsDegenerateWinIsOne(t *testing.T) {
 // opponent must not have a take.
 func TestDecideMoneyNearCertainWinIsDoublePass(t *testing.T) {
 	p := probs(0.97, 0.3, 0.02, 0.0, 0.0)
-	dec, ok := Decide(p, CubeCentred, nil, DefaultEfficiency(CubeCentred), false)
+	dec, ok := Decide(p, board.CubeCentred, nil, DefaultEfficiency(board.CubeCentred), false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	if dec.Action != DoublePass && dec.Action != TooGood {
+	if dec.Action != board.DoublePass && dec.Action != board.TooGood {
 		t.Errorf("action = %v, want DoublePass or TooGood", dec.Action)
 	}
 }
@@ -71,11 +73,11 @@ func TestDecideMoneyNearCertainWinIsDoublePass(t *testing.T) {
 // A clear no-double: well below the take point.
 func TestDecideMoneyBelowTakePointIsNoDouble(t *testing.T) {
 	p := probs(0.55, 0.1, 0.0, 0.05, 0.0)
-	dec, ok := Decide(p, CubeCentred, nil, DefaultEfficiency(CubeCentred), false)
+	dec, ok := Decide(p, board.CubeCentred, nil, DefaultEfficiency(board.CubeCentred), false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	if dec.Action != NoDouble {
+	if dec.Action != board.NoDouble {
 		t.Errorf("action = %v, want NoDouble", dec.Action)
 	}
 }
@@ -84,11 +86,11 @@ func TestDecideMoneyBelowTakePointIsNoDouble(t *testing.T) {
 // whatever the equities say.
 func TestDecideMoneyOpponentOwnedNeverDoubles(t *testing.T) {
 	p := probs(0.99, 0.5, 0.1, 0, 0)
-	dec, ok := Decide(p, CubeOpponent, nil, DefaultEfficiency(CubeOpponent), false)
+	dec, ok := Decide(p, board.CubeOpponent, nil, DefaultEfficiency(board.CubeOpponent), false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	if dec.Action != NoDouble {
+	if dec.Action != board.NoDouble {
 		t.Errorf("action = %v, want NoDouble (cube against)", dec.Action)
 	}
 }
@@ -97,13 +99,13 @@ func TestDecideMoneyOpponentOwnedNeverDoubles(t *testing.T) {
 // only. It must move that equity and leave an owned/opponent decision alone.
 func TestDecideMoneyJacobyAffectsOnlyCentredNoDouble(t *testing.T) {
 	p := probs(0.6, 0.25, 0.05, 0.05, 0.0)
-	eff := DefaultEfficiency(CubeCentred)
+	eff := DefaultEfficiency(board.CubeCentred)
 
-	without, ok := Decide(p, CubeCentred, nil, eff, false)
+	without, ok := Decide(p, board.CubeCentred, nil, eff, false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	with, ok := Decide(p, CubeCentred, nil, eff, true)
+	with, ok := Decide(p, board.CubeCentred, nil, eff, true)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
@@ -111,9 +113,9 @@ func TestDecideMoneyJacobyAffectsOnlyCentredNoDouble(t *testing.T) {
 		t.Errorf("Jacoby did not move the centred no-double equity (gammons present in probs)")
 	}
 
-	effOwned := DefaultEfficiency(CubeOwned)
-	ownedWithout, _ := Decide(p, CubeOwned, nil, effOwned, false)
-	ownedWith, _ := Decide(p, CubeOwned, nil, effOwned, true)
+	effOwned := DefaultEfficiency(board.CubeOwned)
+	ownedWithout, _ := Decide(p, board.CubeOwned, nil, effOwned, false)
+	ownedWith, _ := Decide(p, board.CubeOwned, nil, effOwned, true)
 	if ownedWithout.EquityNoDouble != ownedWith.EquityNoDouble {
 		t.Errorf("Jacoby moved an OWNED cube's no-double equity; it must only affect a centred cube")
 	}
@@ -122,18 +124,18 @@ func TestDecideMoneyJacobyAffectsOnlyCentredNoDouble(t *testing.T) {
 func TestMatchStateIsValid(t *testing.T) {
 	cases := []struct {
 		name string
-		s    MatchState
+		s    board.MatchState
 		want bool
 	}{
-		{"ordinary", MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 2}, true},
-		{"zero away", MatchState{AwayOnRoll: 0, AwayOpponent: 5, Cube: 1}, false},
-		{"negative away", MatchState{AwayOnRoll: 3, AwayOpponent: -1, Cube: 1}, false},
-		{"non power of two cube", MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 3}, false},
-		{"beyond horizon", MatchState{AwayOnRoll: matchMaxAway + 1, AwayOpponent: 5, Cube: 1}, false},
-		{"at horizon", MatchState{AwayOnRoll: matchMaxAway, AwayOpponent: 5, Cube: 1}, true},
-		{"crawford with nobody at match point", MatchState{AwayOnRoll: 2, AwayOpponent: 4, Cube: 1, Crawford: true}, false},
-		{"crawford, on-roll at match point", MatchState{AwayOnRoll: 1, AwayOpponent: 5, Cube: 1, Crawford: true}, true},
-		{"crawford, opponent at match point", MatchState{AwayOnRoll: 5, AwayOpponent: 1, Cube: 1, Crawford: true}, true},
+		{"ordinary", board.MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 2}, true},
+		{"zero away", board.MatchState{AwayOnRoll: 0, AwayOpponent: 5, Cube: 1}, false},
+		{"negative away", board.MatchState{AwayOnRoll: 3, AwayOpponent: -1, Cube: 1}, false},
+		{"non power of two cube", board.MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 3}, false},
+		{"beyond horizon", board.MatchState{AwayOnRoll: board.MaxAway + 1, AwayOpponent: 5, Cube: 1}, false},
+		{"at horizon", board.MatchState{AwayOnRoll: board.MaxAway, AwayOpponent: 5, Cube: 1}, true},
+		{"crawford with nobody at match point", board.MatchState{AwayOnRoll: 2, AwayOpponent: 4, Cube: 1, Crawford: true}, false},
+		{"crawford, on-roll at match point", board.MatchState{AwayOnRoll: 1, AwayOpponent: 5, Cube: 1, Crawford: true}, true},
+		{"crawford, opponent at match point", board.MatchState{AwayOnRoll: 5, AwayOpponent: 1, Cube: 1, Crawford: true}, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -148,16 +150,16 @@ func TestMatchStateIsValid(t *testing.T) {
 // test that catches a score silently ignored between codec, recursion and MET.
 func TestDecideMatchScoreChangesTheVerdict(t *testing.T) {
 	p := probs(0.72, 0.28, 0.04, 0.03, 0.0)
-	eff := DefaultEfficiency(CubeCentred)
+	eff := DefaultEfficiency(board.CubeCentred)
 
-	leaderTwoAway := MatchState{AwayOnRoll: 2, AwayOpponent: 4, Cube: 1}
-	trailerFourAway := MatchState{AwayOnRoll: 4, AwayOpponent: 2, Cube: 1}
+	leaderTwoAway := board.MatchState{AwayOnRoll: 2, AwayOpponent: 4, Cube: 1}
+	trailerFourAway := board.MatchState{AwayOnRoll: 4, AwayOpponent: 2, Cube: 1}
 
-	a, ok := Decide(p, CubeCentred, &leaderTwoAway, eff, false)
+	a, ok := Decide(p, board.CubeCentred, &leaderTwoAway, eff, false)
 	if !ok {
 		t.Fatal("Decide refused (leader 2-away)")
 	}
-	b, ok := Decide(p, CubeCentred, &trailerFourAway, eff, false)
+	b, ok := Decide(p, board.CubeCentred, &trailerFourAway, eff, false)
 	if !ok {
 		t.Fatal("Decide refused (trailer 4-away)")
 	}
@@ -178,14 +180,14 @@ func TestDecideMatchCrawfordForcesNoDouble(t *testing.T) {
 	// Trailer 5-away against a leader at match point: post-Crawford he would
 	// double; the flag alone must make the cube dead here.
 	p := probs(0.7, 0.2, 0.03, 0.05, 0.0)
-	eff := DefaultEfficiency(CubeCentred)
-	state := MatchState{AwayOnRoll: 5, AwayOpponent: 1, Cube: 1, Crawford: true}
+	eff := DefaultEfficiency(board.CubeCentred)
+	state := board.MatchState{AwayOnRoll: 5, AwayOpponent: 1, Cube: 1, Crawford: true}
 
-	dec, ok := Decide(p, CubeCentred, &state, eff, false)
+	dec, ok := Decide(p, board.CubeCentred, &state, eff, false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	if dec.Action != NoDouble {
+	if dec.Action != board.NoDouble {
 		t.Errorf("Crawford game action = %v, want NoDouble", dec.Action)
 	}
 
@@ -194,11 +196,11 @@ func TestDecideMatchCrawfordForcesNoDouble(t *testing.T) {
 	// trailer should double.
 	post := state
 	post.Crawford = false
-	postDec, ok := Decide(p, CubeCentred, &post, eff, false)
+	postDec, ok := Decide(p, board.CubeCentred, &post, eff, false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	if postDec.Action == NoDouble {
+	if postDec.Action == board.NoDouble {
 		t.Errorf("post-Crawford decision unexpectedly NoDouble for the trailer at 70%% " +
 			"vs. a leader at match point; Crawford flag may be leaking")
 	}
@@ -208,19 +210,19 @@ func TestDecideMatchCrawfordForcesNoDouble(t *testing.T) {
 // cube's: the cubeless match equity, whatever the owner and efficiency (gnubg
 // gives the same number cubeless and cubeful there).
 func TestValueCrawfordIsTheDeadValue(t *testing.T) {
-	distributions := []*[NumOutputs]float32{
+	distributions := []*[board.NumOutputs]float32{
 		probs(0.3, 0.05, 0.0, 0.2, 0.01),
 		probs(0.55, 0.2, 0.02, 0.1, 0.0),
 		probs(0.9, 0.5, 0.05, 0.01, 0.0),
 	}
 	for _, away := range [][2]int{{4, 1}, {1, 4}, {2, 1}, {1, 1}} {
-		state := MatchState{AwayOnRoll: away[0], AwayOpponent: away[1], Cube: 1, Crawford: true}
+		state := board.MatchState{AwayOnRoll: away[0], AwayOpponent: away[1], Cube: 1, Crawford: true}
 		for _, p := range distributions {
-			dead, ok := matchEquity(state, p)
+			dead, ok := board.MatchEquity(state, p)
 			if !ok {
-				t.Fatalf("matchEquity refused %v", state)
+				t.Fatalf("MatchEquity refused %v", state)
 			}
-			for _, owner := range []CubeOwner{CubeCentred, CubeOwned, CubeOpponent} {
+			for _, owner := range []board.CubeOwner{board.CubeCentred, board.CubeOwned, board.CubeOpponent} {
 				for _, eff := range []float64{0.0, 0.3, 0.688, 1.0} {
 					v, ok := Value(p, owner, &state, eff)
 					if !ok {
@@ -229,11 +231,11 @@ func TestValueCrawfordIsTheDeadValue(t *testing.T) {
 					closeEnough(t, "Crawford Value", v, dead, 1e-9)
 				}
 			}
-			dec, ok := Decide(p, CubeCentred, &state, DefaultEfficiency(CubeCentred), false)
+			dec, ok := Decide(p, board.CubeCentred, &state, DefaultEfficiency(board.CubeCentred), false)
 			if !ok {
 				t.Fatalf("Decide refused %v", state)
 			}
-			mwc, _ := matchWinningChance(state, p)
+			mwc, _ := board.MatchWinningChance(state, p)
 			closeEnough(t, "Crawford EquityNoDouble", dec.EquityNoDouble, mwc, 1e-9)
 			closeEnough(t, "Crawford EquityDouble", dec.EquityDouble, dec.EquityNoDouble, 1e-12)
 			closeEnough(t, "Crawford EquityDoubleTake", dec.EquityDoubleTake, dec.EquityNoDouble, 1e-12)
@@ -242,10 +244,10 @@ func TestValueCrawfordIsTheDeadValue(t *testing.T) {
 
 	// The inverse control: post-Crawford (flag off, one side at 1-away) the
 	// cube is live and the cubeful value must differ from the dead one.
-	post := MatchState{AwayOnRoll: 2, AwayOpponent: 1, Cube: 1, Crawford: false}
+	post := board.MatchState{AwayOnRoll: 2, AwayOpponent: 1, Cube: 1, Crawford: false}
 	p := probs(0.5, 0.15, 0.01, 0.15, 0.01)
-	live, _ := Value(p, CubeCentred, &post, 0.688)
-	dead, _ := matchEquity(post, p)
+	live, _ := Value(p, board.CubeCentred, &post, 0.688)
+	dead, _ := board.MatchEquity(post, p)
 	if math.Abs(live-dead) < 0.05 {
 		t.Errorf("post-Crawford Value %v too close to the dead value %v: the Crawford branch may be leaking", live, dead)
 	}
@@ -254,12 +256,12 @@ func TestValueCrawfordIsTheDeadValue(t *testing.T) {
 // The opponent can never be doubled in match play either.
 func TestDecideMatchOpponentOwnedNeverDoubles(t *testing.T) {
 	p := probs(0.95, 0.4, 0.05, 0, 0)
-	state := MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 2}
-	dec, ok := Decide(p, CubeOpponent, &state, DefaultEfficiency(CubeOpponent), false)
+	state := board.MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 2}
+	dec, ok := Decide(p, board.CubeOpponent, &state, DefaultEfficiency(board.CubeOpponent), false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	if dec.Action != NoDouble {
+	if dec.Action != board.NoDouble {
 		t.Errorf("action = %v, want NoDouble (cube against)", dec.Action)
 	}
 }
@@ -268,10 +270,10 @@ func TestDecideMatchOpponentOwnedNeverDoubles(t *testing.T) {
 // scores, at every cube value actually seen in play.
 func TestBuildLevelsTerminatesForOrdinaryScores(t *testing.T) {
 	p := probs(0.55, 0.15, 0.02, 0.1, 0.01)
-	outcomes := probsExclusive(p)
+	outcomes := board.Exclusive(p)
 	for _, cube := range []int{1, 2, 4, 8, 16} {
 		for away := 1; away <= 15; away++ {
-			state := MatchState{AwayOnRoll: away, AwayOpponent: away + 1, Cube: cube}
+			state := board.MatchState{AwayOnRoll: away, AwayOpponent: away + 1, Cube: cube}
 			_, count := buildLevels(state, outcomes)
 			if count < 2 {
 				t.Errorf("buildLevels(away=%d, cube=%d) refused", away, cube)
@@ -282,11 +284,11 @@ func TestBuildLevelsTerminatesForOrdinaryScores(t *testing.T) {
 
 func TestValueRefusesInvalidState(t *testing.T) {
 	p := probs(0.6, 0.1, 0, 0.1, 0)
-	bad := MatchState{AwayOnRoll: 0, AwayOpponent: 3, Cube: 1}
-	if _, ok := Value(p, CubeCentred, &bad, 0.7); ok {
+	bad := board.MatchState{AwayOnRoll: 0, AwayOpponent: 3, Cube: 1}
+	if _, ok := Value(p, board.CubeCentred, &bad, 0.7); ok {
 		t.Error("Value accepted an invalid MatchState")
 	}
-	if _, ok := Decide(p, CubeCentred, &bad, 0.7, false); ok {
+	if _, ok := Decide(p, board.CubeCentred, &bad, 0.7, false); ok {
 		t.Error("Decide accepted an invalid MatchState")
 	}
 }
@@ -295,8 +297,8 @@ func TestValueRefusesInvalidState(t *testing.T) {
 // return (2*MWC-1), for any owner, at an ordinary score.
 func TestValueMatchWithinEquityBand(t *testing.T) {
 	p := probs(0.6, 0.2, 0.03, 0.08, 0.01)
-	state := MatchState{AwayOnRoll: 4, AwayOpponent: 6, Cube: 2}
-	for _, owner := range []CubeOwner{CubeCentred, CubeOwned, CubeOpponent} {
+	state := board.MatchState{AwayOnRoll: 4, AwayOpponent: 6, Cube: 2}
+	for _, owner := range []board.CubeOwner{board.CubeCentred, board.CubeOwned, board.CubeOpponent} {
 		v, ok := Value(p, owner, &state, DefaultEfficiency(owner))
 		if !ok {
 			t.Fatalf("Value refused for owner %v", owner)
@@ -314,7 +316,7 @@ func TestValueMatchWithinEquityBand(t *testing.T) {
 func TestLiveCurveReachesTheExtremeAnchors(t *testing.T) {
 	for _, wl := range [][2]float64{{1, 1}, {1.8, 1.2}, {2.5, 1}, {1, 2.5}} {
 		w, l := wl[0], wl[1]
-		for _, owner := range []CubeOwner{CubeOwned, CubeCentred, CubeOpponent} {
+		for _, owner := range []board.CubeOwner{board.CubeOwned, board.CubeCentred, board.CubeOpponent} {
 			if got := janowskiEquity(1.0, w, l, owner, 1.0); math.Abs(got-w) > 1e-9 {
 				t.Errorf("owner=%v W=%v: e(1) = %v, want W", owner, w, got)
 			}
@@ -330,12 +332,12 @@ func TestLiveCurveReachesTheExtremeAnchors(t *testing.T) {
 // DefaultEfficiency; breaking it means a re-fit, not a re-baseline.
 func TestGammonlessTailsStayFlat(t *testing.T) {
 	for _, p := range []float64{0.85, 0.90, 0.95, 0.99, 1.0} {
-		if got := janowskiEquity(p, 1, 1, CubeCentred, 1.0); math.Abs(got-1.0) > 1e-9 {
+		if got := janowskiEquity(p, 1, 1, board.CubeCentred, 1.0); math.Abs(got-1.0) > 1e-9 {
 			t.Errorf("p=%v: centred live = %v, want 1", p, got)
 		}
 	}
 	for _, p := range []float64{0.0, 0.01, 0.05, 0.10, 0.15} {
-		if got := janowskiEquity(p, 1, 1, CubeOpponent, 1.0); math.Abs(got+1.0) > 1e-9 {
+		if got := janowskiEquity(p, 1, 1, board.CubeOpponent, 1.0); math.Abs(got+1.0) > 1e-9 {
 			t.Errorf("p=%v: opponent live = %v, want -1", p, got)
 		}
 	}
@@ -357,11 +359,11 @@ func TestGammonlessTailsStayFlat(t *testing.T) {
 // magnitude, not a decimal the next weights would move.
 func TestDecideMoneyTooGoodOnAGammonishPosition(t *testing.T) {
 	p := probs(0.7292, 0.5347, 0.0475, 0.0545, 0.0030)
-	dec, ok := Decide(p, CubeCentred, nil, DefaultEfficiency(CubeCentred), false)
+	dec, ok := Decide(p, board.CubeCentred, nil, DefaultEfficiency(board.CubeCentred), false)
 	if !ok {
 		t.Fatal("Decide refused")
 	}
-	if dec.Action != TooGood {
+	if dec.Action != board.TooGood {
 		t.Fatalf("action = %v, want TooGood (eND=%.4f eDT=%.4f eDP=%.4f)",
 			dec.Action, dec.EquityNoDouble, dec.EquityDoubleTake, dec.EquityDoublePass)
 	}

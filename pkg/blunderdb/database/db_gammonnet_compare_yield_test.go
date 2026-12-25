@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -59,7 +60,7 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 		t.Fatalf("reference run compared %d of %d (refused %d, failed %d)", want.Compared, total, want.Refused, want.Failed)
 	}
 
-	cores := gammonnet.ProcessCores()
+	cores := cores.Process()
 	for _, cancelled := range []bool{false, true} {
 		name := map[bool]string{false: "resumes", true: "cancelled"}[cancelled]
 		t.Run(name, func(t *testing.T) {
@@ -157,7 +158,7 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 }
 
 // waitIdle checks that every token went back, the cancelled run's included.
-func waitIdle(t *testing.T, c *gammonnet.Cores) {
+func waitIdle(t *testing.T, c *cores.Cores) {
 	t.Helper()
 	deadline := time.After(10 * time.Second)
 	for c.InUse() != 0 {

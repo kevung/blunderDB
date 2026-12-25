@@ -5,7 +5,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 )
 
@@ -70,7 +71,7 @@ func newGrebePlayer(t *table) (player, error) {
 	ev.SetCheckpoint(func() error {
 		select {
 		case <-t.done:
-			return gammonnet.ErrCanceled
+			return cores.ErrCanceled
 		default:
 			return nil
 		}
@@ -82,7 +83,7 @@ func newGrebePlayer(t *table) (player, error) {
 // whatever it shows: equities are per unit of the cube, and Grebe, whose cube
 // stops at 64, values a double it forbids as no double. The rollout's own cap is
 // then the only one.
-func (w *grebePlayer) at(p *gammonnet.Position, c cubeState) grebe.Position {
+func (w *grebePlayer) at(p *board.Position, c cubeState) grebe.Position {
 	t, mover := w.t, p.Turn
 	pips := pipsOf(p)
 	s := grebe.Stakes{Cube: c.value, Owner: grebe.CubeTheirs, Jacoby: t.jacoby}
@@ -101,7 +102,7 @@ func (w *grebePlayer) at(p *gammonnet.Position, c cubeState) grebe.Position {
 	return grebe.At(&pips, s)
 }
 
-func (w *grebePlayer) exact(p *gammonnet.Position, c cubeState, noDouble bool) (worth, bool, error) {
+func (w *grebePlayer) exact(p *board.Position, c cubeState, noDouble bool) (worth, bool, error) {
 	g := w.at(p, c)
 	v, ok, err := w.ev.Exact(&g)
 	if err != nil || !ok {
@@ -110,7 +111,7 @@ func (w *grebePlayer) exact(p *gammonnet.Position, c cubeState, noDouble bool) (
 	return w.decided(&v, c, p.Turn, noDouble), true, nil
 }
 
-func (w *grebePlayer) cube(p *gammonnet.Position, c cubeState, noDouble bool) (worth, error) {
+func (w *grebePlayer) cube(p *board.Position, c cubeState, noDouble bool) (worth, error) {
 	g := w.at(p, c)
 	v, err := w.ev.Worth(&g, max(w.t.settings.Ply, grebeCubePly))
 	if err != nil {
@@ -121,21 +122,21 @@ func (w *grebePlayer) cube(p *gammonnet.Position, c cubeState, noDouble bool) (w
 
 // decided takes the cube decision of a worth.
 func (w *grebePlayer) decided(v *grebe.Worth, c cubeState, mover uint8, noDouble bool) worth {
-	out := worth{action: gammonnet.NoDouble, value: v.NoDouble, probs: v.Probs}
+	out := worth{action: board.NoDouble, value: v.NoDouble, probs: v.Probs}
 	if noDouble || !w.t.canDouble(c, mover) {
 		return out
 	}
-	out.action = gammonnet.Verdict(v.NoDouble, v.DoubleTake, v.DoublePass)
+	out.action = board.Verdict(v.NoDouble, v.DoubleTake, v.DoublePass)
 	switch out.action {
-	case gammonnet.DoubleTake:
+	case board.DoubleTake:
 		out.value = v.DoubleTake
-	case gammonnet.DoublePass:
+	case board.DoublePass:
 		out.value = v.DoublePass
 	}
 	return out
 }
 
-func (w *grebePlayer) roll(p *gammonnet.Position, c cubeState, d1, d2 int) (mean, actual float64, next gammonnet.Position, err error) {
+func (w *grebePlayer) roll(p *board.Position, c cubeState, d1, d2 int) (mean, actual float64, next board.Position, err error) {
 	g := w.at(p, c)
 	mean, actual, pips, err := w.ev.Roll(&g, d1, d2, w.t.settings.Ply)
 	if err != nil {
@@ -146,9 +147,9 @@ func (w *grebePlayer) roll(p *gammonnet.Position, c cubeState, d1, d2 int) (mean
 
 // pipsOf numbers a board as the side on roll counts it: White bears off
 // towards index 0, Black towards 23.
-func pipsOf(p *gammonnet.Position) (out grebe.Pips) {
+func pipsOf(p *board.Position) (out grebe.Pips) {
 	for i, n := range p.Points {
-		if p.Turn == gammonnet.White {
+		if p.Turn == board.White {
 			out[i+1] = n
 		} else {
 			out[24-i] = -n
@@ -161,13 +162,13 @@ func pipsOf(p *gammonnet.Position) (out grebe.Pips) {
 
 // boardOf is the board a play of 1-turn left, numbered as that side counts it,
 // with turn on roll.
-func boardOf(pips *grebe.Pips, turn uint8) gammonnet.Position {
+func boardOf(pips *grebe.Pips, turn uint8) board.Position {
 	mover := 1 - turn
-	p := gammonnet.Position{Turn: turn}
+	p := board.Position{Turn: turn}
 	mine, theirs := pips[25], -pips[0]
 	for i := range p.Points {
 		n := pips[24-i]
-		if mover == gammonnet.White {
+		if mover == board.White {
 			n = pips[i+1]
 		}
 		if n > 0 {
@@ -175,12 +176,12 @@ func boardOf(pips *grebe.Pips, turn uint8) gammonnet.Position {
 		} else {
 			theirs -= n
 		}
-		if mover == gammonnet.Black {
+		if mover == board.Black {
 			n = -n
 		}
 		p.Points[i] = n
 	}
 	p.Bar[mover], p.Bar[turn] = uint8(pips[25]), uint8(-pips[0])
-	p.Off[mover], p.Off[turn] = uint8(gammonnet.NumCheckers-mine), uint8(gammonnet.NumCheckers-theirs)
+	p.Off[mover], p.Off[turn] = uint8(board.NumCheckers-mine), uint8(board.NumCheckers-theirs)
 	return p
 }

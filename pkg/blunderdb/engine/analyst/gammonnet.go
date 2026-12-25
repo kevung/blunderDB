@@ -10,6 +10,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -81,7 +83,7 @@ func (gammonNet) NewEvaluator(s Settings, b Budget) (Evaluator, error) {
 		searcher = searcher.WithCores(b.Cores)
 	}
 	if b.Yields {
-		searcher.YieldsTo(gammonnet.ProcessCores())
+		searcher.YieldsTo(cores.Process())
 	}
 	return gammonNetEvaluator{searcher}, nil
 }
@@ -132,7 +134,7 @@ func (g gammonNetEvaluator) Bind(ctx context.Context) (release func()) {
 func (g gammonNetEvaluator) LentTime() time.Duration { return g.searcher.LentTime() }
 
 func notEvaluable(err error) error {
-	if errors.Is(err, gammonnet.ErrNotEvaluable) {
+	if errors.Is(err, board.ErrNotEvaluable) {
 		return Refusal{Err: err}
 	}
 	return err
@@ -155,7 +157,7 @@ func (g gammonNetEvaluator) PreRollFacts(pos *domain.Position, met *engine.MET, 
 	if err != nil {
 		return nil
 	}
-	scale, ok := gammonnet.NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
 		return nil // no referential to state the equity in (ADR-0019)
 	}
@@ -165,7 +167,7 @@ func (g gammonNetEvaluator) PreRollFacts(pos *domain.Position, met *engine.MET, 
 		return nil
 	}
 	// FromDomain ignores the dice: gnPos is already pre-roll.
-	gnPos, err := gammonnet.FromDomain(pos)
+	gnPos, err := board.FromDomain(pos)
 	if err != nil {
 		return nil
 	}
@@ -174,14 +176,14 @@ func (g gammonNetEvaluator) PreRollFacts(pos *domain.Position, met *engine.MET, 
 		return nil
 	}
 	return &Facts{
-		PlayerWinChance:          float64(probs[gammonnet.PWin]),
-		PlayerGammonChance:       float64(probs[gammonnet.PWinGammon]),
-		PlayerBackgammonChance:   float64(probs[gammonnet.PWinBackgammon]),
-		OpponentWinChance:        1 - float64(probs[gammonnet.PWin]),
-		OpponentGammonChance:     float64(probs[gammonnet.PLoseGammon]),
-		OpponentBackgammonChance: float64(probs[gammonnet.PLoseBackgammon]),
+		PlayerWinChance:          float64(probs[board.PWin]),
+		PlayerGammonChance:       float64(probs[board.PWinGammon]),
+		PlayerBackgammonChance:   float64(probs[board.PWinBackgammon]),
+		OpponentWinChance:        1 - float64(probs[board.PWin]),
+		OpponentGammonChance:     float64(probs[board.PLoseGammon]),
+		OpponentBackgammonChance: float64(probs[board.PLoseBackgammon]),
 		// ADR-0019: money points at money play, normalised at a score.
-		CubelessEquity: scale.FromSearch(gammonnet.CubelessValue(&probs, state)),
+		CubelessEquity: scale.FromSearch(board.CubelessValue(&probs, state)),
 	}
 }
 
@@ -224,7 +226,7 @@ func (g gammonNetEvaluator) RaceRegime(pos *domain.Position, met *engine.MET, s 
 	// Pre-roll, like race.Evaluate: dice on the position are ignored.
 	clone := *pos
 	clone.Dice = [2]int{0, 0}
-	gnPos, err := gammonnet.FromDomain(&clone)
+	gnPos, err := board.FromDomain(&clone)
 	if err != nil {
 		return nil
 	}
@@ -237,7 +239,7 @@ func (g gammonNetEvaluator) RaceRegime(pos *domain.Position, met *engine.MET, s 
 	owner := cfg.CubeOwner
 	efficiency := cfg.CubeX
 
-	scale, ok := gammonnet.NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
 		return nil // no referential to state the equity in (ADR-0019)
 	}
@@ -252,7 +254,7 @@ func (g gammonNetEvaluator) RaceRegime(pos *domain.Position, met *engine.MET, s 
 		// (ADR-0019) converts each from its own internal scale: the search
 		// gives 2×MWC−1, Decide raw MWC.
 		CubeState:  race.CubeStateFor(pos, mover),
-		Cubeless:   scale.FromSearch(gammonnet.CubelessValue(&probs, state)),
+		Cubeless:   scale.FromSearch(board.CubelessValue(&probs, state)),
 		NoDouble:   scale.FromDecision(dec.EquityNoDouble),
 		DoubleTake: scale.FromDecision(dec.EquityDoubleTake),
 		DoublePass: scale.FromDecision(dec.EquityDoublePass),
@@ -262,24 +264,24 @@ func (g gammonNetEvaluator) RaceRegime(pos *domain.Position, met *engine.MET, s 
 	return &race.Eval{
 		Regime:         race.RegimeEvaluated,
 		OnRoll:         mover,
-		WinProb:        float64(probs[gammonnet.PWin]),
-		WinGammon:      float64(probs[gammonnet.PWinGammon]),
-		WinBackgammon:  float64(probs[gammonnet.PWinBackgammon]),
-		LoseGammon:     float64(probs[gammonnet.PLoseGammon]),
-		LoseBackgammon: float64(probs[gammonnet.PLoseBackgammon]),
+		WinProb:        float64(probs[board.PWin]),
+		WinGammon:      float64(probs[board.PWinGammon]),
+		WinBackgammon:  float64(probs[board.PWinBackgammon]),
+		LoseGammon:     float64(probs[board.PLoseGammon]),
+		LoseBackgammon: float64(probs[board.PLoseBackgammon]),
 		Money:          &money,
 		Depth:          depthLabel,
 	}
 }
 
-// cubeVerdict renames a gammonnet.CubeAction to race.Verdict.
-func cubeVerdict(a gammonnet.CubeAction) race.Verdict {
+// cubeVerdict renames a board.CubeAction to race.Verdict.
+func cubeVerdict(a board.CubeAction) race.Verdict {
 	switch a {
-	case gammonnet.DoubleTake:
+	case board.DoubleTake:
 		return race.VerdictDoubleTake
-	case gammonnet.DoublePass:
+	case board.DoublePass:
 		return race.VerdictDoublePass
-	case gammonnet.TooGood:
+	case board.TooGood:
 		return race.VerdictTooGood
 	default:
 		return race.VerdictNoDouble

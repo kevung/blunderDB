@@ -7,7 +7,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // One decision on several cores, bit for bit (ADR-0093). Three loops hand their
@@ -36,7 +37,7 @@ var helpers sync.Pool
 // while a visible computation claims c. The result is the same bits either way.
 // With cores the checkpoint is called from several goroutines at once, each
 // holding a token of c.
-func (e *Evaluator) SetCores(c *gammonnet.Cores, background bool) {
+func (e *Evaluator) SetCores(c *cores.Cores, background bool) {
 	e.cores, e.background = c, background
 	if c != nil {
 		e.cache.share()
@@ -54,7 +55,7 @@ func (g *searcher) borrow() *searcher {
 		h = &searcher{}
 	}
 	if h.eval == nil || h.net != g.net {
-		h.eval = gammonnet.NewEvaluator(g.net)
+		h.eval = neural.NewEvaluator(g.net)
 	}
 	h.shared, h.cache, h.checkpoint, h.decision = g.shared, g.cache, g.checkpoint, g.decision
 	h.cores, h.background = g.cores, g.background

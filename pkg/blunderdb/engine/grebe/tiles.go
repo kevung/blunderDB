@@ -8,18 +8,18 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // The tiled forward pass, after Grebe's nn_simd.c (from PureTD): weights packed
 // in panels of 16 output units, and a kernel that takes one panel over four
 // positions at once, visiting only the inputs that some of the four has nonzero.
-// Unlike gammonnet's batch, whose lanes are positions, it reads the weights in
+// Unlike neural's batch, whose lanes are positions, it reads the weights in
 // place: no copy per batch, and one set of them for all cores.
 //
 // Each sum starts from the bias and takes its terms in ascending order, multiply
-// and add apart, as gammonnet's kernels do. So the two give the same bits, and a
-// machine without the tiled kernel runs gammonnet's (TestTilesAreGammonnets).
+// and add apart, as neural's kernels do. So the two give the same bits, and a
+// machine without the tiled kernel runs neural's (TestTilesAreGammonnets).
 const (
 	panelUnits = 16
 	tileRows   = 4
@@ -38,7 +38,7 @@ type tiledLayer struct {
 
 type tiledNet []tiledLayer
 
-// newTiledNet packs a BGNN file, which gammonnet.Load must have accepted: its
+// newTiledNet packs a BGNN file, which neural.Load must have accepted: its
 // header is int32s after the magic, the hidden sizes from the fifth on.
 func newTiledNet(raw []byte) (tiledNet, error) {
 	word := func(i int) int { return int(int32(binary.LittleEndian.Uint32(raw[4+4*i:]))) }
@@ -46,7 +46,7 @@ func newTiledNet(raw []byte) (tiledNet, error) {
 	var net tiledNet
 	at, in := 4*(5+hidden), word(1)
 	for l := range hidden + 1 {
-		out := gammonnet.NumOutputs
+		out := neural.NumOutputs
 		if l < hidden {
 			out = word(4 + l)
 		}
@@ -88,8 +88,8 @@ type tileScratch struct {
 
 // forward writes the probabilities of the first n rows of x. The rows that
 // complete the last tile are computed too, on whatever they hold.
-func (net tiledNet) forward(s *tileScratch, x *[leafBatch][gammonnet.NumFeatures]float32, n int, y *[leafBatch][gammonnet.NumOutputs]float32) {
-	in, stride := unsafe.Slice(&x[0][0], leafBatch*gammonnet.NumFeatures), gammonnet.NumFeatures
+func (net tiledNet) forward(s *tileScratch, x *[leafBatch][neural.NumFeatures]float32, n int, y *[leafBatch][neural.NumOutputs]float32) {
+	in, stride := unsafe.Slice(&x[0][0], leafBatch*neural.NumFeatures), neural.NumFeatures
 	tiles := (n + tileRows - 1) / tileRows
 	for l := range net {
 		t := &net[l]
@@ -110,7 +110,7 @@ func (net tiledNet) forward(s *tileScratch, x *[leafBatch][gammonnet.NumFeatures
 	}
 	for r := range n {
 		copy(y[r][:], in[r*stride:])
-		gammonnet.Probabilities(&y[r])
+		neural.Probabilities(&y[r])
 	}
 }
 

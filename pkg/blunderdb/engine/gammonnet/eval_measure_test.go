@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
@@ -92,7 +93,7 @@ type evalSample struct {
 	eqGN      float64 // gammonNet's own EquityNoDouble at the same cube state
 	distToTP  float64 // |p_exact - gammonNet's own take point|, see doc above
 	verdictEx race.Verdict
-	verdictGN CubeAction
+	verdictGN board.CubeAction
 	agree     bool
 }
 
@@ -108,8 +109,8 @@ func randHome(rng *rand.Rand, n int) [6]int {
 // and them (opponent's home) as a pure-race position with White on roll.
 // White on roll is WLOG: the encoding is symmetric (ADR-0011's mirror test),
 // and the cube model and race table speak from the on-roll player's view.
-func buildPosition(us, them [6]int) Position {
-	var p Position
+func buildPosition(us, them [6]int) board.Position {
+	var p board.Position
 	sumUs, sumThem := 0, 0
 	for i := 0; i < 6; i++ {
 		p.Points[i] = int8(us[i]) // White's home: index i = White's (i+1)-point
@@ -117,9 +118,9 @@ func buildPosition(us, them [6]int) Position {
 		p.Points[23-i] = -int8(them[i]) // Black's home: index 23-i = Black's (i+1)-point
 		sumThem += them[i]
 	}
-	p.Off[White] = uint8(NumCheckers - sumUs)
-	p.Off[Black] = uint8(NumCheckers - sumThem)
-	p.Turn = White
+	p.Off[board.White] = uint8(board.NumCheckers - sumUs)
+	p.Off[board.Black] = uint8(board.NumCheckers - sumThem)
+	p.Turn = board.White
 	return p
 }
 
@@ -129,11 +130,11 @@ func buildPosition(us, them [6]int) Position {
 var cubeStatesTested = []struct {
 	name string
 	rc   race.CubeState
-	gn   CubeOwner
+	gn   board.CubeOwner
 }{
-	{"centered", race.CubeCentered, CubeCentred},
-	{"owned", race.CubeOwned, CubeOwned},
-	{"against", race.CubeAgainst, CubeOpponent},
+	{"centered", race.CubeCentered, board.CubeCentred},
+	{"owned", race.CubeOwned, board.CubeOwned},
+	{"against", race.CubeAgainst, board.CubeOpponent},
 }
 
 func runEvalMeasure(t *testing.T, searcher *Searcher, ts *race.TwoSided, label string, n int, seed int64) string {
@@ -186,16 +187,16 @@ func runEvalMeasure(t *testing.T, searcher *Searcher, ts *race.TwoSided, label s
 			}
 
 			gnVerdict := decision.Action
-			if gnVerdict == TooGood {
+			if gnVerdict == board.TooGood {
 				// The exact table folds "too good" into NoDouble (money.go):
 				// compare like with like.
-				gnVerdict = NoDouble
+				gnVerdict = board.NoDouble
 			}
 			agree := verdictsAgree(money.Verdict, gnVerdict)
 
 			samples = append(samples, evalSample{
 				pExact:    entry.WinProb,
-				pGN:       float64(probs[PWin]),
+				pGN:       float64(probs[board.PWin]),
 				eqExact:   money.NoDouble,
 				eqGN:      decision.EquityNoDouble,
 				distToTP:  dist,
@@ -211,14 +212,14 @@ func runEvalMeasure(t *testing.T, searcher *Searcher, ts *race.TwoSided, label s
 	return formatEvalReport(label, samples)
 }
 
-func verdictsAgree(rc race.Verdict, gn CubeAction) bool {
+func verdictsAgree(rc race.Verdict, gn board.CubeAction) bool {
 	switch rc {
 	case race.VerdictNoDouble:
-		return gn == NoDouble
+		return gn == board.NoDouble
 	case race.VerdictDoubleTake:
-		return gn == DoubleTake
+		return gn == board.DoubleTake
 	case race.VerdictDoublePass:
-		return gn == DoublePass
+		return gn == board.DoublePass
 	default:
 		return false
 	}

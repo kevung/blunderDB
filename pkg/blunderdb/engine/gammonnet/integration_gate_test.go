@@ -12,6 +12,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 )
 
@@ -254,9 +256,9 @@ func isCrawfordGame(mg *ingest.MatchGraph, g ingest.GameGraph) bool {
 // pos.Score (away, [Black, White]) and pos.Cube (a log2 exponent), relative
 // to pos.PlayerOnRoll, through MatchStateFromScores. ok is false for money or
 // a refused state — a mapping bug here, since every fixture is match play.
-func matchStateFor(pos *domain.Position, crawford bool) (MatchState, CubeOwner, bool) {
+func matchStateFor(pos *domain.Position, crawford bool) (board.MatchState, board.CubeOwner, bool) {
 	if pos.Score[0] < 0 || pos.Score[1] < 0 {
-		return MatchState{}, CubeCentred, false
+		return board.MatchState{}, board.CubeCentred, false
 	}
 	var awayOnRoll, awayOpponent int
 	if pos.PlayerOnRoll == domain.Black {
@@ -264,16 +266,16 @@ func matchStateFor(pos *domain.Position, crawford bool) (MatchState, CubeOwner, 
 	} else {
 		awayOnRoll, awayOpponent = pos.Score[1], pos.Score[0]
 	}
-	var owner CubeOwner
+	var owner board.CubeOwner
 	switch pos.Cube.Owner {
 	case domain.None:
-		owner = CubeCentred
+		owner = board.CubeCentred
 	case pos.PlayerOnRoll:
-		owner = CubeOwned
+		owner = board.CubeOwned
 	default:
-		owner = CubeOpponent
+		owner = board.CubeOpponent
 	}
-	state, ok := MatchStateFromScores(awayOnRoll, awayOpponent, pos.Cube.Value, crawford)
+	state, ok := board.MatchStateFromScores(awayOnRoll, awayOpponent, pos.Cube.Value, crawford)
 	return state, owner, ok
 }
 
@@ -281,7 +283,7 @@ func matchStateFor(pos *domain.Position, crawford bool) (MatchState, CubeOwner, 
 // one per decision since the fixtures cross many scores. UseCube is on
 // (ADR-0023), as in ConfigForPosition: the gate judges the search the
 // application runs, and both arbiters analyse cubeful.
-func searcherFor(t *testing.T, net, prune *Network, cfg SearchConfig, state *MatchState, owner CubeOwner) (*Searcher, bool) {
+func searcherFor(t *testing.T, net, prune *neural.Network, cfg SearchConfig, state *board.MatchState, owner board.CubeOwner) (*Searcher, bool) {
 	t.Helper()
 	if state != nil {
 		if !state.IsValid() {
@@ -304,7 +306,7 @@ func searcherFor(t *testing.T, net, prune *Network, cfg SearchConfig, state *Mat
 // domain.LegalPlay it chose, its Notation in the stored candidates' dialect.
 // ok is false when the position, dice or score is unusable, or there is
 // nothing to choose between.
-func ourChoice(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDecision) (domain.LegalPlay, bool) {
+func ourChoice(t *testing.T, net, prune *neural.Network, cfg SearchConfig, d gateDecision) (domain.LegalPlay, bool) {
 	t.Helper()
 	pos := *d.pos
 	pos.Dice = [2]int{d.dice[0], d.dice[1]}
@@ -313,7 +315,7 @@ func ourChoice(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDecisi
 		return domain.LegalPlay{}, false
 	}
 
-	var state *MatchState
+	var state *board.MatchState
 	if pos.Score[0] >= 0 && pos.Score[1] >= 0 {
 		m, _, ok := matchStateFor(&pos, d.crawford)
 		if !ok {
@@ -321,12 +323,12 @@ func ourChoice(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDecisi
 		}
 		state = &m
 	}
-	s, ok := searcherFor(t, net, prune, cfg, state, CubeOwnerOf(&pos))
+	s, ok := searcherFor(t, net, prune, cfg, state, board.CubeOwnerOf(&pos))
 	if !ok {
 		return domain.LegalPlay{}, false
 	}
 
-	gpos, err := FromDomain(&pos)
+	gpos, err := board.FromDomain(&pos)
 	if err != nil {
 		t.Logf("FromDomain failed for a decision: %v", err)
 		return domain.LegalPlay{}, false
@@ -347,7 +349,7 @@ func ourChoice(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDecisi
 		// first, or every play fails.
 		res := play.Result
 		res.PlayerOnRoll = opponent
-		gresult, err := FromDomain(&res)
+		gresult, err := board.FromDomain(&res)
 		if err != nil {
 			continue
 		}
@@ -416,7 +418,7 @@ func bestEquity(moves []domain.CheckerMove) float64 {
 
 // ourCubeAction runs our 2-ply cube decision at d's own score and buckets it
 // like xgCubeBucket: TooGood folds into NoDouble (ADR-0014).
-func ourCubeAction(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDecision) (CubeAction, bool) {
+func ourCubeAction(t *testing.T, net, prune *neural.Network, cfg SearchConfig, d gateDecision) (board.CubeAction, bool) {
 	t.Helper()
 	state, owner, ok := matchStateFor(d.pos, d.crawford)
 	if !ok {
@@ -426,7 +428,7 @@ func ourCubeAction(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDe
 	if !ok {
 		return 0, false
 	}
-	gpos, err := FromDomain(d.pos)
+	gpos, err := board.FromDomain(d.pos)
 	if err != nil {
 		t.Logf("FromDomain failed for a cube decision: %v", err)
 		return 0, false
@@ -440,8 +442,8 @@ func ourCubeAction(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDe
 	if !ok {
 		return 0, false
 	}
-	if dec.Action == TooGood {
-		return NoDouble, true
+	if dec.Action == board.TooGood {
+		return board.NoDouble, true
 	}
 	return dec.Action, true
 }
@@ -449,25 +451,25 @@ func ourCubeAction(t *testing.T, net, prune *Network, cfg SearchConfig, d gateDe
 // xgCubeBucket maps XG's BestCubeAction label onto our CubeAction, folding
 // "too good" into NoDouble — see engine.BestCubeVerdict, the single place
 // that already knows every spelling these labels come in.
-func xgCubeBucket(label string) (CubeAction, bool) {
+func xgCubeBucket(label string) (board.CubeAction, bool) {
 	v, ok := engine.BestCubeVerdict(label)
 	if !ok {
 		return 0, false
 	}
 	if !v.ShouldDouble {
-		return NoDouble, true
+		return board.NoDouble, true
 	}
 	if v.ShouldPass {
-		return DoublePass, true
+		return board.DoublePass, true
 	}
-	return DoubleTake, true
+	return board.DoubleTake, true
 }
 
 // isNDDPFlip is ADR-0014's blocking cube criterion: a disagreement between
 // No Double and Double/Pass, in either direction. Adjacent disagreements
 // (ND<->DT, DT<->DP) are boundary noise and return false.
-func isNDDPFlip(a, b CubeAction) bool {
-	return (a == NoDouble && b == DoublePass) || (a == DoublePass && b == NoDouble)
+func isNDDPFlip(a, b board.CubeAction) bool {
+	return (a == board.NoDouble && b == board.DoublePass) || (a == board.DoublePass && b == board.NoDouble)
 }
 
 // percentile is a simple sorted-slice percentile (q in [0,1]); empty input

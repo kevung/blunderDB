@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -21,22 +22,22 @@ import (
 type player interface {
 	// exact is the worth of a bear-off the engine's two-sided table covers,
 	// its cube decision taken; false elsewhere.
-	exact(p *gammonnet.Position, c cubeState, noDouble bool) (worth, bool, error)
+	exact(p *board.Position, c cubeState, noDouble bool) (worth, bool, error)
 	// cube is the cube decision before the roll, and what p is worth once it is
 	// taken. noDouble: that decision was already declined this turn.
-	cube(p *gammonnet.Position, c cubeState, noDouble bool) (worth, error)
+	cube(p *board.Position, c cubeState, noDouble bool) (worth, error)
 	// roll plays d1-d2 and values the roll: mean is the average over the 21
 	// rolls of the very function that gives actual at d1-d2, so that their
 	// difference averages to zero. next has the other side on roll.
-	roll(p *gammonnet.Position, c cubeState, d1, d2 int) (mean, actual float64, next gammonnet.Position, err error)
+	roll(p *board.Position, c cubeState, d1, d2 int) (mean, actual float64, next board.Position, err error)
 }
 
 // worth is a position before the roll: the action taken, its value and the
 // chances of the side on roll.
 type worth struct {
-	action gammonnet.CubeAction
+	action board.CubeAction
 	value  float64
-	probs  [gammonnet.NumOutputs]float32
+	probs  [board.NumOutputs]float32
 }
 
 // gameEngine is an engine a rollout can be played by.

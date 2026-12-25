@@ -5,7 +5,7 @@ package grebe
 import (
 	"time"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // The reduced search. Every chance node ranks each roll's children at 0 ply and
@@ -200,7 +200,7 @@ type searcher struct {
 	gen    generator
 	frames [3]frame
 
-	cores      *gammonnet.Cores // nil: no fork
+	cores      *cores.Cores // nil: no fork
 	background bool
 	lent       time.Duration
 }
