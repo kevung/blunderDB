@@ -21,7 +21,7 @@ import (
 //	gammonnet-batch:waiting   {job, ply, engine, level, group}
 //	gammonnet-batch:progress  {done, total, ply, engine, level, group, matches}
 //	gammonnet-batch:done      {evaluated, recourse, refused, refusedBeaver, refusedTable,
-//	                          refusedRange, failed, errors, engine, group, matches}
+//	                          refusedRange, failed, noMove, errors, engine, group, matches}
 //	gammonnet-batch:cancelled {group, matches}
 //	gammonnet-batch:error     {message, engine, group, matches}
 //
@@ -191,17 +191,24 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		}
 	}
 	ctx = database.WaitForDatabase(ctx, waiting)
+	if spec.label == "" {
+		spec.label = database.ScopeName(ctx, db, spec.scope)
+	}
 	run := &analysisRun{spec: spec, opening: database.Opening(db)}
+	stopTask := func() {
+		run.stop.CompareAndSwap(0, stoppedByUser)
+		cancel()
+	}
 	task := a.jobs.Start(jobs.Spec{
 		Kind: spec.kind, Label: spec.label, Library: group, Priority: spec.priority,
-		Exclusive: true, Pausable: true, Compute: true, Preemptible: true, Cancel: cancel,
+		Exclusive: true, Pausable: true, Compute: true, Preemptible: true, Cancel: stopTask,
 	})
 	run.task = task
 	a.analyses.add(task.ID(), run)
 	task.Describe(0, 0, run.detail())
 	stopped := make(chan struct{})
 	if spec.replaces {
-		a.gnBatchCancel = cancel
+		a.gnBatchCancel = stopTask
 		a.gnBatchDone = stopped
 		a.gnBatchGroup = group
 	}
@@ -216,6 +223,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		defer db.Close() // lets the borrowed library go; closes nothing
 		var summary database.GammonNetBatchSummary
 		var err error
+		a.logStart(ctx, run, db)
 		ran, done, total := false, 0, 0
 		for {
 			if holder, ok := task.Behind(); ok {
@@ -227,27 +235,28 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 			ran = true
 			runCtx, stopRun := context.WithCancel(ctx)
 			bt := &batchTask{job: task, preempt: stopRun, preempted: new(atomic.Bool)}
-			meter := &rateMeter{}
 			runCtx = context.WithValue(runCtx, taskKey{}, bt)
 			work := spec.work
 			if work == nil {
 				yield := a.batchYield(runCtx)
 				work = func(ctx context.Context, db *database.Database, progress func(done, total int)) (database.GammonNetBatchSummary, error) {
 					return database.Analyze(ctx, db, database.AnalysisRun{
-						Scope: spec.scope, Settings: settings, Jobs: goruntime.NumCPU(), Record: &run.record,
-						Yield: func() { meter.held(yield) }, Progress: progress,
+						Scope: spec.scope, Resumed: spec.resumed, Settings: settings, Jobs: goruntime.NumCPU(), Record: &run.record,
+						Yield: func() { run.pace.Held(yield) }, Progress: progress, Pace: &run.pace,
 					})
 				}
 			}
 			var part database.GammonNetBatchSummary
+			// What was evaluated before the batch gave its turn away stays counted.
+			before := summary.Evaluated
 			part, err = work(runCtx, db, func(d, t int) {
-				meter.start()
+				d, t = before+d, before+t
 				done, total = d, t
 				task.Describe(d, t, run.detail())
 				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": d, "total": t, "ply": ply, "engine": settings.Engine, "level": settings.Level, "group": group, "matches": matches})
 			})
 			stopRun()
-			if rate := meter.rate(part.Evaluated); rate > 0 {
+			if rate := run.pace.Speeds(); rate != nil {
 				a.emitBatch(analysisRateEvent, AnalysisRate{Engine: settings.Engine, Level: settings.Level, PerSecond: rate})
 			}
 			summary.Add(part)
@@ -263,6 +272,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		if run.findErrors(db) {
 			task.Describe(done, total, run.detail())
 		}
+		a.logEnd(run, err)
 		task.Finish(err)
 
 		// Only if still the batch in flight: a newer one may have replaced it.
@@ -293,6 +303,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 			"refused":   tally.Refused, "refusedBeaver": summary.RefusedBeaver,
 			"refusedTable": summary.RefusedTable, "refusedRange": summary.RefusedRange,
 			"failed":  tally.Failed,
+			"noMove":  tally.NoMove,
 			"errors":  tally.Errors,
 			"engine":  settings.Engine,
 			"group":   group,

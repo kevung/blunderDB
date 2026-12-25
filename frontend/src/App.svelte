@@ -13,7 +13,7 @@
     import { metaStore } from './stores/metaStore.js';
     import { isNewerVersion } from './utils/semver.js';
     import { markStartup } from './utils/startupMarks.js';
-    import { preloadDeferredComponents } from './components/lazyComponents.js';
+    import { preloadDeferredComponents, panels } from './components/lazyComponents.js';
     import { initLanguage, t, tMsg } from './i18n';
     import { initBoardColors } from './stores/boardColorsStore';
     import { initUIScale, uiScaleStore } from './stores/uiScaleStore';
@@ -90,6 +90,7 @@
     import TabbedPanel from './components/TabbedPanel.svelte';
     import StatusBar from './components/StatusBar.svelte';
     import ModalHost from './components/ModalHost.svelte';
+    import { jobsPanelOpenStore } from './stores/jobsStore.js';
     import { initCommandProcessor, processCommand } from './commandProcessor.js';
     import { searchStructureModeStore } from './stores/searchExcludePositionStore.js';
     import StudyQueueBar from './components/StudyQueueBar.svelte';
@@ -154,6 +155,10 @@
     // Split, the panel stays beside the two boards only in a wide window; else it goes under them.
     let isSidePanel = $derived($splitStore.on ? splitPanelBeside(uiWidth) : $effectivePositionStore === PANEL_SIDE);
     let showDropOverlay = $state(false);
+    const deferred = panels.components;
+    $effect(() => {
+        if ($jobsPanelOpenStore) panels.load('jobs');
+    });
     // Écarté pour la session : le panneau Eval fonctionne sans base.
     let positionCount = 0;
     /** @type {ReturnType<typeof setTimeout> | null} */
@@ -172,7 +177,8 @@
     // reflow first; a 'resize' that doesn't change the window size is a no-op for
     // windowAspectStore (safe_not_equal), so this can't loop.
     $effect(() => {
-        isSidePanel; // tracked dep
+        isSidePanel; // tracked deps
+        $jobsPanelOpenStore;
         requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     });
 
@@ -556,42 +562,48 @@
          cacherait les numéros de points. -->
     <div class="chrome"><BoardSituationBanner /></div>
 
-    <div class="body" class:side={isSidePanel}>
-        <div class="scrollable-content" class:exclude-structure-editing={$activeTabStore === 'search' && $searchStructureModeStore === 'exclude'}>
-            {#if $activeTabStore === 'search' && $searchStructureModeStore === 'exclude'}
-                <div class="exclude-structure-badge">EXCLUDE</div>
-            {/if}
-            <!-- La seule chose qui remplace le plateau dans la zone principale (ADR-0047) :
+    <div class="beside">
+        <div class="body" class:side={isSidePanel}>
+            <div class="scrollable-content" class:exclude-structure-editing={$activeTabStore === 'search' && $searchStructureModeStore === 'exclude'}>
+                {#if $activeTabStore === 'search' && $searchStructureModeStore === 'exclude'}
+                    <div class="exclude-structure-badge">EXCLUDE</div>
+                {/if}
+                <!-- La seule chose qui remplace le plateau dans la zone principale (ADR-0047) :
                  l'onglet Tournoi actif ET une Direction ouverte. Tout autre onglet ramène le
                  plateau sans rien fermer — la Direction reste ouverte et continue de vivre. -->
-            <!-- Une vidéo de match peut se loger à gauche du plateau (stores/videoStageStore.js). -->
-            <!-- L'écran partagé coupe cette zone seule en deux volets (ADR-0101 §8). -->
-            <SplitArea>
-                <VideoStage>
-                    {#if $directionPageShownStore && DirectionViewComponent}
-                        <DirectionViewComponent />
-                    {:else}
-                        <Board />
-                    {/if}
-                </VideoStage>
-            </SplitArea>
-        </div>
+                <!-- Une vidéo de match peut se loger à gauche du plateau (stores/videoStageStore.js). -->
+                <!-- L'écran partagé coupe cette zone seule en deux volets (ADR-0101 §8). -->
+                <SplitArea>
+                    <VideoStage>
+                        {#if $directionPageShownStore && DirectionViewComponent}
+                            <DirectionViewComponent />
+                        {:else}
+                            <Board />
+                        {/if}
+                    </VideoStage>
+                </SplitArea>
+            </div>
 
-        <div
-            class="resize-handle"
-            class:side={isSidePanel}
-            use:resizable={{ side: isSidePanel, size: isSidePanel ? appliedPanelWidth : appliedPanelHeight, onResize: setPanelSize, onCommit: savePanelSize }}
-        ></div>
+            <div
+                class="resize-handle"
+                class:side={isSidePanel}
+                use:resizable={{ side: isSidePanel, size: isSidePanel ? appliedPanelWidth : appliedPanelHeight, onResize: setPanelSize, onCommit: savePanelSize }}
+            ></div>
 
-        <div class="panel-wrapper" class:side={isSidePanel} style={isSidePanel ? `width: ${appliedPanelWidth}px;` : $duelFoldedStore ? 'height: auto;' : `height: ${appliedPanelHeight}px;`}>
-            <TabbedPanel
-                onLoadPositionsByFilters={loadPositionsByFilters}
-                onCloseAnalysis={toggleAnalysisPanel}
-                onCloseComment={toggleCommentPanel}
-                onOpenCollection={handleOpenCollection}
-                onAddToFilterLibrary={addSearchToFilterLibrary}
-            />
+            <div class="panel-wrapper" class:side={isSidePanel} style={isSidePanel ? `width: ${appliedPanelWidth}px;` : $duelFoldedStore ? 'height: auto;' : `height: ${appliedPanelHeight}px;`}>
+                <TabbedPanel
+                    onLoadPositionsByFilters={loadPositionsByFilters}
+                    onCloseAnalysis={toggleAnalysisPanel}
+                    onCloseComment={toggleCommentPanel}
+                    onOpenCollection={handleOpenCollection}
+                    onAddToFilterLibrary={addSearchToFilterLibrary}
+                />
+            </div>
         </div>
+        {#if $jobsPanelOpenStore && $deferred.jobs}
+            {@const JobsPanel = $deferred.jobs}
+            <JobsPanel onClose={() => jobsPanelOpenStore.set(false)} />
+        {/if}
     </div>
 
     <ModalHost />
@@ -627,8 +639,15 @@
        bottom) by default; row (panel as a vertical column on the right) in
        side mode. flex:1 makes it consume the height between ViewTabs and the
        StatusBar. */
+    /* The drawer of the tasks takes its own width beside the board: it covers nothing. */
+    .beside {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+    }
     .body {
         flex: 1;
+        min-width: 0;
         min-height: 0;
         display: flex;
         flex-direction: column;
@@ -641,6 +660,7 @@
         display: contents;
     }
     .main-container.td-fullscreen .chrome,
+    .main-container.td-fullscreen :global(.jobs-panel),
     .main-container.td-fullscreen .resize-handle,
     .main-container.td-fullscreen .panel-wrapper {
         display: none;

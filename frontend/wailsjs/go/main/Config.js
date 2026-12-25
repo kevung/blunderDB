@@ -6,8 +6,8 @@ export function AssistantConsentURL() {
   return window['go']['main']['Config']['AssistantConsentURL']();
 }
 
-export function GetAnalysisRate(arg1, arg2) {
-  return window['go']['main']['Config']['GetAnalysisRate'](arg1, arg2);
+export function GetAnalysisRates(arg1, arg2) {
+  return window['go']['main']['Config']['GetAnalysisRates'](arg1, arg2);
 }
 
 export function GetAnalysisSettings() {
@@ -190,8 +190,8 @@ export function SaveAnalysisEngine(arg1, arg2) {
   return window['go']['main']['Config']['SaveAnalysisEngine'](arg1, arg2);
 }
 
-export function SaveAnalysisRate(arg1, arg2, arg3) {
-  return window['go']['main']['Config']['SaveAnalysisRate'](arg1, arg2, arg3);
+export function SaveAnalysisRates(arg1, arg2, arg3) {
+  return window['go']['main']['Config']['SaveAnalysisRates'](arg1, arg2, arg3);
 }
 
 export function SaveArkIDDisplay(arg1) {

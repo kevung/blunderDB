@@ -253,7 +253,7 @@ type Config struct {
 	// until a representative run has finished here.
 	BearoffRate float64 `json:"bearoff_rate,omitempty"`
 	// AnalysisRates is evaluations per second of a batch measured on this
-	// machine, by engine and level (analysisRateKey).
+	// machine, by engine, level and nature of position (analysisRatePrefix).
 	AnalysisRates map[string]float64 `json:"analysis_rates,omitempty"`
 	// BearoffCores is the core count the user last chose for a generation.
 	// 0 = the default, every core but one.
@@ -1022,25 +1022,36 @@ func (c *Config) SaveBearoffRate(rate float64) error {
 	return c.SaveConfig(c)
 }
 
-// analysisRateKey names one level of one engine in AnalysisRates.
-func analysisRateKey(engine, level string) string { return engine + "|" + level }
+// analysisRatePrefix starts the keys of one level of one engine in
+// AnalysisRates; the nature of the positions follows.
+func analysisRatePrefix(engine, level string) string { return engine + "|" + level + "|" }
 
-// GetAnalysisRate returns the evaluations per second a batch last showed here
-// at one level of one engine, 0 when none was measured.
-func (c *Config) GetAnalysisRate(engine, level string) float64 {
-	return c.AnalysisRates[analysisRateKey(engine, level)]
+// GetAnalysisRates returns the evaluations per second a batch last showed here
+// at one level of one engine, by nature of position (batch.Nature), empty when
+// none was measured.
+func (c *Config) GetAnalysisRates(engine, level string) map[string]float64 {
+	rates := map[string]float64{}
+	for key, rate := range c.AnalysisRates {
+		if nature, ok := strings.CutPrefix(key, analysisRatePrefix(engine, level)); ok {
+			rates[nature] = rate
+		}
+	}
+	return rates
 }
 
-// SaveAnalysisRate persists the speed a batch has shown on this machine.
-func (c *Config) SaveAnalysisRate(engine, level string, perSecond float64) error {
-	if engine == "" || level == "" || !(perSecond > 0) || math.IsInf(perSecond, 1) {
-		return fmt.Errorf("no speed of %q at %q: %v", engine, level, perSecond)
-	}
+// SaveAnalysisRates persists the speed a batch has shown on this machine for the
+// natures it met, and keeps the others'.
+func (c *Config) SaveAnalysisRates(engine, level string, perSecond map[string]float64) error {
 	rates := maps.Clone(c.AnalysisRates)
 	if rates == nil {
 		rates = map[string]float64{}
 	}
-	rates[analysisRateKey(engine, level)] = perSecond
+	for nature, rate := range perSecond {
+		if engine == "" || level == "" || nature == "" || !(rate > 0) || math.IsInf(rate, 1) {
+			return fmt.Errorf("no speed of %q at %q on %q: %v", engine, level, nature, rate)
+		}
+		rates[analysisRatePrefix(engine, level)+nature] = rate
+	}
 	c.AnalysisRates = rates
 	return c.SaveConfig(c)
 }

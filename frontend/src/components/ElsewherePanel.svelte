@@ -9,6 +9,7 @@
   « Show with x » chooses the board the swap key shows.
 -->
 <script>
+    import { engineName } from '../utils/engineLabel.js';
     import { elsewhereStore, elsewherePinStore } from '../stores/elsewhereStore.js';
     import { positionStore } from '../stores/positionStore.js';
     import { analysisStore } from '../stores/analysisStore.js';
@@ -266,7 +267,7 @@
                                 <span class="muted">{$t('elsewhere.notAnalysed')}</span>
                             {:else}
                                 <span>{$t(summary.kind === 'cube' ? 'elsewhere.bestCube' : 'elsewhere.bestMove')} <strong>{summary.best}</strong></span>
-                                {#if summary.engine}<span class="muted">· {summary.engine}</span>{/if}
+                                {#if summary.engine}<span class="muted" title={summary.engine}>· {engineName(summary.engine)}</span>{/if}
                             {/if}
                             {#if g.otherMet}
                                 <span class="badge" data-testid="elsewhere-other-met" title={$t('elsewhere.otherMetTitle')}>

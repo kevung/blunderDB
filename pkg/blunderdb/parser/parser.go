@@ -298,7 +298,7 @@ const internalNumber = `[-+]?[\d.]+(?:[eE][-+]?\d+)?`
 // clipboard. Two of its lines are optional; requiring them would drop the move
 // they belong to:
 //   - "Equity Error:" is absent for the best move — its EquityError is nil by
-//     design (see ingest.sortCheckerMovesByEquity) and the JSON field is
+//     design (see engine.RankCheckerMovesDepthFirst) and the JSON field is
 //     omitempty.
 //   - the depth may be empty (`Analysis Depth: ""`) for analyses whose import
 //     route left it blank.

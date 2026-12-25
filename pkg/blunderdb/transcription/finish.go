@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/events"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
@@ -184,25 +185,8 @@ func placeMainPlayerFirst(ctx context.Context, tx storage.Tx, scope string, res 
 
 // toAnalyze counts the Match's positions that carry no analysis.
 func (s *Service) toAnalyze(ctx context.Context, scope string, matchID int64) (int, error) {
-	seen := map[int64]bool{}
-	var ids []int64
-	for mp, err := range s.store.Matches().MovePositions(ctx, scope, matchID) {
-		if err != nil {
-			return 0, err
-		}
-		if id := mp.Position.ID; id != 0 && !seen[id] {
-			seen[id] = true
-			ids = append(ids, id)
-		}
-	}
-	if len(ids) == 0 {
-		return 0, nil
-	}
-	have, err := s.store.Analyses().LoadMany(ctx, scope, ids)
-	if err != nil {
-		return 0, err
-	}
-	return len(ids) - len(have), nil
+	ids, err := batch.UnanalysedInMatch(ctx, s.store, scope, matchID)
+	return len(ids), err
 }
 
 // chosenTournament is the tournament the header names, 0 for none: a new

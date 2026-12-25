@@ -3,14 +3,15 @@
 // cover, and the engine gathers the positions itself (batch.Gather), as for the CLI and the daemon.
 
 import { get, writable } from 'svelte/store';
-import { AnalysisScopeIDs, CancelAnalysisScope, StartAnalysis } from '../../wailsjs/go/gui/App.js';
-import { GetAnalysisRate, SaveAnalysisEngine, SaveAnalysisRate } from '../../wailsjs/go/main/Config.js';
+import { AnalysisNatures, AnalysisScopeIDs, CancelAnalysisScope, StartAnalysis } from '../../wailsjs/go/gui/App.js';
+import { GetAnalysisRates, SaveAnalysisEngine, SaveAnalysisRates } from '../../wailsjs/go/main/Config.js';
 import { translate, tMsg } from '../i18n';
 import { activeGroupId } from '../stores/groupActivityStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { browsingLibrary, listedIds, matchContextStore } from '../stores/positionStore.js';
 import { activeCollectionStore } from '../stores/collectionStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
+import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
 import { failureText } from '../utils/busyMessage.js';
 import { formatNumber } from '../utils/format.js';
@@ -18,7 +19,7 @@ import { logger } from '../utils/logger.js';
 
 /** @typedef {{ matches?: number[], tournaments?: number[], positions?: number[], query?: string }} Reach */
 /** @typedef {{ reach: Reach, label: string }} AnalysisOffer */
-/** @typedef {{ engine: string, level: string, cover: string, evaluated: number, recourse: number, errors: number, refused: number, refusedBeaver: number, refusedTable: number, refusedRange: number, refusedMixed: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
+/** @typedef {{ engine: string, level: string, cover: string, reach: string, reachCount: number, perSecond: number, secondsLeft: number, noMove: number, evaluated: number, recourse: number, errors: number, refused: number, refusedBeaver: number, refusedTable: number, refusedRange: number, refusedMixed: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
 
 /** What the dialog is open on, null while it is closed. @type {import('svelte/store').Writable<AnalysisOffer | null>} */
 export const analysisOfferStore = writable(null);
@@ -57,6 +58,12 @@ export const offerPositions = (ids, label) => offer({ positions: ids }, label);
 
 /** What is browsed: the match, the search's results, the collection, or the whole library. */
 export async function offerBrowsed() {
+    // A search that found nothing leaves the match or the list before it on screen: that is not what
+    // was asked for.
+    if (get(searchEmptyStore)) {
+        statusBarTextStore.set(tMsg('status.noMatchingPositions'));
+        return;
+    }
     if (get(statusBarModeStore) === 'MATCH') {
         const { matchID, player1Name, player2Name } = get(matchContextStore);
         if (matchID) offerMatches([matchID], `${player1Name} – ${player2Name}`);
@@ -69,7 +76,9 @@ export async function offerBrowsed() {
     const collection = /** @type {{ name?: string } | null} */ (get(activeCollectionStore));
     const search = /** @type {{ command?: string } | null} */ (get(lastSearchStore));
     try {
-        offerPositions(await listedIds(), collection?.name || search?.command || '');
+        const ids = await listedIds();
+        const { openedListLabel } = await import('./positionLoader.js');
+        offerPositions(ids, collection?.name || search?.command || openedListLabel() || translate('calculs.positions', { n: ids.length }));
     } catch (error) {
         say(error);
     }
@@ -114,16 +123,37 @@ export async function launchAnalysis(offered, others, settings) {
     return StartAnalysis(request(offered.reach, others, settings, offered.label));
 }
 
-/** Keeps the speed a run has shown. @param {{ engine: string, level: string, perSecond: number } | null} rate */
+/** Keeps the speed a run has shown. @param {{ engine: string, level: string, perSecond: Record<string, number> } | null} rate */
 export function keepRate(rate) {
-    if (!(rate && rate.perSecond > 0)) return;
-    SaveAnalysisRate(rate.engine, rate.level, rate.perSecond).catch((error) => logger.error('Error saving the speed of the analysis:', error));
+    if (!rate?.perSecond) return;
+    SaveAnalysisRates(rate.engine, rate.level, rate.perSecond).catch((error) => logger.error('Error saving the speed of the analysis:', error));
 }
 
-/** Seconds n positions take here, null when nothing was measured. @param {number} n @param {{ engine: string, level: string }} at */
-export async function secondsFor(n, at) {
-    const rate = await GetAnalysisRate(at.engine, at.level);
-    return rate > 0 ? n / rate : null;
+/** Positions read to tell what a list is made of. */
+const NATURE_SAMPLE = 500;
+
+/**
+ * Seconds the positions take here, from the speed measured for each nature (contact, race, play,
+ * cube). Null when most of them are of a nature never measured.
+ * @param {number[]} ids @param {{ engine: string, level: string }} at
+ */
+export async function secondsFor(ids, at) {
+    const rates = (await GetAnalysisRates(at.engine, at.level)) ?? {};
+    if (Object.keys(rates).length === 0) return null;
+    const step = Math.max(1, ids.length / NATURE_SAMPLE);
+    const sample = Array.from({ length: Math.min(ids.length, NATURE_SAMPLE) }, (_, i) => ids[Math.floor(i * step)]);
+    const natures = Object.entries((await AnalysisNatures(sample)) ?? {});
+    let known = 0;
+    let seconds = 0;
+    let total = 0;
+    for (const [nature, n] of natures) {
+        total += n;
+        if (!(rates[nature] > 0)) continue;
+        known += n;
+        seconds += n / rates[nature];
+    }
+    // What was never measured is counted as the rest.
+    return known > 0 && known * 2 >= total ? (seconds / known) * ids.length : null;
 }
 
 /** A duration with one unit, two from the hour: "40 s", "12 min", "1 h 20 min". @param {number} seconds */

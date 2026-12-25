@@ -240,6 +240,7 @@ export const OUTSIDE = [
     'jobsStore',
     'coresStore',
     'unseenAnalysesStore',
+    'jobsPanelOpenStore',
     // The lot, the protections and the copies to take back name rows and groups of every library at once:
     // the desktop's memory, kept across a switch, never a library's.
     'transferBasketStore',

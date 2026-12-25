@@ -395,3 +395,25 @@ func TestPreemption_RequestedTaskTakesTheLibraryFromABackgroundBatch(t *testing.
 		t.Fatalf("a task that is not preemptible was preempted: %v", err)
 	}
 }
+
+func TestPause_PreemptibleTaskGivesItsLibraryBack(t *testing.T) {
+	r := New(nil)
+	batch := r.Start(Spec{Library: 1, Priority: Requested, Exclusive: true, Pausable: true, Preemptible: true})
+	_ = batch.Turn(context.Background())
+	next := r.Start(Spec{Library: 1, Priority: Background, Exclusive: true})
+	_ = r.Pause(batch.ID())
+	if err := batch.Checkpoint(context.Background()); !errors.Is(err, ErrPreempted) {
+		t.Fatalf("checkpoint of a paused batch: %v, want ErrPreempted", err)
+	}
+	batch.Requeue()
+	if got := r.List()[0]; got.State != Paused {
+		t.Fatalf("state %s, want paused", got.State)
+	}
+	doneNext, _ := turnAsync(next, context.Background())
+	within(t, doneNext, "the next task while the batch is paused")
+	next.Finish(nil)
+	doneBatch, _ := turnAsync(batch, context.Background())
+	blocked(t, doneBatch, "the paused batch, its library free")
+	_ = r.Resume(batch.ID())
+	within(t, doneBatch, "the batch resumed")
+}

@@ -5,6 +5,7 @@
   its group (activatePane); nothing else moves.
 -->
 <script>
+    import { engineName } from '../utils/engineLabel.js';
     import { ViewerSteps, ViewerShow } from '../../wailsjs/go/gui/App.js';
     import { splitShakeStore, splitFrozenStore } from '../stores/splitStore.js';
     import { groupColorIndex } from '../stores/libraryGroupStore.js';
@@ -206,7 +207,7 @@
             {:else}
                 <p class="muted">{$t('elsewhere.notAnalysed')}</p>
             {/if}
-            {#if summary.engine}<p class="muted">{summary.engine}</p>{/if}
+            {#if summary.engine}<p class="muted" title={summary.engine}>{engineName(summary.engine)}</p>{/if}
             {#if item.comment}<p class="comment">{item.comment}</p>{/if}
         {/if}
     </div>

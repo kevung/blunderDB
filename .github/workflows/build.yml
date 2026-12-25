@@ -137,13 +137,24 @@ jobs:
             run: |
               go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
                 ./pkg/blunderdb/transcript ./pkg/blunderdb/transcription 2>&1 | tee test-output.txt
+          # The packages under engine/ leave `rest` together: analyst, training
+          # and reach are a third of its work, and `rest` ran 16 to 25 minutes
+          # from one runner to the next. The four excluded here have their own
+          # shards below; a new package under engine/ lands here.
+          - shard: rest-engine
+            run: |
+              pkgs=$(go list ./pkg/blunderdb/engine/...) || exit 1
+              pkgs=$(printf '%s\n' "$pkgs" | grep '/pkg/blunderdb/engine/' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|grebe|bearoffgen|rollout)$')
+              test -n "$pkgs" || { echo "rest-engine shard: empty package list" >&2; exit 1; }
+              go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
+                $pkgs 2>&1 | tee test-output.txt
           - shard: rest
             run: |
               go vet ./...
               # A failing `go list` inside $( ) would be swallowed and leave an
               # empty list: the step must fail instead of testing nothing.
               pkgs=$(go list ./pkg/...) || exit 1
-              pkgs=$(printf '%s\n' "$pkgs" | grep -v '/pkg/blunderdb/database$' | grep -v '/pkg/blunderdb/storage/sqlite$' | grep -v '/pkg/blunderdb/ingest$' | grep -v -E '/pkg/blunderdb/transcript(ion)?$' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|grebe|bearoffgen|rollout)$' | grep -v '/pkg/blunderdb/assist$' | grep -v -E '/pkg/blunderdb/document(/|$)')
+              pkgs=$(printf '%s\n' "$pkgs" | grep -v '/pkg/blunderdb/database$' | grep -v '/pkg/blunderdb/storage/sqlite$' | grep -v '/pkg/blunderdb/ingest$' | grep -v -E '/pkg/blunderdb/transcript(ion)?$' | grep -v '/pkg/blunderdb/engine/' | grep -v '/pkg/blunderdb/assist$' | grep -v -E '/pkg/blunderdb/document(/|$)')
               test -n "$pkgs" || { echo "rest shard: empty package list" >&2; exit 1; }
               go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
                 $pkgs 2>&1 | tee test-output.txt

@@ -8,7 +8,7 @@ import (
 
 // The clipboard text blunderDB writes for a stored checker analysis omits the
 // "Equity Error:" line of the best move: its EquityError is nil by design (the
-// best move has no error — see ingest.sortCheckerMovesByEquity) and the field is
+// best move has no error — see engine.RankCheckerMovesDepthFirst) and the field is
 // `omitempty`. Pasting such a block into another blunderDB must still yield the
 // best move.
 func TestParseInternalCheckerKeepsBestMoveWithoutEquityError(t *testing.T) {

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
 
@@ -139,7 +140,7 @@ func TestFinishTranscription_CreatesThenEditReplacesInPlace(t *testing.T) {
 	// about an empty table.
 	before := matchPositionIDs(t, db, first.MatchID)
 	for posID := range before {
-		if err := db.SaveAnalysis(posID, PositionAnalysis{AnalysisType: "CheckerMove"}); err != nil {
+		if err := db.SaveAnalysis(posID, evaluatedPlay()); err != nil {
 			t.Fatalf("SaveAnalysis(%d): %v", posID, err)
 		}
 	}
@@ -190,9 +191,10 @@ func TestFinishTranscription_CreatesThenEditReplacesInPlace(t *testing.T) {
 
 	// The corrected play stands on a position that is new, and therefore has
 	// no analysis: that is exactly what the targeted batch is started on.
+	// A new roll without a legal play asks for none.
 	fresh := 0
 	for posID := range after {
-		if !before[posID] {
+		if !before[posID] && toDecide(t, db, posID) {
 			fresh++
 		}
 	}
@@ -332,7 +334,7 @@ func TestSetLength_RehashesEveryPosition(t *testing.T) {
 		t.Fatal("the saved match stands on no position")
 	}
 	for posID := range before {
-		if err := db.SaveAnalysis(posID, PositionAnalysis{AnalysisType: "CheckerMove"}); err != nil {
+		if err := db.SaveAnalysis(posID, evaluatedPlay()); err != nil {
 			t.Fatalf("SaveAnalysis(%d): %v", posID, err)
 		}
 	}
@@ -371,9 +373,15 @@ func TestSetLength_RehashesEveryPosition(t *testing.T) {
 			t.Fatalf("position %d survived a change of match length: the away score is part of its identity", posID)
 		}
 	}
-	// Every position is new, so every position of the match is to be analysed.
-	if second.ToAnalyze != len(after) {
-		t.Errorf("the save reports %d positions to analyse, %d are new", second.ToAnalyze, len(after))
+	// Every position is new, so every one with something to decide is to be analysed.
+	fresh := 0
+	for posID := range after {
+		if toDecide(t, db, posID) {
+			fresh++
+		}
+	}
+	if second.ToAnalyze != fresh {
+		t.Errorf("the save reports %d positions to analyse, %d are new", second.ToAnalyze, fresh)
 	}
 	// And the old set is gone — purged by the ordinary retention rule, with
 	// nothing through the trash (ADR-0045 §3).
@@ -392,4 +400,22 @@ func TestSetLength_RehashesEveryPosition(t *testing.T) {
 	if got := countTranscriptRows(t, db, `SELECT match_length FROM match WHERE id = ?`, second.MatchID); got != length+2 {
 		t.Errorf("the saved match is %d points long, want %d", got, length+2)
 	}
+}
+
+// evaluatedPlay is an entry holding an evaluation: an empty one leaves its
+// position without analysis.
+func evaluatedPlay() PositionAnalysis {
+	return PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &CheckerAnalysis{
+		Moves: []CheckerMove{{AnalysisEngine: "XG", AnalysisDepth: "3-ply", Move: "13/7", Equity: 0.1, PlayerWinChance: 52, OpponentWinChance: 48}},
+	}}
+}
+
+// toDecide is false of a roll without a legal play, which no analysis awaits.
+func toDecide(t *testing.T, db *Database, posID int64) bool {
+	t.Helper()
+	p, err := db.LoadPosition(int(posID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return !domain.NothingToPlay(p)
 }

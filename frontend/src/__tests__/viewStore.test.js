@@ -131,6 +131,23 @@ describe('viewStore — snapshot/restore across views', () => {
         ctx = await freshViewStore();
     });
 
+    test('each view keeps what its list is: search, collection, empty search', async () => {
+        const { lastSearchStore } = await import('../stores/searchHistoryStore.js');
+        const { activeCollectionStore } = await import('../stores/collectionStore.js');
+        const { searchEmptyStore } = await import('../stores/searchParamsStore.js');
+        const search = { command: 's E>100', position: '{}' };
+        lastSearchStore.set(search);
+        const second = must(ctx.viewStore.addView());
+        lastSearchStore.set(null);
+        const collection = { id: 1, name: 'c', description: '', sortOrder: 0, createdAt: '', updatedAt: '', positionCount: 0, filterQuery: '' };
+        activeCollectionStore.set(collection);
+        searchEmptyStore.set(true);
+        ctx.viewStore.switchTo(1);
+        expect([get(lastSearchStore), get(activeCollectionStore), get(searchEmptyStore)]).toEqual([search, null, false]);
+        ctx.viewStore.switchTo(second);
+        expect([get(lastSearchStore), get(activeCollectionStore), get(searchEmptyStore)]).toEqual([null, collection, true]);
+    });
+
     test('switching views snapshots the outgoing state and restores the incoming state', async () => {
         // Set up view 1 with a distinctive position.
         ctx.positionStore.set(fakePosition(11));

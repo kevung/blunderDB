@@ -29,7 +29,12 @@ est silencieuse, les chiffres changent.
    venus, ADR-0129 §3 ; la plus profonde d'abord dans un moteur). Sans sources conservées, la vue est sa propre source, lue telle quelle :
    les erreurs qu'une source unique a écrites ne sont pas recalculées.
 2. **L'erreur d'un coup joué** est meilleur − équité **dans la source de référence seule**,
-   classée comme son moteur la classe (`RankCheckerMovesDepthFirst`). Une seule fonction la
+   telle qu'elle y a été écrite : mesurée avant l'arrondi des équités au millième, elle n'est pas
+   refaite depuis les équités arrondies, qui la décaleraient d'un millième. Une source est donc
+   classée quand elle arrive, avant d'être arrondie, et relue telle quelle ; seule une source
+   qui ne porte pas les erreurs de son premier coup est classée à la lecture
+   (`RankCheckerMovesDepthFirst`). Une autre source n'y change rien, qu'elle vienne avant ou
+   après. Une seule fonction la
    choisit, `engine.ScoringCheckerMoves` ; tout ce qui note un coup la lit :
    `best_move_equity_error`, `move.decision_error_mp`, les statistiques de match, les notes de
    la transcription, le filtre `E>x`, `--error-min` de la CLI, le quiz, l'explication d'une
@@ -39,7 +44,8 @@ est silencieuse, les chiffres changent.
    (difficulté, ADR-0076) et le meilleur coup affiché à côté de l'erreur (transcription,
    relevé, fiche imprimée) viennent de cette même source : la marque « évitable » compare deux
    chiffres d'un seul moteur. La marge d'une position (filtre `mg`) se lit dans la source de
-   référence (`engine.ReferenceCheckerMoves`).
+   référence (`engine.ReferenceCheckerMoves`), comme le coup forcé (`is_forced`), qui décide si
+   la décision compte au PR.
 3. **Coup joué absent de la référence** : la première autre source, dans le même ordre, qui l'a
    évalué ; l'erreur est alors calculée entièrement dans celle-ci. Aucune : le coup n'est pas
    noté. Jamais d'erreur entre deux sources.

@@ -1153,6 +1153,7 @@
         "raceDomainTooltip": "EPC letto dalla tabella {domain}: una pedina è fuori dalla casa."
     },
     "jobs": {
+        "locked": "un altro programma tiene bloccata la libreria",
         "disturbed": "un altro programma modifica i file della libreria",
         "busy": "Database occupato: {job} in corso",
         "maintenance": "un'operazione di manutenzione",
@@ -4129,6 +4130,14 @@
         "failed": "Analisi impossibile: {error}"
     },
     "calculs": {
+        "chipLast": "Ultima analisi",
+        "analyses": "Analisi",
+        "services": "Servizio",
+        "interrupted": "Interrotte",
+        "paused": "In pausa",
+        "noMove": "Nessuna mossa legale",
+        "positions": "{n} posizioni",
+        "chipInterrupted": "Analisi da riprendere: {n}",
         "restart": "Rilancia",
         "evaluated": "Analizzate",
         "recourse": "Da gammonNet",

@@ -8,6 +8,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -392,5 +393,5 @@ func begin(o Opts) func() {
 }
 
 func positionsWithoutAnalysis(ctx context.Context, st storage.Storage, scope string) ([]int64, error) {
-	return st.Analyses().WithoutAnalysisIDs(ctx, scope)
+	return batch.Unanalysed(ctx, st, scope)
 }

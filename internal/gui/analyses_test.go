@@ -241,28 +241,6 @@ func TestAnalysesQueueInsteadOfReplacing(t *testing.T) {
 	}
 }
 
-// The speed counts the time worked, not the time held, and says nothing of a
-// handful of positions.
-func TestRateMeter(t *testing.T) {
-	m := &rateMeter{}
-	if m.rate(1000) != 0 {
-		t.Error("a run that never started has no speed")
-	}
-	m.start()
-	m.began = m.began.Add(-20 * time.Second)
-	m.lost = 10 * time.Second
-	if r := m.rate(rateSample - 1); r != 0 {
-		t.Errorf("too few positions: %v", r)
-	}
-	if r := m.rate(100); r < 9.5 || r > 10.1 {
-		t.Errorf("100 positions in 10 s worked: %v per second", r)
-	}
-	m.held(func() { time.Sleep(20 * time.Millisecond) })
-	if m.lost < 10*time.Second+20*time.Millisecond {
-		t.Errorf("held time not taken off: %v", m.lost)
-	}
-}
-
 // Its match deleted, a task counts what its lists still open.
 func TestAnalysisOfAMatchDeleted(t *testing.T) {
 	a, some := analysedApp(t)
@@ -286,6 +264,30 @@ func TestAnalysisOfAMatchDeleted(t *testing.T) {
 	}
 	if info, detail := ended(t, a, id); detail.Evaluated != len(ids) || len(ids) == len(some) || detail.Errors != 0 || info.Done != info.Total {
 		t.Errorf("%d listed, counted %+v of %+v", len(ids), detail, info)
+	}
+}
+
+// The rolls without a legal play a deleted match took with it leave the counts too.
+func TestNoMoveOfAMatchDeleted(t *testing.T) {
+	a, some := analysedApp(t)
+	id, err := a.launch(analysisSpec{settings: fakeQuick, kind: jobs.Analysis, scope: batch.Scope{Positions: some}, work: func(context.Context, *database.Database, func(int, int)) (database.GammonNetBatchSummary, error) {
+		return database.GammonNetBatchSummary{}, nil
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ended(t, a, id)
+	run, err := a.analyses.get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const gone = 1 << 40
+	run.record.Note(gone, batch.Refused, analyst.ReasonNoMove)
+	if ids, err := a.AnalysisIDs(id, string(batch.PartNoMove)); err != nil || len(ids) != 0 {
+		t.Fatal(ids, err)
+	}
+	if n := run.record.Tally().NoMove; n != 0 {
+		t.Errorf("%d still counted", n)
 	}
 }
 

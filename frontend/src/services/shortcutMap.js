@@ -65,6 +65,9 @@ export const SHORTCUTS = {
         shadows: ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End', 'Tab']
     },
 
+    // The Calculs drawer closes before a docked panel does, wherever the focus is.
+    jobsPanel: { tier: TIER.MENU, group: 'drawer', keys: ['Escape'], shadows: ['Escape'] },
+
     // Docked panels, each mounted while its tab is the active one. Each swallows the keys it does
     // not leave to the global handler (keyboardService.panelKeyGuard).
     search: { tier: TIER.PANEL, group: 'tab', keys: ['Enter', 'Tab'], shadows: ['Tab'] },

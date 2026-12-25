@@ -751,6 +751,7 @@ export namespace database {
 	    Evaluated: number;
 	    Refused: number;
 	    Failed: number;
+	    NoMove: number;
 	    Recourse: number;
 	    refusedBeaver?: number;
 	    refusedTable?: number;
@@ -765,6 +766,7 @@ export namespace database {
 	        this.Evaluated = source["Evaluated"];
 	        this.Refused = source["Refused"];
 	        this.Failed = source["Failed"];
+	        this.NoMove = source["NoMove"];
 	        this.Recourse = source["Recourse"];
 	        this.refusedBeaver = source["refusedBeaver"];
 	        this.refusedTable = source["refusedTable"];
@@ -5215,6 +5217,54 @@ export namespace gammonnet {
 
 export namespace gui {
 	
+	export class AnalysisDetail {
+	    engine: string;
+	    level: string;
+	    cover: string;
+	    reach: string;
+	    reachCount: number;
+	    perSecond: number;
+	    secondsLeft: number;
+	    evaluated: number;
+	    recourse: number;
+	    errors: number;
+	    refused: number;
+	    refusedBeaver: number;
+	    refusedTable: number;
+	    refusedRange: number;
+	    refusedMixed: number;
+	    refusedOther: number;
+	    failed: number;
+	    noMove: number;
+	    failedReason?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AnalysisDetail(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.engine = source["engine"];
+	        this.level = source["level"];
+	        this.cover = source["cover"];
+	        this.reach = source["reach"];
+	        this.reachCount = source["reachCount"];
+	        this.perSecond = source["perSecond"];
+	        this.secondsLeft = source["secondsLeft"];
+	        this.evaluated = source["evaluated"];
+	        this.recourse = source["recourse"];
+	        this.errors = source["errors"];
+	        this.refused = source["refused"];
+	        this.refusedBeaver = source["refusedBeaver"];
+	        this.refusedTable = source["refusedTable"];
+	        this.refusedRange = source["refusedRange"];
+	        this.refusedMixed = source["refusedMixed"];
+	        this.refusedOther = source["refusedOther"];
+	        this.failed = source["failed"];
+	        this.noMove = source["noMove"];
+	        this.failedReason = source["failedReason"];
+	    }
+	}
 	export class AnalysisLevel {
 	    name: string;
 	    instant: boolean;
@@ -5686,6 +5736,40 @@ export namespace gui {
 	        this.report = this.convertValues(source["report"], domain.ImportBatch);
 	        this.journal = this.convertValues(source["journal"], domain.ImportFileEntry);
 	        this.batchClosed = source["batchClosed"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class InterruptedAnalysis {
+	    id: number;
+	    label: string;
+	    detail: AnalysisDetail;
+	
+	    static createFrom(source: any = {}) {
+	        return new InterruptedAnalysis(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.label = source["label"];
+	        this.detail = this.convertValues(source["detail"], AnalysisDetail);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -6847,6 +6931,7 @@ export namespace jobs {
 	    total: number;
 	    error?: string;
 	    position: number;
+	    ended: number;
 	    yielded: boolean;
 	    pausable: boolean;
 	    cancelable: boolean;
@@ -6868,6 +6953,7 @@ export namespace jobs {
 	        this.total = source["total"];
 	        this.error = source["error"];
 	        this.position = source["position"];
+	        this.ended = source["ended"];
 	        this.yielded = source["yielded"];
 	        this.pausable = source["pausable"];
 	        this.cancelable = source["cancelable"];

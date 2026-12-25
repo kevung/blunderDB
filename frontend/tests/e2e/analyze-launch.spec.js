@@ -47,5 +47,10 @@ test('an ended analysis opens the errors it found', async ({ page }) => {
     await page.keyboard.type('jobs');
     await page.keyboard.press('Enter');
     await page.getByTestId('job-part-errors').click();
-    await expect(page.getByTestId('jobs-head')).toHaveCount(0);
+    const status = page.getByTestId('status-bar');
+    await expect(status).toContainText('1 / 1');
+    await expect(page.getByTestId('jobs-panel')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(status).not.toContainText('1 / 1');
 });

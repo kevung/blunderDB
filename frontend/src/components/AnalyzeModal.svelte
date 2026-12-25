@@ -92,12 +92,12 @@
     });
 
     $effect(() => {
-        const n = ids?.length ?? 0;
+        const list = ids;
         const asked = settings;
         seconds = null;
-        if (!n) return;
+        if (!list?.length) return;
         let current = true;
-        secondsFor(n, asked).then(
+        secondsFor(list, asked).then(
             (time) => current && (seconds = time),
             (error) => current && say(error)
         );
@@ -113,8 +113,9 @@
 
     /** @param {number[]} list */
     function open(list) {
+        const label = offered?.label ?? '';
         close();
-        openPositionIDs(list);
+        openPositionIDs(list, { comeBack: true, label });
     }
 
     /** @param {KeyboardEvent} event */

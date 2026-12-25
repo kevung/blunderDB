@@ -229,7 +229,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	if !text {
 		return cli.printJSON(analyzeResult{
 			Total: total, Analyzed: analyzed, Cancelled: cancelled, Errors: len(found), ErrorPositionIDs: found,
-			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed, FailedReason: record.Tally().FailedReason,
+			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed, NoMove: summary.NoMove, FailedReason: record.Tally().FailedReason,
 			Recourse: summary.Recourse, RefusedBeaver: summary.RefusedBeaver,
 			RefusedTable: summary.RefusedTable, RefusedRange: summary.RefusedRange, RefusedMixed: record.Tally().RefusedMixed, Jobs: *jobs,
 		}.with(settings, scope))
@@ -240,6 +240,9 @@ func (cli *CLI) runAnalyze(args []string) error {
 		fmt.Fprintln(cli.stdout(), "Done.")
 	}
 	fmt.Fprintf(cli.stdout(), "evaluated: %d, refused: %d, failed: %d\n", summary.Evaluated, summary.Refused, summary.Failed)
+	if summary.NoMove > 0 {
+		fmt.Fprintf(cli.stdout(), "no legal move: %d\n", summary.NoMove)
+	}
 	if why := record.Tally().FailedReason; why != "" {
 		fmt.Fprintf(cli.stdout(), "last failure: %s\n", why)
 	}
@@ -288,6 +291,8 @@ type analyzeResult struct {
 	Evaluated int          `json:"evaluated"`
 	Refused   int          `json:"refused"`
 	Failed    int          `json:"failed"`
+	// NoMove is the rolls without a legal play: nothing to evaluate.
+	NoMove int `json:"no_move,omitempty"`
 	// FailedReason is what the last failure said.
 	FailedReason string `json:"failed_reason,omitempty"`
 	// Errors is the part of Evaluated where a decision played costs at least
