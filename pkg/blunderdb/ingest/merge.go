@@ -112,7 +112,9 @@ func mergeAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionAn
 
 // withCubelessOf is stored with the cubeless equities of in, when both are one
 // evaluation (engine, depth, chances) and only these differ: a file read again
-// states what the 2.69.0 repair could only derive from the stored chances.
+// states what the 2.69.0 repair could only derive from the stored chances. A
+// BGBlitz match was stored in match winning chances, cubeful equities and errors
+// included, which only the file gives back: its whole analysis is taken.
 func withCubelessOf(stored, in *domain.DoublingCubeAnalysis) (domain.DoublingCubeAnalysis, bool) {
 	d, r := *stored, domain.PositionAnalysis{DoublingCubeAnalysis: new(domain.DoublingCubeAnalysis)}
 	*r.DoublingCubeAnalysis = *in
@@ -121,8 +123,13 @@ func withCubelessOf(stored, in *domain.DoublingCubeAnalysis) (domain.DoublingCub
 	if d.AnalysisEngine != in.AnalysisEngine || d.AnalysisDepth != in.AnalysisDepth ||
 		d.PlayerWinChances != in.PlayerWinChances || d.PlayerGammonChances != in.PlayerGammonChances ||
 		d.PlayerBackgammonChances != in.PlayerBackgammonChances || d.OpponentGammonChances != in.OpponentGammonChances ||
-		d.OpponentBackgammonChances != in.OpponentBackgammonChances ||
-		d.CubelessNoDoubleEquity == in.CubelessNoDoubleEquity && d.CubelessDoubleEquity == in.CubelessDoubleEquity {
+		d.OpponentBackgammonChances != in.OpponentBackgammonChances {
+		return d, false
+	}
+	if d.AnalysisEngine == "BGBlitz" && d != *in {
+		return *in, true
+	}
+	if d.CubelessNoDoubleEquity == in.CubelessNoDoubleEquity && d.CubelessDoubleEquity == in.CubelessDoubleEquity {
 		return d, false
 	}
 	d.CubelessNoDoubleEquity, d.CubelessDoubleEquity = in.CubelessNoDoubleEquity, in.CubelessDoubleEquity

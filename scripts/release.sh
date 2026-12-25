@@ -22,6 +22,9 @@
 #   - wails.json                   (info.productVersion → Windows .exe version
 #                                   resource, macOS Info.plist CFBundleVersion)
 #   - doc/source/historique.rst    (changelog entry, if --changelog given)
+#   - pkg/blunderdb/engine/former/right_since.go  (date of the first release
+#                                   whose analyses need no upgrade; written
+#                                   once, while it is empty)
 #   - packaging/flatpak/io.github.kevung.blunderDB.yml  (url/sha256 bumped to
 #                                   the latest ALREADY-published release, so
 #                                   the tracked manifest stays buildable —
@@ -45,6 +48,7 @@ CONF_PY="$REPO_ROOT/doc/source/conf.py"
 META_STORE="$REPO_ROOT/frontend/src/stores/metaStore.js"
 HISTORIQUE_RST="$REPO_ROOT/doc/source/historique.rst"
 WAILS_JSON="$REPO_ROOT/wails.json"
+RIGHT_SINCE_GO="$REPO_ROOT/pkg/blunderdb/engine/former/right_since.go"
 FLATPAK_MANIFEST="$REPO_ROOT/packaging/flatpak/io.github.kevung.blunderDB.yml"
 
 # Colors for output
@@ -119,6 +123,17 @@ check_versions() {
         echo -e "  ${GREEN}✓ conf.py matches latest git tag${NC}"
     else
         echo -e "  ${YELLOW}! conf.py ($conf_ver) differs from latest tag ($latest_tag)${NC}"
+    fi
+    # 0.68.0 is the last release whose analyses need an upgrade: any later one
+    # must carry its own date, which tells old values from relayed ones.
+    if ! grep -qE '^const rightSince = "[^"]*"$' "$RIGHT_SINCE_GO"; then
+        echo -e "  ${RED}✗ right_since.go: no 'const rightSince = \"...\"' line for release.sh to write${NC}"
+        in_sync=false
+    elif [[ "$conf_ver" != "0.68.0" ]] && grep -q '^const rightSince = ""$' "$RIGHT_SINCE_GO"; then
+        echo -e "  ${RED}✗ right_since.go: rightSince is empty, release $conf_ver must carry its date${NC}"
+        in_sync=false
+    else
+        echo -e "  ${GREEN}✓ right_since.go is consistent with the release${NC}"
     fi
     echo ""
 
@@ -271,6 +286,25 @@ do_update_wails_json() {
     ok "Updated wails.json: productVersion = \"$VERSION\""
 }
 
+# --- Update pkg/blunderdb/engine/former/right_since.go ---
+# An analysis received without a schema stamp is surely of an earlier release when
+# it is older than the first one that writes right values: that one dates itself
+# here. Later releases leave the date alone.
+do_update_right_since() {
+    if ! grep -q '^const rightSince = ""$' "$RIGHT_SINCE_GO"; then
+        return
+    fi
+    local now
+    now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    info "Updating $RIGHT_SINCE_GO ..."
+    if $DRY_RUN; then
+        echo "  rightSince = \"\"  →  rightSince = \"$now\""
+        return
+    fi
+    sed -i "s/^const rightSince = \"\"$/const rightSince = \"$now\"/" "$RIGHT_SINCE_GO"
+    ok "Updated right_since.go: rightSince = \"$now\""
+}
+
 # --- Update doc/source/historique.rst changelog ---
 # The version history is a page of its own (historique.rst): one section per
 # X.Y.0 release, newest first, each a bulleted list — one bullet per change so
@@ -368,6 +402,7 @@ do_update_flatpak_manifest() {
 do_update_conf_py
 do_update_meta_store
 do_update_wails_json
+do_update_right_since
 do_update_changelog
 do_update_flatpak_manifest
 
@@ -394,7 +429,7 @@ if [[ "$yn" =~ ^[Nn]$ ]]; then
     exit 0
 fi
 
-git -C "$REPO_ROOT" add "$CONF_PY" "$META_STORE" "$WAILS_JSON" "$HISTORIQUE_RST" "$FLATPAK_MANIFEST"
+git -C "$REPO_ROOT" add "$CONF_PY" "$META_STORE" "$WAILS_JSON" "$HISTORIQUE_RST" "$RIGHT_SINCE_GO" "$FLATPAK_MANIFEST"
 git -C "$REPO_ROOT" commit -m "Release $VERSION"
 
 # Signed tag when a GPG (or SSH, see gpg.format) signing key is configured

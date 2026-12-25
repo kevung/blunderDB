@@ -162,6 +162,10 @@ func TestRepair(t *testing.T) {
 		"gnubg, the no-double equity copied":        {cubeless.Row{Position: score}, entry("GNUbg", nd, nd), "", nd, double},
 		"BGBlitz's winning chances, its own table":  {cubeless.Row{Position: score}, entry("BGBlitz", 0.63, 0.63), "", 0.63, 0.63},
 		"BGBlitz at money":                          {cubeless.Row{Position: money}, entry("BGBlitz", mnd, mnd), "", mnd, 2 * mnd},
+		"HedgeHog left at zero":                     {cubeless.Row{Position: score}, entry("HedgeHog", 0, 0), "", nd, double},
+		"XG at money, twice is the right double":    {cubeless.Row{Position: money}, entry("XG", mnd+0.004, 2*mnd+0.008), "", mnd + 0.004, 2*mnd + 0.008},
+		"XG of unknown age, twice may be its own":   {cubeless.Row{Position: score, AgeUnknown: true}, entry("XG", nd, 2*nd), "", nd, 2 * nd},
+		"XG of unknown age, a copy is a fault":      {cubeless.Row{Position: score, AgeUnknown: true}, entry("XG", nd, nd), "", nd, double},
 		"an engine blunderDB does not know, zeroed": {cubeless.Row{Position: score}, entry("Snowie", 0, 0), "", 0, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -185,6 +189,34 @@ func TestRepair(t *testing.T) {
 				t.Error("a second pass changed the analysis")
 			}
 		})
+	}
+}
+
+// The sign of an equity near zero tells nothing of the side it was written for:
+// source and chances may fall on either side of it. The double tells then.
+func TestRepairAnswerNearZero(t *testing.T) {
+	pos := at(4, 2, 1, domain.None)
+	d := chances(61.76, 12, 0, 20, 0)
+	d.AnalysisEngine = "XG"
+	nd, double, ok := cubeless.Of(&d, pos, nil)
+	if !ok || math.Abs(nd) > 0.002 || math.Abs(double) < 0.3 {
+		t.Fatalf("%v %v: the answer is not near zero", nd, double)
+	}
+	opposite := math.Copysign(0.001, -nd)
+	for _, unknown := range []bool{false, true} {
+		right := d
+		right.CubelessNoDoubleEquity, right.CubelessDoubleEquity = opposite, engine.RoundToMillipoint(double)
+		a := domain.PositionAnalysis{DoublingCubeAnalysis: &right}
+		if cubeless.Repair(&a, cubeless.Row{Position: pos, AgeUnknown: unknown}) {
+			t.Errorf("right, turned into %v %v", right.CubelessNoDoubleEquity, right.CubelessDoubleEquity)
+		}
+		copied := d
+		copied.CubelessNoDoubleEquity, copied.CubelessDoubleEquity = opposite, opposite
+		a.DoublingCubeAnalysis = &copied
+		if !cubeless.Repair(&a, cubeless.Row{Position: pos, AgeUnknown: unknown}) || copied.CubelessNoDoubleEquity != -opposite ||
+			math.Abs(copied.CubelessDoubleEquity-double) > 0.004 {
+			t.Errorf("copied, left at %v %v", copied.CubelessNoDoubleEquity, copied.CubelessDoubleEquity)
+		}
 	}
 }
 

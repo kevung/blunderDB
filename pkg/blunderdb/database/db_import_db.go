@@ -12,6 +12,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -494,8 +495,7 @@ func (r *importRun) carryAnalysis(id, positionID int64, pos *Position) (bool, er
 		slog.Warn("decoding import analysis", "positionID", id, "err", err)
 		return false, nil
 	}
-	ingest.NameSourceXGLevels(r.sourceVersion, pos, &imported)
-	ingest.RepairSourceCubeless(r.sourceVersion, pos, &imported, r.srcMETs, r.srcMET[id])
+	former.Analysis(pos, &imported, former.Source{Version: r.sourceVersion, Tables: r.srcMETs, MET: r.srcMET[id]})
 	unreadable, err := r.receiverBlobUnreadable(positionID)
 	if err != nil {
 		return false, err

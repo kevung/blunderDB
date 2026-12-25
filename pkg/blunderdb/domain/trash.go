@@ -65,7 +65,11 @@ type TrashPositionPayload struct {
 	UUID     string            `json:"uuid,omitempty"`
 	Position Position          `json:"position"`
 	Analysis *PositionAnalysis `json:"analysis,omitempty"`
-	Comments []CommentEntry    `json:"comments,omitempty"`
+	// SchemaVersion is the schema Analysis was written under, "" from a
+	// release that did not say: an upgrade repairs the rows of the library,
+	// not its trash, so a restore does it (former.Analysis).
+	SchemaVersion string         `json:"schemaVersion,omitempty"`
+	Comments      []CommentEntry `json:"comments,omitempty"`
 	// CommentUUIDs are the identifiers of Comments, by comment id.
 	CommentUUIDs map[int64]string `json:"commentUuids,omitempty"`
 	// MET is the table the analysis was valued with, 0 for the built-in one.

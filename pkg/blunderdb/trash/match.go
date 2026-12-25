@@ -218,6 +218,13 @@ func rebuildMatch(ctx context.Context, s storage.Stores, scope string, p *domain
 		}
 	}
 
+	held := make([]*domain.TrashPositionPayload, len(p.Positions))
+	for i := range p.Positions {
+		held[i] = &p.Positions[i]
+	}
+	if err := upgradeAnalyses(ctx, s, scope, held...); err != nil {
+		return 0, nil, err
+	}
 	positions := make(map[int64]int64, len(p.Positions))
 	var restored []domain.TrashPositionPayload
 	for _, pp := range p.Positions {

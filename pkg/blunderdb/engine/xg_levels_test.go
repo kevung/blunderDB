@@ -68,10 +68,16 @@ func TestNameXGLevels(t *testing.T) {
 // A rollout stood under the XG Rollers of its own list: once named, it leads
 // as in a list imported today, and it labels its source.
 func TestNameXGLevelsRanksTheRolloutFirst(t *testing.T) {
+	for _, roller := range []string{"XG Roller", "Book"} {
+		t.Run(roller, func(t *testing.T) { rolloutRanksFirst(t, roller) })
+	}
+}
+
+func rolloutRanksFirst(t *testing.T, roller string) {
 	a := domain.PositionAnalysis{AnalysisEngineVersion: "XG",
-		CheckerAnalysis: &domain.CheckerAnalysis{Moves: levelMoves("XG", "XG Roller", "100")},
+		CheckerAnalysis: &domain.CheckerAnalysis{Moves: levelMoves("XG", roller, "100")},
 		AllCheckerAnalyses: []domain.CheckerSourceAnalysis{
-			{AnalysisEngine: "XG", AnalysisDepth: "XG Roller", Moves: levelMoves("XG", "XG Roller", "100")},
+			{AnalysisEngine: "XG", AnalysisDepth: roller, Moves: levelMoves("XG", roller, "100")},
 			{AnalysisEngine: "XG", AnalysisDepth: "3-ply", Moves: levelMoves("XG", "3-ply", "3-ply")},
 		}}
 	NameXGLevels(&a, false)
