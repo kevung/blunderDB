@@ -4,20 +4,16 @@ import (
 	"math"
 	"testing"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
 func displayedVerdict(t *testing.T, pos Position) PositionAnalysis {
 	t.Helper()
-	res, err := gammonnet.EvaluatePosition(pos, 1, 0, 0)
+	a, err := analyst.Analyze(nil, pos, nil, grebeQuick)
 	if err != nil {
-		t.Fatalf("EvaluatePosition: %v", err)
+		t.Fatalf("Analyze: %v", err)
 	}
-	v := PositionAnalysis{DoublingCubeAnalysis: res.Cube}
-	if len(res.Moves) > 0 {
-		v.CheckerAnalysis = &CheckerAnalysis{Moves: res.Moves}
-	}
-	return v
+	return *a
 }
 
 // A scratch board saved before carries an XGID and a blank cube block: it is
@@ -44,15 +40,12 @@ func TestSaveDisplayedEvaluationFillsAScratchBoardOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadAnalysis: %v", err)
 	}
-	if got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisEngine != gammonnet.EngineVersion || got.DoublingCubeAnalysis.AnalysisDepth != "1-ply" {
-		t.Fatalf("stored cube = %+v, want gammonNet 1-ply", got.DoublingCubeAnalysis)
+	if got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisEngine != analyst.GrebeIdentity.Version || got.DoublingCubeAnalysis.AnalysisDepth != "Quick" {
+		t.Fatalf("stored cube = %+v, want Grebe at Quick", got.DoublingCubeAnalysis)
 	}
-	facts, err := gammonnet.EvaluatePosition(pos, 1, 0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c := got.DoublingCubeAnalysis; c.CubelessNoDoubleEquity == 0 || math.Abs(c.CubelessNoDoubleEquity-facts.PreRoll.CubelessEquity) > 0.0005 {
-		t.Errorf("stored cubeless equity %v, the panel showed %v", c.CubelessNoDoubleEquity, facts.PreRoll.CubelessEquity)
+	shown := displayedVerdict(t, pos).DoublingCubeAnalysis.CubelessNoDoubleEquity
+	if c := got.DoublingCubeAnalysis; c.CubelessNoDoubleEquity == 0 || math.Abs(c.CubelessNoDoubleEquity-shown) > 0.0005 {
+		t.Errorf("stored cubeless equity %v, the panel showed %v", c.CubelessNoDoubleEquity, shown)
 	}
 	if got.XGID != "XGID=scratch" {
 		t.Errorf("XGID = %q, the scratch board's must be kept", got.XGID)
@@ -121,8 +114,8 @@ func TestSaveDisplayedEvaluationStoresMoves(t *testing.T) {
 	if got.AnalysisType != "CheckerMove" || got.CheckerAnalysis == nil || len(got.CheckerAnalysis.Moves) == 0 {
 		t.Fatalf("stored = %s with %v, want a checker analysis", got.AnalysisType, got.CheckerAnalysis)
 	}
-	if e := got.CheckerAnalysis.Moves[0].AnalysisEngine; e != gammonnet.EngineVersion {
-		t.Errorf("move engine = %q, want %q", e, gammonnet.EngineVersion)
+	if e := got.CheckerAnalysis.Moves[0].AnalysisEngine; e != analyst.GrebeIdentity.Version {
+		t.Errorf("move engine = %q, want %q", e, analyst.GrebeIdentity.Version)
 	}
 }
 

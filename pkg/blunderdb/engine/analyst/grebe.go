@@ -290,7 +290,7 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier, searched boo
 	// cover is refused before any search.
 	state, err := board.StateOf(&pos, nil)
 	if err != nil {
-		return Verdict{}, notEvaluable(err)
+		return Verdict{}, grebeRefusal(err)
 	}
 	scale, ok := board.NewEquityScale(state)
 	if !ok {
@@ -378,7 +378,7 @@ func chancesOf(p grebe.Probs) Facts {
 }
 
 func grebeRefusal(err error) error {
-	if errors.Is(err, grebe.ErrNotEvaluable) {
+	if errors.Is(err, grebe.ErrNotEvaluable) || errors.Is(err, board.ErrNotEvaluable) {
 		return Refusal{Err: err}
 	}
 	return err

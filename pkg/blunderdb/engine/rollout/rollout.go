@@ -107,7 +107,7 @@ type Result struct {
 	// cube policy inside the games or a cubeful leaf: the ranking is
 	// trustworthy, the absolute equity less so (docs/recherche/P8).
 	CubefulBias bool `json:"cubeful_bias"`
-	// ExactBearoff says the two-sided table was available to end games.
+	// ExactBearoff says the two-sided table ended the games it covers.
 	ExactBearoff bool `json:"exact_bearoff"`
 }
 
@@ -151,8 +151,6 @@ type Options struct {
 	withoutLuck bool
 	// noDecision lets a test set a table up where nobody may double.
 	noDecision bool
-	// engine lets a test play with an engine no Settings name any more.
-	engine *gameEngine
 }
 
 // accumulator is a running mean and variance (Welford), fed in game order
@@ -216,15 +214,10 @@ type plan struct {
 
 // prepare reads the position and the settings into the branches to play.
 func prepare(ctx context.Context, pos domain.Position, s Settings, opt Options) (*plan, error) {
-	eng := opt.engine
-	if eng == nil {
-		if err := s.Validate(); err != nil {
-			return nil, err
-		}
-		eng, _ = engineNamed(s.Engine) // validated
-	} else if err := s.validFor(eng); err != nil {
+	if err := s.Validate(); err != nil {
 		return nil, err
 	}
+	eng, _ := engineNamed(s.Engine) // validated
 	// A take/pass position is the second half of the doubler's cube
 	// decision: it is rolled out from the doubler's side before the double,
 	// as every importer stores it.
@@ -255,7 +248,7 @@ func prepare(ctx context.Context, pos domain.Position, s Settings, opt Options) 
 		jacoby:   state == nil && pos.HasJacoby != 0,
 		answer:   answer,
 	}
-	t.moneyCap = eng.moneyCap(t.rootCube)
+	t.moneyCap = t.rootCube * maxMoneyCube
 	if state != nil {
 		t.match = true
 		t.away[t.root] = state.AwayOnRoll
@@ -266,7 +259,7 @@ func prepare(ctx context.Context, pos domain.Position, s Settings, opt Options) 
 	t.exec = opt.Exec
 	t.done = ctx.Done()
 	t.engine = eng
-	t.exact = !opt.NoBearoffTable && eng.hasTable()
+	t.exact = !opt.NoBearoffTable
 	rootCube := cubeState{value: t.rootCube, owner: noOwner}
 	switch board.CubeOwnerOf(&pos) {
 	case board.CubeOwned:

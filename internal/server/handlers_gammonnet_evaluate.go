@@ -115,7 +115,7 @@ func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request)
 		writeErrorCode(w, CodeInvalid, fmt.Sprintf("not evaluable: %v", err))
 		return
 	}
-	out := gammonnetEvaluateResp{Decision: "checker", Moves: res.Moves, Cube: res.Cube, BuiltInMET: analyst.OnBuiltInMET(analyst.Default(), &pos, met)}
+	out := gammonnetEvaluateResp{Decision: "checker", Moves: res.Moves, Cube: res.Cube, BuiltInMET: analyst.OnBuiltInMET(analyst.Default().Identity(), &pos, met)}
 	if res.Cube != nil {
 		out.Decision = "cube"
 		out.Depth = res.Cube.AnalysisDepth

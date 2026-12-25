@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
 )
 
@@ -37,7 +37,7 @@ func TestSaveValuedAnalysisSupersedesAnEarlierDepth(t *testing.T) {
 		a := &domain.PositionAnalysis{PositionID: int(id), AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{}}
 		for i, m := range moves {
 			a.CheckerAnalysis.Moves = append(a.CheckerAnalysis.Moves, domain.CheckerMove{
-				Index: i, Move: m, Equity: -float64(i) / 10, AnalysisEngine: gammonnet.EngineVersion, AnalysisDepth: depth,
+				Index: i, Move: m, Equity: -float64(i) / 10, AnalysisEngine: engine.GammonNetVersion, AnalysisDepth: depth,
 			})
 		}
 		return a
@@ -52,7 +52,7 @@ func TestSaveValuedAnalysisSupersedesAnEarlierDepth(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if gammonnet.IsStaleAnalysis(got, "0-ply") {
+	if engine.Retired()[0].IsStale(got, "0-ply") {
 		t.Errorf("analysis still stale at 0-ply after a 0-ply verdict: %+v", got.CheckerAnalysis)
 	}
 }

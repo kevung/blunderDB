@@ -60,19 +60,19 @@ func analysesOf(t *testing.T, d *Database, ids []int64) map[int64]*PositionAnaly
 	return out
 }
 
-// TestAnalyzeGammonNetParallelMatchesSerial: the same batch, run on 1, 2 and NumCPU goroutines, writes exactly the same
+// TestAnalyzeParallelMatchesSerial: the same batch, run on 1, 2 and NumCPU goroutines, writes exactly the same
 // analyses. Not "within a tolerance" — reflect.DeepEqual over the stored
 // structs, so every float32 that reaches the database is compared bit for
 // bit.
-func TestAnalyzeGammonNetParallelMatchesSerial(t *testing.T) {
+func TestAnalyzeParallelMatchesSerial(t *testing.T) {
 	t.Parallel()
 	const n = 8
 
 	run := func(jobs int) map[int64]*PositionAnalysis {
 		d := newBatchTestDB(t)
 		ids := seedBatchPositions(t, d, n)
-		if _, err := d.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, jobs, nil, nil); err != nil {
-			t.Fatalf("AnalyzeMissingWithGammonNet(jobs=%d): %v", jobs, err)
+		if _, err := AnalyzeMissing(context.Background(), d, grebeQuick, jobs, nil, nil); err != nil {
+			t.Fatalf("AnalyzeMissing(jobs=%d): %v", jobs, err)
 		}
 		if missing, err := d.CountPositionsWithoutAnalysis(); err != nil || missing != 0 {
 			t.Fatalf("after jobs=%d: %d position(s) still without analysis (err=%v)", jobs, missing, err)
@@ -89,11 +89,11 @@ func TestAnalyzeGammonNetParallelMatchesSerial(t *testing.T) {
 	}
 }
 
-// TestAnalyzeGammonNetProgressIsMonotone: with several goroutines the loop
+// TestAnalyzeProgressIsMonotone: with several goroutines the loop
 // index is meaningless, so progress comes from a counter the single writer
 // owns. It must never go backwards, never exceed the total, and must end on
 // the total when nothing failed.
-func TestAnalyzeGammonNetProgressIsMonotone(t *testing.T) {
+func TestAnalyzeProgressIsMonotone(t *testing.T) {
 	t.Parallel()
 	const n = 8
 	d := newBatchTestDB(t)
@@ -101,7 +101,7 @@ func TestAnalyzeGammonNetProgressIsMonotone(t *testing.T) {
 
 	last := -1 // the first report is 0/total
 	var calls int
-	summary, err := d.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, runtime.NumCPU(), nil, func(done, total int) {
+	summary, err := AnalyzeMissing(context.Background(), d, grebeQuick, runtime.NumCPU(), nil, func(done, total int) {
 		calls++
 		if done <= last {
 			t.Errorf("progress went from %d to %d: not monotone", last, done)
@@ -112,7 +112,7 @@ func TestAnalyzeGammonNetProgressIsMonotone(t *testing.T) {
 		last = done
 	})
 	if err != nil {
-		t.Fatalf("AnalyzeMissingWithGammonNet: %v", err)
+		t.Fatalf("AnalyzeMissing: %v", err)
 	}
 	if calls != n+1 || last != n {
 		t.Errorf("progress ended at %d after %d call(s), want %d/%d", last, calls, n, n)
@@ -122,12 +122,12 @@ func TestAnalyzeGammonNetProgressIsMonotone(t *testing.T) {
 	}
 }
 
-// TestAnalyzeGammonNetParallelCancellation: an already-cancelled context
+// TestAnalyzeParallelCancellation: an already-cancelled context
 // writes nothing at all, and a context cancelled part-way leaves the run
 // strictly unfinished — nothing after the cancellation, nothing lost before
 // it (whatever was computed is still written, and re-running picks up the
 // rest).
-func TestAnalyzeGammonNetParallelCancellation(t *testing.T) {
+func TestAnalyzeParallelCancellation(t *testing.T) {
 	t.Parallel()
 	const n = 12
 
@@ -137,7 +137,7 @@ func TestAnalyzeGammonNetParallelCancellation(t *testing.T) {
 
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
-		if _, err := d.AnalyzeMissingWithGammonNet(ctx, 0, 0, 0, 4, nil, nil); err == nil {
+		if _, err := AnalyzeMissing(ctx, d, grebeQuick, 4, nil, nil); err == nil {
 			t.Fatal("expected context.Canceled")
 		}
 		if missing, _ := d.CountPositionsWithoutAnalysis(); missing != n {
@@ -151,7 +151,7 @@ func TestAnalyzeGammonNetParallelCancellation(t *testing.T) {
 
 		ctx, cancel := context.WithCancel(context.Background())
 		var yields atomic.Int64
-		_, err := d.AnalyzeMissingWithGammonNet(ctx, 0, 0, 0, 2, func() {
+		_, err := AnalyzeMissing(ctx, d, grebeQuick, 2, func() {
 			if yields.Add(1) == 3 {
 				cancel()
 			}
@@ -169,7 +169,7 @@ func TestAnalyzeGammonNetParallelCancellation(t *testing.T) {
 		}
 
 		// Resume finishes the rest: nothing was lost, nothing was written twice.
-		if _, err := d.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, 4, nil, nil); err != nil {
+		if _, err := AnalyzeMissing(context.Background(), d, grebeQuick, 4, nil, nil); err != nil {
 			t.Fatalf("resume: %v", err)
 		}
 		if missing, _ := d.CountPositionsWithoutAnalysis(); missing != 0 {
@@ -178,12 +178,12 @@ func TestAnalyzeGammonNetParallelCancellation(t *testing.T) {
 	})
 }
 
-// TestAnalyzeGammonNetParallelYieldGates is the parallel half of the
+// TestAnalyzeParallelYieldGates is the parallel half of the
 // preemption criterion: every goroutine calls yield before taking a
 // position, so a yield that never returns stalls the WHOLE batch, not just
 // one goroutine. That is what internal/gui relies on to let an interactive
 // evaluation through.
-func TestAnalyzeGammonNetParallelYieldGates(t *testing.T) {
+func TestAnalyzeParallelYieldGates(t *testing.T) {
 	t.Parallel()
 	d := newBatchTestDB(t)
 	seedBatchPositions(t, d, 8)
@@ -194,7 +194,7 @@ func TestAnalyzeGammonNetParallelYieldGates(t *testing.T) {
 	blocked := make(chan struct{}, 1)
 	done := make(chan error, 1)
 	go func() {
-		_, err := d.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, 4, func() {
+		_, err := AnalyzeMissing(context.Background(), d, grebeQuick, 4, func() {
 			select {
 			case blocked <- struct{}{}:
 			default:
@@ -211,7 +211,7 @@ func TestAnalyzeGammonNetParallelYieldGates(t *testing.T) {
 
 	close(release)
 	if err := <-done; err != nil {
-		t.Fatalf("AnalyzeMissingWithGammonNet: %v", err)
+		t.Fatalf("AnalyzeMissing: %v", err)
 	}
 	if missing, _ := d.CountPositionsWithoutAnalysis(); missing != 0 {
 		t.Errorf("missing after release = %d, want 0", missing)

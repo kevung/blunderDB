@@ -3,11 +3,11 @@
 import {service} from '../models';
 import {mets} from '../models';
 import {ingest} from '../models';
-import {context} from '../models';
-import {database} from '../models';
 import {document} from '../models';
 import {transcript} from '../models';
+import {database} from '../models';
 import {sqlite} from '../models';
+import {context} from '../models';
 import {analyst} from '../models';
 import {compare} from '../models';
 import {storage} from '../models';
@@ -59,13 +59,7 @@ export function AnalyzeDocumentCalibrated(arg1:string,arg2:string,arg3:string,ar
 
 export function AnalyzeImportDatabase(arg1:string):Promise<Record<string, any>>;
 
-export function AnalyzeMatchWithGammonNet(arg1:context.Context,arg2:number,arg3:number,arg4:number,arg5:number,arg6:number,arg7:any,arg8:any):Promise<database.GammonNetBatchSummary>;
-
 export function AnalyzeMergeFile(arg1:string,arg2:string):Promise<Record<string, any>>;
-
-export function AnalyzeMissingWithGammonNet(arg1:context.Context,arg2:number,arg3:number,arg4:number,arg5:number,arg6:any,arg7:any):Promise<database.GammonNetBatchSummary>;
-
-export function AnalyzeStaleGammonNet(arg1:context.Context,arg2:number,arg3:number,arg4:number,arg5:number,arg6:any,arg7:any):Promise<database.GammonNetBatchSummary>;
 
 export function ApplyDocumentReplay(arg1:string,arg2:string,arg3:Array<document.ReplayChange>):Promise<string>;
 
@@ -200,8 +194,6 @@ export function CountPositions():Promise<number>;
 export function CountPositionsByFilters(arg1:domain.SearchFilters):Promise<number>;
 
 export function CountPositionsWithForeignAnalysis():Promise<number>;
-
-export function CountPositionsWithStaleGammonNet(arg1:number):Promise<number>;
 
 export function CountPositionsWithoutAnalysis():Promise<number>;
 

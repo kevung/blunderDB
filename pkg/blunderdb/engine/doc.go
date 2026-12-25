@@ -27,9 +27,8 @@
 //	met.go           the match equity table: Kazaross-XG2 (XG's own default,
 //	                 met_kazaross_xg2.json, checksum-pinned) extended by a
 //	                 Zadeh fallback beyond it, up to MaxScore (64) away.
-//	                 GnuBGGetME is the one entry point, and the cube model
-//	                 of engine/gammonnet and engine/board branch onto it rather than
-//	                 re-porting gammonNet's gn_met.c.
+//	                 GnuBGGetME is the one entry point, and engine/board
+//	                 branches onto it rather than hold a table of its own.
 //	met_table.go     MET, a table imported from a gnubg .xml file
 //	                 (ADR-0068); a nil *MET reads the built-in one.
 //	positioncodec.go the v2 storage shape of a position: the compact
@@ -45,7 +44,7 @@
 //	analysismerge.go merging two analyses of one position: candidate moves
 //	                 keyed by notation, cube verdicts ranked by engine, played
 //	                 moves unioned — the one copy the wrapper's SaveAnalysis,
-//	                 ingest and gammonNet's verdicts share.
+//	                 ingest and the engines' verdicts share.
 //	gamephase.go     ClassifyGamePhase and ClassifyGameType: labels derived
 //	gametype.go      from the board alone, stored in indexed columns.
 //	movenotation.go  comparing one move written by two engines.
@@ -54,14 +53,7 @@
 //	explain.go       the error theme of a blunder, as a code, never a
 //	                 sentence.
 //
-// # The two subpackages are the two evaluators
-//
-// (Three more stand beside them and evaluate nothing of their own:
-// engine/bearoffgen generates the tables race reads, ADR-0027; engine/training
-// makes the Training questions that need gammonNet — a seed played out by the
-// engine, and its truth — and lives above both evaluators because race may not
-// import gammonnet, ADR-0041; engine/rollout plays positions out on top of
-// gammonnet's Searcher, ADR-0060.)
+// # The subpackages that evaluate
 //
 //	engine/race/      exact and estimated race analysis: the two-sided
 //	                  bearoff reader, the calibrated win-probability
@@ -75,13 +67,15 @@
 //	                  kernels. Bit for bit on every platform (ADR-0024,
 //	                  ADR-0106).
 //	engine/cores/     the one budget of cores every search shares (ADR-0120).
-//	engine/gammonnet/ the neural evaluator — a Go port of gammonNet's
-//	                  search and cube model, on top of the three above
-//	                  (ADR-0011).
-//	                  It has its own package doc; read it, and cube.go's
-//	                  header, before changing anything there. Its arithmetic
-//	                  is a contract, not an implementation detail
-//	                  (ADR-0024).
+//	engine/grebe/     the evaluator — a Go port of Grebe's search and cube
+//	                  model, on top of the three above. Its arithmetic is
+//	                  a contract, not an implementation detail.
+//	engine/analyst/   the seam an engine is chosen through (ADR-0128).
+//
+// Beside them, engine/bearoffgen generates the tables race reads (ADR-0027),
+// engine/training makes the Training questions that need an engine — a seed played
+// out, and its truth (ADR-0041) — and engine/rollout plays positions out (ADR-0060).
+// They live above the engines because race may import none.
 //
 // # The rule these files share
 //

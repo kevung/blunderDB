@@ -25,13 +25,19 @@ func simulateReq(players string) service.SimulateRequest {
 		Start: "2026-10-01T09:00:00Z", Runs: 20, Seed: 42}
 }
 
-// TestSimulate_SameSeedSameAnswer: a simulation is a function of its request, and its figures
-// hold together.
-func TestSimulate_SameSeedSameAnswer(t *testing.T) {
-	// The budget is wall-clock time: a slow machine would cut the two answers at different runs.
+// allowEveryRun widens the budget, which is wall-clock time: a slow machine would cut the
+// simulation short and answer a warning, or two answers cut at different runs.
+func allowEveryRun(t *testing.T) {
+	t.Helper()
 	budget := service.SimulateBudget
 	service.SimulateBudget = time.Minute
 	t.Cleanup(func() { service.SimulateBudget = budget })
+}
+
+// TestSimulate_SameSeedSameAnswer: a simulation is a function of its request, and its figures
+// hold together.
+func TestSimulate_SameSeedSameAnswer(t *testing.T) {
+	allowEveryRun(t)
 	a, err := service.Simulate(context.Background(), simulateReq("32"))
 	if err != nil {
 		t.Fatal(err)
@@ -69,6 +75,7 @@ func TestSimulate_SameSeedSameAnswer(t *testing.T) {
 // runs more matches at once and lasts at least as long; a list of entries is played as given,
 // and no start means no estimated end.
 func TestSimulate_TablesAndField(t *testing.T) {
+	allowEveryRun(t)
 	wide := simulateReq("32")
 	wide.Tables = 16
 	w, err := service.Simulate(context.Background(), wide)

@@ -1,6 +1,6 @@
 # Cube efficiency is measured per cube state, and read at the root
 
-Status: accepted.
+Status: superseded by ADR-0133 (the engine is removed).
 See also: ADR-0011, ADR-0022, ADR-0023, ADR-0032
 
 ## Context

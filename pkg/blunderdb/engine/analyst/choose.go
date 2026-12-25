@@ -101,8 +101,8 @@ func levelNamed(e Engine, name string) (string, bool) {
 }
 
 func unknownEngine(name string) error {
-	if e, ok := retiredNamed(name); ok {
-		return fmt.Errorf("%s analyses no more: its analyses stay in the library, and %s makes the new ones", e.Identity().Name, Default().Identity().Name)
+	if old, ok := retiredNamed(name); ok {
+		return fmt.Errorf("%s analyses no more: its analyses stay in the library, and %s makes the new ones", old.Name, Default().Identity().Name)
 	}
 	return fmt.Errorf("unknown analysis engine %q; this build has %s", name, strings.Join(EngineNames(), ", "))
 }

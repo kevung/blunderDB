@@ -9,15 +9,15 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
 // A second engine runs the batch, is found stale and is recorded by the code
-// gammonNet runs through, and neither engine ever outdates the other's rows.
+// Grebe runs through, and never outdates a row gammonNet left.
 func TestSecondEngineThroughTheBatch(t *testing.T) {
 	fake := analysttest.Register(t, &analysttest.Fake{})
 	d := newBatchTestDB(t)
@@ -42,9 +42,7 @@ func TestSecondEngineThroughTheBatch(t *testing.T) {
 	}
 
 	ours := save(6)
-	if _, err := d.AnalyzeMissingWithGammonNet(ctx, 0, 0, 0, 1, nil, nil); err != nil {
-		t.Fatal(err)
-	}
+	fillWithGammonNet(t, d, "0-ply")
 	theirs := save(8)
 	quick := analyst.Settings{Engine: analysttest.Name, Level: "Quick"}
 	if sum, err := AnalyzeMissing(ctx, d, quick, 1, nil, nil); err != nil || sum.Evaluated != 1 {
@@ -54,8 +52,8 @@ func TestSecondEngineThroughTheBatch(t *testing.T) {
 		t.Fatalf("stored under %q %q", e, depth)
 	}
 
-	// Another level outdates the engine's own row, and only it; so does
-	// another depth of gammonNet.
+	// Another level outdates the engine's own row, and only it; gammonNet's is
+	// outdated by none.
 	smart := analyst.Settings{Engine: analysttest.Name, Level: "Smart"}
 	for _, tc := range []struct {
 		s    analyst.Settings
@@ -63,8 +61,8 @@ func TestSecondEngineThroughTheBatch(t *testing.T) {
 	}{
 		{quick, nil},
 		{smart, []int64{theirs}},
-		{analyst.AtPly(0, 0, 0), nil},
-		{analyst.AtPly(1, 0, 0), []int64{ours}},
+		{grebeQuick, nil},
+		{grebeSmart, nil},
 	} {
 		got, err := StaleAnalysisIDs(d, tc.s)
 		if err != nil || len(got) != len(tc.want) || (len(got) == 1 && got[0] != tc.want[0]) {
@@ -78,7 +76,7 @@ func TestSecondEngineThroughTheBatch(t *testing.T) {
 	if e, _ := label(theirs); e != "Fake 2" {
 		t.Errorf("re-analysed row signed %q", e)
 	}
-	if e, _ := label(ours); e != gammonnet.EngineVersion {
+	if e, _ := label(ours); e != engine.GammonNetVersion {
 		t.Errorf("gammonNet's row signed %q", e)
 	}
 	if fake.GivenMET.Load() {
@@ -171,8 +169,8 @@ func TestSaveDisplayedEvaluationSignsWithItsEngine(t *testing.T) {
 }
 
 // gammonNet and Grebe stand side by side on one position, a cube and a
-// checker play: each goes stale and is replaced alone, whichever of the two
-// the row's columns speak for, and an imported analysis still outranks both.
+// checker play: Grebe's goes stale and is replaced alone, though the row's
+// columns speak for gammonNet, and an imported analysis still outranks both.
 func TestGrebeAndGammonNetSideBySide(t *testing.T) {
 	d := newBatchTestDB(t)
 	ctx := context.Background()
@@ -191,9 +189,7 @@ func TestGrebeAndGammonNetSideBySide(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if sum, err := AnalyzeMissing(ctx, d, analyst.AtPly(0, 0, 0), 1, nil, nil); err != nil || sum.Evaluated != 2 {
-		t.Fatalf("gammonNet: %+v, %v", sum, err)
-	}
+	fillWithGammonNet(t, d, "1-ply")
 	for i, p := range []Position{cube, play} {
 		a, err := analyst.Analyze(ev, p, nil, quick)
 		if err != nil {
@@ -220,11 +216,11 @@ func TestGrebeAndGammonNetSideBySide(t *testing.T) {
 		}
 		return out
 	}
-	expect := func(when, ply string) {
+	expect := func(when string) {
 		t.Helper()
 		for _, id := range ids {
 			got := sources(id)
-			if len(got) != 2 || got[gammonnet.EngineVersion] != ply || got[analyst.GrebeIdentity.Version] != "Quick" {
+			if len(got) != 2 || got[engine.GammonNetVersion] != "1-ply" || got[analyst.GrebeIdentity.Version] != "Quick" {
 				t.Errorf("%s, position %d: %v", when, id, got)
 			}
 		}
@@ -237,19 +233,9 @@ func TestGrebeAndGammonNetSideBySide(t *testing.T) {
 		}
 		return len(got)
 	}
-	expect("side by side", "0-ply")
-	if n := stale(analyst.AtPly(0, 0, 0)) + stale(quick); n != 0 {
-		t.Errorf("%d stale, want none", n)
-	}
-	if n := stale(analyst.AtPly(1, 0, 0)); n != 2 {
-		t.Errorf("gammonNet at 1 ply: %d stale, want 2", n)
-	}
-	if sum, err := AnalyzeStale(ctx, d, analyst.AtPly(1, 0, 0), 1, nil, nil); err != nil || sum.Evaluated != 2 {
-		t.Fatalf("gammonNet again: %+v, %v", sum, err)
-	}
-	expect("after gammonNet's refresh", "1-ply")
+	expect("side by side")
 	if n := stale(quick); n != 0 {
-		t.Errorf("gammonNet's refresh outdated %d of Grebe's", n)
+		t.Errorf("%d stale, want none", n)
 	}
 
 	// Entries of an older Grebe, wherever they stand in the row.
@@ -281,13 +267,13 @@ func TestGrebeAndGammonNetSideBySide(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if n := stale(analyst.AtPly(1, 0, 0)); n != 0 {
-		t.Errorf("an old Grebe outdated %d of gammonNet's", n)
+	if n := stale(quick); n != 2 {
+		t.Errorf("an old Grebe: %d stale, want 2", n)
 	}
 	if sum, err := AnalyzeStale(ctx, d, quick, 1, nil, nil); err != nil || sum.Evaluated != 2 {
 		t.Fatalf("Grebe again: %+v, %v", sum, err)
 	}
-	expect("after Grebe's refresh", "1-ply")
+	expect("after Grebe's refresh")
 
 	// An XG analysis pasted on the row leaves both, and shuts both sweeps.
 	for i, a := range []PositionAnalysis{
@@ -298,11 +284,11 @@ func TestGrebeAndGammonNetSideBySide(t *testing.T) {
 			t.Fatal(err)
 		}
 		got := sources(ids[i])
-		if len(got) != 3 || got[gammonnet.EngineVersion] != "1-ply" || got[analyst.GrebeIdentity.Version] != "Quick" {
+		if len(got) != 3 || got[engine.GammonNetVersion] != "1-ply" || got[analyst.GrebeIdentity.Version] != "Quick" {
 			t.Errorf("after the paste: %v", got)
 		}
 	}
-	if n := stale(analyst.AtPly(2, 0, 0)); n != 0 {
+	if n := stale(grebeSmart); n != 0 {
 		t.Errorf("%d rows an import stands on are stale", n)
 	}
 }
@@ -408,9 +394,7 @@ func TestRelaunchOverGammonNet(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if _, err := AnalyzeMissing(ctx, d, analyst.AtPly(0, 0, 3), 1, nil, nil); err != nil {
-				t.Fatal(err)
-			}
+			fillWithGammonNet(t, d, "0-ply")
 			main := func() (out []string) {
 				t.Helper()
 				for _, id := range ids {
@@ -423,13 +407,13 @@ func TestRelaunchOverGammonNet(t *testing.T) {
 					} else {
 						out = append(out, a.CheckerAnalysis.Moves[0].AnalysisEngine)
 					}
-					if !gammonnet.Identity.Holds(a) {
+					if !engine.Retired()[0].Holds(a) {
 						t.Errorf("position %d: gammonNet's analysis is gone", id)
 					}
 				}
 				return out
 			}
-			old := []string{gammonnet.EngineVersion, gammonnet.EngineVersion}
+			old := []string{engine.GammonNetVersion, engine.GammonNetVersion}
 			if got, err := AnalyzeMissing(ctx, d, quick, 1, nil, nil); err != nil || got.Processed() != 0 || !slices.Equal(main(), old) {
 				t.Errorf("filling the gaps: %+v, %v, %v", got, err, main())
 			}
@@ -535,6 +519,8 @@ func TestPartlyProvisionalMovesAreNotSaved(t *testing.T) {
 // A row two engines share is refreshed only under the table that valued it: one
 // view never ranks equities of two tables.
 func TestStaleSweepKeepsOneTablePerRow(t *testing.T) {
+	analysttest.Register(t, &analysttest.Fake{MET: true})
+	tabled := analyst.Settings{Engine: analysttest.Name, Level: "Quick"}
 	d := newBatchTestDB(t)
 	ctx := context.Background()
 	p := racePosition(6, 19, domain.White)
@@ -547,7 +533,7 @@ func TestStaleSweepKeepsOneTablePerRow(t *testing.T) {
 	if _, err := AnalyzeMissing(ctx, d, quick, 1, nil, nil); err != nil {
 		t.Fatal(err)
 	}
-	a, err := analyst.Analyze(nil, p, nil, analyst.AtPly(1, 0, 0))
+	a, err := analyst.Analyze(nil, p, nil, tabled)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -560,7 +546,7 @@ func TestStaleSweepKeepsOneTablePerRow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := AnalyzeMissing(ctx, d, analyst.AtPly(1, 0, 0), 1, nil, nil); err != nil {
+	if _, err := AnalyzeMissing(ctx, d, tabled, 1, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	table, err := d.ImportMET("pkg/blunderdb/engine/testdata/met/Rockwell-Kazaross.xml")
@@ -572,7 +558,7 @@ func TestStaleSweepKeepsOneTablePerRow(t *testing.T) {
 		want []int64
 	}{{table.ID, []int64{alone}}, {0, []int64{shared, alone}}} {
 		keepTable(t, d, tc.met)
-		if got, err := StaleAnalysisIDs(d, analyst.AtPly(2, 0, 0)); err != nil || !slices.Equal(got, tc.want) {
+		if got, err := StaleAnalysisIDs(d, analyst.Settings{Engine: analysttest.Name, Level: "Smart"}); err != nil || !slices.Equal(got, tc.want) {
 			t.Errorf("under table %d: %v, %v; want %v", tc.met, got, err, tc.want)
 		}
 	}
@@ -617,8 +603,8 @@ func TestBatchScoresEveryPlayedMove(t *testing.T) {
 	}{
 		{"missing", AnalyzeMissing, analyst.Settings{Engine: "Grebe", Level: "Quick"}, 200, 50},
 		{"Grebe, stale", AnalyzeStale, analyst.Settings{Engine: "Grebe", Level: "Smart"}, 1, 1},
-		{"missing, cut", AnalyzeMissing, analyst.AtPly(0, 0, 3), 200, 50},
-		{"stale, cut", AnalyzeStale, analyst.AtPly(1, 0, 3), 20, 5},
+		{"missing, cut", AnalyzeMissing, analyst.Settings{Engine: "Grebe", Level: "Quick", Candidates: 3}, 200, 50},
+		{"stale, cut", AnalyzeStale, analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: 3}, 3, 1},
 	} {
 		switch step.name {
 		case "Grebe, stale":
@@ -627,7 +613,7 @@ func TestBatchScoresEveryPlayedMove(t *testing.T) {
 				t.Fatal(err)
 			}
 		case "stale, cut":
-			if _, err := d.db.Exec(`DELETE FROM analysis WHERE position_id NOT BETWEEN 100 AND 140`); err != nil {
+			if _, err := d.db.Exec(`DELETE FROM analysis WHERE position_id NOT BETWEEN 118 AND 122`); err != nil {
 				t.Fatal(err)
 			}
 		case "missing, cut":
@@ -668,9 +654,7 @@ func TestBuiltInTableIsCountedAndMended(t *testing.T) {
 		}
 		return len(rows)
 	}
-	if _, err := AnalyzeMissing(ctx, d, analyst.AtPly(0, 0, 0), 0, nil, nil); err != nil {
-		t.Fatal(err)
-	}
+	fillWithGammonNet(t, d, "0-ply")
 	if players() != 2 {
 		t.Fatalf("%d players analysed under the library's table, want 2", players())
 	}

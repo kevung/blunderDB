@@ -17,7 +17,7 @@ import (
 // weights is the reference's network, data/puretd-prob5-512-512-256-256.bin,
 // under the BGNN header neural.Load reads. In float32: half precision would
 // save 1.1 MB, but its rounding reorders near ties, and a gap from the reference
-// could then no longer be told from a defect. Same architecture as gammonnet's
+// could then no longer be told from a defect. Same architecture as gammonNet's
 // alternate network, other weights: their answers do not compare.
 //
 //go:embed puretd-prob5-512-512-256-256.bin

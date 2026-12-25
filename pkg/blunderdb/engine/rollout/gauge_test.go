@@ -67,15 +67,6 @@ func gaugePairs(t *testing.T) []xgPair {
 	return nil
 }
 
-// overturnPair (test.xg, game 4, move 8, both counted from zero): XG Roller++
-// prefers 11/10 6/4 to 11/9 6/5 by 0.021. gammonNet 2-ply plays 11/9 6/5 and
-// does not even keep 11/10 6/4 among the plays it deepens: the 0-ply filter
-// ranks it below its candidate list. The Fast rollout puts 11/10 6/4 ahead
-// with a JSD above 3. Among the Roller++ decisions of test.xg it is the one
-// where the search's choice differs from XG's and the rollout both sides
-// with XG and separates the two plays.
-var overturnPair = xgPair{"XGID=-b-B-AD-D---cBa--c-db---B-:0:0:-1:21:1:0:0:5:0", "11/10 6/4", "11/9 6/5", 0.108, 0.087}
-
 func heavy(t *testing.T) {
 	t.Helper()
 	if testing.Short() || raceEnabled {

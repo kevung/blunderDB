@@ -13,9 +13,9 @@ type Regime string
 const (
 	RegimeExact     Regime = "exact"
 	RegimeEstimated Regime = "estimated"
-	// RegimeEvaluated is gammonNet playing the cube decision out, including at
+	// RegimeEvaluated is an engine playing the cube decision out, including at
 	// a match score (ADR-0012: ADR-0009 refuses estimating a verdict from a
-	// snapshot, not an engine playing the trajectory out). See EvaluateWithEngine.
+	// snapshot, not an engine playing the trajectory out).
 	RegimeEvaluated Regime = "evaluated"
 )
 

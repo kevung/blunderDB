@@ -108,7 +108,7 @@ func readMatch(t testing.TB, dir string) *match {
 }
 
 func (m *match) decoder(prior bool, each EachFunc) *decoder {
-	d, err := newDecoder(context.Background(), &m.cache, m.events, m.rests, viewOf(m.H, m.C1), m.params(), newPlayCache().asPython(), prior, each)
+	d, err := newDecoder(context.Background(), &m.cache, m.events, m.rests, viewOf(m.H, m.C1), m.params(), newPlayCache(), prior, each)
 	if err != nil {
 		panic(err)
 	}
@@ -209,6 +209,9 @@ func TestWholeMatches_DecodedAsPython(t *testing.T) {
 			prior      bool
 		}{{"on", "full.json", true}, {"off", "full0.json", false}} {
 			t.Run(set.name, func(t *testing.T) {
+				if set.prior {
+					t.Skip(noPythonPrior)
+				}
 				want := fullPath(t, filepath.Join(dir, set.file))
 				start := time.Now()
 				got := m.wholePath(t, m.decoder(set.prior, sideBySide))

@@ -43,12 +43,12 @@ type CubeVerdict struct {
 const moneyEps = 1e-9
 
 // VerdictFromEquities is the one cube-decision rule (ADR-0020): given the three
-// option equities on the caller's scale — money points here, gammonNet's match
-// MWC in board.Verdict — it names the verdict, TooGood included.
+// option equities on the caller's scale — money points here, a match
+// scale's in board.Verdict — it names the verdict, TooGood included.
 //
 // eps absorbs quantisation: moneyEps for the uint16-stored table, 0 for
-// gammonNet's exact floats. It lives in race because gammonnet imports race
-// and the reverse would cycle.
+// an engine's exact floats. It lives in race because board imports race and the
+// reverse would cycle.
 //
 // Outside TooGood the rule is pinned against gnubg on 160 fixture states
 // (testdata/money_fixtures.json): double iff DT ≥ ND and DP ≥ ND (weak — gnubg

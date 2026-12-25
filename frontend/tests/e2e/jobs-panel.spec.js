@@ -10,7 +10,7 @@ import { installWailsMock } from './helpers/wailsMock.js';
 import { openLibraryMock } from './helpers/fixtures.js';
 
 const base = { yielded: false, library: 1, priority: 'requested', position: 0, pausable: true, cancelable: true };
-const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 120, errors: 14, refused: 6, refusedBeaver: 2, refusedTable: 2, refusedRange: 1, refusedOther: 1, failed: 3 };
+const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 120, errors: 14, refused: 6, refusedRange: 1, refusedOther: 1, failed: 3 };
 const jobs = [
     {
         ...base,

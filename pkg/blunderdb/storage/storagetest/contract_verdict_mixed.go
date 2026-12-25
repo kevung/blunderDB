@@ -9,8 +9,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -70,7 +70,7 @@ func testVerdictOnMixedEngines(t *testing.T, s storage.Storage) {
 				}
 			}
 
-			for _, label := range []string{analyst.GrebeIdentity.Version, gammonnet.EngineVersion} {
+			for _, label := range []string{analyst.GrebeIdentity.Version, engine.GammonNetVersion} {
 				for i, a := range besideAnalyses(label, "4-ply", 0.15) {
 					if err := rollouts.SaveValuedAnalysis(ctx, s, "", ids[i], &a, 0); err != nil {
 						t.Fatal(err)

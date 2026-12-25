@@ -27,13 +27,10 @@ const (
 type Part string
 
 const (
-	PartEvaluated     Part = "evaluated"
-	PartErrors        Part = "errors"
-	PartRecourse      Part = "recourse"
-	PartRefused       Part = "refused"
-	PartRefusedBeaver Part = "refused-beaver"
-	PartRefusedTable  Part = "refused-met"
-	PartRefusedRange  Part = "refused-range"
+	PartEvaluated    Part = "evaluated"
+	PartErrors       Part = "errors"
+	PartRefused      Part = "refused"
+	PartRefusedRange Part = "refused-range"
 	// PartRefusedMixed is the positions whose analyses mix engines
 	// (analyst.ReasonMixed).
 	PartRefusedMixed Part = "refused-mixed"
@@ -56,10 +53,6 @@ const BuiltInMETNotice = "valued with Kazaross-XG2, not with the current match e
 // partOfReason is the part a refusal belongs to.
 func partOfReason(r analyst.Reason) Part {
 	switch r {
-	case analyst.ReasonBeaver:
-		return PartRefusedBeaver
-	case analyst.ReasonTable:
-		return PartRefusedTable
 	case analyst.ReasonRange:
 		return PartRefusedRange
 	case analyst.ReasonMixed:
@@ -70,24 +63,19 @@ func partOfReason(r analyst.Reason) Part {
 	return PartRefusedOther
 }
 
-// Tally counts what a batch did. Refused is the sum of its five reasons.
+// Tally counts what a batch did. Refused is the sum of its three reasons.
 type Tally struct {
 	Evaluated int `json:"evaluated"`
-	// Recourse is the part of Evaluated another engine answered for in the place
-	// of the one asked: none, since no engine stands in for another.
-	Recourse int `json:"recourse"`
 	// BuiltInMET is the part of Evaluated in PartBuiltInMET.
 	BuiltInMET int `json:"builtInMet"`
 	// Errors is the part of Evaluated where a decision played is an Error
 	// (ErrorsAmong), known once the batch has ended.
-	Errors        int `json:"errors"`
-	Refused       int `json:"refused"`
-	RefusedBeaver int `json:"refusedBeaver"`
-	RefusedTable  int `json:"refusedTable"`
-	RefusedRange  int `json:"refusedRange"`
-	RefusedMixed  int `json:"refusedMixed"`
-	RefusedOther  int `json:"refusedOther"`
-	Failed        int `json:"failed"`
+	Errors       int `json:"errors"`
+	Refused      int `json:"refused"`
+	RefusedRange int `json:"refusedRange"`
+	RefusedMixed int `json:"refusedMixed"`
+	RefusedOther int `json:"refusedOther"`
+	Failed       int `json:"failed"`
 	// NoMove counts the rolls without a legal play, in none of the others.
 	NoMove int `json:"noMove"`
 	// FailedReason is what the last failure said, empty when there is none.
@@ -185,8 +173,7 @@ func (r *Record) Tally() Tally {
 	c := r.counts
 	t := Tally{
 		Evaluated: c[PartEvaluated], BuiltInMET: len(r.builtIn), Errors: len(r.errors), Failed: c[PartFailed], NoMove: c[PartNoMove],
-		Refused:       c[PartRefusedBeaver] + c[PartRefusedTable] + c[PartRefusedRange] + c[PartRefusedMixed] + c[PartRefusedOther],
-		RefusedBeaver: c[PartRefusedBeaver], RefusedTable: c[PartRefusedTable],
+		Refused:      c[PartRefusedRange] + c[PartRefusedMixed] + c[PartRefusedOther],
 		RefusedRange: c[PartRefusedRange], RefusedMixed: c[PartRefusedMixed], RefusedOther: c[PartRefusedOther],
 	}
 	if t.Failed > 0 {

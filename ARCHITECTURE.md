@@ -203,9 +203,7 @@ Each package's `doc.go` is the first thing to read; this map only says where to 
   `analyst/` (the seam an analysis engine is chosen through, ADR-0128), `board/` (compact
   position, legal plays, match state and equity scale), `neural/` (the network's kernels and
   encoding, without weights), `cores/` (the shared core budget), `grebe/` (the evaluator, a Go
-  port of Grebe: the only engine a user can ask for), `gammonnet/` (the retired one, a Go port
-  of gammonNet: it names the analyses, rollouts and Duels it left in a library and makes no
-  new ones), `evalmap/` (one position at every score, or every roll), `compare/` (an engine
+  port of Grebe: the only analysis engine), `evalmap/` (one position at every score, or every roll), `compare/` (an engine
   against the imported analyses), `rollout/` (rollouts Grebe plays), `training/` (Training
   questions).
 - `pkg/blunderdb/storage/` — the persistence contract; `sqlite/`, `postgres/` (RLS, tenant

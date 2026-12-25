@@ -20,18 +20,15 @@ var registry = struct {
 // its one definition. It is not whom an unlabelled entry is by (Author).
 func Default() Engine { return Engines()[0] }
 
-// retired lists the engines no user can ask for any more (engine.IsRetired):
-// their stored entries stay theirs. Settings that name one still run it, for
-// the Duel and what else is built on gammonNet's own search (AtPly).
-func retired() []Engine { return []Engine{gammonNet{}} }
-
-func retiredNamed(name string) (Engine, bool) {
-	for _, e := range retired() {
-		if strings.EqualFold(e.Identity().Name, name) {
-			return e, true
+// retiredNamed is the engine called name, in any case, among those that run no
+// more and whose stored entries stay their own (engine.IsRetired).
+func retiredNamed(name string) (engine.Identity, bool) {
+	for _, id := range engine.Retired() {
+		if strings.EqualFold(id.Name, name) {
+			return id, true
 		}
 	}
-	return nil, false
+	return engine.Identity{}, false
 }
 
 // Engines lists the engines of this build, the default one first.
@@ -74,17 +71,17 @@ func Register(e Engine) (unregister func()) {
 // Author is the engine that wrote verdict, read from its label; gammonNet when
 // the label is nobody's here, whatever the default engine is: entries were
 // stored before a label told engines apart, and theirs must not change hands.
-func Author(verdict *domain.PositionAnalysis) Engine {
+func Author(verdict *domain.PositionAnalysis) engine.Identity {
 	label, _, _ := engine.AnalysisProvenance(verdict)
 	return AuthorOf(label)
 }
 
 // AuthorOf is Author read from the label alone.
-func AuthorOf(label string) Engine {
-	for _, e := range slices.Concat(Engines(), retired()) {
-		if e.Identity().Owns(label) {
-			return e
+func AuthorOf(label string) engine.Identity {
+	for _, id := range identities() {
+		if id.Owns(label) {
+			return id
 		}
 	}
-	return gammonNet{}
+	return engine.Retired()[0]
 }

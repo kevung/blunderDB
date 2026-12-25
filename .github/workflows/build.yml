@@ -60,7 +60,7 @@ jobs:
   # the runner is fast is a shard that fails on schedule, not a shard that
   # passes. `internal/cli` is split the same way and for the same reason: at
   # two, cli-a hit the 1200 s timeout once the Anki sub-commands grew (#242),
-  # with the six database shards then running 417-942 s around it. Four. engine/gammonnet runs without the
+  # with the six database shards then running 417-942 s around it. Four. The `kernels` shard runs without the
   # race detector and with `-covermode=set`: atomic counters cost it five
   # times its run time.
   test:
@@ -139,12 +139,12 @@ jobs:
                 ./pkg/blunderdb/transcript ./pkg/blunderdb/transcription 2>&1 | tee test-output.txt
           # The packages under engine/ leave `rest` together: analyst, training
           # and reach are a third of its work, and `rest` ran 16 to 25 minutes
-          # from one runner to the next. The six excluded here have their own
+          # from one runner to the next. Those excluded here have their own
           # shards below; a new package under engine/ lands here.
           - shard: rest-engine
             run: |
               pkgs=$(go list ./pkg/blunderdb/engine/...) || exit 1
-              pkgs=$(printf '%s\n' "$pkgs" | grep '/pkg/blunderdb/engine/' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|neural|board|grebe|evalmap|bearoffgen|rollout)$')
+              pkgs=$(printf '%s\n' "$pkgs" | grep '/pkg/blunderdb/engine/' | grep -v -E '/pkg/blunderdb/engine/(neural|board|grebe|evalmap|bearoffgen|rollout)$')
               test -n "$pkgs" || { echo "rest-engine shard: empty package list" >&2; exit 1; }
               go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
                 $pkgs 2>&1 | tee test-output.txt
@@ -190,28 +190,28 @@ jobs:
           # the race detector. Under -race every counter is an atomic write the
           # detector instruments, inside the hottest loops: bearoffgen's own
           # counters took TestOneSided_6_IdenticalToGnubg from 27 s to 583 s,
-          # and rest's -coverpkg instruments gammonnet beneath every rollout
+          # and rest's -coverpkg instruments the engine beneath every rollout
           # game, so both packages ran past the 1200 s a job is given while
           # under -race alone they take 32 s and 69 s (4 GOMAXPROCS). Their
           # workers are concurrent, so -race stays and the coverage goes: the
           # test-os and nightly suites still run them.
-          # assist decodes whole matches with gammonnet as its prior: same cause,
+          # assist decodes whole matches with the engine as its prior: same cause,
           # same shard. grebe replays its references without the detector, which
           # only its shared tables and its forks concern; evalmap, whose maps are
           # Grebe searches, does as much.
           - shard: engine-race
             run: |
               go test -timeout 1200s -race -count=1 ./pkg/blunderdb/engine/bearoffgen/ ./pkg/blunderdb/engine/rollout/ ./pkg/blunderdb/assist/ 2>&1 | tee test-output.txt
-              go test -timeout 600s -race -count=1 -run 'Share|Parked|Forked' ./pkg/blunderdb/engine/grebe/ 2>&1 | tee -a test-output.txt
+              go test -timeout 600s -race -count=1 -run 'Share|Parked|Forked|Repeated' ./pkg/blunderdb/engine/grebe/ 2>&1 | tee -a test-output.txt
               go test -timeout 600s -count=1 ./pkg/blunderdb/engine/grebe/ 2>&1 | tee -a test-output.txt
               go test -timeout 600s -race -count=1 -run 'Cancel|InFlight|Evicts|Copies|Background' ./pkg/blunderdb/engine/evalmap/ 2>&1 | tee -a test-output.txt
               go test -timeout 600s -count=1 ./pkg/blunderdb/engine/evalmap/ 2>&1 | tee -a test-output.txt
-          # -short on pushes and pull requests (~30 s: the 2-ply searches behind
-          # testing.Short() are skipped), the full suite on version tags. neural
-          # and board, the kernels and the move generator under every engine, are
-          # here for the same reason: hot loops the atomic counters cannot afford.
-          - shard: gammonnet
-            run: go test -timeout 1500s -count=1 $GAMMONNET_FLAGS -coverprofile=coverage.out -covermode=set ./pkg/blunderdb/engine/gammonnet/ ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/ 2>&1 | tee test-output.txt
+          # neural and board, the kernels and the move generator under every
+          # engine, are here for the coverage counters: hot loops the atomic
+          # ones cannot afford. -short on pushes and pull requests shortens the
+          # kernel identity sweep; version tags run it in full.
+          - shard: kernels
+            run: go test -timeout 1500s -count=1 $KERNELS_FLAGS -coverprofile=coverage.out -covermode=set ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/ 2>&1 | tee test-output.txt
           # Every Fuzz* target of the module in seed mode: without -fuzz, `go
           # test` replays the f.Add seeds and the committed testdata/fuzz/
           # corpora (the regression inputs of past crashes) as plain tests.
@@ -227,7 +227,7 @@ jobs:
               echo "fuzz packages: $pkgs"
               go test -timeout 600s -race -count=1 -run '^Fuzz' -v $pkgs 2>&1 | tee test-output.txt
     env:
-      GAMMONNET_FLAGS: ${{ startsWith(github.ref, 'refs/tags/') && '' || '-short' }}
+      KERNELS_FLAGS: ${{ startsWith(github.ref, 'refs/tags/') && '' || '-short' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -369,28 +369,12 @@ jobs:
           path: coverage.out
           if-no-files-found: ignore
 
-  # Parallelism is an invariant nothing else guards between two tags (C.2,
-  # #189): the `gammonnet` shard above deliberately runs without -race
-  # (atomic counters cost it five times its run time, per the shard's own
-  # comment) and skips its parallel/concurrent tests under -short, which
-  # every push and PR passes — so on an ordinary push, nothing ever runs
-  # TestParallelSearchFingerprint or TestSharedBudgetSearchesAgree under the
-  # race detector at all (the search gold file runs at push time only in
-  # `parity-amd64-v3` below, without -race). This job is deliberately
-  # narrow — only tests whose name matches Parallel/Concurrent/Batch, no
-  # -short, plus TestSharedBudgetSearchesAgree (searches sharing the process
-  # core budget) — so it can afford -race on every push without becoming the
-  # new bottleneck shard: ~95s on two cores, split between
-  # TestKernelIdentityOnPartialBatches (the batched evaluator's own
-  # concurrency-relevant path — `engine/gammonnet/CLAUDE.md`'s "the network kernel never fuses
-  # and never reassociates" invariant, exercised here under the race
-  # detector rather than just for bit-identity) and
-  # TestParallelSearchFingerprint, which under -race forks every path on one
-  # light case each: the detector slows a forking search several times more
-  # than a serial one, and its default cases, at both widths, run without
-  # -race in the `gammonnet` shard on tag pushes and in nightly.yml's
-  # test-os-full (windows-latest, macos-latest).
-  race-gammonnet:
+  # The `kernels` shard above runs without -race. This job gives the race
+  # detector the batched evaluator, which every forking search runs on: only
+  # the tests of partial batches, so it stays affordable on every push. The
+  # forks themselves are raced by the `engine-race` shard (grebe) and by
+  # `rest-engine` (cores, analyst).
+  race-kernels:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -408,27 +392,25 @@ jobs:
         run: mkdir -p frontend/dist && touch frontend/dist/.gitkeep
         shell: bash
 
-      - name: go test -race (parallel/concurrent/batch search paths)
-        run: go test -race -count=1 -run 'Parallel|Concurrent|Batch|SharedBudget' -v -timeout 300s ./pkg/blunderdb/engine/gammonnet/ ./pkg/blunderdb/engine/neural/
+      - name: go test -race (batched kernels)
+        run: go test -race -count=1 -run 'PartialBatches' -v -timeout 300s ./pkg/blunderdb/engine/neural/
         shell: bash
 
   # Bit parity across platforms is an engine invariant
-  # (`engine/gammonnet/CLAUDE.md`, ADR-0106): arm64 and amd64 must give the
+  # (`engine/neural/CLAUDE.md`, ADR-0106): arm64 and amd64 must give the
   # same equities to the last bit. The Go compiler fuses a*b + c into one FMA
   # on arm64 always and on amd64 from GOAMD64=v3, so building the default
   # amd64 suite never exercises a fused path. This job rebuilds the engine at
   # GOAMD64=v3 — arm64's rounding, reproduced on an x86 runner — and runs what
-  # pins its answer: the evaluation digest (bit-exact), the network, cube and
-  # search golds against the C reference, and the assembler check that no
-  # engine package emits a fused instruction on either target. Narrow (tens
-  # of seconds, the search gold most of it), so it runs on every push; macOS
-  # arm64 runs the same digest in `test-os` below.
+  # pins its answer: Grebe's digest (bit-exact), and the assembler check that
+  # no engine package emits a fused instruction on either target. Narrow, so
+  # it runs on every push; macOS arm64 runs the same digest in `test-os`
+  # below.
   parity-amd64-v3:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       GOAMD64: v3
-      BLUNDERDB_GOLD: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -444,8 +426,8 @@ jobs:
         run: mkdir -p frontend/dist && touch frontend/dist/.gitkeep
         shell: bash
 
-      - name: go test, GOAMD64=v3 (digest, golds, no fused instruction)
-        run: go test -count=1 -run 'TestEvaluationBitsMatchThePinnedDigest|TestEngineEmitsNoFusedMultiplyAdd|TestNetworkParityAgainstReference|TestCubeDecideMatchesTheGoldFile|TestSearchMatchesTheGoldFile' -v -timeout 300s ./pkg/blunderdb/engine/gammonnet/ ./pkg/blunderdb/engine/neural/
+      - name: go test, GOAMD64=v3 (no fused instruction, kernel identity)
+        run: go test -count=1 -run 'TestEngineEmitsNoFusedMultiplyAdd|TestKernelIdentityOnReferenceVectors' -v -timeout 300s ./pkg/blunderdb/engine/neural/
         shell: bash
 
       - name: go test, GOAMD64=v3 (grebe digest)
@@ -541,7 +523,7 @@ jobs:
   # The Go suite on the two other desktop platforms. `test` above is
   # Linux-only, yet the binary ships for Windows and macOS with OS-specific
   # code (filelock_windows.go, diskspace_windows.go, the host-capability
-  # probes of ADR-0004). -short keeps it cheap: the 2-ply gammonnet searches
+  # probes of ADR-0004). -short keeps it cheap: the longest searches
   # and the schema benchmarks skip themselves, everything else runs. No -race
   # (the race detector's slowdown is what this job avoids, and `test`
   # already covers it). The PostgreSQL tests sit behind the `postgres` build

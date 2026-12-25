@@ -10,12 +10,6 @@ import (
 type Reason string
 
 const (
-	// ReasonBeaver: the opponent would beaver, which the engine does not model.
-	// Grebe does.
-	ReasonBeaver Reason = "beaver"
-	// ReasonTable: the library's match equity table is not the engine's. Grebe
-	// values the score with its own (Verdict.BuiltInMET).
-	ReasonTable Reason = "met"
 	// ReasonRange: the score is too lopsided for the engine's arithmetic, the
 	// match being all but decided.
 	ReasonRange Reason = "range"

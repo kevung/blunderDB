@@ -4,14 +4,13 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 func opening(t *testing.T, dice string) domain.Position {
@@ -23,61 +22,20 @@ func opening(t *testing.T, dice string) domain.Position {
 	return pos
 }
 
-// The seam adds nothing to gammonNet's answer, whichever level the evaluator
-// was built at, and says its refusals and interruptions in the seam's terms.
-func TestGammonNetAnswersAsItself(t *testing.T) {
-	ev, err := analyst.AtPly(0, 0, 3).NewEvaluator(analyst.Budget{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, ply := range []int{0, 1} {
-		s := analyst.AtPly(ply, 0, 3)
-		for _, dice := range []string{"31", "00"} {
-			pos := opening(t, dice)
-			want, err := gammonnet.EvaluatePosition(pos, ply, 0, 3)
-			if err != nil {
-				t.Fatal(err)
-			}
-			got, err := ev.Evaluate(pos, nil, s)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !reflect.DeepEqual(got.Moves, want.Moves) || !reflect.DeepEqual(got.Cube, want.Cube) {
-				t.Errorf("%s, dice %s: the seam's verdict is not gammonNet's", s.Level, dice)
-			}
+// No settings reach an engine the build has not: neither another one nor a default
+// answers in its place, and a retired one says it analyses no more.
+func TestResolveRefusesAnEngineThatDoesNotRun(t *testing.T) {
+	for name, says := range map[string]string{"nobody": "unknown", engine.GammonNet: "analyses no more"} {
+		s := analyst.Settings{Engine: name, Level: "2-ply"}
+		if _, _, err := s.Resolve(); err == nil || !strings.Contains(err.Error(), says) {
+			t.Errorf("%s: %v, want %q", name, err, says)
+		}
+		if _, err := s.NewEvaluator(analyst.Budget{}); err == nil {
+			t.Errorf("%s got an evaluator", name)
 		}
 	}
-
-	beyond := opening(t, "00")
-	beyond.Score = [2]int{65, 65}
-	_, err = ev.Evaluate(beyond, nil, analyst.AtPly(0, 0, 0))
-	if !errors.Is(err, analyst.ErrNotEvaluable) || !errors.Is(err, board.ErrNotEvaluable) {
-		t.Errorf("a score beyond the table: %v, want a refusal", err)
-	}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	release := ev.Bind(ctx)
-	_, err = ev.Evaluate(opening(t, "00"), nil, analyst.AtPly(2, 0, 0))
-	release()
-	if !analyst.IsCanceled(err) {
-		t.Errorf("a cancelled search: %v", err)
-	}
-}
-
-// A clamped depth is stored under the depth that ran: compared with the depth
-// asked for, the row would be stale forever.
-func TestGammonNetLevelIsTheDepthThatRuns(t *testing.T) {
-	for name, want := range map[string]string{"2-ply": "2-ply", "9-ply": "4-ply", "-1-ply": "0-ply"} {
-		if _, l, err := (analyst.Settings{Engine: "gammonNet", Level: name}).Resolve(); err != nil || l.Depth != want {
-			t.Errorf("%s: %+v, %v; want depth %s", name, l, err, want)
-		}
-	}
-	if _, _, err := (analyst.Settings{Engine: "gammonNet", Level: "Quick"}).Resolve(); err == nil {
-		t.Error("gammonNet took another engine's level")
-	}
-	if _, _, err := (analyst.Settings{Engine: "nobody", Level: "2-ply"}).Resolve(); err == nil {
-		t.Error("an unknown engine fell back on another one")
+	if _, _, err := (analyst.Settings{Engine: "Grebe", Level: "9-ply"}).Resolve(); err == nil {
+		t.Error("Grebe took a level it lacks")
 	}
 }
 
@@ -96,17 +54,17 @@ func TestSupersedeIsPerEngine(t *testing.T) {
 		return out
 	}
 
-	row := cube(gammonnet.EngineVersion, "2-ply", 0.1)
+	row := cube(engine.GammonNetVersion, "2-ply", 0.1)
 	row = analyst.Supersede(&row, cube(fake, "Quick", 0.2))
-	if got, want := both(row), map[string]float64{gammonnet.EngineVersion: 0.1, fake: 0.2}; !reflect.DeepEqual(got, want) {
+	if got, want := both(row), map[string]float64{engine.GammonNetVersion: 0.1, fake: 0.2}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("the second engine beside the first: %v, want %v", got, want)
 	}
 	row = analyst.Supersede(&row, cube(fake, "Smart", 0.3))
-	if got, want := both(row), map[string]float64{gammonnet.EngineVersion: 0.1, fake: 0.3}; !reflect.DeepEqual(got, want) {
+	if got, want := both(row), map[string]float64{engine.GammonNetVersion: 0.1, fake: 0.3}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("the second engine again: %v, want %v", got, want)
 	}
-	row = analyst.Supersede(&row, cube(gammonnet.EngineVersion, "3-ply", 0.4))
-	if got, want := both(row), map[string]float64{gammonnet.EngineVersion: 0.4, fake: 0.3}; !reflect.DeepEqual(got, want) {
+	row = analyst.Supersede(&row, cube(engine.GammonNetVersion, "3-ply", 0.4))
+	if got, want := both(row), map[string]float64{engine.GammonNetVersion: 0.4, fake: 0.3}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("the first engine again: %v, want %v", got, want)
 	}
 }
@@ -137,7 +95,7 @@ func TestRelaunchTakesTheRetiredEnginesPlace(t *testing.T) {
 			held             string
 			relaunched, kept string
 		}{
-			{gammonnet.EngineVersion, grebe, gammonnet.EngineVersion},
+			{engine.GammonNetVersion, grebe, engine.GammonNetVersion},
 			{"gammonNet v1.2.1", grebe, "gammonNet v1.2.1"},
 			{"XG", "XG", "XG"},
 			{"BGBlitz", "BGBlitz", "BGBlitz"},
@@ -234,7 +192,7 @@ func TestRefine(t *testing.T) {
 // rest of the list is the engine's.
 func TestAnalyzeKeepsThePlaysMade(t *testing.T) {
 	pos := opening(t, "41")
-	for _, s := range []analyst.Settings{analyst.AtPly(1, 0, 3), {Engine: "Grebe", Level: "Quick", Candidates: 3}} {
+	for _, s := range []analyst.Settings{{Level: "Quick", Candidates: 3}, {Level: "Smart", Candidates: 3}} {
 		ev, err := s.NewEvaluator(analyst.Budget{})
 		if err != nil {
 			t.Fatal(err)

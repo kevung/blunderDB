@@ -10,8 +10,8 @@ import (
 // truncation.
 const maxHalfMoves = 2000
 
-// maxMoneyCube stops a money cube from doubling past it inside a game: a value
-// for gammonNet, a multiple of the root's cube for Grebe (gameEngine.moneyCap).
+// maxMoneyCube stops a money cube from doubling past it inside a game, as a
+// multiple of the root's cube.
 const maxMoneyCube = 1 << 12
 
 // noOwner is a centred cube in cubeState.owner.
@@ -287,28 +287,4 @@ func stakeOf(p *board.Position, winner int) int {
 		}
 	}
 	return 2
-}
-
-// homeBoard is colour's one-sided bearoff board (home[i] on its (i+1)-point)
-// and whether every checker it has left is there.
-func homeBoard(p *board.Position, colour int) (home [6]int, allHome bool) {
-	if p.Bar[colour] > 0 {
-		return home, false
-	}
-	low := homeLow(colour)
-	for i := 0; i < board.NumPoints; i++ {
-		n := owns(p, colour, i)
-		if n == 0 {
-			continue
-		}
-		if i < low || i >= low+6 {
-			return home, false
-		}
-		if colour == board.White {
-			home[i] = n
-		} else {
-			home[23-i] = n
-		}
-	}
-	return home, true
 }

@@ -10,7 +10,7 @@
 #                   matching the fiche's "seuil ±10%"). Only sec/op is gated —
 #                   B/op and allocs/op drift is reported but not blocking, the
 #                   same way `-race`'s five-fold memory tax is tolerated
-#                   elsewhere in this repo's CI (see build.yml's `gammonnet`
+#                   elsewhere in this repo's CI (see build.yml's `kernels`
 #                   shard comment): allocation counts are useful context, not
 #                   the signal this gate exists for.
 #   summary_md      optional path to append a Markdown table to (step summary

@@ -20,7 +20,7 @@ lecture de code. Un `Bash` de plus de quelques lignes de sortie est une faute du
    au même ouvrier, qui ne relit le code qu'une fois — au plus trois issues par ouvrier.
 4. **Choisir le modèle** (ADR-0055 règle 5) : `sonnet` par défaut ; `opus` si l'issue touche une
    migration ou `DatabaseVersion`, le prédicat de rétention, l'arithmétique de
-   `engine/gammonnet`, le filigrane (`issuance`), ou si l'ouvrier doit écrire lui-même l'oracle
+   `engine/grebe`, `engine/neural`, le filigrane (`issuance`), ou si l'ouvrier doit écrire lui-même l'oracle
    d'une règle silencieuse.
 5. **Déléguer** : `Agent(subagent_type: "ouvrier", model: …, prompt: …)`. Le prompt tient en
    cinq lignes : numéros d'issue, chemin absolu du worktree et nom de branche, ce qui doit être

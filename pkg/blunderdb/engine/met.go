@@ -60,8 +60,8 @@ const (
 
 // MaxScore is the away-score horizon of this MET: GnuBGGetME clamps any away
 // score past this many points to the table's last row/column rather than
-// refusing it. Exported so gammonnet's redouble recursion shares this boundary
-// instead of hardcoding a second copy.
+// refusing it. Exported so the match state shares this boundary instead of
+// hardcoding a second copy.
 const MaxScore = gnuBGMaxScore
 
 // d3Array is a 3D array type used during Zadeh MET computation.

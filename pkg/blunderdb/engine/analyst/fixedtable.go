@@ -51,10 +51,10 @@ func UsesLibraryTable() bool {
 	return slices.ContainsFunc(Engines(), func(e Engine) bool { return e.Capabilities().MET })
 }
 
-// OnBuiltInMET reports whether e values pos with Kazaross-XG2 while met, the
+// OnBuiltInMET reports whether by values pos with Kazaross-XG2 while met, the
 // library's current table (nil: that same one), is another.
-func OnBuiltInMET(e Engine, pos *domain.Position, met *engine.MET) bool {
-	return met != nil && !e.Capabilities().MET && !pos.IsMoney()
+func OnBuiltInMET(by engine.Identity, pos *domain.Position, met *engine.MET) bool {
+	return met != nil && !takesLibraryTable(by) && !pos.IsMoney()
 }
 
 // fixedTable is the evaluator of an engine without the MET capability. It

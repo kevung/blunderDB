@@ -1,6 +1,6 @@
 # gammonNet is ported to Go, and the representation boundary sits at the evaluator's edge
 
-Status: accepted.
+Status: superseded by ADR-0133 (the engine is removed).
 
 ## Context
 

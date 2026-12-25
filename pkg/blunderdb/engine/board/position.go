@@ -158,34 +158,3 @@ func (p *Position) SwapTurn() {
 		p.Turn = White
 	}
 }
-
-// GameValue is the stake of a finished game: 1 plain, 2 gammon, 3 backgammon.
-// It returns -1 when the game is not over.
-//
-// The order of the tests is the rule: a loser who has borne off ANY checker
-// loses a plain game, whatever else is true. Only then does a checker on the
-// bar, or one still sitting in the winner's home board, make it a backgammon.
-func GameValue(p *Position) int {
-	w := p.Winner()
-	if w < 0 {
-		return -1
-	}
-	loser := Black
-	if w == Black {
-		loser = White
-	}
-	if p.Off[loser] > 0 {
-		return 1
-	}
-	if p.Bar[loser] > 0 {
-		return 3
-	}
-	low := homeLow(uint8(w))
-	for i := low; i < low+6; i++ {
-		n := p.Points[i]
-		if (loser == Black && n < 0) || (loser == White && n > 0) {
-			return 3
-		}
-	}
-	return 2
-}

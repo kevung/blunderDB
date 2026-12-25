@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
@@ -46,12 +46,12 @@ func linkPositionToMatch(t *testing.T, d *Database, matchName string, positionID
 	return matchID
 }
 
-// TestAnalyzeMatchWithGammonNetStaysInsideItsMatch is ADR-0045 §8's own
+// TestAnalyzeMatchStaysInsideItsMatch is ADR-0045 §8's own
 // promise: saving a transcription analyses THAT match and sweeps nothing
 // else. Two matches, both unanalysed; after the scoped batch the second is
 // exactly as it was, and the library-wide count of positions without an
 // analysis has fallen by precisely the first match's share.
-func TestAnalyzeMatchWithGammonNetStaysInsideItsMatch(t *testing.T) {
+func TestAnalyzeMatchStaysInsideItsMatch(t *testing.T) {
 	t.Parallel()
 	d := newBatchTestDB(t)
 
@@ -86,12 +86,12 @@ func TestAnalyzeMatchWithGammonNetStaysInsideItsMatch(t *testing.T) {
 		t.Fatalf("CountMatchPositionsToAnalyze = %d, want 2", scoped)
 	}
 
-	// 0-ply, one job: the test's own choice, for speed. The batch's
+	// The fast level, one job: the test's own choice, for speed. The batch's
 	// behaviour does not depend on either (CLI_USAGE.md: identical writes
 	// whatever --jobs says).
-	summary, err := d.AnalyzeMatchWithGammonNet(context.Background(), matchID, 0, 0, 0, 1, nil, nil)
+	summary, err := AnalyzeMatch(context.Background(), d, matchID, grebeQuick, 1, nil, nil)
 	if err != nil {
-		t.Fatalf("AnalyzeMatchWithGammonNet: %v", err)
+		t.Fatalf("AnalyzeMatch: %v", err)
 	}
 	if summary.Evaluated != 2 || summary.Failed != 0 {
 		t.Fatalf("summary = %+v, want two evaluated and no failure", summary)
@@ -123,12 +123,12 @@ func TestAnalyzeMatchWithGammonNetStaysInsideItsMatch(t *testing.T) {
 	}
 }
 
-// TestAnalyzeMatchWithGammonNetFillsOnlyTheGap is ADR-0013 inside the scope:
+// TestAnalyzeMatchFillsOnlyTheGap is ADR-0013 inside the scope:
 // a position of the targeted match that already carries an analysis — an XG
 // one here, but the rule ignores the engine — is not recomputed, which is
 // also what makes re-saving a corrected transcription cheap: only the
 // positions the correction created are left to analyse.
-func TestAnalyzeMatchWithGammonNetFillsOnlyTheGap(t *testing.T) {
+func TestAnalyzeMatchFillsOnlyTheGap(t *testing.T) {
 	t.Parallel()
 	d := newBatchTestDB(t)
 
@@ -157,9 +157,9 @@ func TestAnalyzeMatchWithGammonNetFillsOnlyTheGap(t *testing.T) {
 	// it being analysed twice.
 	matchID := linkPositionToMatch(t, d, "Retouché", analysedID, freshID, freshID)
 
-	summary, err := d.AnalyzeMatchWithGammonNet(context.Background(), matchID, 0, 0, 0, 1, nil, nil)
+	summary, err := AnalyzeMatch(context.Background(), d, matchID, grebeQuick, 1, nil, nil)
 	if err != nil {
-		t.Fatalf("AnalyzeMatchWithGammonNet: %v", err)
+		t.Fatalf("AnalyzeMatch: %v", err)
 	}
 	if summary.Processed() != 1 {
 		t.Fatalf("summary = %+v, want exactly one position processed (the gap), not the already-analysed one nor a duplicate", summary)
@@ -180,8 +180,8 @@ func TestAnalyzeMatchWithGammonNetFillsOnlyTheGap(t *testing.T) {
 	if filled == nil || filled.DoublingCubeAnalysis == nil {
 		t.Fatal("the gap of the targeted match was not filled")
 	}
-	if filled.DoublingCubeAnalysis.AnalysisEngine != gammonnet.EngineVersion {
-		t.Errorf("AnalysisEngine = %q, want %q", filled.DoublingCubeAnalysis.AnalysisEngine, gammonnet.EngineVersion)
+	if filled.DoublingCubeAnalysis.AnalysisEngine != analyst.GrebeIdentity.Version {
+		t.Errorf("AnalysisEngine = %q, want %q", filled.DoublingCubeAnalysis.AnalysisEngine, analyst.GrebeIdentity.Version)
 	}
 
 	// Nothing left, so a second save of the same match is a no-op.
@@ -194,10 +194,10 @@ func TestAnalyzeMatchWithGammonNetFillsOnlyTheGap(t *testing.T) {
 	}
 }
 
-// TestAnalyzeMatchWithGammonNetUnknownMatch: a match the library has not is
+// TestAnalyzeMatchUnknownMatch: a match the library has not is
 // said to be absent, and never becomes a library-wide sweep — the failure mode
 // a "0 means everything" sentinel would have.
-func TestAnalyzeMatchWithGammonNetUnknownMatch(t *testing.T) {
+func TestAnalyzeMatchUnknownMatch(t *testing.T) {
 	t.Parallel()
 	d := newBatchTestDB(t)
 
@@ -206,9 +206,9 @@ func TestAnalyzeMatchWithGammonNetUnknownMatch(t *testing.T) {
 		t.Fatalf("SavePosition: %v", err)
 	}
 
-	summary, err := d.AnalyzeMatchWithGammonNet(context.Background(), 4242, 0, 0, 0, 1, nil, nil)
+	summary, err := AnalyzeMatch(context.Background(), d, 4242, grebeQuick, 1, nil, nil)
 	if !errors.Is(err, storage.ErrNotFound) {
-		t.Fatalf("AnalyzeMatchWithGammonNet: %v, want ErrNotFound", err)
+		t.Fatalf("AnalyzeMatch: %v, want ErrNotFound", err)
 	}
 	if summary.Processed() != 0 {
 		t.Fatalf("summary = %+v, want nothing processed for a match that names no position", summary)

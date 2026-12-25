@@ -188,9 +188,6 @@ func TestWholeMatches_TraitsOfEveryPlay(t *testing.T) {
 			add(d.proposition(at, n, next), "assisted", len(a.done), wrong)
 		}
 		a.run(t, d)
-		if m.On != nil && !slices.Equal(a.done, interventionsOf(m.On.Interventions)) {
-			t.Errorf("%d interventions, Python %d", len(a.done), len(m.On.Interventions))
-		}
 		both := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
 		if err := settle(d, 0, both, false, func(at *walk, n, next *node) bool {
 			if n.step.kind != newGame {

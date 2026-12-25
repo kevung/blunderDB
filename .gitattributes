@@ -3,8 +3,8 @@
 #
 # Ce n'est pas une préférence de style. Plusieurs fichiers embarqués par
 # //go:embed sont vérifiés par un SHA-256 codé en dur — met_kazaross_xg2.json
-# (engine/met.go), search_levels.json (gammonnet), les tables .bd, les poids
-# du réseau. Le checksum porte sur les octets du fichier : un checkout Windows
+# (engine/met.go), les tables .bd, les poids du
+# réseau. Le checksum porte sur les octets du fichier : un checkout Windows
 # avec le core.autocrlf par défaut convertit LF → CRLF, le hash ne tombe plus
 # juste, et le paquet engine panique à son init — donc AVANT que quoi que ce
 # soit puisse rattraper l'erreur. C'est ce qui a cassé le job build Windows

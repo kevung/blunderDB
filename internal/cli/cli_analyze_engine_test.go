@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
@@ -45,7 +46,7 @@ func TestAnalyzeChoosesItsEngine(t *testing.T) {
 		t.Fatal(err)
 	}
 	smart := analyst.Settings{Engine: analysttest.Name, Level: "Smart"}
-	if sum, err := database.AnalyzeMatch(context.Background(), db, matches[0].ID, smart, 1, nil, nil); err != nil || sum.Evaluated != 1 {
+	if sum, err := database.Analyze(context.Background(), db, database.AnalysisRun{Scope: batch.Scope{Matches: []int64{matches[0].ID}}, Settings: smart, Jobs: 1}); err != nil || sum.Evaluated != 1 {
 		t.Fatalf("one match: %+v, %v", sum, err)
 	}
 	db.Close()

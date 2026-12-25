@@ -23,12 +23,10 @@ const grebeMaxPly = 2
 const grebeCubePly = 1
 
 var grebeGameEngine = gameEngine{
-	name:     Grebe,
-	version:  analyst.GrebeIdentity.Version,
-	maxPly:   grebeMaxPly,
-	cubePly:  grebeCubePly,
-	moneyCap: func(root int) int { return root * maxMoneyCube },
-	hasTable: func() bool { return true },
+	name:    Grebe,
+	version: analyst.GrebeIdentity.Version,
+	maxPly:  grebeMaxPly,
+	cubePly: grebeCubePly,
 	accepts: func(pos *domain.Position) error {
 		_, err := grebe.FromDomain(pos)
 		return err
