@@ -23,7 +23,8 @@ const (
 	// Missing: the positions without an evaluation from any engine.
 	Missing Cover = "missing"
 	// Other: Missing, and the positions other sources evaluated and the
-	// engine asked for did not. Its entry goes beside theirs (ADR-0113).
+	// engine asked for did not. Its entry goes beside theirs (ADR-0113), before
+	// a retired engine's; a position where it stands behind one is taken again.
 	Other Cover = "other"
 	// Stale: the positions whose entry by the engine asked for is outdated at
 	// the level asked for. It replaces that entry and no other.
@@ -89,9 +90,7 @@ func (s Scope) Library() bool {
 type Work struct {
 	// IDs are ascending, each once.
 	IDs []int64
-	// beside holds those another source already evaluated.
-	beside map[int64]struct{}
-	// mixed holds those of beside no verdict may join (engine.MixesEngines).
+	// mixed holds those no verdict may join (engine.MixesEngines).
 	mixed map[int64]struct{}
 }
 
@@ -102,16 +101,6 @@ func (w Work) Refuses(id int64) (analyst.Reason, bool) {
 		return analyst.ReasonMixed, true
 	}
 	return "", false
-}
-
-// SettingsFor is s as position id is evaluated with: where another source
-// already answers, an engine that declines leaves the position to it, and the
-// recourse stands in for no one.
-func (w Work) SettingsFor(id int64, s analyst.Settings) analyst.Settings {
-	if _, ok := w.beside[id]; ok {
-		s.Unchosen = false
-	}
-	return s
 }
 
 // loadBatch bounds the analyses decoded at once.
@@ -143,7 +132,7 @@ func Gather(ctx context.Context, st storage.Storage, tenant string, s Scope, set
 	if err != nil {
 		return Work{}, err
 	}
-	w := Work{IDs: append(missing, beside...), beside: setOf(beside), mixed: mixed}
+	w := Work{IDs: append(missing, beside...), mixed: mixed}
 	slices.Sort(w.IDs)
 	return w, nil
 }
@@ -328,16 +317,20 @@ func UnanalysedInMatch(ctx context.Context, st storage.Storage, tenant string, m
 }
 
 // unheard is the positions of reach (nil: the library) some source evaluated
-// and eng did not. Left out are those whose evaluation was valued with another
-// match equity table than eng would use now, since one view would rank equities
-// of two tables (ADR-0068), and, when eng cannot use the library's table, the
-// match scores it would decline. mixed is those among them whose analyses mix
-// engines: listed so that the batch says it leaves them.
+// and eng did not, and those where eng stands behind a retired engine. Left out
+// are those another source than a retired engine leads and whose evaluation was
+// valued with another match equity table than eng would use now, since one view
+// would rank equities of two tables (ADR-0068). mixed is those among them whose
+// analyses mix engines: listed so that the batch says it leaves them.
 func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst.Engine, reach map[int64]struct{}) (ids []int64, mixed map[int64]struct{}, err error) {
 	mixed = map[int64]struct{}{}
+	var led []int64
 	keep := func(id int64, a *domain.PositionAnalysis) {
-		if hasEvaluation(a) && !eng.Identity().Holds(a) {
+		if hasEvaluation(a) && (!eng.Identity().Holds(a) || eng.Identity().BesideRetired(a)) {
 			ids = append(ids, id)
+			if analyst.IsImported(a) || analyst.SharesRow(eng, a) {
+				led = append(led, id)
+			}
 			if engine.MixesEngines(a) {
 				mixed[id] = struct{}{}
 			}
@@ -369,20 +362,15 @@ func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst
 			}
 		}
 	}
-	if len(ids) == 0 {
-		return nil, nil, nil
+	if len(led) == 0 {
+		return ids, mixed, nil
 	}
 	current, _, err := mets.Current(ctx, st, tenant)
 	if err != nil {
 		return nil, nil, err
 	}
 	metID, _ := analyst.Table(eng, current, nil)
-	if metID != current {
-		if ids, err = moneyOnly(ctx, st, tenant, ids); err != nil {
-			return nil, nil, err
-		}
-	}
-	ids, err = sameTable(ctx, st, tenant, ids, ids, metID)
+	ids, err = sameTable(ctx, st, tenant, ids, led, metID)
 	return ids, mixed, err
 }
 

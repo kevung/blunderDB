@@ -99,8 +99,8 @@ func TestInteractiveSearch_PanicReleasesTheBatch(t *testing.T) {
 func TestStartEngineBatchNoopWithoutDatabase(t *testing.T) {
 	a := NewApp(nil)
 	a.ctx = context.Background()
-	a.StartEngineBatch(analyst.AtPly(0, 0, 0)) // must return without panicking, nothing to assert on
-	a.CancelGammonNetBatch()                   // likewise: no batch in flight, must be a quiet no-op
+	a.StartEngineBatch(analyst.Settings{Engine: "Grebe", Level: "Smart"}) // must return without panicking, nothing to assert on
+	a.CancelGammonNetBatch()                                              // likewise: no batch in flight, must be a quiet no-op
 }
 
 // parkedBatch starts, in the group on screen, a batch whose searches yield
@@ -209,7 +209,7 @@ func TestGammonNetBatch_EventsNameTheirMatches(t *testing.T) {
 	a := memoryApp(t)
 	events := recordEvents(a, nil)
 	ids := []int64{11, 12}
-	a.StartEngineMatchesBatch(ids, analyst.AtPly(2, 0, 0))
+	a.StartEngineMatchesBatch(ids, analyst.Settings{Engine: "Grebe", Level: "Smart"})
 	for {
 		e, seen := lastEvent(t, events)
 		if !strings.HasPrefix(e.name, "gammonnet-batch:") || e.name == "gammonnet-batch:waiting" {
@@ -239,7 +239,7 @@ func TestGammonNetBatch_EventsNameTheirMatches(t *testing.T) {
 		}
 	}
 
-	a.StartEngineBatch(analyst.AtPly(2, 0, 0))
+	a.StartEngineBatch(analyst.Settings{Engine: "Grebe", Level: "Smart"})
 	for {
 		e, _ := lastEvent(t, events)
 		if e.name == "gammonnet-batch:done" || e.name == "gammonnet-batch:error" || e.name == "gammonnet-batch:cancelled" {

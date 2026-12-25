@@ -5653,6 +5653,9 @@ export namespace gui {
 	    refused?: boolean;
 	    refusalReason?: string;
 	    metId: number;
+	    builtInMet?: boolean;
+	    level?: string;
+	    provisional?: boolean;
 	    tag?: number;
 	    partial?: boolean;
 	
@@ -5670,6 +5673,9 @@ export namespace gui {
 	        this.refused = source["refused"];
 	        this.refusalReason = source["refusalReason"];
 	        this.metId = source["metId"];
+	        this.builtInMet = source["builtInMet"];
+	        this.level = source["level"];
+	        this.provisional = source["provisional"];
 	        this.tag = source["tag"];
 	        this.partial = source["partial"];
 	    }

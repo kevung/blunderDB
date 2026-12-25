@@ -31,9 +31,7 @@ func TestGammonNetBatchRecordsTheCurrentMET(t *testing.T) {
 	if err != nil || rk.ID == 0 {
 		t.Fatalf("ImportMET(Rockwell-Kazaross) = %+v, %v", rk, err)
 	}
-	if err := d.SetCurrentMET(rk.ID); err != nil {
-		t.Fatal(err)
-	}
+	keepTable(t, d, rk.ID)
 
 	match := racePosition(8, 17, domain.White)
 	match.Dice = [2]int{0, 0}
@@ -90,9 +88,7 @@ func TestImportDatabaseCarriesTheMET(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := src.SetCurrentMET(srcRK.ID); err != nil {
-		t.Fatal(err)
-	}
+	keepTable(t, src, srcRK.ID)
 	var positions [2]Position
 	for i := range positions {
 		positions[i] = racePosition(8+i, 17, domain.White)
@@ -139,9 +135,7 @@ func TestImportDatabaseCarriesTheMET(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := d.SetCurrentMET(rk.ID); err != nil {
-		t.Fatal(err)
-	}
+	keepTable(t, d, rk.ID)
 	for _, id := range []int64{newID, heldID} {
 		st, err := d.AnalysisMETStatus(id)
 		if err != nil {
@@ -168,9 +162,7 @@ func TestImportDatabaseRecomputesAForgedMETDigest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := src.SetCurrentMET(srcRK.ID); err != nil {
-		t.Fatal(err)
-	}
+	keepTable(t, src, srcRK.ID)
 	pos := racePosition(8, 17, domain.White)
 	pos.Dice = [2]int{0, 0}
 	pos.Score = [2]int{3, 5}

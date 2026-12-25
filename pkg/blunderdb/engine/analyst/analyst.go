@@ -3,8 +3,8 @@
 // batch, the CLI, the daemon — holds an Engine and never the package that
 // implements it, so a second engine is one more entry in the registry.
 //
-// What is built on gammonNet's own search stays on engine/gammonnet: the
-// Duel, the transcription and its assistant, the score, roll
+// What is built on gammonNet's own search stays on engine/gammonnet, though no
+// analysis is made with it any more: the Duel, the transcription and its assistant, the score, roll
 // and cube maps, the comparison with the imported analyses. A rollout has its
 // own seam, engine/rollout's player.
 package analyst
@@ -54,19 +54,24 @@ type Engine interface {
 }
 
 // Capabilities is what a caller may ask of an engine. What an engine lacks is
-// refused where it would change the answer (Refusal, Choose), never approximated
-// in silence.
+// refused where it would change the answer (Refusal, Choose), or replaced and
+// said to be (Verdict.BuiltInMET), never approximated in silence.
 type Capabilities struct {
 	// Beavers: the verdict of a money cube accounts for the session's beaver
 	// rule. Without it, a position where the opponent would beaver is refused.
 	Beavers bool
 	// MET: the engine values a match score with the library's match equity
 	// table. Without it the engine's table is fixed, and must be Kazaross-XG2
-	// (see Table), and a match score is refused under another.
+	// (see Table), which then values a match score whatever the library's is.
 	MET bool
 	// Pruning: Settings.PruneK means something.
 	Pruning bool
 }
+
+// InstantLevel names the level of a first answer on the screen: the bare
+// network, on all the legal plays or on the cube. An engine may have it without
+// listing it in Levels, since no analysis is stored at it (Analyze).
+const InstantLevel = "Instant"
 
 // Level is one strength an engine runs at. A level is a name, not a number of
 // plies: an engine whose depth varies with the phase of the game or the kind
@@ -101,15 +106,17 @@ type Settings struct {
 	PruneK int `json:"pruneK"`
 	// Candidates bounds the checker plays returned, 0 for all of them.
 	Candidates int `json:"candidates"`
-	// Unchosen: no one chose Engine, it is the default. A position it declines
-	// then goes to gammonNet, under gammonNet's name; an engine that was chosen
-	// declines it.
+	// Unchosen: no one chose Engine, it is the default. It says so on the screen
+	// and changes no answer.
 	Unchosen bool `json:"unchosen,omitempty"`
 }
 
 // Resolve finds the engine and the level s names.
 func (s Settings) Resolve() (Engine, Level, error) {
 	e, ok := ByName(s.Engine)
+	if !ok {
+		e, ok = retiredNamed(s.Engine)
+	}
 	if !ok {
 		return nil, Level{}, unknownEngine(s.Engine)
 	}
@@ -128,10 +135,10 @@ func (s Settings) NewEvaluator(b Budget) (Evaluator, error) {
 		return nil, err
 	}
 	ev, err := e.NewEvaluator(s, b)
-	if c := e.Capabilities(); err != nil || (c.MET && c.Beavers) {
+	if err != nil || e.Capabilities().MET {
 		return ev, err
 	}
-	return &answering{Evaluator: ev, engine: e, budget: b}, nil
+	return fixedTable{ev}, nil
 }
 
 // Budget is where an evaluator's searches take the cores they fork into.
@@ -177,6 +184,9 @@ type Verdict struct {
 	// PreRoll is the position's fact vector before the dice, when the
 	// evaluation had it for free.
 	PreRoll *Facts
+	// BuiltInMET: Kazaross-XG2 valued this match score in the place of the
+	// library's table, which the engine cannot use (OnBuiltInMET).
+	BuiltInMET bool
 }
 
 // Facts is a position's fact vector before any dice are rolled: chances of

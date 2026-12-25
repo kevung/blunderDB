@@ -15,18 +15,14 @@ import (
 type gammonnetEvaluateReq struct {
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
-	// Engine is the analysis engine, "Grebe" or "gammonNet"; analyst.Choice
-	// says which one an absent name is.
+	// Engine is the analysis engine, "Grebe", also the one of an absent name.
 	Engine string `json:"engine,omitempty"`
-	// Level is a level of the engine, "1-ply" (Quick, the default) or "2-ply" (Smart) for Grebe, "2-ply" for
-	// gammonNet, in place of Ply.
+	// Level is a level of the engine, "0-ply" (Instant), "1-ply" (Quick, the default) or "2-ply" (Smart), in
+	// place of Ply.
 	Level string `json:"level,omitempty"`
-	// Ply is gammonNet's depth, 0 to 2 (default 2, the canonical depth);
-	// deeper searches belong to analyzeMissing, which runs one at a time.
-	// Refused with an engine whose levels are not plies.
+	// Ply is the level's depth, 0 to 2.
 	Ply *int `json:"ply,omitempty"`
-	// PruneK is refused with an engine that has no pruning width; gammonNet
-	// runs at its own.
+	// PruneK is refused: no engine prunes.
 	PruneK *int `json:"pruneK,omitempty"`
 	// Candidates bounds the checker plays returned, 1 to 20 (default 5).
 	Candidates int `json:"candidates"`
@@ -45,6 +41,9 @@ type gammonnetEvaluateResp struct {
 	Depth    string                       `json:"depth"`
 	Moves    []domain.CheckerMove         `json:"moves,omitempty"`
 	Cube     *domain.DoublingCubeAnalysis `json:"cube,omitempty"`
+	// BuiltInMET: Kazaross-XG2 valued this match score, not the tenant's
+	// current table, which the engine cannot use.
+	BuiltInMET bool `json:"builtInMet,omitempty"`
 }
 
 func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request) {
@@ -69,15 +68,9 @@ func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request)
 		writeErrorCode(w, CodeInvalid, fmt.Sprintf("at most %d moves", maxMovesEvaluated))
 		return
 	}
-	settings, err := analyst.Choice{Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: req.PruneK, Candidates: req.Candidates}.Choose(2, 0)
+	settings, err := analyst.Choice{Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: req.PruneK, Candidates: req.Candidates}.Choose()
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
-		return
-	}
-	// Not the client's: the workers keep an evaluator per pruning width.
-	settings.PruneK = 0
-	if ply, plies := settings.Ply(); plies && (ply > 2 || (req.Ply != nil && *req.Ply < 0)) {
-		writeErrorCode(w, CodeInvalid, "ply must be between 0 and 2")
 		return
 	}
 	scope := scopeOf(r)
@@ -122,7 +115,7 @@ func (s *Server) handleGammonNetEvaluate(w http.ResponseWriter, r *http.Request)
 		writeErrorCode(w, CodeInvalid, fmt.Sprintf("not evaluable: %v", err))
 		return
 	}
-	out := gammonnetEvaluateResp{Decision: "checker", Moves: res.Moves, Cube: res.Cube}
+	out := gammonnetEvaluateResp{Decision: "checker", Moves: res.Moves, Cube: res.Cube, BuiltInMET: analyst.OnBuiltInMET(analyst.Default(), &pos, met)}
 	if res.Cube != nil {
 		out.Decision = "cube"
 		out.Depth = res.Cube.AnalysisDepth

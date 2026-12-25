@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -40,7 +41,7 @@ func (s *Server) metRoutes() []route {
 			return mets.ImportText(ctx, s.opts.Storage, scope, req.Source, req.Name)
 		})},
 		{http.MethodPost, "/v1/met.setCurrent", rpc(func(ctx context.Context, scope string, req idReq) (struct{}, error) {
-			return struct{}{}, s.opts.Storage.MatchEquityTables().SetCurrent(ctx, scope, req.ID)
+			return struct{}{}, mets.SetCurrent(ctx, s.opts.Storage, scope, req.ID, analyst.UsesLibraryTable())
 		})},
 		{http.MethodPost, "/v1/met.ofAnalysis", rpc(func(ctx context.Context, scope string, req positionReq) (mets.Status, error) {
 			pos, err := s.opts.Storage.Positions().Load(ctx, scope, req.PositionID)

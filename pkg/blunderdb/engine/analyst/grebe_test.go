@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -14,7 +15,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/bearoffgen/bearofftest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -244,70 +244,188 @@ func TestGrebeCube(t *testing.T) {
 	}
 }
 
-// What Grebe lacks is refused by name, never answered as if it had it.
-func TestGrebeRefusesWhatItLacks(t *testing.T) {
+// What Grebe cannot value is refused in its own words, whoever asked, and no
+// message sends the user to an engine he cannot choose.
+func TestGrebeRefusesWhatItCannotValue(t *testing.T) {
 	ev := grebeEvaluator(t, analyst.Budget{})
-	behind := decode(t, "-a----E-C----E---bbbbbbbB-:0:0:1:00:0:0:0:0:10")
-	behind.HasBeaver = 0
-	if _, err := ev.Evaluate(behind, nil, quick); err != nil {
-		t.Fatal(err)
-	}
-	behind.HasBeaver = 1
-	ahead := behind
-	ahead.PlayerOnRoll = 1 - behind.PlayerOnRoll
-	if _, err := ev.Evaluate(ahead, nil, quick); err != nil {
-		t.Errorf("a double no one beavers: %v", err)
-	}
-	ahead.Score = [2]int{-1, -1}
 	score := func(a, b int) domain.Position {
 		pos := opening(t, "00")
 		pos.Score = [2]int{a, b}
 		return pos
 	}
-	high := opening(t, "31")
-	high.Cube = domain.Cube{Owner: high.PlayerOnRoll, Value: 7}
-	g := analyst.AtPly(0, 0, 0)
-	other := &engine.MET{Name: "another table"}
-	if v, err := ev.Evaluate(behind, nil, quick); err == nil || v.PreRoll == nil {
-		t.Errorf("a refused beaver keeps its facts: %+v, %v", v, err)
+	empty := opening(t, "00")
+	for i := range empty.Board.Points {
+		empty.Board.Points[i] = domain.Point{Color: domain.None}
 	}
 	for _, tc := range []struct {
 		name string
 		pos  domain.Position
-		met  *engine.MET
 		want analyst.Reason
+		says string
 	}{
-		{"beaver", behind, nil, analyst.ReasonBeaver},
-		{"another table", score(3, 5), other, analyst.ReasonTable},
-		{"cube 128", high, nil, analyst.ReasonRange},
-		{"decided match", score(1, 60), nil, analyst.ReasonRange},
-		{"65-away", score(65, 65), nil, ""},
+		{"decided match", score(1, 60), analyst.ReasonRange, "all but decided"},
+		{"65-away", score(65, 65), "", "score"},
+		{"no checker", empty, "", "checkers in play"},
 	} {
-		_, err := ev.Evaluate(tc.pos, tc.met, quick)
-		if !errors.Is(err, analyst.ErrNotEvaluable) || analyst.RefusalReason(err) != tc.want {
-			t.Errorf("%s: %v, reason %q, want %q", tc.name, err, analyst.RefusalReason(err), tc.want)
-		}
-		if tc.want == "" {
-			continue
-		}
-		// What names a reason is what gammonNet evaluates, and says so.
-		if !strings.Contains(err.Error(), "choose gammonNet") {
-			t.Errorf("%s: no recourse in %q", tc.name, err)
-		}
-		if _, err := analyst.Analyze(nil, tc.pos, tc.met, g); err != nil {
-			t.Errorf("%s: gammonNet declines it too: %v", tc.name, err)
-		}
-		// Not chosen, Grebe leaves it to gammonNet, under gammonNet's name.
-		unchosen := quick
-		unchosen.Unchosen = true
-		a, err := analyst.Analyze(ev, tc.pos, tc.met, unchosen)
-		if err != nil || a.AnalysisEngineVersion != gammonnet.EngineVersion || !analyst.ByRecourse(unchosen, a) {
-			t.Errorf("%s, no engine chosen: %+v, %v", tc.name, a, err)
+		for _, unchosen := range []bool{false, true} {
+			s := quick
+			s.Unchosen = unchosen
+			_, err := analyst.Analyze(ev, tc.pos, nil, s)
+			if !errors.Is(err, analyst.ErrNotEvaluable) || analyst.RefusalReason(err) != tc.want {
+				t.Fatalf("%s: %v, reason %q, want %q", tc.name, err, analyst.RefusalReason(err), tc.want)
+			}
+			if !strings.Contains(err.Error(), tc.says) || strings.Contains(err.Error(), "gammonNet") {
+				t.Errorf("%s: %q does not say %q, or names gammonNet", tc.name, err, tc.says)
+			}
 		}
 	}
-	// Money needs no table: the engine asked for answers.
-	if a, err := analyst.Analyze(ev, ahead, other, quick); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version {
-		t.Errorf("money under another table: %+v, %v", a, err)
+}
+
+// Under another table Grebe values a match score with Kazaross-XG2, says so and
+// stores no table; money needs none.
+func TestGrebeValuesAScoreWithItsOwnTable(t *testing.T) {
+	ev := grebeEvaluator(t, analyst.Budget{})
+	other := &engine.MET{Name: "another table"}
+	for _, tc := range []struct {
+		xgid string
+		want bool
+	}{
+		{"-b----E-C---eE---c-e----B-:0:0:1:00:2:3:0:7:10", true},
+		{"-b----E-C---eE---c-e----B-:0:0:1:41:2:3:0:7:10", true},
+		{"-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10", false},
+	} {
+		pos := decode(t, tc.xgid)
+		want, err := ev.Evaluate(pos, nil, quick)
+		if err != nil || want.BuiltInMET {
+			t.Fatalf("%s: %v, table replaced %v", tc.xgid, err, want.BuiltInMET)
+		}
+		got, err := ev.Evaluate(pos, other, quick)
+		if err != nil || got.BuiltInMET != tc.want || analyst.OnBuiltInMET(analyst.Default(), &pos, other) != tc.want {
+			t.Errorf("%s: %v, table replaced %v, want %v", tc.xgid, err, got.BuiltInMET, tc.want)
+		}
+		got.BuiltInMET = false
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %+v, want %+v", tc.xgid, got, want)
+		}
+	}
+	if id, met := analyst.Table(analyst.Default(), 7, other); id != 0 || met != nil {
+		t.Errorf("stored under table %d", id)
+	}
+}
+
+// With beavers the opponent answers a double worth less than nothing by turning
+// the cube again: it then costs the doubler twice as much. Nothing else moves,
+// and a match has no beaver.
+func TestGrebeBeaver(t *testing.T) {
+	ev := grebeEvaluator(t, analyst.Budget{})
+	cube := func(pos domain.Position, beaver int) analyst.Verdict {
+		pos.HasBeaver = beaver
+		v, err := ev.Evaluate(pos, nil, quick)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	behind := decode(t, "-a----E-C----E---bbbbbbbB-:0:0:1:00:0:0:0:0:10")
+	plain, beavered := cube(behind, 0), cube(behind, 1)
+	take := plain.Cube.CubefulDoubleTakeEquity
+	if take >= 0 {
+		t.Fatalf("no beaver at %v", take)
+	}
+	if got := beavered.Cube.CubefulDoubleTakeEquity; got != 2*take {
+		t.Errorf("a beavered double is worth %v, want twice %v", got, take)
+	}
+	best := beavered.Cube.CubefulNoDoubleEquity
+	if beavered.CubeVerdict != race.VerdictNoDouble || beavered.Cube.CubefulDoubleTakeError != 2*take-best || best != plain.Cube.CubefulNoDoubleEquity {
+		t.Errorf("beavered %+v, plain %+v", beavered.Cube, plain.Cube)
+	}
+
+	ahead := behind
+	ahead.PlayerOnRoll = 1 - behind.PlayerOnRoll
+	theirs := behind
+	theirs.Cube = domain.Cube{Owner: 1 - behind.PlayerOnRoll, Value: 1}
+	match := behind
+	match.Score = [2]int{5, 7}
+	for name, pos := range map[string]domain.Position{"a double no one beavers": ahead, "their cube": theirs, "a match": match} {
+		if p, b := cube(pos, 0), cube(pos, 1); *p.Cube != *b.Cube {
+			t.Errorf("%s: %+v under the beaver, %+v without", name, b.Cube, p.Cube)
+		}
+	}
+
+	// The answerer's side of the same decision.
+	reply := behind
+	reply.DecisionType, reply.PlayerOnRoll = domain.CubeAction, 1-behind.PlayerOnRoll
+	reply.Cube = domain.Cube{Owner: domain.None, Value: 1}
+	if got := cube(reply, 1).Cube.CubefulDoubleTakeEquity; got != 2*take {
+		t.Errorf("the reply is judged by %v, want %v", got, 2*take)
+	}
+}
+
+// Instant values every legal play and the cube, at money as at a score, under
+// its own label, and is never what an analysis is stored at.
+func TestGrebeInstant(t *testing.T) {
+	instant := analyst.Settings{Engine: "Grebe", Level: analyst.InstantLevel}
+	ev, err := instant.NewEvaluator(analyst.Budget{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, l, err := instant.Resolve()
+	if err != nil || !l.Instant || l.Text() != "0-ply (Instant)" {
+		t.Errorf("%+v, %v", l, err)
+	}
+	for _, l := range analyst.Default().Levels() {
+		if l.Instant {
+			t.Errorf("%s is offered as a level to analyse at", l.Name)
+		}
+	}
+	pos := opening(t, "41")
+	v, err := ev.Evaluate(pos, nil, instant)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(domain.LegalMoves(&pos)); len(v.Moves) != n {
+		t.Errorf("%d plays of %d", len(v.Moves), n)
+	}
+	for i, m := range v.Moves {
+		if m.Move == "" || m.AnalysisDepth != "Instant" || (m.EquityError == nil) != (i == 0) {
+			t.Errorf("play %d: %+v", i, m)
+		}
+	}
+	pos.Dice = [2]int{}
+	if v, err = ev.Evaluate(pos, nil, instant); err != nil || v.Cube.AnalysisDepth != "Instant" || v.PreRoll == nil {
+		t.Errorf("cube %+v, %v", v, err)
+	}
+	if a, err := analyst.Analyze(ev, pos, nil, instant); err == nil {
+		t.Errorf("an instant answer to store: %+v", a)
+	}
+}
+
+// RankPlays adds the plays the filter dropped behind those searched, which it
+// leaves as Evaluate gives them; the ones added say they were not searched.
+func TestGrebeRanksEveryPlay(t *testing.T) {
+	ev := grebeEvaluator(t, analyst.Budget{})
+	pos := opening(t, "41")
+	searched, err := ev.Evaluate(pos, nil, quick)
+	if err != nil {
+		t.Fatal(err)
+	}
+	all, err := ev.(analyst.PlayRanker).RankPlays(pos, nil, quick)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := len(searched.Moves)
+	if len(all) != len(domain.LegalMoves(&pos)) || len(all) <= n || !reflect.DeepEqual(all[:n], searched.Moves) {
+		t.Fatalf("%d plays, %d of them searched", len(all), n)
+	}
+	seen := map[string]bool{}
+	for i, m := range all {
+		if seen[m.Move] || m.Index != i {
+			t.Errorf("play %d twice or misplaced: %+v", i, m)
+		}
+		seen[m.Move] = true
+		if i >= n && (m.AnalysisDepth != "Instant" || m.EquityError != nil) {
+			t.Errorf("an unsearched play: %+v", m)
+		}
 	}
 }
 
@@ -381,46 +499,44 @@ func TestGrebeValuesWithoutACubeDecision(t *testing.T) {
 }
 
 func TestChoose(t *testing.T) {
-	three, twelve := 3, 12
+	zero, one, two, three, twelve := 0, 1, 2, 3, 12
+	instant := analyst.Settings{Engine: "Grebe", Level: "Instant"}
 	for _, tc := range []struct {
 		c    analyst.Choice
 		want analyst.Settings
+		says string // of the error
 	}{
-		{analyst.Choice{}, quick},
-		{analyst.Choice{Engine: "gammonNet"}, analyst.AtPly(2, 12, 0)},
-		{analyst.Choice{Ply: &three}, analyst.AtPly(3, 12, 0)},
-		{analyst.Choice{PruneK: &twelve, Batch: true}, analyst.AtPly(2, 12, 0)},
-		{analyst.Choice{Level: "0-ply"}, analyst.AtPly(0, 12, 0)},
-		{analyst.Choice{Level: "4-PLY", Batch: true}, analyst.AtPly(4, 12, 0)},
-		{analyst.Choice{Engine: "gammonnet", Ply: &three}, analyst.AtPly(3, 12, 0)},
-		{analyst.Choice{Level: "1-ply", Batch: true}, quick},
-		{analyst.Choice{Engine: "gammonNet", Level: "1-ply", Candidates: 4}, analyst.AtPly(1, 12, 4)},
-		{analyst.Choice{Engine: "grebe"}, quick},
-		{analyst.Choice{Engine: "Grebe", Level: "quick"}, quick},
-		{analyst.Choice{Engine: "Grebe", Level: "smart"}, smart},
-		{analyst.Choice{Engine: "Grebe", Ply: &three}, analyst.Settings{}},
-		{analyst.Choice{Engine: "grebe", Batch: true}, smart},
-		{analyst.Choice{Batch: true}, smart},
-		{analyst.Choice{Engine: "Grebe", Level: "1-ply", Batch: true}, quick},
-		{analyst.Choice{Engine: "Grebe", Level: "2-PLY"}, smart},
-		{analyst.Choice{Engine: "Grebe", Level: "0-ply"}, analyst.Settings{}},
-		{analyst.Choice{Engine: "Grebe", Level: "3-ply"}, analyst.Settings{}},
-		{analyst.Choice{Engine: "Grebe", PruneK: &twelve}, analyst.Settings{}},
-		{analyst.Choice{Level: "Quick"}, quick},
-		{analyst.Choice{Level: "Quick", PruneK: &twelve}, analyst.Settings{}},
-		{analyst.Choice{Level: "2-ply", Ply: &three}, analyst.Settings{}},
-		{analyst.Choice{Level: "7-ply"}, analyst.Settings{}},
-		{analyst.Choice{Level: "-2-ply"}, analyst.Settings{}},
-		{analyst.Choice{Engine: "nobody"}, analyst.Settings{}},
+		{analyst.Choice{}, quick, ""},
+		{analyst.Choice{Batch: true}, smart, ""},
+		{analyst.Choice{Engine: "grebe"}, quick, ""},
+		{analyst.Choice{Engine: "grebe", Batch: true}, smart, ""},
+		{analyst.Choice{Engine: "Grebe", Level: "quick"}, quick, ""},
+		{analyst.Choice{Engine: "Grebe", Level: "smart"}, smart, ""},
+		{analyst.Choice{Level: "1-ply", Batch: true}, quick, ""},
+		{analyst.Choice{Engine: "Grebe", Level: "2-PLY"}, smart, ""},
+		{analyst.Choice{Ply: &zero}, instant, ""},
+		{analyst.Choice{Ply: &one}, quick, ""},
+		{analyst.Choice{Ply: &two, Batch: true}, smart, ""},
+		{analyst.Choice{Level: "0-ply"}, instant, ""},
+		{analyst.Choice{Level: "instant"}, instant, ""},
+		{analyst.Choice{Level: "0-ply", Batch: true}, analyst.Settings{}, "1-ply (Quick), 2-ply (Smart)"},
+		{analyst.Choice{Ply: &three}, analyst.Settings{}, "1-ply (Quick), 2-ply (Smart)"},
+		{analyst.Choice{Engine: "Grebe", Level: "4-ply"}, analyst.Settings{}, "1-ply (Quick), 2-ply (Smart)"},
+		{analyst.Choice{Level: "-2-ply"}, analyst.Settings{}, "no level"},
+		{analyst.Choice{PruneK: &twelve}, analyst.Settings{}, "no pruning width"},
+		{analyst.Choice{Level: "Quick", PruneK: &twelve}, analyst.Settings{}, "no pruning width"},
+		{analyst.Choice{Level: "2-ply", Ply: &two}, analyst.Settings{}, "not both"},
+		{analyst.Choice{Engine: "gammonNet"}, analyst.Settings{}, "Grebe makes the new ones"},
+		{analyst.Choice{Engine: "gammonnet", Ply: &two}, analyst.Settings{}, "Grebe makes the new ones"},
+		{analyst.Choice{Engine: "nobody"}, analyst.Settings{}, "this build has Grebe"},
 	} {
-		got, err := tc.c.Choose(2, 12)
-		// The default engine is nobody's choice; any other answer is one.
+		got, err := tc.c.Choose()
 		if want := tc.c.Engine == "" && got.Engine == "Grebe"; got.Unchosen != want {
 			t.Errorf("%+v: unchosen %v, want %v", tc.c, got.Unchosen, want)
 		}
 		got.Unchosen = false
-		if got != tc.want || (err == nil) != (tc.want != analyst.Settings{}) {
-			t.Errorf("%+v: %+v, %v; want %+v", tc.c, got, err, tc.want)
+		if got != tc.want || (err == nil) != (tc.says == "") || (err != nil && !strings.Contains(err.Error(), tc.says)) {
+			t.Errorf("%+v: %+v, %v; want %+v, %q", tc.c, got, err, tc.want, tc.says)
 		}
 	}
 }
@@ -436,8 +552,8 @@ func TestUnlabelledEntriesAreGammonNets(t *testing.T) {
 			t.Errorf("%q: by %s", label, got)
 		}
 	}
-	if got := analyst.Default().Identity().Name; got != "Grebe" {
-		t.Errorf("the default engine: %s", got)
+	if names := analyst.EngineNames(); !slices.Equal(names, []string{"Grebe"}) {
+		t.Errorf("the engines offered: %v", names)
 	}
 }
 

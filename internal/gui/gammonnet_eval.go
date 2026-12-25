@@ -43,6 +43,13 @@ type GammonNetEvalResult struct {
 	// METID is the match equity table the verdict was valued with (0: the
 	// built-in one); a save writes it only under that same table (ADR-0068).
 	METID int64 `json:"metId"`
+	// BuiltInMET: Kazaross-XG2 valued this match score in the place of the
+	// library's current table, which the engine cannot use.
+	BuiltInMET bool `json:"builtInMet,omitempty"`
+	// Level is the level of the answer, as a user reads it, and Provisional
+	// says that a deeper one follows (StartRefinedEvaluation).
+	Level       string `json:"level,omitempty"`
+	Provisional bool   `json:"provisional,omitempty"`
 	// Tag echoes StartEvaluationAtRest's tag, so the panel drops the answer
 	// of a search a newer gesture superseded.
 	Tag int `json:"tag,omitempty"`
@@ -168,6 +175,66 @@ func (a *App) startEvaluation(pos domain.Position, settings analyst.Settings, ta
 	}()
 }
 
+// StartRefinedEvaluation is StartEngineEvaluation answering at once, then at the
+// level of settings (analyst.Refine, ADR-0132): the first answer, Provisional,
+// comes as "gammonnet-eval:step", the last one as "gammonnet-eval:done". Same
+// slot: whoever takes it, or CancelEvaluationAtRest when the position changes,
+// ends the evaluation wherever it stands.
+func (a *App) StartRefinedEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
+	ctx, end := a.beginEvaluationAtRest()
+
+	go func() {
+		defer recoverBackground(a.ctx, "refined evaluation")
+		defer end()
+		var last GammonNetEvalResult
+		s, err := chosenSettings(settings, false)
+		if err == nil {
+			err = a.refineLive(ctx, pos, s, func(r GammonNetEvalResult) {
+				r.Tag = tag
+				if r.Provisional {
+					runtime.EventsEmit(a.ctx, "gammonnet-eval:step", r)
+				}
+				last = r
+			})
+		}
+		if err != nil && !analyst.IsCanceled(err) {
+			last, err = refusedOr(err)
+			last.Tag = tag
+		}
+		if end() {
+			runtime.EventsEmit(a.ctx, "gammonnet-eval:cancelled", map[string]int{"tag": tag})
+			return
+		}
+		if err != nil {
+			runtime.EventsEmit(a.ctx, "gammonnet-eval:error", map[string]any{"message": err.Error(), "tag": tag})
+			return
+		}
+		runtime.EventsEmit(a.ctx, "gammonnet-eval:done", last)
+	}()
+}
+
+// refineLive hands emit each answer on pos on the way to s, under the library's
+// table.
+func (a *App) refineLive(ctx context.Context, pos domain.Position, s analyst.Settings, emit func(GammonNetEvalResult)) error {
+	metID, met, err := a.currentTable()
+	if err != nil {
+		return err
+	}
+	r := analyst.Refinement{MET: met, Acquire: a.gnLivePool.acquire}
+	return r.Refine(ctx, pos, analyst.Progression(s), func(step analyst.Step) error {
+		out, err := livePanel(step.Evaluator, pos, met, metID, step.Settings, step.Verdict)
+		if err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		out.Level, out.Provisional = step.Level.Text(), step.Provisional
+		emit(out)
+		return nil
+	})
+}
+
 // StartEnginePlaysEvaluation is StartEngineEvaluation for the named plays
 // only (analyst.Evaluator.EvaluatePlays), at ply: the panel replaces those
 // rows and keeps the others. Same slot, same events; the "done" result has
@@ -220,6 +287,7 @@ func (a *App) evaluatePlaysLive(ctx context.Context, pos domain.Position, s anal
 	out := GammonNetEvalResult{Moves: moves, METID: metID, Partial: true}
 	if len(moves) > 0 {
 		out.METID = tableOf(moves[0].AnalysisEngine, metID)
+		out.BuiltInMET = analyst.OnBuiltInMET(analyst.AuthorOf(moves[0].AnalysisEngine), &pos, met)
 	}
 	return out, nil
 }
@@ -324,8 +392,14 @@ func (a *App) evaluateLive(ctx context.Context, pos domain.Position, s analyst.S
 	if err != nil {
 		return refusedOr(err)
 	}
+	return livePanel(ev, pos, met, metID, s, v)
+}
 
-	out := GammonNetEvalResult{Moves: v.Moves, Cube: v.Cube, CubeVerdict: v.CubeVerdict, METID: metID}
+// livePanel is what the panel shows of v, the verdict ev gave on pos: the facts
+// before the roll and the race regime beside the decision.
+func livePanel(ev analyst.Evaluator, pos domain.Position, met *engine.MET, metID int64, s analyst.Settings, v analyst.Verdict) (GammonNetEvalResult, error) {
+	var err error
+	out := GammonNetEvalResult{Moves: v.Moves, Cube: v.Cube, CubeVerdict: v.CubeVerdict, METID: metID, BuiltInMET: v.BuiltInMET}
 	switch {
 	case v.Cube != nil:
 		out.METID = tableOf(v.Cube.AnalysisEngine, metID)

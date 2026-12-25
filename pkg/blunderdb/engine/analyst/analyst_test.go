@@ -111,6 +111,124 @@ func TestSupersedeIsPerEngine(t *testing.T) {
 	}
 }
 
+// An analysis the user starts again takes the first place from gammonNet, whose
+// entry stays beside it, and from no one else; any other verdict stands beside.
+func TestRelaunchTakesTheRetiredEnginesPlace(t *testing.T) {
+	grebe := analyst.GrebeIdentity.Version
+	cube := func(label string, nd float64) domain.PositionAnalysis {
+		return domain.PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: label, DoublingCubeAnalysis: &domain.DoublingCubeAnalysis{
+			AnalysisEngine: label, AnalysisDepth: "2-ply", CubefulNoDoubleEquity: nd, BestCubeAction: "No Double"}}
+	}
+	plays := func(label string, equity float64) domain.PositionAnalysis {
+		return domain.PositionAnalysis{AnalysisType: "CheckerMove", AnalysisEngineVersion: label, CheckerAnalysis: &domain.CheckerAnalysis{
+			Moves: []domain.CheckerMove{{Move: "6/5", Equity: equity, AnalysisEngine: label, AnalysisDepth: "2-ply"}}}}
+	}
+	main := func(a domain.PositionAnalysis) string {
+		if a.CheckerAnalysis != nil {
+			if got := engine.CheckerSources(&a)[0].AnalysisEngine; got != a.CheckerAnalysis.Moves[0].AnalysisEngine {
+				t.Errorf("the plays shown are %s's, the first source %s's", a.CheckerAnalysis.Moves[0].AnalysisEngine, got)
+			}
+			return a.CheckerAnalysis.Moves[0].AnalysisEngine
+		}
+		return a.DoublingCubeAnalysis.AnalysisEngine
+	}
+	for _, kind := range []func(string, float64) domain.PositionAnalysis{cube, plays} {
+		for _, tc := range []struct {
+			held             string
+			relaunched, kept string
+		}{
+			{gammonnet.EngineVersion, grebe, gammonnet.EngineVersion},
+			{"gammonNet v1.2.1", grebe, "gammonNet v1.2.1"},
+			{"XG", "XG", "XG"},
+			{"BGBlitz", "BGBlitz", "BGBlitz"},
+		} {
+			held := kind(tc.held, 0.1)
+			saved := analyst.Supersede(&held, kind(grebe, 0.2))
+			if got := main(saved); got != tc.kept {
+				t.Errorf("a verdict beside %s: %s leads", tc.held, got)
+			}
+			for from, row := range map[string]*domain.PositionAnalysis{"alone": &held, "with a verdict beside": &saved} {
+				again := analyst.Relaunch(row, kind(grebe, 0.3))
+				if got := main(again); got != tc.relaunched {
+					t.Errorf("relaunched on %s %s: %s leads, want %s", tc.held, from, got, tc.relaunched)
+				}
+				if len(again.AllCubeAnalyses)+len(again.AllCheckerAnalyses) != 2 || !holds(&again, tc.held) {
+					t.Errorf("relaunched on %s %s: %+v", tc.held, from, again)
+				}
+				// A second run finds nothing to put first, and changes nothing.
+				if analyst.Default().Identity().BesideRetired(&again) {
+					t.Errorf("relaunched on %s %s: still beside a retired engine", tc.held, from)
+				}
+				if twice := analyst.Relaunch(&again, kind(grebe, 0.3)); !reflect.DeepEqual(twice, again) {
+					t.Errorf("relaunched twice on %s: %+v, once %+v", tc.held, twice, again)
+				}
+			}
+			if got, want := analyst.Default().Identity().BesideRetired(&saved), engine.IsRetired(tc.held); got != want {
+				t.Errorf("a verdict beside %s: waiting for a relaunch %v, want %v", tc.held, got, want)
+			}
+		}
+	}
+}
+
+func holds(a *domain.PositionAnalysis, label string) bool {
+	for _, s := range a.AllCheckerAnalyses {
+		if s.AnalysisEngine == label {
+			return true
+		}
+	}
+	for _, c := range a.AllCubeAnalyses {
+		if c.AnalysisEngine == label {
+			return true
+		}
+	}
+	return false
+}
+
+// A progressive evaluation answers level by level, says which answer is
+// provisional, and falls silent as soon as its position is left.
+func TestRefine(t *testing.T) {
+	pos := opening(t, "41")
+	want := analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: 3}
+	levels := analyst.Progression(want)
+	var steps []analyst.Step
+	keep := func(s analyst.Step) error { steps = append(steps, s); return nil }
+	if err := analyst.Refine(t.Context(), pos, levels, keep); err != nil {
+		t.Fatal(err)
+	}
+	if len(steps) != 2 || !steps[0].Provisional || !steps[0].Level.Instant || steps[1].Provisional || steps[1].Settings != want {
+		t.Fatalf("steps %+v", steps)
+	}
+	for _, s := range steps {
+		if len(s.Verdict.Moves) != 3 || s.Verdict.Moves[0].AnalysisDepth != s.Level.Depth {
+			t.Errorf("%s: %+v", s.Level.Name, s.Verdict.Moves)
+		}
+	}
+
+	// The position changes while the first answer is shown.
+	ctx, cancel := context.WithCancel(t.Context())
+	steps = nil
+	err := analyst.Refine(ctx, pos, levels, func(s analyst.Step) error { cancel(); return keep(s) })
+	if !analyst.IsCanceled(err) || len(steps) != 1 {
+		t.Errorf("left after one step: %v, %d answers", err, len(steps))
+	}
+
+	// It changes during a search, which ends without its answer.
+	ctx, cancel = context.WithCancel(t.Context())
+	defer cancel()
+	fake := analysttest.Register(t, &analysttest.Fake{OnSearch: cancel}).Identity().Name
+	steps = nil
+	err = analyst.Refine(ctx, pos, []analyst.Settings{{Engine: fake, Level: "Smart"}}, keep)
+	if !analyst.IsCanceled(err) || len(steps) != 0 {
+		t.Errorf("left during a search: %v, %d answers", err, len(steps))
+	}
+
+	decided := opening(t, "00")
+	decided.Score = [2]int{1, 60}
+	if err := analyst.Refine(t.Context(), decided, levels, keep); !errors.Is(err, analyst.ErrNotEvaluable) || len(steps) != 0 {
+		t.Errorf("a refused position: %v, %d answers", err, len(steps))
+	}
+}
+
 // A play that was made keeps its equity and error past the candidate count and
 // past the engine's own filter, whatever notation the match recorded it in; the
 // rest of the list is the engine's.

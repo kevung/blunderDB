@@ -179,24 +179,3 @@ func TestAnalysisLeavesMixedEnginesAlone(t *testing.T) {
 		t.Errorf("%+v, %v; was %+v", after, err, before)
 	}
 }
-
-// Where another source answers, an engine that declines leaves the position to
-// it, even when no one chose the engine: the recourse fills gaps only.
-func TestRecourseLeavesAnalysedPositionsAlone(t *testing.T) {
-	w := batch.Work{}
-	s := analyst.Settings{Unchosen: true}
-	if !w.SettingsFor(1, s).Unchosen {
-		t.Error("a position no source evaluated keeps the recourse")
-	}
-	d, quick, ids := scopeLibrary(t)
-	quick.Unchosen = true
-	work, err := batch.Gather(context.Background(), d.store, "", batch.Scope{Cover: batch.Other}, quick)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, unchosen := range map[string]bool{"bare": true, "xg": false, "ours": false} {
-		if got := work.SettingsFor(ids[name], quick).Unchosen; got != unchosen {
-			t.Errorf("%s: unchosen = %v, want %v", name, got, unchosen)
-		}
-	}
-}

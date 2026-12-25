@@ -2540,13 +2540,13 @@ Options:
   -db string
     	Path to the database file (required)
   -engine string
-    	Analysis engine: Grebe or gammonNet (default Grebe; gammonNet with --ply, --prune-k, a --level only it has, --compare or --rollout)
+    	Analysis engine: Grebe (default Grebe; --compare runs on gammonNet)
   -format string
     	Output format: text or json (default "text")
   -jobs int
     	Positions analysed in parallel (one CPU each) (default: the number of CPUs)
   -level string
-    	Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default) for Grebe; for gammonNet a depth such as 2-ply, in place of --ply
+    	Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default); with --compare, gammonNet's depth
   -limit int
     	With --compare: stop after this many positions (0 = all)
   -match string
@@ -2554,11 +2554,11 @@ Options:
   -others
     	Also analyse the positions another source analysed and the engine did not; its analysis stays
   -ply int
-    	gammonNet's search depth (canonical: 2, k=12) (default 2)
+    	Depth of the level, in place of --level; with --compare, gammonNet's search depth (default 2)
   -position string
     	Restrict the sweep to these positions, comma-separated ids
   -prune-k int
-    	gammonNet's pruning width (canonical: 12) (default 12)
+    	With --compare only: gammonNet's pruning width (default 12)
   -query string
     	Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); absent, every position
   -rollout string

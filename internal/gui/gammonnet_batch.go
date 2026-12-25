@@ -299,7 +299,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		tally := run.record.Tally()
 		a.emitBatch("gammonnet-batch:done", map[string]any{
 			"evaluated": summary.Evaluated,
-			"recourse":  summary.Recourse,
+			"recourse":  0,
 			"refused":   tally.Refused, "refusedBeaver": summary.RefusedBeaver,
 			"refusedTable": summary.RefusedTable, "refusedRange": summary.RefusedRange,
 			"failed":  tally.Failed,

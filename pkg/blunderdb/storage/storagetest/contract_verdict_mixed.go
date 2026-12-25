@@ -50,8 +50,8 @@ func testVerdictOnMixedEngines(t *testing.T, s storage.Storage) {
 				t.Fatalf("the fixture keeps sources: %+v", row.AllCheckerAnalyses)
 			}
 
-			for _, e := range []string{analyst.GrebeIdentity.Name, gammonnet.Identity.Name} {
-				settings, err := analyst.Choice{Engine: e, Batch: true}.Choose(gammonnet.DefaultPly, 0)
+			for _, e := range analyst.EngineNames() {
+				settings, err := analyst.Choice{Engine: e, Batch: true}.Choose()
 				if err != nil {
 					t.Fatal(err)
 				}

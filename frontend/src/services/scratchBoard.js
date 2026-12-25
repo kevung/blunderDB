@@ -122,7 +122,7 @@ async function saveVerdict(id, existed, verdict) {
         setStatusBarMessage(tMsg(existed ? 'status.scratchBoardAlreadyStoredEvalAdded' : 'status.scratchBoardSavedWithEval', { id }));
     } else if (outcome === 'metChanged') {
         setStatusBarMessage(tMsg('status.scratchBoardEvalMetChanged', { id }));
-    } else if (existed) {
+    } else if (existed && outcome !== 'provisional') {
         setStatusBarMessage(tMsg('status.scratchBoardAlreadyStoredAnalysisKept', { id }));
     }
 }

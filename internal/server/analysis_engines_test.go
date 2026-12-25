@@ -16,13 +16,12 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
 
-// A second engine sweeps through the daemon's shell and workers as gammonNet
-// does, and its stale sweep leaves gammonNet's rows alone.
+// A second engine sweeps through the daemon's shell and workers as Grebe does,
+// and its stale sweep leaves Grebe's rows alone.
 func TestSecondEngineThroughTheSweep(t *testing.T) {
 	fake := analysttest.Register(t, &analysttest.Fake{})
 	ctx := context.Background()
@@ -40,7 +39,7 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"engine":"gammonNet"}`)
+	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true}`)
 	theirs := bearoffRacePosition()
 	theirs.Board.Points[1].Checkers, theirs.Board.Points[2].Checkers = 1, 2
 	theirsID, err := s.Positions().Save(ctx, "1", &theirs)
@@ -62,7 +61,7 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 	if out := stale("Quick"); !strings.Contains(out, `"evaluated":1`) {
 		t.Errorf("a new version: %s", out)
 	}
-	for id, want := range map[int64]string{oursID: gammonnet.EngineVersion, theirsID: "Fake 2"} {
+	for id, want := range map[int64]string{oursID: analyst.GrebeIdentity.Version, theirsID: "Fake 2"} {
 		a, err := s.Analyses().Load(ctx, "1", id)
 		if err != nil || a.AnalysisEngineVersion != want {
 			t.Errorf("position %d: %+v, %v; want %q", id, a, err, want)
@@ -74,8 +73,8 @@ func TestSecondEngineThroughTheSweep(t *testing.T) {
 }
 
 // A client names its engine on the routes that evaluate; one that names none
-// gets the default one, unless it names what only gammonNet has; what the engine
-// lacks is a 400 that says so.
+// gets the default one; what the engine lacks, or a retired engine, is a 400
+// that says so.
 func TestRoutesChooseTheirEngine(t *testing.T) {
 	srv, s := newGammonNetTestServer(t)
 	call := func(path, body string) (int, string) {
@@ -92,20 +91,23 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		want       string
 	}{
 		{"evaluate", `{` + pos + `}`, 200, `"depth":"Quick"`},
-		{"evaluate", `{` + pos + `,"ply":0}`, 200, gammonnet.EngineVersion},
-		{"evaluate", `{` + pos + `,"level":"0-ply"}`, 200, gammonnet.EngineVersion},
+		{"evaluate", `{` + pos + `,"ply":0}`, 200, `"depth":"Instant"`},
+		{"evaluate", `{` + pos + `,"level":"0-ply"}`, 200, `"depth":"Instant"`},
 		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200, `"depth":"Quick"`},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"Quick","moves":["8/5 6/5"]}`, 200, analyst.GrebeIdentity.Version},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"2-ply"}`, 200, `"depth":"Smart"`},
-		{"evaluate", `{` + pos + `,"engine":"Grebe","ply":2}`, 400, "no number of plies"},
+		{"evaluate", `{` + pos + `,"engine":"Grebe","ply":2}`, 200, `"depth":"Smart"`},
+		{"evaluate", `{` + pos + `,"engine":"gammonNet"}`, 400, "Grebe makes the new ones"},
+		{"analyzeMissing", `{"library":true,"engine":"gammonNet"}`, 400, "Grebe makes the new ones"},
+		{"analyzeMissing", `{"library":true,"ply":0}`, 400, "1-ply (Quick), 2-ply (Smart)"},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","level":"3-ply"}`, 400, "no level"},
-		{"evaluate", `{` + pos + `,"level":"3-PLY"}`, 400, "between 0 and 2"},
-		{"evaluate", `{` + pos + `,"ply":-1}`, 400, "between 0 and 2"},
+		{"evaluate", `{` + pos + `,"level":"3-PLY"}`, 400, "no level"},
+		{"evaluate", `{` + pos + `,"ply":-1}`, 400, "no level"},
 		{"evaluate", `{` + pos + `,"engine":"nobody"}`, 400, "unknown analysis engine"},
 		{"analyzeMissing", `{"library":true,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
 		{"evaluate", `{` + pos + `,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
 		{"evaluate", `{` + pos + `,"level":"-2-ply"}`, 400, "no level"},
-		{"sweepStale", `{"library":true,"engine":"Grebe","ply":3}`, 400, "no number of plies"},
+		{"sweepStale", `{"library":true,"engine":"Grebe","ply":3}`, 400, "1-ply (Quick), 2-ply (Smart)"},
 		{"compare", `{"engine":"Grebe"}`, 400, "gammonNet only"},
 		{"compare", `{"engine":"gammonnet"}`, 200, ""},
 		{"cubeMatrix", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
@@ -164,14 +166,10 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		code       int
 		want       string
 	}{
-		{"evaluate", `{` + scored + `,"engine":"Grebe"}`, 400, "choose gammonNet"},
-		{"evaluate", `{` + pos + `,"engine":"Grebe"}`, 200, analyst.GrebeIdentity.Version},
-		{"evaluate", `{` + scored + `}`, 200, gammonnet.EngineVersion},
-		{"evaluate", `{` + scored + `,"moves":["8/5 6/5"]}`, 200, gammonnet.EngineVersion},
+		{"evaluate", `{` + scored + `,"engine":"Grebe"}`, 200, `"builtInMet":true`},
+		{"evaluate", `{` + scored + `,"moves":["8/5 6/5"]}`, 200, `"builtInMet":true`},
 		{"evaluate", `{` + pos + `}`, 200, analyst.GrebeIdentity.Version},
-		{"analyzeMissing", `{"library":true,"engine":"Grebe"}`, 200, `"refusedTable":1`},
-		{"analyzeMissing", `{"library":true,"engine":"Grebe"}`, 200, `"refusedTable":0`},
-		{"analyzeMissing", `{"library":true}`, 200, `"recourse":1`},
+		{"analyzeMissing", `{"library":true}`, 200, `"evaluated":1`},
 		{"analyzeMissing", `{"library":true}`, 200, `"total":0`},
 		{"sweepStale", `{"library":true}`, 200, `"total":0`},
 	} {
@@ -179,10 +177,16 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 			t.Errorf("another table, %s %s: %d %s", tc.path, tc.body, code, out)
 		}
 	}
-	if a, err := s.Analyses().Load(ctx, "1", matchID); err != nil || a.AnalysisEngineVersion != gammonnet.EngineVersion {
+	if code, out := call("/v1/gammonnet.evaluate", `{`+pos+`}`); code != 200 || strings.Contains(out, "builtInMet") {
+		t.Errorf("money under another table: %d %s", code, out)
+	}
+	if code, out := call("/v1/met.setCurrent", fmt.Sprintf(`{"id":%d}`, table.ID)); code != 400 || !strings.Contains(out, "Kazaross-XG2 only") {
+		t.Errorf("another table made current: %d %s", code, out)
+	}
+	if a, err := s.Analyses().Load(ctx, "1", matchID); err != nil || a.AnalysisEngineVersion != analyst.GrebeIdentity.Version {
 		t.Errorf("the match score: %+v, %v", a, err)
 	}
-	if met, err := s.MatchEquityTables().OfAnalysis(ctx, "1", matchID); err != nil || met != table.ID {
+	if met, err := s.MatchEquityTables().OfAnalysis(ctx, "1", matchID); err != nil || met != 0 {
 		t.Errorf("the match score is tagged %d, %v", met, err)
 	}
 }
@@ -211,8 +215,8 @@ func TestSweepsScoreEveryPlayedMove(t *testing.T) {
 		last       int64 // the last position left analysed before the sweep
 		least      int
 	}{
-		{"analyzeMissing", `{"library":true,"ply":0,"candidates":3}`, 0, 200},
-		{"sweepStale", `{"library":true,"ply":1,"candidates":3}`, 60, 20},
+		{"analyzeMissing", `{"library":true,"ply":1,"candidates":3}`, 0, 200},
+		{"sweepStale", `{"library":true,"ply":2,"candidates":3}`, 60, 20},
 	} {
 		before, err := drainPositions(ctx, s, "1")
 		if err != nil {
@@ -279,14 +283,14 @@ func TestSweepScopes(t *testing.T) {
 		return rec.Body.String()
 	}
 	one := fmt.Sprintf(`"positions":[%d]`, ids[0])
-	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"gammonNet",`+one+`}`); !strings.Contains(out, `"evaluated":1`) || !strings.Contains(out, `"errorIds":[]`) {
+	if out := post("/v1/gammonnet.analyzeMissing", `{`+one+`}`); !strings.Contains(out, `"evaluated":1`) || !strings.Contains(out, `"errorIds":[]`) {
 		t.Fatalf("one position: %s", out)
 	}
 	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake",`+one+`}`); !strings.Contains(out, `"total":0`) {
 		t.Errorf("an analysed position is no gap: %s", out)
 	}
 	if out := post("/v1/gammonnet.analyzeMissing", `{"engine":"Fake","cover":"other",`+one+`}`); !strings.Contains(out, `"evaluated":1`) {
-		t.Errorf("beside gammonNet: %s", out)
+		t.Errorf("beside Grebe: %s", out)
 	}
 	mixed := domain.PositionAnalysis{AnalysisType: "CheckerMove", AnalysisEngineVersion: "XG", CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
 		{Move: "2/1", Equity: 0.5, AnalysisEngine: "XG"}, {Move: "1/0", Equity: 0.4, AnalysisEngine: "GNUbg"},

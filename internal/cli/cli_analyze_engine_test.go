@@ -110,22 +110,24 @@ func TestAnalyzeChoosesItsEngine(t *testing.T) {
 // is opened.
 func TestAnalyzeRefusesWhatTheEngineLacks(t *testing.T) {
 	for args, want := range map[string]string{
-		"--engine Grebe --ply 3":                   "no number of plies",
-		"--engine Grebe --level 4-ply":             "its levels: 1-ply (Quick), 2-ply (Smart)",
-		"--engine Grebe --prune-k 12":              "no pruning width",
-		"--engine Grebe --compare":                 "gammonNet only",
-		"--engine Grebe --rollout ply=3":           "ply 3 outside 0..2",
-		"--level 1-ply --rollout fast":             "no --level",
-		"--engine nobody":                          "unknown analysis engine",
-		"--engine gammonNet --level Quick":         "no level",
-		"--engine gammonNet --level 1-ply --ply 2": "not both",
-		"--match 1 --tournament 1":                 "one of them",
-		"--match 0":                                "0 is no id",
-		"--match ,":                                "names no id",
-		"--position x":                             "--position",
-		"--stale --others":                         "pick one",
-		"--compare --match 1":                      "whole library",
-		"--rollout fast --position 1":              "does not combine",
+		"--engine Grebe --ply 3":         "its levels: 1-ply (Quick), 2-ply (Smart)",
+		"--engine Grebe --level 4-ply":   "its levels: 1-ply (Quick), 2-ply (Smart)",
+		"--engine Grebe --prune-k 12":    "no pruning width",
+		"--engine Grebe --compare":       "gammonNet only",
+		"--engine Grebe --rollout ply=3": "ply 3 outside 0..2",
+		"--level 1-ply --rollout fast":   "no --level",
+		"--engine nobody":                "unknown analysis engine",
+		"--ply 0":                        "its levels: 1-ply (Quick), 2-ply (Smart)",
+		"--engine gammonNet":             "Grebe makes the new ones",
+		"--compare --level Quick":        "gammonNet has no level",
+		"--level 1-ply --ply 2":          "not both",
+		"--match 1 --tournament 1":       "one of them",
+		"--match 0":                      "0 is no id",
+		"--match ,":                      "names no id",
+		"--position x":                   "--position",
+		"--stale --others":               "pick one",
+		"--compare --match 1":            "whole library",
+		"--rollout fast --position 1":    "does not combine",
 	} {
 		err := (&CLI{db: NewDatabase()}).Run(append([]string{"analyze", "--db", "absent.db"}, strings.Fields(args)...))
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -134,9 +136,9 @@ func TestAnalyzeRefusesWhatTheEngineLacks(t *testing.T) {
 	}
 }
 
-// A chosen engine says whom to ask for the cubes it refuses. Without --engine,
-// the default one sweeps at its batch level and gammonNet stands in for it there;
-// what only gammonNet does still runs on it.
+// Without --engine, the default one sweeps at its batch level, beavers included,
+// and what it refuses it counts by reason; what only gammonNet does still runs on
+// it.
 func TestAnalyzeWithoutAnEngine(t *testing.T) {
 	path := t.TempDir() + "/default.db"
 	db := NewDatabase()
@@ -151,6 +153,11 @@ func TestAnalyzeWithoutAnEngine(t *testing.T) {
 	if _, err := db.SavePosition(&beavered); err != nil {
 		t.Fatal(err)
 	}
+	decided := beavered
+	decided.Score = [2]int{1, 60}
+	if _, err := db.SavePosition(&decided); err != nil {
+		t.Fatal(err)
+	}
 	db.Close()
 	run := func(args ...string) string {
 		t.Helper()
@@ -162,26 +169,23 @@ func TestAnalyzeWithoutAnEngine(t *testing.T) {
 			}
 		})
 	}
-	if out := run("--engine", "Grebe"); !strings.Contains(out, "refused 1 position(s) where the opponent would beaver") || !strings.Contains(out, "--engine gammonNet evaluates them") {
-		t.Errorf("Grebe chosen: %s", out)
-	}
-	if out := run("--engine", "Grebe", "--format", "json"); !strings.Contains(out, `"refused_beaver": 1`) {
-		t.Errorf("json: %s", out)
-	}
 	if out := run("--compare"); !strings.Contains(out, "Nothing to compare") {
 		t.Errorf("--compare: %s", out)
 	}
 	if out := run("--rollout", "games=36,truncation=1", "--query", "s E>5000"); strings.Contains(out, "Grebe") {
 		t.Errorf("--rollout: %s", out)
 	}
-	if out := run(); !strings.Contains(out, "with Grebe (2-ply (Smart)") || !strings.Contains(out, "1 of them evaluated by gammonNet") {
+	if out := run(); !strings.Contains(out, "with Grebe (2-ply (Smart)") || !strings.Contains(out, "evaluated: 1, refused: 1") || !strings.Contains(out, "refused 1 position(s) at a score where the match is all but decided") {
 		t.Errorf("by default: %s", out)
 	}
-	if out := run(); !strings.Contains(out, "Nothing to do") {
-		t.Errorf("a second time: %s", out)
+	if out := run("--format", "json"); !strings.Contains(out, `"refused_range": 1`) {
+		t.Errorf("json: %s", out)
 	}
-	if out := run("--level", "0-ply", "--stale"); !strings.Contains(out, "with gammonNet (0-ply") || !strings.Contains(out, "evaluated: 1") {
-		t.Errorf("a level only gammonNet has: %s", out)
+	if out := run("--level", "1-ply", "--stale"); !strings.Contains(out, "with Grebe (1-ply (Quick)") || !strings.Contains(out, "evaluated: 1") {
+		t.Errorf("at another level: %s", out)
+	}
+	if out := run("--level", "1-ply", "--stale"); !strings.Contains(out, "Nothing to do") {
+		t.Errorf("a second stale pass: %s", out)
 	}
 }
 

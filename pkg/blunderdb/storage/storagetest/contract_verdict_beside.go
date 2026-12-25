@@ -16,6 +16,12 @@ import (
 // by the engine label, the play made costing 200 mP.
 func besideFixture(t *testing.T, s storage.Storage, label string) (matchID int64, ids [2]int64) {
 	t.Helper()
+	return besideFixtureAt(t, s, label, 0)
+}
+
+// besideFixtureAt is besideFixture on positions first apart from another's.
+func besideFixtureAt(t *testing.T, s storage.Storage, label string, first int) (matchID int64, ids [2]int64) {
+	t.Helper()
 	ctx := context.Background()
 	matchID, err := s.Matches().Save(ctx, "", &domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 7})
 	if err != nil {
@@ -26,11 +32,13 @@ func besideFixture(t *testing.T, s storage.Storage, label string) (matchID int64
 		t.Fatal(err)
 	}
 	for i, a := range besideAnalyses(label, "3-ply", 0) {
-		pos := statsDecisionPos(t, i)
+		pos := statsDecisionPos(t, first+i)
 		mv := domain.Move{GameID: gameID, MoveNumber: int32(i + 1), Player: 1, MoveType: "checker", CheckerMove: "13/11 6/4"}
 		if a.DoublingCubeAnalysis != nil {
 			pos.DecisionType, pos.Dice = domain.CubeAction, [2]int{}
 			pos.Cube = domain.Cube{Owner: domain.None}
+			// Without dice, the score is what tells one fixture's from another's.
+			pos.Score = [2]int{4 + first/8, 4 + first/2%4}
 			mv.MoveType, mv.CheckerMove, mv.CubeAction = "cube", "", "Double"
 			a.PlayedCubeActions = []string{"Double"}
 		} else {

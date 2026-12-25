@@ -34,11 +34,11 @@ func (cli *CLI) runAnalyze(args []string) error {
 	analyzeCmd := flag.NewFlagSet("analyze", flag.ContinueOnError)
 
 	dbPath := analyzeCmd.String("db", "", "Path to the database file (required)")
-	engineName := analyzeCmd.String("engine", "", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or ")+" (default "+analyst.Default().Identity().Name+"; gammonNet with --ply, --prune-k, a --level only it has, --compare or --rollout)")
-	level := analyzeCmd.String("level", "", "Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default) for Grebe; for gammonNet a depth such as 2-ply, in place of --ply")
+	engineName := analyzeCmd.String("engine", "", "Analysis engine: "+strings.Join(analyst.EngineNames(), " or ")+" (default "+analyst.Default().Identity().Name+"; --compare runs on gammonNet)")
+	level := analyzeCmd.String("level", "", "Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default); with --compare, gammonNet's depth")
 	// Read back by analyzeSettings, which must know whether they were given.
-	analyzeCmd.Int("ply", 2, "gammonNet's search depth (canonical: 2, k=12)")
-	analyzeCmd.Int("prune-k", 12, "gammonNet's pruning width (canonical: 12)")
+	analyzeCmd.Int("ply", 2, "Depth of the level, in place of --level; with --compare, gammonNet's search depth")
+	analyzeCmd.Int("prune-k", 12, "With --compare only: gammonNet's pruning width")
 	candidates := analyzeCmd.Int("candidates", 10, "Candidate moves kept per checker decision")
 	jobs := analyzeCmd.Int("jobs", NumCPU(), "Positions analysed in parallel (one CPU each)")
 	stale := analyzeCmd.Bool("stale", false, "Re-analyse positions whose analysis by the engine is outdated, instead of filling gaps")
@@ -70,16 +70,20 @@ func (cli *CLI) runAnalyze(args []string) error {
 	text := formatLower != "json"
 
 	rolloutEngine := *engineName
-	if *engineName == "" && (*compare || *rolloutSpec != "") {
-		*engineName = gammonnet.Identity.Name
+	if *rolloutSpec != "" {
+		// Read by the rollout alone, whose players are its own.
+		*engineName = ""
 	}
 	settings, err := analyzeSettings(analyzeCmd, *engineName, *level, *candidates)
+	comparePly, comparePruneK := 0, 0
+	if *compare {
+		if *engineName != "" && !strings.EqualFold(*engineName, gammonnet.Identity.Name) {
+			return fmt.Errorf("--compare runs on gammonNet only: it does not combine with --engine %s", *engineName)
+		}
+		comparePly, comparePruneK, err = compareDepth(analyzeCmd, *level)
+	}
 	if err != nil {
 		return err
-	}
-	ply, plies := settings.Ply()
-	if !plies && *compare {
-		return fmt.Errorf("--compare runs on gammonNet only: it does not combine with --engine %s", settings.Engine)
 	}
 	if *rolloutSpec != "" && *level != "" {
 		return fmt.Errorf("--rollout takes no --level: the depth of its games is ply= in its settings")
@@ -151,7 +155,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	}
 
 	if *compare {
-		return cli.runAnalyzeCompare(ply, settings.PruneK, *candidates, *jobs, *limit, text)
+		return cli.runAnalyzeCompare(comparePly, comparePruneK, *candidates, *jobs, *limit, text)
 	}
 
 	todo, err := database.GatherAnalysis(context.Background(), cli.db, scope, settings)
@@ -230,8 +234,8 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return cli.printJSON(analyzeResult{
 			Total: total, Analyzed: analyzed, Cancelled: cancelled, Errors: len(found), ErrorPositionIDs: found,
 			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed, NoMove: summary.NoMove, FailedReason: record.Tally().FailedReason,
-			Recourse: summary.Recourse, RefusedBeaver: summary.RefusedBeaver,
-			RefusedTable: summary.RefusedTable, RefusedRange: summary.RefusedRange, RefusedMixed: record.Tally().RefusedMixed, Jobs: *jobs,
+			RefusedBeaver: summary.RefusedBeaver,
+			RefusedTable:  summary.RefusedTable, RefusedRange: summary.RefusedRange, RefusedMixed: record.Tally().RefusedMixed, Jobs: *jobs,
 		}.with(settings, scope))
 	}
 	if cancelled {
@@ -249,9 +253,6 @@ func (cli *CLI) runAnalyze(args []string) error {
 	if n := len(found); n > 0 {
 		fmt.Fprintf(cli.stdout(), "errors played: %d\n", n)
 	}
-	if n := summary.Recourse; n > 0 {
-		fmt.Fprintf(cli.stdout(), "%d of them evaluated by gammonNet: %s declines them.\n", n, settings.Engine)
-	}
 	if n := record.Tally().RefusedMixed; n > 0 {
 		fmt.Fprintf(cli.stdout(), "%d position(s) left as they are: their analyses mix several engines without saying which said what.\n", n)
 	}
@@ -261,14 +262,13 @@ func (cli *CLI) runAnalyze(args []string) error {
 			why string
 		}{
 			{summary.RefusedBeaver, "where the opponent would beaver a double"},
-			{summary.RefusedTable, "at a match score, which it values with Kazaross-XG2 only, and this library uses another match equity table"},
-			{summary.RefusedRange, "with a cube or a score beyond its range"},
+			{summary.RefusedTable, "at a match score, which it cannot value with this library's match equity table"},
+			{summary.RefusedRange, "at a score where the match is all but decided"},
 		} {
 			if r.n > 0 {
 				fmt.Fprintf(cli.stdout(), "%s refused %d position(s) %s.\n", settings.Engine, r.n, r.why)
 			}
 		}
-		fmt.Fprintln(cli.stdout(), "--engine gammonNet evaluates them; without --engine, gammonNet stands in for them.")
 	}
 	return nil
 }
@@ -299,10 +299,8 @@ type analyzeResult struct {
 	// the library's Error threshold; ErrorPositionIDs lists them.
 	Errors           int     `json:"errors"`
 	ErrorPositionIDs []int64 `json:"error_position_ids,omitempty"`
-	// Recourse is the part of Evaluated gammonNet evaluated in the place of the
-	// default engine; RefusedBeaver, RefusedTable and RefusedRange the part of
-	// Refused it would evaluate in the place of the engine chosen.
-	Recourse      int `json:"recourse,omitempty"`
+	// RefusedBeaver, RefusedTable and RefusedRange are the part of Refused with
+	// a reason.
 	RefusedBeaver int `json:"refused_beaver,omitempty"`
 	RefusedTable  int `json:"refused_table,omitempty"`
 	RefusedRange  int `json:"refused_range,omitempty"`
@@ -366,9 +364,6 @@ func describeCover(s batch.Scope, settings analyst.Settings) string {
 }
 
 func describeLevel(s analyst.Settings) string {
-	if _, ok := s.Ply(); ok {
-		return fmt.Sprintf("%s, k=%d", s.Level, s.PruneK)
-	}
 	if _, l, err := s.Resolve(); err == nil {
 		return l.Text()
 	}
@@ -391,7 +386,22 @@ func analyzeSettings(fs *flag.FlagSet, engine, level string, candidates int) (an
 			}
 		}
 	})
-	return c.Choose(2, 12)
+	return c.Choose()
+}
+
+// compareDepth is the depth and the pruning width of gammonNet's --compare.
+func compareDepth(fs *flag.FlagSet, level string) (ply, pruneK int, err error) {
+	number := func(name string) int {
+		n, _ := fs.Lookup(name).Value.(flag.Getter).Get().(int)
+		return n
+	}
+	ply = number("ply")
+	if level != "" {
+		if _, err := fmt.Sscanf(level, "%d-ply", &ply); err != nil {
+			return 0, 0, fmt.Errorf("--compare: gammonNet has no level %q; give a depth such as 2-ply", level)
+		}
+	}
+	return ply, number("prune-k"), nil
 }
 
 // runAnalyzeCompare is `blunderdb analyze --compare`: how does the embedded

@@ -43,9 +43,9 @@ func BenchmarkDecision(b *testing.B) {
 		cube bool
 	}{{"checker", false}, {"cube", true}} {
 		positions := contactDecisions(b, kind.cube)
-		for _, tier := range Tiers() {
-			if kind.cube && tier != Quick {
-				continue // the same decision at every tier
+		for _, tier := range append([]Tier{Instant}, Tiers()...) {
+			if kind.cube && tier == Smart {
+				continue // Quick's decision
 			}
 			onCores(b, kind.name+"/grebe-"+tier.Name(), func(b *testing.B, cores *cores.Cores) {
 				e := newTestEvaluator(b)
@@ -57,9 +57,12 @@ func BenchmarkDecision(b *testing.B) {
 						if err != nil {
 							b.Fatal(err)
 						}
-						if kind.cube {
+						switch {
+						case kind.cube && tier == Instant:
+							_, _, err = e.InstantCube(&p)
+						case kind.cube:
 							_, _, err = e.Cube(&p)
-						} else {
+						default:
 							_, err = e.CheckerAt(tier, &p, positions[i].Dice[0], positions[i].Dice[1])
 						}
 						if err != nil {
@@ -72,7 +75,7 @@ func BenchmarkDecision(b *testing.B) {
 				b.ReportMetric(float64(e.computed)/float64(b.N*len(positions)), "leaves/decision")
 			})
 		}
-		for ply := 1; ply <= 3; ply++ {
+		for ply := 0; ply <= 3; ply++ {
 			onCores(b, kind.name+"/gammonnet-"+gammonnet.DepthLabel(ply), func(b *testing.B, cores *cores.Cores) {
 				for range b.N {
 					for i := range positions {

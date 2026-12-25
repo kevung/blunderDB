@@ -47,7 +47,7 @@ func queueBehindRollout(t *testing.T) (a *App, d *database.Database, release fun
 	release = func() { unblockOnce.Do(func() { close(unblock) }); <-rolloutDone }
 	t.Cleanup(release)
 
-	a.StartEngineBatch(analyst.AtPly(0, 0, 0))
+	a.StartEngineBatch(analyst.Settings{Engine: "Grebe", Level: "Smart"})
 	a.gnBatchMu.Lock()
 	stopped = a.gnBatchDone
 	a.gnBatchMu.Unlock()

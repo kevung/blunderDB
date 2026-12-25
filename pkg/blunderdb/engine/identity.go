@@ -20,6 +20,20 @@ type Identity struct {
 	Version string
 }
 
+// GammonNet names the engine that wrote the entries stored before a label told
+// engines apart.
+const GammonNet = "gammonNet"
+
+// retired names the engines no analysis is made with any more. Their entries
+// stay attributed and readable, and never stand in the way of a new analysis
+// (Relaunch).
+var retired = []string{GammonNet}
+
+// IsRetired reports whether label is a retired engine's, at any version.
+func IsRetired(label string) bool {
+	return slices.ContainsFunc(retired, func(name string) bool { return Identity{Name: name}.Owns(label) })
+}
+
 // LabelPrefix opens every label the engine writes, whatever the version: what
 // a query on the analysis_engine column narrows on.
 func (id Identity) LabelPrefix() string { return id.Name + " " }
@@ -147,6 +161,18 @@ func eachSource(a *domain.PositionAnalysis, visit func(label, depth string)) {
 // recorded when the verdict carries none: the XGID is what the Crawford
 // repair reads the match state from.
 func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
+	return id.supersede(existing, verdict, false)
+}
+
+// Relaunch is Supersede for an analysis the user asked for: the verdict becomes
+// the position's main source where a retired engine's was, which stays beside
+// it. The errors shown are then measured in the verdict, so no writer the user
+// did not start an analysis with may call it.
+func (id Identity) Relaunch(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
+	return id.supersede(existing, verdict, true)
+}
+
+func (id Identity) supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis, relaunched bool) domain.PositionAnalysis {
 	out := verdict
 	if out.PlayedMove != "" && len(out.PlayedMoves) == 0 {
 		out.PlayedMoves = []string{out.PlayedMove}
@@ -183,7 +209,7 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 	out.AllCheckerAnalyses = MergeAnalysisCheckerSources(&kept, &out)
 	if out.CheckerAnalysis == nil {
 		out.CheckerAnalysis = kept.CheckerAnalysis
-	} else if kept.CheckerAnalysis != nil && !id.leads(checkerEngines(existing), checkerEngines(&kept)) {
+	} else if kept.CheckerAnalysis != nil && !id.leads(checkerEngines(existing), checkerEngines(&kept), relaunched) {
 		out.CheckerAnalysis = kept.CheckerAnalysis
 		out.AnalysisType, out.AnalysisEngineVersion = kept.AnalysisType, kept.AnalysisEngineVersion
 		slices.SortStableFunc(out.AllCheckerAnalyses, func(a, b domain.CheckerSourceAnalysis) int {
@@ -196,7 +222,7 @@ func (id Identity) Supersede(existing *domain.PositionAnalysis, verdict domain.P
 	out.DoublingCubeAnalysis, out.AllCubeAnalyses = MergeCubeAnalyses(
 		kept.DoublingCubeAnalysis, kept.AllCubeAnalyses,
 		out.DoublingCubeAnalysis, out.AllCubeAnalyses)
-	if verdictCube != nil && kept.DoublingCubeAnalysis != nil && !id.leads(cubeEngines(existing), cubeEngines(&kept)) {
+	if verdictCube != nil && kept.DoublingCubeAnalysis != nil && !id.leads(cubeEngines(existing), cubeEngines(&kept), relaunched) {
 		out.DoublingCubeAnalysis = kept.DoublingCubeAnalysis
 		out.AnalysisType, out.AnalysisEngineVersion = kept.AnalysisType, kept.AnalysisEngineVersion
 	}
@@ -228,15 +254,32 @@ func MixesEngines(a *domain.PositionAnalysis) bool {
 // engines the position held, the main one first, and beside those of them that
 // are not this engine. An engine of a better EnginePriority always leads;
 // otherwise the engine in place stays, and this one leads only where it was the
-// main source already or where there is no other.
-func (id Identity) leads(before, beside []string) bool {
+// main source already, where there is no other, or where a relaunched analysis
+// finds a retired engine in place.
+func (id Identity) leads(before, beside []string, relaunched bool) bool {
 	if len(beside) == 0 {
 		return true
 	}
 	if slices.ContainsFunc(beside, func(l string) bool { return EnginePriority(l) < EnginePriority(id.Version) }) {
 		return false
 	}
-	return id.Owns(before[0])
+	return id.Owns(before[0]) || (relaunched && IsRetired(before[0]))
+}
+
+// BesideRetired reports whether a holds an entry of this engine beside a main
+// one of a retired engine's, for the plays or for the cube: what an analysis
+// the user asks for again puts in first place (Relaunch).
+func (id Identity) BesideRetired(a *domain.PositionAnalysis) bool {
+	for _, engines := range [][]string{checkerEngines(a), cubeEngines(a)} {
+		if len(engines) > 1 && IsRetired(engines[0]) && id.leads(engines, others(engines, id), true) && slices.ContainsFunc(engines, id.Owns) {
+			return true
+		}
+	}
+	return false
+}
+
+func others(labels []string, id Identity) []string {
+	return slices.DeleteFunc(slices.Clone(labels), id.Owns)
 }
 
 // checkerEngines lists the engines that evaluated a's candidate moves, the

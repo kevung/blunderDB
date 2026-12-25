@@ -2,22 +2,37 @@ package analyst
 
 import (
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
 
-// registry holds the engines of this build, the default one first.
+// registry holds the engines of this build, the default one first. gammonNet is
+// not among them: no one may choose it (retired).
 var registry = struct {
 	sync.RWMutex
 	engines []Engine
-}{engines: []Engine{grebeEngine{}, gammonNet{}}}
+}{engines: []Engine{grebeEngine{}}}
 
 // Default is the engine a caller that names none gets: the registry's order is
-// its one definition. It is not what gammonNet alone does (AtPly), nor whom an
-// unlabelled entry is by (Author).
+// its one definition. It is not whom an unlabelled entry is by (Author).
 func Default() Engine { return Engines()[0] }
+
+// retired lists the engines no user can ask for any more (engine.IsRetired):
+// their stored entries stay theirs. Settings that name one still run it, for
+// the maps, the Duel and what else is built on gammonNet's own search (AtPly).
+func retired() []Engine { return []Engine{gammonNet{}} }
+
+func retiredNamed(name string) (Engine, bool) {
+	for _, e := range retired() {
+		if strings.EqualFold(e.Identity().Name, name) {
+			return e, true
+		}
+	}
+	return nil, false
+}
 
 // Engines lists the engines of this build, the default one first.
 func Engines() []Engine {
@@ -42,7 +57,8 @@ func ByName(name string) (Engine, bool) {
 // stored entries: it panics.
 func Register(e Engine) (unregister func()) {
 	name := e.Identity().Name
-	if _, taken := ByName(name); taken || name == "" {
+	_, taken := ByName(name)
+	if _, old := retiredNamed(name); taken || old || name == "" {
 		panic("analyst: engine name empty or already registered: " + name)
 	}
 	registry.Lock()
@@ -65,7 +81,7 @@ func Author(verdict *domain.PositionAnalysis) Engine {
 
 // AuthorOf is Author read from the label alone.
 func AuthorOf(label string) Engine {
-	for _, e := range Engines() {
+	for _, e := range slices.Concat(Engines(), retired()) {
 		if e.Identity().Owns(label) {
 			return e
 		}

@@ -65,8 +65,8 @@ func partOfReason(r analyst.Reason) Part {
 // Tally counts what a batch did. Refused is the sum of its five reasons.
 type Tally struct {
 	Evaluated int `json:"evaluated"`
-	// Recourse is the part of Evaluated gammonNet answered for in the place of
-	// the engine asked.
+	// Recourse is the part of Evaluated another engine answered for in the place
+	// of the one asked: none, since no engine stands in for another.
 	Recourse int `json:"recourse"`
 	// Errors is the part of Evaluated where a decision played is an Error
 	// (ErrorsAmong), known once the batch has ended.
@@ -90,18 +90,15 @@ type Tally struct {
 type Record struct {
 	mu      sync.Mutex
 	outcome map[int64]Part
-	// recourse holds the evaluated positions gammonNet answered for in the
-	// place of the engine asked.
-	recourse map[int64]struct{}
-	errors   []int64
-	failure  string
+	errors  []int64
+	failure string
 	// counts holds the length of each part, kept as the notes come: a caller
 	// reads the tally after every position.
 	counts map[Part]int
 }
 
 // Note records the outcome of position id; why is the reason of a refusal.
-// NoteRecourse and NoteFailure say more of an evaluation and of a failure.
+// NoteFailure says more of a failure.
 func (r *Record) Note(id int64, o Outcome, why analyst.Reason) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -113,18 +110,6 @@ func (r *Record) Note(id int64, o Outcome, why analyst.Reason) {
 	default:
 		r.fileLocked(id, PartFailed)
 	}
-}
-
-// NoteRecourse records that id was evaluated by gammonNet, in the place of the
-// engine asked.
-func (r *Record) NoteRecourse(id int64) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	r.fileLocked(id, PartEvaluated)
-	if r.recourse == nil {
-		r.recourse = map[int64]struct{}{}
-	}
-	r.recourse[id] = struct{}{}
 }
 
 // NoteFailure records that id failed, and why.
@@ -150,7 +135,6 @@ func (r *Record) dropLocked(id int64) {
 	if was, ok := r.outcome[id]; ok {
 		r.counts[was]--
 		delete(r.outcome, id)
-		delete(r.recourse, id)
 	}
 }
 
@@ -177,7 +161,7 @@ func (r *Record) Tally() Tally {
 	defer r.mu.Unlock()
 	c := r.counts
 	t := Tally{
-		Evaluated: c[PartEvaluated], Recourse: len(r.recourse), Errors: len(r.errors), Failed: c[PartFailed], NoMove: c[PartNoMove],
+		Evaluated: c[PartEvaluated], Errors: len(r.errors), Failed: c[PartFailed], NoMove: c[PartNoMove],
 		Refused:       c[PartRefusedBeaver] + c[PartRefusedTable] + c[PartRefusedRange] + c[PartRefusedMixed] + c[PartRefusedOther],
 		RefusedBeaver: c[PartRefusedBeaver], RefusedTable: c[PartRefusedTable],
 		RefusedRange: c[PartRefusedRange], RefusedMixed: c[PartRefusedMixed], RefusedOther: c[PartRefusedOther],
@@ -196,10 +180,6 @@ func (r *Record) IDs(part Part) []int64 {
 	switch part {
 	case PartErrors:
 		ids = append(ids, r.errors...)
-	case PartRecourse:
-		for id := range r.recourse {
-			ids = append(ids, id)
-		}
 	default:
 		for id, p := range r.outcome {
 			if p == part || (part == PartRefused && p != PartFailed && p != PartEvaluated && p != PartNoMove) {

@@ -38,14 +38,11 @@ import (
 // /v1/gammonnet.analyzeMissing.cancel route, cancels either sweep by job id.
 
 type gammonnetAnalyzeReq struct {
-	// Engine is the analysis engine, "Grebe" or "gammonNet"; analyst.Choice
-	// says which one an absent name is.
+	// Engine is the analysis engine, "Grebe", also the one of an absent name.
 	Engine string `json:"engine,omitempty"`
-	// Level is a level of the engine, "1-ply" (Quick) or "2-ply" (Smart, the default) for Grebe, "2-ply" for
-	// gammonNet, in place of Ply.
+	// Level is a level of the engine, "1-ply" (Quick) or "2-ply" (Smart, the default), in place of Ply.
 	Level string `json:"level,omitempty"`
-	// Ply and PruneK are gammonNet's depth and pruning width, refused with an
-	// engine that has none.
+	// Ply is the level's depth, 1 or 2. PruneK is refused: no engine prunes.
 	Ply        *int `json:"ply,omitempty"`
 	PruneK     int  `json:"pruneK"`
 	Candidates int  `json:"candidates"`
@@ -126,7 +123,7 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, cover
 	}
 	settings, err := analyst.Choice{
 		Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: pruneK, Candidates: req.Candidates, Batch: true,
-	}.Choose(0, 12)
+	}.Choose()
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
@@ -281,13 +278,12 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			ev, release := boundEvaluator(ctx, get, settings)
 			var analysis *domain.PositionAnalysis
 			var err error
-			mine := work.SettingsFor(pos.ID, settings)
 			why, known := work.Refuses(pos.ID)
 			if !known {
-				why, known = s.refused.Known(scope, pos, mine, metID)
+				why, known = s.refused.Known(scope, pos, settings, metID)
 			}
 			if !known {
-				analysis, err = analyst.Analyze(ev, pos, met, mine, played[pos.ID]...)
+				analysis, err = analyst.Analyze(ev, pos, met, settings, played[pos.ID]...)
 				why = analyst.RefusalReason(err)
 			}
 			release()
@@ -309,7 +305,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 				oc, why = batch.Refused, analyst.ReasonNoMove
 			}
 			if oc == batch.Refused && !known {
-				s.refused.Note(scope, pos, mine, metID, why)
+				s.refused.Note(scope, pos, settings, metID, why)
 			}
 			results <- analysed{pos: pos, analysis: analysis, outcome: oc, reason: why, known: known, err: err}
 		}, true
@@ -319,14 +315,14 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		close(results)
 	}()
 
-	var done, evaluated, recourse, refused, failed, noMove int
+	var done, evaluated, refused, failed, noMove int
 	var refusals analyst.Refusals
 	var record batch.Record
 	for res := range results {
 		oc := res.outcome
 		if oc == batch.Evaluated {
 			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
-			if err := rollouts.SaveValuedAnalysis(ctx, s.opts.Storage, scope, res.pos.ID, res.analysis, by, eng); err != nil {
+			if err := rollouts.SaveRelaunchedAnalysis(ctx, s.opts.Storage, scope, res.pos.ID, res.analysis, by); err != nil {
 				oc, res.err = batch.Failed, err
 				slog.Warn("analysis sweep: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.pos.ID, "error", err)
 			}
@@ -337,9 +333,6 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		switch oc {
 		case batch.Evaluated:
 			evaluated++
-			if analyst.ByRecourse(settings, res.analysis) {
-				recourse++
-			}
 		case batch.Refused:
 			if res.reason == analyst.ReasonNoMove {
 				noMove++
@@ -365,9 +358,9 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		emit(map[string]any{"event": "progress", "done": done, "total": total})
 	}
 
-	// The final event, however the sweep ends: what was done, the part gammonNet
-	// did in the default engine's place, the refusals it would evaluate, and the
-	// positions evaluated where a decision played is an Error.
+	// The final event, however the sweep ends: what was done, the refusals by
+	// reason, and the positions evaluated where a decision played is an Error.
+	// "recourse" is always 0, no engine standing in for another.
 	tally := func(event string) map[string]any {
 		// Of a sweep cancelled too: what it wrote is there to be read.
 		found, err := batch.ErrorsAmong(context.WithoutCancel(ctx), s.opts.Storage, scope, record.IDs(batch.PartEvaluated))
@@ -380,7 +373,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		counts := record.Tally()
 		return map[string]any{
 			"errors": len(found), "errorIds": found,
-			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": recourse,
+			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": 0,
 			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
 			"refusedRange": refusals.RefusedRange, "refusedMixed": counts.RefusedMixed,
 			"failed": failed, "failedReason": counts.FailedReason, "noMove": noMove,

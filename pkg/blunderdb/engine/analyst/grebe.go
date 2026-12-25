@@ -11,13 +11,12 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
-// grebeEngine is engine/grebe behind the seam. It has no beaver rule and one
-// match equity table, Kazaross-XG2.
+// grebeEngine is engine/grebe behind the seam. It has one match equity table,
+// Kazaross-XG2.
 type grebeEngine struct{}
 
 // GrebeIdentity is what tells Grebe's stored entries from another engine's:
@@ -30,6 +29,9 @@ var GrebeIdentity = engine.Identity{
 // grebeTierNamed is the tier of that name, which is also the depth label its
 // verdicts are stored under.
 func grebeTierNamed(name string) (grebe.Tier, error) {
+	if name == InstantLevel {
+		return grebe.Instant, nil
+	}
 	for _, t := range grebe.Tiers() {
 		if t.Name() == name {
 			return t, nil
@@ -40,7 +42,7 @@ func grebeTierNamed(name string) (grebe.Tier, error) {
 
 func (grebeEngine) Identity() engine.Identity { return GrebeIdentity }
 
-func (grebeEngine) Capabilities() Capabilities { return Capabilities{} }
+func (grebeEngine) Capabilities() Capabilities { return Capabilities{Beavers: true} }
 
 func (g grebeEngine) Levels() []Level {
 	levels := make([]Level, len(grebe.Tiers()))
@@ -50,11 +52,12 @@ func (g grebeEngine) Levels() []Level {
 	return levels
 }
 
-// Level never answers Instant: the first decision of a long bear-off fills an
-// exact table, which takes seconds, and must stay cancellable.
+// Level answers Instant for the bare network alone: at any other level the first
+// decision of a long bear-off fills an exact table, which takes seconds, and must
+// stay cancellable.
 func (grebeEngine) Level(name string) (Level, bool) {
-	_, err := grebeTierNamed(name)
-	return Level{Name: name, Depth: name}, err == nil
+	t, err := grebeTierNamed(name)
+	return Level{Name: name, Depth: name, Instant: t == grebe.Instant}, err == nil
 }
 
 func (grebeEngine) NewEvaluator(s Settings, b Budget) (Evaluator, error) {
@@ -118,7 +121,7 @@ func (g *grebeEvaluator) Evaluate(pos domain.Position, _ *engine.MET, s Settings
 		v.turn()
 		return v, nil
 	case hasDice(&pos):
-		moves, err := g.plays(pos, tier, nil)
+		moves, err := g.plays(pos, tier, nil, false)
 		if s.Candidates > 0 && len(moves) > s.Candidates {
 			moves = moves[:s.Candidates]
 		}
@@ -138,13 +141,24 @@ func (g *grebeEvaluator) EvaluatePlays(pos domain.Position, _ *engine.MET, s Set
 	if len(plays) == 0 {
 		return nil, errors.New("analyst: no play to evaluate")
 	}
-	return g.plays(pos, tier, plays)
+	return g.plays(pos, tier, plays, false)
+}
+
+func (g *grebeEvaluator) RankPlays(pos domain.Position, _ *engine.MET, s Settings) ([]domain.CheckerMove, error) {
+	tier, err := grebeTierNamed(s.Level)
+	if err != nil {
+		return nil, err
+	}
+	if !hasDice(&pos) {
+		return nil, fmt.Errorf("analyst: plays need dice, got %v", pos.Dice)
+	}
+	return g.plays(pos, tier, nil, true)
 }
 
 // plays values the plays of pos the tier searches, best first, or only the
 // named ones when there are any. The plays its filter leaves at 0 ply are left
-// out: their equity compares with no searched one's.
-func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []string) ([]domain.CheckerMove, error) {
+// out unless all is set: their equity compares with no searched one's.
+func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []string, all bool) ([]domain.CheckerMove, error) {
 	p, err := grebePosition(&pos)
 	if err != nil {
 		return nil, err
@@ -178,14 +192,17 @@ func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []str
 	var moves []domain.CheckerMove
 	for _, c := range found {
 		notation := notations[before.after(c.Moves)]
-		if c.Ply == 0 || (named != nil && !wanted[notation]) {
+		searched := c.Ply > 0 || tier == grebe.Instant
+		if (!searched && !all) || (named != nil && !wanted[notation]) {
 			continue
 		}
 		m := domain.CheckerMove{
 			Index: len(moves), Move: notation, Equity: float64(c.CubefulEquity),
 			AnalysisEngine: GrebeIdentity.Version, AnalysisDepth: tier.Name(),
 		}
-		if len(moves) > 0 {
+		if !searched {
+			m.AnalysisDepth = grebe.Instant.Name()
+		} else if len(moves) > 0 {
 			loss := moves[0].Equity - m.Equity
 			m.EquityError = &loss
 		}
@@ -201,15 +218,14 @@ func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []str
 func grebePosition(pos *domain.Position) (grebe.Position, error) {
 	p, err := grebe.FromDomain(pos)
 	if errors.Is(err, grebe.ErrOutOfRange) {
-		return p, Refusal{ReasonRange, fmt.Errorf("%w: choose %s", err, gammonnet.Identity.Name)}
+		return p, Refusal{ReasonRange, err}
 	}
 	return p, grebeRefusal(err)
 }
 
 // cube is the cube decision of the player on roll at pos, before the dice, the
-// same at every tier. Where that player may not double there is none: the verdict
-// is no double, and the double is worth no more. A refused beaver comes with the
-// facts, which do not depend on it.
+// same at every tier but Instant. Where that player may not double there is
+// none: the verdict is no double, and the double is worth no more.
 func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, error) {
 	p, err := grebePosition(&pos)
 	if err != nil {
@@ -226,20 +242,22 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 		return Verdict{}, refuse("", "Grebe: no equity referential at score %v", pos.Score)
 	}
 
-	d, may, err := g.Cube(&p)
+	decide := g.Cube
+	if tier == grebe.Instant {
+		decide = g.InstantCube
+	}
+	d, may, err := decide(&p)
 	if err != nil {
 		return Verdict{}, grebeRefusal(err)
+	}
+	if may && pos.IsMoney() && pos.HasBeaver == 1 {
+		d = d.UnderBeaver()
 	}
 	noDouble, take, pass := float64(d.NoDouble), float64(d.DoubleTake), float64(d.DoublePass)
 	facts := chancesOf(d.Probs)
 	probs := [board.NumOutputs]float32(d.Probs)
 	cubelessNoDouble, cubelessDouble := scale.CubelessEquities(&probs, state)
 	facts.CubelessEquity = cubelessNoDouble
-	// The opponent beavers exactly when the doubled cube is worth less than
-	// nothing to the doubler; otherwise the rule changes no answer.
-	if may && pos.IsMoney() && pos.HasBeaver == 1 && take < 0 {
-		return Verdict{PreRoll: &facts}, refuse(ReasonBeaver, "Grebe does not know the beaver, and the opponent would beaver a double here: choose %s", gammonnet.Identity.Name)
-	}
 	best := max(noDouble, math.Min(take, pass))
 
 	v := Verdict{PreRoll: &facts, Cube: &domain.DoublingCubeAnalysis{

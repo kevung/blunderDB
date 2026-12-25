@@ -5,6 +5,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 )
 
@@ -27,12 +28,13 @@ func (d *Database) ListMETs() ([]*domain.MatchEquityTable, error) {
 	return mets.Overview(context.Background(), d.store, "")
 }
 
-// SetCurrentMET makes the table id current, or the built-in one for 0. No
+// SetCurrentMET is mets.SetCurrent: the built-in table for 0, a refusal for any
+// other one no engine of this build values a score with. No
 // analysis is rewritten: only what the comparisons retain changes.
 func (d *Database) SetCurrentMET(id int64) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return d.store.MatchEquityTables().SetCurrent(context.Background(), "", id)
+	return mets.SetCurrent(context.Background(), d.store, "", id, analyst.UsesLibraryTable())
 }
 
 // AnalysisMETStatus says which table the position's analysis was valued with

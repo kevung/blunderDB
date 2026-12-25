@@ -16,7 +16,8 @@ import (
 //
 // Grebe's levels are names, "Quick" and "Smart": they rank as the depth their
 // checker plays are searched at in contact, 1 and 2 plies, so that a bare
-// 0-ply of another engine does not hide them in a merged view.
+// 0-ply of another engine does not hide them in a merged view. "Instant" is its
+// 0-ply, which is shown and never stored.
 //
 // The rank is monotonic in strength: plies first, then XG's book and
 // rollouts (which XG itself numbers above every ply), then an explicit
@@ -79,6 +80,8 @@ func AnalysisDepthText(label string) string {
 
 func namedDepth(label string) (plies int, named bool) {
 	switch strings.ToLower(strings.TrimSpace(label)) {
+	case "instant":
+		return 0, true
 	case "quick":
 		return 1, true
 	case "smart":

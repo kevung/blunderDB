@@ -3,7 +3,7 @@
 // domain.AnalysisDepthRank and domain.AnalysisDepthText. The stored label itself never changes.
 
 /** @type {Record<string, number>} */
-const NAMED_LEVELS = { Quick: 1, Smart: 2 };
+const NAMED_LEVELS = { Instant: 0, Quick: 1, Smart: 2 };
 
 /**
  * The ply of a depth label ("2-ply"), or the rank of a named level; -1 when there is none.
