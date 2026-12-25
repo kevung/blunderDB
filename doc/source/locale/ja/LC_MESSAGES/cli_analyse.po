@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:53+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -29,9 +29,9 @@ msgstr "analyze — 分析の補完"
 
 #: ../../source/cli_analyse.rst:9
 msgid ""
-"Écrit une analyse de Grebe, ou de gammonNet, pour chaque position qui "
-"n'en a aucune — le rattrapage d'une bibliothèque constituée avant que "
-"cette fonctionnalité existe (`ADR-0013 "
+"Écrit une analyse de Grebe pour chaque position qui n'en a aucune — le "
+"rattrapage d'une bibliothèque constituée avant que cette fonctionnalité "
+"existe (`ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
 "fill-gaps-an-imported-analysis-is-never-overwritten.md>`__, `ADR-0015 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0015-blunderdb-"
@@ -43,7 +43,7 @@ msgid ""
 "trois formes différentes de la même opération, pas trois logiques "
 "distinctes (voir :ref:`headless`)."
 msgstr ""
-"解析を一つも持たないポジションごとに Grebe または gammonNet "
+"解析を一つも持たないポジションごとに Grebe "
 "の解析を書き込みます——この機能が存在する前に構築されたライブラリを追いつかせるための補完です（\\ `ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
 "fill-gaps-an-imported-analysis-is-never-overwritten.md>`__\\ 、\\ "
@@ -54,11 +54,11 @@ msgstr ""
 "``/v1/gammonnet.analyzeMissing`` "
 "と同じ操作です——同じ操作の三つの異なる形であって、三つの別々のロジックではありません（:ref:`headless` を参照）。"
 
-#: ../../source/cli_analyse.rst:23 ../../source/cli_analyse.rst:240
-#: ../../source/cli_analyse.rst:302 ../../source/cli_analyse.rst:343
-#: ../../source/cli_analyse.rst:373 ../../source/cli_analyse.rst:405
-#: ../../source/cli_analyse.rst:457 ../../source/cli_analyse.rst:506
-#: ../../source/cli_analyse.rst:565 ../../source/cli_analyse.rst:692
+#: ../../source/cli_analyse.rst:23 ../../source/cli_analyse.rst:243
+#: ../../source/cli_analyse.rst:305 ../../source/cli_analyse.rst:346
+#: ../../source/cli_analyse.rst:376 ../../source/cli_analyse.rst:408
+#: ../../source/cli_analyse.rst:464 ../../source/cli_analyse.rst:514
+#: ../../source/cli_analyse.rst:571 ../../source/cli_analyse.rst:698
 msgid "**Options:**"
 msgstr "**オプション：**"
 
@@ -68,40 +68,25 @@ msgstr "``--db`` — データベース（必須）。"
 
 #: ../../source/cli_analyse.rst:26
 msgid ""
-"``--engine`` — Moteur d'analyse : ``Grebe`` (défaut) ou ``gammonNet``. "
-"Sans ``--engine``, une option que seul gammonNet possède le choisit : "
-"``--ply``, ``--prune-k``, un ``--level`` ``0-ply``, ``3-ply`` ou "
-"``4-ply`` et ``--compare``. Avec ``--rollout``, le moteur qui joue les "
-"parties (défaut : ``gammonNet``)."
+"``--engine`` — Moteur d'analyse, et moteur qui joue les parties avec "
+"``--rollout`` : ``Grebe``, le seul."
+msgstr "``--engine`` — 解析エンジン、および ``--rollout`` でゲームをプレイするエンジン：``Grebe`` のみ。"
+
+#: ../../source/cli_analyse.rst:28
+msgid ""
+"``--level`` — Niveau du moteur : ``1-ply`` (Quick) ou ``2-ply`` (Smart, "
+"défaut) ; avec ``--compare``, aussi ``0-ply``."
 msgstr ""
-"``--engine`` — 解析エンジン：``Grebe``\\ （デフォルト）または ``gammonNet``\\ "
-"。``--engine`` を省略した場合、gammonNet "
-"だけが持つオプション（``--ply``、``--prune-k``、``0-ply``・``3-ply``・``4-ply`` の "
-"``--level``、``--compare``）がそれを選びます。``--rollout`` "
-"を付けた場合は、ゲームをプレイするエンジンです（デフォルト：``gammonNet``）。"
+"``--level`` — エンジンのレベル：``1-ply``\\ （Quick）または ``2-ply``\\ "
+"（Smart、デフォルト）。``--compare`` を付けると ``0-ply`` も指定できます。"
 
 #: ../../source/cli_analyse.rst:30
 msgid ""
-"``--level`` — Niveau du moteur : ``1-ply`` (Quick) ou ``2-ply`` (Smart, "
-"défaut) pour Grebe ; pour gammonNet, une profondeur telle que ``2-ply``, "
-"à la place de ``--ply``."
-msgstr ""
-"``--level`` — エンジンのレベル。Grebe では ``1-ply``\\ （Quick）または ``2-ply``\\ "
-"（Smart、デフォルト）、gammonNet では ``--ply`` の代わりに ``2-ply`` のような深さ。"
+"``--ply`` — La même chose par la profondeur, ``1`` ou ``2``, à la place "
+"de ``--level``."
+msgstr "``--ply`` — 同じことを深さで指定します。``1`` または ``2`` で、``--level`` の代わりに使います。"
 
-#: ../../source/cli_analyse.rst:33
-msgid ""
-"``--ply`` — Profondeur de recherche de gammonNet (défaut: 2, le paramètre"
-" canonique)."
-msgstr "``--ply`` — gammonNet の探索深さ（デフォルト：2、標準パラメータ）。"
-
-#: ../../source/cli_analyse.rst:34
-msgid ""
-"``--prune-k`` — Largeur d'élagage de gammonNet (défaut: 12, le paramètre "
-"canonique)."
-msgstr "``--prune-k`` — gammonNet の枝刈りの幅（デフォルト：12、標準パラメータ）。"
-
-#: ../../source/cli_analyse.rst:35
+#: ../../source/cli_analyse.rst:32
 msgid ""
 "``--candidates`` — Nombre de coups candidats conservés par décision de "
 "déplacement (défaut: 10) ; un coup joué est toujours évalué et conservé."
@@ -109,7 +94,7 @@ msgstr ""
 "``--candidates`` — "
 "チェッカープレイの判断ごとに保持する候補手の数（デフォルト：10）。実際に指された手は常に評価され、保持されます。"
 
-#: ../../source/cli_analyse.rst:37
+#: ../../source/cli_analyse.rst:34
 msgid ""
 "``--jobs`` — Nombre de positions analysées en parallèle (défaut: le "
 "nombre de cœurs de la machine). Quand il reste moins de positions que de "
@@ -120,7 +105,7 @@ msgstr ""
 "並列に分析するポジションの数（デフォルト：マシンのコア数）。ポジションの残りがコア数より少ないとき（短いマッチ、バッチの終盤）は、各探索が空いているコアに分散されます。結果は"
 " 1 ビットも変わりません。"
 
-#: ../../source/cli_analyse.rst:41
+#: ../../source/cli_analyse.rst:38
 msgid ""
 "``--match``, ``--tournament``, ``--position`` — Restreignent le lot aux "
 "positions de ces matchs, des matchs de ces tournois, ou à ces positions "
@@ -130,21 +115,19 @@ msgstr ""
 "``--match``、``--tournament``、``--position`` — "
 "バッチを、これらのマッチの局面、これらのトーナメントのマッチの局面、またはこれらの局面（カンマ区切りの識別子）に限定します。既定ではライブラリ全体です。"
 
-#: ../../source/cli_analyse.rst:44
+#: ../../source/cli_analyse.rst:41
 msgid ""
 "``--others`` — Analyse aussi les positions qu'une autre source a "
 "analysées et que le moteur n'a pas."
 msgstr "``--others`` — 他のソースが解析済みでエンジンが解析していない局面も解析します。"
 
-#: ../../source/cli_analyse.rst:46
+#: ../../source/cli_analyse.rst:43
 msgid ""
-"``--compare`` — **N'écrit rien** : compare gammonNet aux analyses "
-"importées au lieu de combler des trous (voir plus bas)."
-msgstr ""
-"``--compare`` — **何も書かない**\\ ：穴を埋めるのではなく、gammonNet をインポート済みの解析と比較する\\ "
-"（下記参照）。"
+"``--compare`` — **N'écrit rien** : compare Grebe aux analyses importées "
+"au lieu de combler des trous (voir plus bas)."
+msgstr "``--compare`` — **何も書かない**\\ ：穴を埋めるのではなく、Grebe をインポート済みの解析と比較します（下記参照）。"
 
-#: ../../source/cli_analyse.rst:48
+#: ../../source/cli_analyse.rst:45
 msgid ""
 "``--stale`` — Réanalyse les positions dont l'analyse par le moteur choisi"
 " est périmée — écrite par une version antérieure du moteur, ou à un autre"
@@ -156,13 +139,13 @@ msgstr ""
 "欠けている部分を埋める代わりに、選んだエンジンによる解析が古くなっているポジション（エンジンの以前のバージョンで書き込まれたもの、または要求されたレベルと異なるレベルのもの）を再解析します。XG、GNUbg、BGBlitz"
 " の解析も持つポジションには一切手を加えません。範囲と組み合わせられます。"
 
-#: ../../source/cli_analyse.rst:52
+#: ../../source/cli_analyse.rst:49
 msgid ""
 "``--limit`` — Avec ``--compare``, s'arrête après ce nombre de positions "
 "(0 = toutes)."
 msgstr "``--limit`` — ``--compare`` と併用\\ ：この数の局面で打ち切る\\ （0 はすべて）。"
 
-#: ../../source/cli_analyse.rst:54
+#: ../../source/cli_analyse.rst:51
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut, avec la progression) "
 "ou ``json`` (un seul document récapitulatif, imprimé à la fin)."
@@ -170,13 +153,13 @@ msgstr ""
 "``--format`` — 出力フォーマット：\\ ``text``\\ （デフォルト、進捗表示付き）または\\ ``json``\\ "
 "（最後に出力される1つの要約文書）。"
 
-#: ../../source/cli_analyse.rst:56
+#: ../../source/cli_analyse.rst:53
 msgid ""
 "``--rollout`` — Fait un rollout des positions que choisit ``--query`` au "
 "lieu de combler des trous (voir plus bas)."
 msgstr "``--rollout`` — 欠けた解析を補う代わりに、\\ ``--query`` が選ぶ局面のロールアウトを行います（後述）。"
 
-#: ../../source/cli_analyse.rst:58
+#: ../../source/cli_analyse.rst:55
 msgid ""
 "``--query`` — Restreint le lot, ou ``--rollout``, aux positions que "
 "trouve une recherche (``search --query-help``) ; sans cette option, "
@@ -187,30 +170,38 @@ msgstr ""
 "help``）が見つける局面に限定します。このオプションがなければすべてが対象で、空の検索は拒否されます。``--match``、``--tournament``、``--position``、``--query``"
 " のうち同時に指定できるのは一つだけです。"
 
-#: ../../source/cli_analyse.rst:63
+#: ../../source/cli_analyse.rst:60
 msgid ""
-"**Choisir le moteur** (``--engine``). Les analyses de gammonNet et de "
-"Grebe sont deux sources distinctes : sur une même position, chacune est "
-"périmée et remplacée seule, et ``--stale`` ne réanalyse que celles du "
-"moteur choisi. Grebe règle sa profondeur par ``--level`` et n'a pas de "
-"largeur d'élagage : ``--ply`` et ``--prune-k`` sont refusés avec lui, "
-"comme ``--compare``, qui reste sur gammonNet. Il refuse un score de match"
-" quand la bibliothèque utilise une autre table que Kazaross-XG2, en "
-"partie d'argent avec beaver la décision de videau où l'adversaire "
-"répondrait par un beaver, et un videau au-delà de 64 ou un match presque "
-"joué. Sans ``--engine``, gammonNet évalue ces positions, sous son nom, et"
-" le bilan les compte à part ; avec ``--engine Grebe``, elles sont "
-"refusées et comptées par motif."
+"**Le moteur et ses niveaux.** Grebe est le seul moteur d'analyse. Son "
+"1-ply (Quick) va à 2 plis en course et pour le videau ; son 2-ply (Smart)"
+" y va partout. Un 0-ply est une réponse instantanée, que le lot "
+"n'enregistre pas et refuse. gammonNet, le moteur des versions "
+"précédentes, ne fait plus d'analyse : les siennes restent dans la "
+"bibliothèque, et ``--engine gammonNet`` est refusé, comme ``--prune-k``, "
+"l'élagage qui lui était propre. Grebe refuse un match presque joué ; ces "
+"positions sont comptées refusées."
 msgstr ""
-"**エンジンの選択**\\ （``--engine``\\ ）。gammonNet と Grebe "
-"の解析は別々の二つのソースである。同じポジションの上でも、それぞれが単独で古くなり、単独で置き換えられ、\\ ``--stale`` "
-"は選んだエンジンの解析だけをやり直す。Grebe は深さを ``--level`` で指定し、枝刈りの幅を持たないため、\\ ``--ply`` "
-"と ``--prune-k`` は Grebe では拒否される。gammonNet 専用の ``--compare`` も同様である。ライブラリが"
-" Kazaross-XG2 以外の表を使っている場合のマッチスコア、ビーバーありのマネーゲームで相手がビーバーで応じるキューブ判断、64 "
-"を超えるキューブ、ほぼ決着した試合を拒否する。\\ ``--engine`` なしでは gammonNet "
-"がこれらのポジションを自分の名前で評価し、集計は別に数える。\\ ``--engine Grebe`` では拒否され、理由別に数えられる。"
+"**エンジンとそのレベル。** Grebe が唯一の解析エンジンです。その 1-ply（Quick）はレースとキューブでは 2 ply "
+"まで読み、2-ply（Smart）はすべてを 2 ply で読みます。0-ply "
+"は即座に返る答えで、バッチはこれを記録せず、拒否します。以前のバージョンのエンジンだった gammonNet "
+"は、もう解析を行いません。その解析はライブラリに残り、``--engine gammonNet`` は、gammonNet 固有だった枝刈りの "
+"``--prune-k`` と同様に拒否されます。Grebe はほぼ決着した試合を拒否し、これらの局面は拒否として数えられます。"
 
-#: ../../source/cli_analyse.rst:75
+#: ../../source/cli_analyse.rst:68
+msgid ""
+"**La table d'équité.** Grebe valorise tout score de match avec Kazaross-"
+"XG2, quelle que soit la table courante de la bibliothèque (voir "
+":ref:`cli_met`). Sous une autre table, le bilan compte les positions "
+"concernées (``built_in_met``) et rappelle qu'elles sont hors des "
+"statistiques, avec leur match ; ``met --use 0`` puis ``analyze --others``"
+" les y ramènent."
+msgstr ""
+"**エクイティ表。** Grebe は、ライブラリの現在のテーブルにかかわらず、すべてのマッチスコアを Kazaross-XG2 "
+"で評価します（:ref:`cli_met` "
+"を参照）。別のテーブルの下では、結果は該当する局面の数（``built_in_met``）を数え、それらがマッチとともに統計から除外されることを示します。``met"
+" --use 0`` に続けて ``analyze --others`` を実行すると、それらは統計に戻ります。"
+
+#: ../../source/cli_analyse.rst:74
 msgid ""
 "**Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un "
 "match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a"
@@ -227,7 +218,7 @@ msgstr ""
 "エンジンの順位づけと比較され、その差が PR "
 "とそのほかすべての指標に反映されます。指された手はマッチの手のテーブル、すなわち取り込み時に書かれたものから来ます。ファイルが解析を持っていたかどうかによらず、推測されることはありません。"
 
-#: ../../source/cli_analyse.rst:84
+#: ../../source/cli_analyse.rst:83
 msgid ""
 "Une base analysée avec une version antérieure à celle-ci n'a pas besoin "
 "d'être réévaluée : :ref:`repair <cli_repair>` recalcule les colonnes à "
@@ -236,7 +227,7 @@ msgstr ""
 "本バージョンより前に解析したデータベースを評価し直す必要はありません。:ref:`repair <cli_repair>` "
 "が既存のデータから列を計算し直し、それらのマッチに PR を取り戻します。"
 
-#: ../../source/cli_analyse.rst:88
+#: ../../source/cli_analyse.rst:87
 msgid ""
 "**Une portée plus étroite.** Avec les identifiants qu'affiche ``list``, "
 "ou une recherche, le lot ne parcourt que ces positions : même règle du "
@@ -254,7 +245,7 @@ msgstr ""
 " はライブラリ全体を読むため、範囲の指定を拒否します。 空で指定した範囲（``--match "
 "\"\"``）は、ライブラリに存在しないマッチ、トーナメント、局面と同様に拒否されます。ライブラリ全体を意味するのは、オプションを指定しない場合だけです。"
 
-#: ../../source/cli_analyse.rst:98
+#: ../../source/cli_analyse.rst:97
 msgid ""
 "**À côté d'une autre source** (``--others``). Le trou s'élargit à toute "
 "position que le moteur n'a pas analysée lui-même. Son analyse est une "
@@ -263,26 +254,43 @@ msgid ""
 "joué, l'analyse ajoutée le note, et la décision entre dans le PR. Une "
 "position dont l'analyse mêle plusieurs moteurs sans dire ce que chacun a "
 "dit, comme les anciennes versions l'écrivaient, reste telle quelle : le "
-"bilan la compte refusée, à part (``refused_mixed``). Une position évaluée"
-" sous une autre table d'équité que celle du moteur est laissée de côté."
+"bilan la compte refusée, à part (``refused_mixed``). Une position qu'une "
+"autre source que gammonNet a évaluée sous une autre table d'équité que "
+"celle du moteur est laissée de côté."
 msgstr ""
 "**他のソースに加えて** "
 "(``--others``)。空白は、エンジン自身が解析していないすべての局面に広がります。エンジンの解析は別個のソースとして扱われ、もう一方は残り、キューブでも駒の手でも統計が読むのはそちらです。もう一方に実際の手が載っていなかった場合は、追加された解析がその手を評価し、その判断は"
 " PR "
-"に算入されます。旧バージョンが書き込んだような、複数のエンジンの解析が混在し、どのエンジンが何を示したか分からない局面は、そのまま残され、結果では拒否として別に数えられます（``refused_mixed``）。エンジンとは別のエクイティ表で評価された局面は対象から外されます。"
+"に算入されます。旧バージョンが書き込んだような、複数のエンジンの解析が混在し、どのエンジンが何を示したか分からない局面は、そのまま残され、結果では拒否として別に数えられます（``refused_mixed``）。gammonNet"
+" 以外のソースがエンジンとは別のエクイティ表で評価した局面は対象から外されます。"
 
-#: ../../source/cli_analyse.rst:108
+#: ../../source/cli_analyse.rst:107
+msgid ""
+"Devant gammonNet, Grebe passe en premier : les statistiques lisent alors "
+"son analyse, et celle de gammonNet reste à côté. Ce changement ne se fait"
+" qu'avec ``--others``, jamais par le lot ordinaire ni par ``--stale``."
+msgstr ""
+"gammonNet の解析がある場合、Grebe が先頭に来ます。統計はその Grebe の解析を読み、gammonNet "
+"の解析は並んで残ります。この切り替えは ``--others`` を付けたときだけ行われ、通常のバッチや ``--stale`` "
+"では決して行われません。"
+
+#: ../../source/cli_analyse.rst:111
 msgid ""
 "**Les erreurs jouées.** Le bilan compte, parmi les positions évaluées, "
 "celles où une décision jouée coûte au moins le seuil *Erreur* de la "
 "bibliothèque ; ``--format json`` en donne la liste "
-"(``error_position_ids``), même après une interruption."
+"(``error_position_ids``), même après une interruption. Le document JSON "
+"porte aussi ``engine``, ``level`` (le nom du niveau enregistré, par "
+"exemple ``Smart``), ``candidates``, ``jobs`` et les comptes "
+"``evaluated``, ``refused``, ``failed``, ``no_move`` et ``built_in_met``."
 msgstr ""
 "**指した手のエラー。** 集計は、評価された局面のうち、指した判断のコストがライブラリの\\ *エラー*\\ "
 "しきい値以上のものを数えます。``--format json`` はその一覧 (``error_position_ids``) "
-"を返し、中断後でも得られます。"
+"を返し、中断後でも得られます。JSON ドキュメントには ``engine``、``level``\\ （記録されたレベル名。たとえば "
+"``Smart``）、``candidates``、``jobs``、および件数 "
+"``evaluated``、``refused``、``failed``、``no_move``、``built_in_met`` も含まれます。"
 
-#: ../../source/cli_analyse.rst:113
+#: ../../source/cli_analyse.rst:118
 msgid ""
 "**Le parallélisme** (``--jobs``). Les positions d'un lot sont "
 "indépendantes — aucune recherche n'informe la suivante — donc elles sont "
@@ -299,13 +307,13 @@ msgstr ""
 "はマシンを他の用途のために空けておきます。キャンセルは影響を受けません：Ctrl-C "
 "は新しいポジションに入る前にバッチを停止し、すでに計算済みのものはすべて書き込まれます。"
 
-#: ../../source/cli_analyse.rst:121
+#: ../../source/cli_analyse.rst:126
 msgid ""
 "**La règle du trou** (`ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
 "fill-gaps-an-imported-analysis-is-never-overwritten.md>`__). Une position"
-" portant déjà une analyse — XG, GNUbg, BGBlitz, ou un précédent passage "
-"de Grebe ou de gammonNet — n'est jamais touchée, quel que soit le moteur "
+" portant déjà une analyse — XG, GNUbg, BGBlitz, gammonNet ou un précédent"
+" passage de Grebe — n'est jamais touchée, quel que soit le moteur "
 "manquant, sauf si ``--others`` le demande. Seule une position **sans "
 "aucune** analyse est écrite. La commande peut donc être relancée à tout "
 "moment sans risque, et interrompue proprement : Ctrl-C annule sans rien "
@@ -317,60 +325,55 @@ msgstr ""
 "**穴のルール**\\ （\\ `ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
 "fill-gaps-an-imported-analysis-is-never-overwritten.md>`__\\ ）。 "
-"すでに分析を持つポジション——XG、GNUbg、BGBlitz、あるいは以前の Grebe または gammonNet "
-"の実行によるもの——は、\\ ``--others`` "
-"が求める場合を除き、どのエンジンの分析が欠けていようと決して触られません。書き込まれるのは\\ **分析を一つも持たない**\\ "
-"ポジションだけです。したがってこのコマンドは危険なくいつでも再実行でき、きれいに中断できます：Ctrl-C "
+"すでに分析を持つポジション——XG、GNUbg、BGBlitz、gammonNet、あるいは以前の Grebe の実行によるもの——は、\\ "
+"``--others`` が求める場合を除き、どのエンジンの分析が欠けていようと決して触られません。書き込まれるのは\\ "
+"**分析を一つも持たない**\\ ポジションだけです。したがってこのコマンドは危険なくいつでも再実行でき、きれいに中断できます：Ctrl-C "
 "は書き込み済みの内容を一切失わずに中止し、次回の実行は前回が止まった正確にその場所から再開します——「分析のないポジション」は起動のたびに再計算されるため、ジャーナルは一切不要です。"
 
-#: ../../source/cli_analyse.rst:130
+#: ../../source/cli_analyse.rst:135
 msgid "**Exemple:**"
 msgstr "**例：**"
 
-#: ../../source/cli_analyse.rst:151
+#: ../../source/cli_analyse.rst:156
 msgid ""
 "**Rollouts en lot** (``--rollout``). Chaque position que choisit "
 "``--query`` est jouée par un :ref:`rollout <cli_rollout>`, l'une après "
 "l'autre sur tous les cœurs, et le rollout est enregistré à côté de son "
 "analyse, jamais à sa place. La valeur est un préréglage — ``fast`` (216 "
 "parties tronquées à 7) ou ``standard`` (1296 parties tronquées à 11) — ou"
-" des réglages libres : un préréglage facultatif, puis ``engine=``, "
-"``games=``, ``min-games=``, ``truncation=``, ``jsd=``, ``ply=``, "
-"``candidates=``, ``seed=``, séparés par des virgules. Une position qui "
-"porte déjà un rollout aux mêmes réglages est sautée : une exécution "
-"interrompue par Ctrl-C reprend là où elle s'est arrêtée, la position en "
-"cours étant abandonnée entière. Une position que seul un rollout analyse "
-"est trouvée par la recherche à travers lui ; une position déjà analysée "
-"garde les colonnes de son analyse."
+" des réglages libres : un préréglage facultatif, puis ``games=``, ``min-"
+"games=``, ``truncation=``, ``jsd=``, ``ply=``, ``candidates=``, "
+"``seed=``, séparés par des virgules. Une position qui porte déjà un "
+"rollout aux mêmes réglages est sautée : une exécution interrompue par "
+"Ctrl-C reprend là où elle s'est arrêtée, la position en cours étant "
+"abandonnée entière. Une position que seul un rollout analyse est trouvée "
+"par la recherche à travers lui ; une position déjà analysée garde les "
+"colonnes de son analyse."
 msgstr ""
 "**バッチロールアウト**\\ （\\ ``--rollout``\\ ）。\\ ``--query`` が選んだ各局面は\\ "
 ":ref:`ロールアウト <cli_rollout>`\\ "
 "でプレイされ、すべてのコアで一つずつ順に処理されます。ロールアウトは解析の隣に記録され、解析の代わりになることはありません。値はプリセット（\\ "
 "``fast``\\ （216 ゲーム、7 で打ち切り）または ``standard``\\ （1296 ゲーム、11 "
-"で打ち切り））か、自由な設定（任意のプリセットに続けて ``engine=``\\ 、\\ ``games=``\\ 、\\ ``min-"
-"games=``\\ 、\\ ``truncation=``\\ 、\\ ``jsd=``\\ 、\\ ``ply=``\\ 、\\ "
-"``candidates=``\\ 、\\ ``seed=`` "
-"をカンマ区切りで指定）です。同じ設定のロールアウトをすでに持つ局面はスキップされます。Ctrl-C "
+"で打ち切り））か、自由な設定（任意のプリセットに続けて ``games=``\\ 、\\ ``min-games=``\\ 、\\ "
+"``truncation=``\\ 、\\ ``jsd=``\\ 、\\ ``ply=``\\ 、\\ ``candidates=``\\ 、\\"
+" ``seed=`` をカンマ区切りで指定）です。同じ設定のロールアウトをすでに持つ局面はスキップされます。Ctrl-C "
 "で中断した実行は止まったところから再開し、処理中の局面は丸ごと破棄されます。ロールアウトだけが解析した局面は検索でそのロールアウトを通じて見つかり、すでに解析済みの局面はその解析の列を保ちます。"
 
-#: ../../source/cli_analyse.rst:172
-msgid "``--compare`` : **que vaut gammonNet sur votre bibliothèque ?**"
-msgstr "``--compare``\\ ：\\ **あなたのライブラリで gammonNet はどれだけのものか**"
+#: ../../source/cli_analyse.rst:176
+msgid "``--compare`` : **Grebe et vos analyses importées**"
+msgstr "``--compare``：**Grebe とインポート済みの解析**"
 
-#: ../../source/cli_analyse.rst:174
+#: ../../source/cli_analyse.rst:178
 msgid ""
-"La précision du moteur est mesurée ailleurs contre des corpus de "
-"référence et contre la table de bearoff exacte. Aucune de ces mesures ne "
-"répond à la question qu'un utilisateur se pose vraiment, qui porte sur "
-"**ses** positions : sur les matchs importés d'XG, où le moteur embarqué "
-"est-il en désaccord avec l'analyse venue du fichier, et que coûterait ce "
-"désaccord ?"
+"La commande compare le moteur aux analyses importées de **vos** positions"
+" : sur les matchs importés d'XG, où le moteur embarqué est-il en "
+"désaccord avec l'analyse venue du fichier, et que coûterait ce désaccord "
+"?"
 msgstr ""
-"エンジンの精度は、参照コーパスと正確なベアオフ表に対して別の場所で測定されている。しかしそのどちらも、利用者が実際に抱いている問い——\\ "
-"**自分の**\\ 局面についての問い——には答えない\\ ：XG "
-"からインポートしたマッチにおいて、組み込みエンジンはファイルに付いてきた解析とどこで食い違い、その食い違いは何を犠牲にするのか。"
+"このコマンドは、エンジンを\\ **あなたの**\\ 局面のインポート済み解析と比較します。XG "
+"からインポートしたマッチで、組み込みエンジンはファイルに付いてきた解析とどこで食い違い、その食い違いは何を犠牲にするのでしょうか。"
 
-#: ../../source/cli_analyse.rst:180
+#: ../../source/cli_analyse.rst:182
 msgid ""
 "``--compare`` répond, et **n'écrit rien**. Ce n'est pas une précaution "
 "mais l'intérêt de la commande : l'ADR-0013 protège inconditionnellement "
@@ -380,11 +383,11 @@ msgstr ""
 "``--compare`` はそれに答え、\\ **何も書かない**\\ 。これは用心ではなくコマンドの要点である\\ ：ADR-0013 "
 "はインポートされた解析を無条件に守るので、この比較は絶対に上書きされたくないライブラリの上でこそ実行できる。"
 
-#: ../../source/cli_analyse.rst:185
+#: ../../source/cli_analyse.rst:187
 msgid "Le compte rendu donne :"
 msgstr "報告が与えるもの\\ ："
 
-#: ../../source/cli_analyse.rst:187
+#: ../../source/cli_analyse.rst:189
 msgid ""
 "le **taux d'accord** sur la meilleure réponse, séparé entre coups de "
 "pions et décisions de videau — les deux n'ont rien à voir et un taux "
@@ -393,44 +396,40 @@ msgstr ""
 "最善手の\\ **一致率**\\ "
 "。チェッカープレイとキューブ判断を分けて示す——両者は無関係であり、単一の率ではどちらが崩れているかが隠れてしまう\\ ；"
 
-#: ../../source/cli_analyse.rst:190
+#: ../../source/cli_analyse.rst:192
 msgid ""
 "le **coût du désaccord**, tarifé sur l'échelle de l'analyse importée : ce"
-" que le coup préféré par gammonNet vaut *selon le moteur importé*, moins "
-"ce que vaut son propre meilleur coup. Ce sens est le seul que les deux "
+" que le coup préféré par Grebe vaut *selon le moteur importé*, moins ce "
+"que vaut son propre meilleur coup. Ce sens est le seul que les deux "
 "moteurs puissent chiffrer ensemble ; tarifer un désaccord deux fois "
 "inviterait à lire le plus petit des deux nombres ;"
 msgstr ""
-"**食い違いの代償**\\ 。インポートされた解析自身の尺度で値を付ける\\ ：gammonNet が選ぶ手が\\ "
-"*インポート元のエンジンによれば*\\ "
+"**食い違いの代償**\\ 。インポートされた解析自身の尺度で値を付ける\\ ：Grebe が選ぶ手が\\ *インポート元のエンジンによれば*\\"
+" "
 "どれだけの価値か、そこからそのエンジン自身の最善手の価値を引いたもの。この向きだけが両エンジンで共通に値付けできる。食い違いを二度値付けすれば、小さいほうの数字を読む誘惑を招く\\"
 " ；"
 
-#: ../../source/cli_analyse.rst:195
+#: ../../source/cli_analyse.rst:197
 msgid ""
 "la ventilation **par phase de partie**, qui est ce qui dit *où* les "
 "désaccords se concentrent ;"
 msgstr "**ゲームの段階ごと**\\ の内訳。食い違いが\\ *どこに*\\ 集まっているかを語るのはこれである\\ ；"
 
-#: ../../source/cli_analyse.rst:197
+#: ../../source/cli_analyse.rst:199
 msgid "les dix désaccords les plus coûteux, position par position."
 msgstr "最も代償の大きい十件の食い違いを、局面ごとに。"
 
-#: ../../source/cli_analyse.rst:199
+#: ../../source/cli_analyse.rst:201
 #, no-python-format
 msgid ""
-"Deux moteurs écrivent le même coup différemment — XG note « 13/7 » là où "
-"gammonNet écrit « 13/8 8/7 », les frappes sont marquées d'un côté et pas "
-"de l'autre, la répétition est parfois condensée en « (2) ». Ces "
+"Deux moteurs écrivent parfois le même coup différemment : « 13/7 » chez "
+"l'un, « 13/8 8/7 » chez l'autre, les frappes sont marquées d'un côté et "
+"pas de l'autre, la répétition est parfois condensée en « (2) ». Ces "
 "différences sont du dialecte et non du désaccord : la comparaison ramène "
-"les deux notations à une forme canonique avant de les comparer. Sans "
-"cela, un corpus de test affichait 78,8 % d'accord au lieu de 93,2 % — "
-"quinze points de faux désaccords."
+"les deux notations à une forme canonique avant de les comparer."
 msgstr ""
-"二つのエンジンは同じ手を違うように書く——XG が「13/7」と書くところを gammonNet は「13/8 "
-"8/7」と書き、ヒットは一方では印が付き他方では付かず、繰り返しは「(2)」に縮められることもある。これらは方言であって食い違いではない\\ "
-"：比較は両方の記法を正準形に直してから突き合わせる。それをしないと、あるテストコーパスは 93,2 % ではなく 78,8 % "
-"の一致を示した——十五ポイントの偽の食い違いである。"
+"二つのエンジンは、同じ手を違うように書くことがあります。一方は「13/7」、他方は「13/8 "
+"8/7」と書き、ヒットは一方では印が付き他方では付かず、繰り返しは「(2)」に縮められることもあります。これらは方言であって食い違いではありません：比較は両方の記法を正準形に直してから突き合わせます。"
 
 #: ../../source/cli_analyse.rst:207
 msgid ""
@@ -441,55 +440,69 @@ msgstr ""
 "インポート元のエンジンが\\ **挙げていない**\\ 手は、その尺度で値付けできない\\ "
 "：でっち上げた代償ではなく、代償ゼロの食い違いとして数える。"
 
-#: ../../source/cli_analyse.rst:225
+#: ../../source/cli_analyse.rst:219
+msgid ""
+"Sans ``--level``, la comparaison se fait en 2-ply ; sans ``--limit``, "
+"elle parcourt toute la bibliothèque. Le document JSON nomme le moteur et "
+"le niveau comparés (``engine``, ``level``) ; chaque désaccord de "
+"``worst`` porte la réponse importée (``stored``) et le moteur qui l'a "
+"écrite (``engine``), la réponse de Grebe (``computed``) et son coût "
+"(``cost``)."
+msgstr ""
+"``--level`` がなければ比較は 2-ply で行われ、``--limit`` がなければライブラリ全体を走査します。JSON "
+"ドキュメントには比較したエンジンとレベル（``engine``、``level``）が記され、``worst`` "
+"の各食い違いには、インポートされた答え（``stored``）とそれを書いたエンジン（``engine``）、Grebe "
+"の答え（``computed``）とそのコスト（``cost``）が含まれます。"
+
+#: ../../source/cli_analyse.rst:228
 msgid "rollout — Rollout d'une position"
 msgstr "rollout — 局面のロールアウト"
 
-#: ../../source/cli_analyse.rst:227
+#: ../../source/cli_analyse.rst:230
 msgid ""
-"Joue une position un grand nombre de fois avec gammonNet ou Grebe, pour "
-"trancher ce qu'une recherche ne tranche pas : deux coups à quelques "
-"millièmes, ou une décision de videau où le modèle hésite. Avec des dés, "
-"ce sont ses coups qui sont joués (les meilleurs à la profondeur du "
-"rollout, au moins 2 ply, ou ceux nommés par ``--move``) ; sans dés, sa "
-"décision de videau (Pas de double et Double/Prend ; Double/Passe vaut +1 "
-"exactement). La position vient d'un XGID ou d'un OGID, ou d'une base "
-"(``--db`` et ``--id``) ; sans ``--store``, rien n'est enregistré."
+"Joue une position un grand nombre de fois avec Grebe, pour trancher ce "
+"qu'une recherche ne tranche pas : deux coups à quelques millièmes, ou une"
+" décision de videau où le modèle hésite. Avec des dés, ce sont ses coups "
+"qui sont joués (les meilleurs à la profondeur du rollout, au moins 2 ply,"
+" ou ceux nommés par ``--move``) ; sans dés, sa décision de videau (Pas de"
+" double et Double/Prend ; Double/Passe vaut +1 exactement). La position "
+"vient d'un XGID ou d'un OGID, ou d'une base (``--db`` et ``--id``) ; sans"
+" ``--store``, rien n'est enregistré."
 msgstr ""
-"gammonNet または Grebe "
-"で局面を何度も繰り返しプレイし、探索では決着がつかないもの、つまり差が数千分の一ほどの二つの手や、モデルが迷うキューブ判断を決着させます。ダイスありの場合はその手がプレイされ（ロールアウトの深さでの最善手で少なくとも"
-" 2 ply、または ``--move`` で指定した手）、ダイスなしの場合はそのキューブ判断（ノーダブルとダブル/テイク。ダブル/パスはちょうど"
-" +1）がプレイされます。局面は XGID または OGID、あるいはデータベース（\\ ``--db`` と ``--id``\\ "
-"）から取得され、\\ ``--store`` がなければ何も記録されません。"
+"Grebe "
+"で局面を何度も繰り返しプレイし、探索では決着がつかないもの、つまり差が数千分の一ほどの二つの手や、モデルが迷うキューブ判断を決着させます。ダイスありの場合は"
+" Grebe の手がプレイされ（ロールアウトの深さでの最善手で少なくとも 2 ply、または ``--move`` "
+"で指定した手）、ダイスなしの場合はそのキューブ判断（ノーダブルとダブル/テイク。ダブル/パスはちょうど +1）がプレイされます。局面は XGID "
+"または OGID、あるいはデータベース（\\ ``--db`` と ``--id``\\ ）から取得され、\\ ``--store`` "
+"がなければ何も記録されません。"
 
-#: ../../source/cli_analyse.rst:242
+#: ../../source/cli_analyse.rst:245
 msgid ""
-"``--engine`` — Moteur qui joue les parties : ``gammonNet`` (défaut) ou "
-"``Grebe``. Les rollouts des deux moteurs s'enregistrent côte à côte. "
-"Grebe va de 0 à 2 plis (``--ply``) et refuse un videau au-delà de 64 ou "
-"un match presque joué. Les deux comptent un score de match avec la table "
-"Kazaross-XG2."
+"``--engine`` — Moteur qui joue les parties : ``Grebe``, le seul. Il va de"
+" 0 à 2 plis (``--ply``), refuse un match presque joué et compte un score "
+"de match avec la table Kazaross-XG2. Un rollout que gammonNet a joué dans"
+" une version précédente se lit encore (``--list``), sans être prolongé."
 msgstr ""
-"``--engine`` — ゲームをプレイするエンジン：``gammonNet``\\ （デフォルト）または ``Grebe``\\ "
-"。二つのエンジンのロールアウトは並べて記録されます。Grebe は 0 から 2 ply まで（``--ply``\\ ）で、64 "
-"を超えるキューブやほぼ決着した試合は拒否します。どちらも Kazaross-XG2 の表でマッチスコアを数えます。"
+"``--engine`` — ゲームをプレイするエンジン：``Grebe`` のみ。0 から 2 ply "
+"まで（``--ply``）プレイし、ほぼ決着した試合は拒否し、マッチスコアは Kazaross-XG2 の表で数えます。以前のバージョンで "
+"gammonNet がプレイしたロールアウトは引き続き読めます（``--list``）が、延長はされません。"
 
-#: ../../source/cli_analyse.rst:246
+#: ../../source/cli_analyse.rst:249
 msgid ""
 "``--preset`` — Réglage de départ : ``fast`` (défaut : 216 parties "
 "tronquées à 7 demi-coups, arrêt à JSD 3 après 108) ou ``standard`` (1296 "
 "parties tronquées à 11, arrêt à JSD 3 après 324). Les deux jouent à 0 ply"
-" — le réseau seul, pour les coups, le videau et les feuilles —, sauf que "
-"Grebe joue toujours le videau et les feuilles à 1 ply au moins ; ``--ply "
-"1`` ou plus joue plus profond, pour un temps plusieurs fois plus long. "
-"Les options suivantes remplacent le préréglage une à une."
+" — le réseau seul — pour les coups ; le videau et les feuilles se jouent "
+"toujours à 1 ply au moins ; ``--ply 1`` ou plus joue plus profond, pour "
+"un temps plusieurs fois plus long. Les options suivantes remplacent le "
+"préréglage une à une."
 msgstr ""
-"``--preset`` — 初期設定：``fast``\\\\ （既定：7 ハーフムーブで打ち切る 216 ゲーム、108 ゲーム後に JSD "
-"3 で停止）または ``standard``\\\\ （11 で打ち切る 1296 ゲーム、324 ゲーム後に JSD 3 で停止）。どちらも 0"
-" ply でプレイします。つまり手、キューブ、末端のすべてでネットワークだけを使います。ただし Grebe は、キューブと末端を常に 1 ply "
-"以上でプレイします。\\ ``--ply 1`` 以上ではより深くプレイし、時間は数倍かかります。以降のオプションが一つずつこれを上書きします。"
+"``--preset`` — 初期設定：``fast``\\ （既定：7 ハーフムーブで打ち切る 216 ゲーム、108 ゲーム後に JSD 3 "
+"で停止）または ``standard``\\ （11 で打ち切る 1296 ゲーム、324 ゲーム後に JSD 3 で停止）。どちらも手については"
+" 0 ply、つまりネットワークだけでプレイします。キューブと末端は常に 1 ply 以上でプレイします。``--ply 1`` "
+"以上ではより深くプレイし、時間は数倍かかります。以降のオプションが一つずつこれを上書きします。"
 
-#: ../../source/cli_analyse.rst:253
+#: ../../source/cli_analyse.rst:256
 msgid ""
 "``--games``, ``--min-games``, ``--truncation``, ``--jsd``, ``--ply``, "
 "``--candidates`` — Les paramètres du rollout (``--truncation 0`` joue "
@@ -500,36 +513,36 @@ msgstr ""
 "ロールアウトのパラメータ（``--truncation 0`` は各ゲームを最後までプレイし、``--jsd 0`` "
 "は終了前には決して停止しません）。"
 
-#: ../../source/cli_analyse.rst:256
+#: ../../source/cli_analyse.rst:259
 msgid "``--move`` — Un coup à jouer, en notation blunderDB (répétable)."
 msgstr "``--move`` — プレイする手を blunderDB 表記で指定します（繰り返し指定可）。"
 
-#: ../../source/cli_analyse.rst:257
+#: ../../source/cli_analyse.rst:260
 msgid ""
 "``--seed`` — Graine des dés, fixe par défaut : la même commande donne les"
 " mêmes nombres."
 msgstr "``--seed`` — ダイスのシード。既定では固定で、同じコマンドは同じ数列を返します。"
 
-#: ../../source/cli_analyse.rst:259
+#: ../../source/cli_analyse.rst:262
 msgid ""
 "``--jobs`` — Parties jouées en parallèle (défaut : une par cœur) ; seul "
 "le temps change."
 msgstr "``--jobs`` — 並列でプレイするゲーム数（既定：コアごとに一つ）。変わるのは所要時間だけです。"
 
-#: ../../source/cli_analyse.rst:261 ../../source/cli_analyse.rst:407
-#: ../../source/cli_analyse.rst:459 ../../source/cli_analyse.rst:508
+#: ../../source/cli_analyse.rst:264 ../../source/cli_analyse.rst:410
+#: ../../source/cli_analyse.rst:466 ../../source/cli_analyse.rst:516
 msgid ""
 "``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : "
 "``text``)."
 msgstr "``--format``\\ — 出力形式。``text`` または ``json``\\ （既定：``text``\\ ）。"
 
-#: ../../source/cli_analyse.rst:262
+#: ../../source/cli_analyse.rst:265
 msgid ""
 "``--db``, ``--id`` — La base et l'identifiant de la position à jouer, à "
 "la place d'un XGID."
 msgstr "``--db``\\ 、\\ ``--id`` — XGID の代わりに、プレイする局面のデータベースと識別子。"
 
-#: ../../source/cli_analyse.rst:264
+#: ../../source/cli_analyse.rst:267
 msgid ""
 "``--store`` — Enregistre le rollout terminé sur la position, comme une "
 "seconde analyse portant ses propres réglages, à côté de l'analyse "
@@ -540,13 +553,13 @@ msgstr ""
 "``--store`` — "
 "完了したロールアウトを、独自の設定を持つ第二の分析として、インポートまたは評価された分析の横にポジションへ記録します。それを置き換えることはありません。中断されたロールアウトは記録されません。同じ設定の二つのロールアウトでは長い方の系列が残り、別の設定のロールアウトは横に追加されます。"
 
-#: ../../source/cli_analyse.rst:269
+#: ../../source/cli_analyse.rst:272
 msgid ""
 "``--list`` — Affiche les rollouts enregistrés sur la position, du plus "
 "récent au plus ancien, au lieu d'en jouer un."
 msgstr "``--list`` — ロールアウトを実行する代わりに、そのポジションに保存されたロールアウトを新しい順に表示します。"
 
-#: ../../source/cli_analyse.rst:272
+#: ../../source/cli_analyse.rst:275
 msgid ""
 "Tous les candidats jouent les mêmes dés, la chance de chaque lancer est "
 "retirée du résultat de chaque partie (réduction de variance), les deux "
@@ -562,19 +575,19 @@ msgstr ""
 "区間、プレイしたゲーム数、JSD（差の標準偏差で表した最善手との差）が示されます。キューブはゲーム中にプレイされるため、順位は絶対エクイティよりも信頼できます。Ctrl-C"
 " を押すと、終了したゲームで確立された結果が表示されます。"
 
-#: ../../source/cli_analyse.rst:281 ../../source/cli_analyse.rst:317
-#: ../../source/cli_analyse.rst:347 ../../source/cli_analyse.rst:379
-#: ../../source/cli_analyse.rst:427 ../../source/cli_analyse.rst:478
-#: ../../source/cli_analyse.rst:532 ../../source/cli_analyse.rst:580
-#: ../../source/cli_analyse.rst:649 ../../source/cli_analyse.rst:713
+#: ../../source/cli_analyse.rst:284 ../../source/cli_analyse.rst:320
+#: ../../source/cli_analyse.rst:350 ../../source/cli_analyse.rst:382
+#: ../../source/cli_analyse.rst:434 ../../source/cli_analyse.rst:485
+#: ../../source/cli_analyse.rst:538 ../../source/cli_analyse.rst:586
+#: ../../source/cli_analyse.rst:655 ../../source/cli_analyse.rst:719
 msgid "**Exemples:**"
 msgstr "**例：**"
 
-#: ../../source/cli_analyse.rst:292
+#: ../../source/cli_analyse.rst:295
 msgid "epc — Calculatrice EPC"
 msgstr "epc — EPC 計算機"
 
-#: ../../source/cli_analyse.rst:294
+#: ../../source/cli_analyse.rst:297
 msgid ""
 "Calcule l'Effective Pip Count, la probabilité de gain et le verdict de "
 "videau money d'une position de sortie donnée par XGID ou par OGID "
@@ -584,12 +597,12 @@ msgstr ""
 "XGID または OGID（OpenGammon）で与えられたベアオフ局面について、Effective Pip "
 "Count、勝率、マネーゲームのキューブ判断を計算します。純粋な計算であり、データベースファイルは一切関わりません。"
 
-#: ../../source/cli_analyse.rst:304 ../../source/cli_analyse.rst:345
-#: ../../source/cli_analyse.rst:377
+#: ../../source/cli_analyse.rst:307 ../../source/cli_analyse.rst:348
+#: ../../source/cli_analyse.rst:380
 msgid "``--format`` — Format de sortie: ``text`` ou ``json`` (défaut: ``text``)."
 msgstr "``--format`` — 出力フォーマット：\\ ``text`` または ``json``\\ （デフォルト：\\ ``text``\\ ）。"
 
-#: ../../source/cli_analyse.rst:305
+#: ../../source/cli_analyse.rst:308
 msgid ""
 "``--bearoff-ts`` — Base bearoff two-sided optionnelle (``.bd``) "
 "élargissant la base intégrée TS-06-06 (également lue depuis la variable "
@@ -600,7 +613,7 @@ msgstr ""
 " ``BLUNDERDB_TS_PATH`` "
 "からも読まれます）。有効なもののうち最も広いデータベースが優先されます。無効なファイルは警告のうえ無視されます。"
 
-#: ../../source/cli_analyse.rst:310
+#: ../../source/cli_analyse.rst:313
 msgid ""
 "**Régimes.** Dans le domaine couvert par la base two-sided, la "
 "probabilité de gain et l'analyse money du videau (cubeless, ND, D/T, D/P,"
@@ -619,11 +632,11 @@ msgstr ""
 "-race-win-chances-are-read-or-convolved-cube-verdicts-are-never-"
 "estimated.md>`__ を参照）。"
 
-#: ../../source/cli_analyse.rst:330
+#: ../../source/cli_analyse.rst:333
 msgid "gnubgid — ID GNUbg"
 msgstr "gnubgid — GNUbg ID"
 
-#: ../../source/cli_analyse.rst:332
+#: ../../source/cli_analyse.rst:335
 msgid ""
 "Écrit l'identifiant que GNU Backgammon affiche pour une position donnée "
 "par XGID ou par OGID : l'**ID de position** (le plateau, vu du côté du "
@@ -638,11 +651,11 @@ msgstr ""
 "がコピーするのと同じようにコロンで連結します。純粋な計算で、データベースファイルは関与しません。マッチの長さとスコアは、XGID "
 "と同様に、局面が持つ残りポイント数から導かれます。"
 
-#: ../../source/cli_analyse.rst:357
+#: ../../source/cli_analyse.rst:360
 msgid "arkid — ArkID"
 msgstr "arkid — ArkID"
 
-#: ../../source/cli_analyse.rst:359
+#: ../../source/cli_analyse.rst:362
 msgid ""
 "Écrit l'**ArkID** d'une position donnée par XGID, par OGID ou par ArkID :"
 " la notation textuelle de blunderDB, lisible et prononçable "
@@ -663,13 +676,13 @@ msgstr ""
 "個のチェッカーがある位置です。引数として渡された ArkID "
 "は、どちらの形式でも正規形で返されます。純粋な計算であり、データベースファイルは関与しません。"
 
-#: ../../source/cli_analyse.rst:375
+#: ../../source/cli_analyse.rst:378
 msgid ""
 "``--expanded`` — Écrit la forme développée : tous les pions du joueur au "
 "trait, puis tous ceux de l'adversaire."
 msgstr "``--expanded`` — 展開形を出力します。手番側のすべてのチェッカー、続いて相手のすべてのチェッカーの順です。"
 
-#: ../../source/cli_analyse.rst:387
+#: ../../source/cli_analyse.rst:390
 msgid ""
 "Les commandes qui prennent une position en argument (``epc``, ``rolls``, "
 "``scoremap``, ``cubematrix``, ``rollout``, ``gnubgid``) acceptent aussi "
@@ -680,11 +693,11 @@ msgstr ""
 "``cubematrix``\\ 、\\ ``rollout``\\ 、\\ ``gnubgid``\\ )は ArkID も受け付けます。\\ "
 "``capture``\\ と\\ ``search``\\ は\\ ``--format arkid``\\ で ArkID を出力します。"
 
-#: ../../source/cli_analyse.rst:394
+#: ../../source/cli_analyse.rst:397
 msgid "cubematrix — Matrice du videau"
 msgstr "cubematrix — キューブ判断のマトリクス"
 
-#: ../../source/cli_analyse.rst:396
+#: ../../source/cli_analyse.rst:399
 msgid ""
 "Donne le verdict de videau d'une position à **tous les scores** d'un "
 "match : pour chaque case *away × away*, si la position se double et si "
@@ -695,32 +708,23 @@ msgstr ""
 "の各セルについて、ダブルすべきか、テイクすべきかを返します。純粋な計算であり、データベースは開かれません。局面は XGID または "
 "OGID（OpenGammon）で渡します。"
 
-#: ../../source/cli_analyse.rst:408
+#: ../../source/cli_analyse.rst:411
 msgid ""
 "``--match-length`` — Longueur du match que la grille couvre, de 1 à 25 "
 "(défaut : 7)."
 msgstr "``--match-length``\\ — グリッドが覆うマッチ長。1 から 25 まで（既定：7）。"
 
-#: ../../source/cli_analyse.rst:410
-msgid ""
-"``--ply`` — Profondeur de recherche de chaque case, ``0`` ou ``2`` "
-"(défaut : 2)."
-msgstr "``--ply``\\ — 各セルの探索深さ。``0`` または ``2``\\ （既定：2）。"
+#: ../../source/cli_analyse.rst:413 ../../source/cli_analyse.rst:469
+msgid "``--ply`` — Profondeur de recherche de chaque case, de 0 à 2 (défaut : 2)."
+msgstr "``--ply``\\ — 各セルの探索深さ。0 から 2 まで（既定：2）。"
 
-#: ../../source/cli_analyse.rst:412 ../../source/cli_analyse.rst:463
-#: ../../source/cli_analyse.rst:510
-msgid ""
-"``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage"
-" (défaut : 12)."
-msgstr "``--prune-k``\\ — 枝刈りネットワークが残す候補手の数（既定：12）。"
-
-#: ../../source/cli_analyse.rst:414
+#: ../../source/cli_analyse.rst:415
 msgid ""
 "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur). La "
 "grille est identique quelle que soit la valeur ; seul le temps change."
 msgstr "``--jobs``\\ — 並列に走らせる探索の数（既定：コアあたり 1 つ）。値によらずグリッドは同一で、変わるのは時間だけです。"
 
-#: ../../source/cli_analyse.rst:417
+#: ../../source/cli_analyse.rst:418
 msgid ""
 "Le score propre à la position est ignoré — la grille le remplace — mais "
 "son **videau** est conservé : la question posée est « à quel score "
@@ -732,14 +736,28 @@ msgstr ""
 "*この*\\ "
 "キューブを回すか」です。テイクまたはパス(提示されたキューブ)は、ダブルをかけた側の判断として、ダブル前のキューブで読まれます。グリッドは全体がクロフォード後のものです。"
 
-#: ../../source/cli_analyse.rst:423
+#: ../../source/cli_analyse.rst:424
 msgid ""
 "Chaque case est une recherche à part entière, parce que le moteur tient "
 "compte du score : une seule recherche relue à travers des équités de "
 "match différentes serait fausse exactement là où le score compte."
 msgstr "エンジンはスコアを考慮するため、各セルはそれぞれ独立した探索です。ひとつの探索を異なるマッチ・エクイティで読み替えると、まさにスコアが効くところで誤った答えになります。"
 
-#: ../../source/cli_analyse.rst:437
+#: ../../source/cli_analyse.rst:428
+msgid ""
+"Une case marquée ``*`` (``\"searched\": true`` en JSON) est une sortie de"
+" pions courte, six pions au plus par camp, dont la valeur vient d'une "
+"recherche et non de la table exacte de sortie : la grille demanderait une"
+" table par score, de 23 à 92 Mo chacune. L'évaluation de la position à ce"
+" seul score lit la table exacte, et les deux peuvent différer. "
+"``scoremap`` marque ses cases de même."
+msgstr ""
+"``*`` の付いたセル（JSON では ``\"searched\": true``）は短いベアオフ（各陣営のチェッカー 6 "
+"個以下）で、その値は正確なベアオフ表ではなく探索から得られたものです。グリッドには、スコアごとにそれぞれ 23〜92 MB "
+"のテーブルが必要になるからです。この 1 つのスコアでの局面の評価は正確な表を読むため、両者は異なることがあります。``scoremap`` "
+"もセルに同じように印を付けます。"
+
+#: ../../source/cli_analyse.rst:444
 msgid ""
 "Sortie ``text`` : une grille dont les lignes sont les points restant à "
 "faire au joueur au trait, les colonnes ceux de l'adversaire, puis la "
@@ -749,11 +767,11 @@ msgstr ""
 "``text``\\ 出力：行が手番側の残り必要点、列が相手の残り必要点であるグリッドに続き、``ND`` / ``DT`` / ``DP`` /"
 " ``TG`` の凡例と、評価できなかった各セルの理由が並びます。"
 
-#: ../../source/cli_analyse.rst:444
+#: ../../source/cli_analyse.rst:451
 msgid "scoremap — Carte des scores"
 msgstr "scoremap — スコアマップ"
 
-#: ../../source/cli_analyse.rst:446
+#: ../../source/cli_analyse.rst:453
 msgid ""
 "Généralise la :ref:`matrice du videau <cli_cubematrix>` : donne la "
 "**meilleure décision** d'une position à tous les scores d'un match. Avec "
@@ -767,21 +785,23 @@ msgstr ""
 "の各セルには最善手、そのエクイティ、次善手、そして両者の差が入ります。どのスコアで手が変わるかが分かります。ダイスなしの場合、セルには "
 "``cubematrix`` と同じくキューブ判定が入ります。純粋な計算で、データベースは開きません。"
 
-#: ../../source/cli_analyse.rst:460
+#: ../../source/cli_analyse.rst:467
 msgid ""
 "``--match-length`` — Longueur du match, toute valeur impaire de 3 à 15 "
 "(défaut : 9)."
 msgstr "``--match-length``\\ — マッチの長さ。3 から 15 までの任意の奇数（既定：9）。"
 
-#: ../../source/cli_analyse.rst:462
-msgid "``--ply`` — Profondeur de recherche de chaque case, de 0 à 2 (défaut : 2)."
-msgstr "``--ply``\\ — 各セルの探索深さ。0 から 2 まで（既定：2）。"
+#: ../../source/cli_analyse.rst:470 ../../source/cli_analyse.rst:518
+msgid ""
+"``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage"
+" (défaut : 12)."
+msgstr "``--prune-k``\\ — 枝刈りネットワークが残す候補手の数（既定：12）。"
 
-#: ../../source/cli_analyse.rst:465 ../../source/cli_analyse.rst:512
+#: ../../source/cli_analyse.rst:472 ../../source/cli_analyse.rst:520
 msgid "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur)."
 msgstr "``--jobs``\\ — 並列に走らせる探索の数（既定：コアあたり 1 つ）。"
 
-#: ../../source/cli_analyse.rst:467
+#: ../../source/cli_analyse.rst:474
 msgid ""
 "Le score de la position est remplacé par la grille ; son **videau** est "
 "conservé. Une case où ce videau ne peut pas se trouver — il supposerait "
@@ -801,19 +821,20 @@ msgstr ""
 "``true``、テキストでは ``C``）。キューブのセルは ``cubematrix`` "
 "と同じくクロフォード後のままです。クロフォードゲーム中はキューブが死んでいるためです。エクイティは正規化されています。"
 
-#: ../../source/cli_analyse.rst:488
+#: ../../source/cli_analyse.rst:495
 msgid ""
 "Sortie ``text`` : avec dés, une ligne par case (score, équité, meilleur "
-"coup, écart, deuxième coup) ; sans dés, la grille de ``cubematrix``."
+"coup, écart, deuxième coup) ; sans dés, la grille de ``cubematrix``. Le "
+"``*`` a le même sens que dans ``cubematrix``."
 msgstr ""
 "``text`` 出力：ダイスありでは、セルごとに 1 行（スコア、エクイティ、最善手、差、次善手）。ダイスなしでは ``cubematrix``"
-" のグリッドです。"
+" のグリッドです。``*`` の意味は ``cubematrix`` と同じです。"
 
-#: ../../source/cli_analyse.rst:494
+#: ../../source/cli_analyse.rst:502
 msgid "rolls — Carte des jets"
 msgstr "rolls — 出目マップ"
 
-#: ../../source/cli_analyse.rst:496
+#: ../../source/cli_analyse.rst:504
 msgid ""
 "Donne, pour une position où le joueur au trait n'a pas encore lancé, ce "
 "que fait **chacun des 21 jets** : le meilleur coup, l'équité du joueur "
@@ -827,17 +848,17 @@ msgstr ""
 "**マーケットを失う**\\ かどうかです。純粋な計算で、データベースは開かず、ポジションは XGID または OGID "
 "で渡します。ポジションのダイスは無視されます。"
 
-#: ../../source/cli_analyse.rst:509
+#: ../../source/cli_analyse.rst:517
 msgid "``--ply`` — Profondeur de recherche de chaque jet, de 0 à 2 (défaut : 2)."
 msgstr "``--ply``\\ — 各出目の探索深さ。0 から 2 まで（既定：2）。"
 
-#: ../../source/cli_analyse.rst:513
+#: ../../source/cli_analyse.rst:521
 msgid ""
 "``--roll`` — Joue d'abord ce jet (par exemple ``31``) : la carte est "
 "alors celle des réponses de l'adversaire."
 msgstr "``--roll``\\ — まずこの出目（例：\\ ``31``\\ ）をプレイします。マップは相手の応手のものになります。"
 
-#: ../../source/cli_analyse.rst:515
+#: ../../source/cli_analyse.rst:523
 msgid ""
 "``--move`` — Avec ``--roll`` : le coup joué, n'importe quel coup légal, "
 "pas forcément le meilleur ; vide pour un jet qui danse."
@@ -845,37 +866,33 @@ msgstr ""
 "``--move``\\ — ``--roll``\\ "
 "と併用：プレイした手。最善手とは限らず、合法な手なら何でもかまいません。ダンスする出目では空にします。"
 
-#: ../../source/cli_analyse.rst:518
+#: ../../source/cli_analyse.rst:526
 msgid ""
 "L'équité suit l'échelle des autres évaluations : points de money en "
 "money, équité normalisée à un score de match. Le poids d'un jet est 1 sur"
-" 36 pour un double, 2 sur 36 sinon. La moyenne pondérée des 21 lignes, "
-"videau non tourné, est une recherche un ply plus profonde menée avec les "
-"mêmes réglages : à ``--ply 0`` ou ``1``, l'équité de la position à 1 ou 2"
-" ply, que la carte décompose jet par jet ; à ``--ply 2``, une recherche à"
-" 3 ply avec les filtres du 2 ply, qui n'est pas le niveau 3 ply publié du"
-" moteur."
+" 36 pour un double, 2 sur 36 sinon. La moyenne pondérée des 21 lignes est"
+" ce que vaut la position avant le jet, videau non tourné : proche de "
+"l'équité *pas de double* de sa décision de videau, qui est cherchée à "
+"part, sans lui être égale."
 msgstr ""
 "エクイティは他の評価と同じ尺度に従います。マネーゲームではマネーのポイント、マッチではスコアに対して正規化したエクイティです。出目の重みは、ゾロ目なら"
-" 36 分の 1、それ以外は 36 分の 2 です。21 行の加重平均（キューブは回さない）は、同じ設定で 1 "
-"プライ深く行う探索です。``--ply 0`` または ``1`` では 1 または 2 "
-"プライでのポジションのエクイティで、マップはこれを出目ごとに分解します。``--ply 2`` では 2 プライのフィルタを用いた 3 "
-"プライの探索で、エンジンが公開している 3 プライのレベルではありません。"
+" 36 分の 1、それ以外は 36 分の 2 です。21 "
+"行の加重平均は、キューブを回す前の、出目を振る前のポジションの価値です。そのキューブ判断の\\ *ノーダブル*\\ "
+"エクイティに近い値ですが、等しくはありません。そちらは別に探索されます。"
 
-#: ../../source/cli_analyse.rst:526
+#: ../../source/cli_analyse.rst:532
 msgid ""
 "Un jet **perd le marché** quand, après ce jet et le meilleur coup, un "
 "double du joueur serait refusé : la décision de videau du joueur, lue sur"
 " la position que l'adversaire va lancer, est « double, passe » ou « trop "
-"bon ». Cette décision est cherchée un ply moins profond que le jet. La "
-"colonne est vide quand le joueur n'a pas accès au videau (videau adverse,"
-" partie Crawford)."
+"bon ». Le modèle de videau la tire des chances du meilleur coup, sans "
+"autre recherche. La colonne est vide quand le joueur n'a pas accès au "
+"videau (videau adverse, partie Crawford)."
 msgstr ""
 "出目が\\ **マーケットを失う**\\ "
-"のは、その出目と最善手の後に、プレイヤーのダブルが拒否されるときです。相手がこれから振るポジションで読んだプレイヤーのキューブ判断が「ダブル／パス」または「良すぎる」になる場合です。この判断は出目より"
-" 1 プライ浅く探索します。プレイヤーがキューブを使えないとき（相手のキューブ、クロフォードゲーム）、この列は空です。"
+"のは、その出目と最善手の後に、プレイヤーのダブルが拒否されるときです。相手がこれから振るポジションで読んだプレイヤーのキューブ判断が「ダブル／パス」または「良すぎる」になる場合です。このキューブ判断は、最善手の確率からキューブモデルが探索を加えずに導きます。プレイヤーがキューブを使えないとき（相手のキューブ、クロフォードゲーム）、この列は空です。"
 
-#: ../../source/cli_analyse.rst:542
+#: ../../source/cli_analyse.rst:548
 msgid ""
 "Sortie ``text`` : une ligne par jet (jet, poids sur 36, équité, marché "
 "``kept`` / ``lost``, meilleur coup), puis la moyenne."
@@ -883,18 +900,18 @@ msgstr ""
 "``text`` 出力：出目ごとに 1 行（出目、36 分の重み、エクイティ、マーケット ``kept`` / "
 "``lost``、最善手）、続いて平均です。"
 
-#: ../../source/cli_analyse.rst:545
+#: ../../source/cli_analyse.rst:551
 msgid ""
 "La commande ne calcule que la carte demandée : le processus s'arrête avec"
 " sa réponse, et le précalcul en fond des réponses, propre à l'application"
 " de bureau, n'y aurait rien à servir."
 msgstr "このコマンドは要求されたマップだけを計算します。プロセスは応答とともに終了するため、デスクトップアプリケーション固有のバックグラウンドでの応手の事前計算は、ここでは提供する対象がありません。"
 
-#: ../../source/cli_analyse.rst:550
+#: ../../source/cli_analyse.rst:556
 msgid "capture — Position depuis une capture d'écran"
 msgstr "capture — スクリーンショットからの局面"
 
-#: ../../source/cli_analyse.rst:552
+#: ../../source/cli_analyse.rst:558
 msgid ""
 "Lit la position que montre une capture d'écran d'un plateau eXtreme "
 "Gammon (thème par défaut) : pions, barre, pions sortis (ce qui manque à "
@@ -911,7 +928,7 @@ msgstr ""
 "画面（3840×2160）より大きい画像は、読み取りの前に縮小されます。スコアは読み取りません。読み取りで判断できないものは疑義として一覧表示され、推測されることはありません。隠れた矢印、XG"
 " が横に並べて描く 5 個を超える積み上げ、判読できないダイスなどです。"
 
-#: ../../source/cli_analyse.rst:567
+#: ../../source/cli_analyse.rst:573
 msgid ""
 "``--format`` — Format de sortie : ``text``, ``json``, ``xgid`` ou "
 "``arkid`` (défaut : ``text``)."
@@ -919,13 +936,13 @@ msgstr ""
 "``--format`` — 出力形式:\\ ``text``\\ 、\\ ``json``\\ 、\\ ``xgid``\\ または\\ "
 "``arkid``\\ (既定:\\ ``text``\\ )。"
 
-#: ../../source/cli_analyse.rst:568
+#: ../../source/cli_analyse.rst:574
 msgid ""
 "``--db`` et ``--save`` — Enregistre la position dans la base comme "
 "position individuelle."
 msgstr "``--db`` と ``--save`` — 局面を個別の局面としてデータベースに保存します。"
 
-#: ../../source/cli_analyse.rst:570
+#: ../../source/cli_analyse.rst:576
 msgid ""
 "``--score`` — Le score, que la capture ne montre pas : ``money``, ou les "
 "scores Away des deux joueurs, celui du joueur 1 (en bas) d'abord, par "
@@ -934,13 +951,13 @@ msgstr ""
 "``--score`` — キャプチャに写らないスコア。\\ ``money``\\ "
 "、または両プレイヤーのアウェイスコアで、プレイヤー1（下側）を先に書きます。例: ``2a/5a``"
 
-#: ../../source/cli_analyse.rst:573
+#: ../../source/cli_analyse.rst:579
 msgid ""
 "``--turn`` — Le camp au trait, ``1`` (en bas) ou ``2`` (en haut), quand "
 "aucun dé ne le montre."
 msgstr "``--turn`` — ダイスが写っていないときの手番。\\ ``1``\\ （下側）または ``2``\\ （上側）。"
 
-#: ../../source/cli_analyse.rst:575
+#: ../../source/cli_analyse.rst:581
 msgid ""
 "``--force`` — Enregistre malgré les doutes de la lecture, une fois le "
 "plateau vérifié. Il ne remplace ni ``--score`` ni ``--turn`` : ``--save``"
@@ -951,7 +968,7 @@ msgstr ""
 "``--turn``\\ の代わりにはなりません。スコア、またはダイスがないときの手番が指定されるまで ``--save``\\ "
 "は拒否し、足りないオプションを示します。"
 
-#: ../../source/cli_analyse.rst:589
+#: ../../source/cli_analyse.rst:595
 #, no-python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
@@ -962,11 +979,11 @@ msgstr ""
 "デーモンも同じ読み取りを提供します：``POST /v1/positions.fromImage`` に ``{\"data\": "
 "\"<base64 の画像>\"}`` を渡します。4K 画面より大きい画像は縮小せずに拒否し、同時に読み取る画像は2枚までです。"
 
-#: ../../source/cli_analyse.rst:594
+#: ../../source/cli_analyse.rst:600
 msgid "bearoff — Bases de sortie"
 msgstr "bearoff — ベアオフ・データベース"
 
-#: ../../source/cli_analyse.rst:596
+#: ../../source/cli_analyse.rst:602
 msgid ""
 "Fabrique et gère les bases de bearoff. Rien n'est téléchargé et rien "
 "n'est embarqué : une table est calculée ici et vérifiée contre "
@@ -980,7 +997,7 @@ msgstr ""
 "ベアオフの表はゲームについての算術であって、誰かの局面についてのものではないからです — したがって \\ ``--db``\\  "
 "を取るものはありません。"
 
-#: ../../source/cli_analyse.rst:609
+#: ../../source/cli_analyse.rst:615
 msgid ""
 "Le domaine s'écrit comme sous ``makebearoff`` : ``6x9`` pour la table "
 "two-sided à neuf pions par joueur, ``os8`` pour la table une face à huit "
@@ -989,7 +1006,7 @@ msgstr ""
 "領域は ``makebearoff``\\  と同じ書き方です。1 人あたり 9 個の駒の両面表なら \\ ``6x9``\\ 、八点の片面表なら"
 " \\ ``os8``\\ （\\ ``os``\\  だけなら \\ ``os6``\\  と同じ）。"
 
-#: ../../source/cli_analyse.rst:613
+#: ../../source/cli_analyse.rst:619
 msgid ""
 "Les deux familles ne répondent pas à la même question. Une table **deux "
 "faces** élargit le domaine où la probabilité de gain et le verdict de "
@@ -1000,37 +1017,37 @@ msgstr ""
 "二つの系統は同じ問いに答えるものではありません。**両面** の表は、勝率とキューブ判定が厳密になる範囲を広げます。**片面** の表は、EPC "
 "が黙らずに済む駒の距離を広げます（最大十点）。"
 
-#: ../../source/cli_analyse.rst:618
+#: ../../source/cli_analyse.rst:624
 msgid ""
 "**generate.** Annonce la taille, la mémoire et le temps estimé avant de "
 "commencer, puis affiche le pourcentage et le temps restant mesuré."
 msgstr "**generate.** 開始前に大きさ・必要メモリ・推定時間を示し、そのあと進捗率と実測の残り時間を表示します。"
 
-#: ../../source/cli_analyse.rst:621
+#: ../../source/cli_analyse.rst:627
 msgid "``--ts`` — Domaine deux faces à calculer, par exemple ``6x9``."
 msgstr "``--ts``\\  — 計算する両面領域。例えば \\ ``6x9``\\ 。"
 
-#: ../../source/cli_analyse.rst:622
+#: ../../source/cli_analyse.rst:628
 msgid ""
 "``--os`` — Domaine une face à calculer, en nombre de points : 6 à 12. Un "
 "et un seul des deux est requis."
 msgstr "``--os``\\  — 計算する片面領域を点数で指定します。6 から 12。二つのうち、ちょうど一方が必要です。"
 
-#: ../../source/cli_analyse.rst:624
+#: ../../source/cli_analyse.rst:630
 msgid "``--cores`` — Cœurs à utiliser (défaut : tous sauf un)."
 msgstr "``--cores``\\  — 使うコア数（既定：1 つを除く全部）。"
 
-#: ../../source/cli_analyse.rst:625
+#: ../../source/cli_analyse.rst:631
 msgid ""
 "``--data-dir`` — Où écrire (défaut : le dossier de données de "
 "l'application)."
 msgstr "``--data-dir``\\  — 書き込み先（既定：アプリケーションのデータフォルダー）。"
 
-#: ../../source/cli_analyse.rst:626
+#: ../../source/cli_analyse.rst:632
 msgid "``--quiet`` — Pas de ligne de progression."
 msgstr "``--quiet``\\  — 進捗行を出しません。"
 
-#: ../../source/cli_analyse.rst:628
+#: ../../source/cli_analyse.rst:634
 msgid ""
 "**CTRL-C met en pause.** Le signal est capté : l'état est écrit à côté de"
 " la table et la même commande relancée reprend là où elle s'était "
@@ -1044,7 +1061,7 @@ msgstr ""
 "分の算術は書き留める価値があります。\\ ``bearoff delete``\\  "
 "は待機中の再開を捨てます。一時停止できるのは両面の走査だけです。片面の走査は逐次的で、\\ ``--cores``\\  は役に立ちません。"
 
-#: ../../source/cli_analyse.rst:635
+#: ../../source/cli_analyse.rst:641
 msgid ""
 "**list.** Chiffre chaque domaine — taille, mémoire, temps sur cette "
 "machine — et dit lesquels sont déjà présents, avec leur verdict, et "
@@ -1055,7 +1072,7 @@ msgstr ""
 "どれがすでに存在するか（判定つき）、どれに一時停止中の計算があるかを述べます。スクリプト用には \\ ``--format json``\\ "
 "、推定の前提を変えるには \\ ``--cores``\\  を使います。"
 
-#: ../../source/cli_analyse.rst:640
+#: ../../source/cli_analyse.rst:646
 msgid ""
 "**verify.** Répond ``verified`` (les mêmes octets que la référence), "
 "``unverified`` (bien formée, mais aucune empreinte n'est enregistrée pour"
@@ -1066,7 +1083,7 @@ msgstr ""
 "（形は正しいが、その領域の指紋が登録されていない）、\\ ``corrupt``\\ "
 "（ファイルが自分自身と矛盾する）のいずれかを返します。最後の場合はエラーで終了します。このコマンドはスクリプトに置くために作られています。"
 
-#: ../../source/cli_analyse.rst:645
+#: ../../source/cli_analyse.rst:651
 msgid ""
 "**delete.** Retire la table, la reprise en attente et les débris d'un "
 "calcul mort. Un domaine par défaut est recalculé au prochain lancement de"
@@ -1075,11 +1092,11 @@ msgstr ""
 "**delete.** "
 "表、待機中の再開、死んだ計算の残骸を取り除きます。既定の領域はアプリケーションの次回起動で再計算されますが、より広い領域はされません。"
 
-#: ../../source/cli_analyse.rst:669
+#: ../../source/cli_analyse.rst:675
 msgid "openingbook — Quel coup à ce score ?"
 msgstr "openingbook — このスコアでどの手か"
 
-#: ../../source/cli_analyse.rst:671
+#: ../../source/cli_analyse.rst:677
 msgid ""
 "L'exercice *Ouverture* du panneau Entraînement (voir "
 ":ref:`panneau_entrainement`) en ligne de commande : le coup d'ouverture "
@@ -1093,11 +1110,11 @@ msgstr ""
 "roll）を、内蔵のオープニングブックから出題し、そのブックに照らして判定します。最善手と同等（tied）の手はすべて正解です（:ref:`metrique_livre_ouverture`"
 " を参照）。データベースの読み書きは行いません。"
 
-#: ../../source/cli_analyse.rst:677
+#: ../../source/cli_analyse.rst:683
 msgid "**openingbook status** — Le nombre de lignes du livre et ses scores."
 msgstr "**openingbook status** — ブックの行数とそのスコア。"
 
-#: ../../source/cli_analyse.rst:683
+#: ../../source/cli_analyse.rst:689
 msgid ""
 "**openingbook question** — Tire une question : le jet d'ouverture et le "
 "score, avec le XGID de la position d'ouverture ; avec ``--roll second``, "
@@ -1109,7 +1126,7 @@ msgstr ""
 "とともに示します。``--roll second`` "
 "を付けると、そのスコアでの最善と同等のオープニングの後の局面での返しのロールを、その手と返しの局面の XGID とともに示します。"
 
-#: ../../source/cli_analyse.rst:694
+#: ../../source/cli_analyse.rst:700
 msgid ""
 "``--roll first|second`` — Le jet posé : ``first`` (l'ouverture, par "
 "défaut) ou ``second`` (la réponse)."
@@ -1117,7 +1134,7 @@ msgstr ""
 "``--roll first|second`` — 出題するロール。\\ ``first``\\ （オープニング、既定）または\\ "
 "``second``\\ （返し）。"
 
-#: ../../source/cli_analyse.rst:695
+#: ../../source/cli_analyse.rst:701
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
 "(le répondeur à 4-away, l'ouvreur à 2-away), ``1-2`` (partie Crawford), "
@@ -1127,7 +1144,7 @@ msgstr ""
 "（応答側が4-away、オープナーが2-away）、\\ ``1-2``\\ （クロフォードゲーム）、\\ ``1-1``\\ "
 "（DMP、ダブルマッチポイント）、\\ ``money``\\ 。"
 
-#: ../../source/cli_analyse.rst:697
+#: ../../source/cli_analyse.rst:703
 msgid ""
 "``--opening <liste>``, ``--reply <liste>`` — Jets d'ouverture ou de "
 "réponse à tirer (``31,65``) ; ``--reply`` avec ``--roll second`` "
@@ -1136,21 +1153,21 @@ msgstr ""
 "``--opening <liste>``、``--reply <liste>`` — "
 "出題するオープニングまたは返しのロール（``31,65``）。``--reply`` は ``--roll second`` と併用する場合のみ。"
 
-#: ../../source/cli_analyse.rst:698
+#: ../../source/cli_analyse.rst:704
 msgid "``--seed <n>`` — Tirage reproductible (0 = au hasard)."
 msgstr "``--seed <n>`` — 再現できる抽選（0 = ランダム）。"
 
-#: ../../source/cli_analyse.rst:699
+#: ../../source/cli_analyse.rst:705
 msgid ""
 "``--book <fichier>`` — Un livre ``.jsonl`` ou ``.jsonl.gz`` à la place du"
 " livre embarqué."
 msgstr "``--book <fichier>`` — 内蔵のブックの代わりに ``.jsonl`` または ``.jsonl.gz`` のブックを使います。"
 
-#: ../../source/cli_analyse.rst:700
+#: ../../source/cli_analyse.rst:706
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — 出力形式。"
 
-#: ../../source/cli_analyse.rst:702
+#: ../../source/cli_analyse.rst:708
 #, no-python-format
 msgid ""
 "**openingbook answer** — Juge un coup et affiche chaque candidat contre "
@@ -1183,3 +1200,94 @@ msgstr ""
 #~ "``--query`` — ``--rollout`` "
 #~ "と併用して、プレイする局面を検索のクエリ言語（\\ ``search --query-help``\\"
 #~ " ）で指定します。空の場合はすべて。"
+
+#~ msgid ""
+#~ "``--engine`` — Moteur d'analyse : "
+#~ "``Grebe`` (défaut) ou ``gammonNet``. Sans "
+#~ "``--engine``, une option que seul "
+#~ "gammonNet possède le choisit : "
+#~ "``--ply``, ``--prune-k``, un ``--level`` "
+#~ "``0-ply``, ``3-ply`` ou ``4-ply`` et "
+#~ "``--compare``. Avec ``--rollout``, le moteur"
+#~ " qui joue les parties (défaut : "
+#~ "``gammonNet``)."
+#~ msgstr ""
+#~ "``--engine`` — 解析エンジン：``Grebe``\\ （デフォルト）または "
+#~ "``gammonNet``\\ 。``--engine`` を省略した場合、gammonNet "
+#~ "だけが持つオプション（``--ply``、``--prune-k``、``0-ply``・``3-ply``・``4-ply`` "
+#~ "の ``--level``、``--compare``）がそれを選びます。``--rollout`` "
+#~ "を付けた場合は、ゲームをプレイするエンジンです（デフォルト：``gammonNet``）。"
+
+#~ msgid ""
+#~ "``--ply`` — Profondeur de recherche de"
+#~ " gammonNet (défaut: 2, le paramètre "
+#~ "canonique)."
+#~ msgstr "``--ply`` — gammonNet の探索深さ（デフォルト：2、標準パラメータ）。"
+
+#~ msgid ""
+#~ "``--prune-k`` — Largeur d'élagage de "
+#~ "gammonNet (défaut: 12, le paramètre "
+#~ "canonique)."
+#~ msgstr "``--prune-k`` — gammonNet の枝刈りの幅（デフォルト：12、標準パラメータ）。"
+
+#~ msgid ""
+#~ "**Choisir le moteur** (``--engine``). Les "
+#~ "analyses de gammonNet et de Grebe "
+#~ "sont deux sources distinctes : sur "
+#~ "une même position, chacune est périmée"
+#~ " et remplacée seule, et ``--stale`` "
+#~ "ne réanalyse que celles du moteur "
+#~ "choisi. Grebe règle sa profondeur par"
+#~ " ``--level`` et n'a pas de largeur"
+#~ " d'élagage : ``--ply`` et ``--prune-k`` "
+#~ "sont refusés avec lui, comme "
+#~ "``--compare``, qui reste sur gammonNet. "
+#~ "Il refuse un score de match quand"
+#~ " la bibliothèque utilise une autre "
+#~ "table que Kazaross-XG2, en partie "
+#~ "d'argent avec beaver la décision de "
+#~ "videau où l'adversaire répondrait par un"
+#~ " beaver, et un videau au-delà "
+#~ "de 64 ou un match presque joué."
+#~ " Sans ``--engine``, gammonNet évalue ces"
+#~ " positions, sous son nom, et le "
+#~ "bilan les compte à part ; avec "
+#~ "``--engine Grebe``, elles sont refusées "
+#~ "et comptées par motif."
+#~ msgstr ""
+#~ "**エンジンの選択**\\ （``--engine``\\ ）。gammonNet と "
+#~ "Grebe の解析は別々の二つのソースである。同じポジションの上でも、それぞれが単独で古くなり、単独で置き換えられ、\\ "
+#~ "``--stale`` は選んだエンジンの解析だけをやり直す。Grebe は深さを "
+#~ "``--level`` で指定し、枝刈りの幅を持たないため、\\ ``--ply`` と "
+#~ "``--prune-k`` は Grebe では拒否される。gammonNet 専用の"
+#~ " ``--compare`` も同様である。ライブラリが Kazaross-XG2 "
+#~ "以外の表を使っている場合のマッチスコア、ビーバーありのマネーゲームで相手がビーバーで応じるキューブ判断、64 "
+#~ "を超えるキューブ、ほぼ決着した試合を拒否する。\\ ``--engine`` なしでは "
+#~ "gammonNet がこれらのポジションを自分の名前で評価し、集計は別に数える。\\ ``--engine "
+#~ "Grebe`` では拒否され、理由別に数えられる。"
+
+#~ msgid "``--compare`` : **que vaut gammonNet sur votre bibliothèque ?**"
+#~ msgstr "``--compare``\\ ：\\ **あなたのライブラリで gammonNet はどれだけのものか**"
+
+#~ msgid ""
+#~ "``--engine`` — Moteur qui joue les "
+#~ "parties : ``gammonNet`` (défaut) ou "
+#~ "``Grebe``. Les rollouts des deux moteurs"
+#~ " s'enregistrent côte à côte. Grebe va"
+#~ " de 0 à 2 plis (``--ply``) et"
+#~ " refuse un videau au-delà de 64"
+#~ " ou un match presque joué. Les "
+#~ "deux comptent un score de match "
+#~ "avec la table Kazaross-XG2."
+#~ msgstr ""
+#~ "``--engine`` — ゲームをプレイするエンジン：``gammonNet``\\ "
+#~ "（デフォルト）または ``Grebe``\\ 。二つのエンジンのロールアウトは並べて記録されます。Grebe "
+#~ "は 0 から 2 ply まで（``--ply``\\ ）で、64"
+#~ " を超えるキューブやほぼ決着した試合は拒否します。どちらも Kazaross-XG2 "
+#~ "の表でマッチスコアを数えます。"
+
+#~ msgid ""
+#~ "``--ply`` — Profondeur de recherche de"
+#~ " chaque case, ``0`` ou ``2`` (défaut"
+#~ " : 2)."
+#~ msgstr "``--ply``\\ — 各セルの探索深さ。``0`` または ``2``\\ （既定：2）。"

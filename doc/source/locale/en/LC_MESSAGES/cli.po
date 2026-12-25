@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:27+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: 2026-04-20 17:00+0200\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -478,10 +478,8 @@ msgid "analyze"
 msgstr "analyze"
 
 #: ../../source/cli.rst:1
-msgid ""
-"Écrit une analyse de Grebe, ou de gammonNet, pour chaque position qui "
-"n'en a aucune."
-msgstr "Writes a Grebe or gammonNet analysis for every position that has none."
+msgid "Écrit une analyse de Grebe pour chaque position qui n'en a aucune."
+msgstr "Writes a Grebe analysis for every position that has none."
 
 #: ../../source/cli.rst:1
 msgid "tournament"

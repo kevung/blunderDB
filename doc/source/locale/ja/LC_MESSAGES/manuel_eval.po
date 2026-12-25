@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:39+0100\n"
+"POT-Creation-Date: 2026-12-25 14:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -72,7 +72,7 @@ msgid ""
 "régime et l'attribution du moteur (la profondeur de la dernière "
 "évaluation y figure aussi), puis, à droite, la case *Défi*, deux petites "
 "icônes (*Position de départ*, *Effacer la position*) et le bouton "
-"*Ajouter à la base*. Tant que gammonNet n'a rien rendu, le panneau le dit"
+"*Ajouter à la base*. Tant que le moteur n'a rien rendu, le panneau le dit"
 " en une ligne : « Évaluation… », ou « Posez une position » sur un plateau"
 " vide."
 msgstr ""
@@ -85,8 +85,8 @@ msgstr ""
 " **プレイヤーごと**\\ で、ダイスの有無にかかわらず常に存在——が "
 "EPC、ピップカウント、ウェステージ、平均ロール数、標準偏差を示します；これら5列は決して移動しません。二つの表は積み重ねられ、同じ列グリッドを共有します：同じ端、同じ列の目印、点の列は一つだけ——二階建ての一つのオブジェクトとして読めます。表の上にあるヘッダーバンドには、タイトル、方式のバッジ、エンジンの表示（直近の評価の深さもそこに示されます）が並び、右側に\\"
 " *チャレンジ*\\ チェックボックス、二つの小さなアイコン（\\ *初期配置*\\ 、\\ *局面を消去*\\ ）、\\ "
-"*データベースに追加*\\ ボタンが置かれます。gammonNet "
-"がまだ何も返していない間、パネルはそれを1行で示します：「評価中…」。ボードが空のときは「局面を配置してください」と表示されます。"
+"*データベースに追加*\\ "
+"ボタンが置かれます。エンジンがまだ何も返していない間、パネルはそれを1行で示します：「評価中…」。ボードが空のときは「局面を配置してください」と表示されます。"
 
 #: ../../source/manuel_eval.rst:47
 msgid ""
@@ -101,83 +101,88 @@ msgstr ""
 #: ../../source/manuel_eval.rst:52
 msgid ""
 "Le tableau de faits et la décision sont calculés par un moteur embarqué, "
-"gammonNet ou Grebe, sans XG ni gnubg. Le calcul suit la position sans "
-"jamais figer l'interface : gammonNet 0-ply s'affiche immédiatement à "
-"chaque geste, puis, après une demi-seconde d'immobilité, l'évaluation du "
-"**moteur d'affichage** (Grebe 1-ply par défaut, réglable dans l'onglet "
-"*Moteurs* de la configuration) la remplace en arrière-plan — tout nouveau"
-" geste annule ce calcul de fond. Le moteur et la profondeur affichés dans"
-" la bande de badges, ou au sein du badge de régime sur une position de "
+"Grebe, sans XG ni gnubg. Le calcul suit la position sans jamais figer "
+"l'interface : une réponse instantanée, le 0-ply (le réseau seul, sans "
+"recherche), s'affiche à chaque geste, dans un badge à bordure tiretée ; "
+"puis, après une demi-seconde d'immobilité, l'évaluation au **niveau "
+"d'affichage** (Grebe 1-ply par défaut, réglable dans l'onglet *Moteurs* "
+"de la configuration) la remplace en arrière-plan — tout nouveau geste "
+"annule ce calcul de fond. Le moteur et la profondeur affichés dans la "
+"bande de badges, ou au sein du badge de régime sur une position de "
 "course, sont toujours ceux qui ont effectivement produit le chiffre "
 "montré, jamais ceux demandés ; la profondeur ne se répète sur chaque "
 "ligne, dans une colonne **Profondeur**, que lorsque les coups viennent de"
-" profondeurs différentes, et la bande donne alors l'étendue (« 2–4-ply "
+" profondeurs différentes, et la bande donne alors l'étendue (« 1–2-ply "
 "»)."
 msgstr ""
-"事実の表と判断は、XG も gnubg もなしに、内蔵のエンジン（gammonNet または "
-"Grebe）が計算します。計算はインターフェースを固まらせることなくポジションに追従します：操作のたびに gammonNet の 0-ply "
-"が即座に表示され、次いで半秒間動きがなければ、\\ **表示エンジン**\\ の評価（デフォルトは Grebe の 1-ply、設定の\\ "
-"*エンジン*\\ "
+"事実の表と判断は、XG も gnubg もなしに、内蔵のエンジン Grebe "
+"が計算します。計算はインターフェースを固まらせることなくポジションに追従します：即座に返る答えである "
+"0-ply（ネットワークだけで、探索なし）が、操作のたびに破線の枠のバッジの中に表示され、次いで半秒間動きがなければ、\\ **表示レベル**\\"
+" での評価（デフォルトは Grebe の 1-ply、設定の\\ *エンジン*\\ "
 "タブで調整可能）がバックグラウンドでそれを置き換えます——新しい操作があればこのバックグラウンド計算はキャンセルされます。バッジのバンドに、あるいはレースポジションでは方式バッジの中に表示されるエンジンと深さは、常に表示中の数値を実際に生み出したものであり、要求したものではありません；深さが各行の\\"
-" **深さ**\\ 列に繰り返されるのは、手ごとに深さが異なる場合に限られ、その場合バンドには範囲（「2–4-ply」）が示されます。"
+" **深さ**\\ 列に繰り返されるのは、手ごとに深さが異なる場合に限られ、その場合バンドには範囲（「1–2-ply」）が示されます。"
 
-#: ../../source/manuel_eval.rst:64
+#: ../../source/manuel_eval.rst:65
 msgid ""
 "Chaque évaluation reste en mémoire le temps de la session : revenir à une"
 " position déjà évaluée — par un autre plateau, une autre vue (*Décision*,"
 " *Scores*, *Jets*) ou un autre score — réaffiche aussitôt le résultat le "
 "plus profond déjà calculé, sans nouvelle recherche. Une position s'y "
 "reconnaît à tout ce qui change l'évaluation (plateau, score, videau, dés,"
-" règles de la séance, moteur, élagage, nombre de candidats, table "
-"d'équités de match), et pour chacune seule l'évaluation la plus profonde "
-"est gardée, coup par coup. Ce cache n'est jamais écrit sur le disque ni "
-"exporté."
+" règles de la séance, moteur, nombre de candidats, table d'équités de "
+"match), et pour chacune seule l'évaluation la plus profonde est gardée, "
+"coup par coup. Ce cache n'est jamais écrit sur le disque ni exporté."
 msgstr ""
 "評価は、セッションの間、メモリに保持されます。評価済みのポジションに戻ると——別のボード、別のビュー（\\ *判断*\\ 、\\ *スコア*\\ "
 "、\\ *ロール*\\ "
-"）、別のスコアを経由した場合でも——すでに計算された最も深い結果が、新たな探索なしにただちに再表示されます。ポジションは、評価を変えるすべての要素（ボード、スコア、キューブ、ダイス、セッションのルール、エンジン、枝刈り、候補数、マッチエクイティ表）によって識別され、それぞれについて最も深い評価だけが、手ごとに保持されます。このキャッシュはディスクに書き込まれず、エクスポートもされません。"
+"）、別のスコアを経由した場合でも——すでに計算された最も深い結果が、新たな探索なしにただちに再表示されます。ポジションは、評価を変えるすべての要素（ボード、スコア、キューブ、ダイス、セッションのルール、エンジン、候補数、マッチエクイティ表）によって識別され、それぞれについて最も深い評価だけが、手ごとに保持されます。このキャッシュはディスクに書き込まれず、エクスポートもされません。"
 
-#: ../../source/manuel_eval.rst:73
+#: ../../source/manuel_eval.rst:74
 msgid ""
-"Le sélecteur de la bande relance l'évaluation affichée avec le moteur et "
-"au niveau choisis, pour ce panneau seulement : le réglage de la "
-"configuration ne change pas, et un changement de position y revient. Le "
-"bouton voisin relance au niveau affiché par le sélecteur ; pendant une "
-"relance, il l'arrête, comme *Esc*. Avec des coups sélectionnés "
-"(*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces coups sont réévalués, le"
-" bouton en portant le nombre ; les autres lignes gardent leur évaluation "
-"et leur profondeur, et le tableau se reclasse. Après une relance, la "
-"colonne **Δ** donne, pour chaque coup réévalué, l'écart de son équité "
-"avec celle qu'il affichait avant. Un coup réévalué seul reçoit exactement"
-" l'équité qu'une évaluation complète à la même profondeur lui donne. "
-"Changer de moteur relance toute la position : les équités de deux moteurs"
-" ne se mêlent pas dans un même classement."
+"Le sélecteur de la bande relance l'évaluation affichée au niveau choisi, "
+"pour ce panneau seulement : le réglage de la configuration ne change pas,"
+" et un changement de position y revient. Le bouton voisin relance au "
+"niveau affiché par le sélecteur ; pendant une relance, il l'arrête, comme"
+" *Esc*. Avec des coups sélectionnés (*Ctrl+clic*, *Maj+clic*, ou un "
+"clic), seuls ces coups sont réévalués, le bouton en portant le nombre ; "
+"les autres lignes gardent leur évaluation et leur profondeur, et le "
+"tableau se reclasse. Après une relance, la colonne **Δ** donne, pour "
+"chaque coup réévalué, l'écart de son équité avec celle qu'il affichait "
+"avant. Un coup réévalué seul reçoit exactement l'équité qu'une évaluation"
+" complète à la même profondeur lui donne."
 msgstr ""
-"バンドのセレクターは、表示中の評価を選んだエンジンとレベルで再実行します。対象はこのパネルだけで、設定のそれは変わらず、ポジションを変えると設定の深さに戻ります。隣のボタンは、セレクターが示すレベルで再実行し、再実行中は\\"
+"バンドのセレクターは、表示中の評価を選んだレベルで再実行します。対象はこのパネルだけで、設定のそれは変わらず、ポジションを変えると設定の深さに戻ります。隣のボタンは、セレクターが示すレベルで再実行し、再実行中は\\"
 " *Esc*\\ と同じくそれを停止します。手を選択している場合（\\ *Ctrl+クリック*\\ 、\\ *Shift+クリック*\\ "
 "、または単なるクリック）は、それらの手だけが再評価され、ボタンにはその数が表示されます。ほかの行は評価と深さを保ち、表は並べ替えられます。再実行のあと、\\"
 " **Δ**\\ "
-"列には、再評価した各手について、以前表示していたエクイティとの差が表示されます。単独で再評価した手は、同じ深さでの完全な評価が与えるエクイティと正確に同じ値になります。エンジンを変えるとポジション全体が再実行されます：二つのエンジンのエクイティが同じ順位表の中で混在することはありません。"
+"列には、再評価した各手について、以前表示していたエクイティとの差が表示されます。単独で再評価した手は、同じ深さでの完全な評価が与えるエクイティと正確に同じ値になります。"
 
 #: ../../source/manuel_eval.rst:86
 msgid ""
-"**Ce que Grebe n'évalue pas** : en partie d'argent avec beaver, un double"
-" auquel l'adversaire répondrait par un beaver ; un score de match quand "
-"la base utilise une autre table d'équité que Kazaross-XG2 ; un videau au-"
-"delà de 64 ou un match presque joué (un camp à un point, l'autre à plus "
-"de trente). Tant qu'aucun moteur n'a été choisi, gammonNet évalue ces "
-"positions, sous son nom ; si Grebe a été choisi, le motif s'affiche à la "
-"place du verdict, et gammonNet se choisit au sélecteur de la bande. Les "
-"vues *Scores* et *Jets*, les rollouts et le classement des coups en "
-"transcription restent calculés par gammonNet."
+"**Ce que Grebe n'évalue pas** : un match presque joué (un camp à un "
+"point, l'autre à plus de trente) et un score au-delà de 64 points ; le "
+"motif s'affiche à la place du verdict. Un videau au-delà de 64 est évalué"
+" : à un score de match il compte comme un videau de 64, et en argent "
+"l'équité, rapportée au videau, ne dépend pas de sa valeur. En partie "
+"d'argent avec beaver, le verdict tient compte du beaver que l'adversaire "
+"peut répondre."
 msgstr ""
-"**Grebe が評価しないもの**\\ ：ビーバーのあるマネーゲームで、相手がビーバーで応じるようなダブル；データベースが Kazaross-"
-"XG2 とは別のエクイティ表を使っているときのマッチスコア；64 を超えるキューブ、またはほぼ決着した試合（一方が 1 ポイント、他方が 30 "
-"を超えるとき）。エンジンが選ばれていない間は、gammonNet がこれらのポジションを自分の名前で評価します。Grebe "
-"を選んでいる場合は、判定の代わりに理由が表示され、gammonNet はバンドのセレクターで選びます。\\ *スコア*\\ と\\ *ロール*\\"
-" のビュー、ロールアウト、トランスクリプションでの手の順位付けは、引き続き gammonNet が計算します。"
+"**Grebe が評価しないもの**\\ ：ほぼ決着した試合（一方が 1 ポイント、他方が 30 を超えるとき）と、64 "
+"ポイントを超えるスコア。判定の代わりに理由が表示されます。64 を超えるキューブは評価されます。マッチスコアでは 64 "
+"のキューブとして数えられ、マネーゲームではキューブに対するエクイティはキューブの値に依存しません。ビーバーのあるマネーゲームでは、判定は相手が返しうるビーバーを考慮します。"
 
-#: ../../source/manuel_eval.rst:95
+#: ../../source/manuel_eval.rst:93
+msgid ""
+"**Table d'équité de match.** Grebe valorise tout score de match avec "
+"Kazaross-XG2. Quand la bibliothèque utilise une autre table, le badge "
+"**table intégrée** le signale ; un clic ouvre l'onglet *Moteurs* de la "
+"configuration (voir :ref:`table d'équité de match <table_equite_match>`)."
+msgstr ""
+"**マッチエクイティ表。** Grebe はすべてのマッチスコアを Kazaross-XG2 "
+"で評価します。ライブラリが別のテーブルを使っている場合は、バッジ\\ **内蔵テーブル**\\ がそれを示し、クリックすると設定の\\ "
+"*エンジン*\\ タブが開きます（:ref:`マッチエクイティ表 <table_equite_match>` を参照）。"
+
+#: ../../source/manuel_eval.rst:98
 msgid ""
 "L'équité des coups candidats et de la décision de videau suit le score de"
 " la position : en money game elle est exprimée en points, à un score de "
@@ -187,38 +192,33 @@ msgid ""
 "explicitement plutôt que de laisser deviner l'échelle : « Équité (money) "
 "» en money game, « Équité (match) » à un score de match. Elle tient "
 "compte du **videau vivant** : la recherche valorise chaque position "
-"finale par le modèle de videau (Janowski, efficacité mesurée) dans l'état"
-" du videau de la position, comme le font XG et GNU Backgammon en "
-"évaluation *cubeful*. C'est ce qui rend visibles au score les effets "
-"gammon-go et gammon-save — à 4-away/2-away, le joueur mené joue 8/2 6/2 "
-"sur un 6-4 d'ouverture parce que son double précoce donnera au gammon la "
-"valeur du match, ce qu'une évaluation sans videau ne peut pas voir. La "
-"ligne *avant le jet*, elle, reste une équité **cubeless** : c'est un fait"
-" de la position, pas une décision. L'évaluation n'est jamais enregistrée "
-": c'est un calcul, pas une analyse. Cliquer un coup candidat l'affiche "
-"sur le plateau sous forme de flèches, exactement comme dans le panneau "
-"Analyse. Le bouton **?** discret, dans la bande de badges, mène au dépôt "
-"du moteur dont viennent les chiffres, `gammonNet "
-"<https://github.com/kevung/gammonNet>`_ ou `Grebe "
-"<https://github.com/chalkstreamdev/grebe>`_ ; l'attribution complète de "
-"gammonNet (réseau Strehl, configuration gammonNet) figure dans les "
-"Remerciements de l'aide."
+"finale par un modèle de videau (Janowski) dans l'état du videau de la "
+"position, comme le font XG et GNU Backgammon en évaluation *cubeful*. "
+"C'est ce qui rend visibles au score les effets gammon-go et gammon-save —"
+" à 4-away/2-away, le joueur mené joue 8/2 6/2 sur un 6-4 d'ouverture "
+"parce que son double précoce donnera au gammon la valeur du match, ce "
+"qu'une évaluation sans videau ne peut pas voir. La ligne *avant le jet*, "
+"elle, reste une équité **cubeless** : c'est un fait de la position, pas "
+"une décision. L'évaluation n'est pas enregistrée d'elle-même : c'est un "
+"calcul, pas une analyse. Cliquer un coup candidat l'affiche sur le "
+"plateau sous forme de flèches, exactement comme dans le panneau Analyse. "
+"Le bouton **?** discret, dans la bande de badges, mène au dépôt de `Grebe"
+" <https://github.com/chalkstreamdev/grebe>`_ ; ses auteurs figurent dans "
+"les Crédits de l'aide."
 msgstr ""
 "候補手とキューブの判断のエクイティはポジションのスコアに従います：マネーゲームではポイントで表され、マッチスコアでは\\ "
 "**正規化エクイティ**\\ ——XG や GNU Backgammon と同じ尺度で、現在のキューブの値を勝ち取ると +1、失うと "
-"−1——で表され、同じ表の中で混在することは決してありません。 列の見出しはそれを明示し、尺度を推測させません：マネーゲームでは「Equity "
-"(money)」、マッチスコアでは「Equity (match)」です。また\\ **生きているキューブ**\\ を考慮します：探索は、XG や "
+"−1——で表され、同じ表の中で混在することは決してありません。 列の見出しはそれを明示し、尺度を推測させません：マネーゲームでは「equity "
+"(money)」、マッチスコアでは「equity (match)」です。また\\ **生きているキューブ**\\ を考慮します：探索は、XG や "
 "GNU Backgammon の\\ *cubeful*\\ "
-"評価と同様に、そのポジションのキューブの状態のもとでキューブモデル（Janowski、実測された効率）によって各最終ポジションを評価します。これによってスコアに応じたギャモン獲得"
+"評価と同様に、そのポジションのキューブの状態のもとでキューブモデル（Janowski）によって各最終ポジションを評価します。これによってスコアに応じたギャモン獲得"
 "（gammon-go）とギャモン阻止（gammon-save）の効果が見えるようになります——4-away/2-away "
 "では、劣勢の側はオープニングの 6-4 で 8/2 6/2 "
 "を打ちます。早期のダブルがギャモンにマッチの価値を持たせるからであり、これはキューブなしの評価では見えません。一方、\\ *ロール前*\\ "
 "の行は\\ **cubeless**\\ "
-"エクイティのままです：これはポジションの事実であり、判断ではありません。評価は決して保存されません：これは計算であり、分析ではありません。候補手をクリックすると、分析パネルとまったく同じように、その手が矢印としてボードに表示されます。バッジのバンドにある控えめな\\"
-" **?**\\ ボタンは、数値の出どころであるエンジンのリポジトリ、`gammonNet "
-"<https://github.com/kevung/gammonNet>`_ または `Grebe "
-"<https://github.com/chalkstreamdev/grebe>`_ へ導きます；gammonNet "
-"の完全な帰属表示（Strehl のネットワーク、gammonNet の構成）はヘルプの謝辞にあります。"
+"エクイティのままです：これはポジションの事実であり、判断ではありません。評価はそれ自体では保存されません：これは計算であり、分析ではありません。候補手をクリックすると、分析パネルとまったく同じように、その手が矢印としてボードに表示されます。バッジのバンドにある控えめな\\"
+" **?**\\ ボタンは、`Grebe <https://github.com/chalkstreamdev/grebe>`_ "
+"のリポジトリへ導きます。その作者はヘルプのクレジットに記されています。"
 
 #: ../../source/manuel_eval.rst:121
 msgid ""
@@ -271,38 +271,40 @@ msgid ""
 "barre d'outils font de même. L'évaluation affichée pour ce plateau (les "
 "coups quand les dés sont posés, le videau sinon, avec son moteur et sa "
 "profondeur) est enregistrée avec la position, telle que l'analyse par lot"
-" l'aurait écrite : la recherche ``s i ad:gammonnet``, ou ``s i "
-"ad:grebe``, retrouve ces positions (en ligne de commande, "
-"``--individual`` avec ``--analysis gammonnet`` ou ``grebe``). Si la "
-"position figurait déjà dans la base avec une analyse (importée, du même "
+" l'aurait écrite : la recherche ``s i ad:grebe`` retrouve ces positions "
+"(en ligne de commande, ``--individual`` avec ``--analysis grebe``). La "
+"réponse instantanée n'est jamais enregistrée : tant que le niveau "
+"d'affichage n'a pas fini de calculer, seule la position est écrite. Si la"
+" position figurait déjà dans la base avec une analyse (importée, du même "
 "moteur à une autre profondeur, rollout), cette analyse est conservée "
 "telle quelle et la barre d'état dit que l'évaluation affichée n'a pas été"
-" enregistrée ; si seul l'autre moteur embarqué l'avait analysée, avec la "
-"même table d'équité, l'évaluation s'ajoute à la sienne comme une seconde "
-"source ; sans évaluation affichée (moteur en cours ou position refusée), "
-"seule la position est écrite, de même si la table d'équité de match a "
-"changé depuis le calcul, ce que la barre d'état signale. Si l'analyse "
-"automatique est activée, son lot démarre ensuite, comme après un import. "
-"La barre d'état annonce le numéro de la position, y compris quand elle "
-"figurait déjà dans la base : elle y est alors marquée comme importée "
-"seule, et le filtre *Importée seule* (``s i``) la retrouve. Le panneau "
-"reste ouvert sur le même plateau, qui reste un plateau brouillon : on "
-"peut déplacer un pion et ajouter la variante, et quitter le panneau "
-"ramène à ce qu'on étudiait. Le bouton est désactivé tant qu'aucune base "
-"n'est ouverte, ou tant que la position ne peut pas être enregistrée (par "
-"exemple la position de départ du panneau, dont le joueur du haut a sorti "
-"tous ses pions) ; son infobulle en donne la raison."
+" enregistrée ; si seul gammonNet, le moteur des versions précédentes, "
+"l'avait analysée, avec la même table d'équité, l'évaluation s'ajoute à la"
+" sienne comme une seconde source ; sans évaluation affichée (position "
+"refusée), seule la position est écrite. Si l'analyse automatique est "
+"activée, son lot démarre ensuite, comme après un import. La barre d'état "
+"annonce le numéro de la position, y compris quand elle figurait déjà dans"
+" la base : elle y est alors marquée comme importée seule, et le filtre "
+"*Importée seule* (``s i``) la retrouve. Le panneau reste ouvert sur le "
+"même plateau, qui reste un plateau brouillon : on peut déplacer un pion "
+"et ajouter la variante, et quitter le panneau ramène à ce qu'on étudiait."
+" Le bouton est désactivé tant qu'aucune base n'est ouverte, ou tant que "
+"la position ne peut pas être enregistrée (par exemple la position de "
+"départ du panneau, dont le joueur du haut a sorti tous ses pions) ; son "
+"infobulle en donne la raison."
 msgstr ""
 "バッジ帯の末尾、\\ *チャレンジ*\\ のチェックボックスの後ろにある\\ **データベースに追加**\\ "
 "ボタンは、盤上の局面をデータベースに保存します。\\ *CTRL-S*、コマンド\\ ``w``、ツールバーの\\ *ポジションを保存*\\ "
 "ボタンも同じ動作です。この盤に表示された評価（ダイスが置かれていれば手、そうでなければキューブ。エンジンと深さ付き）は、一括解析が書いたのと同じ形で局面とともに保存されます。検索\\"
-" ``s i ad:gammonnet``\\ または\\ ``s i ad:grebe``\\ でこれらの局面が見つかります（コマンドラインでは"
-" ``--individual`` と ``--analysis gammonnet`` または "
-"``grebe``）。局面がすでに解析付きでデータベースにあった場合（インポート、同じエンジンの別の深さ、ロールアウト）、その解析はそのまま残り、表示された評価は保存されなかったとステータスバーが伝えます。もう一方の内蔵エンジンだけが同じエクイティ表で解析していた場合は、その解析に二つ目のソースとして評価が追加されます。評価が表示されていない場合（エンジン実行中、または局面が拒否された場合）は局面だけが書き込まれ、計算後にマッチ・エクイティ表が変わった場合も同様で、ステータスバーがそれを知らせます。自動解析が有効なら、その後にバッチが始まります。インポートの後と同じです。ステータスバーは局面の番号を知らせます。局面がすでにデータベースにあった場合も同様で、その局面は個別にインポートされたものとして印が付き、\\"
+" ``s i ad:grebe``\\ でこれらの局面が見つかります（コマンドラインでは ``--individual`` と "
+"``--analysis "
+"grebe``）。即座に返る答えは決して保存されません：表示レベルの計算が終わるまでは、局面だけが書き込まれます。局面がすでに解析付きでデータベースにあった場合（インポート、同じエンジンの別の深さ、ロールアウト）、その解析はそのまま残り、表示された評価は保存されなかったとステータスバーが伝えます。以前のバージョンのエンジンである"
+" gammonNet "
+"だけが同じエクイティ表で解析していた場合は、その解析に二つ目のソースとして評価が追加されます。評価が表示されていない場合（局面が拒否された場合）は局面だけが書き込まれます。自動解析が有効なら、その後にバッチが始まります。インポートの後と同じです。ステータスバーは局面の番号を知らせます。局面がすでにデータベースにあった場合も同様で、その局面は個別にインポートされたものとして印が付き、\\"
 " *個別にインポート*\\ フィルター（\\ ``s i``\\ "
 "）で見つかります。パネルは同じ盤の上で開いたままで、その盤は下書きの盤のままです。チェッカーを動かして変化を追加でき、パネルを閉じると調べていたものに戻ります。データベースが開いていない間や、局面を保存できない間（たとえばパネルの初期配置のように、上側のプレイヤーがすべてのチェッカーをベアオフ済みの場合）はボタンが無効になり、ツールチップが理由を示します。"
 
-#: ../../source/manuel_eval.rst:169
+#: ../../source/manuel_eval.rst:170
 msgid ""
 "L'utilisateur édite la position des pions sur l'ensemble du plateau, "
 "exactement comme en mode édition : clic gauche place un pion du joueur du"
@@ -314,7 +316,7 @@ msgid ""
 "un videau générique selon que des dés sont posés."
 msgstr "ユーザーは編集モードとまったく同じように、ボード全体でチェッカーの配置を編集します：左クリックで下側プレイヤーのチェッカーを、右クリックで上側プレイヤーのチェッカーを置きます。第二の表、すなわちレースの表は、得られたポジションが純粋なベアオフ（両プレイヤーの全チェッカーが自分のインナーボード内にある）であるときにだけ現れます；それ以外のポジションでは、共通の4列（勝率、ギャモン、バックギャモン、キューブレス）の表だけが応答し、判断はダイスが置かれているかどうかに応じて、チェッカープレイまたは一般的なキューブに関するものになります。"
 
-#: ../../source/manuel_eval.rst:178
+#: ../../source/manuel_eval.rst:179
 msgid ""
 "Dans chaque tableau de faits, une ligne par joueur — repérée par sa "
 "pastille de couleur, le joueur noir étant toujours en bas. Le premier "
@@ -333,25 +335,25 @@ msgstr ""
 " **Δ**\\ 行が\\ *符号付き*\\ "
 "の差（下−上：黒のプレイヤーがリードしているときは負）を示します。レースポジション以外では、ダイスを置くと事実の表そのものが消えます：表が持っていた4列は軸を変え、手番側として、候補手リストの先頭に移ったのです。"
 
-#: ../../source/manuel_eval.rst:191
+#: ../../source/manuel_eval.rst:192
 msgid ""
 "La décision de videau a toujours la même forme, quelle que soit l'origine"
-" des chiffres — table exacte, régime évalué ou évaluation gammonNet "
-"ordinaire : **une ligne par option**, dans l'ordre *pas de double*, "
-"*double/prend*, *double/passe*, avec son équité dans le référentiel de la"
-" position et son écart à la meilleure option. L'ordre ne change jamais, "
-"contrairement à la liste des coups : les trois options portent un nom, "
-"c'est donc le nom qu'on lit, pas le rang. La meilleure se reconnaît à sa "
-"mise en valeur et à sa cellule d'écart laissée vide. Lorsque le videau a "
-"déjà été retourné, les options se lisent *pas de redouble*, "
-"*redouble/prend*, *redouble/passe*."
+" des chiffres — table exacte, régime évalué ou évaluation ordinaire : "
+"**une ligne par option**, dans l'ordre *pas de double*, *double/prend*, "
+"*double/passe*, avec son équité dans le référentiel de la position et son"
+" écart à la meilleure option. L'ordre ne change jamais, contrairement à "
+"la liste des coups : les trois options portent un nom, c'est donc le nom "
+"qu'on lit, pas le rang. La meilleure se reconnaît à sa mise en valeur et "
+"à sa cellule d'écart laissée vide. Lorsque le videau a déjà été retourné,"
+" les options se lisent *pas de redouble*, *redouble/prend*, "
+"*redouble/passe*."
 msgstr ""
-"キューブの判断は、数値の出所——正確な表、評価方式、通常の gammonNet 評価——にかかわらず常に同じ形をしています：\\ "
-"**選択肢ごとに1行**\\ 、\\ *ノーダブル*\\ 、\\ *ダブル/テイク*\\ 、\\ *ダブル/パス*\\ "
+"キューブの判断は、数値の出所——正確な表、評価方式、通常の評価——にかかわらず常に同じ形をしています：\\ **選択肢ごとに1行**\\ 、\\ "
+"*ノーダブル*\\ 、\\ *ダブル/テイク*\\ 、\\ *ダブル/パス*\\ "
 "の順で、ポジションの基準系におけるエクイティと最善の選択肢との差を伴います。手のリストとは異なり、順序は決して変わりません：三つの選択肢には名前があるので、読むのは名前であって順位ではありません。最善の選択肢は強調表示と、空欄のままの差のセルで見分けられます。キューブがすでに回されている場合、選択肢は\\"
 " *ノーリダブル*\\ 、\\ *リダブル/テイク*\\ 、\\ *リダブル/パス*\\ と読めます。"
 
-#: ../../source/manuel_eval.rst:201
+#: ../../source/manuel_eval.rst:202
 msgid ""
 "Une dernière ligne donne le **verdict**. Il prend quatre valeurs : *pas "
 "de double*, *double, prend*, *double, passe* et *trop bon pour doubler*, "
@@ -367,13 +369,13 @@ msgstr ""
 "とは逆の理由でミスになります。ここはまた、計算中だと思わせるのではなく、判定が\\ **ない**\\ "
 "ことをパネルが明言する唯一の場所でもあります："
 
-#: ../../source/manuel_eval.rst:208
+#: ../../source/manuel_eval.rst:209
 msgid ""
 "*pas de décision* — le régime n'y a pas droit ; le verdict de videau "
 "n'est jamais estimé (voir le badge *estimé*) ;"
 msgstr "*判断なし*\\ ——その方式には判定の権利がありません；キューブ判定は決して推定されません（\\ *推定*\\ バッジを参照）；"
 
-#: ../../source/manuel_eval.rst:210
+#: ../../source/manuel_eval.rst:211
 msgid ""
 "*non évaluable à ce score* — le moteur refuse la position, typiquement un"
 " score hors de l'horizon de la table d'équité de match, c'est-à-dire un "
@@ -383,7 +385,7 @@ msgstr ""
 "——エンジンがポジションを拒否します。典型的には、マッチエクイティテーブルの見通しの外にあるスコア、すなわち一方の陣営に残り 64 "
 "ポイントを超えるものがある場合です。"
 
-#: ../../source/manuel_eval.rst:213
+#: ../../source/manuel_eval.rst:214
 msgid ""
 "*videau adverse* et *videau mort (Crawford)* — le videau ne peut pas être"
 " retourné. Les équités restent affichées, à titre indicatif, mais aucune "
@@ -393,7 +395,7 @@ msgstr ""
 "*相手がキューブを保有*\\ と\\ *キューブ無効（クロフォード）*\\ "
 "——キューブを回すことができません。エクイティは参考として表示されたままですが、どの選択肢にも差は付きません：エラーとは選択のコストであり、ここには選択がないからです。"
 
-#: ../../source/manuel_eval.rst:218
+#: ../../source/manuel_eval.rst:219
 msgid ""
 "En money game, les règles **Jacoby** et **Beaver** actives sur la "
 "position apparaissent sous le tableau de videau, en petits badges à côté "
@@ -405,7 +407,7 @@ msgstr ""
 "ルールが、キューブテーブルの下に、それらが変える判定の隣に小さなバッジとして表示されます。Jacoby "
 "ルール下のポジションの「ノーダブル」判定は、それがない場合と同じ計算ではなく、それを画面上で示すものは他にありませんでした。"
 
-#: ../../source/manuel_eval.rst:224
+#: ../../source/manuel_eval.rst:225
 msgid ""
 "Sous la règle **Beaver**, la ligne *double, prend* vaut la meilleure "
 "réponse de l'adversaire autre que passer : prendre, ou *beaver* — "
@@ -420,7 +422,7 @@ msgstr ""
 "*ラクーン*\\ "
 "（賭け金の8倍、キューブは自分側）で応じます。判定とエラーは、ルールがない場合と同じくこの行で読みます。マッチのスコアではこのルールは適用されません。"
 
-#: ../../source/manuel_eval.rst:231
+#: ../../source/manuel_eval.rst:232
 msgid ""
 "Un troisième badge, **Videau max**, apparaît lorsque l'identifiant "
 "d'origine plafonne le videau — au score comme en money game. Celui-là ne "
@@ -434,7 +436,7 @@ msgstr ""
 "は、元の識別子がキューブに上限を課しているときに現れます。マッチスコアでもマネーゲームでも同じです。これは上に表示された計算を説明するものではありません。内蔵の評価器は上限をまったくモデル化しておらず、判定は上限のないキューブのものだからです。バッジがそこにある理由はまさにそれです。上限つきのキューブは、blunderDB"
 " と eXtreme Gammon が同じ局面に対して異なる判定を出しうる、唯一の目に見える理由なのです。"
 
-#: ../../source/manuel_eval.rst:239
+#: ../../source/manuel_eval.rst:240
 msgid ""
 "Le **joueur au trait** et la **position du videau** s'éditent directement"
 " sur le plateau, comme en mode édition : cliquer le rectangle "
@@ -456,7 +458,7 @@ msgstr ""
 "chances-are-read-or-convolved-cube-verdicts-are-never-estimated.md>`__\\ "
 "）と正確な範囲を広げる方法を説明します。"
 
-#: ../../source/manuel_eval.rst:251
+#: ../../source/manuel_eval.rst:252
 msgid ""
 "Le **score** s'édite lui aussi directement sur le plateau, comme en mode "
 "édition : clic gauche sur le rectangle score d'un joueur décrémente son "
@@ -478,7 +480,7 @@ msgstr ""
 " *評価*\\ "
 "方式のものに切り替わります——正確な表は構造上マネーのものであり、スコアで問われる問いには答えられないからです。バッジはそれを明示するために複合表示（「正確（勝率）・評価（キューブ）」）になります。"
 
-#: ../../source/manuel_eval.rst:264
+#: ../../source/manuel_eval.rst:265
 msgid ""
 "Les **dés** s'éditent enfin de la même façon, et ce sont eux qui décident"
 " de la question posée : des dés posés font une décision de pions (la "
@@ -495,7 +497,7 @@ msgstr ""
 " の次は 1）、右クリックすると下がります（1 の次は 6）。ダイスのないボードでダイスをクリックすると 2 つが一度に置かれます——ダイス 1 "
 "つではチェッカープレイの判断にもキューブの判断にもならないからです。プレイヤーの矩形をクリックするとダイスが取り除かれてキューブの問いになり、次にダイスをクリックすると元どおりに戻ります。"
 
-#: ../../source/manuel_eval.rst:273
+#: ../../source/manuel_eval.rst:274
 msgid ""
 "*RETOUR ARRIERE*, ou *Effacer la position* dans le menu d'un clic droit "
 "en dehors du plateau, efface la position : plateau vide, score money (-1,"
@@ -510,34 +512,33 @@ msgstr ""
 "7、ダイス 3-1）とは異なり、パネルがデフォルトで表示する内容と整合するようになっています。\\ *初期配置*\\ "
 "は、同じメニューで、新しいゲームの駒をこれらと同じ値で配置します。"
 
-#: ../../source/manuel_eval.rst:283
+#: ../../source/manuel_eval.rst:284
 msgid "Cartes des scores et des jets"
 msgstr "スコアマップとロールマップ"
 
-#: ../../source/manuel_eval.rst:285
+#: ../../source/manuel_eval.rst:286
 msgid ""
 "Un sélecteur à trois segments en tête du panneau choisit sa vue : "
 "**Décision** (le panneau décrit plus haut), **Scores** et **Jets**. Seule"
 " la vue affichée calcule : les cartes et l'évaluation au repos partagent "
 "un seul créneau de calcul, lancer l'une annule l'autre, et chaque "
 "changement de vue relance le calcul de la vue qui apparaît. Dans les deux"
-" cartes, un résultat d'abord affiché en 0-ply est affiné à la profondeur "
-"d'affichage configurée, 2-ply au plus ; la progression s'écrit « 2-ply : "
-"n / N ». Changer de position dans l'application annule le calcul en "
+" cartes, un résultat d'abord affiché en 0-ply est affiné au niveau "
+"d'affichage configuré (1-ply ou 2-ply) ; la progression s'écrit « 2-ply :"
+" n / N ». Changer de position dans l'application annule le calcul en "
 "cours. Un calcul affiché passe avant les tâches de fond : pendant qu'il "
-"tourne, une analyse gammonNet par lots ou un rollout en cours *cède* à "
-"son prochain point de contrôle, puis reprend (voir :ref:`le panneau "
-"Calculs <manuel_calculs>`)."
+"tourne, une analyse par lots ou un rollout en cours *cède* à son prochain"
+" point de contrôle, puis reprend (voir :ref:`le panneau Calculs "
+"<manuel_calculs>`)."
 msgstr ""
 "パネル上部の 3 分割セレクターが表示を選びます。\\ **判断**\\ （上で説明したパネル）、\\ **スコア**\\ 、\\ "
 "**ロール**\\ です。計算するのは表示中のビューだけです。マップと待機時の評価は 1 "
 "つの計算枠を共有し、一方を起動するともう一方は取り消され、表示を切り替えるたびに、現れるビューの計算がやり直されます。どちらのマップでも、最初に "
-"0-ply で表示された結果は、設定された表示深度（最大 2-ply）まで精緻化されます。進捗は「2-ply: n / "
-"N」と表示されます。アプリケーションでポジションを変更すると、実行中の計算は取り消されます。表示中の計算はバックグラウンドタスクより優先されます。計算の実行中は、gammonNet"
-" の一括解析や実行中のロールアウトは次のチェックポイントで\\ *譲り*\\ 、その後に再開します（\\ :ref:`計算パネル "
-"<manuel_calculs>` を参照）。"
+"0-ply で表示された結果は、設定された表示レベル（1-ply または 2-ply）まで精緻化されます。進捗は「2-ply: n / "
+"N」と表示されます。アプリケーションでポジションを変更すると、実行中の計算は取り消されます。表示中の計算はバックグラウンドタスクより優先されます。計算の実行中は、一括解析や実行中のロールアウトは次のチェックポイントで\\"
+" *譲り*\\ 、その後に再開します（\\ :ref:`計算パネル <manuel_calculs>` を参照）。"
 
-#: ../../source/manuel_eval.rst:297
+#: ../../source/manuel_eval.rst:298
 msgid ""
 "**Carte des scores.** Une décision de videau n'est pas une propriété du "
 "damier : les mêmes pions, le même compte de pips, se doublent à "
@@ -557,7 +558,7 @@ msgstr ""
 "*相手*\\ ）の残りポイント数です。最初の行と最初の列は 1-away "
 "で、参照データパネルの表と同じ並びです。ダイスがある場合はクロフォードゲームで、「C」が付きます。ダイスがない場合はポストクロフォードで、「PC」が付きます。クロフォードゲームではキューブが使えないためです。したがって、ポストクロフォードのポジションがクロフォードのマスで枠に囲まれることはありません。"
 
-#: ../../source/manuel_eval.rst:309
+#: ../../source/manuel_eval.rst:310
 msgid ""
 "Avec des dés, chaque case porte la lettre du meilleur coup à ce score (A "
 "le plus fréquent de la grille, puis B, C…) et son équité en dessous. Les "
@@ -606,7 +607,30 @@ msgstr ""
 " *拒否*\\ と表示され、\\ **評価**\\ はありません。セレクター *Nポイントマッチ* で長さを選びます。既定値（9）は設定の\\ "
 "*エンジン*\\ タブの\\ *既定のマッチ*\\ の行で指定します。"
 
-#: ../../source/manuel_eval.rst:340
+#: ../../source/manuel_eval.rst:341
+msgid ""
+"Le tiret vient d'une règle du jeu, non du moteur : ce videau ne peut pas "
+"exister à ce score. Grebe évalue tout videau, au-delà de 64 compris."
+msgstr ""
+"ダッシュはゲームのルールに由来するもので、エンジンによるものではありません。このスコアではそのキューブは存在できないのです。Grebe は、64 "
+"を超えるものも含め、あらゆるキューブを評価します。"
+
+#: ../../source/manuel_eval.rst:344
+msgid ""
+"Un petit point dans une case marque une sortie de pions courte (six pions"
+" au plus par camp) dont la valeur vient d'une recherche, et non de la "
+"table exacte de sortie : cette table diffère à chaque score, pèse de 23 à"
+" 92 Mo, et la grille en demanderait une par case. **Évaluer**, qui "
+"n'ouvre qu'un score, lit la table exacte ; son verdict peut donc différer"
+" de celui de la case. La vue *Jets*, qui ne porte que sur un score, la "
+"lit aussi."
+msgstr ""
+"セル内の小さな点は、短いベアオフ（各陣営のチェッカー 6 "
+"個以下）で、その値が正確なベアオフ表ではなく探索から得られたことを示します。この表はスコアごとに異なり、23〜92 MB "
+"あり、グリッドにはセルごとに一つ必要になります。一つのスコアだけを開く\\ **評価**\\ "
+"は正確な表を読むため、その判定はセルのものと異なることがあります。一つのスコアだけを扱う\\ *ロール*\\ ビューも、それを読みます。"
+
+#: ../../source/manuel_eval.rst:351
 msgid ""
 "Les commandes ``sm`` et ``cm`` ouvrent cette vue. Elle remplace "
 "l'ancienne matrice du videau, dont la grille se calcule toujours hors de "
@@ -617,7 +641,7 @@ msgstr ""
 "はこの表示を開きます。これは旧キューブ行列に置き換わるもので、その格子は引き続きインターフェースの外で、コマンドラインの "
 ":ref:`cubematrix <cli_cubematrix>` コマンドで計算できます。"
 
-#: ../../source/manuel_eval.rst:344
+#: ../../source/manuel_eval.rst:355
 msgid ""
 "**Carte des jets.** La vue Jets évalue les 21 jets de la position, dés "
 "ignorés : pour chacun, le meilleur coup, l'équité du joueur au trait "
@@ -643,7 +667,7 @@ msgstr ""
 " *ダンス*\\ と表示されます。21 通りのロールはまず 0-ply で直ちに表示され、設定された深さがそれより大きければ続いて 1-ply "
 "で表示されます。2-ply では、その後 1 つずつ精緻化されます。まだ設定された深さに達していない行は灰色になり、そのマスは点線です。"
 
-#: ../../source/manuel_eval.rst:359
+#: ../../source/manuel_eval.rst:370
 msgid ""
 "Sélectionner un jet laisse le plateau sur la position *avant* le jet : "
 "les dés du jet y sont posés et son meilleur coup y est dessiné en "
@@ -673,19 +697,19 @@ msgstr ""
 " *応手*\\ （手の表記が複数の盤面につながりうる場合は選択不可）と、\\ *スコアマップ*\\ があります。コマンド ``jets`` "
 "でこの表示を開きます。"
 
-#: ../../source/manuel_eval.rst:377
+#: ../../source/manuel_eval.rst:388
 msgid ""
 "Une carte déjà calculée tant que blunderDB reste ouvert — des jets ou des"
 " scores, à la profondeur demandée ou à une profondeur qu'un calcul plus "
 "profond a traversée — s'affiche aussitôt, sans nouvelle recherche, et un "
 "calcul plus profond reprend à la dernière profondeur connue. Changer la "
-"position, la profondeur, l'élagage ou la table d'équités de match relance"
-" la recherche."
+"position, la profondeur ou la table d'équités de match relance la "
+"recherche."
 msgstr ""
 "blunderDB "
-"を開いている間にすでに計算したマップ（ロールまたはスコア、要求した深さ、またはより深い計算が通過した深さ）は、新たな探索なしにすぐ表示され、より深い計算は既知の最後の深さから再開します。ポジション、深さ、枝刈り、またはマッチエクイティ表を変えると探索をやり直します。"
+"を開いている間にすでに計算したマップ（ロールまたはスコア、要求した深さ、またはより深い計算が通過した深さ）は、新たな探索なしにすぐ表示され、より深い計算は既知の最後の深さから再開します。ポジション、深さ、またはマッチエクイティ表を変えると探索をやり直します。"
 
-#: ../../source/manuel_eval.rst:383
+#: ../../source/manuel_eval.rst:394
 msgid ""
 "Une fois la carte des jets achevée, blunderDB calcule en fond les cartes "
 "un jet plus bas, pour que **Réponses** s'affiche aussitôt : les réponses "
@@ -706,11 +730,11 @@ msgstr ""
 "の応手と、選択中のロールだけの設定した深さでの応手です。選択中のロールが最初に処理されます。この計算は、表示中の計算やほかの可視の計算にコアを譲り、マップを離れるか別の枝に下りるとすぐに停止します。別のロールを選ぶと、すでに完了した深さをやり直さずに向きを変えますが、途中で中断された深さは失われ、最初からやり直しになります。設定した深さで応手の準備ができたロールには、表で「›」が付き、そのセルの下に線が引かれます。それ以外のロールでは、\\"
 " **応手**\\ はすぐに 1-ply を表示し、その後で精度を高めます。こうして用意されたマップは、直接計算した場合とビット単位で同一です。"
 
-#: ../../source/manuel_eval.rst:399
+#: ../../source/manuel_eval.rst:410
 msgid "Panneau Données de référence"
 msgstr "参照データパネル"
 
-#: ../../source/manuel_eval.rst:401
+#: ../../source/manuel_eval.rst:412
 msgid ""
 "Le panneau **Données de référence** réunit les tables du score. Il "
 "s'ouvre par *CTRL-MAJ-R* ou la commande ``ref``, sans base ouverte. Les "
@@ -728,7 +752,7 @@ msgstr ""
 "は、要求した表のタブでパネルを開きます（MET、テイクポイント、ギャモン価値。同じ系列の派生形は同じタブを開きます）。行と列は away "
 "スコア（マッチに勝つために必要な残りポイント）で、行は話題のプレイヤー、列はその相手です。タブは 5 つあります。"
 
-#: ../../source/manuel_eval.rst:408
+#: ../../source/manuel_eval.rst:419
 msgid ""
 "**MET** — la table d'équité de match Kazaross-XG2, de 1-away à 15-away, "
 "en pour cent de chances de gagner le match ;"
@@ -736,7 +760,7 @@ msgstr ""
 "**MET**\\ — Kazaross-XG2 マッチエクイティテーブル。1-away〜15-away "
 "で、マッチに勝つ確率をパーセントで示します。"
 
-#: ../../source/manuel_eval.rst:410
+#: ../../source/manuel_eval.rst:421
 msgid ""
 "**Points de prise** — au videau 2 (de 2-away à 9-away) et au videau 4 (de"
 " 3-away à 9-away), chacun en deux grilles côte à côte : course longue "
@@ -745,11 +769,11 @@ msgstr ""
 "**テイクポイント**\\ — キューブ 2 (2-away〜9-away) とキューブ 4 (3-away〜9-away) について、それぞれ "
 "2 つの表を並べて表示します。長いレース (ライブキューブ) と最後のロール (デッドキューブ) です。"
 
-#: ../../source/manuel_eval.rst:413
+#: ../../source/manuel_eval.rst:424
 msgid "**Valeurs du gammon** — aux videaux 1, 2 et 4 ;"
 msgstr "**ギャモン値**\\ — キューブ 1、2、4 について。"
 
-#: ../../source/manuel_eval.rst:414
+#: ../../source/manuel_eval.rst:425
 msgid ""
 "**Agrégé** — une grille de 2-away à 9-away, dont une légende en tête "
 "rappelle l'organisation de chaque case. Elle porte trois lignes : le "
@@ -761,11 +785,11 @@ msgstr ""
 " / デッド) とキューブ 4 (ライブ / デッド) のテイクポイント、続いてキューブ 1、2、4 "
 "のギャモン値で、淡い色で表示されます。ダッシュは、そのスコアで表が定義していない値を示します。"
 
-#: ../../source/manuel_eval.rst:419
+#: ../../source/manuel_eval.rst:430
 msgid "**Nombres de Neil** — un raccourci de tête de la MET, dû à Neil Kazaross."
 msgstr "**ニールの数**\\ — MET の暗算用の近道で、Neil Kazaross によるものです。"
 
-#: ../../source/manuel_eval.rst:421
+#: ../../source/manuel_eval.rst:432
 msgid ""
 "**Les nombres de Neil.** L'équité du meneur s'estime par E ≃ 50 % + "
 "(écart de score) × Neil(*n*), où *n* est l'away du **suiveur**. L'onglet "
@@ -793,18 +817,18 @@ msgstr ""
 "との差が示され、近道がどこでずれるかが分かります。リーダーが 1-away または 2-away のときは近道は成り立ちません。2-away "
 "のリーダーの行には、MET の値が淡い色で差なしに表示されます。"
 
-#: ../../source/manuel_eval.rst:438
+#: ../../source/manuel_eval.rst:449
 msgid "Amener une position dans le panneau Eval"
 msgstr "ポジションを Eval パネルに持ち込む"
 
-#: ../../source/manuel_eval.rst:440
+#: ../../source/manuel_eval.rst:451
 msgid ""
 "Le panneau s'ouvre par défaut sur une position de bearoff, mais l'étude "
 "part le plus souvent d'une position déjà en main. Quatre gestes l'y "
 "amènent :"
 msgstr "パネルは既定でベアオフのポジションで開きますが、学習はたいてい、すでに手元にあるポジションから始まります。次の四つの操作でそこに持ち込めます："
 
-#: ../../source/manuel_eval.rst:443
+#: ../../source/manuel_eval.rst:454
 msgid ""
 "**Clic droit sur le plateau**, dans un panneau d'analyse ou pendant la "
 "navigation d'un match, puis *Évaluer cette position* : le panneau Eval "
@@ -819,7 +843,7 @@ msgstr ""
 "は、相手側から見たポジションで開きます。コンテキストメニューは Eval パネルと Search "
 "パネルでは表示されません。そこでは右ボタンがすでに反対色のチェッカーを置くために使われているからです。"
 
-#: ../../source/manuel_eval.rst:451
+#: ../../source/manuel_eval.rst:462
 msgid ""
 "**Clic droit sur le plateau, puis** *Évaluer dans un nouvel onglet* : une"
 " nouvelle vue, nommée *Variante de #n* (n étant le numéro de la vue "
@@ -832,7 +856,7 @@ msgstr ""
 "は元のビューの番号）が、表示中のポジションで Eval "
 "パネルに開き、そこで自由に変化を並べられます。元のビューはポジション、リスト、解析を保ちます。この項目はトランスクリプションパネルには表示されません。"
 
-#: ../../source/manuel_eval.rst:457
+#: ../../source/manuel_eval.rst:468
 msgid ""
 "**CTRL-C puis CTRL-V** : copier la position depuis le panneau d'analyse, "
 "puis la coller une fois dans le panneau Eval. Le collage accepte aussi un"
@@ -846,7 +870,7 @@ msgstr ""
 "blunderDB インスタンス)、OGID(OpenGammon)、ArkID(blunderDB の表記、:ref:`用語集 "
 "<glossaire>` を参照)、GNUbg ID(GNU Backgammon)のいずれでも、クリップボードにあれば十分です。"
 
-#: ../../source/manuel_eval.rst:464
+#: ../../source/manuel_eval.rst:475
 msgid ""
 "**La commande** ``import XGID=…`` (ou ``import OGID=…``, ``import "
 "ArkID=…``) pour le cas où l'identifiant n'est pas dans le presse-papier "
@@ -862,7 +886,7 @@ msgstr ""
 "``import``\\ "
 "と同じコマンドです。引数なしではファイル選択ダイアログを開き、引数付きでは識別子を読み取ります。その後の流れはペーストと同一で、読み取り、重複排除、インポートした位置を開く処理も同じです。"
 
-#: ../../source/manuel_eval.rst:472
+#: ../../source/manuel_eval.rst:483
 msgid ""
 "Un OGID ou un ArkID ne porte qu'une position : ni évaluation, ni "
 "commentaire. La position arrive donc sans analyse, exactement comme un "
@@ -871,7 +895,7 @@ msgstr ""
 "OGID または ArkID が持つのは位置だけで、評価もコメントもありません。そのため位置は解析なしで届き、素の XGID "
 "とまったく同じです。組み込みの評価器が後でそれを補えます。"
 
-#: ../../source/manuel_eval.rst:476
+#: ../../source/manuel_eval.rst:487
 msgid ""
 "Un ID GNUbg se colle sous la forme que GNU Backgammon copie : l'ID de "
 "position et l'ID de match joints par deux-points "
@@ -885,7 +909,7 @@ msgstr ""
 "*Match ID* の 2 行です。ポジション ID "
 "だけでは手番のプレーヤーもダイスもスコアもわからないため、局面は下側のプレーヤーの手番、ダイスなし、マネーゲーム、キューブ中央で届きます。"
 
-#: ../../source/manuel_eval.rst:482
+#: ../../source/manuel_eval.rst:493
 msgid ""
 "Dans un OGID, la partie Crawford se lit au ``C`` qui suit la longueur du "
 "match (``7C``) : sans lui, un joueur à un point du but est après la "
@@ -896,7 +920,7 @@ msgstr ""
 "1 ポイントの選手はクロフォードゲームの後にいることになります。ArkID では、スコアの後に続く\\ ``c``\\ (\\ "
 "``[14c]``\\ )が同じ働きをします。"
 
-#: ../../source/manuel_eval.rst:486
+#: ../../source/manuel_eval.rst:497
 msgid ""
 "Un ArkID s'obtient par *Copier l'ArkID* dans le menu d'une position (voir"
 " :ref:`menu_contextuel_actions`), par la commande ``arkid`` (voir "
@@ -907,7 +931,7 @@ msgstr ""
 " ``arkid``\\ コマンド(:ref:`cli_arkid` を参照)、またはサーバーではルート\\ "
 "``positions.arkId``\\ で得られます。ペーストした位置は、データベースの元と同じ行に対応します。"
 
-#: ../../source/manuel_eval.rst:491
+#: ../../source/manuel_eval.rst:502
 msgid ""
 "**Une capture d'écran du plateau** (eXtreme Gammon, thème par défaut) se "
 "lit de trois façons : coller l'image (*CTRL-V*), la glisser sur la "
@@ -927,7 +951,7 @@ msgstr ""
 "*CTRL-V*\\ ）、ウィンドウにドラッグする、または *CTRL-I*\\ "
 "（``.png``、``.jpg``）で開きます。データベースは不要です。読み取ったポジションは編集盤面に置かれ、あくまで提案です。読み取りに自信のないポイントとキューブはオレンジの円で示されます。円で示せない疑い（ポイント番号が画像の外にあるときの盤の向き、読めないダイス）と、スクリーンショットには決して写らないもの（スコア、ダイスが隠れているときの手番）は、ステータスバーに表示されます。いつもどおり盤面を修正し、通常の操作で保存してください。それまでは何も保存されません。既知の盤面が認識できない画像は拒否され、理由がステータスバーに表示されます。同じ読み取りはコマンドライン（``capture``）でも使えます。"
 
-#: ../../source/manuel_eval.rst:503
+#: ../../source/manuel_eval.rst:514
 msgid ""
 "Le plateau du panneau Eval est un brouillon : la position y arrive sans "
 "son identifiant de base, de sorte qu'aucune modification faite ici ne "
@@ -938,7 +962,7 @@ msgstr ""
 "Eval "
 "パネルのボードは下書きです：ポジションはデータベースの識別子なしでそこに届くため、ここで行ったどんな変更も、元のレコードを書き換えることはありません。ボードの通常の編集（チェッカー、キューブ、ダイス、スコア）はすべてそこで利用でき、評価は各変更に追従します。"
 
-#: ../../source/manuel_eval.rst:509
+#: ../../source/manuel_eval.rst:520
 msgid ""
 "Dans l'autre sens, *CTRL-C* copie le plateau du panneau Eval dans le "
 "presse-papier, avec un XGID recalculé à partir des pions posés — donc "
@@ -951,20 +975,20 @@ msgstr ""
 "とともにクリップボードにコピーします——したがって eXtreme Gammon や別の blunderDB "
 "インスタンスに直接貼り付けられます。移動するのはポジションだけです：パネルが表示する評価はデータベースのレコードではなく、コピーには同行しません。"
 
-#: ../../source/manuel_eval.rst:515
+#: ../../source/manuel_eval.rst:526
 msgid ""
 "En quittant le panneau Eval, la position consultée auparavant est "
 "restaurée : le brouillon n'est jamais enregistré tout seul."
 msgstr "Eval パネルを離れると、直前に閲覧していたポジションが復元されます：下書きが勝手に保存されることは決してありません。"
 
-#: ../../source/manuel_eval.rst:518
+#: ../../source/manuel_eval.rst:529
 msgid ""
 "Lorsque la position est un bearoff pur (tous les pions des deux joueurs "
 "dans leur jan) et qu'aucun dé n'est posé, la décision de videau affiche, "
 "pour le joueur au trait :"
 msgstr "ポジションが純粋なベアオフ（両プレイヤーの全チェッカーが自分のインナーボード内にある）で、ダイスが置かれていない場合、キューブの判断には手番のプレイヤーについて次が表示されます："
 
-#: ../../source/manuel_eval.rst:522
+#: ../../source/manuel_eval.rst:533
 msgid ""
 "en régime *exact* : les équités money (cubeless, sans double, "
 "double/prend, double/passe) et le **verdict de videau money** (pas de "
@@ -975,25 +999,24 @@ msgstr ""
 "**マネーゲームのキューブ判定**\\ "
 "（ノーダブル、ダブル/テイク、ダブル/パス、またはダブルには強すぎる）——マッチスコア以外の場合。スコアの場合については上記を参照、"
 
-#: ../../source/manuel_eval.rst:527
+#: ../../source/manuel_eval.rst:538
 msgid ""
 "en régime *évalué* : les mêmes équités et le même verdict à quatre "
-"valeurs, mais **joués par gammonNet** (recherche + modèle de videau "
-"Janowski) plutôt que lus dans une table — disponibles **même au score de "
+"valeurs, mais **calculés par la recherche de Grebe** et son modèle de "
+"videau plutôt que lus dans une table — disponibles **même au score de "
 "match**, ce que le régime estimé n'a jamais pu offrir ;"
 msgstr ""
-"*評価*\\ 方式では：同じエクイティと同じ四値の判定ですが、表から読み取るのではなく\\ **gammonNet がプレイ**\\ "
-"したもの（探索 + Janowski のキューブモデル）——\\ **マッチスコアでも**\\ "
-"利用可能で、これは推定方式が一度も提供できなかったものです；"
+"*評価*\\ 方式では：同じエクイティと同じ四値の判定ですが、表から読み取るのではなく、\\ **Grebe の探索で計算された**\\ "
+"もので、そのキューブモデルを用います——\\ **マッチスコアでも**\\ 利用可能で、これは推定方式が一度も提供できなかったものです；"
 
-#: ../../source/manuel_eval.rst:532
+#: ../../source/manuel_eval.rst:543
 msgid ""
 "en régime *estimé* : le verdict de videau n'est alors volontairement pas "
 "affiché — seule la probabilité de gain, dans le tableau de faits, "
 "accompagnée de sa marge d'erreur, reste disponible."
 msgstr "*推定*\\ 方式では：キューブ判定は意図的に表示されません——事実の表の中の勝率だけが、その誤差の範囲を添えて利用可能なままです。"
 
-#: ../../source/manuel_eval.rst:536
+#: ../../source/manuel_eval.rst:547
 msgid ""
 "Dès que des dés sont posés sur une position de course, cette décision de "
 "videau *avant le jet* disparaît — le plateau demande alors une décision "
@@ -1006,10 +1029,10 @@ msgstr ""
 "のキューブの判断は消えます——ボードはそのときキューブではなくチェッカープレイの判断を求めているからです——しかし勝率は判断ではなくポジションの事実のままです：勝率は手のリストの先頭の\\"
 " *ロール前*\\ の行に加わり、EPC はそのすぐ左に表示されたままです。"
 
-#: ../../source/manuel_eval.rst:543
+#: ../../source/manuel_eval.rst:554
 msgid ""
 "Un badge indique le régime : **exact** (valeur lue dans une base de "
-"données two-sided), **évalué · <profondeur>** (joué par gammonNet — la "
+"données two-sided), **évalué · <profondeur>** (calculé par Grebe — la "
 "profondeur affichée est celle qui a effectivement produit le chiffre "
 "montré), **estimé ± marge**, ou, au score de match dans le domaine exact,"
 " **exact (gain) · évalué (videau)** — voir plus haut. Le régime exact "
@@ -1019,12 +1042,12 @@ msgid ""
 " précise des trois régimes et de leurs hypothèses."
 msgstr ""
 "バッジが方式を示します：\\ **正確**\\ （two-sided データベースから読み取った値）、\\ **評価 · <深さ>**\\ "
-"（gammonNet がプレイしたもの——表示される深さは表示中の数値を実際に生み出した深さ）、\\ **推定 ± 誤差**\\ "
+"（Grebe が計算したもの——表示される深さは表示中の数値を実際に生み出した深さ）、\\ **推定 ± 誤差**\\ "
 "、または正確な範囲内のマッチスコアでは\\ **正確（勝率）・評価（キューブ）**\\ "
 "——上記を参照。正確方式は利用可能なところではどこでも優先されます；そうでなければ、評価方式が計算を終え次第表示され、待機中に示されていた推定方式をその場で置き換えます。三つの方式とその仮定の正確な定義については"
 " :ref:`epc_methodologie` を参照してください。"
 
-#: ../../source/manuel_eval.rst:553
+#: ../../source/manuel_eval.rst:564
 msgid ""
 "**Élargir le domaine exact.** La table calculée au premier lancement "
 "couvre 6 pions par joueur. Deux moyens d'aller au-delà, dans l'onglet "
@@ -1033,7 +1056,7 @@ msgstr ""
 "**正確な領域を広げる。** 初回起動時に計算されるテーブルは片側 6 チェッカーを扱います。それを超える方法は、設定の\\ "
 "*Bearoff*\\ タブに二つあります。"
 
-#: ../../source/manuel_eval.rst:557
+#: ../../source/manuel_eval.rst:568
 msgid ""
 "calculer une table deux faces plus large — jusqu'à TS-06-15 si la machine"
 " a la mémoire pour. L'onglet annonce la taille, la mémoire et le temps "
@@ -1045,13 +1068,13 @@ msgstr ""
 "まで。タブは開始前にこの計算機での大きさ・メモリ・時間を示し、計算は一時停止と再開ができます。中止された計算は \\ ``.part``\\  "
 "ファイルを残しますが、これが表として読まれることはありません。"
 
-#: ../../source/manuel_eval.rst:563
+#: ../../source/manuel_eval.rst:574
 msgid ""
 "indiquer un fichier ``.bd`` two-sided de gnubg quelconque. La base au "
 "domaine le plus large l'emporte automatiquement."
 msgstr "gnubgの任意のtwo-sided ``.bd`` ファイルを指定する。最も広い範囲を持つデータベースが自動的に優先されます。"
 
-#: ../../source/manuel_eval.rst:566
+#: ../../source/manuel_eval.rst:577
 msgid ""
 "**Le plateau du panneau est un brouillon, et il est retenu.** Quitter le "
 "panneau Eval puis y revenir retrouve la position sur laquelle on l'a "
@@ -1067,7 +1090,7 @@ msgstr ""
 " *BACKSPACE* "
 "はいつでも既定の盤に戻します。その途中でデータベースには何も書き込まれません。下書きはポジションとしての同一性を持たず、その評価は運ばれるのではなく到着時に計算し直されます。"
 
-#: ../../source/manuel_eval.rst:575
+#: ../../source/manuel_eval.rst:586
 msgid ""
 "**Mode défi.** La case *Défi*, dans la bande d'en-tête, active un mode "
 "entraînement : à chaque modification de la position, les valeurs de trois"
@@ -1095,7 +1118,7 @@ msgstr ""
 "覆います：リストは最善の手から最悪の手へ並んでいるため、一部だけ表示してもすでに答えを与えてしまうからです。レースポジション以外でダイスが置かれると、この単一のゾーンだけでパネルが表示するすべてを覆います。こうして、各陣営の"
 " EPC を見積もり、次にキューブや指すべき手について判断を下し、それから確認するという練習ができます。この設定は記憶されます。"
 
-#: ../../source/manuel_eval.rst:595
+#: ../../source/manuel_eval.rst:606
 msgid ""
 "**Sans base ouverte.** Le panneau Eval n'a pas besoin de base : on y "
 "pose, colle (*CTRL-V*) et modifie une position, on l'évalue, on la roule,"
@@ -1126,23 +1149,23 @@ msgstr ""
 "は利用でき、\\ *判断*\\ "
 "は理由を表示して無効になり、終了したセッションは記録されません(ログがそれを示します)。トーナメント管理にはデータベースを開いている必要があります。"
 
-#: ../../source/manuel_eval.rst:611
+#: ../../source/manuel_eval.rst:622
 msgid ""
 "Pour fermer le panneau Eval, appuyer sur *CTRL-E* ou basculer sur un "
 "autre onglet."
 msgstr "Eval パネルを閉じるには、\\ *CTRL-E* を押すか、別のタブに切り替えます。"
 
-#: ../../source/manuel_eval.rst:616
+#: ../../source/manuel_eval.rst:627
 msgid "Méthodologie et hypothèses du panneau Eval"
 msgstr "Eval パネルの方法論と仮定"
 
-#: ../../source/manuel_eval.rst:618
+#: ../../source/manuel_eval.rst:629
 msgid ""
 "Chaque valeur affichée par le panneau repose sur des hypothèses précises,"
 " énoncées ici exhaustivement."
 msgstr "パネルに表示される各値は明確な仮定に基づいています。ここではそれらを漏れなく述べます。"
 
-#: ../../source/manuel_eval.rst:621
+#: ../../source/manuel_eval.rst:632
 msgid ""
 "**Domaine.** La *zone course* — probabilité de gain et verdict de videau "
 "— ne traite que le bearoff pur : tous les pions restants des deux joueurs"
@@ -1152,7 +1175,7 @@ msgstr ""
 "**領域。** *レース領域* — 勝率とキューブ判定 — "
 "が扱うのは純粋なベアオフだけです。両者の残りの駒がすべて自分の内奥にある局面です。局面は *振る前* に評価され、置かれた賽の目は無視されます。"
 
-#: ../../source/manuel_eval.rst:626
+#: ../../source/manuel_eval.rst:637
 msgid ""
 "Les **blocs EPC**, eux, vont plus loin : un camp obtient son EPC dès que "
 "son pion le plus éloigné tient dans la table une face chargée. Avec la "
@@ -1170,7 +1193,7 @@ msgstr ""
 "の点に駒がある側も他と同じに扱われます。外挿は一切しません。1 点だけ遠い駒には単に EPC がない、というだけで、以前 7 の点の駒に EPC "
 "がなかったのと同じです。答えた表が六点のものでないときは、その名前がレース欄の隅に出ます（「OS-08」）。これがなければ既定で「六」と読み、その側が完全に内奥に入っていると信じてしまいます。"
 
-#: ../../source/manuel_eval.rst:636
+#: ../../source/manuel_eval.rst:647
 msgid ""
 "**Blocs EPC (toujours exacts).** L'EPC, le nombre moyen de lancers et "
 "l'écart type proviennent de la distribution exacte du nombre de lancers "
@@ -1186,7 +1209,7 @@ msgstr ""
 "1 回の振りあたりのピップの厳密な平均。ゾロ目は 4 回と数える）。wastage = EPC − ピップ数。唯一の理想化は *片面の最適プレー*"
 " です。各プレーヤーは相手を無視して自分の振り数を最小にします — これが EPC の標準的な定義です。"
 
-#: ../../source/manuel_eval.rst:645
+#: ../../source/manuel_eval.rst:656
 msgid ""
 "**Probabilité de gain, régime exact.** Lecture directe dans la base two-"
 "sided disponible la plus large (TS-06-06 calculée au premier lancement, "
@@ -1199,7 +1222,7 @@ msgstr ""
 "*Bearoff* タブから計算する TS-06-11）から直接読み取ります。これらのデータベースは、両陣営の最適な two-sided "
 "プレイの下での完全な後退解析の結果です。追加の仮定はなく、誤差は量子化によるもの（< 0.002 %）に限られます。"
 
-#: ../../source/manuel_eval.rst:651
+#: ../../source/manuel_eval.rst:662
 msgid ""
 "**Probabilité de gain, régime estimé.** Hors du domaine de la base : la "
 "probabilité est obtenue en convoluant les deux distributions one-sided "
@@ -1210,13 +1233,13 @@ msgstr ""
 "**勝率、推定方式。** データベースの範囲外では、勝率は2つのone-"
 "sided分布の畳み込み（手番のプレイヤーは、自分のロール数が相手のロール数以下であれば勝ちます）により求め、その後、TS-06-11データベースに対してオフラインで較正された固定の多項式補正を適用します。3つの仮定があります："
 
-#: ../../source/manuel_eval.rst:657
+#: ../../source/manuel_eval.rst:668
 msgid ""
 "**indépendance** des deux processus de sortie — structurelle en course, "
 "sans contact il n'y a aucune interaction ;"
 msgstr "2つのベアオフ過程の\\ **独立性**\\ ——レースでは構造的なもので、コンタクトがなければ相互作用は一切ありません；"
 
-#: ../../source/manuel_eval.rst:660
+#: ../../source/manuel_eval.rst:671
 msgid ""
 "**jeu one-sided optimal des deux camps** — c'est *l'approximation* : en "
 "réalité le joueur mené dévie pour jouer la variance et le meneur pour la "
@@ -1226,7 +1249,7 @@ msgstr ""
 "**両陣営の最適なone-sidedプレイ**\\ ——これが\\ *近似*\\ "
 "です。実際には、リードされている側は分散を求めてプレイを変え、リードしている側は安全策を取ります。測定された効果は反対称のバイアス（畳み込みはリードしている側の優位を誇張します）で、補正がこれを統計的に吸収します；"
 
-#: ../../source/manuel_eval.rst:665
+#: ../../source/manuel_eval.rst:676
 msgid ""
 "la **correction** a été calibrée et validée sur le domaine de l'oracle "
 "(jusqu'à 11 pions par joueur). Erreur résiduelle mesurée : écart type "
@@ -1238,7 +1261,7 @@ msgstr ""
 "%、第99百分位0.17 %、観測された最大値0.9 %（勝率のポイント単位）。\\ "
 "**各プレイヤー11チェッカーを超えると、この上限は外挿されたものです**\\ ——傾向は単調ですが、それを保証するオラクルはありません。"
 
-#: ../../source/manuel_eval.rst:671
+#: ../../source/manuel_eval.rst:682
 msgid ""
 "**Équités et verdict de videau (régime exact seulement).** Les équités "
 "affichées sont celles du **money game, sans Jacoby**, dans le référentiel"
@@ -1252,7 +1275,7 @@ msgstr ""
 "**ジャコビールールなしのマネーゲーム**\\ "
 "のものです。各プレイヤー11チェッカー以下の範囲ではギャモンは不可能です（各陣営はすでに少なくとも4チェッカーを上げています）。これは近似ではありません。判定（ノーダブル／ダブル・テイク／ダブル・パス）は、保存されたエクイティからGNUbgの規則に従って正確に再構築され、GNUbgの分析と一つひとつ照合して検証されています。"
 
-#: ../../source/manuel_eval.rst:679
+#: ../../source/manuel_eval.rst:690
 #, no-python-format
 msgid ""
 "Les équités cubeful supposent un **jeu de videau optimal des deux camps "
@@ -1270,96 +1293,23 @@ msgstr ""
 "ことを前提とします。将来のリキューブは完全に評価されます（完全な後退解析）。終盤の非常に変動の大きいレースでは、リキューブの連鎖が手番の陣営の優位のほとんどを食いつぶします——そのため「ノーダブル」と「ダブル/テイク」のエクイティはゼロに近くなることがあり、一方、キューブモデルがこの連鎖を評価しないXGのようなエンジンは、デッドキューブに近い値を表示します（例えば3ポイントに2チェッカー対2ポイントに2チェッカー：勝率62"
 " %、正確なD/Tは+0.006、XGでは+0.475）。ただし、表示される\\ **判断**\\ はエンジンのものと一致します。"
 
-#: ../../source/manuel_eval.rst:690
+#: ../../source/manuel_eval.rst:701
 msgid ""
 "**Probabilité de gain et verdict, régime évalué.** Hors du domaine exact,"
-" la probabilité de gain provient de la sortie brute de gammonNet "
-"(recherche 0-ply, puis à la profondeur configurée, jamais lue dans une "
-"table), et le verdict d'un « Decide » Janowski appliqué à cette sortie — "
-"la recherche *joue* la trajectoire au lieu d'en résumer un instantané, ce"
-" qui est précisément ce que le régime estimé ne pouvait pas faire (voir "
-"plus bas) et permet, seul des trois régimes avec l'exact, un verdict **au"
-" score de match**."
+" la probabilité de gain et le verdict de videau viennent de la recherche "
+"de Grebe (0-ply, puis au niveau configuré). Une position finale où les "
+"deux camps ont tous leurs pions dans leur jan est lue dans une table à "
+"une face, les autres sont évaluées par le réseau. La recherche *joue* la "
+"trajectoire au lieu d'en résumer un instantané, ce que le régime estimé "
+"ne peut pas faire (voir plus bas), et permet, seul des trois régimes avec"
+" l'exact, un verdict **au score de match**."
 msgstr ""
-"**勝率と判断、評価レジーム。** 厳密な領域の外では、勝率は gammonNet の生の出力（0-ply "
-"探索、続いて設定された深さ。テーブルから読み出されることはありません）に由来し、判断はその出力に適用された Janowski "
-"の「Decide」によります。探索は一時点のスナップショットを要約するのではなく、軌道を *プレイ* "
-"します。これこそ推定レジームにはできなかったことで（下記参照）、厳密レジームを除く三つのレジームのうちこれだけが、\\ **マッチスコアでの** "
-"判断を可能にします。"
+"**勝率とキューブ判断、評価方式。** 厳密な領域の外では、勝率とキューブ判断は Grebe "
+"の探索（0-ply、続いて設定されたレベル）から得られます。両陣営のチェッカーがすべてホームボードにある最終局面は片面テーブルから読み出され、それ以外はネットワークが評価します。探索は一時点のスナップショットを要約するのではなく、軌道を\\"
+" *プレイ*\\ します。これは推定方式にはできなかったことで（下記参照）、厳密方式を除く三つの方式のうちこれだけが、\\ "
+"**マッチスコアでの**\\ 判断を可能にします。"
 
-#: ../../source/manuel_eval.rst:698
-#, no-python-format
-msgid ""
-"Ce régime a été mesuré, pas seulement supposé, contre la table two-sided "
-"intégrée (``TestEvalMeasure``, 4000 décisions money échantillonnées, "
-"paramètres canoniques 2-plis k=12) : accord de verdict money **93,4 %** "
-"(3735/4000), ventilé par distance au point de prise de gammonNet — 61,1 %"
-" à moins de 1 % du point de prise (la zone la plus sensible à un pile ou "
-"face), 88,3 % entre 1 et 5 %, 91,5 % entre 5 et 10 %, 94,0 % entre 10 et "
-"20 %, 94,4 % au-delà. Écart de probabilité de gain : moyenne 0,85 %, "
-"médiane 0,44 %, 95e centile 3,21 %, maximum 8,30 %. Écart d'équité "
-"cubeful : moyenne 0,039, médiane 0,018, 95e centile 0,151, maximum 0,406."
-" La forme est celle attendue : l'essentiel du désaccord se concentre "
-"exactement au point de prise, où deux méthodes légitimement différentes "
-"divergent le plus sur une décision serrée — pas une erreur diffuse qui "
-"coûterait de l'équité partout."
-msgstr ""
-"この方式は、単に想定されただけでなく、内蔵の two-sided 表に対して測定されました（``TestEvalMeasure``\\ "
-"、サンプリングした 4000 件のマネーの判断、標準パラメータ 2-ply k=12）：マネー判定の一致率\\ **93.4 %**\\ "
-"（3735/4000）。gammonNet のテイクポイントからの距離別の内訳——テイクポイントから 1 % 未満（コイントスに最も敏感な領域）で"
-" 61.1 %、1〜5 % で 88.3 %、5〜10 % で 91.5 %、10〜20 % で 94.0 %、それ以上で 94.4 "
-"%。勝率の差：平均 0.85 %、中央値 0.44 %、第95百分位 3.21 %、最大 8.30 %。キューブフルエクイティの差：平均 "
-"0.039、中央値 0.018、第95百分位 0.151、最大 "
-"0.406。この形は期待どおりのものです：不一致の大部分はまさにテイクポイントに集中しており、そこは正当に異なる二つの方法が僅差の判断で最も分かれる場所です——至るところでエクイティを失わせるような拡散したエラーではありません。"
-
-#: ../../source/manuel_eval.rst:711
-msgid ""
-"Cette mesure porte sur des décisions **money**, en course. Le verdict au "
-"score de match — que ce régime est seul à savoir rendre — et les "
-"positions de contact n'ont pas de mesure publiée : ce qui précède ne se "
-"transporte pas à ces cas."
-msgstr ""
-"この測定は、レースにおける\\ **マネー**\\ "
-"の決定を対象としています。マッチスコアでの判定——この方式だけが下せるものです——と、コンタクトのあるポジションについては、公表された測定がありません。以上のことはこれらの場合には当てはまりません。"
-
-#: ../../source/manuel_eval.rst:715
-msgid ""
-"**Pourquoi pas plus profond que 2 plis ?** Parce que la mesure dit que "
-"cela ne rapporte rien. Une décision de pions à 3 plis évalue le réseau "
-"**14 fois plus** qu'à 2 plis (159 000 évaluations contre 11 400, moyenne "
-"sur vingt décisions réelles) et prend environ 14 fois plus de temps (3,9 "
-"s contre 0,27 s sur un seul cœur de la même machine). Sur quarante "
-"décisions réelles rejouées aux deux profondeurs, la recherche plus "
-"profonde a changé d'avis **deux fois**, et les deux fois le gain qu'elle "
-"s'attribuait à elle-même valait au plus 0,0002 d'équité normalisée : deux"
-" ordres de grandeur sous 0,020, le seuil à partir duquel eXtreme Gammon "
-"parle d'erreur. Par décision, tous cas confondus, le gain est de 0,0000."
-msgstr ""
-"**なぜ 2 プライより深くしないのか。**\\ 測定が、何も生まないと言うからである。3 プライのチェッカーの判断一つは、2 プライの\\ "
-"**十四倍**\\ ネットワークを評価し（実際の判断二十件の平均で 159 000 回対 11 400 "
-"回）、時間はおよそ十四倍かかる（同じマシンの単一コアで 3,9 秒対 0,27 "
-"秒）。両方の深さで指し直した四十件の実際の判断のうち、深いほうの探索が考えを変えたのは\\ **二度**\\ "
-"だけであり、その二度とも自らの選択に付けた利得はせいぜい 0,0002 正規化エクイティだった\\ ：eXtreme Gammon "
-"がそもそも誤りと呼び始める 0,020 の二桁下である。全件をならすと、判断あたりの利得は 0,0000 である。"
-
-#: ../../source/manuel_eval.rst:726
-msgid ""
-"Les 2 plis restent donc le défaut ; 3 et 4 plis se choisissent dans "
-"l'onglet *Moteurs* de la configuration. À 3 et 4 plis, comme dans GNUbg, "
-"seule la racine compare plusieurs coups : à chaque nœud intérieur, la "
-"réplique retenue est la meilleure à 0 pli, seule approfondie. Il ne "
-"s'agit pas de dire que 3 plis ne vaut rien en général, mais que sur *ce* "
-"réseau, avec ce filtre, il ne paie pas l'attente de quelqu'un devant un "
-"panneau. La mesure est reproductible (``TestThreePlyMeasure``) et la "
-"conclusion se rejugera si le réseau change."
-msgstr ""
-"したがって 2-ply が既定のままです。3-ply と 4-ply は設定の\\ *エンジン*\\ タブで選べます。3-ply と 4-ply "
-"では、GNUbg と同様に、複数の手を比較するのはルートだけです。内部のすべてのノードでは、採用される応手は 0-ply "
-"で最善のものであり、より深く探索されるのもそれだけです。3-ply が一般に無価値だと言いたいのではなく、\\ *このネットワーク* "
-"で、このフィルターを使った場合には、パネルの前で待つ人の待ち時間に見合わないということです。この測定は再現可能であり（\\ "
-"``TestThreePlyMeasure``\\ ）、ネットワークが変われば結論は見直されます。"
-
-#: ../../source/manuel_eval.rst:734
+#: ../../source/manuel_eval.rst:710
 #, no-python-format
 msgid ""
 "**Pourquoi le verdict estimé n'existe-t-il pas ?** Ce qui suit vise "
@@ -1382,7 +1332,7 @@ msgstr ""
 " "
 "%、本物のブランダーを含む）。自信満々に表示される誤った判定は判定なしより悪いため、畳み込みには判定を表示する権利が一度も与えられませんでした——この穴を埋めるのは、統計的要約ではなく、軌道を実際にプレイする探索です。"
 
-#: ../../source/manuel_eval.rst:747
+#: ../../source/manuel_eval.rst:723
 msgid ""
 "Les bases de bearoff sont des tables mathématiques immuables. blunderDB "
 "les calcule lui-même, à l'identique de l'outil ``makebearoff`` de GNUbg —"
@@ -1535,3 +1485,144 @@ msgstr ""
 #~ "でそのロールの別の合法手を選べます（ダンスでは選べません）。深さに制限はありません。それ以外の方法でポジションを変更すると、経路は初期化されます。候補手のコンテキストメニュー（分析または評価）には、その手の後のポジションでこの表示を開く\\"
 #~ " *応手*\\ （手の表記が複数の盤面につながりうる場合は選択不可）と、\\ *スコアマップ*\\ "
 #~ "があります。コマンド ``jets`` でこの表示を開きます。"
+
+#~ msgid ""
+#~ "**Ce que Grebe n'évalue pas** : en"
+#~ " partie d'argent avec beaver, un "
+#~ "double auquel l'adversaire répondrait par "
+#~ "un beaver ; un score de match "
+#~ "quand la base utilise une autre "
+#~ "table d'équité que Kazaross-XG2 ; "
+#~ "un videau au-delà de 64 ou "
+#~ "un match presque joué (un camp à"
+#~ " un point, l'autre à plus de "
+#~ "trente). Tant qu'aucun moteur n'a été"
+#~ " choisi, gammonNet évalue ces positions,"
+#~ " sous son nom ; si Grebe a "
+#~ "été choisi, le motif s'affiche à "
+#~ "la place du verdict, et gammonNet "
+#~ "se choisit au sélecteur de la "
+#~ "bande. Les vues *Scores* et *Jets*, "
+#~ "les rollouts et le classement des "
+#~ "coups en transcription restent calculés "
+#~ "par gammonNet."
+#~ msgstr ""
+#~ "**Grebe が評価しないもの**\\ "
+#~ "：ビーバーのあるマネーゲームで、相手がビーバーで応じるようなダブル；データベースが Kazaross-XG2 "
+#~ "とは別のエクイティ表を使っているときのマッチスコア；64 を超えるキューブ、またはほぼ決着した試合（一方が 1"
+#~ " ポイント、他方が 30 を超えるとき）。エンジンが選ばれていない間は、gammonNet "
+#~ "がこれらのポジションを自分の名前で評価します。Grebe を選んでいる場合は、判定の代わりに理由が表示され、gammonNet"
+#~ " はバンドのセレクターで選びます。\\ *スコア*\\ と\\ *ロール*\\ "
+#~ "のビュー、ロールアウト、トランスクリプションでの手の順位付けは、引き続き gammonNet が計算します。"
+
+#~ msgid ""
+#~ "Ce régime a été mesuré, pas "
+#~ "seulement supposé, contre la table "
+#~ "two-sided intégrée (``TestEvalMeasure``, 4000 "
+#~ "décisions money échantillonnées, paramètres "
+#~ "canoniques 2-plis k=12) : accord de "
+#~ "verdict money **93,4 %** (3735/4000), "
+#~ "ventilé par distance au point de "
+#~ "prise de gammonNet — 61,1 % à "
+#~ "moins de 1 % du point de "
+#~ "prise (la zone la plus sensible à"
+#~ " un pile ou face), 88,3 % entre"
+#~ " 1 et 5 %, 91,5 % entre 5"
+#~ " et 10 %, 94,0 % entre 10 "
+#~ "et 20 %, 94,4 % au-delà. "
+#~ "Écart de probabilité de gain : "
+#~ "moyenne 0,85 %, médiane 0,44 %, "
+#~ "95e centile 3,21 %, maximum 8,30 "
+#~ "%. Écart d'équité cubeful : moyenne "
+#~ "0,039, médiane 0,018, 95e centile 0,151,"
+#~ " maximum 0,406. La forme est celle"
+#~ " attendue : l'essentiel du désaccord "
+#~ "se concentre exactement au point de "
+#~ "prise, où deux méthodes légitimement "
+#~ "différentes divergent le plus sur une"
+#~ " décision serrée — pas une erreur "
+#~ "diffuse qui coûterait de l'équité "
+#~ "partout."
+#~ msgstr ""
+#~ "この方式は、単に想定されただけでなく、内蔵の two-sided "
+#~ "表に対して測定されました（``TestEvalMeasure``\\ 、サンプリングした 4000 "
+#~ "件のマネーの判断、標準パラメータ 2-ply k=12）：マネー判定の一致率\\ **93.4 "
+#~ "%**\\ （3735/4000）。gammonNet のテイクポイントからの距離別の内訳——テイクポイントから"
+#~ " 1 % 未満（コイントスに最も敏感な領域）で 61.1 %、1〜5 %"
+#~ " で 88.3 %、5〜10 % で 91.5 %、10〜20"
+#~ " % で 94.0 %、それ以上で 94.4 %。勝率の差：平均 "
+#~ "0.85 %、中央値 0.44 %、第95百分位 3.21 %、最大 "
+#~ "8.30 %。キューブフルエクイティの差：平均 0.039、中央値 0.018、第95百分位 "
+#~ "0.151、最大 "
+#~ "0.406。この形は期待どおりのものです：不一致の大部分はまさにテイクポイントに集中しており、そこは正当に異なる二つの方法が僅差の判断で最も分かれる場所です——至るところでエクイティを失わせるような拡散したエラーではありません。"
+
+#~ msgid ""
+#~ "Cette mesure porte sur des décisions "
+#~ "**money**, en course. Le verdict au "
+#~ "score de match — que ce régime "
+#~ "est seul à savoir rendre — et "
+#~ "les positions de contact n'ont pas "
+#~ "de mesure publiée : ce qui précède"
+#~ " ne se transporte pas à ces "
+#~ "cas."
+#~ msgstr ""
+#~ "この測定は、レースにおける\\ **マネー**\\ "
+#~ "の決定を対象としています。マッチスコアでの判定——この方式だけが下せるものです——と、コンタクトのあるポジションについては、公表された測定がありません。以上のことはこれらの場合には当てはまりません。"
+
+#~ msgid ""
+#~ "**Pourquoi pas plus profond que 2 "
+#~ "plis ?** Parce que la mesure dit"
+#~ " que cela ne rapporte rien. Une "
+#~ "décision de pions à 3 plis évalue"
+#~ " le réseau **14 fois plus** qu'à "
+#~ "2 plis (159 000 évaluations contre "
+#~ "11 400, moyenne sur vingt décisions "
+#~ "réelles) et prend environ 14 fois "
+#~ "plus de temps (3,9 s contre 0,27"
+#~ " s sur un seul cœur de la "
+#~ "même machine). Sur quarante décisions "
+#~ "réelles rejouées aux deux profondeurs, "
+#~ "la recherche plus profonde a changé "
+#~ "d'avis **deux fois**, et les deux "
+#~ "fois le gain qu'elle s'attribuait à "
+#~ "elle-même valait au plus 0,0002 "
+#~ "d'équité normalisée : deux ordres de "
+#~ "grandeur sous 0,020, le seuil à "
+#~ "partir duquel eXtreme Gammon parle "
+#~ "d'erreur. Par décision, tous cas "
+#~ "confondus, le gain est de 0,0000."
+#~ msgstr ""
+#~ "**なぜ 2 プライより深くしないのか。**\\ 測定が、何も生まないと言うからである。3 "
+#~ "プライのチェッカーの判断一つは、2 プライの\\ **十四倍**\\ "
+#~ "ネットワークを評価し（実際の判断二十件の平均で 159 000 回対 11 "
+#~ "400 回）、時間はおよそ十四倍かかる（同じマシンの単一コアで 3,9 秒対 0,27"
+#~ " 秒）。両方の深さで指し直した四十件の実際の判断のうち、深いほうの探索が考えを変えたのは\\ **二度**\\ "
+#~ "だけであり、その二度とも自らの選択に付けた利得はせいぜい 0,0002 正規化エクイティだった\\ "
+#~ "：eXtreme Gammon がそもそも誤りと呼び始める 0,020 "
+#~ "の二桁下である。全件をならすと、判断あたりの利得は 0,0000 である。"
+
+#~ msgid ""
+#~ "Les 2 plis restent donc le défaut"
+#~ " ; 3 et 4 plis se choisissent"
+#~ " dans l'onglet *Moteurs* de la "
+#~ "configuration. À 3 et 4 plis, "
+#~ "comme dans GNUbg, seule la racine "
+#~ "compare plusieurs coups : à chaque "
+#~ "nœud intérieur, la réplique retenue est"
+#~ " la meilleure à 0 pli, seule "
+#~ "approfondie. Il ne s'agit pas de "
+#~ "dire que 3 plis ne vaut rien "
+#~ "en général, mais que sur *ce* "
+#~ "réseau, avec ce filtre, il ne paie"
+#~ " pas l'attente de quelqu'un devant un"
+#~ " panneau. La mesure est reproductible "
+#~ "(``TestThreePlyMeasure``) et la conclusion se"
+#~ " rejugera si le réseau change."
+#~ msgstr ""
+#~ "したがって 2-ply が既定のままです。3-ply と 4-ply "
+#~ "は設定の\\ *エンジン*\\ タブで選べます。3-ply と 4-ply "
+#~ "では、GNUbg と同様に、複数の手を比較するのはルートだけです。内部のすべてのノードでは、採用される応手は "
+#~ "0-ply で最善のものであり、より深く探索されるのもそれだけです。3-ply "
+#~ "が一般に無価値だと言いたいのではなく、\\ *このネットワーク* "
+#~ "で、このフィルターを使った場合には、パネルの前で待つ人の待ち時間に見合わないということです。この測定は再現可能であり（\\ "
+#~ "``TestThreePlyMeasure``\\ ）、ネットワークが変われば結論は見直されます。"

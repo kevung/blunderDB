@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 12:54+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -33,18 +33,18 @@ msgstr "Näytä tietokannan metatiedot ja tilastot."
 
 #: ../../source/cli_admin.rst:15 ../../source/cli_admin.rst:102
 #: ../../source/cli_admin.rst:136 ../../source/cli_admin.rst:272
-#: ../../source/cli_admin.rst:317 ../../source/cli_admin.rst:357
-#: ../../source/cli_admin.rst:418 ../../source/cli_admin.rst:571
-#: ../../source/cli_admin.rst:722 ../../source/cli_admin.rst:752
-#: ../../source/cli_admin.rst:795
+#: ../../source/cli_admin.rst:320 ../../source/cli_admin.rst:364
+#: ../../source/cli_admin.rst:425 ../../source/cli_admin.rst:578
+#: ../../source/cli_admin.rst:729 ../../source/cli_admin.rst:759
+#: ../../source/cli_admin.rst:802
 msgid "**Options:**"
 msgstr "**Valitsimet:**"
 
 #: ../../source/cli_admin.rst:17 ../../source/cli_admin.rst:104
 #: ../../source/cli_admin.rst:138 ../../source/cli_admin.rst:274
-#: ../../source/cli_admin.rst:319 ../../source/cli_admin.rst:359
-#: ../../source/cli_admin.rst:420 ../../source/cli_admin.rst:573
-#: ../../source/cli_admin.rst:724
+#: ../../source/cli_admin.rst:322 ../../source/cli_admin.rst:366
+#: ../../source/cli_admin.rst:427 ../../source/cli_admin.rst:580
+#: ../../source/cli_admin.rst:731
 msgid "``--db`` — Base de données (obligatoire)."
 msgstr "``--db`` — Tietokanta (pakollinen)."
 
@@ -73,8 +73,8 @@ msgstr ""
 "(tuonti, analyysi, poisto, kynnyksen muutos)."
 
 #: ../../source/cli_admin.rst:28 ../../source/cli_admin.rst:118
-#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:731
-#: ../../source/cli_admin.rst:823
+#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:738
+#: ../../source/cli_admin.rst:830
 msgid "**Exemples:**"
 msgstr "**Esimerkkejä:**"
 
@@ -377,33 +377,37 @@ msgstr ""
 "tallentanut JSON-muotoon, kirjoitetaan uudelleen kompaktiin "
 "binäärimuotoon (katso ``reencode``)."
 
-#: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:332
-#: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:431
-#: ../../source/cli_admin.rst:703 ../../source/cli_admin.rst:764
+#: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:335
+#: ../../source/cli_admin.rst:377 ../../source/cli_admin.rst:438
+#: ../../source/cli_admin.rst:710 ../../source/cli_admin.rst:771
 msgid "**Exemple:**"
 msgstr "**Esimerkki:**"
 
-#: ../../source/cli_admin.rst:304
+#: ../../source/cli_admin.rst:306
 msgid "met — La table d'équité de match de la base"
 msgstr "met — Tietokannan ottelun pääomataulukko"
 
-#: ../../source/cli_admin.rst:306
+#: ../../source/cli_admin.rst:308
 msgid ""
-"Liste, importe ou choisit la table d'équité de match (MET) avec laquelle "
-"gammonNet valorise les scores de match de la base : Kazaross-XG2, "
-"intégrée, par défaut, ou une table explicite au format ``.xml`` de GNUbg."
-" Chaque analyse calculée enregistre sa table ; une analyse à un score de "
-"match calculée avec une autre table que la table courante est sortie des "
-"statistiques. Changer de table ne réécrit aucune analyse."
+"Liste ou importe les tables d'équité de match (MET) de la base, et ramène"
+" la table courante à Kazaross-XG2, l'intégrée. Grebe valorise les scores "
+"de match avec elle seule : une table explicite au format ``.xml`` de "
+"GNUbg s'importe et se lit, mais ne peut pas devenir la courante. Une base"
+" dont la table courante était déjà une autre la garde jusqu'à ``--use "
+"0``. Une analyse à un score de match calculée avec une autre table que la"
+" table courante est sortie des statistiques, avec son match. Changer de "
+"table ne réécrit aucune analyse."
 msgstr ""
-"Luettelee, tuo tai valitsee ottelun pääomataulukon (MET), jolla gammonNet"
-" arvottaa tietokannan ottelutilanteet: Kazaross-XG2, sisäänrakennettu ja "
-"oletus, tai eksplisiittinen taulukko GNUbg:n ``.xml``-muodossa. Jokainen "
-"lasketty analyysi tallentaa taulukkonsa; ottelutilanteen analyysi, joka "
-"on laskettu muulla kuin nykyisellä taulukolla, jätetään pois tilastoista."
-" Taulukon vaihtaminen ei kirjoita mitään analyysia uudelleen."
+"Luettelee tai tuo tietokannan ottelun ekviteettitaulukot (MET) ja "
+"palauttaa nykyiseksi taulukoksi Kazaross-XG2:n, sisäänrakennetun. Grebe "
+"arvottaa ottelun pistetilanteet vain sillä: eksplisiittinen taulukko "
+"GNUbg:n ``.xml``-muodossa voidaan tuoda ja lukea, mutta siitä ei voi "
+"tulla nykyistä. Tietokanta, jonka nykyinen taulukko oli jo toinen, pitää "
+"sen, kunnes ``--use 0`` annetaan. Ottelun pistetilanteen analyysi, joka "
+"on laskettu muulla kuin nykyisellä taulukolla, jätetään pois tilastoista "
+"otteluineen. Taulukon vaihtaminen ei kirjoita mitään analyysia uudelleen."
 
-#: ../../source/cli_admin.rst:320
+#: ../../source/cli_admin.rst:323
 msgid ""
 "``--import`` — Importe une table ``.xml`` de GNUbg. Une table déjà "
 "présente, ou identique à Kazaross-XG2, n'est pas ajoutée une seconde "
@@ -412,25 +416,27 @@ msgstr ""
 "``--import`` — Tuo GNUbg:n ``.xml``-taulukon. Jo olemassa olevaa tai "
 "Kazaross-XG2:n kanssa identtistä taulukkoa ei lisätä toista kertaa."
 
-#: ../../source/cli_admin.rst:322
-msgid "``--current`` — Avec ``--import`` : rend la table importée courante."
+#: ../../source/cli_admin.rst:325
+msgid ""
+"``--current`` — Avec ``--import`` : rend la table importée courante ; "
+"refusé, sauf si le fichier est Kazaross-XG2."
 msgstr ""
 "``--current`` — ``--import``-valitsimen kanssa: tekee tuodusta taulukosta"
-" nykyisen."
+" nykyisen; hylätään, ellei tiedosto ole Kazaross-XG2."
 
-#: ../../source/cli_admin.rst:323
+#: ../../source/cli_admin.rst:327
 msgid ""
-"``--use`` — Rend courante la table d'identifiant donné ; ``0`` revient à "
-"Kazaross-XG2."
+"``--use`` — ``0`` rend courante Kazaross-XG2 ; tout autre identifiant est"
+" refusé."
 msgstr ""
-"``--use`` — Tekee annetun tunnisteen taulukosta nykyisen; ``0`` palaa "
-"Kazaross-XG2:een."
+"``--use`` — ``0`` tekee nykyiseksi Kazaross-XG2:n; mikä tahansa muu "
+"tunniste hylätään."
 
-#: ../../source/cli_admin.rst:325
+#: ../../source/cli_admin.rst:328
 msgid "``--format`` — Format de sortie : ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — Tulostusmuoto: ``text`` (oletus) tai ``json``."
 
-#: ../../source/cli_admin.rst:327
+#: ../../source/cli_admin.rst:330
 msgid ""
 "La commande affiche ensuite les tables de la base, la courante marquée "
 "d'un ``*``. Le démon expose les mêmes opérations sur les routes "
@@ -442,11 +448,11 @@ msgstr ""
 "``met.import``, ``met.setCurrent`` ja ``met.ofAnalysis``, rajattuna "
 "kutsujan tenantiin."
 
-#: ../../source/cli_admin.rst:342
+#: ../../source/cli_admin.rst:349
 msgid "reencode — Réécrire les analyses au format compact"
 msgstr "reencode — Analyysien uudelleenkirjoitus kompaktiin muotoon"
 
-#: ../../source/cli_admin.rst:344
+#: ../../source/cli_admin.rst:351
 msgid ""
 "Les analyses sont rangées dans un format binaire compact, environ deux "
 "fois plus petit que le JSON compressé des versions antérieures et "
@@ -466,7 +472,7 @@ msgstr ""
 "``vacuum``-toiminnon kirjoittamalle tiivistetylle kopiolle, tai "
 "PostgreSQL-palvelimella, jossa ``vacuum``-komentoa ei ole."
 
-#: ../../source/cli_admin.rst:360
+#: ../../source/cli_admin.rst:367
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -475,7 +481,7 @@ msgstr ""
 "``--format`` — Tulostusmuoto: ``text`` (oletus) tai ``json`` "
 "(``{\"rewritten\"}``, uudelleenkirjoitettujen analyysien määrä)."
 
-#: ../../source/cli_admin.rst:363
+#: ../../source/cli_admin.rst:370
 msgid ""
 "La conversion avance par lots de 2 000 analyses, chacun dans sa propre "
 "transaction. Interrompue, elle reprend au lancement suivant là où elle "
@@ -492,11 +498,11 @@ msgstr ""
 " ei koskaan käynnisty itsestään. Daemon tarjoaa saman toiminnon reitillä "
 "``maintenance.reencode``, rajattuna kutsujan tenanttiin."
 
-#: ../../source/cli_admin.rst:379
+#: ../../source/cli_admin.rst:386
 msgid "maintenance — L'état de santé de la base"
 msgstr "maintenance — Tietokannan terveydentila"
 
-#: ../../source/cli_admin.rst:381
+#: ../../source/cli_admin.rst:388
 msgid ""
 "Une ligne par opération de maintenance : ce qu'elle compte, son action et"
 " sa dernière exécution. Rien ne se lance de soi-même : ni à l'ouverture "
@@ -506,11 +512,11 @@ msgstr ""
 "ja sen viimeisin ajo. Mikään ei käynnisty itsestään: ei tietokantaa "
 "avattaessa eikä tilaa luettaessa."
 
-#: ../../source/cli_admin.rst:392
+#: ../../source/cli_admin.rst:399
 msgid "**Sous-commandes:**"
 msgstr "**Alikomennot:**"
 
-#: ../../source/cli_admin.rst:394
+#: ../../source/cli_admin.rst:401
 msgid ""
 "``status`` — Toutes les opérations, avec les compteurs gratuits et la "
 "dernière exécution de chacune. Un compteur coûteux affiche ``(count on "
@@ -519,11 +525,11 @@ msgstr ""
 "``status`` — Kaikki toiminnot, ilmaiset laskurit ja kunkin viimeisin ajo."
 " Kallis laskuri näyttää ``(count on demand)``: ``count`` laskee sen."
 
-#: ../../source/cli_admin.rst:397
+#: ../../source/cli_admin.rst:404
 msgid "``count`` — Calcule le compteur d'une opération, quel qu'en soit le coût."
 msgstr "``count`` — Laskee toiminnon laskurin kustannuksista riippumatta."
 
-#: ../../source/cli_admin.rst:398
+#: ../../source/cli_admin.rst:405
 msgid ""
 "``ids`` — Liste les identifiants que l'opération compte (positions ou "
 "matchs) ; leur nombre est la réponse de ``count``."
@@ -531,7 +537,7 @@ msgstr ""
 "``ids`` — Luettelee tunnisteet, joita toiminto laskee (asemat tai "
 "ottelut); niiden määrä on ``count``-komennon vastaus."
 
-#: ../../source/cli_admin.rst:400
+#: ../../source/cli_admin.rst:407
 msgid ""
 "``run`` — Lance l'action d'une opération et l'inscrit comme sa dernière "
 "exécution (terminée, annulée ou en échec). Ctrl-C l'arrête entre deux "
@@ -541,7 +547,7 @@ msgstr ""
 "(valmistunut, peruttu tai epäonnistunut). Ctrl-C pysäyttää sen kahden "
 "erän välissä."
 
-#: ../../source/cli_admin.rst:403
+#: ../../source/cli_admin.rst:410
 msgid "**Opérations:**"
 msgstr "**Toiminnot:**"
 
@@ -649,33 +655,33 @@ msgstr "Tiedoston vapaat tavut (SQLite)."
 msgid "La commande ``vacuum``."
 msgstr "Komento ``vacuum``."
 
-#: ../../source/cli_admin.rst:421
+#: ../../source/cli_admin.rst:428
 msgid "``--format`` — Format de sortie: ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — Tulostusmuoto: ``text`` (oletus) tai ``json``."
 
-#: ../../source/cli_admin.rst:423
+#: ../../source/cli_admin.rst:430
 msgid ""
 "La dernière exécution est rangée dans la base, avec ses réglages ; un "
 "export ne l'emporte pas. Une seule opération tourne à la fois. Le démon "
 "expose les mêmes sous-commandes sur les routes ``maintenance.status``, "
 "``maintenance.count``, ``maintenance.ids``, ``maintenance.run`` (en flux "
 "NDJSON, annulable par ``maintenance.cancel``), limitées au tenant de "
-"l'appelant ; une opération demandée pendant qu'une analyse gammonNet ou "
-"un rollout tourne pour ce tenant est refusée."
+"l'appelant ; une opération demandée pendant qu'un lot d'analyse ou un "
+"rollout tourne pour ce tenant est refusée."
 msgstr ""
 "Viimeisin ajo tallennetaan tietokantaan asetuksineen; vienti ei sisällä "
 "sitä. Vain yksi toiminto on käynnissä kerrallaan. Daemon tarjoaa samat "
 "alikomennot reiteillä ``maintenance.status``, ``maintenance.count``, "
 "``maintenance.ids``, ``maintenance.run`` (NDJSON-virtana, peruttavissa "
 "reitillä ``maintenance.cancel``) rajattuna kutsujan tenantiin; toiminto, "
-"jota pyydetään kun gammonNet-analyysi tai rollout on käynnissä kyseiselle"
-" tenantille, hylätään."
+"jota pyydetään kun analyysierä tai rollout on käynnissä kyseiselle "
+"tenantille, hylätään."
 
-#: ../../source/cli_admin.rst:440
+#: ../../source/cli_admin.rst:447
 msgid "players — Les graphies d'un joueur"
 msgstr "players — Pelaajan kirjoitusasut"
 
-#: ../../source/cli_admin.rst:442
+#: ../../source/cli_admin.rst:449
 msgid ""
 "Une même personne signe parfois de plusieurs façons d'un fichier à "
 "l'autre (« Doe J. », « John Doe »). Un **alias** dit qu'un nom est une "
@@ -693,11 +699,11 @@ msgstr ""
 "tuonti tallentaa kanonisen nimen. Otteluikkunan pelaajien yhdistäminen "
 "luo samat aliakset."
 
-#: ../../source/cli_admin.rst:454
+#: ../../source/cli_admin.rst:461
 msgid "**Actions:**"
 msgstr "**Toiminnot:**"
 
-#: ../../source/cli_admin.rst:456
+#: ../../source/cli_admin.rst:463
 msgid ""
 "``add ALIAS CANONIQUE`` — ``ALIAS`` devient une graphie de ``CANONIQUE``."
 " Un canonique qui est lui-même un alias est suivi jusqu'à son propre "
@@ -709,13 +715,13 @@ msgstr ""
 "kanoniseen nimeen asti, ja ``ALIAS``:ta osoittaneet aliakset siirtyvät "
 "kohteeseen ``CANONIQUE``: vain yksi taso, ei koskaan ketjua."
 
-#: ../../source/cli_admin.rst:460
+#: ../../source/cli_admin.rst:467
 msgid "``list [--format text|json]`` — Les alias, rangés par nom canonique."
 msgstr ""
 "``list [--format text|json]`` — Aliakset kanonisen nimen mukaan "
 "järjestettyinä."
 
-#: ../../source/cli_admin.rst:461
+#: ../../source/cli_admin.rst:468
 msgid ""
 "``remove ALIAS`` — Oublie un alias ; sort en erreur si ce n'en était pas "
 "un."
@@ -723,7 +729,7 @@ msgstr ""
 "``remove ALIAS`` — Unohtaa aliaksen; päättyy virheeseen, jos kyseessä ei "
 "ollut alias."
 
-#: ../../source/cli_admin.rst:462
+#: ../../source/cli_admin.rst:469
 msgid ""
 "``suggest [--format text|json]`` — Propose les noms qui ne diffèrent que "
 "par la casse, les accents, la ponctuation ou l'ordre des mots, avec pour "
@@ -735,7 +741,7 @@ msgstr ""
 "kanoniseksi nimeksi yleisimmän kirjoitusasun. Mitään ei tallenneta: "
 "jokainen ehdotus kirjoitetaan ``add``-komentona, joka sen toteuttaisi."
 
-#: ../../source/cli_admin.rst:467
+#: ../../source/cli_admin.rst:474
 msgid ""
 "**Empreintes.** Les empreintes d'un match (``match_hash``, "
 "``canonical_hash``) gardent les noms du fichier : l'alias s'applique "
@@ -755,7 +761,7 @@ msgstr ""
 "tunnistetaan samaksi otteluksi: sen analyysit rikastavat olemassa olevaa,"
 " toista ottelua ei luoda."
 
-#: ../../source/cli_admin.rst:480
+#: ../../source/cli_admin.rst:487
 msgid ""
 "**players merge** — La fusion de joueurs de la fenêtre des matchs, du "
 "même code que la route ``matches.mergePlayers`` du démon : chaque nom "
@@ -767,7 +773,7 @@ msgstr ""
 "nimestä tulee kanonisen nimen kirjoitusasu, kuten yhtä monta ``players "
 "alias add``."
 
-#: ../../source/cli_admin.rst:488
+#: ../../source/cli_admin.rst:495
 msgid ""
 "**players swap** — L'inversion des deux joueurs d'un match, que le "
 "fichier avait nommés dans le mauvais ordre (route "
@@ -782,7 +788,7 @@ msgstr ""
 "toisella paikalla. Vaihto hylätään, kun otteluun on avoinna litteroinnin "
 "luonnos, sekä blunderDB:ssä pelatulle ottelulle."
 
-#: ../../source/cli_admin.rst:498
+#: ../../source/cli_admin.rst:505
 msgid ""
 "**players main** — Le joueur principal de la fenêtre des matchs (routes "
 "``players.main.*``). Sans nom, affiche le joueur principal ; avec un nom,"
@@ -802,7 +808,7 @@ msgstr ""
 "Ottelu, jossa on avoin litterointiluonnos tai joka on pelattu "
 "blunderDB:ssä, jätetään ennalleen ja luetellaan erikseen."
 
-#: ../../source/cli_admin.rst:511
+#: ../../source/cli_admin.rst:518
 msgid ""
 "**players matches** — Les identifiants des matchs d'un joueur, à l'un ou "
 "l'autre siège et sous tous ses alias (route ``players.matchIds``)."
@@ -810,11 +816,11 @@ msgstr ""
 "**players matches** — Pelaajan otteluiden tunnisteet kummalta tahansa "
 "puolelta ja kaikilla hänen aliaksillaan (reitti ``players.matchIds``)."
 
-#: ../../source/cli_admin.rst:525
+#: ../../source/cli_admin.rst:532
 msgid "events — Les graphies d'un événement"
 msgstr "events — Tapahtuman kirjoitusasut"
 
-#: ../../source/cli_admin.rst:527
+#: ../../source/cli_admin.rst:534
 msgid ""
 "Les mêmes actions que ``players alias``, pour les noms d'événement (le "
 "champ Event d'un fichier). À l'import, un match dont l'événement est un "
@@ -824,11 +830,11 @@ msgstr ""
 "Event-kenttä). Tuonnissa ottelu, jonka tapahtuma on alias, sijoitetaan "
 "kanonisen nimen turnaukseen."
 
-#: ../../source/cli_admin.rst:539
+#: ../../source/cli_admin.rst:546
 msgid "repair — Recalculer ce qui est dérivé"
 msgstr "repair — Laske uudelleen se, mikä on johdettua"
 
-#: ../../source/cli_admin.rst:541
+#: ../../source/cli_admin.rst:548
 msgid ""
 "Recalcule ce que la base tire de ce qu'elle stocke : les colonnes "
 "scalaires de chaque analyse à partir de l'analyse elle-même, dont elles "
@@ -845,7 +851,7 @@ msgstr ""
 "peräisin, tai siitä XGID:stä, jonka mukana se tuli. Analyyseihin ei "
 "kosketa: uusiksi tehdään niistä johdetut arvot."
 
-#: ../../source/cli_admin.rst:548
+#: ../../source/cli_admin.rst:555
 msgid ""
 "Une base qui a reçu des analyses par l'import d'une autre base (``import "
 "--type database``, y compris par un dossier de synchronisation surveillé)"
@@ -865,7 +871,7 @@ msgstr ""
 "laskee eroavat uudelleen; sama sisältö lasketaan silloin kuin se olisi "
 "tullut ``transfer``-komennolla."
 
-#: ../../source/cli_admin.rst:556
+#: ../../source/cli_admin.rst:563
 msgid ""
 "Une analyse importée d'XG, de GNU Backgammon, de HedgeHog ou de BGBlitz "
 "par une version antérieure à celle-ci range les positions trop bonnes "
@@ -891,7 +897,7 @@ msgstr ""
 " siirto poistuu virheestä, PR:stä ja tilastoista, kuten mikä tahansa "
 "siirto, jota analyysi ei luokittele."
 
-#: ../../source/cli_admin.rst:574
+#: ../../source/cli_admin.rst:581
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` — un "
 "compteur par passe : ``repaired`` (colonnes d'analyse), ``phases`` "
@@ -910,11 +916,11 @@ msgstr ""
 "``--stats``-valinnalla mukaan tulee ``match_stats`` (uudelleen lasketut "
 "ottelut)."
 
-#: ../../source/cli_admin.rst:581
+#: ../../source/cli_admin.rst:588
 msgid "``--stats`` — Recalcule aussi, de zéro, les statistiques par match."
 msgstr "``--stats`` — Laskee lisäksi ottelukohtaiset tilastot kokonaan uudelleen."
 
-#: ../../source/cli_admin.rst:582
+#: ../../source/cli_admin.rst:589
 msgid ""
 "``--duplicates`` — Ne lance aucune des passes : liste les paires de "
 "matchs que les dés disent identiques, sans rien fusionner (voir ci-"
@@ -923,7 +929,7 @@ msgstr ""
 "``--duplicates`` — Ei suorita yhtään vaihetta: luettelee ottelut, joiden "
 "nopat ovat samat, yhdistämättä mitään (katso alla)."
 
-#: ../../source/cli_admin.rst:584
+#: ../../source/cli_admin.rst:591
 msgid ""
 "``--xg-cube-sides`` — Ne lance aucune des passes : liste les analyses de "
 "videau collées depuis XG dont les chances sont du mauvais côté (voir ci-"
@@ -933,7 +939,7 @@ msgstr ""
 "liitetyt tuplausanalyysit, joiden todennäköisyydet ovat väärällä puolella"
 " (katso alla). Mitään ei kirjoiteta ilman ``--apply``-valitsinta."
 
-#: ../../source/cli_admin.rst:587
+#: ../../source/cli_admin.rst:594
 msgid ""
 "``--xg-checker-sides`` — Ne lance aucune des passes : liste les analyses "
 "de coups collées depuis XG dont les chances sont du mauvais côté (voir "
@@ -943,7 +949,7 @@ msgstr ""
 "liitetyt siirtoanalyysit, joiden todennäköisyydet ovat väärällä puolella "
 "(katso alla). Mitään ei kirjoiteta ilman ``--apply``-valitsinta."
 
-#: ../../source/cli_admin.rst:590
+#: ../../source/cli_admin.rst:597
 msgid ""
 "``--apply`` — Avec ``--xg-cube-sides`` ou ``--xg-checker-sides`` : "
 "rétablit ces chances, en une seule transaction."
@@ -952,7 +958,7 @@ msgstr ""
 "sides``-valitsimen kanssa: palauttaa nämä todennäköisyydet yhdessä "
 "transaktiossa."
 
-#: ../../source/cli_admin.rst:593
+#: ../../source/cli_admin.rst:600
 msgid ""
 "Les statistiques par match sont, pour chaque joueur de chaque match, ses "
 "décisions, son erreur cumulée, son PR, ses blunders, sa chance et la "
@@ -976,7 +982,7 @@ msgstr ""
 "avauskerralla. ``--stats`` tekee ne kaikki uudelleen: keino, jos tämä "
 "kirjanpito joskus menisi pieleen."
 
-#: ../../source/cli_admin.rst:603
+#: ../../source/cli_admin.rst:610
 #, no-python-brace-format
 msgid ""
 "**Doublons probables.** ``repair --duplicates`` compare les matchs par "
@@ -1015,7 +1021,7 @@ msgstr ""
 "syntymistä tuotu ottelu saa sen samalla; se on tämän tilan ainoa "
 "kirjoitus."
 
-#: ../../source/cli_admin.rst:619
+#: ../../source/cli_admin.rst:626
 msgid ""
 "**Chances de videau XG du mauvais côté.** XG écrit une décision de videau"
 " du point de vue du joueur au trait, comme blunderDB la stocke. Jusqu'à "
@@ -1062,7 +1068,7 @@ msgstr ""
 " ``reason``), ``healthy`` (jo oikeat liitetyt analyysit), ``swapped`` "
 "(uudelleen kirjoitetut rivit) ja ``applied``."
 
-#: ../../source/cli_admin.rst:640
+#: ../../source/cli_admin.rst:647
 msgid ""
 "**Chances des coups XG du mauvais côté.** XG écrit chaque coup candidat "
 "du point de vue du joueur au trait. Jusqu'à la version 0.66.1, le collage"
@@ -1119,7 +1125,7 @@ msgstr ""
 "toisella läpikäynnillä ole enää mitään vaihdettavaa. ``--format json`` "
 "palauttaa samat kentät kuin ``--xg-cube-sides``."
 
-#: ../../source/cli_admin.rst:666
+#: ../../source/cli_admin.rst:673
 msgid ""
 "Utile après une correction de la façon dont une analyse importée est lue."
 " Le cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de "
@@ -1141,7 +1147,7 @@ msgstr ""
 " muuta mitään jo kirjoitetuissa riveissä; tämä komento tekee ne "
 "uudelleen."
 
-#: ../../source/cli_admin.rst:676
+#: ../../source/cli_admin.rst:683
 msgid ""
 "La passe Crawford, elle, touche les positions elles-mêmes. Un score à "
 "``1`` signifie « un point à faire, et cette partie EST la Crawford » ; "
@@ -1192,7 +1198,7 @@ msgstr ""
 "asema ilman ottelua jätetään ennalleen: mikään ei ole ristiriidassa sen "
 "kanssa, mitä sen pistetilanne ilmoittaa."
 
-#: ../../source/cli_admin.rst:698
+#: ../../source/cli_admin.rst:705
 msgid ""
 "Rien ne la déclenche automatiquement, et c'est voulu : réécrire les "
 "colonnes d'analyse de tout le monde, ou réhacher des positions, à la "
@@ -1204,11 +1210,11 @@ msgstr ""
 "uudelleen tiivistäminen pelkästä tietokannan avaamisesta ei ole jotain, "
 "mitä työkalun tulisi tehdä käyttäjänsä selän takana."
 
-#: ../../source/cli_admin.rst:714
+#: ../../source/cli_admin.rst:721
 msgid "delete — Supprimer des données"
 msgstr "delete — Poista tietoja"
 
-#: ../../source/cli_admin.rst:716
+#: ../../source/cli_admin.rst:723
 msgid ""
 "Supprime un match et toutes les données associées (parties, coups, "
 "analyses)."
@@ -1216,19 +1222,19 @@ msgstr ""
 "Poista ottelu ja kaikki siihen liittyvät tiedot (pelit, siirrot, "
 "analyysit)."
 
-#: ../../source/cli_admin.rst:725
+#: ../../source/cli_admin.rst:732
 msgid "``--type`` — Type de suppression: ``match`` (obligatoire)."
 msgstr "``--type`` — Poistotyyppi: ``match`` (pakollinen)."
 
-#: ../../source/cli_admin.rst:726
+#: ../../source/cli_admin.rst:733
 msgid "``--id`` — ID de l'élément à supprimer (obligatoire)."
 msgstr "``--id`` — Poistettavan kohteen tunnus (pakollinen)."
 
-#: ../../source/cli_admin.rst:727
+#: ../../source/cli_admin.rst:734
 msgid "``--confirm`` — Supprimer sans demander de confirmation."
 msgstr "``--confirm`` — Poista pyytämättä vahvistusta."
 
-#: ../../source/cli_admin.rst:728
+#: ../../source/cli_admin.rst:735
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -1237,11 +1243,11 @@ msgstr ""
 "``--format`` — Tulostusmuoto: ``text`` (oletus) tai ``json`` "
 "(``{\"match_id\": N, \"deleted\": true}``)."
 
-#: ../../source/cli_admin.rst:740
+#: ../../source/cli_admin.rst:747
 msgid "healthcheck — Sonder un démon"
 msgstr "healthcheck — Taustaprosessin tarkistus"
 
-#: ../../source/cli_admin.rst:742
+#: ../../source/cli_admin.rst:749
 msgid ""
 "Demande à un démon ``serve`` en marche (voir :doc:`mode_headless`) s'il "
 "est disponible : une requête ``GET /readyz``, code de retour ``0`` si le "
@@ -1256,7 +1262,7 @@ msgstr ""
 "ei tavoitettavissa, vanhentunut skeema tai osoitteessa ei kuuntele "
 "mikään. Tietokantatiedostoa ei avata."
 
-#: ../../source/cli_admin.rst:754
+#: ../../source/cli_admin.rst:761
 msgid ""
 "``--addr`` — Adresse d'écoute du démon (par défaut ``BLUNDERDB_ADDR``, "
 "sinon ``:8080``). Une adresse sans hôte (``:8080``) ou avec un hôte "
@@ -1267,7 +1273,7 @@ msgstr ""
 "tai yleisisännällä (``0.0.0.0``, ``[::]``) tarkistetaan loopback-"
 "liitännän kautta."
 
-#: ../../source/cli_admin.rst:757
+#: ../../source/cli_admin.rst:764
 msgid ""
 "``--timeout`` — Délai au-delà duquel la sonde abandonne (``2s`` par "
 "défaut)."
@@ -1275,7 +1281,7 @@ msgstr ""
 "``--timeout`` — Aika, jonka jälkeen tarkistus luovuttaa (oletuksena "
 "``2s``)."
 
-#: ../../source/cli_admin.rst:759
+#: ../../source/cli_admin.rst:766
 msgid ""
 "C'est la commande que lance le ``HEALTHCHECK`` de l'image conteneur (une "
 "image *distroless*, sans ``curl``) ; le binaire ``serve`` construit "
@@ -1287,7 +1293,7 @@ msgstr ""
 "``cmd/serve``-hakemistosta käännetty ``serve``-binääri ymmärtää sen. Se "
 "sopii yhtä hyvin skriptiin tai systemd-yksikköön."
 
-#: ../../source/cli_admin.rst:773
+#: ../../source/cli_admin.rst:780
 msgid ""
 "En cas d'échec la raison est affichée, ce que ``docker inspect`` "
 "reproduit pour un conteneur ``unhealthy`` :"
@@ -1295,11 +1301,11 @@ msgstr ""
 "Epäonnistuessa syy tulostetaan, ja ``docker inspect`` näyttää sen "
 "``unhealthy``-tilassa olevalle kontille:"
 
-#: ../../source/cli_admin.rst:781
+#: ../../source/cli_admin.rst:788
 msgid "mcp — Offrir la base à un assistant IA"
 msgstr "mcp — Tietokannan tarjoaminen tekoälyavustajalle"
 
-#: ../../source/cli_admin.rst:783
+#: ../../source/cli_admin.rst:790
 msgid ""
 "Sert les outils de la base à un assistant IA par le *Model Context "
 "Protocol*, sur l'entrée et la sortie standard : c'est l'assistant qui "
@@ -1318,11 +1324,11 @@ msgstr ""
 "kysymyksen. Ne vain lukevat, paitsi valitsimella ``--write``. Täydellinen"
 " luettelo ja demonin HTTP-vastine: :ref:`headless_mcp`."
 
-#: ../../source/cli_admin.rst:797
+#: ../../source/cli_admin.rst:804
 msgid "``--db`` — Fichier de base de données (obligatoire)."
 msgstr "``--db`` — Tietokantatiedosto (pakollinen)."
 
-#: ../../source/cli_admin.rst:798
+#: ../../source/cli_admin.rst:805
 msgid ""
 "``--write`` — Offre aussi les outils qui écrivent : enregistrer une "
 "position, la commenter, créer et remplir une collection. Rien n'efface."
@@ -1330,7 +1336,7 @@ msgstr ""
 "``--write`` — Tarjoaa myös kirjoittavat työkalut: aseman tallennus, sen "
 "kommentointi, kokoelman luonti ja täyttö. Mitään ei poisteta."
 
-#: ../../source/cli_admin.rst:801
+#: ../../source/cli_admin.rst:808
 msgid ""
 "Comme ``call``, la commande migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."
@@ -1338,15 +1344,15 @@ msgstr ""
 "Kuten ``call``, komento siirtää vanhemman tietokannan skeeman avattaessa,"
 " myös ilman ``--write``-valitsinta."
 
-#: ../../source/cli_admin.rst:804
+#: ../../source/cli_admin.rst:811
 msgid "**Exemple:** déclarer la base à Claude Code."
 msgstr "**Esimerkki:** tietokannan ilmoittaminen Claude Codelle."
 
-#: ../../source/cli_admin.rst:811
+#: ../../source/cli_admin.rst:818
 msgid "completion — Complétion shell"
 msgstr "completion — Shell-täydennys"
 
-#: ../../source/cli_admin.rst:813
+#: ../../source/cli_admin.rst:820
 msgid ""
 "Affiche sur la sortie standard un script de complétion pour les noms de "
 "sous-commandes. La liste des commandes intégrée à chaque script est "
@@ -1361,7 +1367,7 @@ msgstr ""
 "(``handlers()``) lukevat: uusi alikomento tarjotaan siis täydennyksessä "
 "heti, kun se on kytketty, eikä mitään tarvitse ylläpitää käsin."
 
-#: ../../source/cli_admin.rst:837
+#: ../../source/cli_admin.rst:844
 msgid ""
 "Les paquets installent cela automatiquement : le ``.deb``/``.rpm`` (nfpm)"
 " et le paquet AUR génèrent les trois scripts depuis le binaire empaqueté "
@@ -1378,11 +1384,11 @@ msgstr ""
 "``generate_completions_from_executable``. Mitään ei tallenneta arkistoon,"
 " joten täydennys ei voi koskaan poiketa alikomentotaulukosta."
 
-#: ../../source/cli_admin.rst:845
+#: ../../source/cli_admin.rst:852
 msgid "version — Afficher la version"
 msgstr "version — Näytä versio"
 
-#: ../../source/cli_admin.rst:847
+#: ../../source/cli_admin.rst:854
 msgid ""
 "Affiche la version de blunderDB et celle du schéma de base de données que"
 " ce binaire écrit ; c'est la première chose à joindre à un rapport de "
@@ -1419,3 +1425,12 @@ msgstr ""
 #~ " mihin jäi; erittäin suurella kirjastolla"
 #~ " se kestää useita minuutteja. "
 #~ "Palvelinpuolella: ``matches.scoreMoves``."
+
+#~ msgid ""
+#~ "``--use`` — Rend courante la table "
+#~ "d'identifiant donné ; ``0`` revient à"
+#~ " Kazaross-XG2."
+#~ msgstr ""
+#~ "``--use`` — Tekee annetun tunnisteen "
+#~ "taulukosta nykyisen; ``0`` palaa Kazaross-"
+#~ "XG2:een."

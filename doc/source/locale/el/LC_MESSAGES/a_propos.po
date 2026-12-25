@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-07 04:49+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -177,21 +177,32 @@ msgstr ""
 
 #: ../../source/a_propos.rst:77
 msgid ""
-"le réseau de neurones ``strehl-prob5-768-768-256-256-256`` est l'œuvre "
-"d'*Alexander Strehl* (`alexstrehl/puretd "
-"<https://github.com/alexstrehl/puretd>`__, licence MIT) ; "
-"la recherche, le modèle de videau et la table d'équité de match qui "
-"l'entourent forment la configuration propre de `gammonNet "
-"<https://github.com/kevung/gammonNet>`__ (MIT) ;"
+"le moteur d'analyse est `Grebe "
+"<https://github.com/chalkstreamdev/grebe>`__ (BackgammonDB, licence MIT),"
+" porté en Go. Il reprend des parties de *HedgeHog*, d'*Eran Lambooij* "
+"(MIT), et le réseau de neurones et la table de sortie à une face de "
+"*PureTD*, d'*Alexander Strehl* (`alexstrehl/puretd "
+"<https://github.com/alexstrehl/puretd>`__, MIT) ;"
 msgstr ""
-"το νευρωνικό δίκτυο ``strehl-prob5-768-768-256-256-256`` είναι έργο του "
-"*Alexander Strehl* (`alexstrehl/puretd "
-"<https://github.com/alexstrehl/puretd>`__, άδεια MIT)· η "
-"αναζήτηση, το μοντέλο βιδωτού και ο πίνακας match equity γύρω του "
-"αποτελούν τη δική του διαμόρφωση του `gammonNet "
-"<https://github.com/kevung/gammonNet>`__ (MIT)·"
+"η μηχανή ανάλυσης είναι το `Grebe "
+"<https://github.com/chalkstreamdev/grebe>`__ (BackgammonDB, άδεια MIT), "
+"μεταφερμένο σε Go. Παίρνει μέρη από το *HedgeHog*, του *Eran Lambooij* "
+"(MIT), και το νευρωνικό δίκτυο και τον πίνακα εξόδου μίας πλευράς από το "
+"*PureTD*, του *Alexander Strehl* (`alexstrehl/puretd "
+"<https://github.com/alexstrehl/puretd>`__, MIT)·"
 
-#: ../../source/a_propos.rst:84
+#: ../../source/a_propos.rst:83
+msgid ""
+"`gammonNet <https://github.com/kevung/gammonNet>`__ (MIT), bâti sur un "
+"autre réseau d'*Alexander Strehl*, a écrit les analyses des versions "
+"précédentes, et des parties du code de blunderDB en dérivent ;"
+msgstr ""
+"το `gammonNet <https://github.com/kevung/gammonNet>`__ (MIT), χτισμένο "
+"πάνω σε ένα άλλο δίκτυο του *Alexander Strehl*, έγραψε τις αναλύσεις των "
+"προηγούμενων εκδόσεων, και μέρη του κώδικα του blunderDB προέρχονται από "
+"αυτό·"
+
+#: ../../source/a_propos.rst:87
 msgid ""
 "le moteur de tournoi **Nicomaque** est l'œuvre de *Nicolas Harmand* "
 "(`kevung/nicomaque <https://github.com/kevung/nicomaque>`__) : il tient "
@@ -207,7 +218,7 @@ msgstr ""
 "<https://kevung.github.io/nicomaque/>`__ της δημοσιεύεται στο διαδίκτυο, "
 "στα γαλλικά και στα αγγλικά·"
 
-#: ../../source/a_propos.rst:91
+#: ../../source/a_propos.rst:94
 msgid ""
 "la table d'équité de match Kazaross-XG2 est l'œuvre de *Neil Kazaross*, "
 "comme les nombres de Neil, son raccourci de tête, publiés par *Kit "
@@ -222,7 +233,7 @@ msgstr ""
 " συνοψίστηκαν από το `pion.ch <https://pion.ch/backgammon/mem-"
 "met.php>`__·"
 
-#: ../../source/a_propos.rst:97
+#: ../../source/a_propos.rst:100
 msgid ""
 "les tables de take points et de valeurs de gammon sont tirées de *The "
 "Theory of Backgammon* de *Dirk Schiemann* ;"
@@ -230,7 +241,7 @@ msgstr ""
 "οι πίνακες take point και gammon values προέρχονται από το *The Theory of"
 " Backgammon* του *Dirk Schiemann*·"
 
-#: ../../source/a_propos.rst:100
+#: ../../source/a_propos.rst:103
 msgid ""
 "les tables de bearoff unilatérale (6 points, 15 pions, pour l'EPC) et "
 "bilatérale (6 points, 6 pions, pour les verdicts de videau en course) "
@@ -249,7 +260,7 @@ msgstr ""
 "SHA-256 χρησιμεύει ως αναφορά. Το GNUbg είναι ελεύθερο λογισμικό υπό "
 "άδεια GPL·"
 
-#: ../../source/a_propos.rst:107
+#: ../../source/a_propos.rst:110
 msgid ""
 "les fichiers de match sont lus par `xgparser "
 "<https://github.com/kevung/xgparser>`__, `gnubgparser "
@@ -263,7 +274,7 @@ msgstr ""
 "<https://github.com/kevung/bgfparser>`__ και `ogxmparser "
 "<https://github.com/kevung/ogxmparser>`__ (MIT)·"
 
-#: ../../source/a_propos.rst:113
+#: ../../source/a_propos.rst:116
 msgid ""
 "côté Go : `modernc.org/sqlite <https://gitlab.com/cznic/sqlite>`__ "
 "(BSD-3-Clause), `pgx <https://github.com/jackc/pgx>`__, `Wails "
@@ -275,7 +286,7 @@ msgstr ""
 "<https://github.com/jackc/pgx>`__, `Wails <https://wails.io>`__ και `go-"
 "fsrs <https://github.com/open-spaced-repetition/go-fsrs>`__ (MIT)·"
 
-#: ../../source/a_propos.rst:118
+#: ../../source/a_propos.rst:121
 msgid ""
 "côté interface : `Svelte <https://svelte.dev>`__, `two.js "
 "<https://two.js.org>`__ et `Chart.js <https://www.chartjs.org>`__ (MIT) ;"
@@ -283,7 +294,7 @@ msgstr ""
 "από την πλευρά της διεπαφής: `Svelte <https://svelte.dev>`__, `two.js "
 "<https://two.js.org>`__ και `Chart.js <https://www.chartjs.org>`__ (MIT)·"
 
-#: ../../source/a_propos.rst:121
+#: ../../source/a_propos.rst:124
 msgid ""
 "les polices `Nunito <https://github.com/googlefonts/nunito>`__ et `Noto "
 "Sans JP <https://fonts.google.com/noto/specimen/Noto+Sans+JP>`__ (SIL "
@@ -298,3 +309,23 @@ msgstr ""
 #~ "XG2 est l'œuvre de *Neil Kazaross* "
 #~ ";"
 #~ msgstr "ο πίνακας match equity Kazaross-XG2 είναι έργο του *Neil Kazaross*·"
+
+#~ msgid ""
+#~ "le réseau de neurones ``strehl-"
+#~ "prob5-768-768-256-256-256`` est l'œuvre d'*Alexander"
+#~ " Strehl* (`alexstrehl/puretd "
+#~ "<https://github.com/alexstrehl/puretd>`__, licence MIT)"
+#~ " ; la recherche, le modèle de "
+#~ "videau et la table d'équité de "
+#~ "match qui l'entourent forment la "
+#~ "configuration propre de `gammonNet "
+#~ "<https://github.com/kevung/gammonNet>`__ (MIT) ;"
+#~ msgstr ""
+#~ "το νευρωνικό δίκτυο ``strehl-"
+#~ "prob5-768-768-256-256-256`` είναι έργο του "
+#~ "*Alexander Strehl* (`alexstrehl/puretd "
+#~ "<https://github.com/alexstrehl/puretd>`__, άδεια MIT)· "
+#~ "η αναζήτηση, το μοντέλο βιδωτού και "
+#~ "ο πίνακας match equity γύρω του "
+#~ "αποτελούν τη δική του διαμόρφωση του "
+#~ "`gammonNet <https://github.com/kevung/gammonNet>`__ (MIT)·"

@@ -9,7 +9,7 @@ Panneau Analyse
 ---------------
 
 Le panneau **Analyse** (*CTRL-L*) affiche les données d'analyse de la position
-courante importées depuis eXtreme Gammon (XG), GNUbg, BGBlitz ou gammonNet. Il présente
+courante, importées depuis eXtreme Gammon (XG), GNUbg ou BGBlitz, ou calculées par Grebe. Il présente
 les meilleures alternatives (coups de pions ou décisions de videau) avec leurs
 valeurs d'équité et les erreurs correspondantes. La touche *d* bascule entre
 l'analyse des coups de pions et l'analyse du cube. Lors de la navigation dans
@@ -56,7 +56,7 @@ Lorsqu'une position a été jugée par **plusieurs moteurs**, une bande en tête
 du panneau les met côte à côte : une ligne par moteur, avec sa profondeur et
 sa réponse — le verdict de videau, ou son propre meilleur coup. Elle dit
 d'abord s'ils sont d'accord, et c'est le désaccord qui la justifie : « XG dit
-double, prend ; gammonNet dit pas de double » se lit d'un coup d'œil, là où
+double, prend ; Grebe dit pas de double » se lit d'un coup d'œil, là où
 il fallait comparer deux tableaux en diagonale.
 
 Le meilleur coup d'un moteur est le meilleur **de ce moteur** : la liste des
@@ -102,15 +102,14 @@ des coups candidats, *Ctrl+clic* ajoute ou retire un coup de la sélection et
 *Maj+clic* l'étend jusqu'au coup cliqué ; le clic simple sélectionne un seul
 coup, comme d'ordinaire. Un **clic droit** sur la sélection — ou sur un autre
 coup, qui devient la sélection — ouvre un menu dont l'entrée **Rollout
-(gammonNet, Standard)** lance aussitôt le rollout des coups sélectionnés avec le moteur et le réglage
-choisis. Sur une décision de videau, le clic droit roule la décision entière. Le
+(Standard)** lance aussitôt le rollout des coups sélectionnés avec le réglage
+choisi. Sur une décision de videau, le clic droit roule la décision entière. Le
 raccourci *Maj+R* du panneau fait de même (sans sélection, elle roule les meilleurs
 candidats de la position), comme la commande ``rollout`` (alias ``ro``).
 Pendant le rollout, une barre fine sous la table suit les parties jouées ;
 **Annuler**, l'entrée **Annuler le rollout** du menu, *Échap* ou *Maj+R* de nouveau
-l'arrêtent sans rien écrire. Le moteur qui joue les parties — **Grebe** ou
-**gammonNet** — et le réglage — **Rapide**, **Standard** ou
-**Libre** — se choisissent dans l'onglet **Moteurs** de la configuration
+l'arrêtent sans rien écrire. **Grebe** joue les parties. Le réglage — **Rapide**, **Standard** ou
+**Libre** — se choisit dans l'onglet **Moteurs** de la configuration
 (voir :ref:`configuration <rollout_reglage>`).
 
 Le même menu propose **Copier la position et l'analyse**, l'image que copie
@@ -144,7 +143,9 @@ La commande ``ro search`` roule, l'une après l'autre, les positions de la liste
 collection — qui n'ont pas encore ce rollout ; une confirmation donne le total
 avant de commencer. Chaque position est écrite
 dès qu'elle est finie : annuler garde ce qui est fait, et relancer reprend où
-l'on s'est arrêté. L'avancement survit à la fermeture du panneau.
+l'on s'est arrêté. L'avancement survit à la fermeture du panneau. La fenêtre
+*Analyser…* lance aussi ces rollouts sur un match, un tournoi ou une collection
+(voir :ref:`Lancer une analyse <lancer_analyse>`).
 
 **Quand préférer un rollout.** Grebe s'arrête à 2-ply (Smart) : il n'a ni
 3-ply ni 4-ply, et le cran au-dessus est un rollout dont il joue les parties. Comme
@@ -153,7 +154,8 @@ gnubg, blunderDB compte les plis à partir de zéro, un de moins qu'XG : un 2-pl
 rollout **Rapide** départage deux choix qu'elle sépare de quelques centièmes, et
 **Standard** ceux que l'intervalle de confiance du premier laisse ensemble. Au
 videau, une différence de moins de 0,02 entre deux décisions reste indécise même
-après un rollout. Les rollouts des deux moteurs sont deux sources : aucun ne remplace l'autre.
+après un rollout. Un rollout joué par gammonNet dans une version précédente reste
+lisible à côté de ceux de Grebe : aucun ne remplace l'autre, et il n'est pas prolongé.
 
 Une base ouverte **en lecture seule**, parce qu'une autre instance de
 blunderDB la tient, refuse d'emblée un rollout qui serait stocké : un message

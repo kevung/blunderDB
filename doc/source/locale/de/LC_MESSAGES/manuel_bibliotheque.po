@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:53+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -30,21 +30,21 @@ msgstr "Analyse-Panel"
 #: ../../source/manuel_bibliotheque.rst:11
 msgid ""
 "Le panneau **Analyse** (*CTRL-L*) affiche les données d'analyse de la "
-"position courante importées depuis eXtreme Gammon (XG), GNUbg, BGBlitz ou"
-" gammonNet. Il présente les meilleures alternatives (coups de pions ou "
-"décisions de videau) avec leurs valeurs d'équité et les erreurs "
-"correspondantes. La touche *d* bascule entre l'analyse des coups de pions"
-" et l'analyse du cube. Lors de la navigation dans un match, le coup "
-"effectivement joué est mis en évidence dans la liste des alternatives. "
-"Appuyer sur *CTRL-L* ou exécuter la commande ``list`` pour afficher ou "
-"masquer le panneau."
+"position courante, importées depuis eXtreme Gammon (XG), GNUbg ou "
+"BGBlitz, ou calculées par Grebe. Il présente les meilleures alternatives "
+"(coups de pions ou décisions de videau) avec leurs valeurs d'équité et "
+"les erreurs correspondantes. La touche *d* bascule entre l'analyse des "
+"coups de pions et l'analyse du cube. Lors de la navigation dans un match,"
+" le coup effectivement joué est mis en évidence dans la liste des "
+"alternatives. Appuyer sur *CTRL-L* ou exécuter la commande ``list`` pour "
+"afficher ou masquer le panneau."
 msgstr ""
 "Das Panel **Analyse** (*CTRL-L*) zeigt die Analysedaten der aktuellen "
-"Stellung an, importiert aus eXtreme Gammon (XG), GNUbg, BGBlitz oder "
-"gammonNet. Es stellt die besten Alternativen (Steinzüge oder Doppler-"
-"Entscheidungen) mit ihren Equity-Werten und den entsprechenden Fehlern "
-"dar. Die Taste *d* schaltet zwischen der Analyse der Steinzüge und der "
-"Analyse des Dopplers um. Beim Navigieren in einem Match wird der "
+"Stellung an, importiert aus eXtreme Gammon (XG), GNUbg oder BGBlitz oder "
+"von Grebe berechnet. Es stellt die besten Alternativen (Steinzüge oder "
+"Doppler-Entscheidungen) mit ihren Equity-Werten und den entsprechenden "
+"Fehlern dar. Die Taste *d* schaltet zwischen der Analyse der Steinzüge "
+"und der Analyse des Dopplers um. Beim Navigieren in einem Match wird der "
 "tatsächlich gespielte Zug in der Liste der Alternativen hervorgehoben. "
 "Drücken Sie *CTRL-L* oder führen Sie den Befehl ``list`` aus, um das "
 "Panel ein- oder auszublenden."
@@ -139,15 +139,15 @@ msgid ""
 "tête du panneau les met côte à côte : une ligne par moteur, avec sa "
 "profondeur et sa réponse — le verdict de videau, ou son propre meilleur "
 "coup. Elle dit d'abord s'ils sont d'accord, et c'est le désaccord qui la "
-"justifie : « XG dit double, prend ; gammonNet dit pas de double » se lit "
-"d'un coup d'œil, là où il fallait comparer deux tableaux en diagonale."
+"justifie : « XG dit double, prend ; Grebe dit pas de double » se lit d'un"
+" coup d'œil, là où il fallait comparer deux tableaux en diagonale."
 msgstr ""
 "Wurde eine Stellung von **mehreren Engines** beurteilt, stellt ein "
 "Streifen am Kopf des Panels sie nebeneinander: eine Zeile je Engine, mit "
-"ihrer Tiefe und ihrer Antwort — dem Würfelurteil oder ihrem eigenen "
+"ihrer Tiefe und ihrer Antwort — dem Doppler-Urteil oder ihrem eigenen "
 "besten Zug. Er sagt zuerst, ob sie übereinstimmen, und der Widerspruch "
-"ist es, der ihn rechtfertigt: „XG sagt Doppel, Annahme; gammonNet sagt "
-"kein Doppel“ liest sich auf einen Blick, wo zuvor zwei Tabellen quer "
+"ist es, der ihn rechtfertigt: „XG sagt Doppeln/Annehmen; Grebe sagt Kein "
+"Doppel“ liest sich auf einen Blick, wo zuvor zwei Tabellen quer "
 "verglichen werden mussten."
 
 #: ../../source/manuel_bibliotheque.rst:62
@@ -241,41 +241,39 @@ msgid ""
 " coup de la sélection et *Maj+clic* l'étend jusqu'au coup cliqué ; le "
 "clic simple sélectionne un seul coup, comme d'ordinaire. Un **clic "
 "droit** sur la sélection — ou sur un autre coup, qui devient la sélection"
-" — ouvre un menu dont l'entrée **Rollout (gammonNet, Standard)** lance "
-"aussitôt le rollout des coups sélectionnés avec le moteur et le réglage "
-"choisis. Sur une décision de videau, le clic droit roule la décision "
-"entière. Le raccourci *Maj+R* du panneau fait de même (sans sélection, "
-"elle roule les meilleurs candidats de la position), comme la commande "
-"``rollout`` (alias ``ro``). Pendant le rollout, une barre fine sous la "
-"table suit les parties jouées ; **Annuler**, l'entrée **Annuler le "
-"rollout** du menu, *Échap* ou *Maj+R* de nouveau l'arrêtent sans rien "
-"écrire. Le moteur qui joue les parties — **Grebe** ou **gammonNet** — et "
-"le réglage — **Rapide**, **Standard** ou **Libre** — se choisissent dans "
-"l'onglet **Moteurs** de la configuration (voir :ref:`configuration "
+" — ouvre un menu dont l'entrée **Rollout (Standard)** lance aussitôt le "
+"rollout des coups sélectionnés avec le réglage choisi. Sur une décision "
+"de videau, le clic droit roule la décision entière. Le raccourci *Maj+R* "
+"du panneau fait de même (sans sélection, elle roule les meilleurs "
+"candidats de la position), comme la commande ``rollout`` (alias ``ro``). "
+"Pendant le rollout, une barre fine sous la table suit les parties jouées "
+"; **Annuler**, l'entrée **Annuler le rollout** du menu, *Échap* ou "
+"*Maj+R* de nouveau l'arrêtent sans rien écrire. **Grebe** joue les "
+"parties. Le réglage — **Rapide**, **Standard** ou **Libre** — se choisit "
+"dans l'onglet **Moteurs** de la configuration (voir :ref:`configuration "
 "<rollout_reglage>`)."
 msgstr ""
 "Das Panel **Analyse** kann eine Stellung **rollen**: Hunderte Partien ab "
-"jedem gewählten Zug oder jeder Würfelaktion spielen, um zwei Optionen zu "
-"unterscheiden, die die direkte Bewertung kaum trennt. In der Tabelle der "
-"Kandidatenzüge fügt *Strg+Klick* einen Zug zur Auswahl hinzu oder "
+"jedem gewählten Zug oder jeder Doppler-Aktion spielen, um zwei Optionen "
+"zu unterscheiden, die die direkte Bewertung kaum trennt. In der Tabelle "
+"der Kandidatenzüge fügt *Strg+Klick* einen Zug zur Auswahl hinzu oder "
 "entfernt ihn, und *Umschalt+Klick* erweitert die Auswahl bis zum "
 "angeklickten Zug; ein einfacher Klick wählt wie gewohnt einen einzelnen "
 "Zug. Ein **Rechtsklick** auf die Auswahl — oder auf einen anderen Zug, "
 "der dann zur Auswahl wird — öffnet ein Menü, dessen Eintrag **Rollout "
-"(gammonNet, Standard)** sofort das Rollout der gewählten Züge mit der "
-"gewählten Engine und Einstellung startet. Bei einer Würfelentscheidung "
-"rollt der Rechtsklick die ganze Entscheidung. Die Taste *Umschalt+R* des "
-"Panels tut dasselbe (ohne Auswahl rollt sie die besten Kandidaten der "
-"Stellung), ebenso der Befehl ``rollout`` (Alias ``ro``). Während des "
-"Rollouts zeigt ein dünner Balken unter der Tabelle die gespielten Partien"
-" an; **Abbrechen**, der Menüeintrag **Rollout abbrechen**, *Esc* oder "
-"erneut *Umschalt+R* halten es an, ohne etwas zu schreiben. Die Engine, "
-"die die Partien spielt — **Grebe** oder **gammonNet** —, und die "
-"Einstellung — **Schnell**, **Standard** oder **Frei** — werden in der "
+"(Standard)** sofort das Rollout der gewählten Züge mit der gewählten "
+"Einstellung startet. Bei einer Doppler-Entscheidung rollt der Rechtsklick"
+" die ganze Entscheidung. Die Taste *Umschalt+R* des Panels tut dasselbe "
+"(ohne Auswahl rollt sie die besten Kandidaten der Stellung), ebenso der "
+"Befehl ``rollout`` (Alias ``ro``). Während des Rollouts zeigt ein dünner "
+"Balken unter der Tabelle die gespielten Partien an; **Abbrechen**, der "
+"Menüeintrag **Rollout abbrechen**, *Esc* oder erneut *Umschalt+R* halten "
+"es an, ohne etwas zu schreiben. **Grebe** spielt die Partien. Die "
+"Einstellung — **Schnell**, **Standard** oder **Frei** — wird in der "
 "Registerkarte **Engines** der Konfiguration gewählt (siehe "
 ":ref:`Konfiguration <rollout_reglage>`)."
 
-#: ../../source/manuel_bibliotheque.rst:116
+#: ../../source/manuel_bibliotheque.rst:115
 msgid ""
 "Le même menu propose **Copier la position et l'analyse**, l'image que "
 "copie *CTRL-X CTRL-X* : le plateau et le haut de la liste des coups, ou "
@@ -298,7 +296,7 @@ msgstr ""
 "erscheint nur der erste. Die Zellen der Analysetabellen lassen sich nicht"
 " als Text markieren: Auswahlklicks hinterlassen dort keine Hervorhebung."
 
-#: ../../source/manuel_bibliotheque.rst:125
+#: ../../source/manuel_bibliotheque.rst:124
 msgid ""
 "Le résultat est **stocké à côté de l'analyse, jamais à sa place** : une "
 "analyse importée n'est pas modifiée. Chaque coup roulé porte son résultat"
@@ -340,14 +338,16 @@ msgstr ""
 " die nicht in der Datenbank ist, kann gerollt, aber nicht gespeichert "
 "werden."
 
-#: ../../source/manuel_bibliotheque.rst:143
+#: ../../source/manuel_bibliotheque.rst:142
 msgid ""
 "La commande ``ro search`` roule, l'une après l'autre, les positions de la"
 " liste affichée — résultats de recherche, match ou collection — qui n'ont"
 " pas encore ce rollout ; une confirmation donne le total avant de "
 "commencer. Chaque position est écrite dès qu'elle est finie : annuler "
 "garde ce qui est fait, et relancer reprend où l'on s'est arrêté. "
-"L'avancement survit à la fermeture du panneau."
+"L'avancement survit à la fermeture du panneau. La fenêtre *Analyser…* "
+"lance aussi ces rollouts sur un match, un tournoi ou une collection (voir"
+" :ref:`Lancer une analyse <lancer_analyse>`)."
 msgstr ""
 "Der Befehl ``ro search`` rollt nacheinander die Stellungen der "
 "angezeigten Liste — Suchergebnisse, Match oder Sammlung —, die dieses "
@@ -355,9 +355,11 @@ msgstr ""
 "es beginnt. Jede Stellung wird geschrieben, sobald sie fertig ist: "
 "Abbrechen behält das Erledigte, und ein erneuter Start setzt dort fort, "
 "wo es aufgehört hat. Der Fortschritt bleibt beim Schließen des Panels "
-"erhalten."
+"erhalten. Das Fenster *Analysieren…* startet diese Rollouts auch für ein "
+"Match, ein Turnier oder eine Sammlung (siehe :ref:`Eine Analyse starten "
+"<lancer_analyse>`)."
 
-#: ../../source/manuel_bibliotheque.rst:149
+#: ../../source/manuel_bibliotheque.rst:150
 msgid ""
 "**Quand préférer un rollout.** Grebe s'arrête à 2-ply (Smart) : il n'a ni"
 " 3-ply ni 4-ply, et le cran au-dessus est un rollout dont il joue les "
@@ -367,8 +369,9 @@ msgid ""
 "qu'elle sépare de quelques centièmes, et **Standard** ceux que "
 "l'intervalle de confiance du premier laisse ensemble. Au videau, une "
 "différence de moins de 0,02 entre deux décisions reste indécise même "
-"après un rollout. Les rollouts des deux moteurs sont deux sources : aucun"
-" ne remplace l'autre."
+"après un rollout. Un rollout joué par gammonNet dans une version "
+"précédente reste lisible à côté de ceux de Grebe : aucun ne remplace "
+"l'autre, et il n'est pas prolongé."
 msgstr ""
 "**Wann ein Rollout vorzuziehen ist.** Grebe hört bei 2-ply (Smart) auf: "
 "Es hat weder 3-ply noch 4-ply, und die nächste Stufe ist ein Rollout, "
@@ -379,10 +382,11 @@ msgstr ""
 "trennt, und **Standard** zwischen denen, die das Konfidenzintervall des "
 "ersten beieinander lässt. Beim Doppler bleibt ein Unterschied von weniger"
 " als 0,02 zwischen zwei Entscheidungen auch nach einem Rollout "
-"unentschieden. Die Rollouts der beiden Engines sind zwei Quellen: Keines "
-"ersetzt das andere."
+"unentschieden. Ein Rollout, den gammonNet in einer früheren Version "
+"gespielt hat, bleibt neben denen von Grebe lesbar: Keines ersetzt das "
+"andere, und es wird nicht fortgesetzt."
 
-#: ../../source/manuel_bibliotheque.rst:158
+#: ../../source/manuel_bibliotheque.rst:160
 msgid ""
 "Une base ouverte **en lecture seule**, parce qu'une autre instance de "
 "blunderDB la tient, refuse d'emblée un rollout qui serait stocké : un "
@@ -392,11 +396,11 @@ msgstr ""
 "von blunderDB sie hält, lehnt ein Rollout, das gespeichert würde, sofort "
 "ab: eine Meldung sagt es, bevor die erste Partie gespielt wird."
 
-#: ../../source/manuel_bibliotheque.rst:165
+#: ../../source/manuel_bibliotheque.rst:167
 msgid "Panneau Commentaires"
 msgstr "Kommentare-Panel"
 
-#: ../../source/manuel_bibliotheque.rst:167
+#: ../../source/manuel_bibliotheque.rst:169
 msgid ""
 "Le panneau **Commentaires** (*CTRL-P*) affiche, ajoute et modifie les "
 "commentaires associés à la position courante. Une position peut en porter"
@@ -416,7 +420,7 @@ msgstr ""
 "Positionen zugeordnet. Drücken Sie *CTRL-P* oder führen Sie den Befehl "
 "``comment`` aus, um das Panel ein- oder auszublenden."
 
-#: ../../source/manuel_bibliotheque.rst:176
+#: ../../source/manuel_bibliotheque.rst:178
 msgid ""
 "Le nom attribué à vos commentaires se règle dans les préférences, onglet "
 "*Interface*, champ **Votre nom** ; vide, vos commentaires ne portent pas "
@@ -440,7 +444,7 @@ msgstr ""
 "Freitext: Er belegt nichts, anders als die weiter unten beschriebene "
 "Signatur."
 
-#: ../../source/manuel_bibliotheque.rst:186
+#: ../../source/manuel_bibliotheque.rst:188
 msgid ""
 "Chaque commentaire venu d'un fichier porte une **étiquette de "
 "provenance** (``XG``, ``GNU BG``, ``BGF``, ou *importé* lorsque la "
@@ -456,7 +460,7 @@ msgstr ""
 "importierten Kommentar zu bearbeiten macht ihn zu Ihrem: nach der "
 "Änderung ist der Satz Ihrer."
 
-#: ../../source/manuel_bibliotheque.rst:193
+#: ../../source/manuel_bibliotheque.rst:195
 msgid ""
 "Cette distinction a une conséquence visible ailleurs : supprimer un match"
 " n'efface plus une position sur laquelle **vous** aviez écrit. Une note "
@@ -468,7 +472,7 @@ msgstr ""
 "Eine aus der Quelldatei übernommene Notiz verschwindet dagegen weiterhin "
 "mit der Partie, die sie mitgebracht hat."
 
-#: ../../source/manuel_bibliotheque.rst:197
+#: ../../source/manuel_bibliotheque.rst:199
 msgid ""
 "Un commentaire reçu dans une base exportée avec un filigrane porte la "
 "**signature** de son émetteur : le fil affiche « commentaire de "
@@ -483,7 +487,7 @@ msgstr ""
 "tragen, nicht aber denselben Fingerabdruck: Vergleichen Sie ihn mit dem, "
 "den der Aussteller Ihnen mitgeteilt hat."
 
-#: ../../source/manuel_bibliotheque.rst:203
+#: ../../source/manuel_bibliotheque.rst:205
 msgid ""
 "Un commentaire qui ne correspond plus à ce qui a été signé est conservé "
 "mais marqué ⚠ *non vérifié* : texte ou auteur modifié dans le fichier, "
@@ -512,7 +516,7 @@ msgstr ""
 "angezeigt. Das Ändern eines signierten Kommentars entfernt die Signatur: "
 "Der Satz ist dann Ihrer."
 
-#: ../../source/manuel_bibliotheque.rst:215
+#: ../../source/manuel_bibliotheque.rst:217
 msgid ""
 "Un commentaire reçu d'une autre base garde sa provenance : une note que "
 "son auteur avait écrite retient sa position quand un match est supprimé, "
@@ -534,11 +538,11 @@ msgstr ""
 "mit dem Match. ``blunderdb comment list`` gibt die Herkunft in der Spalte"
 " *Origin* und die Signatur in der Spalte *Signed by* an."
 
-#: ../../source/manuel_bibliotheque.rst:227
+#: ../../source/manuel_bibliotheque.rst:229
 msgid "Les tags"
 msgstr "Tags"
 
-#: ../../source/manuel_bibliotheque.rst:229
+#: ../../source/manuel_bibliotheque.rst:231
 msgid ""
 "Un **tag** est un ``#mot`` écrit dans un commentaire. Rien ne le déclare,"
 " aucune table ne le porte, et c'est voulu : le vocabulaire est votre "
@@ -550,7 +554,7 @@ msgstr ""
 " Prosa, und eine Deklaration zu verlangen, bevor man taggen darf, machte "
 "aus einer Gewohnheit Papierkram."
 
-#: ../../source/manuel_bibliotheque.rst:234
+#: ../../source/manuel_bibliotheque.rst:236
 msgid ""
 "Ce qui manquait, c'était l'autre moitié : **voir** le vocabulaire qu'on "
 "s'est construit, et cliquer un tag plutôt que se rappeler comment on "
@@ -577,7 +581,7 @@ msgstr ""
 "das nicht auf dieser Liste steht, ist genau so viel wert wie eines, das "
 "darauf steht."
 
-#: ../../source/manuel_bibliotheque.rst:245
+#: ../../source/manuel_bibliotheque.rst:247
 msgid ""
 "Pendant la frappe, taper ``#`` propose les tags que **cette base** "
 "utilise déjà, puis les recommandés. C'est ce qui évite d'écrire ``#back-"
@@ -589,7 +593,7 @@ msgstr ""
 "``#back-game`` und am nächsten ``#backgame`` schreibt — was sonst nichts "
 "auffangen würde."
 
-#: ../../source/manuel_bibliotheque.rst:249
+#: ../../source/manuel_bibliotheque.rst:251
 msgid ""
 "La recherche par tag s'écrit ``#prime`` dans la ligne de commande. Elle "
 "est **délimitée** : ``#prime`` ne trouve pas ``#priming``, là où une "
@@ -611,7 +615,7 @@ msgstr ""
 " einen Wert hat und zwei Werte zu nennen nur „das eine oder das andere“ "
 "heißen kann."
 
-#: ../../source/manuel_bibliotheque.rst:258
+#: ../../source/manuel_bibliotheque.rst:260
 msgid ""
 "La même liste s'obtient hors de l'interface avec ``blunderdb list --type "
 "tags`` (voir :ref:`cli`)."
@@ -619,11 +623,11 @@ msgstr ""
 "Dieselbe Liste erhält man außerhalb der Oberfläche mit ``blunderdb list "
 "--type tags`` (siehe :ref:`cli`)."
 
-#: ../../source/manuel_bibliotheque.rst:264
+#: ../../source/manuel_bibliotheque.rst:266
 msgid "Menu contextuel"
 msgstr "Kontextmenü"
 
-#: ../../source/manuel_bibliotheque.rst:266
+#: ../../source/manuel_bibliotheque.rst:268
 msgid ""
 "Un clic droit — ou la touche *MENU*, ou *MAJ-F10* sur la ligne focalisée "
 "— ouvre le même menu sur une position, qu'on la vise sur le plateau ou "
@@ -641,7 +645,7 @@ msgstr ""
 "Position auswerten* und *Bild kopieren*, stehen auf der ersten Ebene; die"
 " übrigen sind in Untermenüs abgelegt, die mit ▸ markiert sind:"
 
-#: ../../source/manuel_bibliotheque.rst:273
+#: ../../source/manuel_bibliotheque.rst:275
 msgid ""
 "**Copier / partager** : l'image (*CTRL-X*), l'XGID seul, l'ArkID (la "
 "notation de blunderDB, aussi donnée par la commande ``arkid``), l'ID "
@@ -657,7 +661,7 @@ msgstr ""
 " ihre Analyse als Text (*CTRL-C*), das Bild mit der Analyse, das als SVG "
 "oder PNG gespeicherte Bild; bei einem Match sein ``.mat``-Export."
 
-#: ../../source/manuel_bibliotheque.rst:279
+#: ../../source/manuel_bibliotheque.rst:281
 msgid ""
 "**Annoter** : *Commenter* ouvre le panneau Commentaires sur la position ;"
 " *Ajouter une étiquette #…* ouvre la ligne de commande sur ``#``, et "
@@ -671,7 +675,7 @@ msgstr ""
 ":ref:`tags`); *Als gesehen markieren* und *Markierung entfernen* setzen "
 "oder entfernen die Markierung der Lernwarteschlange."
 
-#: ../../source/manuel_bibliotheque.rst:283
+#: ../../source/manuel_bibliotheque.rst:285
 msgid ""
 "**Naviguer** : *Positions voisines*, *Positions de même structure* (la "
 "recherche par structure sur le plateau entier), *Ouvrir le match à ce "
@@ -692,7 +696,7 @@ msgstr ""
 "ein Klick auf das Badge „+N“ listet im Matches-Panel alle Matches auf, "
 "die sie gespielt haben, einschließlich des ersten."
 
-#: ../../source/manuel_bibliotheque.rst:291
+#: ../../source/manuel_bibliotheque.rst:293
 msgid ""
 "**Analyser** : évaluer la position, son miroir, ou dans un nouvel onglet "
 "; *Rollout rapide* et *Rollout standard*, comme ``ro fast`` et ``ro "
@@ -704,7 +708,7 @@ msgstr ""
 "und ``ro standard`` (siehe :ref:`rollouts`); *Liste analysieren…* (siehe "
 ":ref:`Eine Analyse starten <lancer_analyse>`)."
 
-#: ../../source/manuel_bibliotheque.rst:295
+#: ../../source/manuel_bibliotheque.rst:297
 msgid ""
 "**S'entraîner** : ajouter la position à un paquet Anki ; *Défi sur cette "
 "position* active le défi (*m*), qui masque l'analyse."
@@ -712,7 +716,7 @@ msgstr ""
 "**Trainieren**: die Stellung einem Anki-Stapel hinzufügen; *Challenge zu "
 "dieser Position* aktiviert die Challenge (*m*), die die Analyse verbirgt."
 
-#: ../../source/manuel_bibliotheque.rst:297
+#: ../../source/manuel_bibliotheque.rst:299
 msgid ""
 "**Gérer** : *Enregistrer* (*CTRL-S*) le brouillon du plateau de recherche"
 " ou d'Eval, *Mettre à la corbeille* (*SUPPR*) une position de la base ; "
@@ -728,7 +732,7 @@ msgstr ""
 " oder löschen; bei einer Sammlung sie ändern oder in den Papierkorb "
 "verschieben."
 
-#: ../../source/manuel_bibliotheque.rst:302
+#: ../../source/manuel_bibliotheque.rst:304
 msgid ""
 "**Envoyer** : *Copier la position vers …*, *Copier le match vers …*, "
 "*Copier le tournoi vers …*, *Copier la collection vers …*, *Copier la "
@@ -757,7 +761,7 @@ msgstr ""
 "Namen, in der Leseleiste und in der Liste des Lektionseditors; der Anki-"
 "Stapel auf seiner Zeile im Anki-Panel."
 
-#: ../../source/manuel_bibliotheque.rst:315
+#: ../../source/manuel_bibliotheque.rst:317
 msgid ""
 "Seules les actions qui s'appliquent sont proposées : un brouillon ne "
 "s'annote pas et ne va pas à la corbeille, le plateau de recherche ne "
@@ -776,11 +780,11 @@ msgstr ""
 "Untermenü auf seiner ersten Aktion, *LINKS* kehrt zurück, *ESC* schließt "
 "das Untermenü und dann das Menü."
 
-#: ../../source/manuel_bibliotheque.rst:326
+#: ../../source/manuel_bibliotheque.rst:328
 msgid "La corbeille"
 msgstr "Der Papierkorb"
 
-#: ../../source/manuel_bibliotheque.rst:328
+#: ../../source/manuel_bibliotheque.rst:330
 msgid ""
 "Supprimer une position, une collection, un commentaire, une carte Anki ou"
 " un match passe par une **corbeille** : la suppression a bien lieu, mais "
@@ -795,7 +799,7 @@ msgstr ""
 "jeden Eintrag mit *Wiederherstellen* und *Löschen*, und eine Schaltfläche"
 " *Papierkorb leeren*."
 
-#: ../../source/manuel_bibliotheque.rst:334
+#: ../../source/manuel_bibliotheque.rst:336
 msgid ""
 "Une position restaurée revient avec **son analyse et ses commentaires** —"
 " la rendre nue serait une restauration de nom seulement —, sa marque « "
@@ -820,7 +824,7 @@ msgstr ""
 " die Positionen, die sie enthielt, waren nie gelöscht — eine Sammlung ist"
 " eine Sicht auf sie."
 
-#: ../../source/manuel_bibliotheque.rst:344
+#: ../../source/manuel_bibliotheque.rst:346
 msgid ""
 "Un match supprimé emporte ses parties, ses coups, leurs analyses et les "
 "positions que plus rien d'autre ne retient, avec les notes venues du "
@@ -858,7 +862,7 @@ msgstr ""
 "Fingerabdruck, eingegeben oder in blunderDB gespielt, wird so nicht "
 "verglichen."
 
-#: ../../source/manuel_bibliotheque.rst:360
+#: ../../source/manuel_bibliotheque.rst:362
 msgid ""
 "Ce qui a plus de trente jours est supprimé par la commande ``vacuum``, "
 "jamais à l'ouverture d'une base : ne pas faire de ``vacuum``, c'est tout "
@@ -867,16 +871,16 @@ msgstr ""
 "Was älter als dreißig Tage ist, entfernt der Befehl ``vacuum``, nie das "
 "Öffnen einer Datenbank: kein ``vacuum`` heißt, alles zu behalten."
 
-#: ../../source/manuel_bibliotheque.rst:363
+#: ../../source/manuel_bibliotheque.rst:365
 msgid "La corbeille ne voyage pas : un export ne l'emporte pas."
 msgstr "Der Papierkorb reist nicht mit: ein Export nimmt ihn nicht mit."
 
-#: ../../source/manuel_bibliotheque.rst:368
-#: ../../source/manuel_bibliotheque.rst:376
+#: ../../source/manuel_bibliotheque.rst:370
+#: ../../source/manuel_bibliotheque.rst:378
 msgid "Panneau Recherche"
 msgstr "Such-Panel"
 
-#: ../../source/manuel_bibliotheque.rst:370
+#: ../../source/manuel_bibliotheque.rst:372
 msgid ""
 "Le panneau **Recherche** (*CTRL-F* ou *TAB*) permet de filtrer les "
 "positions selon des critères combinables librement : structure de pions, "
@@ -891,7 +895,7 @@ msgstr ""
 "gleichzeitig das Suchpanel und den Stellungseditor, sodass eine zu "
 "suchende Steinstruktur direkt auf dem Brett definiert werden kann."
 
-#: ../../source/manuel_bibliotheque.rst:380
+#: ../../source/manuel_bibliotheque.rst:382
 msgid ""
 "Le panneau Recherche : filtres numériques, structure de pions au plateau,"
 " onglets *Au moins* / *Sauf*."
@@ -899,7 +903,7 @@ msgstr ""
 "Das Suchpanel: numerische Filter, Steinstruktur auf dem Brett, Reiter "
 "*Mindestens* / *Außer*."
 
-#: ../../source/manuel_bibliotheque.rst:383
+#: ../../source/manuel_bibliotheque.rst:385
 msgid ""
 "Les filtres se règlent dans le sous-onglet **Critères**. Quand une "
 "recherche ne trouve rien, le panneau l'affiche (« Aucune position ne "
@@ -911,7 +915,7 @@ msgstr ""
 "Schaltfläche **Filter leeren**, statt es nur der Statusleiste zu "
 "überlassen."
 
-#: ../../source/manuel_bibliotheque.rst:387
+#: ../../source/manuel_bibliotheque.rst:389
 msgid ""
 "Pour chercher parmi les positions affichées, utiliser la commande ``ss`` "
 "suivie de filtres (ex: ``ss nc``, ``ss E>40``). ``ss`` cherche dans la "
@@ -936,7 +940,7 @@ msgstr ""
 "einem Match wird ``s`` abgelehnt: Es würde die ganze Bibliothek "
 "durchsuchen und die angezeigte Liste ersetzen."
 
-#: ../../source/manuel_bibliotheque.rst:398
+#: ../../source/manuel_bibliotheque.rst:400
 msgid ""
 "Les résultats d'une recherche ``ss`` lancée depuis une collection ou un "
 "match se quittent avec *Esc*, en un seul appui dès que ni un champ ni le "
@@ -957,7 +961,7 @@ msgstr ""
 "durchsucht die ganze Bibliothek, und *Esc* führt nicht mehr zur "
 "verlassenen Liste zurück."
 
-#: ../../source/manuel_bibliotheque.rst:407
+#: ../../source/manuel_bibliotheque.rst:409
 msgid ""
 "Une recherche sur une grande base se montre avant d'être comptée : la "
 "première page de résultats s'affiche aussitôt, et la barre d'état indique"
@@ -977,7 +981,7 @@ msgstr ""
 "Seite schon angezeigt, bleibt sie allein stehen, und die Statusleiste "
 "sagt es."
 
-#: ../../source/manuel_bibliotheque.rst:415
+#: ../../source/manuel_bibliotheque.rst:417
 msgid ""
 "Le panneau propose un contrôle explicite du **type de décision** "
 "recherché : *Indifférent* (aucun filtre), *Pions* (décisions de coup) ou "
@@ -1000,7 +1004,7 @@ msgstr ""
 "Modus *Annehmen / Aufgeben* wird der Dopplerwürfel mit dem angebotenen "
 "Wert in der Mitte des Bretts angezeigt; dieser Wert bleibt bearbeitbar."
 
-#: ../../source/manuel_bibliotheque.rst:424
+#: ../../source/manuel_bibliotheque.rst:426
 msgid ""
 "La **phase de partie** — ouverture, milieu de partie, course, sortie des "
 "pions — est une étiquette calculée par blunderDB à partir du plateau "
@@ -1023,7 +1027,7 @@ msgstr ""
 "als vier Steine von ihren Ausgangspunkten bewegt hat, nichts ausgewürfelt"
 " wurde und nichts auf der Bar steht."
 
-#: ../../source/manuel_bibliotheque.rst:434
+#: ../../source/manuel_bibliotheque.rst:436
 msgid ""
 "L'étiquette est recalculée par la commande ``blunderdb repair``. Sur une "
 "base ouverte pour la première fois avec cette version, le calcul est fait"
@@ -1037,7 +1041,7 @@ msgstr ""
 "berechnet wurden, liefert für ``ph:`` nichts — nichts statt einer "
 "falschen Antwort."
 
-#: ../../source/manuel_bibliotheque.rst:439
+#: ../../source/manuel_bibliotheque.rst:441
 msgid ""
 "Le jeton ``like`` **classe** au lieu de restreindre : il retient les "
 "positions qu'un petit nombre de jets sépare d'une position cible — "
@@ -1054,7 +1058,7 @@ msgstr ""
 " Stellungen höchstens zwei Würfe von der 42 entfernt, bei denen ich "
 "gefehlt habe“."
 
-#: ../../source/manuel_bibliotheque.rst:446
+#: ../../source/manuel_bibliotheque.rst:448
 msgid ""
 "La distance de deux positions est le plus petit nombre de jets légaux "
 "successifs qui mènent de la structure de pions de l'une à celle de "
@@ -1083,7 +1087,7 @@ msgstr ""
 "Datenbank, das Match des Ziels eingeschlossen: Die Stellung, die in "
 "seiner Partie darauf folgt, ist einen Wurf entfernt."
 
-#: ../../source/manuel_bibliotheque.rst:458
+#: ../../source/manuel_bibliotheque.rst:460
 msgid ""
 "Sans plafond écrit, ``like`` va jusqu'à deux jets ; ``like<1`` s'arrête à"
 " un. Au-delà de deux jets, la recherche est refusée et le dit : la "
@@ -1099,7 +1103,7 @@ msgstr ""
 "dauern. Die Rangfolge füllt nie mit weiter entfernten Stellungen auf: Sie"
 " liefert eine leere Liste statt zehn unzusammenhängender Stellungen."
 
-#: ../../source/manuel_bibliotheque.rst:464
+#: ../../source/manuel_bibliotheque.rst:466
 msgid ""
 "En mode **édition**, ``s like`` prend pour cible le plateau **dessiné**, "
 "sous la même relation. Le plateau est lu comme une position et non comme "
@@ -1110,7 +1114,7 @@ msgstr ""
 "nicht als Muster: Ein leer gelassener Punkt zählt als ausgewürfelte "
 "Steine."
 
-#: ../../source/manuel_bibliotheque.rst:468
+#: ../../source/manuel_bibliotheque.rst:470
 msgid ""
 "Chaque voisine porte sa distance en jets sous les tableaux d'analyse, "
 "avec la position dont elle est proche. Le classement se lance aussi sans "
@@ -1122,7 +1126,7 @@ msgstr ""
 " lässt sich auch ohne die Kommandozeile starten: *STRG-UMSCHALT-L* oder "
 "der Eintrag **Benachbarte Stellungen** im Kontextmenü des Bretts."
 
-#: ../../source/manuel_bibliotheque.rst:473
+#: ../../source/manuel_bibliotheque.rst:475
 msgid ""
 "Le jeton ``n`` compte les **rencontres** : ``n>3`` retient les positions "
 "rencontrées au moins trois fois dans la base, tous matchs et tous joueurs"
@@ -1149,7 +1153,7 @@ msgstr ""
 " die sie gespielt hat; ``op\"Bob\"`` beschränkt die Zählung ebenso auf "
 "Matches gegen Bob."
 
-#: ../../source/manuel_bibliotheque.rst:485
+#: ../../source/manuel_bibliotheque.rst:487
 msgid ""
 "Le **plan de jeu** est une seconde étiquette dérivée, à côté de la phase,"
 " et elle répond à la question qu'un paquet de filtres sauvegardés ne sait"
@@ -1163,7 +1167,7 @@ msgstr ""
 "wiederholbar (``gt:holding gt:mutualholding``), aus Sicht des **Spielers "
 "am Zug** — des Plans, in dem die Entscheidung fiel."
 
-#: ../../source/manuel_bibliotheque.rst:491
+#: ../../source/manuel_bibliotheque.rst:493
 msgid ""
 "Les sept plans reconnus, dans l'ordre où les règles les épuisent, du plus"
 " spécifique au plus général :"
@@ -1171,7 +1175,7 @@ msgstr ""
 "Die sieben erkannten Pläne, in der Reihenfolge, in der die Regeln sie "
 "abarbeiten, vom Spezifischsten zum Allgemeinsten:"
 
-#: ../../source/manuel_bibliotheque.rst:494
+#: ../../source/manuel_bibliotheque.rst:496
 msgid ""
 "``race`` — les pions les plus arriérés des deux camps se sont croisés : "
 "aucun contact n'est plus possible. Frontière de GNU Backgammon."
@@ -1179,7 +1183,7 @@ msgstr ""
 "``race`` — die hintersten Steine beider Seiten haben sich gekreuzt: "
 "Kontakt ist nicht mehr möglich. Grenze von GNU Backgammon."
 
-#: ../../source/manuel_bibliotheque.rst:496
+#: ../../source/manuel_bibliotheque.rst:498
 msgid ""
 "``bearin`` — rentrée ou sortie face à une ancre : le pion le plus reculé "
 "du joueur au trait est dans son jan, et l'adversaire y tient encore une "
@@ -1189,7 +1193,7 @@ msgstr ""
 "Stein des Spielers am Zug steht in dessen Heimfeld, und der Gegner hält "
 "dort noch einen Anker."
 
-#: ../../source/manuel_bibliotheque.rst:498
+#: ../../source/manuel_bibliotheque.rst:500
 msgid ""
 "``crunch`` — le joueur au trait a au plus six pions hors de ses points 1 "
 "et 2, les pions sortis comptant comme hors de ces points. Règle de GNU "
@@ -1199,19 +1203,19 @@ msgstr ""
 "seiner Punkte 1 und 2, wobei abgetragene Steine als außerhalb dieser "
 "Punkte zählen. Regel von GNU Backgammon, Schwelle ihres Autors."
 
-#: ../../source/manuel_bibliotheque.rst:501
+#: ../../source/manuel_bibliotheque.rst:503
 msgid "``backgame`` — deux ancres ou plus dans le jan adverse."
 msgstr "``backgame`` — zwei oder mehr Anker im gegnerischen Heimfeld."
 
-#: ../../source/manuel_bibliotheque.rst:502
+#: ../../source/manuel_bibliotheque.rst:504
 msgid "``mutualholding`` — les deux camps tiennent une ancre haute."
 msgstr "``mutualholding`` — beide Seiten halten einen hohen Anker."
 
-#: ../../source/manuel_bibliotheque.rst:503
+#: ../../source/manuel_bibliotheque.rst:505
 msgid "``holding`` — le joueur au trait tient une ancre haute, l'adversaire non."
 msgstr "``holding`` — der Spieler am Zug hält einen hohen Anker, der Gegner nicht."
 
-#: ../../source/manuel_bibliotheque.rst:504
+#: ../../source/manuel_bibliotheque.rst:506
 msgid ""
 "``contact`` — contact, et aucun des plans ci-dessus. L'ouverture atterrit"
 " ici."
@@ -1219,7 +1223,7 @@ msgstr ""
 "``contact`` — Kontakt, und keiner der obigen Pläne. Die Eröffnung landet "
 "hier."
 
-#: ../../source/manuel_bibliotheque.rst:506
+#: ../../source/manuel_bibliotheque.rst:508
 #, no-python-format
 msgid ""
 "Trois de ces règles sont celles de GNU Backgammon et sont sourcées ; les "
@@ -1241,7 +1245,7 @@ msgstr ""
 "``blunderdb repair`` laufen lassen, und die ganze Datenbank ist neu "
 "etikettiert."
 
-#: ../../source/manuel_bibliotheque.rst:515
+#: ../../source/manuel_bibliotheque.rst:517
 msgid ""
 "Les jetons ``acepoint``, ``blitz`` et ``primevprime`` restent acceptés, "
 "pour que les filtres enregistrés se lisent toujours, mais ces plans ne "
@@ -1260,7 +1264,7 @@ msgstr ""
 "die Positionen, die sie benannten, fallen dann unter ``holding`` oder "
 "``contact``."
 
-#: ../../source/manuel_bibliotheque.rst:523
+#: ../../source/manuel_bibliotheque.rst:525
 msgid ""
 "Une seule étiquette est conservée par position, celle du joueur au trait."
 " Une étiquette dérivée n'est jamais modifiable, jamais exportée comme une"
@@ -1272,7 +1276,7 @@ msgstr ""
 "exportiert, und eine Datenbank, deren Pläne nie berechnet wurden, liefert"
 " für ``gt:`` nichts — wie für ``ph:``."
 
-#: ../../source/manuel_bibliotheque.rst:528
+#: ../../source/manuel_bibliotheque.rst:530
 msgid ""
 "Le filtre **Marquée** retient les positions que vous avez marquées "
 "(*flag*) dans le logiciel d'origine du match. Seul eXtreme Gammon produit"
@@ -1290,7 +1294,7 @@ msgstr ""
 "das Annehmen/Aufgeben, da blunderDB in zwei Teile zerlegt, was die "
 "Quelldatei als eine einzige Entscheidung speichert."
 
-#: ../../source/manuel_bibliotheque.rst:535
+#: ../../source/manuel_bibliotheque.rst:537
 msgid ""
 "Le marquage n'est pas rétroactif : les matchs déjà présents dans la base "
 "ne portent pas cette information, puisqu'elle n'existe que dans les "
@@ -1309,7 +1313,7 @@ msgstr ""
 " werden: Für eine temporäre Arbeitsliste verwenden Sie besser eine "
 "Sammlung."
 
-#: ../../source/manuel_bibliotheque.rst:543
+#: ../../source/manuel_bibliotheque.rst:545
 msgid ""
 "Le filtre **Commentaire** interroge les commentaires attachés aux "
 "positions selon trois modes exclusifs. *contient le texte* recherche un "
@@ -1329,7 +1333,7 @@ msgstr ""
 "nützlich in Kombination mit einem Fehler- oder Datumsfilter, um die Liste"
 " dessen zu erstellen, was noch zu kommentieren ist."
 
-#: ../../source/manuel_bibliotheque.rst:551
+#: ../../source/manuel_bibliotheque.rst:553
 msgid ""
 "Les commentaires importés depuis un fichier de match (XG, GNUbg) comptent"
 " comme des commentaires. Pour ne retenir que les vôtres, ajoutez le jeton"
@@ -1346,7 +1350,7 @@ msgstr ""
 " zu einer *Partie* oder einem *Turnier* sind ohnehin nicht betroffen: sie"
 " kommentieren die Partie oder das Turnier, nicht deren Stellungen."
 
-#: ../../source/manuel_bibliotheque.rst:558
+#: ../../source/manuel_bibliotheque.rst:560
 msgid ""
 "Le filtre **Matchs & Tournois** s'appuie sur un sélecteur commun (fenêtre"
 " modale) plutôt que sur la saisie d'identifiants numériques : deux listes"
@@ -1368,7 +1372,7 @@ msgstr ""
 "der Matchliste an (und graut sie aus), wodurch sichtbar wird, dass ein "
 "Turnier der Gesamtheit seiner Matches entspricht."
 
-#: ../../source/manuel_bibliotheque.rst:567
+#: ../../source/manuel_bibliotheque.rst:569
 msgid ""
 "La bande du panneau de recherche porte un sélecteur *Critères* (les "
 "filtres) | *Historique* | *Enregistrés* — avec un quatrième segment, "
@@ -1397,7 +1401,7 @@ msgstr ""
 ":ref:`annexe_filtres`). Der Befehl ``history`` (Alias ``hi``) öffnet das "
 "Suchpanel."
 
-#: ../../source/manuel_bibliotheque.rst:580
+#: ../../source/manuel_bibliotheque.rst:582
 msgid ""
 "L'étoile d'un filtre de la bibliothèque l'**épingle**. Les filtres "
 "épinglés s'affichent en pastilles en haut du panneau, quel que soit "
@@ -1420,7 +1424,7 @@ msgstr ""
 "verschwindet mit einem gelöschten und reist nicht mit dem Export der "
 "Bibliothek mit."
 
-#: ../../source/manuel_bibliotheque.rst:589
+#: ../../source/manuel_bibliotheque.rst:591
 msgid ""
 "Une recherche relancée garde son classement : ``s like42`` classe contre "
 "la position 42, et ``s like`` contre le plateau enregistré avec la "
@@ -1434,7 +1438,7 @@ msgstr ""
 "Eintrag ohne gespeichertes Brett wird nicht gegen das Brett auf dem "
 "Bildschirm ausgeführt, und die Statusleiste meldet es."
 
-#: ../../source/manuel_bibliotheque.rst:595
+#: ../../source/manuel_bibliotheque.rst:597
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste des "
 "filtres disponibles."
@@ -1442,11 +1446,11 @@ msgstr ""
 "Siehe :ref:`Liste der Befehle <cmd_mode>` für die Liste der verfügbaren "
 "Filter."
 
-#: ../../source/manuel_bibliotheque.rst:601
+#: ../../source/manuel_bibliotheque.rst:603
 msgid "Imprimer une liste de positions"
 msgstr "Eine Stellungsliste drucken"
 
-#: ../../source/manuel_bibliotheque.rst:603
+#: ../../source/manuel_bibliotheque.rst:605
 msgid ""
 "Pour étudier loin de l'ordinateur, sur un vrai plateau, une liste de "
 "positions s'imprime à une ligne par position, sans diagramme. **Imprimer "
@@ -1474,7 +1478,7 @@ msgstr ""
 " das Fenster dies und druckt nichts; filtern Sie die Liste, um sie zu "
 "verkleinern."
 
-#: ../../source/manuel_bibliotheque.rst:615
+#: ../../source/manuel_bibliotheque.rst:617
 msgid ""
 "Chaque ligne donne le numéro, l'ArkID dans une police à chasse fixe, puis"
 " les pips du joueur au trait et de son adversaire, pour vérifier la "
@@ -1511,11 +1515,11 @@ msgstr ""
 "schreibt ``sheet`` dasselbe PDF oder die HTML-Seite. Die Optionen des "
 "Dialogs:"
 
-#: ../../source/manuel_bibliotheque.rst:631
+#: ../../source/manuel_bibliotheque.rst:633
 msgid "**Analyse** (cochée) : l'analyse de chaque position, sur sa ligne."
 msgstr "**Analyse** (angehakt): die Analyse jeder Stellung in ihrer Zeile."
 
-#: ../../source/manuel_bibliotheque.rst:632
+#: ../../source/manuel_bibliotheque.rst:634
 msgid ""
 "**Réponses au verso** (décochée) : chaque page de positions est suivie "
 "d'une page d'analyses sous les mêmes numéros ; imprimée en recto verso, "
@@ -1525,7 +1529,7 @@ msgstr ""
 "Stellungen folgt eine Seite mit Analysen unter denselben Nummern; "
 "beidseitig gedruckt wird das Blatt zu einem Fragebogen."
 
-#: ../../source/manuel_bibliotheque.rst:635
+#: ../../source/manuel_bibliotheque.rst:637
 msgid ""
 "**Commentaires** (cochée) : les commentaires des positions, en entier, "
 "sous leur ligne, au verso avec les réponses. Un commentaire plus long "
@@ -1535,7 +1539,7 @@ msgstr ""
 "unter ihrer Zeile, auf der Rückseite mit den Antworten. Ein Kommentar, "
 "der länger als eine Seite ist, wird auf der nächsten fortgesetzt."
 
-#: ../../source/manuel_bibliotheque.rst:638
+#: ../../source/manuel_bibliotheque.rst:640
 msgid ""
 "**ArkID développé** (décochée) : la forme développée plutôt que la "
 "compacte."
@@ -1543,7 +1547,7 @@ msgstr ""
 "**Erweiterte ArkID** (nicht angehakt): die erweiterte statt der kompakten"
 " Form."
 
-#: ../../source/manuel_bibliotheque.rst:639
+#: ../../source/manuel_bibliotheque.rst:641
 msgid ""
 "**Code de réimport** (décochée) : des codes QR qui portent les positions,"
 " un bloc toutes les 145 positions, imprimé sur la page de la première "
@@ -1566,7 +1570,7 @@ msgstr ""
 "eingebrachte Position gespeichert, und eine bereits in der Datenbank "
 "vorhandene Position wird nicht dupliziert."
 
-#: ../../source/manuel_bibliotheque.rst:649
+#: ../../source/manuel_bibliotheque.rst:651
 msgid ""
 "L'impression n'écrit rien dans la base. En ligne de commande : ``sheet`` "
 "(:doc:`cli_import_export`)."
@@ -1574,12 +1578,12 @@ msgstr ""
 "Das Drucken schreibt nichts in die Datenbank. Auf der Kommandozeile: "
 "``sheet`` (:doc:`cli_import_export`)."
 
-#: ../../source/manuel_bibliotheque.rst:655
 #: ../../source/manuel_bibliotheque.rst:657
+#: ../../source/manuel_bibliotheque.rst:659
 msgid "Panneau Collections"
 msgstr "Sammlungen-Panel"
 
-#: ../../source/manuel_bibliotheque.rst:661
+#: ../../source/manuel_bibliotheque.rst:663
 msgid ""
 "Le panneau Collections : nom, nombre de positions, description, dernière "
 "modification."
@@ -1587,7 +1591,7 @@ msgstr ""
 "Das Sammlungen-Panel: Name, Anzahl der Stellungen, Beschreibung, letzte "
 "Änderung."
 
-#: ../../source/manuel_bibliotheque.rst:664
+#: ../../source/manuel_bibliotheque.rst:666
 msgid ""
 "Dans les panneaux Collections, Tournois, Anki et Transcription, le bouton"
 " **+** de l'en-tête, suivi du nom de ce qu'il crée (**+ Nouvelle "
@@ -1605,7 +1609,7 @@ msgstr ""
 "Turniere schließt. In der Matchliste öffnet das Symbol ⌨ die "
 "Transkription des Matches und das Symbol ✎ korrigiert seine Metadaten."
 
-#: ../../source/manuel_bibliotheque.rst:672
+#: ../../source/manuel_bibliotheque.rst:674
 msgid ""
 "Le panneau **Collections** (*CTRL-B*) permet de gérer des collections de "
 "positions. Les collections peuvent être créées, renommées et supprimées. "
@@ -1629,7 +1633,7 @@ msgstr ""
 "Ziehen und Ablegen ändern. *CTRL-B* drücken oder den Befehl "
 "``collection`` ausführen, um das Fenster ein- oder auszublenden."
 
-#: ../../source/manuel_bibliotheque.rst:683
+#: ../../source/manuel_bibliotheque.rst:685
 msgid ""
 "En tête d'une collection ouverte, le nombre de positions est un lien qui "
 "les remet dans le parcours, depuis la première ; la case **dans cette "
@@ -1641,7 +1645,7 @@ msgstr ""
 "dieser Sammlung** fügt die angezeigte Stellung hinzu oder entfernt sie. "
 "Eine leere Liste bietet **+ Neue Sammlung** an."
 
-#: ../../source/manuel_bibliotheque.rst:688
+#: ../../source/manuel_bibliotheque.rst:690
 msgid ""
 "La **Pile** est la collection du geste « à revoir plus tard » : un "
 "double-clic hors du plateau, la touche *b* ou le bouton marque-page de la"
@@ -1674,7 +1678,7 @@ msgstr ""
 "einzeln hinzugebrachte Stellung, und dann auf den Stapel gelegt. Die "
 "Befehlszeile macht dieselbe Geste mit ``collection pile``."
 
-#: ../../source/manuel_bibliotheque.rst:701
+#: ../../source/manuel_bibliotheque.rst:703
 msgid ""
 "Une collection peut être **vivante** : sa composition n'est plus une "
 "liste faite à la main mais le résultat d'une **recherche**, réévalué "
@@ -1691,7 +1695,7 @@ msgstr ""
 "dieselbe Schaltfläche gibt ihr die Liste zurück. Nichts wird zerstört: "
 "Die Stellungen, die sie enthielt, sind beim Zurückgehen noch da."
 
-#: ../../source/manuel_bibliotheque.rst:708
+#: ../../source/manuel_bibliotheque.rst:710
 msgid ""
 "Deux critères de provenance se prêtent à une collection qui se range "
 "seule : ``s i`` garde les positions apportées une à une (à la main ou par"
@@ -1705,7 +1709,7 @@ msgstr ""
 "Ursprungssoftware beim Import markiert hatte. Beide lassen sich mit jedem"
 " anderen Kriterium kombinieren."
 
-#: ../../source/manuel_bibliotheque.rst:714
+#: ../../source/manuel_bibliotheque.rst:716
 msgid ""
 "Le bouton ❄, visible sur une collection vivante, la **fige** : les "
 "positions que la recherche sélectionne à cet instant deviennent la "
@@ -1719,7 +1723,7 @@ msgstr ""
 "Sammlung, und die Abfrage wird gelöscht. Die Positionen, die sie vor dem "
 "Lebendigwerden enthielt, werden ersetzt."
 
-#: ../../source/manuel_bibliotheque.rst:719
+#: ../../source/manuel_bibliotheque.rst:721
 msgid ""
 "Une collection vivante dont la requête porte un jeton que cette version "
 "ne connaît plus **refuse de s'ouvrir** en le disant, plutôt que de "
@@ -1731,7 +1735,7 @@ msgstr ""
 "ganze Datenbank zurückzugeben. Das ist der eine Fehler, den ein "
 "gespeicherter Filter nicht haben darf: sich im Stillen zu weiten."
 
-#: ../../source/manuel_bibliotheque.rst:724
+#: ../../source/manuel_bibliotheque.rst:726
 msgid ""
 "Une collection vivante ne peut pas porter ``like`` : une collection est "
 "un ensemble, et ce jeton classe. Elle refuse la requête qui le porte, en "
@@ -1745,7 +1749,7 @@ msgstr ""
 "(``like42*``), die eine ältere gespeicherte Suche noch enthält, wird beim"
 " Wiederholen abgelehnt, aus dem Verlauf wie aus der Filterbibliothek."
 
-#: ../../source/manuel_bibliotheque.rst:730
+#: ../../source/manuel_bibliotheque.rst:732
 msgid ""
 "Une collection vivante **reste vivante dans un export** de la base : sa "
 "requête voyage avec elle et se réévalue, chez le destinataire, sur les "
@@ -1767,7 +1771,7 @@ msgstr ""
 " außerhalb der Datei, wird die Sammlung **eingefroren** exportiert, mit "
 "den Positionen, die die Abfrage zum Zeitpunkt des Exports auswählt."
 
-#: ../../source/manuel_bibliotheque.rst:739
+#: ../../source/manuel_bibliotheque.rst:741
 msgid ""
 "Une collection vivante dont la base refuse la requête (``like``, une "
 "forme étoilée) part **figée et vide**, dans un export comme dans un "
@@ -1779,7 +1783,7 @@ msgstr ""
 "andere Datenbank übertragen: dynamisch würde sie dort nur erneut "
 "abgelehnt."
 
-#: ../../source/manuel_bibliotheque.rst:743
+#: ../../source/manuel_bibliotheque.rst:745
 msgid ""
 "Un paquet de répétition espacée fondé sur une collection vivante rejoue "
 "sa requête à chaque ouverture de séance : les positions que la recherche "
@@ -1798,7 +1802,7 @@ msgstr ""
 "der Suche, den Stapel, und die Statusleiste meldet dies zusammen mit der "
 "tatsächlichen Anzahl der ausgewählten Positionen."
 
-#: ../../source/manuel_bibliotheque.rst:753
+#: ../../source/manuel_bibliotheque.rst:755
 msgid ""
 "Le bouton **Proposer…** de l'en-tête ouvre les **positions de référence**"
 " : une courte liste de positions à étudier, choisie parmi vos erreurs "
@@ -1816,7 +1820,7 @@ msgstr ""
 "Referenzposition liegt im Zentrum mehrerer Ihrer Fehler von ähnlicher "
 "Struktur, und ihre Lehre gilt für alle."
 
-#: ../../source/manuel_bibliotheque.rst:760
+#: ../../source/manuel_bibliotheque.rst:762
 msgid ""
 "Les erreurs sont celles du :ref:`plan d'étude <plan_etude>` : chiffrées "
 "en MWC et rangées par famille (plan de jeu, nature, thème). Deux erreurs "
@@ -1830,7 +1834,7 @@ msgstr ""
 "Transportdistanz voneinander entfernt sind; ein Doppler-Fehler hat nur "
 "jene desselben Spielstands als Nachbarn."
 
-#: ../../source/manuel_bibliotheque.rst:764
+#: ../../source/manuel_bibliotheque.rst:766
 msgid ""
 "Chaque position vaut le **MWC récupérable** (perte moins difficulté) de "
 "ses voisines et d'elle-même : ce que sa leçon rapporterait si elle "
@@ -1849,7 +1853,7 @@ msgstr ""
 " ist der abgedeckte MWC; die Begründung nennt die Zahl, die zählt, wenn "
 "die Lehre zur Hälfte zählt."
 
-#: ../../source/manuel_bibliotheque.rst:771
+#: ../../source/manuel_bibliotheque.rst:773
 msgid ""
 "La liste est **variée** : une position retenue couvre ses voisines, qui "
 "ne rapportent plus rien aux suivantes, et aucune position proposée n'est "
@@ -1864,7 +1868,7 @@ msgstr ""
 "Anki-Karte oder als „studiert“ markiert — wird nie vorgeschlagen, und "
 "ihre Nachbarn gelten als abgedeckt."
 
-#: ../../source/manuel_bibliotheque.rst:777
+#: ../../source/manuel_bibliotheque.rst:779
 msgid ""
 "La **portée** est toute la base, le match en cours, un tournoi ou le "
 "filtre du panneau Statistiques ; le joueur est celui de ce filtre. La "
@@ -1889,11 +1893,11 @@ msgstr ""
 "Kommandozeile: ``blunderdb collection suggest`` (siehe "
 ":ref:`cli_collection`)."
 
-#: ../../source/manuel_bibliotheque.rst:790
+#: ../../source/manuel_bibliotheque.rst:792
 msgid "Leçons"
 msgstr "Lektionen"
 
-#: ../../source/manuel_bibliotheque.rst:792
+#: ../../source/manuel_bibliotheque.rst:794
 msgid ""
 "Une **leçon** est une suite d'étapes qu'un coach écrit une fois pour un "
 "élève et lui remet dans un fichier de base (voir la commande ``lesson "
@@ -1910,7 +1914,7 @@ msgstr ""
 "der Statusleiste auf; ``le 2`` öffnet Lektion 2; ``le edit`` öffnet den "
 "Lektionseditor."
 
-#: ../../source/manuel_bibliotheque.rst:799
+#: ../../source/manuel_bibliotheque.rst:801
 msgid ""
 "Une **barre de lecture** apparaît alors au-dessus du plateau : nom de la "
 "leçon, numéro de l'étape, titre, puis le texte. *Précédente* et "
@@ -1926,7 +1930,7 @@ msgstr ""
 "verlässt die Lektion. Ein Schritt, dessen Sammlung oder Stellung gelöscht"
 " wurde, behält seinen Text."
 
-#: ../../source/manuel_bibliotheque.rst:806
+#: ../../source/manuel_bibliotheque.rst:808
 msgid ""
 "La case *Étape faite* de la barre marque l'étape courante comme faite ; "
 "un second clic retire la marque, et la barre compte les étapes faites. "
@@ -1946,7 +1950,7 @@ msgstr ""
 " Lektion enthält, legt sie an; eine bereits vorhandene Lektion desselben "
 "Namens bleibt unberührt."
 
-#: ../../source/manuel_bibliotheque.rst:814
+#: ../../source/manuel_bibliotheque.rst:816
 msgid ""
 "**L'éditeur de leçons** s'ouvre par ``le edit`` (``le edit 2`` sur la "
 "leçon 2) ou par le bouton *Modifier* de la barre de lecture. À gauche, la"
@@ -1986,7 +1990,7 @@ msgstr ""
 "lassen sich auch über die Kommandozeile oder die API anlegen und ändern "
 "(:ref:`headless_lecons`)."
 
-#: ../../source/manuel_bibliotheque.rst:831
+#: ../../source/manuel_bibliotheque.rst:833
 msgid ""
 "Une sauvegarde — l'export de toute la bibliothèque depuis la fenêtre "
 "d'export ou par la ligne de commande — emporte toutes les leçons. Dans la"

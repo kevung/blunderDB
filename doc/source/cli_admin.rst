@@ -300,14 +300,17 @@ antérieure est réécrite au format binaire compact (voir ``reencode``).
    #   After:  41.2 MiB
    #   Reclaimed: 87.2 MiB
 
+.. _cli_met:
+
 met — La table d'équité de match de la base
 --------------------------------------------
 
-Liste, importe ou choisit la table d'équité de match (MET) avec laquelle
-gammonNet valorise les scores de match de la base : Kazaross-XG2, intégrée,
-par défaut, ou une table explicite au format ``.xml`` de GNUbg. Chaque analyse
-calculée enregistre sa table ; une analyse à un score de match calculée avec
-une autre table que la table courante est sortie des statistiques. Changer de
+Liste ou importe les tables d'équité de match (MET) de la base, et ramène la
+table courante à Kazaross-XG2, l'intégrée. Grebe valorise les scores de match
+avec elle seule : une table explicite au format ``.xml`` de GNUbg s'importe et
+se lit, mais ne peut pas devenir la courante. Une base dont la table courante était
+déjà une autre la garde jusqu'à ``--use 0``. Une analyse à un score de match calculée avec
+une autre table que la table courante est sortie des statistiques, avec son match. Changer de
 table ne réécrit aucune analyse.
 
 .. code-block:: bash
@@ -319,9 +322,9 @@ table ne réécrit aucune analyse.
 * ``--db`` — Base de données (obligatoire).
 * ``--import`` — Importe une table ``.xml`` de GNUbg. Une table déjà présente,
   ou identique à Kazaross-XG2, n'est pas ajoutée une seconde fois.
-* ``--current`` — Avec ``--import`` : rend la table importée courante.
-* ``--use`` — Rend courante la table d'identifiant donné ; ``0`` revient à
-  Kazaross-XG2.
+* ``--current`` — Avec ``--import`` : rend la table importée courante ; refusé,
+  sauf si le fichier est Kazaross-XG2.
+* ``--use`` — ``0`` rend courante Kazaross-XG2 ; tout autre identifiant est refusé.
 * ``--format`` — Format de sortie : ``text`` (défaut) ou ``json``.
 
 La commande affiche ensuite les tables de la base, la courante marquée d'un
@@ -333,10 +336,14 @@ de l'appelant.
 
 .. code-block:: bash
 
-   ./blunderdb met --db base.db --import Rockwell-Kazaross.xml --current
+   ./blunderdb met --db base.db --import Rockwell-Kazaross.xml
 
-   #     0  Kazaross-XG2
-   # *   1  Rockwell/Kazaross 25 point MET
+   # *   0  Kazaross-XG2
+   #     1  Rockwell/Kazaross 25 point MET
+
+   # Une base sous une autre table : revenir à l'intégrée, puis réanalyser
+   ./blunderdb met --db base.db --use 0
+   ./blunderdb analyze --db base.db --others
 
 reencode — Réécrire les analyses au format compact
 --------------------------------------------------
@@ -425,7 +432,7 @@ ne l'emporte pas. Une seule opération tourne à la fois. Le démon expose les
 mêmes sous-commandes sur les routes ``maintenance.status``,
 ``maintenance.count``, ``maintenance.ids``, ``maintenance.run`` (en flux
 NDJSON, annulable par ``maintenance.cancel``), limitées au tenant de
-l'appelant ; une opération demandée pendant qu'une analyse gammonNet ou un
+l'appelant ; une opération demandée pendant qu'un lot d'analyse ou un
 rollout tourne pour ce tenant est refusée.
 
 **Exemple:**

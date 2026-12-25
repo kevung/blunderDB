@@ -487,11 +487,11 @@ jusqu'à l'action suivante. Une clé inconnue est absente.
 
 ``candidates`` (``id``, ``sessionId``) rend les coups légaux du jet en cours de
 saisie, les deux dés entrés (sinon **400**) : tous, sans plafond, classés au
-0-ply sans élagage, du meilleur au moins bon, comme dans le panneau de
+0-ply par Grebe, du meilleur au moins bon, comme dans le panneau de
 transcription du bureau. Chaque coup porte ``index`` (celui
 que nomme ``select_candidate``), sa notation, ses pas, son rang et son
-évaluation (``analysis``). Si le classement échoue (score hors de la table
-d'équité), ``unranked`` est vrai et les coups suivent l'ordre du générateur. Ce
+évaluation (``analysis``). Si le classement échoue (match presque
+joué), ``unranked`` est vrai et les coups suivent l'ordre du générateur. Ce
 classement ne décompte pas le quota d'analyse et ne le consulte pas ; il passe
 par les mêmes workers que les évaluations, à son tour parmi les tenants, et
 n'est pas soumis à la porte des lectures lourdes (``--heavy-slots``).
@@ -640,7 +640,8 @@ répondent 404.
 
 ``create`` reçoit la longueur du match (ou une session en argent), le Départ,
 les deux Côtés (``{"kind": "external"}``, ou ``{"kind": "bot", "level":
-"instant"}`` — ``normal`` et ``thorough`` existent aussi ; un Côté ou un niveau
+"2-ply"}`` — ou ``0-ply``, ``1-ply``, la profondeur à laquelle Grebe joue ;
+``instant`` vaut encore ``0-ply``, ``normal`` et ``thorough`` valent ``2-ply`` ; un Côté ou un niveau
 inconnu est refusé en **400**), la Cadence et les noms. Deux Bots jouent le
 match entier dans l'appel qui crée le Duel ; une session en argent entre deux
 Bots, qui ne finirait jamais, est refusée en **400**. ``act`` joue une Action —
@@ -651,10 +652,15 @@ réponse rend l'état du Duel au prochain point où un Côté externe décide, a
 les Actions survenues entre-temps (lancers, coups forcés, Actions d'un Bot).
 Une Action que les règles refusent est un **400** et n'écrit rien.
 
-Un Côté externe peut déclarer le Bot qui joue derrière lui, un Bot gammonNet
+Un Duel commencé contre gammonNet se poursuit avec Grebe à la même profondeur, et
+l'origine du Match nomme les deux moteurs ; une fois que Grebe y a joué, une
+version antérieure du démon ne l'ouvre plus.
+
+Un Côté externe peut déclarer le Bot qui joue derrière lui, un Bot
 que le client fait jouer chez lui : ``{"kind": "external", "declared":
-{"configuration": "normal", "engine": "v1.6.0"}}``, deux textes d'au plus 64
-octets. Sans nom donné, le joueur prend celui du Bot (``gammonNet normal``).
+{"configuration": "2-ply", "engine": "Grebe 483a344b"}}``, deux textes d'au plus 64
+octets. Sans nom donné, le joueur prend celui du Bot (``Grebe 2-ply`` ; ``gammonNet``
+et la configuration quand ``engine`` n'est qu'un numéro de version).
 L'Arbitre traite ce Côté comme tout Côté externe. L'origine du Match
 (``matches.origin``) porte la déclaration à part, dans ``declared_bots``, comme
 déclarée par le client et non attestée : ``bot_level`` et ``bot_engine`` ne
@@ -1278,11 +1284,11 @@ est la possibilité de paginer, à qui le veut.
 
 Chaque connexion TCP est bornée en lecture/écriture par requête — un budget
 généreux pour les appels ordinaires, bien plus large pour les routes qui
-streament (listes NDJSON, imports/exports, rattrapage gammonNet) — et leur
+streament (listes NDJSON, imports/exports, rattrapage d'analyses) — et leur
 nombre simultané est plafonné, au-delà duquel une connexion supplémentaire
 attend qu'une des premières se libère plutôt que de recevoir sans limite un
 fil d'exécution par connexion. Un arrêt gracieux (``SIGINT``/``SIGTERM``)
-annule d'abord tout import et tout rattrapage gammonNet en cours — chacun
+annule d'abord tout import et tout rattrapage d'analyses en cours — chacun
 répond par un dernier évènement ``{"event":"cancelled"}`` plutôt que de voir
 sa connexion coupée sans explication — avant de fermer le serveur dans le
 délai de grâce habituel. Le fichier temporaire d'un import téléversé ne
@@ -1638,8 +1644,10 @@ journalise la séance par ``training.save`` comme les autres exercices, avec
 rien lire ni écrire dans le tenant : avec dés, les meilleurs coups
 (``candidates``, 5 par défaut, au plus 20), ou les seuls coups de ``moves``
 (au plus 20), classés entre eux ; sans dés, la décision de videau.
-``ply``, qui choisit gammonNet, va de 0 à 2 ; une recherche plus profonde est le
-travail d'``analyzeMissing``.
+Le niveau se donne par ``level`` (``0-ply``, ``1-ply`` par défaut, ``2-ply``) ou par
+``ply``, de 0 à 2. La réponse porte ``decision``, ``depth`` et les coups (``moves``)
+ou le videau (``cube``) ; ``builtInMet`` y est vrai quand le score est valorisé avec
+Kazaross-XG2 alors que la table courante du tenant en est une autre.
 
 ``gammonnet.rolls`` donne les 21 jets d'une position nue (``position`` ou
 ``xgid``) dont le joueur au trait n'a pas lancé : pour chaque jet, le meilleur
@@ -1647,7 +1655,7 @@ coup, l'équité et, si le joueur a accès au videau, le marché perdu — comme
 commande :ref:`rolls <cli_rolls>`. Avec ``dice`` (deux dés) et ``move`` (un coup
 légal, vide pour une danse), la position est d'abord jouée et la réponse porte
 sur les jets de l'adversaire. ``ply`` va de 0 à 2 (2 par défaut). Rien n'est lu
-dans le tenant hors sa table d'équités, rien n'y est écrit.
+dans le tenant hors l'identité de sa table d'équités, rien n'y est écrit.
 
 Le démon ne précalcule pas en fond les réponses d'une carte des jets, comme le
 fait l'application de bureau : chaque carte est une requête, calculée sur les
@@ -1667,6 +1675,12 @@ Le videau de la position est gardé ; une case où il ne peut pas se trouver est
 refusée (``refused``, avec sa raison). Avec dés, une case à 1-away contre plus
 est la partie Crawford (``crawford`` vaut ``true``) ; une case de videau reste
 post-Crawford. ``ply`` va de 0 à 2 (2 par défaut).
+
+``gammonnet.cubeMatrix`` donne ce verdict sans dés, à chaque score d'un match de
+``matchLength`` points (7 par défaut) ; son ``ply`` vaut **0** par défaut. Dans ces deux
+grilles, ``searched`` vaut ``true`` sur une sortie de pions courte dont la valeur vient d'une
+recherche et non de la table exacte de sortie (voir :ref:`cubematrix
+<cli_cubematrix>`). Les trois cartes portent aussi ``builtInMet``.
 
 La famille ``anki`` gagne six méthodes qui étendent le planificateur à
 répétition espacée (FSRS) : ``anki.reviewLog`` (journal de chaque révision —
@@ -1773,8 +1787,10 @@ est relu octet par octet) ou en octets bruts (``source_base64``, à préférer
 pour tout fichier qui n'est pas en UTF-8) ; ``name`` sert quand le fichier n'en
 nomme aucune. Une table dont les valeurs sont déjà là est rendue telle quelle,
 avec ``already_held`` à vrai. Seuls UTF-8, US-ASCII et ISO-8859-1 sont lus ;
-tout autre encodage est refusé avec un message qui le nomme ; ``met.setCurrent`` (``{"id": N}``) en fait la table courante, ``0``
-rendant la table intégrée Kazaross-XG2 ; ``met.ofAnalysis``
+tout autre encodage est refusé avec un message qui le nomme ; ``met.setCurrent``
+(``{"id": 0}``) rend courante la table intégrée Kazaross-XG2, la seule avec laquelle
+Grebe valorise un score : tout autre identifiant répond 400, et un tenant dont la table
+courante est déjà une autre la garde jusque-là ; ``met.ofAnalysis``
 (``{"position_id": N}``) rend la table dont l'analyse de la position a été
 valorisée, la table courante et ``different``, vrai quand une analyse de match
 a été valorisée avec une autre table que la courante — elle est alors écartée
@@ -1885,9 +1901,7 @@ courant : écrire une analyse pour chaque position qui n'en a aucune
 (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__,
 `ADR-0015 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0015-blunderdb-serve-operates-on-a-library-it-does-not-expose-an-evaluator.md>`__).
 C'est une opération de **bibliothèque** — elle lit et écrit des
-positions et des analyses stockées — jamais un évaluateur nu :
-``blunderdb serve`` opère sur une bibliothèque, ``gammonnet serve`` évalue une
-position. La réponse est un flux NDJSON (``started``, ``progress``, puis
+positions et des analyses stockées. La réponse est un flux NDJSON (``started``, ``progress``, puis
 ``done`` ou ``error``/``cancelled``), sur le même modèle que les points
 d'accès d'import ; ``gammonnet.analyzeMissing.cancel`` (avec le ``job_id`` reçu
 dans l'évènement ``started``) annule un rattrapage en cours et sert
@@ -1909,18 +1923,17 @@ d'`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluat
 reste inconditionnelle. Même forme NDJSON qu'``analyzeMissing``, et
 l'évènement final de chacune des deux routes porte la répartition
 ``evaluated``/``refused``/``failed`` : une position que le moteur refuse
-d'évaluer (un score de match hors de la portée de sa table, une décision de
-videau que le modèle refuse) compte comme ``refused``, pas ``failed`` — elle
+d'évaluer (un match presque joué) compte comme ``refused``, pas ``failed`` — elle
 n'est jamais retentée en vain sur la passe suivante, contrairement à une
 position réellement en échec.
 
-L'évènement final compte aussi, parmi les
-``evaluated``, celles que gammonNet a évaluées à la place de Grebe (``recourse``) et,
-parmi les ``refused``, celles que gammonNet évaluerait : ``refusedBeaver`` (l'adversaire
-répondrait par un beaver), ``refusedTable`` (une autre table d'équité que
-Kazaross-XG2 à un score de match), ``refusedRange`` (un videau au-delà de 64 ou un
-match presque joué). Un motif n'est compté qu'à la première passe qui le rencontre,
-tant que le démon tourne.
+L'évènement final compte aussi, parmi les ``evaluated``, celles dont le score a été
+valorisé avec Kazaross-XG2 alors que la table courante du tenant en est une autre
+(``builtInMet``) ; ``builtInMetNotice`` dit alors qu'elles sont hors des statistiques,
+avec leur match, et comment les y ramener : ``met.setCurrent`` à 0, puis
+``analyzeMissing`` avec ``"cover": "other"``. Parmi les ``refused``, ``refusedRange``
+compte les matchs presque joués. ``recourse``, ``refusedBeaver`` et ``refusedTable``
+restent dans la réponse et valent toujours 0.
 
 ``noMove`` compte à part les jets sans coup légal, où il n'y a rien à analyser.
 
@@ -1930,42 +1943,39 @@ d'identifiants), ou ``query``, une recherche. Tout le tenant se demande par
 ``"library": true`` ; un corps qui ne nomme rien, une liste ou une
 recherche vide, un champ inconnu répondent ``invalid``, un match ou un tournoi absent ``not_found``.
 ``"cover": "other"`` ajoute à ``analyzeMissing`` les positions qu'une autre source a
-analysées et que le moteur n'a pas : son analyse s'ajoute à la leur. Une position dont
+analysées et que le moteur n'a pas : son analyse s'ajoute à la leur, qui garde la première
+place, sauf devant gammonNet, où Grebe passe en premier. Une position dont
 l'analyse mêle plusieurs moteurs sans dire ce que chacun a dit reste telle quelle,
 comptée dans ``refused`` et ``refusedMixed``. L'évènement
 final compte dans ``errors`` et liste dans ``errorIds`` les positions évaluées où
 une décision jouée coûte au moins le seuil *Erreur* du tenant. ``failedReason`` donne la
 raison du dernier échec.
 
-``gammonnet.evaluate``, ``gammonnet.analyzeMissing`` et
-``gammonnet.sweepStale`` acceptent ``engine``, le moteur (``Grebe`` par
-défaut, ou ``gammonNet``, que choisit aussi, sans ``engine``, un ``ply``, un ``pruneK`` ou
-un niveau que lui seul possède : ``0-ply``, ``3-ply``, ``4-ply``), et ``level``, son niveau : ``1-ply`` (Quick) ou
-``2-ply`` (Smart) pour Grebe — par défaut le premier pour ``evaluate``, le second pour
-les deux lots —, ``2-ply`` par exemple pour gammonNet, à la place de ``ply``. Les
-analyses des deux moteurs sont deux sources distinctes : ``sweepStale`` ne
-réanalyse que celles du moteur demandé. Un niveau que le moteur n'a pas, ou
-``ply`` ou ``pruneK`` avec Grebe, répondent 400. Les autres routes
-``gammonnet.*`` n'utilisent que gammonNet, et répondent 400 à un
-autre ``engine``.
+Les routes ``gammonnet.*`` gardent leur nom et sont jouées par Grebe, le seul moteur.
+Elles acceptent ``engine`` (``Grebe``) ; ``gammonNet`` répond 400, comme un
+``pruneK`` non nul, l'élagage qui lui était propre ; absent ou à 0, ``pruneK`` est sans effet. Le niveau se donne par ``level`` (``1-ply``, Quick ;
+``2-ply``, Smart) ou par ``ply``, seul reconnu par les cartes. ``analyzeMissing`` et ``sweepStale`` acceptent
+1 et 2 (2 par défaut) et refusent en 400 le 0-ply, réponse instantanée qui n'est jamais
+enregistrée ; ``evaluate``, ``compare`` et les cartes acceptent 0, 1 et 2. Un niveau que
+Grebe n'a pas répond 400. ``sweepStale`` ne réanalyse que les entrées de Grebe ;
+celles de gammonNet, écrites par une version précédente, restent telles quelles.
+``evaluate`` répond 400 à une position que Grebe refuse (un match presque joué, un
+score à plus de 64 points).
 
-Un appelant qui ne nomme aucun moteur reçoit donc Grebe : ``analyzeMissing``
-écrit des analyses de Grebe, et gammonNet évalue, sous son nom, les positions que
-Grebe refuse ; ``sweepStale`` ne réanalyse que les entrées de Grebe, et laisse
-celles de gammonNet, que ``{"engine": "gammonNet"}`` rafraîchit ; ``evaluate``
-répond avec Grebe 1-ply, ou avec gammonNet 2-ply là où Grebe refuse, le champ
-``analysisEngine`` disant qui a calculé. ``level`` seul choisit Grebe quand il a ce
-niveau (``1-ply``, ``2-ply``), gammonNet sinon ; ``ply`` ou ``pruneK`` seul choisit
-gammonNet, comme avant. Avec ``"engine": "Grebe"``, une position que Grebe refuse
-est comptée ``refused`` par les lots, et ``evaluate`` y répond 400, en nommant
-gammonNet. ``evaluate`` répond aussi 400 à une position qu'aucun moteur n'évalue
-(un score à plus de 64 points).
+``gammonnet.compare`` compare Grebe aux analyses importées du tenant, sans rien
+écrire, comme ``blunderdb analyze --compare`` (voir :ref:`analyze --compare <analyze_compare>`). Sans
+``level`` ni ``ply``, elle se fait en **2-ply** ; sans ``limit``, elle parcourt toute la
+bibliothèque, ce qui est long et s'impute au quota d'analyse du tenant. La réponse porte
+``engine``, ``level``, les comptes d'accord, le coût des désaccords et, dans
+``worst``, la réponse importée (``stored``), le moteur qui l'a écrite (``engine``) et
+celle de Grebe (``computed``). ``gathered`` est le nombre de positions réunies, et
+``quotaExceeded`` est vrai quand le quota s'est épuisé avant la dernière.
 
 ``rollout.position`` joue une position de la bibliothèque (``positionId``) par
 un :ref:`rollout <cli_rollout>` et rend, pour chaque candidat, l'équité, son
 intervalle à 95 % et la JSD ; ``rollout`` porte les réglages (``fast``,
 ``standard`` ou ``standard,ply=1``…), ``engine`` le moteur qui joue les parties
-(``gammonNet`` par défaut, ou ``Grebe``), ``store`` enregistre le rollout terminé
+(``Grebe``, le seul), ``store`` enregistre le rollout terminé
 comme une seconde analyse, à côté de celle que porte la position, qu'il ne
 remplace jamais. Une position nue (un XGID) est refusée : le démon opère sur une
 bibliothèque. ``rollout.filter`` est la forme en lot de
@@ -1974,7 +1984,7 @@ langage de la recherche) et qui ne portent pas encore de rollout aux mêmes
 réglages sont jouées l'une après l'autre et enregistrées au fil de l'eau, en
 flux NDJSON (``started``, ``progress`` après chaque série de parties, puis
 ``done``, ``cancelled`` ou ``quota_exceeded``) ; ``rollout.filter.cancel`` l'annule avec son
-``job_id``. Un tenant ne mène qu'un lot à la fois, rollout ou gammonNet.
+``job_id``. Un tenant ne mène qu'un lot à la fois, rollout ou analyse.
 ``rollout.list`` lit les rollouts enregistrés d'une position.
 
 Corrélation et métriques métier
@@ -1993,13 +2003,13 @@ rien de plus.
 
 Au-delà du volume de requêtes et de leur latence, ``/metrics`` publie des
 jauges sur le travail en vol, invisible autrement à un import ou un lot
-gammonNet bloqué (une seule requête très longue, pas beaucoup de requêtes) :
+d'analyse bloqué (une seule requête très longue, pas beaucoup de requêtes) :
 
 * ``blunderdb_imports_inflight`` — imports en cours, tous tenants confondus ;
 * ``blunderdb_import_spool_bytes`` — octets actuellement réservés sur le
   quota de spool d'import (voir ``--rate-limit-*`` plus haut pour le
   pendant requêtes/seconde) ;
-* ``blunderdb_gammonnet_sweep_inflight`` — rattrapages gammonNet en cours,
+* ``blunderdb_gammonnet_sweep_inflight`` — rattrapages d'analyses en cours,
   tous tenants confondus ;
 * ``blunderdb_database_size_bytes`` — taille du fichier SQLite principal, ou
   ``pg_database_size`` sous PostgreSQL (base entière, pas par tenant, comme
@@ -2971,8 +2981,8 @@ Les outils passent par les mêmes gestionnaires que ``/v1`` et ``call`` :
    * - ``quiz_draw``, ``quiz_grade``
      - tire une position sans sa réponse, puis note la réponse donnée
    * - ``evaluate``
-     - évaluation gammonNet d'une position donnée en texte, sans
-       l'enregistrer : meilleurs coups ou décision de videau
+     - évaluation par Grebe d'une position donnée en texte, à 0, 1 (défaut) ou
+       2 plis, sans l'enregistrer : meilleurs coups ou décision de videau
    * - ``anki_next``
      - la prochaine carte due d'un paquet de révision
    * - ``transcribe_list``, ``transcribe_get``, ``transcribe_mat``

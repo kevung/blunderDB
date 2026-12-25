@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:18+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -860,14 +860,14 @@ msgstr ""
 #: ../../source/manuel_entrainement.rst:341
 msgid ""
 "La vérité est celle du moteur : la base de bearoff à deux camps quand la "
-"position y figure, gammonNet à sa profondeur canonique partout ailleurs, "
-"et le panneau dit laquelle a répondu. Rien n'est estimé : une position "
-"que le moteur n'évalue pas n'est pas posée."
+"position y figure, Grebe 2-ply partout ailleurs, et le panneau dit "
+"laquelle a répondu. Rien n'est estimé : une position que le moteur "
+"n'évalue pas n'est pas posée."
 msgstr ""
 "Die Wahrheit ist die der Engine: die zweiseitige Bearoff-Datenbank, wenn "
-"die Stellung darin steht, gammonNet in seiner kanonischen Tiefe überall "
-"sonst, und das Panel sagt, welche geantwortet hat. Nichts wird geschätzt:"
-" Eine Stellung, die die Engine nicht bewertet, wird nicht gestellt."
+"die Stellung darin steht, Grebe 2-ply überall sonst, und das Panel sagt, "
+"welche geantwortet hat. Nichts wird geschätzt: Eine Stellung, die die "
+"Engine nicht bewertet, wird nicht gestellt."
 
 #: ../../source/manuel_entrainement.rst:346
 msgid ""
@@ -1414,17 +1414,15 @@ msgstr ""
 
 #: ../../source/manuel_entrainement.rst:561
 msgid ""
-"**Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, "
-"``normal``, ``thorough``, ceux de l'analyse). Le sélecteur dit la "
-"profondeur de chaque niveau, par exemple « instant (0 coup) » ou « normal"
-" (2 coups, élagué) » ; plus profond, c'est plus fort et plus lent."
+"**Côté joué** (joueur 1 ou 2) et **niveau du Bot**, la profondeur à "
+"laquelle Grebe cherche : **0-ply**, **1-ply** ou **2-ply** (par défaut). "
+"Plus profond, c'est plus lent."
 msgstr ""
-"**Gespielte Seite** (Spieler 1 oder 2) und **Bot-Stufe** (``instant``, "
-"``normal``, ``thorough``, die der Analyse). Die Auswahl nennt die Tiefe "
-"jeder Stufe, zum Beispiel „instant (0-Ply)“ oder „normal (2-Ply, "
-"beschnitten)“; tiefer ist stärker und langsamer."
+"**Gespielte Seite** (Spieler 1 oder 2) und **Bot-Stufe**, die Tiefe, in "
+"der Grebe sucht: **0-ply**, **1-ply** oder **2-ply** (Standard). Tiefer "
+"ist langsamer."
 
-#: ../../source/manuel_entrainement.rst:565
+#: ../../source/manuel_entrainement.rst:564
 msgid ""
 "**Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est "
 "jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée."
@@ -1433,7 +1431,7 @@ msgstr ""
 "beendete Duell verworfen, statt zu einem Match zu werden; ohne geöffnete "
 "Datenbank ist das Kästchen ausgegraut."
 
-#: ../../source/manuel_entrainement.rst:567
+#: ../../source/manuel_entrainement.rst:566
 msgid ""
 "**Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même "
 "par le bouton de la barre d'outils ou ``P`` ; il revient à la sortie du "
@@ -1443,7 +1441,7 @@ msgstr ""
 "Duells verborgen, auch über die Schaltfläche der Werkzeugleiste oder "
 "``P``; er kehrt mit dem Ende des Duells zurück."
 
-#: ../../source/manuel_entrainement.rst:570
+#: ../../source/manuel_entrainement.rst:569
 msgid ""
 "Le comportement du plateau ne fait pas partie de la partie : il se règle "
 "dans l'onglet **Duel** de la :ref:`configuration <configuration>`."
@@ -1451,7 +1449,7 @@ msgstr ""
 "Das Verhalten des Bretts gehört nicht zur Partie: Es wird im Reiter "
 "**Duell** der :ref:`Einstellungen <configuration>` eingestellt."
 
-#: ../../source/manuel_entrainement.rst:573
+#: ../../source/manuel_entrainement.rst:572
 msgid ""
 "**Animation** : « Rapide », « Normale » ou « Lente » font glisser les "
 "pions du Bot ; « Non » pose son coup d'un trait, ses dés affichés un "
@@ -1463,7 +1461,7 @@ msgstr ""
 "Moment sichtbar. Standard ist „Normal“, oder „Aus“, wenn das System "
 "reduzierte Bewegung verlangt."
 
-#: ../../source/manuel_entrainement.rst:577
+#: ../../source/manuel_entrainement.rst:576
 msgid ""
 "**Valider par clic sur le plateau** : décochée par défaut. Cochée, un "
 "coup complet se valide aussi par un clic sur le fond du plateau, ailleurs"
@@ -1473,15 +1471,23 @@ msgstr ""
 "Angehakt wird ein vollständiger Zug auch durch einen Klick auf den "
 "Bretthintergrund bestätigt, überall außer auf einem zu ziehenden Stein."
 
-#: ../../source/manuel_entrainement.rst:581
+#: ../../source/manuel_entrainement.rst:580
 msgid ""
 "« Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés"
-" à venir ; ses horloges étaient arrêtées."
+" à venir ; ses horloges étaient arrêtées. Un Duel commencé contre "
+"gammonNet, dans une version précédente, se poursuit avec Grebe, à la même"
+" profondeur : la bande du panneau et l'origine du Match nomment les deux "
+"moteurs. Dès que Grebe y a joué, ce Duel ne s'ouvre plus avec une version"
+" antérieure de blunderDB."
 msgstr ""
 "„Fortsetzen“ öffnet ein unterbrochenes Duell am selben Punkt wieder, mit "
-"denselben kommenden Würfen; seine Uhren waren angehalten."
+"denselben kommenden Würfen; seine Uhren waren angehalten. Ein in einer "
+"früheren Version gegen gammonNet begonnenes Duell wird mit Grebe in "
+"derselben Tiefe fortgesetzt: Das Band des Panels und der Ursprung des "
+"Matches nennen beide Engines. Sobald Grebe darin gespielt hat, öffnet "
+"dieses Duell eine frühere Version von blunderDB nicht mehr."
 
-#: ../../source/manuel_entrainement.rst:584
+#: ../../source/manuel_entrainement.rst:586
 msgid ""
 "Un Duel en suspens ne quitte pas sa base : l'export de la base ne "
 "l'emporte pas, parce que ses dés à venir ne doivent sortir par aucune "
@@ -1492,7 +1498,7 @@ msgstr ""
 " keinem Weg hinausgelangen dürfen. Ein beendetes Duell wird wie jedes "
 "Match exportiert."
 
-#: ../../source/manuel_entrainement.rst:588
+#: ../../source/manuel_entrainement.rst:590
 msgid ""
 "Le Duel se joue au plateau. Le panneau montre la feuille de match en deux"
 " colonnes, comme la Transcription, et les horloges quand une cadence "
@@ -1530,7 +1536,7 @@ msgstr ""
 "Bewertung, kein Kandidat. Nur der Stapel (``B``), der Pipcount (``P``, "
 "außer wenn er für das Duell ausgeblendet ist) und die Hilfe bleiben."
 
-#: ../../source/manuel_entrainement.rst:605
+#: ../../source/manuel_entrainement.rst:607
 msgid ""
 "Avant le lancer, un clic sur le plateau, sur les dés ou sur un pion les "
 "lance ; seul un clic sur le videau propose de doubler : deux boutons, « "
@@ -1542,7 +1548,7 @@ msgstr ""
 "Schaltflächen, „Doppeln“ und „Abbrechen“, erscheinen auf dem Brett, ohne "
 "Fenster. Ist der Doppler nicht verfügbar, wird automatisch gewürfelt."
 
-#: ../../source/manuel_entrainement.rst:609
+#: ../../source/manuel_entrainement.rst:611
 msgid ""
 "Face à un double du Bot, les boutons « Prendre » et « Passer » se posent "
 "de même sur le plateau."
@@ -1550,7 +1556,7 @@ msgstr ""
 "Bei einem Doppel des Bots erscheinen ebenso die Schaltflächen „Annehmen“ "
 "und „Aufgeben“ auf dem Brett."
 
-#: ../../source/manuel_entrainement.rst:611
+#: ../../source/manuel_entrainement.rst:613
 msgid ""
 "Un clic sur un pion le joue aussitôt avec le dé de gauche encore libre, "
 "ou avec l'autre quand celui-ci ne peut pas le jouer ; un pion sur la "
@@ -1565,7 +1571,7 @@ msgstr ""
 " Würfel, der den Stein genau herausnimmt, einem größeren vor. Nur die "
 "Schritte eines legalen Zugs gehen durch."
 
-#: ../../source/manuel_entrainement.rst:616
+#: ../../source/manuel_entrainement.rst:618
 msgid ""
 "Un dé se grise quand il est joué ; sur un double, chaque dé vaut deux pas"
 " et se voile à moitié au premier. Le coup complet grise tous les dés, y "
@@ -1576,7 +1582,7 @@ msgstr ""
 "Der vollständige Zug graut alle Würfel aus, auch jene, die die Regel "
 "nicht spielen lässt."
 
-#: ../../source/manuel_entrainement.rst:619
+#: ../../source/manuel_entrainement.rst:621
 msgid ""
 "Tant que le coup n'est pas complet, un clic sur les dés intervertit les "
 "dés restant à jouer. Le clic droit sur le plateau reprend tous les pions "
@@ -1588,7 +1594,7 @@ msgstr ""
 " alle gespielten Steine zurück (ebenso ``RÜCKTASTE``); ohne gespielten "
 "Stein vertauscht er die Würfel (bei einem Pasch ändert er nichts)."
 
-#: ../../source/manuel_entrainement.rst:623
+#: ../../source/manuel_entrainement.rst:625
 msgid ""
 "Quand le coup est complet, un liseré fin entoure les dés : il se valide "
 "par un clic sur les dés, par ``ENTRÉE`` ou par ``ESPACE`` — ou sur le "
@@ -1601,7 +1607,7 @@ msgstr ""
 "erlaubt. Der Rahmen verschwindet mit der Bestätigung. Danach lässt sich "
 "nichts zurücknehmen."
 
-#: ../../source/manuel_entrainement.rst:627
+#: ../../source/manuel_entrainement.rst:629
 msgid ""
 "Le Bot répond aussitôt ; ses coups sont rejoués au plateau. Ses dés "
 "s'affichent seuls, puis ses pions glissent un à un dans l'ordre du coup, "
@@ -1616,7 +1622,7 @@ msgstr ""
 "Stein geht zur Bar, sobald der schlagende angekommen ist. Ein Klick oder "
 "eine Taste beendet den Zug sofort."
 
-#: ../../source/manuel_entrainement.rst:632
+#: ../../source/manuel_entrainement.rst:634
 msgid ""
 "Le plateau n'a pas de menu pendant un Duel : hors de son coup, le clic "
 "droit ne fait rien. « ☆ Pile » met la position sur la Pile ou l'en "
@@ -1634,7 +1640,7 @@ msgstr ""
 "Match…“. Im Geldspiel mit Jacoby-Regel und Doppler in der Mitte zählt "
 "jede nur als einfache Partie, wie eine zu Ende gespielte."
 
-#: ../../source/manuel_entrainement.rst:638
+#: ../../source/manuel_entrainement.rst:640
 msgid ""
 "« Le match… » cède le match entier, à tout moment et après confirmation :"
 " la partie en cours va à l'adversaire pour les points qui le portent à la"
@@ -1651,7 +1657,7 @@ msgstr ""
 "Bedenkzeit, die das Match verlieren lässt, gilt ein aufgebrauchtes "
 "Zeitkonto als Aufgabe des Matchs durch diesen Spieler."
 
-#: ../../source/manuel_entrainement.rst:644
+#: ../../source/manuel_entrainement.rst:646
 msgid ""
 "« ⏸ Pause » met le Duel en suspens, horloges arrêtées ; il se reprend au "
 "même point. « Annuler le match » le jette, après confirmation : rien n'en"
@@ -1661,7 +1667,7 @@ msgstr ""
 "Stelle fortgesetzt. „Match abbrechen“ verwirft es nach Bestätigung: "
 "Nichts davon wird geschrieben."
 
-#: ../../source/manuel_entrainement.rst:647
+#: ../../source/manuel_entrainement.rst:649
 msgid ""
 "Un double-clic hors du plateau met la position sur la Pile, ou l'en "
 "retire, comme ``B`` ; seul le marque-page au coin du plateau le montre."
@@ -1670,7 +1676,7 @@ msgstr ""
 "oder nimmt sie davon herunter, wie ``B``; nur das Lesezeichen in der Ecke"
 " des Bretts zeigt es."
 
-#: ../../source/manuel_entrainement.rst:650
+#: ../../source/manuel_entrainement.rst:652
 msgid ""
 "Chaque décision porte sa durée, avec ou sans cadence. Un abandon n'a pas "
 "de durée enregistrée dans le Match."
@@ -1678,7 +1684,7 @@ msgstr ""
 "Jede Entscheidung trägt ihre Dauer, mit oder ohne Bedenkzeit. Eine "
 "Aufgabe hat keine im Match gespeicherte Dauer."
 
-#: ../../source/manuel_entrainement.rst:653
+#: ../../source/manuel_entrainement.rst:655
 msgid ""
 "À la fin, le Match est écrit, son analyse se lance et l'onglet Matchs "
 "s'ouvre sur lui. En ligne de commande, ``blunderdb duel`` pilote le même "
@@ -1688,11 +1694,11 @@ msgstr ""
 "Partien öffnet sich darauf. In der Kommandozeile steuert ``blunderdb "
 "duel`` dasselbe Duell (siehe :ref:`cli_duel`)."
 
-#: ../../source/manuel_entrainement.rst:660
+#: ../../source/manuel_entrainement.rst:662
 msgid "Duel en série"
 msgstr "Duell-Serie"
 
-#: ../../source/manuel_entrainement.rst:662
+#: ../../source/manuel_entrainement.rst:664
 msgid ""
 "Avec **Répéter** à plus d'une fois, « Jouer » lance une série : le même "
 "Duel, mêmes réglages et même position de départ (la position initiale ou "
@@ -1709,7 +1715,7 @@ msgstr ""
 "geöffnete Datenbank wird die Serie im Speicher gespielt, und nichts wird "
 "geschrieben."
 
-#: ../../source/manuel_entrainement.rst:669
+#: ../../source/manuel_entrainement.rst:671
 msgid ""
 "Pendant la série, la bande ajoute « partie N / 10 » (« ∞ » en boucle) et "
 "le bilan courant, par exemple « Kevin 2 – Bot 1 ». « Arrêter la série » "
@@ -1721,7 +1727,7 @@ msgstr ""
 "ersetzt „Match abbrechen“: Nach Bestätigung wird die laufende Partie "
 "verworfen, und die Bilanz wird angezeigt."
 
-#: ../../source/manuel_entrainement.rst:673
+#: ../../source/manuel_entrainement.rst:675
 msgid ""
 "Entre deux parties, un encart donne le résultat (gagnée ou perdue, "
 "simple, gammon, backgammon ou abandon du match, points), tel que "
@@ -1737,7 +1743,7 @@ msgstr ""
 "zeigt ihr Matchblatt und hält diesen Start an, wie das Verlassen des "
 "Duell-Tabs: Bei der Rückkehr wartet „Nächste Partie ▶“ auf den Klick."
 
-#: ../../source/manuel_entrainement.rst:679
+#: ../../source/manuel_entrainement.rst:681
 msgid ""
 "La liste **Série** donne pour chaque partie son numéro, le gagnant, le "
 "type et les points, le nombre d'erreurs du joueur et sa pire erreur avec "
@@ -1758,7 +1764,7 @@ msgstr ""
 "fehlgeschlagene Analyse zeigt „—“; ihr Abbruch beendet auch die "
 "wartenden."
 
-#: ../../source/manuel_entrainement.rst:687
+#: ../../source/manuel_entrainement.rst:689
 msgid ""
 "À la fin de la série, ou à son arrêt, le bilan donne les parties gagnées,"
 " les points et les gammons de part et d'autre, et l'erreur moyenne : la "
@@ -1769,7 +1775,7 @@ msgstr ""
 " Fehler: den mittleren Verlust pro Entscheidung des Spielers über die "
 "analysierten Partien."
 
-#: ../../source/manuel_entrainement.rst:690
+#: ../../source/manuel_entrainement.rst:692
 msgid ""
 "« ⏸ Pause » met la partie en suspens sans la sortir de sa série : « "
 "Reprendre », dans le panneau, la rouvre au même point et la série "
@@ -1781,7 +1787,7 @@ msgstr ""
 "geht weiter. Wird die Serie in diesem Moment beendet, bleibt die Partie "
 "unter den Unterbrochenen Duellen, wo sie von selbst fortgesetzt wird."
 
-#: ../../source/manuel_entrainement.rst:695
+#: ../../source/manuel_entrainement.rst:697
 msgid ""
 "La série est propre au panneau : en ligne de commande, chaque partie se "
 "crée comme un Duel (``blunderdb duel create``)."
@@ -2054,3 +2060,32 @@ msgstr ""
 #~ "oder aber einen Rückstand auf einem "
 #~ "Deck erzeugen, das in eine Sitzung "
 #~ "passte."
+
+#~ msgid ""
+#~ "**Côté joué** (joueur 1 ou 2) et"
+#~ " **niveau du Bot** (``instant``, "
+#~ "``normal``, ``thorough``, ceux de l'analyse)."
+#~ " Le sélecteur dit la profondeur de"
+#~ " chaque niveau, par exemple « instant"
+#~ " (0 coup) » ou « normal (2 "
+#~ "coups, élagué) » ; plus profond, "
+#~ "c'est plus fort et plus lent."
+#~ msgstr ""
+#~ "**Gespielte Seite** (Spieler 1 oder 2)"
+#~ " und **Bot-Stufe** (``instant``, "
+#~ "``normal``, ``thorough``, die der Analyse)."
+#~ " Die Auswahl nennt die Tiefe jeder"
+#~ " Stufe, zum Beispiel „instant (0-Ply)“ "
+#~ "oder „normal (2-Ply, beschnitten)“; tiefer "
+#~ "ist stärker und langsamer."
+
+#~ msgid ""
+#~ "« Reprendre » rouvre un Duel en"
+#~ " suspens au même point, avec les "
+#~ "mêmes dés à venir ; ses horloges"
+#~ " étaient arrêtées."
+#~ msgstr ""
+#~ "„Fortsetzen“ öffnet ein unterbrochenes Duell"
+#~ " am selben Punkt wieder, mit "
+#~ "denselben kommenden Würfen; seine Uhren "
+#~ "waren angehalten."

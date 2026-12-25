@@ -118,7 +118,7 @@ was lost with the Match.
 
 **Analysis**:
 A *record* of what an engine concluded about a Position, stored against it and read back
-later. It carries its provenance (`AnalysisEngine`, e.g. XG, GNUbg, BGBlitz, gammonNet) and
+later. It carries its provenance (`AnalysisEngine`, e.g. XG, GNUbg, BGBlitz, Grebe) and
 its `AnalysisDepth`. A Position has at most one Analysis row; several engines coexist inside
 it, each entry tagged with the engine that produced it. For checker play the merged view keeps,
 per move, the deepest entry; when several **Sources** — one engine at one depth, a rollout
@@ -205,28 +205,29 @@ Position, identified by its hash — distance zero is the same checkers as anoth
 neighbour, not a duplicate)
 
 **Network**:
-The weights, and only the weights — `strehl-prob5-768-768-256-256-256`, with
-`strehl-prob5-512-512-256-256` embedded beside it. Neither the search wrapped around it, nor a
-quantisation, nor a port to another language makes it a new one. Upstream may refresh a
-network's weights under the same name (gammonNet v1.9.0 did, for the 512 network), so the
-gammonNet tag, not the name alone, dates a network's numbers.
+The weights, and only the weights — `puretd-prob5-512-512-256-256` for Grebe. Neither the
+search wrapped around it, nor a quantisation, nor a port to another language makes it a new
+one. Upstream may refresh a network's weights under the same name, so the engine's version,
+not the network's name alone, dates its numbers.
 
 **Configuration**:
 A network *plus* the search, the endgame tables and the match-equity table around it — the
-whole of what produces a number. `gammonNet 2-ply` names a Configuration, not a Network. Two
+whole of what produces a number. `Grebe 2-ply` names a Configuration, not a Network. Two
 Configurations sharing a Network are still two Configurations.
 
 **Canonical parameters**:
-The Configuration blunderDB writes down: 2-ply, pruning `k=12`, and the library's Match
-equity table (Kazaross-XG2 unless the library chose another). What the user adjusts for
-comfort while reading the board is a different setting, and it never reaches the database.
+The Configuration blunderDB writes down: Grebe at 2-ply (Smart), a match score valued with
+Kazaross-XG2. What the user adjusts for comfort while reading the board is a different
+setting, and it never reaches the database.
 
 **Match equity table** (MET):
-The table of match-winning chances at each score a match-score number is computed with. A
-property of the library, not of the application: the built-in Kazaross-XG2 unless the
-library imported a gnubg `.xml` and made it current. Every analysis records the table it was
-computed with; one computed with another table than the current one is shown as *different
-MET* and left out of comparisons. Money numbers never depend on it (ADR-0068).
+The table of match-winning chances at each score a match-score number is computed with. The
+library has a *current* one, a property of the library, not of the application: the built-in
+Kazaross-XG2, the only one Grebe values a score with. A gnubg `.xml` can be imported and read,
+not made current; a library left under another table keeps it until it returns to the built-in
+one. Every analysis records the table it was computed with; one computed with another table
+than the current one is shown as *different MET* and left out of comparisons. Money numbers
+never depend on it (ADR-0068).
 _Avoid_: MET setting (there is no global switch).
 
 **Referential**:
@@ -732,7 +733,7 @@ policy* — everything a player does that an evaluator does not: answering a dou
 offering or accepting a resignation, playing weaker than it can, taking its time. A
 Bot is *delegated* when the Arbiter plays it, *declared* when an external Side says it
 plays behind it; only the first is attested.
-_Avoid_: engine (the evaluator), AI, computer, gammonNet (the Network and its search)
+_Avoid_: engine (the evaluator), AI, computer, Grebe (the evaluator's name)
 
 **Arbiter**:
 blunderDB's role in a Duel: it rolls the dice, enforces the rules, keeps the score and the

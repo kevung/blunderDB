@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:19+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -343,20 +343,20 @@ msgstr "Tarvitsenko eXtreme Gammonia käyttääkseni blunderDB:tä?"
 #: ../../source/faq.rst:158
 msgid ""
 "Non. blunderDB lit également les fichiers de GNUbg, BGBlitz, Jellyfish et"
-" HedgeHog, et ses évaluateurs embarqués (Grebe et gammonNet) analysent "
-"n'importe quelle position sans dépendre d'un logiciel tiers — voir « "
-"Qu'a-t-on mesuré de l'évaluateur intégré ? » ci-dessous. Un import XG "
-"apporte cependant l'analyse la plus complète (coups, décisions de videau,"
-" marques, chance du lancer) : c'est le format le plus richement exploité "
-"par les statistiques."
+" HedgeHog, et son évaluateur embarqué, Grebe, analyse n'importe quelle "
+"position sans dépendre d'un logiciel tiers — voir « Qu'est-ce que "
+"l'évaluateur intégré ? » ci-dessous. Un import XG apporte cependant "
+"l'analyse la plus complète (coups, décisions de videau, marques, chance "
+"du lancer) : c'est le format le plus richement exploité par les "
+"statistiques."
 msgstr ""
 "Ei. blunderDB lukee myös GNUbg:n, BGBlitzin, Jellyfishin ja HedgeHogin "
-"tiedostoja, ja sen sisäänrakennetut arviointimoottorit (Grebe ja "
-"gammonNet) analysoivat minkä tahansa aseman ilman riippuvuutta kolmannen "
-"osapuolen ohjelmistosta — katso ”Mitä sisäänrakennettu arviointimoottori "
-"on arvoinen?” alempana. XG-tuonti tuo kuitenkin täydellisimmän analyysin "
-"(siirrot, kuutiopäätökset, merkinnät, heiton onni): se on muoto, jota "
-"tilastot hyödyntävät rikkaimmin."
+"tiedostoja, ja sen sisäänrakennettu arviointimoottori Grebe analysoi "
+"minkä tahansa aseman ilman riippuvuutta kolmannen osapuolen ohjelmistosta"
+" — katso ”Mitä sisäänrakennettu arviointimoottori on?” alempana. XG-"
+"tuonti tuo kuitenkin täydellisimmän analyysin (siirrot, kuutiopäätökset, "
+"merkinnät, heiton onni): se on muoto, jota tilastot hyödyntävät "
+"rikkaimmin."
 
 #: ../../source/faq.rst:168
 msgid "J'utilise déjà eXtreme Gammon : à quoi me sert blunderDB ?"
@@ -425,46 +425,80 @@ msgstr ""
 
 #: ../../source/faq.rst:196
 msgid ""
-"blunderDB fait en revanche ses propres rollouts, joués par Grebe ou par "
-"gammonNet : le panneau Analyse roule la position affichée ou toute la "
-"liste affichée, et le résultat est stocké à côté de l'analyse, jamais à "
-"sa place (voir :ref:`rollouts`)."
+"blunderDB fait en revanche ses propres rollouts, joués par Grebe : le "
+"panneau Analyse roule la position affichée ou toute la liste affichée, et"
+" le résultat est stocké à côté de l'analyse, jamais à sa place (voir "
+":ref:`rollouts`)."
 msgstr ""
-"blunderDB tekee sen sijaan omia rolloutteja, joita pelaa Grebe tai "
-"gammonNet: Analyysi-paneeli rollaa näytetyn aseman tai koko näytetyn "
-"luettelon, ja tulos tallennetaan analyysin viereen, ei koskaan sen "
-"tilalle (katso :ref:`rollouts`)."
+"blunderDB tekee sen sijaan omia rolloutteja, joita pelaa Grebe: Analyysi-"
+"paneeli rollaa näytetyn aseman tai koko näytetyn luettelon, ja tulos "
+"tallennetaan analyysin viereen, ei koskaan sen tilalle (katso "
+":ref:`rollouts`)."
 
 #: ../../source/faq.rst:203
-msgid "Qu'a-t-on mesuré de l'évaluateur intégré, et que n'a-t-on pas mesuré ?"
-msgstr "Mitä sisäänrakennetusta evaluaattorista on mitattu ja mitä ei ole?"
+msgid "Qu'est-ce que l'évaluateur intégré ?"
+msgstr "Mitä sisäänrakennettu arviointimoottori on?"
 
 #: ../../source/faq.rst:205
-#, no-python-format
 msgid ""
-"Une mesure est publiée, sur le régime *évalué* du panneau Eval : 4000 "
-"décisions money de course, comparées à la table de bearoff exacte — 93,4 "
-"% d'accord de verdict (3735/4000), mais 61,1 % seulement à moins de 1 % "
-"du point de prise contre 94,4 % au-delà de 20 % ; écart de probabilité de"
-" gain moyen 0,85 %, maximum 8,30 %. Ce qui n'est pas mesuré : le verdict "
-"de videau **au score de match** et les **positions de contact**, pour "
-"lesquels aucun chiffre n'est publié. Le détail des hypothèses est dans "
-":ref:`epc_methodologie`."
+"`Grebe <https://github.com/chalkstreamdev/grebe>`_ est un moteur de "
+"backgammon libre, porté en Go et compilé dans blunderDB : aucun logiciel "
+"externe, aucune connexion réseau. Il évalue les positions qu'aucun "
+"fichier importé n'analyse : une réponse instantanée (0-ply), puis une "
+"recherche à 1 ou 2 plis, la décision de videau comprise, au score du "
+"match avec la table d'équité Kazaross-XG2. Les analyses d'XG ou de GNUbg "
+"s'importent aussi, et les sources cohabitent, chacune sous son nom. Voir "
+"la section « Panneau Eval » et « Méthodologie et hypothèses du panneau "
+"Eval » du manuel."
 msgstr ""
-"Yksi mittaus on julkaistu, Eval-paneelin *arvioidusta* toimintatavasta: "
-"4000 juoksuvaiheen money-päätöstä verrattuna tarkkaan bearoff-taulukkoon "
-"— tuomioista täsmää 93,4 % (3735/4000), mutta alle 1 %:n päässä "
-"ottopisteestä vain 61,1 %, kun yli 20 %:n päässä osuus on 94,4 %; "
-"voittotodennäköisyyden keskimääräinen poikkeama 0,85 %, suurin 8,30 %. "
-"Mitä ei ole mitattu: kuutiotuomio **ottelun tuloksessa** ja "
-"**kontaktiasemat**, joista ei ole julkaistu yhtään lukua. Oletusten "
-"yksityiskohdat ovat kohdassa :ref:`epc_methodologie`."
+"`Grebe <https://github.com/chalkstreamdev/grebe>`_ on vapaa backgammon-"
+"moottori, siirretty Go-kielelle ja käännetty osaksi blunderDB:tä: ei "
+"ulkoista ohjelmistoa, ei verkkoyhteyttä. Se arvioi asemat, joita mikään "
+"tuotu tiedosto ei analysoi: välitön vastaus (0-ply), sitten 1 tai 2 ply:n"
+" haku, kuutiopäätös mukaan lukien, ottelun pistetilanteella ja Kazaross-"
+"XG2-ekviteettitaulukolla. XG:n tai GNUbg:n analyysit voi myös tuoda, ja "
+"lähteet elävät rinnakkain, kukin omalla nimellään. Katso käsikirjan osiot"
+" ”Eval-paneeli” ja ”Eval-paneelin menetelmät ja oletukset”."
 
-#: ../../source/faq.rst:215
+#: ../../source/faq.rst:214
+msgid ""
+"``blunderdb analyze --compare`` le compare aux analyses venues de **vos**"
+" fichiers XG ou GNUbg — accord sur la meilleure réponse, coût des "
+"désaccords, ventilation par phase de partie — **sans rien écrire** (voir "
+":ref:`analyze --compare <analyze_compare>`)."
+msgstr ""
+"``blunderdb analyze --compare`` vertaa sitä **sinun** XG- tai GNUbg-"
+"tiedostoistasi tulleisiin analyyseihin — yksimielisyys parhaasta "
+"vastauksesta, erimielisyyksien hinta, erittely pelin vaiheen mukaan — "
+"**kirjoittamatta mitään** (katso :ref:`analyze --compare "
+"<analyze_compare>`)."
+
+#: ../../source/faq.rst:220
+msgid "Que deviennent les analyses de gammonNet ?"
+msgstr "Mitä gammonNetin analyyseille tapahtuu?"
+
+#: ../../source/faq.rst:222
+msgid ""
+"Les versions précédentes de blunderDB analysaient avec gammonNet. Ses "
+"analyses et ses rollouts restent dans la bibliothèque, sous son nom, et "
+"comptent toujours dans les statistiques ; gammonNet n'en fait plus de "
+"nouveaux. Pour les reprendre avec Grebe, lancer une analyse avec *Aussi "
+"celles d'une autre source* (voir :ref:`Lancer une analyse "
+"<lancer_analyse>`) : Grebe passe devant, l'analyse de gammonNet reste à "
+"côté."
+msgstr ""
+"blunderDB:n aiemmat versiot analysoivat gammonNetillä. Sen analyysit ja "
+"rolloutit pysyvät kirjastossa sen nimellä ja lasketaan edelleen "
+"tilastoihin; gammonNet ei enää tee uusia. Jos haluat tehdä ne uudelleen "
+"Grebellä, käynnistä analyysi valinnalla *Myös toisen lähteen analysoimat*"
+" (katso :ref:`Analyysin käynnistys <lancer_analyse>`): Grebe tulee ensin,"
+" ja gammonNetin analyysi säilyy sen rinnalla."
+
+#: ../../source/faq.rst:230
 msgid "Qu'est-ce qu'une collection?"
 msgstr "Mikä on kokoelma?"
 
-#: ../../source/faq.rst:217
+#: ../../source/faq.rst:232
 msgid ""
 "Une collection est un regroupement personnalisé de positions. "
 "Contrairement à une recherche par filtres qui est dynamique, une "
@@ -477,11 +511,11 @@ msgstr ""
 "valinnut manuaalisesti. Kokoelmien avulla voi esimerkiksi ryhmitellä "
 "viiteasemia tietyn aiheen mukaan."
 
-#: ../../source/faq.rst:225
+#: ../../source/faq.rst:240
 msgid "Qu'est-ce que l'EPC?"
 msgstr "Mikä on EPC?"
 
-#: ../../source/faq.rst:227
+#: ../../source/faq.rst:242
 msgid ""
 "L'EPC (Effective Pip Count) est une mesure plus précise que le simple pip"
 " count pour évaluer les positions de bearoff. Le panneau Eval de "
@@ -496,7 +530,7 @@ msgstr ""
 "koneella ensimmäisellä käynnistyksellä, ja laskee reaaliajassa EPC:n, "
 "heittojen keskimääräisen määrän, keskihajonnan, pip countin ja wastagen."
 
-#: ../../source/faq.rst:233
+#: ../../source/faq.rst:248
 msgid ""
 "Sur les positions de bearoff pur, le panneau affiche aussi la probabilité"
 " de gain du joueur au trait et, lorsque la position est couverte par une "
@@ -516,82 +550,11 @@ msgstr ""
 "näytetä. Katso oletusten yksityiskohdat käsikirjan osiosta « Eval-"
 "paneelin metodologia ja oletukset »."
 
-#: ../../source/faq.rst:244
-msgid "Que vaut l'évaluateur intégré (gammonNet) ?"
-msgstr "Mitä sisäänrakennettu arviointimoottori (gammonNet) on arvoinen?"
-
-#: ../../source/faq.rst:246
-msgid ""
-"gammonNet est l'un des deux moteurs embarqués, avec Grebe, le moteur par "
-"défaut. C'est un réseau de neurones entraîné par un tiers (voir Crédits),"
-" porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune "
-"connexion réseau. Il joue le rôle d'XG ou de GNUbg pour les positions non"
-" importées — recherche de 0 à 4 plis d'avance (2 par défaut), décision de"
-" videau selon Janowski et la table d'équité de match de la base "
-"(Kazaross-XG2 intégrée, ou une table importée de GNUbg), honorant le "
-"score du match. Ce n'est ni le seul ni forcément le meilleur moteur du "
-"marché : c'est celui qui fonctionne hors ligne, sans compte ni "
-"abonnement, sur la position que vous regardez. Rien n'empêche par "
-"ailleurs d'importer les analyses d'XG ou de GNUbg quand elles existent — "
-"les deux sources cohabitent, une colonne indique l'origine de chaque "
-"analyse. Voir la section « Panneau Eval » et « Méthodologie et hypothèses"
-" du panneau Eval » du manuel."
-msgstr ""
-"gammonNet on toinen kahdesta sisäänrakennetusta moottorista, Greben "
-"rinnalla; Grebe on oletusmoottori. Se on kolmannen osapuolen kouluttama "
-"neuroverkko (katso Kiitokset), siirretty Go-kielelle ja käännetty osaksi "
-"blunderDB:tä: ei ulkoista ohjelmistoa, ei verkkoyhteyttä. Se toimii XG:n "
-"tai GNUbg:n roolissa tuomattomille asemille — haku 0–4 heiton syvyydelle "
-"(oletus 2), kuutiopäätös Janowskin mukaan ja tietokannan ottelun "
-"ekviteettitaulukon mukaan (sisäänrakennettu Kazaross-XG2 tai GNUbg:stä "
-"tuotu taulukko), ottelun pistetilanne huomioiden. Se ei ole ainoa eikä "
-"välttämättä paras moottori markkinoilla: se on se, joka toimii ilman "
-"verkkoyhteyttä, ilman tiliä tai tilausta, tarkastelemallesi asemalle. "
-"Mikään ei estä myös tuomasta XG:n tai GNUbg:n analyyseja silloin kun "
-"niitä on olemassa — molemmat lähteet elävät rinnakkain, ja sarake "
-"ilmaisee kunkin analyysin alkuperän. Katso käsikirjan osiot ”Eval-"
-"paneeli” ja ”Eval-paneelin menetelmät ja oletukset”."
-
 #: ../../source/faq.rst:259
-#, no-python-format
-msgid ""
-"**Ce que cela vaut, en chiffres.** Sur les positions de bearoff que la "
-"table exacte intégrée couvre — le seul endroit où un oracle existe — "
-"gammonNet à 2 plis rend le **même verdict de videau dans 93,4 % des "
-"cas**, et le désaccord se concentre exactement au point de prise (61 % "
-"d'accord à moins de 1 % du point de prise, 94 % au-delà de 10 %) : c'est "
-"là que deux méthodes légitimes divergent le plus sur une décision serrée,"
-" pas une erreur diffuse. Le détail et la méthode sont dans « Méthodologie"
-" et hypothèses du panneau Eval »."
-msgstr ""
-"**Mitä se on arvoltaan, lukuina.** Niissä poistoasemissa, jotka "
-"sisäänrakennettu tarkka taulu kattaa — ainoa paikka, jossa oraakkeli on "
-"olemassa — gammonNet 2 plylla antaa **saman kuutiotuomion 93,4 %:ssa "
-"tapauksista**, ja erimielisyys keskittyy täsmälleen vastaanottopisteeseen"
-" (61 % yksimielisyyttä alle 1 %:n päässä vastaanottopisteestä, 94 % yli "
-"10 %:n): siellä kaksi legitiimiä menetelmää eroavat eniten tiukassa "
-"päätöksessä, ei hajanaisena virheenä. Yksityiskohdat ja menetelmä ovat "
-"kohdassa ”Eval-paneelin menetelmä ja oletukset”."
-
-#: ../../source/faq.rst:267
-msgid ""
-"Pour la même question posée de **votre** bibliothèque plutôt que d'un "
-"corpus de référence, ``blunderdb analyze --compare`` compare le moteur "
-"embarqué aux analyses venues de vos fichiers XG ou GNUbg — accord sur la "
-"meilleure réponse, coût des désaccords, ventilation par phase de partie —"
-" **sans rien écrire**."
-msgstr ""
-"Samaan kysymykseen **sinun** kirjastostasi vertailukorpuksen sijaan "
-"vastaa ``blunderdb analyze --compare``: se vertaa sisäänrakennettua "
-"moottoria XG- tai GNUbg-tiedostoistasi tulleisiin analyyseihin — "
-"yksimielisyys parhaasta vastauksesta, erimielisyyksien hinta, erittely "
-"pelin vaiheen mukaan — **kirjoittamatta mitään**."
-
-#: ../../source/faq.rst:274
 msgid "Quelle est la différence entre le PR et le Snowie Error Rate?"
 msgstr "Mikä on ero PR:n ja Snowie Error Raten välillä?"
 
-#: ../../source/faq.rst:276
+#: ../../source/faq.rst:261
 msgid ""
 "Le PR (*Performance Rating*) est l'erreur moyenne d'équité par décision "
 "comptée, multipliée par 500 comme le font eXtreme Gammon et GNUbg ; plus "
@@ -610,11 +573,11 @@ msgstr ""
 "paneelissa, yhdenmukaistettuna eXtreme Gammonin ja GNUbg:n käytäntöjen "
 "kanssa (katso :ref:`stats_parity` laskentasääntöjen yksityiskohdista)."
 
-#: ../../source/faq.rst:286
+#: ../../source/faq.rst:271
 msgid "blunderDB dispose-t-il d'une interface en ligne de commande?"
 msgstr "Onko blunderDB:ssä komentorivikäyttöliittymä?"
 
-#: ../../source/faq.rst:288
+#: ../../source/faq.rst:273
 msgid ""
 "Oui, blunderDB dispose d'une interface en ligne de commande (CLI) "
 "permettant d'effectuer sans interface graphique des opérations telles que"
@@ -627,11 +590,11 @@ msgstr ""
 "tietokantojen luonti, otteluiden tuonti, vienti, asemien haku, tilastojen"
 " näyttö jne. Katso lisätietoja CLI-dokumentaatiosta."
 
-#: ../../source/faq.rst:296
+#: ../../source/faq.rst:281
 msgid "blunderDB propose-t-il un mode serveur?"
 msgstr "Tarjoaako blunderDB palvelintilan?"
 
-#: ../../source/faq.rst:298
+#: ../../source/faq.rst:283
 msgid ""
 "Oui, un mode « headless » facultatif : le même binaire, lancé avec "
 "``serve``, expose le moteur de blunderDB en HTTP + JSON derrière un "
@@ -657,21 +620,21 @@ msgstr ""
 "lukien valmis Docker-image) ja käyttöoppaan opastus ”Palvelintilan "
 "käyttöönotto proxyn takana”."
 
-#: ../../source/faq.rst:312
+#: ../../source/faq.rst:297
 msgid "Puis-je modifier, copier, partager blunderDB?"
 msgstr "Voinko muokata, kopioida ja jakaa blunderDB:tä?"
 
-#: ../../source/faq.rst:314
+#: ../../source/faq.rst:299
 msgid ""
 "Oui, tout à fait (et c'est même encouragé!). blunderDB est sous licence "
 "MIT."
 msgstr "Kyllä, ehdottomasti. blunderDB on lisensoitu MIT-lisenssillä."
 
-#: ../../source/faq.rst:318
+#: ../../source/faq.rst:303
 msgid "Où sont stockées mes données?"
 msgstr "Missä tietoni säilytetään?"
 
-#: ../../source/faq.rst:320
+#: ../../source/faq.rst:305
 msgid ""
 "Sur votre disque, dans le fichier ``.db`` que vous avez choisi en créant "
 "la base : aucun compte, aucun serveur, aucune synchronisation par défaut."
@@ -684,11 +647,11 @@ msgstr ""
 " tämän tiedoston suoraan; vain valinnainen palvelintila (katso yllä) ajaa"
 " blunderDB:tä etänä, ja silloin sinä isännöit tuota palvelinta."
 
-#: ../../source/faq.rst:328
+#: ../../source/faq.rst:313
 msgid "Puis-je partager une base avec un autre joueur?"
 msgstr "Voinko jakaa tietokannan toisen pelaajan kanssa?"
 
-#: ../../source/faq.rst:330
+#: ../../source/faq.rst:315
 msgid ""
 "Oui : une base blunderDB est un simple fichier, il suffit de le copier ou"
 " de l'envoyer. Pour diffuser une base à un tiers, deux mécanismes "
@@ -710,11 +673,11 @@ msgstr ""
 "ja **salasanasuojaus** tuottaa salatun ``.dbx``-tiedoston. Katso "
 ":ref:`diffusion_controlee` käsikirjasta."
 
-#: ../../source/faq.rst:341
+#: ../../source/faq.rst:326
 msgid "Quel format de données utilise blunderDB?"
 msgstr "Mitä tietomuotoa blunderDB käyttää?"
 
-#: ../../source/faq.rst:343
+#: ../../source/faq.rst:328
 msgid ""
 "La base de données est un simple fichier Sqlite. En l'absence de "
 "blunderDB, elle peut ainsi s'ouvrir avec tout éditeur de fichier sqlite."
@@ -722,11 +685,11 @@ msgstr ""
 "Tietokanta on yksinkertainen SQLite-tiedosto. Ilman blunderDB:tä se "
 "voidaan siis avata millä tahansa SQLite-tiedostoeditorilla."
 
-#: ../../source/faq.rst:348
+#: ../../source/faq.rst:333
 msgid "Quels ont été les principes de conception de blunderDB?"
 msgstr "Mitkä olivat blunderDB:n suunnitteluperiaatteet?"
 
-#: ../../source/faq.rst:350
+#: ../../source/faq.rst:335
 msgid ""
 "Je voulais une interface accessible, mais pensée pour un usage avancé et "
 "soutenu, où l'on enchaîne les positions et les recherches. La ligne de "
@@ -739,7 +702,7 @@ msgstr ""
 "*VÄLILYÖNTI*-näppäintä, ja pikanäppäimet palvelevat tätä käyttöä, ilman "
 "että ne ovat pakollisia."
 
-#: ../../source/faq.rst:355
+#: ../../source/faq.rst:340
 msgid ""
 "Je souhaitais par ailleurs blunderDB léger, autonome, sans installation "
 "et disponible pour différentes plateformes, d'où mon choix du langage Go "
@@ -754,7 +717,7 @@ msgstr ""
 "tiedostomuodon piti olla alustariippumaton ja sopiva tietokannan "
 "sisältämiseen. SQLite-tiedostomuoto vaikutti täydelliseltä valinnalta."
 
-#: ../../source/faq.rst:362
+#: ../../source/faq.rst:347
 msgid ""
 "Je tenais aussi à ce qu'une base reste un simple fichier, que l'on peut "
 "copier, sauvegarder ou envoyer à un autre joueur."
@@ -763,7 +726,7 @@ msgstr ""
 "tiedostona, jonka voi kopioida, varmuuskopioida tai lähettää toiselle "
 "pelaajalle."
 
-#: ../../source/faq.rst:365
+#: ../../source/faq.rst:350
 msgid ""
 "Enfin, blunderDB ne se limite pas à l'application de bureau : le même "
 "binaire offre une interface en ligne de commande et un mode serveur "
@@ -776,11 +739,11 @@ msgstr ""
 " PostgreSQL:ää monen käyttäjän asennuksissa. Tavanomainen käyttötapa on "
 "kuitenkin edelleen työpöytäsovellus. Katso :ref:`cli` ja :ref:`headless`."
 
-#: ../../source/faq.rst:373
+#: ../../source/faq.rst:358
 msgid "Quelle est l'architecture logicielle de blunderDB?"
 msgstr "Mikä on blunderDB:n ohjelmistoarkkitehtuuri?"
 
-#: ../../source/faq.rst:375
+#: ../../source/faq.rst:360
 msgid ""
 "Le backend est codé en `Go <https://go.dev/>`_. Il est en charge de "
 "l'ensemble des opérations sur la base de données SQLite qui stocke les "
@@ -789,7 +752,7 @@ msgstr ""
 "Taustajärjestelmä on koodattu `Go <https://go.dev/>`_-kielellä. Se vastaa"
 " kaikista asemia tallentavan SQLite-tietokannan toiminnoista."
 
-#: ../../source/faq.rst:379
+#: ../../source/faq.rst:364
 msgid ""
 "Le frontend est codé en `Svelte <https://svelte.dev/>`_. Il est en charge"
 " du rendu de l'interface graphique et du board de Backgammon."
@@ -797,7 +760,7 @@ msgstr ""
 "Käyttöliittymä on koodattu `Svelte <https://svelte.dev/>`_-kielellä. Se "
 "vastaa graafisen käyttöliittymän ja backgammon-laudan piirtämisestä."
 
-#: ../../source/faq.rst:382
+#: ../../source/faq.rst:367
 msgid ""
 "L'application est encapsulée avec `Wails <https://wails.io/>`_, "
 "permettant la production d'applications Desktop natives, déclinables sous"
@@ -807,11 +770,11 @@ msgstr ""
 "mahdollistaa natiivien työpöytäsovellusten tuottamisen Windowsille, "
 "Linuxille ja macOS:lle."
 
-#: ../../source/faq.rst:386
+#: ../../source/faq.rst:371
 msgid "La base de données est gérée par `Sqlite <https://www.sqlite.org/>`_."
 msgstr "Tietokantaa hallitsee `SQLite <https://www.sqlite.org/>`_."
 
-#: ../../source/faq.rst:388
+#: ../../source/faq.rst:373
 msgid ""
 "Le mode serveur facultatif peut s'appuyer sur `PostgreSQL "
 "<https://www.postgresql.org/>`_ à la place de Sqlite pour les "
@@ -821,21 +784,21 @@ msgstr ""
 "<https://www.postgresql.org/>`_-tietokantaa SQLiten sijaan monen "
 "käyttäjän asennuksissa."
 
-#: ../../source/faq.rst:392
+#: ../../source/faq.rst:377
 msgid ""
-"L'évaluateur embarqué (`gammonNet "
-"<https://github.com/kevung/gammonNet>`_, MIT) est un réseau de neurones "
-"porté en Go et compilé dans blunderDB : il évalue n'importe quelle "
-"position hors ligne, sans XG ni GNUbg. Voir « Que vaut l'évaluateur "
-"intégré ? » ci-dessus."
+"L'évaluateur embarqué (`Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_, MIT) est porté en Go et "
+"compilé dans blunderDB : il évalue n'importe quelle position hors ligne, "
+"sans XG ni GNUbg. Voir « Qu'est-ce que l'évaluateur intégré ? » ci-"
+"dessus."
 msgstr ""
-"Sisäänrakennettu arviointimoottori (`gammonNet "
-"<https://github.com/kevung/gammonNet>`_, MIT) on Go-kielelle siirretty ja"
-" blunderDB:hen käännetty neuroverkko: se arvioi minkä tahansa aseman "
-"ilman verkkoyhteyttä, ilman XG:tä tai GNUbg:tä. Katso ”Mitä "
-"sisäänrakennettu arviointimoottori on arvoinen?” yllä."
+"Sisäänrakennettu arviointimoottori (`Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_, MIT) on siirretty Go-"
+"kielelle ja käännetty osaksi blunderDB:tä: se arvioi minkä tahansa aseman"
+" ilman verkkoyhteyttä, ilman XG:tä tai GNUbg:tä. Katso ”Mitä "
+"sisäänrakennettu arviointimoottori on?” yllä."
 
-#: ../../source/faq.rst:397
+#: ../../source/faq.rst:382
 msgid ""
 "Pour plus d'informations, voir le `dépôt Github de blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
@@ -843,19 +806,19 @@ msgstr ""
 "Lisätietoja löytyy `blunderDB:n GitHub-arkistosta "
 "<https://github.com/kevung/blunderDB>`_."
 
-#: ../../source/faq.rst:400
+#: ../../source/faq.rst:385
 msgid "Sur quelles plateformes blunderDB fonctionne-t-il?"
 msgstr "Millä alustoilla blunderDB toimii?"
 
-#: ../../source/faq.rst:402
+#: ../../source/faq.rst:387
 msgid "blunderDB fonctionne sur Windows, Linux et Mac."
 msgstr "blunderDB toimii Windowsissa, Linuxissa ja Macissa."
 
-#: ../../source/faq.rst:405
+#: ../../source/faq.rst:390
 msgid "D'où vient l'icône de blunderDB?"
 msgstr "Mistä blunderDB:n kuvake on peräisin?"
 
-#: ../../source/faq.rst:407
+#: ../../source/faq.rst:392
 msgid ""
 "L'icône de blunderDB est l'émoticône \"goggling\" de la série `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."
@@ -865,3 +828,130 @@ msgstr ""
 
 #~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
 #~ msgstr "Napsauta työkalupalkin **Yhdistä tietokanta** -painiketta"
+
+#~ msgid "Qu'a-t-on mesuré de l'évaluateur intégré, et que n'a-t-on pas mesuré ?"
+#~ msgstr "Mitä sisäänrakennetusta evaluaattorista on mitattu ja mitä ei ole?"
+
+#~ msgid ""
+#~ "Une mesure est publiée, sur le "
+#~ "régime *évalué* du panneau Eval : "
+#~ "4000 décisions money de course, "
+#~ "comparées à la table de bearoff "
+#~ "exacte — 93,4 % d'accord de "
+#~ "verdict (3735/4000), mais 61,1 % "
+#~ "seulement à moins de 1 % du "
+#~ "point de prise contre 94,4 % "
+#~ "au-delà de 20 % ; écart de "
+#~ "probabilité de gain moyen 0,85 %, "
+#~ "maximum 8,30 %. Ce qui n'est pas"
+#~ " mesuré : le verdict de videau "
+#~ "**au score de match** et les "
+#~ "**positions de contact**, pour lesquels "
+#~ "aucun chiffre n'est publié. Le détail"
+#~ " des hypothèses est dans "
+#~ ":ref:`epc_methodologie`."
+#~ msgstr ""
+#~ "Yksi mittaus on julkaistu, Eval-paneelin"
+#~ " *arvioidusta* toimintatavasta: 4000 "
+#~ "juoksuvaiheen money-päätöstä verrattuna "
+#~ "tarkkaan bearoff-taulukkoon — tuomioista "
+#~ "täsmää 93,4 % (3735/4000), mutta alle"
+#~ " 1 %:n päässä ottopisteestä vain 61,1"
+#~ " %, kun yli 20 %:n päässä osuus"
+#~ " on 94,4 %; voittotodennäköisyyden "
+#~ "keskimääräinen poikkeama 0,85 %, suurin "
+#~ "8,30 %. Mitä ei ole mitattu: "
+#~ "kuutiotuomio **ottelun tuloksessa** ja "
+#~ "**kontaktiasemat**, joista ei ole julkaistu"
+#~ " yhtään lukua. Oletusten yksityiskohdat "
+#~ "ovat kohdassa :ref:`epc_methodologie`."
+
+#~ msgid ""
+#~ "gammonNet est l'un des deux moteurs "
+#~ "embarqués, avec Grebe, le moteur par "
+#~ "défaut. C'est un réseau de neurones "
+#~ "entraîné par un tiers (voir Crédits),"
+#~ " porté en Go et compilé dans "
+#~ "blunderDB : aucun logiciel externe, "
+#~ "aucune connexion réseau. Il joue le "
+#~ "rôle d'XG ou de GNUbg pour les "
+#~ "positions non importées — recherche de"
+#~ " 0 à 4 plis d'avance (2 par "
+#~ "défaut), décision de videau selon "
+#~ "Janowski et la table d'équité de "
+#~ "match de la base (Kazaross-XG2 "
+#~ "intégrée, ou une table importée de "
+#~ "GNUbg), honorant le score du match. "
+#~ "Ce n'est ni le seul ni forcément"
+#~ " le meilleur moteur du marché : "
+#~ "c'est celui qui fonctionne hors ligne,"
+#~ " sans compte ni abonnement, sur la"
+#~ " position que vous regardez. Rien "
+#~ "n'empêche par ailleurs d'importer les "
+#~ "analyses d'XG ou de GNUbg quand "
+#~ "elles existent — les deux sources "
+#~ "cohabitent, une colonne indique l'origine "
+#~ "de chaque analyse. Voir la section "
+#~ "« Panneau Eval » et « Méthodologie"
+#~ " et hypothèses du panneau Eval » "
+#~ "du manuel."
+#~ msgstr ""
+#~ "gammonNet on toinen kahdesta "
+#~ "sisäänrakennetusta moottorista, Greben rinnalla; "
+#~ "Grebe on oletusmoottori. Se on kolmannen"
+#~ " osapuolen kouluttama neuroverkko (katso "
+#~ "Kiitokset), siirretty Go-kielelle ja "
+#~ "käännetty osaksi blunderDB:tä: ei ulkoista "
+#~ "ohjelmistoa, ei verkkoyhteyttä. Se toimii "
+#~ "XG:n tai GNUbg:n roolissa tuomattomille "
+#~ "asemille — haku 0–4 heiton syvyydelle"
+#~ " (oletus 2), kuutiopäätös Janowskin mukaan"
+#~ " ja tietokannan ottelun ekviteettitaulukon "
+#~ "mukaan (sisäänrakennettu Kazaross-XG2 tai "
+#~ "GNUbg:stä tuotu taulukko), ottelun "
+#~ "pistetilanne huomioiden. Se ei ole ainoa"
+#~ " eikä välttämättä paras moottori "
+#~ "markkinoilla: se on se, joka toimii "
+#~ "ilman verkkoyhteyttä, ilman tiliä tai "
+#~ "tilausta, tarkastelemallesi asemalle. Mikään "
+#~ "ei estä myös tuomasta XG:n tai "
+#~ "GNUbg:n analyyseja silloin kun niitä on"
+#~ " olemassa — molemmat lähteet elävät "
+#~ "rinnakkain, ja sarake ilmaisee kunkin "
+#~ "analyysin alkuperän. Katso käsikirjan osiot"
+#~ " ”Eval-paneeli” ja ”Eval-paneelin "
+#~ "menetelmät ja oletukset”."
+
+#~ msgid ""
+#~ "**Ce que cela vaut, en chiffres.** "
+#~ "Sur les positions de bearoff que "
+#~ "la table exacte intégrée couvre — "
+#~ "le seul endroit où un oracle "
+#~ "existe — gammonNet à 2 plis rend"
+#~ " le **même verdict de videau dans "
+#~ "93,4 % des cas**, et le désaccord"
+#~ " se concentre exactement au point de"
+#~ " prise (61 % d'accord à moins "
+#~ "de 1 % du point de prise, 94"
+#~ " % au-delà de 10 %) : "
+#~ "c'est là que deux méthodes légitimes "
+#~ "divergent le plus sur une décision "
+#~ "serrée, pas une erreur diffuse. Le "
+#~ "détail et la méthode sont dans «"
+#~ " Méthodologie et hypothèses du panneau "
+#~ "Eval »."
+#~ msgstr ""
+#~ "**Mitä se on arvoltaan, lukuina.** "
+#~ "Niissä poistoasemissa, jotka sisäänrakennettu "
+#~ "tarkka taulu kattaa — ainoa paikka, "
+#~ "jossa oraakkeli on olemassa — gammonNet"
+#~ " 2 plylla antaa **saman kuutiotuomion "
+#~ "93,4 %:ssa tapauksista**, ja erimielisyys "
+#~ "keskittyy täsmälleen vastaanottopisteeseen (61 "
+#~ "% yksimielisyyttä alle 1 %:n päässä "
+#~ "vastaanottopisteestä, 94 % yli 10 %:n):"
+#~ " siellä kaksi legitiimiä menetelmää eroavat"
+#~ " eniten tiukassa päätöksessä, ei "
+#~ "hajanaisena virheenä. Yksityiskohdat ja "
+#~ "menetelmä ovat kohdassa ”Eval-paneelin "
+#~ "menetelmä ja oletukset”."

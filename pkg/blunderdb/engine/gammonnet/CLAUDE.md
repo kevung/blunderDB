@@ -1,6 +1,7 @@
 # engine/gammonnet — invariants
 
-A Go port of gammonNet: its arithmetic is a contract. Read the package comment (`position.go`)
+A Go port of gammonNet, retired: Grebe makes every new analysis, this package names and reads
+the ones gammonNet left. Its arithmetic is still a contract. Read the package comment (`position.go`)
 and the header of `cube.go` first. Each invariant below is a bug if violated, even with every test green.
 
 - **The port follows upstream.** A divergence from the C is a bug; a change to the cube model
