@@ -10,6 +10,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/bearoffgen/bearofftest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -114,7 +115,7 @@ func assertAskable(t *testing.T, q EvaluationQuestion) {
 		t.Fatalf("no question: refusal %q", q.Refusal)
 	}
 	pos := q.Position
-	if _, err := gammonnet.FromDomain(&pos); err != nil {
+	if _, err := board.FromDomain(&pos); err != nil {
 		t.Fatalf("the question is not a valid position: %v", err)
 	}
 	if gameOver(&pos.Board) {
@@ -176,9 +177,9 @@ func TestPoolShapesAreRacesJustBroken(t *testing.T) {
 	for i, shape := range pool {
 		n, h := shape.checkers(), shape.highest()
 		switch {
-		case n == gammonnet.NumCheckers && h >= 10 && h <= 18:
+		case n == board.NumCheckers && h >= 10 && h <= 18:
 			// a running break, or the side that has just left its anchor
-		case n < gammonnet.NumCheckers && n >= 8 && h <= 6:
+		case n < board.NumCheckers && n >= 8 && h <= 6:
 			// the side that was bearing off while the other held
 		default:
 			t.Errorf("shape %d (%d chequers, rearmost on the %d-point) is neither side of a contact that has JUST broken", i, n, h)
@@ -344,9 +345,9 @@ func TestTooGoodIsANoDouble(t *testing.T) {
 			t.Errorf("answerFor(%q) = %q, want %q", verdict, got, want)
 		}
 	}
-	for action, want := range map[gammonnet.CubeAction]race.Verdict{
-		gammonnet.NoDouble: race.VerdictNoDouble, gammonnet.DoubleTake: race.VerdictDoubleTake,
-		gammonnet.DoublePass: race.VerdictDoublePass, gammonnet.TooGood: race.VerdictTooGood,
+	for action, want := range map[board.CubeAction]race.Verdict{
+		board.NoDouble: race.VerdictNoDouble, board.DoubleTake: race.VerdictDoubleTake,
+		board.DoublePass: race.VerdictDoublePass, board.TooGood: race.VerdictTooGood,
 	} {
 		if got := verdictOf(action); got != want {
 			t.Errorf("verdictOf(%v) = %q, want %q", action, got, want)
@@ -363,7 +364,7 @@ func TestToDomainIsTheInverseOfFromDomain(t *testing.T) {
 	// Forty plies from the opening meet hits, the bar and bear-offs.
 	for i := 0; i < 40; i++ {
 		back := domain.Position{Board: toDomain(&gp), PlayerOnRoll: playerOf(gp.Turn)}
-		again, err := gammonnet.FromDomain(&back)
+		again, err := board.FromDomain(&back)
 		if err != nil {
 			t.Fatalf("ply %d: %v", i, err)
 		}

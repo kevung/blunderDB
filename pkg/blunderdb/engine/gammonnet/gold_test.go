@@ -7,6 +7,8 @@ import (
 	"math"
 	"os"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // BLUNDERDB_GOLD gates TestSearchMatchesTheGoldFile out of the default `go
@@ -43,7 +45,7 @@ const (
 
 type goldEntry struct {
 	total int
-	best  []Position
+	best  []board.Position
 	eq    []float64
 }
 
@@ -64,8 +66,8 @@ func loadGold(t *testing.T, goldPath string) []goldEntry {
 		k := int(int32(binary.LittleEndian.Uint32(raw[off+4:])))
 		off += 8
 		for c := 0; c < k; c++ {
-			var p Position
-			for j := 0; j < NumPoints; j++ {
+			var p board.Position
+			for j := 0; j < board.NumPoints; j++ {
 				p.Points[j] = int8(raw[off+j])
 			}
 			p.Bar = [2]uint8{raw[off+24], raw[off+25]}
@@ -154,7 +156,7 @@ func replayGoldWith(t *testing.T, cases []goldCase, gold []goldEntry, tweak func
 		return s
 	}
 
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	var worst float64
 	var ties int
 

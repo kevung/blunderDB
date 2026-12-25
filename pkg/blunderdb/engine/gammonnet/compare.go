@@ -10,6 +10,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // What gammonNet is worth on a user's own library: where it disagrees with
@@ -100,10 +102,10 @@ func CompareOne(pos *domain.Position, stored *domain.PositionAnalysis, id int64,
 	}
 	result, err := EvaluatePositionWith(searcher, *pos, ply, pruneK, candidates)
 	if err != nil {
-		if IsCanceled(err) {
+		if cores.IsCanceled(err) {
 			return ComparisonSample{canceled: true}
 		}
-		if errors.Is(err, ErrNotEvaluable) {
+		if errors.Is(err, board.ErrNotEvaluable) {
 			return ComparisonSample{outcome: GNRefused}
 		}
 		slog.Warn("gammonnet comparison: evaluating a position failed", "position_id", id, "error", err)

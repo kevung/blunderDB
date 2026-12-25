@@ -20,6 +20,8 @@ for f in "${staged[@]}"; do
   esac
   case "$f" in
     frontend/wailsjs/*|frontend/dist/*) ;;
+    # A module of its own, which the go tool skips under ./...
+    */_asm/*|*/_convert/*) ;;
     *.go) go_files+=("$f") ;;
     frontend/*.js|frontend/*.mjs|frontend/*.svelte|frontend/*.json|frontend/*.css)
       # package*.json are written by npm (2 spaces) and outside format:check.

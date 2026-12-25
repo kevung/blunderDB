@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The terminal valuation: the match value of a finished game (a backgammon at
@@ -24,20 +25,20 @@ import (
 // The same three boards are the last three cases of the ADR-0023 gold
 // corpus (buildSearchCubeCorpus's terminalCases), so the C reference values
 // them too — see testdata/gold/README.md.
-func terminalBoards() [3]Position {
-	white := func() Position {
-		var p Position
+func terminalBoards() [3]board.Position {
+	white := func() board.Position {
+		var p board.Position
 		p.Points[0] = 1
 		p.Points[4] = 1
-		p.Off[White] = 13
-		p.Turn = White
+		p.Off[board.White] = 13
+		p.Turn = board.White
 		return p
 	}
 
 	single := white()
 	single.Points[20] = -6
 	single.Points[21] = -6
-	single.Off[Black] = 3
+	single.Off[board.Black] = 3
 
 	gammon := white()
 	gammon.Points[19] = -5
@@ -48,9 +49,9 @@ func terminalBoards() [3]Position {
 	backgammon.Points[19] = -5
 	backgammon.Points[20] = -5
 	backgammon.Points[21] = -4
-	backgammon.Bar[Black] = 1
+	backgammon.Bar[board.Black] = 1
 
-	return [3]Position{single, gammon, backgammon}
+	return [3]board.Position{single, gammon, backgammon}
 }
 
 // terminalDice is the roll every terminal board is searched with.
@@ -59,49 +60,49 @@ const terminalD1, terminalD2 = 6, 2
 // terminalState is the score the three boards are valued at, as White (the
 // winner) sees it: 4-away against 3-away, cube centred at 1, so the three
 // stakes land on three distinct rows of the MET.
-var terminalState = MatchState{AwayOnRoll: 4, AwayOpponent: 3, Cube: 1}
+var terminalState = board.MatchState{AwayOnRoll: 4, AwayOpponent: 3, Cube: 1}
 
 // finished plays the game-ending 5/off 1/off on a terminal board and returns
 // the resulting position, turn switched to the loser as a Play's Result is.
-func finished(board Position) Position {
-	p := board
+func finished(live board.Position) board.Position {
+	p := live
 	p.Points[0] = 0
 	p.Points[4] = 0
-	p.Off[White] = NumCheckers
-	p.Turn = Black
+	p.Off[board.White] = board.NumCheckers
+	p.Turn = board.Black
 	return p
 }
 
 // The boards are what they claim to be: valid, not over, and the play that
 // ends the game is worth 1, 2 and 3 points respectively.
 func TestTerminalBoardsAreValidAndStaked(t *testing.T) {
-	for i, board := range terminalBoards() {
-		if !board.Valid() {
+	for i, live := range terminalBoards() {
+		if !live.Valid() {
 			t.Fatalf("board %d is not structurally valid", i)
 		}
-		if board.isOver() {
+		if live.IsOver() {
 			t.Fatalf("board %d is already over", i)
 		}
-		if got := gameValue(&board); got != -1 {
+		if got := board.GameValue(&live); got != -1 {
 			t.Fatalf("board %d: gameValue on a live position = %d, want -1", i, got)
 		}
-		done := finished(board)
-		if !done.Valid() || !done.isOver() {
+		done := finished(live)
+		if !done.Valid() || !done.IsOver() {
 			t.Fatalf("board %d: the finishing play does not end the game", i)
 		}
-		if got, want := gameValue(&done), i+1; got != want {
+		if got, want := board.GameValue(&done), i+1; got != want {
 			t.Fatalf("board %d: stake %d, want %d", i, got, want)
 		}
-		if done.winner() != White {
-			t.Fatalf("board %d: winner %d, want White", i, done.winner())
+		if done.Winner() != board.White {
+			t.Fatalf("board %d: winner %d, want White", i, done.Winner())
 		}
 	}
 }
 
 // metWin is the winner's MWC from the winner's own state, straight from the
-// MET — computed here without metAfter so the test does not merely compare
+// MET — computed here without METAfter so the test does not merely compare
 // terminalValue with itself.
-func metWin(state MatchState, stake int) float64 {
+func metWin(state board.MatchState, stake int) float64 {
 	matchTo := state.AwayOnRoll
 	if state.AwayOpponent > matchTo {
 		matchTo = state.AwayOpponent
@@ -117,8 +118,8 @@ func TestTerminalValueAtScoreIsTheMETOfTheStake(t *testing.T) {
 	loserState := terminalState.Swap() // the position's own Turn is Black, the loser
 
 	var atScore [3]float64
-	for i, board := range boards {
-		done := finished(board)
+	for i, live := range boards {
+		done := finished(live)
 		stake := i + 1
 
 		// Money: the stake itself, negated because Turn names the loser.
@@ -147,7 +148,7 @@ func TestTerminalValueAtScoreIsTheMETOfTheStake(t *testing.T) {
 		// Antisymmetry: seen from the winner, with the state swapped back,
 		// the same finished game is worth the negation.
 		fromWinner := done
-		fromWinner.Turn = White
+		fromWinner.Turn = board.White
 		if v := terminalValue(&fromWinner, &terminalState); math.Abs(v+got) > 1e-6 {
 			t.Errorf("stake %d: winner's value %v is not the negation of the loser's %v", stake, v, got)
 		}
@@ -166,17 +167,17 @@ func TestTerminalValueAtScoreIsTheMETOfTheStake(t *testing.T) {
 // game is worth what a gammon is at cube 1.
 func TestTerminalValueSaturatesWhereTheStakeWinsTheMatch(t *testing.T) {
 	boards := terminalBoards()
-	for i, board := range boards {
-		done := finished(board)
-		done.Turn = White // valued from the winner's side, so a win reads positive
+	for i, live := range boards {
+		done := finished(live)
+		done.Turn = board.White // valued from the winner's side, so a win reads positive
 		stake := i + 1
 
-		dmp := MatchState{AwayOnRoll: 1, AwayOpponent: 1, Cube: 1, Crawford: true}
+		dmp := board.MatchState{AwayOnRoll: 1, AwayOpponent: 1, Cube: 1, Crawford: true}
 		if got := terminalValue(&done, &dmp); got != 1 {
 			t.Errorf("stake %d at DMP: %v, want exactly +1", stake, got)
 		}
 
-		twoAway := MatchState{AwayOnRoll: 2, AwayOpponent: 5, Cube: 1}
+		twoAway := board.MatchState{AwayOnRoll: 2, AwayOpponent: 5, Cube: 1}
 		got := terminalValue(&done, &twoAway)
 		if stake >= 2 && got != 1 {
 			t.Errorf("stake %d at 2-away: %v, want exactly +1 (the gammon is the match)", stake, got)
@@ -187,9 +188,9 @@ func TestTerminalValueSaturatesWhereTheStakeWinsTheMatch(t *testing.T) {
 	}
 
 	single, gammon := finished(boards[0]), finished(boards[1])
-	single.Turn, gammon.Turn = White, White
-	cube2 := MatchState{AwayOnRoll: 7, AwayOpponent: 5, Cube: 2}
-	cube1 := MatchState{AwayOnRoll: 7, AwayOpponent: 5, Cube: 1}
+	single.Turn, gammon.Turn = board.White, board.White
+	cube2 := board.MatchState{AwayOnRoll: 7, AwayOpponent: 5, Cube: 2}
+	cube1 := board.MatchState{AwayOnRoll: 7, AwayOpponent: 5, Cube: 1}
 	if a, b := terminalValue(&single, &cube2), terminalValue(&gammon, &cube1); a != b {
 		t.Errorf("a single game at cube 2 (%v) must be worth a gammon at cube 1 (%v)", a, b)
 	}
@@ -208,8 +209,8 @@ func TestTerminalValueSaturatesWhereTheStakeWinsTheMatch(t *testing.T) {
 // state, and the search hands it out unchanged at every ply.
 func TestSearchValuesATerminalPlayByTheMET(t *testing.T) {
 	boards := terminalBoards()
-	out := make([]Candidate, MaxPlays)
-	for i, board := range boards {
+	out := make([]Candidate, board.MaxPlays)
+	for i, live := range boards {
 		stake := i + 1
 		wantEquity := 2*metWin(terminalState, stake) - 1
 
@@ -217,12 +218,12 @@ func TestSearchValuesATerminalPlayByTheMET(t *testing.T) {
 		for ply := 0; ply <= 2; ply++ {
 			cfg := DefaultConfig(ply)
 			cfg.UseMatch, cfg.Match = true, terminalState
-			cfg.UseCube, cfg.CubeOwner, cfg.CubeX = true, CubeCentred, DefaultEfficiency(CubeCentred)
+			cfg.UseCube, cfg.CubeOwner, cfg.CubeX = true, board.CubeCentred, DefaultEfficiency(board.CubeCentred)
 			s, err := NewSearcher(cfg)
 			if err != nil {
 				t.Fatal(err)
 			}
-			n, err := s.Plays(&board, terminalD1, terminalD2, out)
+			n, err := s.Plays(&live, terminalD1, terminalD2, out)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -231,7 +232,7 @@ func TestSearchValuesATerminalPlayByTheMET(t *testing.T) {
 			}
 			terminal := -1
 			for c := 0; c < n; c++ {
-				if out[c].Play.Result.isOver() {
+				if out[c].Play.Result.IsOver() {
 					if terminal >= 0 {
 						t.Fatalf("stake %d, %d-ply: two terminal plays", stake, ply)
 					}
@@ -242,7 +243,7 @@ func TestSearchValuesATerminalPlayByTheMET(t *testing.T) {
 				t.Fatalf("stake %d, %d-ply: no terminal play among %d", stake, ply, n)
 			}
 			res := out[terminal].Play.Result
-			if res != finished(board) {
+			if res != finished(live) {
 				t.Fatalf("stake %d, %d-ply: the terminal play does not end on the expected board", stake, ply)
 			}
 			got := out[terminal].Equity
@@ -265,20 +266,20 @@ func TestSearchValuesATerminalPlayByTheMET(t *testing.T) {
 // backgammon outranks a gammon outranks a single game in the ranking itself.
 func TestSearchValuesATerminalPlayInMoneyPoints(t *testing.T) {
 	boards := terminalBoards()
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	s, err := NewSearcher(DefaultConfig(0))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, board := range boards {
+	for i, live := range boards {
 		stake := float64(i + 1)
-		n, err := s.Plays(&board, terminalD1, terminalD2, out)
+		n, err := s.Plays(&live, terminalD1, terminalD2, out)
 		if err != nil {
 			t.Fatal(err)
 		}
 		found := false
 		for c := 0; c < n; c++ {
-			if !out[c].Play.Result.isOver() {
+			if !out[c].Play.Result.IsOver() {
 				continue
 			}
 			found = true

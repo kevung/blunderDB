@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // decided is every bit of the answer to a position at Smart.
@@ -61,7 +61,7 @@ func TestCoresAndCacheKeepEveryBit(t *testing.T) {
 		}
 		for _, n := range []int{0, 2, 15} {
 			e := newTestEvaluator(t)
-			c := gammonnet.NewCores(n)
+			c := cores.New(n)
 			e.SetCores(c, false)
 			for range 2 {
 				if got, err := decided(e, xgid, t); err != nil || got != want {
@@ -89,7 +89,7 @@ func TestForkedDecisionIsCancelled(t *testing.T) {
 	}
 	for _, at := range []int64{1, 40, 200} {
 		e := newTestEvaluator(t)
-		c := gammonnet.NewCores(7)
+		c := cores.New(7)
 		e.SetCores(c, true)
 		var calls atomic.Int64
 		// The error is given once: the others must not need their own.

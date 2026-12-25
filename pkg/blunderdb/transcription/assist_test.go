@@ -11,7 +11,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist/assisttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
@@ -73,7 +73,7 @@ func assisted(t *testing.T, svc *Service, st *State, r AssistRequest) (*State, A
 	t.Helper()
 	ctx := context.Background()
 	var last AssistBatch
-	for b, err := range svc.Assist(ctx, "", st.ID, r, assist.OnCores(gammonnet.ProcessCores())) {
+	for b, err := range svc.Assist(ctx, "", st.ID, r, assist.OnCores(cores.Process())) {
 		if err != nil {
 			t.Fatal(err)
 		}

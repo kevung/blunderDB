@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -128,7 +129,7 @@ func (b *Bot) Decide(ctx context.Context, d Decision) (Play, bool, error) {
 		// the turn; the Decision is the taker's, with the cube turned.
 		pending = gammonnet.PendingTake
 		pos.PlayerOnRoll = d.Side
-		pos = gammonnet.DoublerPosition(pos)
+		pos = board.DoublerPosition(pos)
 	default:
 		return Play{}, false, fmt.Errorf("bot: no policy for a %q decision", d.Kind)
 	}

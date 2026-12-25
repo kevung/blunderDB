@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -76,7 +77,7 @@ func oneByOne(ctx context.Context, n int, unit func(i int, searcher *gammonnet.S
 }
 
 // OnCores runs the units on every core of c, a token held for each.
-func OnCores(c *gammonnet.Cores) EachFunc {
+func OnCores(c *cores.Cores) EachFunc {
 	return func(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error {
 		var next atomic.Int64
 		var workers sync.WaitGroup

@@ -9,6 +9,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -192,7 +193,7 @@ func (d *Database) TranscriptionEvents(trace string) ([]assist.Event, error) {
 func AssistTranscription(ctx context.Context, d *Database, id int64, r transcription.AssistRequest) (iter.Seq2[transcription.AssistBatch, error], error) {
 	var out iter.Seq2[transcription.AssistBatch, error]
 	err := d.withTranscripts(func(svc *transcription.Service) error {
-		out = svc.Assist(ctx, "", id, r, assist.OnCores(gammonnet.ProcessCores()))
+		out = svc.Assist(ctx, "", id, r, assist.OnCores(cores.Process()))
 		return nil
 	})
 	return out, err
@@ -201,7 +202,7 @@ func AssistTranscription(ctx context.Context, d *Database, id int64, r transcrip
 // rankTranscribedPlays is the desktop's Ranker: the library's own match
 // equity table, a pooled serial searcher, pruning off. Caller holds d.mu.
 //
-// It takes no token of gammonnet.ProcessCores, unlike a search of a batch: a
+// It takes no token of cores.Process, unlike a search of a batch: a
 // 0-ply ranking forks nothing and lasts a few milliseconds, up to ~9 ms for a
 // double on a heavy contact board (152 plays), so it can only overrun the
 // budget by one goroutine for that long, whereas waiting for a

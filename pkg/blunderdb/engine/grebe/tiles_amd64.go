@@ -4,11 +4,13 @@
 
 package grebe
 
-import "github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+import (
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
+)
 
-// tiled reports whether the kernel below runs here. It follows gammonnet's own
-// choice, so that gammonnet.KernelEnv pins both.
-func tiled() bool { return gammonnet.KernelName() == "avx2" }
+// tiled reports whether the kernel below runs here. It follows neural's own
+// choice, so that neural.KernelEnv pins both.
+func tiled() bool { return neural.KernelName() == "avx2" }
 
 // tileKernel computes 16 units over 4 positions. The rows of x and out are
 // xStride and outStride float32 apart; live lists the n inputs to sum, n at

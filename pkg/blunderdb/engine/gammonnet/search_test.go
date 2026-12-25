@@ -9,18 +9,19 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 const openingXGID = "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10"
 
-func openingPosition(t *testing.T) Position {
+func openingPosition(t *testing.T) board.Position {
 	t.Helper()
 	dp, err := domain.DecodeXGID(openingXGID)
 	if err != nil {
 		t.Fatalf("decode: %v", err)
 	}
 	dp.PlayerOnRoll = domain.White
-	p, err := FromDomain(&dp)
+	p, err := board.FromDomain(&dp)
 	if err != nil {
 		t.Fatalf("convert: %v", err)
 	}
@@ -95,7 +96,7 @@ func TestSameCandidatesAtEveryDepth(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		out := make([]Candidate, MaxPlays)
+		out := make([]Candidate, board.MaxPlays)
 		n, err := s.Plays(&p, 3, 1, out)
 		if err != nil {
 			t.Fatal(err)
@@ -116,7 +117,7 @@ func TestCandidatesAreOrdered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	n, err := s.Plays(&p, 6, 5, out)
 	if err != nil || n < 2 {
 		t.Fatalf("n=%d err=%v", n, err)
@@ -140,12 +141,12 @@ func TestCacheDoesNotChangeTheAnswer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	warm := make([]Candidate, MaxPlays)
+	warm := make([]Candidate, board.MaxPlays)
 	n1, err := s.Plays(&p, 5, 3, warm)
 	if err != nil {
 		t.Fatal(err)
 	}
-	again := make([]Candidate, MaxPlays)
+	again := make([]Candidate, board.MaxPlays)
 	s.ResetCounters()
 	n2, err := s.Plays(&p, 5, 3, again) // now every leaf is cached
 	if err != nil {
@@ -166,30 +167,30 @@ func TestCacheDoesNotChangeTheAnswer(t *testing.T) {
 
 func TestGameValue(t *testing.T) {
 	// White has borne off everything; Black's position decides the stake.
-	build := func(mut func(*Position)) Position {
-		var p Position
-		p.Off[White] = 15
-		p.Points[23] = -15 // Black on its own 24 point, outside White's home
-		p.Turn = Black     // the turn names the loser
+	build := func(mut func(*board.Position)) board.Position {
+		var p board.Position
+		p.Off[board.White] = 15
+		p.Points[23] = -15   // Black on its own 24 point, outside White's home
+		p.Turn = board.Black // the turn names the loser
 		mut(&p)
 		return p
 	}
 	for _, tc := range []struct {
 		name string
-		mut  func(*Position)
+		mut  func(*board.Position)
 		want int
 	}{
-		{"plain: the loser has borne off", func(p *Position) { p.Points[23] = -14; p.Off[Black] = 1 }, 1},
-		{"gammon: nothing off, nothing back", func(p *Position) {}, 2},
-		{"backgammon: a checker on the bar", func(p *Position) { p.Points[23] = -14; p.Bar[Black] = 1 }, 3},
-		{"backgammon: a checker in the winner's home", func(p *Position) { p.Points[23] = -14; p.Points[2] = -1 }, 3},
+		{"plain: the loser has borne off", func(p *board.Position) { p.Points[23] = -14; p.Off[board.Black] = 1 }, 1},
+		{"gammon: nothing off, nothing back", func(p *board.Position) {}, 2},
+		{"backgammon: a checker on the bar", func(p *board.Position) { p.Points[23] = -14; p.Bar[board.Black] = 1 }, 3},
+		{"backgammon: a checker in the winner's home", func(p *board.Position) { p.Points[23] = -14; p.Points[2] = -1 }, 3},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p := build(tc.mut)
 			if !p.Valid() {
 				t.Fatalf("test board is not valid")
 			}
-			if got := gameValue(&p); got != tc.want {
+			if got := board.GameValue(&p); got != tc.want {
 				t.Errorf("stake %d, want %d", got, tc.want)
 			}
 			if got := terminalEquity(&p); got != -float64(tc.want) {
@@ -211,7 +212,7 @@ func TestOnePlyValueLiesWithinItsReplies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, ok := s.positionEquity(&p, 1, 0, nil, CubeCentred)
+	v, ok := s.positionEquity(&p, 1, 0, nil, board.CubeCentred)
 	if !ok {
 		t.Fatal("search failed")
 	}
@@ -234,7 +235,7 @@ func TestParallelSearchIsBitIdenticalOnePly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := make([]Candidate, MaxPlays)
+	a := make([]Candidate, board.MaxPlays)
 	pa := p
 	na, err := serial.Plays(&pa, 3, 1, a)
 	if err != nil {
@@ -249,7 +250,7 @@ func TestParallelSearchIsBitIdenticalOnePly(t *testing.T) {
 			}
 			par = par.WithWorkers(nw)
 
-			b := make([]Candidate, MaxPlays)
+			b := make([]Candidate, board.MaxPlays)
 			pb := p
 			nb, err := par.Plays(&pb, 3, 1, b)
 			if err != nil {
@@ -309,13 +310,13 @@ func BenchmarkLegalPlays(b *testing.B) {
 			b.Fatal(err)
 		}
 		dp.PlayerOnRoll = domain.White
-		p, err := FromDomain(&dp)
+		p, err := board.FromDomain(&dp)
 		if err != nil {
 			b.Fatal(err)
 		}
 		for _, d := range [][2]int{{3, 1}, {6, 5}, {6, 6}, {3, 3}} {
-			var g Generator
-			out := make([]Play, MaxPlays)
+			var g board.Generator
+			out := make([]board.Play, board.MaxPlays)
 			n := g.LegalPlays(&p, d[0], d[1], out)
 			b.Run(fmt.Sprintf("%s/%d-%d/n=%d", name, d[0], d[1], n), func(b *testing.B) {
 				b.ReportAllocs()

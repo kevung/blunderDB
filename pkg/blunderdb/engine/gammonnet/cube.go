@@ -20,71 +20,8 @@ package gammonnet
 import (
 	"math"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
-
-// CubeOwner is who may turn the cube — gn_cube.h's GnCubeOwner. A
-// disposition relative to the player on roll, never an owner id.
-type CubeOwner int
-
-const (
-	CubeCentred  CubeOwner = iota // neither side owns it; either may double
-	CubeOwned                     // the player on roll owns it
-	CubeOpponent                  // the opponent owns it; the player on roll cannot double
-)
-
-// Mirror returns the same cube seen from the other side of the table. The
-// search and any rollout must mirror ownership at every turn swap.
-func (o CubeOwner) Mirror() CubeOwner {
-	switch o {
-	case CubeOwned:
-		return CubeOpponent
-	case CubeOpponent:
-		return CubeOwned
-	default:
-		return CubeCentred
-	}
-}
-
-// The six mutually exclusive outcomes denested from the network's five
-// nested probabilities.
-const (
-	outWinSingle = iota
-	outWinGammon
-	outWinBackgammon
-	outLoseSingle
-	outLoseGammon
-	outLoseBackgammon
-	numOutcomes
-)
-
-// probsExclusive denests the five nested probabilities into six mutually
-// exclusive outcome masses — gn_infer_reference.c's gn_probs_exclusive.
-// Naive subtraction yields negative masses on real positions; they are
-// floored at zero here, once, so no use site reimplements it.
-func probsExclusive(probs *[NumOutputs]float32) [numOutcomes]float64 {
-	win := float64(probs[PWin])
-	winG := float64(probs[PWinGammon])
-	winBG := float64(probs[PWinBackgammon])
-	loseG := float64(probs[PLoseGammon])
-	loseBG := float64(probs[PLoseBackgammon])
-
-	values := [numOutcomes]float64{
-		win - winG,
-		winG - winBG,
-		winBG,
-		(1.0 - win) - loseG,
-		loseG - loseBG,
-		loseBG,
-	}
-	for i, v := range values {
-		if v < 0 {
-			values[i] = 0
-		}
-	}
-	return values
-}
 
 // CubeInputs holds what Janowski's model needs beyond the winning chance:
 // the average points won and lost, given the position. A scalar equity
@@ -98,19 +35,19 @@ type CubeInputs struct {
 // CubeInputsFromProbs fills a CubeInputs from a distribution — gn_cube_inputs.
 // A conditional expectation over zero mass (win of exactly 0 or 1) is set to
 // 1, not NaN, so a degenerate distribution does not poison callers.
-func CubeInputsFromProbs(probs *[NumOutputs]float32) CubeInputs {
-	outcomes := probsExclusive(probs)
+func CubeInputsFromProbs(probs *[board.NumOutputs]float32) CubeInputs {
+	outcomes := board.Exclusive(probs)
 
-	win := outcomes[outWinSingle] + outcomes[outWinGammon] + outcomes[outWinBackgammon]
-	lose := outcomes[outLoseSingle] + outcomes[outLoseGammon] + outcomes[outLoseBackgammon]
+	win := outcomes[board.OutWinSingle] + outcomes[board.OutWinGammon] + outcomes[board.OutWinBackgammon]
+	lose := outcomes[board.OutLoseSingle] + outcomes[board.OutLoseGammon] + outcomes[board.OutLoseBackgammon]
 
 	winPoints := 1.0
 	if win > 0.0 {
-		winPoints = (outcomes[outWinSingle] + float64(2.0*outcomes[outWinGammon]) + float64(3.0*outcomes[outWinBackgammon])) / win
+		winPoints = (outcomes[board.OutWinSingle] + float64(2.0*outcomes[board.OutWinGammon]) + float64(3.0*outcomes[board.OutWinBackgammon])) / win
 	}
 	losePoints := 1.0
 	if lose > 0.0 {
-		losePoints = (outcomes[outLoseSingle] + float64(2.0*outcomes[outLoseGammon]) + float64(3.0*outcomes[outLoseBackgammon])) / lose
+		losePoints = (outcomes[board.OutLoseSingle] + float64(2.0*outcomes[board.OutLoseGammon]) + float64(3.0*outcomes[board.OutLoseBackgammon])) / lose
 	}
 
 	return CubeInputs{Win: win, WinPoints: winPoints, LosePoints: losePoints}
@@ -126,11 +63,11 @@ func CubeInputsFromProbs(probs *[NumOutputs]float32) CubeInputs {
 // SearchConfig.CubeX at a mirrored leaf and Decide's eDT read the root's
 // coefficient, exactly as the C does: a branch-local coefficient was
 // measured negligible, and the model keeps the root's (ADR-0029).
-func DefaultEfficiency(owner CubeOwner) float64 {
+func DefaultEfficiency(owner board.CubeOwner) float64 {
 	switch owner {
-	case CubeOwned:
+	case board.CubeOwned:
 		return 0.566
-	case CubeOpponent:
+	case board.CubeOpponent:
 		return 0.687
 	default:
 		return 0.688
@@ -172,20 +109,20 @@ func segment(p, x0, y0, x1, y1 float64) float64 {
 // The tails are not plateaux (ADR-0022): above CP_live the holder plays on
 // for the gammon and the curve rises to W. Capping it at max(1, e(p)) prices
 // the retained cube at zero and makes TooGood unreachable.
-func janowskiEquity(p, w, l float64, owner CubeOwner, efficiency float64) float64 {
+func janowskiEquity(p, w, l float64, owner board.CubeOwner, efficiency float64) float64 {
 	tpLive, cpLive := livePoints(w, l)
 	dead := janowskiE(p, w, l)
 
 	var live float64
 	switch owner {
-	case CubeOwned:
+	case board.CubeOwned:
 		// (0, -L) to (CP_live, +1) to (1, +W).
 		if p <= cpLive {
 			live = segment(p, 0.0, -l, cpLive, 1.0)
 		} else {
 			live = segment(p, cpLive, 1.0, 1.0, w)
 		}
-	case CubeOpponent:
+	case board.CubeOpponent:
 		// (0, -L) to (TP_live, -1) to (1, +W).
 		if p <= tpLive {
 			live = segment(p, 0.0, -l, tpLive, -1.0)
@@ -214,13 +151,13 @@ func janowskiEquity(p, w, l float64, owner CubeOwner, efficiency float64) float6
 //
 // ok is false for an unusable input (never for one from CubeInputsFromProbs,
 // whose W and L floors keep the denominator positive).
-func TakePoint(in CubeInputs, owner CubeOwner, efficiency float64) (tp float64, ok bool) {
+func TakePoint(in CubeInputs, owner board.CubeOwner, efficiency float64) (tp float64, ok bool) {
 	w, l := in.WinPoints, in.LosePoints
 	denom := w + l + float64(efficiency/2.0)
 	if denom <= 0.0 {
 		return 0, false
 	}
-	if owner == CubeOwned {
+	if owner == board.CubeOwned {
 		return (l + 0.5 + float64(efficiency/2.0)) / denom, true
 	}
 	return (l - 0.5) / denom, true
@@ -232,124 +169,6 @@ func TakePoint(in CubeInputs, owner CubeOwner, efficiency float64) (tp float64, 
 // match score breaks that (at 2-away/4-away the leader's cube dies at 2
 // while the trailer's redouble to 4 is free), so the live curves are rebuilt
 // per stake level, as gn_cube.c does.
-
-// matchMaxAway is the away-score horizon this recursion trusts: the extent of
-// the match equity table (state.MET.GetME). Beyond it the table silently reuses
-// its last row, so such a state is refused rather than approximated.
-// gammonNet's own ceiling is 25, its table's extent.
-const matchMaxAway = engine.MaxScore
-
-// MatchState is the match context a cube decision needs.
-type MatchState struct {
-	AwayOnRoll   int  // points the player on roll still needs; >= 1
-	AwayOpponent int  // points the opponent still needs; >= 1
-	Cube         int  // cube value: 1, 2, 4, 8, ...
-	Crawford     bool // true iff the game being evaluated IS the Crawford game
-	// MET is the match equity table the state is valued with; nil is the
-	// built-in Kazaross-XG2 (ADR-0068). The evaluation cache holds network
-	// outputs only, so a searcher reused across tables never mixes them.
-	MET *engine.MET
-}
-
-// IsValid reports whether the state can be evaluated at all: positive away
-// scores within this recursion's horizon (matchMaxAway), and a cube that is
-// a power of two.
-func (s MatchState) IsValid() bool {
-	if s.AwayOnRoll < 1 || s.AwayOpponent < 1 {
-		return false
-	}
-	if s.AwayOnRoll > matchMaxAway || s.AwayOpponent > matchMaxAway {
-		return false
-	}
-	// The Crawford flag is only coherent when one away score is already 1;
-	// state.MET.GetME assumes it (unlike gn_met_after, which silently
-	// falls back to the pre-Crawford table), so anything else is refused.
-	if s.Crawford && s.AwayOnRoll != 1 && s.AwayOpponent != 1 {
-		return false
-	}
-	return s.Cube >= 1 && s.Cube&(s.Cube-1) == 0
-}
-
-// Swap returns the same state seen from the other side of the table. Cube
-// and Crawford are shared facts; only the away scores trade places.
-func (s MatchState) Swap() MatchState {
-	s.AwayOnRoll, s.AwayOpponent = s.AwayOpponent, s.AwayOnRoll
-	return s
-}
-
-// metAfter is the on-roll player's MWC if the game ends with points going to
-// one side, through the match equity table (state.MET.GetME) rather than a
-// re-ported gn_met.c. Only away scores matter, so matchTo is the larger one.
-func metAfter(state MatchState, points int, onRollWins bool) (float64, bool) {
-	if !state.IsValid() || points < 1 {
-		return 0, false
-	}
-	matchTo := state.AwayOnRoll
-	if state.AwayOpponent > matchTo {
-		matchTo = state.AwayOpponent
-	}
-	score0 := matchTo - state.AwayOnRoll
-	score1 := matchTo - state.AwayOpponent
-	fWhoWins := 0
-	if !onRollWins {
-		fWhoWins = 1
-	}
-	return state.MET.GetME(score0, score1, matchTo, 0, points, fWhoWins, state.Crawford), true
-}
-
-// matchWinningChance is the on-roll player's MWC if the cube never moves
-// again this game — gn_match_winning_chance. The C's six-outcome sum
-// `sum_i outcomes[i] * metAfter(STAKE[i]*cube, WE_WIN[i])` is exactly
-// `winMass*branchMwc(...,true) + loseMass*branchMwc(...,false)`.
-func matchWinningChance(state MatchState, probs *[NumOutputs]float32) (float64, bool) {
-	outcomes := probsExclusive(probs)
-	winMass := outcomes[outWinSingle] + outcomes[outWinGammon] + outcomes[outWinBackgammon]
-	loseMass := outcomes[outLoseSingle] + outcomes[outLoseGammon] + outcomes[outLoseBackgammon]
-
-	winMWC, ok1 := branchMwc(state, outcomes, state.Cube, true)
-	loseMWC, ok2 := branchMwc(state, outcomes, state.Cube, false)
-	if !ok1 || !ok2 {
-		return 0, false
-	}
-	// float64(x*y) bars fused multiply-add (arm64, GOAMD64=v3): levelDead
-	// rounds the same two products, and the Crawford value must equal this
-	// one to the bit.
-	return float64(winMass*winMWC) + float64(loseMass*loseMWC), true
-}
-
-// matchEquity is 2×MWC−1 — gn_match_equity (ADR-0016). ok is false only when
-// state is not IsValid().
-func matchEquity(state MatchState, probs *[NumOutputs]float32) (float64, bool) {
-	if !state.IsValid() {
-		return 0, false
-	}
-	mwc, ok := matchWinningChance(state, probs)
-	if !ok {
-		return 0, false
-	}
-	return 2*mwc - 1, true
-}
-
-// valueFromProbs is the cubeless value of a distribution from its own side:
-// money equity with no match state, 2×MWC−1 otherwise — gn_search.c's
-// value_from_probs without its cube branch (the cubeful leaf is Value,
-// ADR-0023). An invalid state values as 0, as value_from_probs does.
-func valueFromProbs(probs *[NumOutputs]float32, state *MatchState) float64 {
-	if state == nil {
-		return float64(moneyEquity(probs))
-	}
-	eq, ok := matchEquity(*state, probs)
-	if !ok {
-		return 0
-	}
-	return eq
-}
-
-// CubelessValue is valueFromProbs, exported for the race panel's
-// evaluated regime (analyst.PanelEvaluator.RaceRegime).
-func CubelessValue(probs *[NumOutputs]float32, state *MatchState) float64 {
-	return valueFromProbs(probs, state)
-}
 
 // matchLevel is one stake level of the §9 chain.
 type matchLevel struct {
@@ -363,40 +182,16 @@ type matchLevel struct {
 }
 
 // maxCubeLevels bounds the chain up to the first dead level: from cube 1,
-// seven doublings exceed matchMaxAway (64); eight always leaves room for the
+// seven doublings exceed MaxAway (64); eight always leaves room for the
 // 2c level even when c is already dead.
 const maxCubeLevels = 8
-
-// branchMwc is the MWC of one branch (win or lose) at stake, weighted by the
-// position's single/gammon/backgammon mix within it; a massless branch is a
-// plain single game.
-func branchMwc(state MatchState, outcomes [numOutcomes]float64, stake int, onRollWins bool) (float64, bool) {
-	var single, gammon, bg float64
-	if onRollWins {
-		single, gammon, bg = outcomes[outWinSingle], outcomes[outWinGammon], outcomes[outWinBackgammon]
-	} else {
-		single, gammon, bg = outcomes[outLoseSingle], outcomes[outLoseGammon], outcomes[outLoseBackgammon]
-	}
-	mass := single + gammon + bg
-
-	m1, ok1 := metAfter(state, 1*stake, onRollWins)
-	m2, ok2 := metAfter(state, 2*stake, onRollWins)
-	m3, ok3 := metAfter(state, 3*stake, onRollWins)
-	if !ok1 || !ok2 || !ok3 {
-		return 0, false
-	}
-	if mass <= 0.0 {
-		return m1, true
-	}
-	return float64((single/mass)*m1) + float64((gammon/mass)*m2) + float64((bg/mass)*m3), true
-}
 
 // levelDead is M_dead(p; k), linear between the two gammon-mix anchors, at
 // the queried p. Never cache it at the position's own p: levelSolve reads
 // it at the pieces' endpoints.
 //
 // Both products are rounded before the sum (float64 bars fusion), as in
-// matchWinningChance: a fused one would part the cubeful Crawford value from
+// MatchWinningChance: a fused one would part the cubeful Crawford value from
 // the cubeless one on arm64.
 func levelDead(lv *matchLevel, p float64) float64 {
 	return float64((1.0-p)*lv.loseAvg) + float64(p*lv.winAvg)
@@ -409,18 +204,18 @@ func levelDead(lv *matchLevel, p float64) float64 {
 //
 // Monotone non-decreasing in p, since loseAvg <= pass <= cash <= winAvg by
 // construction: levelSolve's inversion stands on it.
-func levelLive(lv *matchLevel, p float64, owner CubeOwner) float64 {
+func levelLive(lv *matchLevel, p float64, owner board.CubeOwner) float64 {
 	if lv.dead {
 		return levelDead(lv, p)
 	}
 
 	switch owner {
-	case CubeOwned:
+	case board.CubeOwned:
 		if p <= lv.cp {
 			return segment(p, 0.0, lv.loseAvg, lv.cp, lv.cash)
 		}
 		return segment(p, lv.cp, lv.cash, 1.0, lv.winAvg)
-	case CubeOpponent:
+	case board.CubeOpponent:
 		if p <= lv.tp {
 			return segment(p, 0.0, lv.loseAvg, lv.tp, lv.pass)
 		}
@@ -438,7 +233,7 @@ func levelLive(lv *matchLevel, p float64, owner CubeOwner) float64 {
 }
 
 // levelBlend is M(x) = (1-x)*M_dead + x*M_live.
-func levelBlend(lv *matchLevel, p float64, owner CubeOwner, efficiency float64) float64 {
+func levelBlend(lv *matchLevel, p float64, owner board.CubeOwner, efficiency float64) float64 {
 	return float64((1.0-efficiency)*levelDead(lv, p)) + float64(efficiency*levelLive(lv, p, owner))
 }
 
@@ -457,17 +252,17 @@ type levelSegment struct {
 // The centred order assumes tp <= cp, which holds because owning the cube is
 // worth at least the opponent owning it at the same stake; were it violated,
 // the middle piece is degenerate and levelSolve skips it.
-func levelSegments(lv *matchLevel, owner CubeOwner, segs *[3]levelSegment) int {
+func levelSegments(lv *matchLevel, owner board.CubeOwner, segs *[3]levelSegment) int {
 	if lv.dead {
 		segs[0] = levelSegment{0.0, lv.loseAvg, 1.0, lv.winAvg}
 		return 1
 	}
 	switch owner {
-	case CubeOwned:
+	case board.CubeOwned:
 		segs[0] = levelSegment{0.0, lv.loseAvg, lv.cp, lv.cash}
 		segs[1] = levelSegment{lv.cp, lv.cash, 1.0, lv.winAvg}
 		return 2
-	case CubeOpponent:
+	case board.CubeOpponent:
 		segs[0] = levelSegment{0.0, lv.loseAvg, lv.tp, lv.pass}
 		segs[1] = levelSegment{lv.tp, lv.pass, 1.0, lv.winAvg}
 		return 2
@@ -491,7 +286,7 @@ func levelSegments(lv *matchLevel, owner CubeOwner, segs *[3]levelSegment) int {
 // left bound, and a degenerate piece (x1 <= x0) is skipped. A NaN in the
 // target or the curve answers NaN rather than falling through to a plausible
 // 1.0.
-func levelSolve(lv *matchLevel, owner CubeOwner, blend, target float64) float64 {
+func levelSolve(lv *matchLevel, owner board.CubeOwner, blend, target float64) float64 {
 	var segs [3]levelSegment
 	n := levelSegments(lv, owner, &segs)
 	if math.IsNaN(target) {
@@ -532,7 +327,7 @@ func levelSolve(lv *matchLevel, owner CubeOwner, blend, target float64) float64 
 // Coupé en deux (spec §7.1) : les ancres ne dépendent que du candidat, les
 // points de rupture du niveau au-dessus ; seule la seconde moitié se met en
 // lot.
-func buildLevels(state MatchState, outcomes [numOutcomes]float64) ([maxCubeLevels]matchLevel, int) {
+func buildLevels(state board.MatchState, outcomes [board.NumOutcomes]float64) ([maxCubeLevels]matchLevel, int) {
 	var levels [maxCubeLevels]matchLevel
 	count := buildLevelAnchors(state, outcomes, &levels)
 	if count == 0 {
@@ -548,11 +343,11 @@ func buildLevels(state MatchState, outcomes [numOutcomes]float64) ([maxCubeLevel
 // La forme de la chaîne ne dépend que de state, jamais de outcomes : c'est
 // ce qui permet aux voies d'un lot de résoudre le même niveau au même moment
 // (cubeValueBatch le vérifie).
-func buildLevelAnchors(state MatchState, outcomes [numOutcomes]float64, levels *[maxCubeLevels]matchLevel) int {
+func buildLevelAnchors(state board.MatchState, outcomes [board.NumOutcomes]float64, levels *[maxCubeLevels]matchLevel) int {
 	count := 0
 	stake := state.Cube
-	if stake > matchMaxAway {
-		stake = matchMaxAway
+	if stake > board.MaxAway {
+		stake = board.MaxAway
 	}
 
 	for {
@@ -560,10 +355,10 @@ func buildLevelAnchors(state MatchState, outcomes [numOutcomes]float64, levels *
 		lv.dead = stake >= state.AwayOnRoll && stake >= state.AwayOpponent
 
 		var okLose, okWin, okPass, okCash bool
-		lv.loseAvg, okLose = branchMwc(state, outcomes, stake, false)
-		lv.winAvg, okWin = branchMwc(state, outcomes, stake, true)
-		lv.pass, okPass = metAfter(state, stake, false)
-		lv.cash, okCash = metAfter(state, stake, true)
+		lv.loseAvg, okLose = board.BranchMWC(state, outcomes, stake, false)
+		lv.winAvg, okWin = board.BranchMWC(state, outcomes, stake, true)
+		lv.pass, okPass = board.METAfter(state, stake, false)
+		lv.cash, okCash = board.METAfter(state, stake, true)
 		lv.tp = 0.0
 		lv.cp = 1.0
 		if !okLose || !okWin || !okPass || !okCash {
@@ -578,8 +373,8 @@ func buildLevelAnchors(state MatchState, outcomes [numOutcomes]float64, levels *
 			return 0
 		}
 		// Same cap on the way up: past the horizon a doubled stake buys
-		// nothing new (every payout already saturated at matchMaxAway).
-		if stake <= matchMaxAway {
+		// nothing new (every payout already saturated at MaxAway).
+		if stake <= board.MaxAway {
 			stake *= 2
 		}
 	}
@@ -590,8 +385,8 @@ func buildLevelAnchors(state MatchState, outcomes [numOutcomes]float64, levels *
 // profond, si bien que chaque inversion vise un niveau 2k déjà complet.
 func resolveLevels(levels *[maxCubeLevels]matchLevel, count int) {
 	for i := count - 2; i >= 0; i-- {
-		levels[i].tp = levelSolve(&levels[i+1], CubeOwned, -1.0, levels[i].pass)
-		levels[i].cp = levelSolve(&levels[i+1], CubeOpponent, -1.0, levels[i].cash)
+		levels[i].tp = levelSolve(&levels[i+1], board.CubeOwned, -1.0, levels[i].pass)
+		levels[i].cp = levelSolve(&levels[i+1], board.CubeOpponent, -1.0, levels[i].cash)
 	}
 }
 
@@ -602,7 +397,7 @@ func resolveLevels(levels *[maxCubeLevels]matchLevel, count int) {
 // through the redouble recursion at state's cube. Both negate between sides
 // provided the caller mirrors owner and swaps state at each ply. ok is false
 // for what cannot be valued.
-func Value(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, efficiency float64) (float64, bool) {
+func Value(probs *[board.NumOutputs]float32, owner board.CubeOwner, state *board.MatchState, efficiency float64) (float64, bool) {
 	in := CubeInputsFromProbs(probs)
 
 	if state == nil {
@@ -612,7 +407,7 @@ func Value(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, effic
 		return 0, false
 	}
 
-	outcomes := probsExclusive(probs)
+	outcomes := board.Exclusive(probs)
 	levels, count := buildLevels(*state, outcomes)
 	if count < 2 {
 		return 0, false
@@ -628,44 +423,10 @@ func Value(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, effic
 
 // ── The decision, money and match sharing one verdict table ────────────────
 
-// CubeAction is what the on-roll player should do, and what the opponent
-// should answer.
-type CubeAction int
-
-const (
-	NoDouble   CubeAction = iota
-	DoubleTake            // double, taken
-	DoublePass            // doubling wins outright: the opponent must pass
-	TooGood               // playing on is worth more than cashing
-)
-
-// Verdict applies the verdict table to (eND, eDT, eDP) on any one scale.
-// The comparison lives in race.VerdictFromEquities (ADR-0020: one shape for a
-// cube decision) because race must never import gammonnet. eps is 0: these
-// inputs are exact floats, with no uint16 quantisation to absorb.
-func Verdict(eND, eDT, eDP float64) CubeAction {
-	return cubeActionFromVerdict(race.VerdictFromEquities(eND, eDT, eDP, 0))
-}
-
-// cubeActionFromVerdict maps race.Verdict onto CubeAction, the same four
-// outcomes.
-func cubeActionFromVerdict(v race.Verdict) CubeAction {
-	switch v {
-	case race.VerdictDoubleTake:
-		return DoubleTake
-	case race.VerdictDoublePass:
-		return DoublePass
-	case race.VerdictTooGood:
-		return TooGood
-	default:
-		return NoDouble
-	}
-}
-
 // Decision is what the player on roll should do, and the numbers that
 // explain it.
 type Decision struct {
-	Action CubeAction
+	Action board.CubeAction
 	// Equity of doubling and of not doubling, on the same scale, so the
 	// caller sees the margin, not only the verdict.
 	EquityNoDouble float64
@@ -695,7 +456,7 @@ type BeaverDecision struct {
 	Enabled bool
 	// Action is the verdict with beavers on the table. DoubleTake covers both
 	// "taken" and "beavered"; Beaver tells them apart.
-	Action CubeAction
+	Action board.CubeAction
 	// EquityDouble is min(pass, take, beaver): what doubling is worth once
 	// the opponent picks his best answer.
 	EquityDouble float64
@@ -733,9 +494,9 @@ func (d Decision) UnderBeaver() Decision {
 // a double and the doubler's answer to a beaver, each a whole-cube multiple
 // of the same two Janowski curves the plain decision uses — a beaver changes
 // the stake and who holds the cube, never the model.
-func decideBeaver(in CubeInputs, owner CubeOwner, efficiency, eND float64) BeaverDecision {
-	eTheirs := janowskiEquity(in.Win, in.WinPoints, in.LosePoints, CubeOpponent, efficiency)
-	eMine := janowskiEquity(in.Win, in.WinPoints, in.LosePoints, CubeOwned, efficiency)
+func decideBeaver(in CubeInputs, owner board.CubeOwner, efficiency, eND float64) BeaverDecision {
+	eTheirs := janowskiEquity(in.Win, in.WinPoints, in.LosePoints, board.CubeOpponent, efficiency)
+	eMine := janowskiEquity(in.Win, in.WinPoints, in.LosePoints, board.CubeOwned, efficiency)
 	eDP := 1.0
 	eDT := 2.0 * eTheirs
 	eBeavered := 4.0 * eTheirs
@@ -761,13 +522,13 @@ func decideBeaver(in CubeInputs, owner CubeOwner, efficiency, eND float64) Beave
 	if eAnswer < eDP {
 		out.EquityDouble = eAnswer
 	}
-	if owner == CubeOpponent {
+	if owner == board.CubeOpponent {
 		// No double to answer: the replies would describe a move the player
 		// on roll cannot make.
-		out.Action = NoDouble
+		out.Action = board.NoDouble
 		out.Beaver, out.Raccoon = false, false
 	} else {
-		out.Action = Verdict(eND, eAnswer, eDP)
+		out.Action = board.Verdict(eND, eAnswer, eDP)
 	}
 	return out
 }
@@ -780,7 +541,7 @@ func decideBeaver(in CubeInputs, owner CubeOwner, efficiency, eND float64) Beave
 // cube in a money game: in a match the equity table already prices gammons.
 //
 // ok is false when the state is not evaluable.
-func Decide(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, efficiency float64, jacoby bool) (Decision, bool) {
+func Decide(probs *[board.NumOutputs]float32, owner board.CubeOwner, state *board.MatchState, efficiency float64, jacoby bool) (Decision, bool) {
 	return DecideEx(probs, owner, state, efficiency, jacoby, false)
 }
 
@@ -788,12 +549,12 @@ func Decide(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, effi
 // Decision.Beaver in a money game; the other fields are Decide's, computed by
 // the same code. In a match the flag has no effect: beavers are a
 // money-session rule.
-func DecideEx(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, efficiency float64, jacoby, beaver bool) (Decision, bool) {
+func DecideEx(probs *[board.NumOutputs]float32, owner board.CubeOwner, state *board.MatchState, efficiency float64, jacoby, beaver bool) (Decision, bool) {
 	in := CubeInputsFromProbs(probs)
 
 	if state == nil {
 		wND, lND := in.WinPoints, in.LosePoints
-		if jacoby && owner == CubeCentred {
+		if jacoby && owner == board.CubeCentred {
 			wND, lND = 1.0, 1.0
 		}
 
@@ -801,17 +562,17 @@ func DecideEx(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, ef
 		// owner's) efficiency, as gn_cube.c does (ADR-0029). The
 		// match branch below has the same shape.
 		eND := janowskiEquity(in.Win, wND, lND, owner, efficiency)
-		eDT := 2.0 * janowskiEquity(in.Win, in.WinPoints, in.LosePoints, CubeOpponent, efficiency)
+		eDT := 2.0 * janowskiEquity(in.Win, in.WinPoints, in.LosePoints, board.CubeOpponent, efficiency)
 		eDP := 1.0
 
 		// denom = WinPoints + LosePoints + efficiency/2 >= 2 given
 		// CubeInputsFromProbs' >= 1 floors: never refuses in practice.
-		tp, _ := TakePoint(in, CubeOwned, efficiency)
+		tp, _ := TakePoint(in, board.CubeOwned, efficiency)
 
-		action := NoDouble
-		if owner != CubeOpponent {
+		action := board.NoDouble
+		if owner != board.CubeOpponent {
 			// The verdict table presupposes doubling is an option.
-			action = Verdict(eND, eDT, eDP)
+			action = board.Verdict(eND, eDT, eDP)
 		}
 
 		dec := Decision{
@@ -832,7 +593,7 @@ func DecideEx(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, ef
 		return Decision{}, false
 	}
 
-	outcomes := probsExclusive(probs)
+	outcomes := board.Exclusive(probs)
 	// The chain: levels[0] is the current cube (the "no double" curve),
 	// levels[1] the doubled stake the opponent would own after a take.
 	// Everything deeper exists only to resolve these two.
@@ -842,7 +603,7 @@ func DecideEx(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, ef
 	}
 
 	eND := levelBlend(&levels[0], in.Win, owner, efficiency)
-	eDT := levelBlend(&levels[1], in.Win, CubeOpponent, efficiency)
+	eDT := levelBlend(&levels[1], in.Win, board.CubeOpponent, efficiency)
 	eDP := levels[0].cash
 	eDouble := math.Min(eDT, eDP)
 	if state.Crawford {
@@ -856,14 +617,14 @@ func DecideEx(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, ef
 
 	// The opponent's take point at the doubled stake, on the blended curve
 	// the decision used.
-	tp := levelSolve(&levels[1], CubeOpponent, efficiency, eDP)
+	tp := levelSolve(&levels[1], board.CubeOpponent, efficiency, eDP)
 
-	// Post-Crawford needs no special case: metAfter encodes the post-Crawford
+	// Post-Crawford needs no special case: METAfter encodes the post-Crawford
 	// table, so the trailer's double and the leader's free drop fall out of
 	// Verdict.
-	action := NoDouble
-	if !state.Crawford && owner != CubeOpponent {
-		action = Verdict(eND, eDT, eDP)
+	action := board.NoDouble
+	if !state.Crawford && owner != board.CubeOpponent {
+		action = board.Verdict(eND, eDT, eDP)
 	}
 
 	return Decision{

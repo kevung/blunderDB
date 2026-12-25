@@ -177,11 +177,11 @@ embedded beside it but no gold is built from it. The four files are the C's answ
 `v1.9.0` sources (`git archive`, vendored engine unchanged at `7184e2f`), from the published
 `.bin16` of the tag (SHA-256 checked against the release's `SHA256SUMS`). The search, cube and
 MET arithmetic did not change upstream; the batch kernel's new skip of the units a ReLU leaves
-at zero is exact, and the port carries it (`kernel.go`, `compactLiveUnits`). Margins:
+at zero is exact, and the port carries it (`engine/neural/kernel.go`, `compactLiveUnits`). Margins:
 2.384e-07 (money, 85), 1.916e-07 (match and cube, 126), 2.384e-07 (stage, 85),
 1.192e-07 (ply3, 10), 0 ties. `cube_gold.bin` is unchanged: `gn_cube.c` did not move.
 
-**The alternate network's reference.** `../reference16.bin` is the release's own
+**The alternate network's reference.** `../../../neural/testdata/reference16.bin` is the release's own
 `verify/reference16.bin`, for the default network. Upstream publishes none for the network
 beside it, so `../reference16_alternate.bin` (magic `GNRO`: the five outputs only, on the same
 feature vectors) is the C's answer, from `reference_alternate.c`:
@@ -190,7 +190,7 @@ gcc -O2 -pthread -I$GN/src -I$V/c_inference -I$V/c_engine -o refalt reference_al
     $GN/src/gn_infer_reference.c $GN/src/gn_encoding.c $GN/src/gn_rules_reference.c \
     $GN/src/gn_int8_model.c $GN/src/gn_gemm_int8.c $GN/src/gn_parallel.c \
     $V/c_inference/nn_eval.c $V/c_engine/bg_engine.c -lm
-./refalt $M/testdata/reference16.bin $M/strehl-prob5-512-512-256-256_v1.9.0_2026-11-07.bin16 \
+./refalt $M/../neural/testdata/reference16.bin $M/strehl-prob5-512-512-256-256_v1.9.0_2026-11-07.bin16 \
     $M/testdata/reference16_alternate.bin
 ```
 Run on the default network's `.bin16`, the same harness writes exactly the outputs of

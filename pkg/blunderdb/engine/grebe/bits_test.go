@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // bitCases pins the exact bits of whole decisions, one digest a case, so that a
@@ -38,7 +38,7 @@ func TestEvaluationIsBitIdenticalByKind(t *testing.T) {
 		for _, helpers := range []int{0, 7} {
 			e := newTestEvaluator(t)
 			if helpers > 0 {
-				e.SetCores(gammonnet.NewCores(helpers), false)
+				e.SetCores(cores.New(helpers), false)
 			}
 			if got := decisionBits(t, e, c.xgid, c.dice); got != c.digest {
 				t.Errorf("%s, %d helpers: digest %#x, want %#x", c.name, helpers, got, c.digest)

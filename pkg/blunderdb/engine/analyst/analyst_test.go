@@ -10,6 +10,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -50,7 +51,7 @@ func TestGammonNetAnswersAsItself(t *testing.T) {
 	beyond := opening(t, "00")
 	beyond.Score = [2]int{65, 65}
 	_, err = ev.Evaluate(beyond, nil, analyst.AtPly(0, 0, 0))
-	if !errors.Is(err, analyst.ErrNotEvaluable) || !errors.Is(err, gammonnet.ErrNotEvaluable) {
+	if !errors.Is(err, analyst.ErrNotEvaluable) || !errors.Is(err, board.ErrNotEvaluable) {
 		t.Errorf("a score beyond the table: %v, want a refusal", err)
 	}
 

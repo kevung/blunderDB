@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The reply to a double, stored the importers' way (the turned cube held by
@@ -23,7 +24,7 @@ func TestEvaluateResponseIsTheDoublersDecisionFromTheOtherSide(t *testing.T) {
 	if IsResponsePosition(&doubler) {
 		t.Fatal("the doubler's own decision is read as a reply")
 	}
-	if got := DoublerPosition(answer); got.PlayerOnRoll != doubler.PlayerOnRoll || got.Cube != doubler.Cube {
+	if got := board.DoublerPosition(answer); got.PlayerOnRoll != doubler.PlayerOnRoll || got.Cube != doubler.Cube {
 		t.Fatalf("DoublerPosition = on roll %d, cube %+v; want %d, %+v", got.PlayerOnRoll, got.Cube, doubler.PlayerOnRoll, doubler.Cube)
 	}
 

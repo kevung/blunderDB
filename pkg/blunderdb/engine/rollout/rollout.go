@@ -12,6 +12,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -72,7 +73,7 @@ type Estimate struct {
 	// take/pass position), in [0,1], nested as
 	// gammonnet's outputs are; not luck-corrected, and cubeful games end on
 	// a pass, so they are not true cubeless chances.
-	Chances [gammonnet.NumOutputs]float64 `json:"chances"`
+	Chances [board.NumOutputs]float64 `json:"chances"`
 }
 
 // Candidate is one rolled-out play, or one cube action.
@@ -158,7 +159,7 @@ type accumulator struct {
 	n       int
 	mean    float64
 	m2      float64
-	chances [gammonnet.NumOutputs]float64
+	chances [board.NumOutputs]float64
 }
 
 func (a *accumulator) add(o outcome) {
@@ -191,9 +192,9 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 	// as gammonNet evaluates it and every importer stores it.
 	answer := !hasDice(&pos) && gammonnet.IsResponsePosition(&pos)
 	if answer {
-		pos = gammonnet.DoublerPosition(pos)
+		pos = board.DoublerPosition(pos)
 	}
-	gnPos, err := gammonnet.FromDomain(&pos)
+	gnPos, err := board.FromDomain(&pos)
 	if err != nil {
 		return nil, err
 	}
@@ -201,7 +202,7 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 	if err != nil {
 		return nil, err
 	}
-	scale, ok := gammonnet.NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
 		return nil, fmt.Errorf("rollout: no equity referential at score %v", pos.Score)
 	}
@@ -225,10 +226,10 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 		t.bearoff = race.Resolve()
 	}
 	rootCube := cubeState{value: t.rootCube, owner: noOwner}
-	switch gammonnet.CubeOwnerOf(&pos) {
-	case gammonnet.CubeOwned:
+	switch board.CubeOwnerOf(&pos) {
+	case board.CubeOwned:
 		rootCube.owner = int(t.root)
-	case gammonnet.CubeOpponent:
+	case board.CubeOpponent:
 		rootCube.owner = int(1 - t.root)
 	}
 
@@ -358,7 +359,7 @@ func moveBranches(pos *domain.Position, s Settings, named []string, from []domai
 		}
 		res.PlayerOnRoll = opponent
 		res.Dice = [2]int{0, 0}
-		gp, err := gammonnet.FromDomain(&res)
+		gp, err := board.FromDomain(&res)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -374,7 +375,7 @@ func moveBranches(pos *domain.Position, s Settings, named []string, from []domai
 // game order after each batch, so the numbers never depend on Workers or
 // on which goroutine finished first. A batch interrupted by ctx is dropped
 // whole.
-func (t *table) rollAll(ctx context.Context, branches []branch, kind Kind, progress func(Progress), names []string, scale gammonnet.EquityScale) ([]accumulator, Stop, error) {
+func (t *table) rollAll(ctx context.Context, branches []branch, kind Kind, progress func(Progress), names []string, scale board.EquityScale) ([]accumulator, Stop, error) {
 	s := t.settings
 	tasks := batchGames * len(branches)
 	exec := t.exec
@@ -572,7 +573,7 @@ func jsd(a, sa, b, sb float64) float64 {
 
 // candidates reads accs, its chances turned to the answerer when the
 // rollout is of a take/pass position.
-func (t *table) candidates(names []string, accs []accumulator, scale gammonnet.EquityScale) []Candidate {
+func (t *table) candidates(names []string, accs []accumulator, scale board.EquityScale) []Candidate {
 	out := candidates(names, accs, scale)
 	if t.answer {
 		for i := range out {
@@ -584,15 +585,15 @@ func (t *table) candidates(names []string, accs []accumulator, scale gammonnet.E
 
 // turnChances reads p, nested as gammonnet's outputs, from the opponent's
 // side.
-func turnChances(p [gammonnet.NumOutputs]float64) [gammonnet.NumOutputs]float64 {
-	var q [gammonnet.NumOutputs]float64
-	q[gammonnet.PWin] = 1 - p[gammonnet.PWin]
-	q[gammonnet.PWinGammon], q[gammonnet.PLoseGammon] = p[gammonnet.PLoseGammon], p[gammonnet.PWinGammon]
-	q[gammonnet.PWinBackgammon], q[gammonnet.PLoseBackgammon] = p[gammonnet.PLoseBackgammon], p[gammonnet.PWinBackgammon]
+func turnChances(p [board.NumOutputs]float64) [board.NumOutputs]float64 {
+	var q [board.NumOutputs]float64
+	q[board.PWin] = 1 - p[board.PWin]
+	q[board.PWinGammon], q[board.PLoseGammon] = p[board.PLoseGammon], p[board.PWinGammon]
+	q[board.PWinBackgammon], q[board.PLoseBackgammon] = p[board.PLoseBackgammon], p[board.PWinBackgammon]
 	return q
 }
 
-func candidates(names []string, accs []accumulator, scale gammonnet.EquityScale) []Candidate {
+func candidates(names []string, accs []accumulator, scale board.EquityScale) []Candidate {
 	slope := scale.FromDecision(1) - scale.FromDecision(0)
 	out := make([]Candidate, len(names))
 	for i, n := range names {
@@ -648,17 +649,17 @@ func cubeResult(cs []Candidate) *CubeResult {
 	}
 	cr.NoDouble.JSD = cr.JSDDouble
 	cr.DoubleTake.JSD = cr.JSDTake
-	cr.Action = actionName(gammonnet.Verdict(nd.Equity, dt.Equity, dp.Equity))
+	cr.Action = actionName(board.Verdict(nd.Equity, dt.Equity, dp.Equity))
 	return cr
 }
 
-func actionName(a gammonnet.CubeAction) string {
+func actionName(a board.CubeAction) string {
 	switch a {
-	case gammonnet.DoubleTake:
+	case board.DoubleTake:
 		return "Double, take"
-	case gammonnet.DoublePass:
+	case board.DoublePass:
 		return "Double, pass"
-	case gammonnet.TooGood:
+	case board.TooGood:
 		return "Too good"
 	}
 	return "No double"

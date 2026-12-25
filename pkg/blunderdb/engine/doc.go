@@ -28,7 +28,7 @@
 //	                 met_kazaross_xg2.json, checksum-pinned) extended by a
 //	                 Zadeh fallback beyond it, up to MaxScore (64) away.
 //	                 GnuBGGetME is the one entry point, and the cube model
-//	                 of engine/gammonnet branches onto it rather than
+//	                 of engine/gammonnet and engine/board branch onto it rather than
 //	                 re-porting gammonNet's gn_met.c.
 //	met_table.go     MET, a table imported from a gnubg .xml file
 //	                 (ADR-0068); a nil *MET reads the built-in one.
@@ -68,9 +68,16 @@
 //	                  correction outside the table, and money cube verdicts
 //	                  that are READ or convolved, never estimated
 //	                  (ADR-0009, ADR-0012).
+//	engine/board/     the rules as the engines read them: the compact
+//	                  position, its legal plays, the match state and its
+//	                  equity scale (ADR-0019), the cube verdict.
+//	engine/neural/    the network without its weights: file format, encoding,
+//	                  kernels. Bit for bit on every platform (ADR-0024,
+//	                  ADR-0106).
+//	engine/cores/     the one budget of cores every search shares (ADR-0120).
 //	engine/gammonnet/ the neural evaluator — a Go port of gammonNet's
-//	                  encoding, network, search and cube model, about 5 500
-//	                  lines, the largest thing in this tree (ADR-0011).
+//	                  search and cube model, on top of the three above
+//	                  (ADR-0011).
 //	                  It has its own package doc; read it, and cube.go's
 //	                  header, before changing anything there. Its arithmetic
 //	                  is a contract, not an implementation detail

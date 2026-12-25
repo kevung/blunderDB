@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // shortRaceXGID is a pure race, 52 pips against 59, the player on roll
@@ -19,19 +20,19 @@ const shortRaceXGID = "XGID=-BBBBCD------------acdcbb-:0:0:-1:00:0:2:0:5:0"
 // whatever separates the two verdicts is the coefficient, not the passage
 // from probabilities to match equity.
 func TestShortRaceCubeArithmeticMatchesGnubgAtItsEfficiency(t *testing.T) {
-	var probs [NumOutputs]float32
-	probs[PWin] = 0.779
+	var probs [board.NumOutputs]float32
+	probs[board.PWin] = 0.779
 
-	s := MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 1}
-	w1, _ := metAfter(s, 1, true)
-	l1, _ := metAfter(s, 1, false)
+	s := board.MatchState{AwayOnRoll: 3, AwayOpponent: 5, Cube: 1}
+	w1, _ := board.METAfter(s, 1, true)
+	l1, _ := board.METAfter(s, 1, false)
 	norm := func(mwc float64) float64 { return 2*(mwc-l1)/(w1-l1) - 1 }
 
-	match, ok := Decide(&probs, CubeCentred, &s, 0.6, false)
+	match, ok := Decide(&probs, board.CubeCentred, &s, 0.6, false)
 	if !ok {
 		t.Fatal("3-away/5-away not evaluable")
 	}
-	money, _ := Decide(&probs, CubeCentred, nil, 0.6, false)
+	money, _ := Decide(&probs, board.CubeCentred, nil, 0.6, false)
 
 	// gnubg 1.08.003, 0-ply hint, same position: match ND +0.767 DT +0.999,
 	// money ND +0.781 DT +0.983.
@@ -77,8 +78,8 @@ func TestShortRaceTakeStaysMarginalAtThreeAwayFiveAway(t *testing.T) {
 	}
 	c := r.Cube
 	switch r.CubeAction {
-	case DoublePass:
-	case DoubleTake:
+	case board.DoublePass:
+	case board.DoubleTake:
 		if m := c.CubefulDoublePassEquity - c.CubefulDoubleTakeEquity; m > 0.1 {
 			t.Errorf("take by %.3f (DT %+.3f DP %+.3f); the known error is 0.045", m, c.CubefulDoubleTakeEquity, c.CubefulDoublePassEquity)
 		}

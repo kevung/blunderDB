@@ -44,7 +44,7 @@ const moneyEps = 1e-9
 
 // VerdictFromEquities is the one cube-decision rule (ADR-0020): given the three
 // option equities on the caller's scale — money points here, gammonNet's match
-// MWC in gammonnet.Verdict — it names the verdict, TooGood included.
+// MWC in board.Verdict — it names the verdict, TooGood included.
 //
 // eps absorbs quantisation: moneyEps for the uint16-stored table, 0 for
 // gammonNet's exact floats. It lives in race because gammonnet imports race

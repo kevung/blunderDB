@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // prefetchParent is the opening's 1-ply map: the rows a prefetch descends.
@@ -45,7 +46,7 @@ func TestPrefetcher_DescentIsTheFreshMapBitForBit(t *testing.T) {
 		ply = 1
 	}
 	cache := NewMapCache(DefaultMapCacheBytes)
-	p := NewPrefetcher(cache, "", BackgroundExec(ProcessCores(), 0), nil)
+	p := NewPrefetcher(cache, "", BackgroundExec(cores.Process(), 0), nil)
 	var mu sync.Mutex
 	held := map[[2]int]bool{}
 	<-p.Start(context.Background(), PrefetchRequest{Pos: pos, Rows: rows, Ply: ply, Focus: focus}, func(i, ply int) {
@@ -187,7 +188,7 @@ func TestPrefetcher_NewBranchCancelsTheRunningOne(t *testing.T) {
 // waiting for its tokens, runs no cell; released, it runs them all. A phase
 // cancelled while it waits runs nothing and says so.
 func TestBackgroundExec_YieldsToAClaim(t *testing.T) {
-	cores := NewCores(2)
+	cores := cores.New(2)
 	release := cores.Claim()
 	var ran atomic.Int32
 	done := make(chan error)
@@ -197,9 +198,7 @@ func TestBackgroundExec_YieldsToAClaim(t *testing.T) {
 	// Both workers are running and queued behind the claim, free tokens
 	// notwithstanding.
 	for queued := 0; queued < 2; runtime.Gosched() {
-		cores.mu.Lock()
-		queued = len(cores.waiters)
-		cores.mu.Unlock()
+		_, _, queued = cores.Counts()
 	}
 	if ran.Load() != 0 {
 		t.Fatalf("%d cells ran under a claim", ran.Load())
@@ -229,7 +228,7 @@ func TestBackgroundExec_YieldsToAClaim(t *testing.T) {
 func TestPrefetcher_PanicGoesToOnPanic(t *testing.T) {
 	pos, rows := prefetchParent(t)
 	boom := func(ctx context.Context, ply, pruneK int) CellExec {
-		exec := BackgroundExec(NewCores(2), 2)(ctx, ply, pruneK)
+		exec := BackgroundExec(cores.New(2), 2)(ctx, ply, pruneK)
 		return func(n int, cell func(int, *Searcher)) error {
 			return exec(n, func(int, *Searcher) { panic("boom") })
 		}

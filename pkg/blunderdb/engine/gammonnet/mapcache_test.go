@@ -10,6 +10,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // countingExec runs cells as LocalExec does and counts the phases it ran.
@@ -283,10 +285,10 @@ func TestMapCache_IncompletePhaseIsNotKept(t *testing.T) {
 		t.Fatalf("%d incomplete phases kept, want none", n)
 	}
 
-	stopped := refusedCell(1, 1, 0, fmt.Errorf("rank: %w", ErrCanceled))
-	declined := refusedCell(1, 1, 0, ErrNotEvaluable)
+	stopped := refusedCell(1, 1, 0, fmt.Errorf("rank: %w", cores.ErrCanceled))
+	declined := refusedCell(1, 1, 0, board.ErrNotEvaluable)
 	// A refusal that only quotes the cancellation's text is still a refusal.
-	quoting := refusedCell(1, 1, 0, fmt.Errorf("%w: %s", ErrNotEvaluable, ErrCanceled.Error()))
+	quoting := refusedCell(1, 1, 0, fmt.Errorf("%w: %s", board.ErrNotEvaluable, cores.ErrCanceled.Error()))
 	if !stopped.stopped || declined.stopped || quoting.stopped {
 		t.Fatal("a stopped search is not told from a refusal")
 	}

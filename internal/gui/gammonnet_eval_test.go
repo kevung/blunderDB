@@ -9,6 +9,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/bearoffgen/bearofftest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
@@ -291,7 +292,7 @@ func TestEvaluateGammonNetCtxStopsDeepSearch(t *testing.T) {
 	defer cancel()
 	start := time.Now()
 	_, err = a.evaluateGammonNetCtx(ctx, pos, 4, 0, 0)
-	if !gammonnet.IsCanceled(err) {
+	if !cores.IsCanceled(err) {
 		t.Fatalf("err = %v, want a cancelled search", err)
 	}
 	if elapsed := time.Since(start); elapsed > 2*time.Second {

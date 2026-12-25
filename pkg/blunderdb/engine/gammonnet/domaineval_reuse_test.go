@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // TestEvaluatePositionWithReusedSearcherIsBitIdentical is what the parallel
@@ -75,7 +76,7 @@ func TestReconfigureRefusesAnInvalidMatchState(t *testing.T) {
 	}
 	cfg := DefaultConfig(0)
 	cfg.UseMatch = true
-	cfg.Match = MatchState{AwayOnRoll: 0, AwayOpponent: 0}
+	cfg.Match = board.MatchState{AwayOnRoll: 0, AwayOpponent: 0}
 	if err := s.Reconfigure(cfg); err == nil {
 		t.Fatal("Reconfigure accepted an invalid match state, want a refusal")
 	}

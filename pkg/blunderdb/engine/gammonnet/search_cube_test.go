@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The cube in the search (ADR-0023): three things carry the port, and each
@@ -59,7 +60,7 @@ func TestTheCubeMakesTheTrailerPlayForTheGammon(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gnPos, _ := FromDomain(&pos)
+	gnPos, _ := board.FromDomain(&pos)
 	best, ok, err := s.WithWorkers(8).BestPlay(&gnPos, 6, 4)
 	if err != nil || !ok {
 		t.Fatalf("cubeless search: ok=%v err=%v", ok, err)
@@ -101,17 +102,17 @@ func topMoves(r EvalResult, n int) []string {
 // test_crawford_search_with_use_cube_is_the_cubeless_search.
 func TestCrawfordSearchWithCubeIsTheCubelessSearch(t *testing.T) {
 	for _, away := range [][2]int{{4, 1}, {1, 4}} {
-		state := MatchState{AwayOnRoll: away[0], AwayOpponent: away[1], Cube: 1, Crawford: true}
+		state := board.MatchState{AwayOnRoll: away[0], AwayOpponent: away[1], Cube: 1, Crawford: true}
 		cubeless := DefaultConfig(1)
 		cubeless.UseMatch, cubeless.Match = true, state
 		cubeful := cubeless
-		cubeful.UseCube, cubeful.CubeOwner, cubeful.CubeX = true, CubeCentred, DefaultEfficiency(CubeCentred)
+		cubeful.UseCube, cubeful.CubeOwner, cubeful.CubeX = true, board.CubeCentred, DefaultEfficiency(board.CubeCentred)
 
 		a, _ := NewSearcher(cubeless)
 		b, _ := NewSearcher(cubeful)
 		for _, roll := range [][2]int{{6, 4}, {3, 1}, {5, 2}} {
 			pos := openingAt(t, roll[0], roll[1], away[0], away[1])
-			gnPos, _ := FromDomain(&pos)
+			gnPos, _ := board.FromDomain(&pos)
 			ca, oka, _ := a.BestPlay(&gnPos, roll[0], roll[1])
 			cb, okb, _ := b.BestPlay(&gnPos, roll[0], roll[1])
 			if oka != okb || ca.Play.Result != cb.Play.Result || ca.Equity != cb.Equity {
@@ -123,12 +124,12 @@ func TestCrawfordSearchWithCubeIsTheCubelessSearch(t *testing.T) {
 }
 
 // The linearity identity at a MATCH score and at depth: the match valuation
-// is linear in the distribution, so matchEquity(Probs(pos)) must equal the
+// is linear in the distribution, so MatchEquity(Probs(pos)) must equal the
 // equity the scalar recursion assigns to pos — with the state swapped at
 // every ply on both walks. Reusing the root's state at every level shows only
 // at 2 ply at an asymmetric score, hence 4-away/2-away.
 func TestProbsMatchEquityMatchesPositionEquity(t *testing.T) {
-	state := MatchState{AwayOnRoll: 4, AwayOpponent: 2, Cube: 1}
+	state := board.MatchState{AwayOnRoll: 4, AwayOpponent: 2, Cube: 1}
 	cfg := DefaultConfig(2)
 	cfg.UseMatch, cfg.Match = true, state
 	s, err := NewSearcher(cfg)
@@ -138,20 +139,20 @@ func TestProbsMatchEquityMatchesPositionEquity(t *testing.T) {
 	s = s.WithWorkers(8)
 
 	pos := openingAt(t, 0, 0, 4, 2)
-	gnPos, _ := FromDomain(&pos)
+	gnPos, _ := board.FromDomain(&pos)
 	probs, ok := s.Probs(&gnPos)
 	if !ok {
 		t.Fatal("Probs refused")
 	}
-	fromProbs, ok := matchEquity(state, &probs)
+	fromProbs, ok := board.MatchEquity(state, &probs)
 	if !ok {
-		t.Fatal("matchEquity refused")
+		t.Fatal("MatchEquity refused")
 	}
-	want, ok := s.positionEquity(&gnPos, 2, 0, &state, CubeCentred)
+	want, ok := s.positionEquity(&gnPos, 2, 0, &state, board.CubeCentred)
 	if !ok {
 		t.Fatal("positionEquity refused")
 	}
 	if d := math.Abs(fromProbs - want); d > 1e-5 {
-		t.Errorf("2-ply at 4-away/2-away: matchEquity(Probs) = %.6f, positionEquity = %.6f (Δ %.2e): the probability walk is not swapping the score", fromProbs, want, d)
+		t.Errorf("2-ply at 4-away/2-away: MatchEquity(Probs) = %.6f, positionEquity = %.6f (Δ %.2e): the probability walk is not swapping the score", fromProbs, want, d)
 	}
 }

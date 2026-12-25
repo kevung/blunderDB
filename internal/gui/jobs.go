@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
 
@@ -55,10 +55,10 @@ type JobCores struct {
 	Total int `json:"total"`
 }
 
-func coresOf(c *gammonnet.Cores) JobCores { return JobCores{Used: c.InUse(), Total: c.Cap()} }
+func coresOf(c *cores.Cores) JobCores { return JobCores{Used: c.InUse(), Total: c.Cap()} }
 
 // JobCores returns the engine's cores in use now; jobs:cores follows them.
-func (a *App) JobCores() JobCores { return coresOf(gammonnet.ProcessCores()) }
+func (a *App) JobCores() JobCores { return coresOf(cores.Process()) }
 
 // coresEmitGap bounds the rate of jobs:cores: a search takes and gives back
 // tokens many times a second, and the panel only shows the count.
@@ -66,7 +66,7 @@ const coresEmitGap = 250 * time.Millisecond
 
 // watchCores sends the cores in use after every change of c, at most once
 // per gap, until ctx is done. It waits on the budget's signal, never polls.
-func watchCores(ctx context.Context, c *gammonnet.Cores, gap time.Duration, emit func(JobCores)) {
+func watchCores(ctx context.Context, c *cores.Cores, gap time.Duration, emit func(JobCores)) {
 	for {
 		select {
 		case <-ctx.Done():
@@ -83,7 +83,7 @@ func watchCores(ctx context.Context, c *gammonnet.Cores, gap time.Duration, emit
 }
 
 func (a *App) watchJobCores(ctx context.Context) {
-	watchCores(ctx, gammonnet.ProcessCores(), coresEmitGap, func(c JobCores) { a.emitBatch(jobsCoresEvent, c) })
+	watchCores(ctx, cores.Process(), coresEmitGap, func(c JobCores) { a.emitBatch(jobsCoresEvent, c) })
 }
 
 // beginVisibleComputation marks a computation whose result is on screen —
@@ -93,7 +93,7 @@ func (a *App) watchJobCores(ctx context.Context) {
 // roll to lend it their cores (Cores.Claim).
 func (a *App) beginVisibleComputation() (end func()) {
 	exit := a.jobs.EnterVisible()
-	release := gammonnet.ProcessCores().Claim()
+	release := cores.Process().Claim()
 	return func() {
 		release()
 		exit()

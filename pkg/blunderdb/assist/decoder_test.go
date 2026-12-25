@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // sideBySide is EachFunc on every core.
-var sideBySide = OnCores(gammonnet.ProcessCores())
+var sideBySide = OnCores(cores.Process())
 
 type oracle struct {
 	H, C1  int

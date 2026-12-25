@@ -9,6 +9,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
@@ -86,7 +88,7 @@ type grebeEvaluator struct {
 func (g *grebeEvaluator) checkpoint() error {
 	select {
 	case <-g.done:
-		return gammonnet.ErrCanceled
+		return cores.ErrCanceled
 	default:
 	}
 	if g.yields {
@@ -109,7 +111,7 @@ func (g *grebeEvaluator) Evaluate(pos domain.Position, _ *engine.MET, s Settings
 	case domain.IsResponsePosition(&pos):
 		// The doubler's decision the answer is judged by, its chances turned
 		// to the answerer, as gammonNet stores it.
-		v, err := g.cube(gammonnet.DoublerPosition(pos), tier)
+		v, err := g.cube(board.DoublerPosition(pos), tier)
 		if err != nil {
 			return Verdict{}, err
 		}
@@ -219,7 +221,7 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 	if err != nil {
 		return Verdict{}, notEvaluable(err)
 	}
-	scale, ok := gammonnet.NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
 		return Verdict{}, refuse("", "Grebe: no equity referential at score %v", pos.Score)
 	}
@@ -230,7 +232,7 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, er
 	}
 	noDouble, take, pass := float64(d.NoDouble), float64(d.DoubleTake), float64(d.DoublePass)
 	facts := chancesOf(d.Probs)
-	probs := [gammonnet.NumOutputs]float32(d.Probs)
+	probs := [board.NumOutputs]float32(d.Probs)
 	cubelessNoDouble, cubelessDouble := scale.CubelessEquities(&probs, state)
 	facts.CubelessEquity = cubelessNoDouble
 	// The opponent beavers exactly when the doubled cube is worth less than

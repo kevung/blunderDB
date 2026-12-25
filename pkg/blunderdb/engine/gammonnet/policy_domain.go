@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The policy's domain edge (ADR-0011): a domain.Position in, a
@@ -16,7 +17,7 @@ import (
 // For PendingTake pos is the doubler's, on roll before the double — the cube
 // at its value before the turn. resign is PendingResign's offered value.
 func PolicyDecisionFromDomain(pos *domain.Position, pending Pending, resign int) (PolicyDecision, error) {
-	gp, err := FromDomain(pos)
+	gp, err := board.FromDomain(pos)
 	if err != nil {
 		return PolicyDecision{}, err
 	}
@@ -24,7 +25,7 @@ func PolicyDecisionFromDomain(pos *domain.Position, pending Pending, resign int)
 		Position:    gp,
 		Pending:     pending,
 		Cube:        1 << uint(pos.Cube.Value),
-		CubeOwner:   CubeOwnerOf(pos),
+		CubeOwner:   board.CubeOwnerOf(pos),
 		ResignValue: resign,
 	}
 	if pending == PendingMove {
@@ -34,9 +35,9 @@ func PolicyDecisionFromDomain(pos *domain.Position, pending Pending, resign int)
 		d.Jacoby = pos.HasJacoby != 0
 		return d, nil
 	}
-	state, ok := MatchStateFromPosition(pos)
+	state, ok := board.MatchStateFromPosition(pos)
 	if !ok {
-		return PolicyDecision{}, fmt.Errorf("%w: match score %v", ErrNotEvaluable, pos.Score)
+		return PolicyDecision{}, fmt.Errorf("%w: match score %v", errNotEvaluable, pos.Score)
 	}
 	d.UseMatch = true
 	d.AwayOnRoll, d.AwayOpponent, d.Crawford = state.AwayOnRoll, state.AwayOpponent, state.Crawford
@@ -46,7 +47,7 @@ func PolicyDecisionFromDomain(pos *domain.Position, pending Pending, resign int)
 // PolicyPlaySteps is play, a play the policy chose on pos, as the domain's
 // steps: the legal play of pos that reaches the same board. A play that
 // reaches none is an error, never a guessed move.
-func PolicyPlaySteps(pos *domain.Position, play *Play) ([]domain.CheckerStep, error) {
+func PolicyPlaySteps(pos *domain.Position, play *board.Play) ([]domain.CheckerStep, error) {
 	if play.NumMoves == 0 {
 		return nil, nil
 	}
@@ -57,7 +58,7 @@ func PolicyPlaySteps(pos *domain.Position, play *Play) ([]domain.CheckerStep, er
 	for _, legal := range domain.LegalMoves(pos) {
 		res := legal.Result
 		res.PlayerOnRoll = opponent // Play.Result already has the turn passed
-		g, err := FromDomain(&res)
+		g, err := board.FromDomain(&res)
 		if err == nil && g == play.Result {
 			return legal.Steps, nil
 		}

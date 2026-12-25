@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // allDanceXGID: the player on roll is on the bar against a closed board.
@@ -35,7 +36,7 @@ func parentEquity(t *testing.T, pos domain.Position, depth int) float64 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gn, err := FromDomain(&pos)
+	gn, err := board.FromDomain(&pos)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +44,7 @@ func parentEquity(t *testing.T, pos domain.Position, depth int) float64 {
 	if !ok {
 		t.Fatal("positionEquity failed")
 	}
-	scale, _ := NewEquityScale(state)
+	scale, _ := board.NewEquityScale(state)
 	return scale.FromSearch(v)
 }
 
@@ -202,11 +203,11 @@ func TestLosesMarket(t *testing.T) {
 		dec  Decision
 		want bool
 	}{
-		{"double/pass", Decision{Action: DoublePass}, true},
-		{"too good, pass", Decision{Action: TooGood, EquityDoubleTake: 1.4, EquityDoublePass: 1}, true},
-		{"too good, take", Decision{Action: TooGood, EquityDoubleTake: 0.9, EquityDoublePass: 1}, false},
-		{"double/take", Decision{Action: DoubleTake}, false},
-		{"no double", Decision{Action: NoDouble}, false},
+		{"double/pass", Decision{Action: board.DoublePass}, true},
+		{"too good, pass", Decision{Action: board.TooGood, EquityDoubleTake: 1.4, EquityDoublePass: 1}, true},
+		{"too good, take", Decision{Action: board.TooGood, EquityDoubleTake: 0.9, EquityDoublePass: 1}, false},
+		{"double/take", Decision{Action: board.DoubleTake}, false},
+		{"no double", Decision{Action: board.NoDouble}, false},
 	} {
 		if got := losesMarket(c.dec); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
@@ -234,7 +235,7 @@ func TestRollMap_TwoPlyAverageIsThreePlyWithTheTwoPlyConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gn, err := FromDomain(&pos)
+	gn, err := board.FromDomain(&pos)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -242,7 +243,7 @@ func TestRollMap_TwoPlyAverageIsThreePlyWithTheTwoPlyConfig(t *testing.T) {
 	if !ok {
 		t.Fatal("positionEquity failed")
 	}
-	scale, _ := NewEquityScale(state)
+	scale, _ := board.NewEquityScale(state)
 	if want := scale.FromSearch(v); math.Abs(m.Average-want) > 1e-9 {
 		t.Fatalf("2-ply average %.12f, 3-ply search with the 2-ply config %.12f", m.Average, want)
 	}

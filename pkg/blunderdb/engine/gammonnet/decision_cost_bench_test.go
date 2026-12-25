@@ -5,6 +5,9 @@ package gammonnet
 import (
 	"os"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // BenchmarkDecision2PlyCorpus prices one canonical 2-ply "normal" decision
@@ -26,7 +29,7 @@ func BenchmarkDecision2PlyCorpusAlternate(b *testing.B) {
 }
 
 // benchDecision2PlyCorpus runs the corpus over net, the default network when nil.
-func benchDecision2PlyCorpus(b *testing.B, net *Network) {
+func benchDecision2PlyCorpus(b *testing.B, net *neural.Network) {
 	if testing.Short() {
 		b.Skip("a 2-ply decision costs a fraction of a second")
 	}
@@ -43,7 +46,7 @@ func benchDecision2PlyCorpus(b *testing.B, net *Network) {
 	if len(cases) == 0 {
 		b.Fatal("no 2-ply case in the corpus")
 	}
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

@@ -9,6 +9,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The cube matrix: the cube verdict of one position at every away × away
@@ -142,7 +143,7 @@ func computeCubeMatrix(ctx context.Context, pos domain.Position, met *engine.MET
 	// Pre-roll, like every cube decision: the dice on the position are not
 	// part of the question.
 	pos.Dice = [2]int{0, 0}
-	if _, err := FromDomain(&pos); err != nil {
+	if _, err := board.FromDomain(&pos); err != nil {
 		return CubeMatrix{}, err
 	}
 
@@ -203,7 +204,7 @@ func cubeMatrixCell(pos domain.Position, met *engine.MET, awayOnRoll, awayOppone
 	// A take/pass position is the doubler's decision, as the Eval panel reads
 	// it (evaluateResponse): the cell is the doubler's, on the answerer's axes.
 	if IsResponsePosition(&pos) {
-		cell := cubeMatrixCell(DoublerPosition(pos), met, awayOpponent, awayOnRoll, searcher, ply, pruneK)
+		cell := cubeMatrixCell(board.DoublerPosition(pos), met, awayOpponent, awayOnRoll, searcher, ply, pruneK)
 		cell.AwayOnRoll, cell.AwayOpponent = awayOnRoll, awayOpponent
 		return cell
 	}
@@ -224,12 +225,12 @@ func cubeMatrixCell(pos domain.Position, met *engine.MET, awayOnRoll, awayOppone
 		cell.Refused, cell.Reason = true, err.Error()
 		return cell
 	}
-	scale, ok := NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
 		cell.Refused, cell.Reason = true, "no equity referential at this score"
 		return cell
 	}
-	gnPos, err := FromDomain(&at)
+	gnPos, err := board.FromDomain(&at)
 	if err != nil {
 		cell.Refused, cell.Reason = true, err.Error()
 		return cell
@@ -297,13 +298,13 @@ func scoreForCell(playerOnRoll, awayOnRoll, awayOpponent int) [2]int {
 // VerdictDMP marks the double match point cell, where the cube has no value.
 const VerdictDMP = "dmp"
 
-func cubeVerdictToken(a CubeAction) string {
+func cubeVerdictToken(a board.CubeAction) string {
 	switch a {
-	case DoubleTake:
+	case board.DoubleTake:
 		return "double_take"
-	case DoublePass:
+	case board.DoublePass:
 		return "double_pass"
-	case TooGood:
+	case board.TooGood:
 		return "too_good"
 	default:
 		return "no_double"

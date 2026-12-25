@@ -7,6 +7,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -104,7 +105,7 @@ func (a *App) CancelRollMapPrefetch() {
 
 func (a *App) rollMapPrefetcher() *gammonnet.Prefetcher {
 	a.gnPrefetchOnce.Do(func() {
-		a.gnPrefetch = gammonnet.NewPrefetcher(gammonnet.Maps(), "", gammonnet.BackgroundExec(gammonnet.ProcessCores(), 0),
+		a.gnPrefetch = gammonnet.NewPrefetcher(gammonnet.Maps(), "", gammonnet.BackgroundExec(cores.Process(), 0),
 			func(r any) { reportPanic(a.ctx, "gammonNet roll map prefetch", r) })
 	})
 	return a.gnPrefetch

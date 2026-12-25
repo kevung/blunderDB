@@ -13,7 +13,8 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	gnboard "github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 func mustPosition(t testing.TB, xgid string) (Position, domain.Position) {
@@ -35,15 +36,15 @@ func TestEncodingIsGammonnets(t *testing.T) {
 	for _, a := range readLines[wireAnswer](t, "recorded.jsonl.gz") {
 		p, dp := mustPosition(t, a.XGID)
 		for side := range 2 {
-			g, err := gammonnet.FromDomain(&dp)
+			g, err := gnboard.FromDomain(&dp)
 			if err != nil {
 				t.Fatal(err)
 			}
 			if side == foe {
 				g.Turn = 1 - g.Turn
 			}
-			var want, got [gammonnet.NumFeatures]float32
-			if !gammonnet.Encode(&g, &want) {
+			var want, got [neural.NumFeatures]float32
+			if !neural.Encode(&g, &want) {
 				t.Fatalf("%s: refused", a.XGID)
 			}
 			if encode(&p.board, side, &got); got != want {
@@ -414,8 +415,8 @@ func TestMETGoesOnAsGammonNets(t *testing.T) {
 	for my := 2; my <= maxAway; my++ {
 		for opp := 2; opp <= maxAway; opp++ {
 			s := matchScore{my: my, opp: opp}
-			state := gammonnet.MatchState{AwayOnRoll: my, AwayOpponent: opp, Cube: 1}
-			scale, ok := gammonnet.NewEquityScale(&state)
+			state := gnboard.MatchState{AwayOnRoll: my, AwayOpponent: opp, Cube: 1}
+			scale, ok := gnboard.NewEquityScale(&state)
 			if !ok || !s.apart(1) {
 				continue
 			}

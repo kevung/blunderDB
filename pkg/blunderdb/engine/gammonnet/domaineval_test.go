@@ -10,6 +10,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // TestEvaluateMovesSetsEquityError: evaluateMoves fills EquityError as
@@ -270,7 +271,7 @@ func TestTooGoodOnAContactPosition(t *testing.T) {
 		t.Fatal("expected a cube decision for a no-dice position")
 	}
 
-	if res.CubeAction != TooGood {
+	if res.CubeAction != board.TooGood {
 		t.Errorf("action = %v, want TooGood (ND %+.4f, DT %+.4f, DP %+.4f) — "+
 			"gnubg 2-ply and XG both say too good here",
 			res.CubeAction, cube.CubefulNoDoubleEquity,
@@ -373,7 +374,7 @@ func notationForCandidateNaive(c *Candidate, legal []domain.LegalPlay, opponent 
 	for _, play := range legal {
 		res := play.Result
 		res.PlayerOnRoll = opponent
-		gresult, err := FromDomain(&res)
+		gresult, err := board.FromDomain(&res)
 		if err != nil {
 			continue
 		}
@@ -386,14 +387,14 @@ func notationForCandidateNaive(c *Candidate, legal []domain.LegalPlay, opponent 
 
 // notationBenchFixture ranks the plays of a position with many of them and
 // returns everything the notation phase needs.
-func notationBenchFixture(tb testing.TB) ([]Candidate, []domain.LegalPlay, map[Position]string, int) {
+func notationBenchFixture(tb testing.TB) ([]Candidate, []domain.LegalPlay, map[board.Position]string, int) {
 	dp, err := domain.DecodeXGID(openingXGID)
 	if err != nil {
 		tb.Fatal(err)
 	}
 	dp.PlayerOnRoll = domain.White
 	dp.Dice = [2]int{3, 3}
-	p, err := FromDomain(&dp)
+	p, err := board.FromDomain(&dp)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -401,7 +402,7 @@ func notationBenchFixture(tb testing.TB) ([]Candidate, []domain.LegalPlay, map[P
 	if err != nil {
 		tb.Fatal(err)
 	}
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	n, err := s.Plays(&p, 3, 3, out)
 	if err != nil || n == 0 {
 		tb.Fatalf("no plays: %v", err)
@@ -464,11 +465,11 @@ func TestCrawfordAtDoubleMatchPoint(t *testing.T) {
 	pos.Dice = [2]int{0, 0}
 	pos.Score = [2]int{1, 1}
 
-	state, ok := MatchStateFromPosition(&pos)
+	state, ok := board.MatchStateFromPosition(&pos)
 	if !ok {
 		t.Fatal("[1,1] refused by MatchStateFromPosition")
 	}
-	if want := (MatchState{AwayOnRoll: 1, AwayOpponent: 1, Cube: 1, Crawford: true}); state != want {
+	if want := (board.MatchState{AwayOnRoll: 1, AwayOpponent: 1, Cube: 1, Crawford: true}); state != want {
 		t.Fatalf("[1,1] decoded as %+v, want %+v", state, want)
 	}
 
@@ -479,7 +480,7 @@ func TestCrawfordAtDoubleMatchPoint(t *testing.T) {
 	if res.Cube == nil || res.PreRoll == nil {
 		t.Fatal("[1,1]: no cube decision or no pre-roll facts")
 	}
-	if res.CubeAction != NoDouble {
+	if res.CubeAction != board.NoDouble {
 		t.Errorf("[1,1]: action %v, want NoDouble — there is no cube in the Crawford game", res.CubeAction)
 	}
 	if res.Cube.BestCubeAction != "No Double" {
@@ -502,17 +503,17 @@ func TestCrawfordAtDoubleMatchPoint(t *testing.T) {
 	}
 
 	// Directly on the model, without the search: same three facts.
-	probs := [NumOutputs]float32{0.55, 0.15, 0.02, 0.1, 0.01}
-	dec, ok := Decide(&probs, CubeCentred, &state, DefaultEfficiency(CubeCentred), false)
+	probs := [board.NumOutputs]float32{0.55, 0.15, 0.02, 0.1, 0.01}
+	dec, ok := Decide(&probs, board.CubeCentred, &state, DefaultEfficiency(board.CubeCentred), false)
 	if !ok {
 		t.Fatal("Decide refused DMP")
 	}
-	if dec.Action != NoDouble || dec.EquityDouble != dec.EquityNoDouble || dec.EquityDoubleTake != dec.EquityNoDouble {
+	if dec.Action != board.NoDouble || dec.EquityDouble != dec.EquityNoDouble || dec.EquityDoubleTake != dec.EquityNoDouble {
 		t.Errorf("Decide at DMP: %+v", dec)
 	}
 	// Every stake is the match at DMP, so the MWC is the win probability
 	// itself, on any gammon mix.
-	if math.Abs(dec.EquityNoDouble-float64(probs[PWin])) > 1e-6 {
-		t.Errorf("DMP no-double MWC %v, want the win probability %v", dec.EquityNoDouble, probs[PWin])
+	if math.Abs(dec.EquityNoDouble-float64(probs[board.PWin])) > 1e-6 {
+		t.Errorf("DMP no-double MWC %v, want the win probability %v", dec.EquityNoDouble, probs[board.PWin])
 	}
 }

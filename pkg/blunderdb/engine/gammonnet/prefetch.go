@@ -6,6 +6,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // Descending a roll — the map of the opponent's replies to a roll's best
@@ -210,7 +211,7 @@ func (p *Prefetcher) run(ctx context.Context, req PrefetchRequest, onChild Prefe
 // worker whose searcher cannot be built runs nothing and the phase returns
 // why; a panic in a worker is raised again on the caller's goroutine, once
 // the others have stopped.
-func BackgroundExec(cores *Cores, workers int) PrefetchExec {
+func BackgroundExec(cores *cores.Cores, workers int) PrefetchExec {
 	if workers <= 0 {
 		workers = max(cores.Cap(), 1)
 	}

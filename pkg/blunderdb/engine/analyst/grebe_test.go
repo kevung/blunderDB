@@ -13,6 +13,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/bearoffgen/bearofftest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
@@ -109,7 +110,7 @@ func TestGrebeSmart(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ev, err := smart.NewEvaluator(analyst.Budget{Cores: gammonnet.NewCores(4)})
+	ev, err := smart.NewEvaluator(analyst.Budget{Cores: cores.New(4)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -448,15 +449,15 @@ func TestGrebeYieldsAndCancels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cores := analyst.ProcessCores()
+	budget := analyst.ProcessCores()
 	for _, cancelled := range []bool{true, false} {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		held, err := cores.HoldBackground(ctx)
+		held, err := budget.HoldBackground(ctx)
 		if err != nil {
 			t.Fatal(err)
 		}
-		lift := cores.Claim()
+		lift := budget.Claim()
 		ev := grebeEvaluator(t, analyst.Budget{Yields: true})
 		unbind := ev.Bind(ctx)
 		type answer struct {
@@ -475,7 +476,7 @@ func TestGrebeYieldsAndCancels(t *testing.T) {
 		}
 		if cancelled {
 			cancel()
-			if a := <-done; !analyst.IsCanceled(a.err) || !errors.Is(a.err, gammonnet.ErrCanceled) {
+			if a := <-done; !analyst.IsCanceled(a.err) || !errors.Is(a.err, cores.ErrCanceled) {
 				t.Errorf("cancelled while parked: %v", a.err)
 			}
 			lift()

@@ -15,16 +15,16 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
 // Cores is the budget of cores every engine shares: a batch of one engine and
 // the live panel of another must not oversubscribe the machine together.
-type Cores = gammonnet.Cores
+type Cores = cores.Cores
 
 // ProcessCores is the process's one budget.
-func ProcessCores() *Cores { return gammonnet.ProcessCores() }
+func ProcessCores() *Cores { return cores.Process() }
 
 // ErrNotEvaluable marks a position the engine declines to answer for, as
 // opposed to a malformed position or a breakage: a refusal is an answer

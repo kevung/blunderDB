@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -123,7 +124,7 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 					return
 				}
 				id := ids[i]
-				release, err := gammonnet.ProcessCores().HoldBackground(ctx)
+				release, err := cores.Process().HoldBackground(ctx)
 				if err != nil {
 					return
 				}
@@ -170,6 +171,6 @@ func newYieldingBatchSearcher(ctx context.Context, ply, pruneK int) (searcher *g
 		return nil, nil, err
 	}
 	unbind = searcher.BindContext(ctx)
-	searcher.YieldsTo(gammonnet.ProcessCores())
+	searcher.YieldsTo(cores.Process())
 	return searcher, unbind, nil
 }

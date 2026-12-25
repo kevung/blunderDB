@@ -9,6 +9,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -87,7 +88,7 @@ func TestAnalyzeMissingWithGammonNetScoresTakesAndPassesAsReplies(t *testing.T) 
 			t.Fatalf("move %d (%s): stored with cube %+v, want the turned cube held by no one", i, mv.action, answer.Cube)
 		}
 		// Positions are stored with the player on roll as 0.
-		rebuilt := gammonnet.DoublerPosition(answer)
+		rebuilt := board.DoublerPosition(answer)
 		rebuilt = rebuilt.NormalizeForStorage()
 		if !sameCheckers(rebuilt.Board, doubler.Board) || rebuilt.Cube != doubler.Cube || rebuilt.PlayerOnRoll != doubler.PlayerOnRoll || rebuilt.Score != doubler.Score {
 			t.Fatalf("move %d: the rebuilt doubler position differs from the double's", i)

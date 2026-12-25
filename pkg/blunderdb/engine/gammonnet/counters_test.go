@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // Les compteurs (Counters, BatchFill, CubeValuations, ResetCounters) et
@@ -15,14 +17,14 @@ import (
 //
 // Ce test tourne toujours et coûte une recherche 0-ply.
 
-func countersTestSearcher(t *testing.T, workers int) (*Searcher, Position) {
+func countersTestSearcher(t *testing.T, workers int) (*Searcher, board.Position) {
 	t.Helper()
 	dp, err := domain.DecodeXGID(openingXGID)
 	if err != nil {
 		t.Fatalf("DecodeXGID: %v", err)
 	}
 	dp.PlayerOnRoll = domain.White
-	p, err := FromDomain(&dp)
+	p, err := board.FromDomain(&dp)
 	if err != nil {
 		t.Fatalf("FromDomain: %v", err)
 	}
@@ -62,9 +64,9 @@ func TestSearcherCountersCountAndReset(t *testing.T) {
 	if filled == 0 || slotted < filled {
 		t.Fatalf("remplissage de lot incohérent: %d remplies pour %d voies", filled, slotted)
 	}
-	if slotted%uint64(EvalBatchWidth) != 0 {
+	if slotted%uint64(neural.EvalBatchWidth) != 0 {
 		t.Errorf("les voies réservées (%d) ne sont pas un multiple de la largeur de lot (%d)",
-			slotted, EvalBatchWidth)
+			slotted, neural.EvalBatchWidth)
 	}
 
 	// Une seconde recherche identique n'évalue plus rien de neuf : le cache

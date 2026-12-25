@@ -8,11 +8,12 @@
 # tarball build).
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
-# engine/gammonnet runs 2-ply searches in its tests: fine natively, but the
-# race detector's slowdown pushes it past any sane timeout, so it runs on its
+# engine/gammonnet runs 2-ply searches in its tests, engine/neural and
+# engine/board sweep whole kernels and move lists: fine natively, but the race
+# detector's slowdown pushes them past any sane timeout, so they run on their
 # own without -race — the same split as the CI `test` job.
-GAMMONNET := ./pkg/blunderdb/engine/gammonnet/
-GO_PKGS_RACE = $(shell go list ./... | grep -v '/pkg/blunderdb/engine/gammonnet$$' | grep -v node_modules)
+GAMMONNET := ./pkg/blunderdb/engine/gammonnet/ ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/
+GO_PKGS_RACE = $(shell go list ./... | grep -v -E '/pkg/blunderdb/engine/(gammonnet|neural|board)$$' | grep -v node_modules)
 
 # Tracked Go files gofmt itself has an opinion on (skip the generated
 # frontend/wailsjs and the frontend/dist stub — neither is Go anyway, but

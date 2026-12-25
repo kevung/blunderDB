@@ -6,6 +6,9 @@ import (
 	"context"
 	"testing"
 	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // A bound context that never fires changes nothing, bit for bit, serial and
@@ -24,7 +27,7 @@ func TestBindContextLeavesResultUnchanged(t *testing.T) {
 		}
 		bound = bound.WithWorkers(workers)
 
-		want := make([]Candidate, MaxPlays)
+		want := make([]Candidate, board.MaxPlays)
 		nw, err := ref.Plays(&pos, 3, 1, want)
 		if err != nil {
 			t.Fatal(err)
@@ -35,7 +38,7 @@ func TestBindContextLeavesResultUnchanged(t *testing.T) {
 		}
 
 		release := bound.BindContext(context.Background())
-		got := make([]Candidate, MaxPlays)
+		got := make([]Candidate, board.MaxPlays)
 		ng, err := bound.Plays(&pos, 3, 1, got)
 		gotProbs, okp := bound.Probs(&pos)
 		release()
@@ -66,8 +69,8 @@ func TestBindContextAlreadyCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	release := s.BindContext(ctx)
-	_, err = s.Plays(&pos, 3, 1, make([]Candidate, MaxPlays))
-	if !IsCanceled(err) {
+	_, err = s.Plays(&pos, 3, 1, make([]Candidate, board.MaxPlays))
+	if !cores.IsCanceled(err) {
 		t.Fatalf("Plays: %v, want ErrCanceled", err)
 	}
 	if _, ok := s.Probs(&pos); ok {
@@ -77,7 +80,7 @@ func TestBindContextAlreadyCanceled(t *testing.T) {
 
 	// Released, the searcher searches again, and a late cancel of the old
 	// binding cannot reach the next one.
-	if _, err := s.Plays(&pos, 3, 1, make([]Candidate, MaxPlays)); err != nil {
+	if _, err := s.Plays(&pos, 3, 1, make([]Candidate, board.MaxPlays)); err != nil {
 		t.Fatalf("after release: %v", err)
 	}
 }
@@ -97,11 +100,11 @@ func TestBindContextStopsDeepSearch(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 		release := s.BindContext(ctx)
 		start := time.Now()
-		_, err = s.Plays(&pos, 3, 1, make([]Candidate, MaxPlays))
+		_, err = s.Plays(&pos, 3, 1, make([]Candidate, board.MaxPlays))
 		elapsed := time.Since(start)
 		release()
 		cancel()
-		if !IsCanceled(err) {
+		if !cores.IsCanceled(err) {
 			t.Fatalf("workers=%d: %v, want ErrCanceled", workers, err)
 		}
 		if elapsed > 2*time.Second {
@@ -124,7 +127,7 @@ func TestSearcherReusedAfterCancelMatchesFresh(t *testing.T) {
 			t.Fatal(err)
 		}
 		fresh = fresh.WithWorkers(workers)
-		want := make([]Candidate, MaxPlays)
+		want := make([]Candidate, board.MaxPlays)
 		nw, err := fresh.Plays(&pos, 6, 4, want)
 		if err != nil {
 			t.Fatal(err)
@@ -143,12 +146,12 @@ func TestSearcherReusedAfterCancelMatchesFresh(t *testing.T) {
 
 			ctx, cancel := context.WithTimeout(context.Background(), delay)
 			release := s.BindContext(ctx)
-			_, _ = s.Plays(&pos, 6, 4, make([]Candidate, MaxPlays))
+			_, _ = s.Plays(&pos, 6, 4, make([]Candidate, board.MaxPlays))
 			_, _ = s.Probs(&pos)
 			release()
 			cancel()
 
-			got := make([]Candidate, MaxPlays)
+			got := make([]Candidate, board.MaxPlays)
 			ng, err := s.Plays(&pos, 6, 4, got)
 			if err != nil {
 				t.Fatalf("workers=%d delay=%v: reuse: %v", workers, delay, err)

@@ -1,13 +1,14 @@
 package gammonnet
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 )
 
 // EngineVersion is the AnalysisEngine string every gammonNet-produced
@@ -17,17 +18,15 @@ import (
 // stored row as a whole. Depth belongs in AnalysisDepth, never here.
 //
 // The tag fixes the weights (NetworkName, the tag's default network, in
-// float16, embedded by network.go) together with the search, the "normal" level's filter triplet,
+// float16, embedded by embedded.go) together with the search, the "normal" level's filter triplet,
 // the cube model and the MET this file ports; a change to any of them moves
 // stored results, so every row analysed under an earlier label is stale
 // (analyze --stale). The gold files are built from the same tag.
 const EngineVersion = "gammonNet v1.9.0"
 
-// ErrNotEvaluable marks a position this build declines to answer for (a
-// score beyond the MET's horizon, a cube decision the model refuses), as
-// opposed to a malformed position or an engine failure: ADR-0019 rule 4 has
-// the panel name a refusal.
-var ErrNotEvaluable = errors.New("gammonnet: not evaluable")
+// errNotEvaluable is this engine's own ErrNotEvaluable: a cube decision the
+// model refuses, a state it cannot value.
+var errNotEvaluable = fmt.Errorf("gammonnet: %w", board.ErrNotEvaluable)
 
 // EvalResult is what evaluating a domain.Position through gammonNet
 // produces: candidate moves when dice are set, a cube decision otherwise,
@@ -47,7 +46,7 @@ type EvalResult struct {
 	// Cube.BestCubeAction (ADR-0019 rule 6), so a reader gets it in their own
 	// language. It never reaches a domain type. Meaningful only when Cube is
 	// non-nil.
-	CubeAction CubeAction
+	CubeAction board.CubeAction
 }
 
 // PreRollFacts is EvalResult's pre-roll fact vector — see its doc comment.
@@ -61,24 +60,17 @@ type PreRollFacts struct {
 	CubelessEquity           float64
 }
 
-// CubeOwnerOf is pos's cube as the player on roll sees it — the one
-// translation from domain.Cube.Owner to CubeOwner.
-func CubeOwnerOf(pos *domain.Position) CubeOwner {
-	switch pos.Cube.Owner {
-	case pos.PlayerOnRoll:
-		return CubeOwned
-	case domain.None:
-		return CubeCentred
-	default:
-		return CubeOpponent
-	}
-}
-
 // IsMoneyPosition reports whether pos is unscored — both away scores at the
 // -1 sentinel (CONTEXT.md). It is the one "money or match" predicate; a
 // single -1 is malformed, which ConfigForPosition names.
 func IsMoneyPosition(pos *domain.Position) bool {
 	return pos.IsMoney()
+}
+
+// IsResponsePosition reports whether pos is a take/pass decision
+// (domain.IsResponsePosition).
+func IsResponsePosition(pos *domain.Position) bool {
+	return domain.IsResponsePosition(pos)
 }
 
 // ConfigForPosition is THE search configuration gammonNet runs for pos: the
@@ -87,36 +79,28 @@ func IsMoneyPosition(pos *domain.Position) bool {
 // and its cube (ADR-0023). The match state comes back alongside (nil at
 // money) for the caller's EquityScale. Every caller goes through it, so a
 // panel never mixes differently configured searches.
-func ConfigForPosition(pos *domain.Position, ply, pruneK int) (SearchConfig, *MatchState, error) {
+func ConfigForPosition(pos *domain.Position, ply, pruneK int) (SearchConfig, *board.MatchState, error) {
 	return ConfigForPositionMET(pos, nil, ply, pruneK)
 }
 
 // ConfigForPositionMET is ConfigForPosition valued with the library's match
 // equity table met (nil: the built-in Kazaross-XG2). Money ignores it.
-func ConfigForPositionMET(pos *domain.Position, met *engine.MET, ply, pruneK int) (SearchConfig, *MatchState, error) {
+func ConfigForPositionMET(pos *domain.Position, met *engine.MET, ply, pruneK int) (SearchConfig, *board.MatchState, error) {
 	cfg := DefaultConfig(ply)
 	if pruneK > 0 {
 		cfg.PruneK = pruneK
 	}
 
-	var state *MatchState
-	if !IsMoneyPosition(pos) {
-		// One -1 sentinel alone is malformed data, not a score past the
-		// MET's horizon: named apart.
-		if pos.Score[0] < 0 || pos.Score[1] < 0 {
-			return SearchConfig{}, nil, fmt.Errorf("%w: mixed money/match score %v (one side carries the -1 money sentinel, the other a real away score)", ErrNotEvaluable, pos.Score)
-		}
-		m, ok := MatchStateFromPosition(pos)
-		if !ok {
-			return SearchConfig{}, nil, fmt.Errorf("%w: match score %v is beyond this build's MET horizon", ErrNotEvaluable, pos.Score)
-		}
-		m.MET = met
+	state, err := board.StateOf(pos, met)
+	if err != nil {
+		return SearchConfig{}, nil, fmt.Errorf("gammonnet: %w", err)
+	}
+	if state != nil {
 		cfg.UseMatch = true
-		cfg.Match = m
-		state = &m
+		cfg.Match = *state
 	}
 
-	owner := CubeOwnerOf(pos)
+	owner := board.CubeOwnerOf(pos)
 	cfg.UseCube = true
 	cfg.CubeOwner = owner
 	cfg.CubeX = DefaultEfficiency(owner)
@@ -134,7 +118,7 @@ func EvaluatePosition(pos domain.Position, ply, pruneK, candidates int) (EvalRes
 	if IsResponsePosition(&pos) {
 		return evaluateResponse(nil, pos, nil, ply, pruneK)
 	}
-	gnPos, err := FromDomain(&pos)
+	gnPos, err := board.FromDomain(&pos)
 	if err != nil {
 		return EvalResult{}, err
 	}
@@ -163,7 +147,7 @@ func EvaluatePosition(pos domain.Position, ply, pruneK, candidates int) (EvalRes
 // keeps the cache warm, which is licit (cache.go).
 //
 // It forks into the process's idle cores (CoresFor): the goroutine that runs
-// it holds a token of ProcessCores while it searches (HoldCore), so the
+// it holds a token of cores.Process while it searches (HoldCore), so the
 // searchers of a batch only lend each other the cores the batch leaves idle.
 func NewBatchSearcher(ply, pruneK int) (*Searcher, error) {
 	cfg := DefaultConfig(ply)
@@ -184,7 +168,7 @@ func NewBatchSearcher(ply, pruneK int) (*Searcher, error) {
 // (EvaluatePosition), the transcription candidates: it overruns the budget by
 // one goroutine for a few milliseconds, where waiting behind a batch would
 // stall the gesture for a whole deep position.
-func HoldCore() (release func()) { return ProcessCores().Hold() }
+func HoldCore() (release func()) { return cores.Process().Hold() }
 
 // EvaluatePositionWith is EvaluatePosition on a searcher the caller owns and
 // reuses — same result, bit for bit: the searcher is re-pointed at pos's
@@ -212,7 +196,7 @@ func EvaluatePositionWithMET(searcher *Searcher, pos domain.Position, met *engin
 		searcher = fresh.WithCores(CoresFor(fresh.cfg.Ply))
 	}
 
-	gnPos, err := FromDomain(&pos)
+	gnPos, err := board.FromDomain(&pos)
 	if err != nil {
 		return EvalResult{}, err
 	}
@@ -243,7 +227,7 @@ func EvaluatePlaysWithMET(searcher *Searcher, pos domain.Position, met *engine.M
 	if len(plays) == 0 {
 		return nil, fmt.Errorf("gammonnet: no play to evaluate")
 	}
-	gnPos, err := FromDomain(&pos)
+	gnPos, err := board.FromDomain(&pos)
 	if err != nil {
 		return nil, err
 	}
@@ -260,7 +244,7 @@ func EvaluatePlaysWithMET(searcher *Searcher, pos domain.Position, met *engine.M
 	} else if err := searcher.Reconfigure(cfg); err != nil {
 		return nil, err
 	}
-	scale, ok := NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
 		return nil, fmt.Errorf("gammonnet: no equity referential at score %v", pos.Score)
 	}
@@ -279,7 +263,7 @@ func EvaluatePlaysWithMET(searcher *Searcher, pos domain.Position, met *engine.M
 	}
 
 	out := searcher.scratch()
-	n, err := searcher.ScorePlays(&gnPos, pos.Dice[0], pos.Dice[1], func(r *Position) bool { return wanted[notations[*r]] }, out)
+	n, err := searcher.ScorePlays(&gnPos, pos.Dice[0], pos.Dice[1], func(r *board.Position) bool { return wanted[notations[*r]] }, out)
 	if err != nil {
 		return nil, err
 	}
@@ -306,7 +290,7 @@ func RankAllPlaysAtPlyWithMET(searcher *Searcher, pos domain.Position, met *engi
 	if pos.Dice[0] < 1 || pos.Dice[0] > 6 || pos.Dice[1] < 1 || pos.Dice[1] > 6 {
 		return nil, fmt.Errorf("gammonnet: dice %v out of range", pos.Dice)
 	}
-	gnPos, err := FromDomain(&pos)
+	gnPos, err := board.FromDomain(&pos)
 	if err != nil {
 		return nil, err
 	}
@@ -320,28 +304,28 @@ func RankAllPlaysAtPlyWithMET(searcher *Searcher, pos domain.Position, met *engi
 
 // aimToRank points searcher, or a pooled one when nil, at ranking every play of
 // pos at ply, the pruning pass off. Call release once done with it.
-func aimToRank(searcher *Searcher, pos *domain.Position, met *engine.MET, ply int) (*Searcher, EquityScale, func(), error) {
+func aimToRank(searcher *Searcher, pos *domain.Position, met *engine.MET, ply int) (*Searcher, board.EquityScale, func(), error) {
 	cfg, state, err := ConfigForPositionMET(pos, met, ply, 0)
 	if err != nil {
-		return nil, EquityScale{}, nil, err
+		return nil, board.EquityScale{}, nil, err
 	}
 	cfg.PruneK = 0
-	scale, ok := NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
-		return nil, EquityScale{}, nil, fmt.Errorf("gammonnet: no equity referential at score %v", pos.Score)
+		return nil, board.EquityScale{}, nil, fmt.Errorf("gammonnet: no equity referential at score %v", pos.Score)
 	}
 	release := func() {}
 	if searcher == nil {
 		if pooled, ok := rankSearchers.Get().(*Searcher); ok {
 			searcher = pooled
 		} else if searcher, err = NewSearcher(cfg); err != nil {
-			return nil, EquityScale{}, nil, err
+			return nil, board.EquityScale{}, nil, err
 		}
 		release = func() { rankSearchers.Put(searcher) }
 	}
 	if err := searcher.Reconfigure(cfg); err != nil {
 		release()
-		return nil, EquityScale{}, nil, err
+		return nil, board.EquityScale{}, nil, err
 	}
 	return searcher, scale, release, nil
 }
@@ -353,13 +337,13 @@ var rankSearchers sync.Pool
 
 // evaluateConfigured is the body the two entry points share, with the
 // searcher already aimed at cfg.
-func evaluateConfigured(gnPos *Position, pos *domain.Position, searcher *Searcher, cfg SearchConfig, state *MatchState, candidates int) (EvalResult, error) {
+func evaluateConfigured(gnPos *board.Position, pos *domain.Position, searcher *Searcher, cfg SearchConfig, state *board.MatchState, candidates int) (EvalResult, error) {
 	depthLabel := DepthLabel(cfg.Ply)
 
 	// The one referential conversion (ADR-0019): everything that leaves is
 	// normalised equity. Refused rather than emitted unconverted — an
 	// unscaled match number looks plausible and is wrong by a factor of five.
-	scale, ok := NewEquityScale(state)
+	scale, ok := board.NewEquityScale(state)
 	if !ok {
 		return EvalResult{}, fmt.Errorf("gammonnet: no equity referential at score %v", pos.Score)
 	}
@@ -380,57 +364,10 @@ func evaluateConfigured(gnPos *Position, pos *domain.Position, searcher *Searche
 	return EvalResult{Cube: cube, PreRoll: preRoll, CubeAction: action}, nil
 }
 
-// MatchStateFromScores builds a MatchState from raw away scores as the
-// on-roll player sees them, the cube (blunderDB's log2 exponent convention,
-// not a literal value — see the XGID contract), and an explicit Crawford
-// flag — decoding the away=0 sentinel (CONTEXT.md's Away score entry:
-// "1-away, post-Crawford") into the away=1 the MET expects. ok is false when
-// the resulting state cannot be evaluated at all (MatchState.IsValid):
-// refused, never silently degraded to money (ADR-0016).
-//
-// Split from MatchStateFromPosition for callers with a better Crawford
-// source than the score sentinel, such as a parsed match's game history
-// (integration_gate_test.go): the importers never write the sentinel.
-func MatchStateFromScores(awayOnRoll, awayOpponent, cubeExponent int, crawford bool) (MatchState, bool) {
-	decode := func(raw int) int {
-		if raw == 0 {
-			return 1
-		}
-		return raw
-	}
-	state := MatchState{
-		AwayOnRoll:   decode(awayOnRoll),
-		AwayOpponent: decode(awayOpponent),
-		Cube:         1 << uint(cubeExponent),
-		Crawford:     crawford,
-	}
-	if !state.IsValid() {
-		return MatchState{}, false
-	}
-	return state, true
-}
-
-// MatchStateFromPosition is MatchStateFromScores for a lone domain.Position:
-// Crawford comes from the score sentinel (either raw away score equal to 1),
-// as positionService.js reads it. ok is false for money play or a state
-// MatchStateFromScores refuses.
-func MatchStateFromPosition(pos *domain.Position) (MatchState, bool) {
-	if pos.Score[0] < 0 || pos.Score[1] < 0 {
-		return MatchState{}, false
-	}
-	mover := pos.PlayerOnRoll
-	opponent := domain.White
-	if mover == domain.White {
-		opponent = domain.Black
-	}
-	crawford := pos.Score[0] == 1 || pos.Score[1] == 1
-	return MatchStateFromScores(pos.Score[mover], pos.Score[opponent], pos.Cube.Value, crawford)
-}
-
 // evaluateMoves ranks every legal play for the position's dice and attaches
 // each candidate's notation by matching its resulting board against
 // domain.LegalMoves — at the edge, never inside the search (ADR-0011).
-func evaluateMoves(gnPos *Position, pos *domain.Position, searcher *Searcher, depthLabel string, maxCandidates int, scale EquityScale) ([]domain.CheckerMove, error) {
+func evaluateMoves(gnPos *board.Position, pos *domain.Position, searcher *Searcher, depthLabel string, maxCandidates int, scale board.EquityScale) ([]domain.CheckerMove, error) {
 	// The searcher's own buffer: every candidate is copied out below.
 	out := searcher.scratch()
 	n, err := searcher.Plays(gnPos, pos.Dice[0], pos.Dice[1], out)
@@ -450,7 +387,7 @@ func evaluateMoves(gnPos *Position, pos *domain.Position, searcher *Searcher, de
 }
 
 // candidateRows renders out, best first, as domain rows in pos's referential.
-func candidateRows(out []Candidate, notations map[Position]string, depthLabel string, scale EquityScale) []domain.CheckerMove {
+func candidateRows(out []Candidate, notations map[board.Position]string, depthLabel string, scale board.EquityScale) []domain.CheckerMove {
 	// out is best-first, so each loss is bestEquity-equity (nil for the
 	// best), as ingest/merge.go does. Both sides are converted first
 	// (ADR-0019): the map is increasing and affine, so the ranking holds and
@@ -478,12 +415,12 @@ func candidateRows(out []Candidate, notations map[Position]string, depthLabel st
 			Move:                     notation,
 			Equity:                   equity,
 			EquityError:              equityError,
-			PlayerWinChance:          100 * float64(mine[PWin]),
-			PlayerGammonChance:       100 * float64(mine[PWinGammon]),
-			PlayerBackgammonChance:   100 * float64(mine[PWinBackgammon]),
-			OpponentWinChance:        100 * (1 - float64(mine[PWin])),
-			OpponentGammonChance:     100 * float64(mine[PLoseGammon]),
-			OpponentBackgammonChance: 100 * float64(mine[PLoseBackgammon]),
+			PlayerWinChance:          100 * float64(mine[board.PWin]),
+			PlayerGammonChance:       100 * float64(mine[board.PWinGammon]),
+			PlayerBackgammonChance:   100 * float64(mine[board.PWinBackgammon]),
+			OpponentWinChance:        100 * (1 - float64(mine[board.PWin])),
+			OpponentGammonChance:     100 * float64(mine[board.PLoseGammon]),
+			OpponentBackgammonChance: 100 * float64(mine[board.PLoseBackgammon]),
 		})
 	}
 	return moves
@@ -494,16 +431,16 @@ func candidateRows(out []Candidate, notations map[Position]string, depthLabel st
 // player on roll: Play.Result already has the turn switched, so the domain
 // boards get that same turn before conversion, or nothing matches. First
 // writer wins on a duplicate board.
-func notationIndex(legal []domain.LegalPlay, mover int) map[Position]string {
+func notationIndex(legal []domain.LegalPlay, mover int) map[board.Position]string {
 	opponent := domain.White
 	if mover == domain.White {
 		opponent = domain.Black
 	}
-	index := make(map[Position]string, len(legal))
+	index := make(map[board.Position]string, len(legal))
 	for _, play := range legal {
 		res := play.Result
 		res.PlayerOnRoll = opponent
-		gresult, err := FromDomain(&res)
+		gresult, err := board.FromDomain(&res)
 		if err != nil {
 			continue
 		}
@@ -516,29 +453,29 @@ func notationIndex(legal []domain.LegalPlay, mover int) map[Position]string {
 
 // notationForCandidate reads c's notation out of that index; an unmatched
 // candidate (moves_diff_test.go says never) renders as "".
-func notationForCandidate(c *Candidate, index map[Position]string) string {
+func notationForCandidate(c *Candidate, index map[board.Position]string) string {
 	return index[c.Play.Result]
 }
 
 // evaluateCube runs the pre-roll distribution (Searcher.Probs) through the
 // Janowski cube decision, with the search's own state (nil at money). It also
 // returns the same probs as PreRollFacts and the verdict as a value.
-func evaluateCube(gnPos *Position, pos *domain.Position, searcher *Searcher, depthLabel string, state *MatchState, owner CubeOwner, scale EquityScale) (*domain.DoublingCubeAnalysis, *PreRollFacts, CubeAction, error) {
+func evaluateCube(gnPos *board.Position, pos *domain.Position, searcher *Searcher, depthLabel string, state *board.MatchState, owner board.CubeOwner, scale board.EquityScale) (*domain.DoublingCubeAnalysis, *PreRollFacts, board.CubeAction, error) {
 	probs, ok := searcher.Probs(gnPos)
 	if !ok {
 		if searcher.stopped() {
-			return nil, nil, NoDouble, ErrCanceled
+			return nil, nil, board.NoDouble, cores.ErrCanceled
 		}
-		return nil, nil, NoDouble, fmt.Errorf("gammonnet: could not evaluate the position for a cube decision")
+		return nil, nil, board.NoDouble, fmt.Errorf("gammonnet: could not evaluate the position for a cube decision")
 	}
 	cubelessNoDouble, cubelessDouble := scale.CubelessEquities(&probs, state)
 	preRoll := &PreRollFacts{
-		PlayerWinChance:          float64(probs[PWin]),
-		PlayerGammonChance:       float64(probs[PWinGammon]),
-		PlayerBackgammonChance:   float64(probs[PWinBackgammon]),
-		OpponentWinChance:        1 - float64(probs[PWin]),
-		OpponentGammonChance:     float64(probs[PLoseGammon]),
-		OpponentBackgammonChance: float64(probs[PLoseBackgammon]),
+		PlayerWinChance:          float64(probs[board.PWin]),
+		PlayerGammonChance:       float64(probs[board.PWinGammon]),
+		PlayerBackgammonChance:   float64(probs[board.PWinBackgammon]),
+		OpponentWinChance:        1 - float64(probs[board.PWin]),
+		OpponentGammonChance:     float64(probs[board.PLoseGammon]),
+		OpponentBackgammonChance: float64(probs[board.PLoseBackgammon]),
 		// pos's own referential, like Cubeful*Equity (ADR-0016, ADR-0019).
 		CubelessEquity: cubelessNoDouble,
 	}
@@ -547,7 +484,7 @@ func evaluateCube(gnPos *Position, pos *domain.Position, searcher *Searcher, dep
 	efficiency := DefaultEfficiency(owner)
 	dec, ok := DecideForSession(&probs, owner, state, efficiency, pos)
 	if !ok {
-		return nil, nil, NoDouble, fmt.Errorf("%w: cube decision at this score", ErrNotEvaluable)
+		return nil, nil, board.NoDouble, fmt.Errorf("%w: cube decision at this score", errNotEvaluable)
 	}
 
 	// Into blunderDB's scale (ADR-0019) before anything is compared.
@@ -566,12 +503,12 @@ func evaluateCube(gnPos *Position, pos *domain.Position, searcher *Searcher, dep
 	return &domain.DoublingCubeAnalysis{
 		AnalysisDepth:             depthLabel,
 		AnalysisEngine:            EngineVersion,
-		PlayerWinChances:          100 * float64(probs[PWin]),
-		PlayerGammonChances:       100 * float64(probs[PWinGammon]),
-		PlayerBackgammonChances:   100 * float64(probs[PWinBackgammon]),
-		OpponentWinChances:        100 * (1 - float64(probs[PWin])),
-		OpponentGammonChances:     100 * float64(probs[PLoseGammon]),
-		OpponentBackgammonChances: 100 * float64(probs[PLoseBackgammon]),
+		PlayerWinChances:          100 * float64(probs[board.PWin]),
+		PlayerGammonChances:       100 * float64(probs[board.PWinGammon]),
+		PlayerBackgammonChances:   100 * float64(probs[board.PWinBackgammon]),
+		OpponentWinChances:        100 * (1 - float64(probs[board.PWin])),
+		OpponentGammonChances:     100 * float64(probs[board.PLoseGammon]),
+		OpponentBackgammonChances: 100 * float64(probs[board.PLoseBackgammon]),
 		CubelessNoDoubleEquity:    cubelessNoDouble,
 		CubelessDoubleEquity:      cubelessDouble,
 		CubefulNoDoubleEquity:     noDouble,
@@ -588,7 +525,7 @@ func evaluateCube(gnPos *Position, pos *domain.Position, searcher *Searcher, dep
 // carries: Jacoby from HasJacoby, and at money the beaver rule from
 // HasBeaver, its answer folded into the take branch (UnderBeaver). The one
 // place the analysis, the live panel and the batch read those flags from.
-func DecideForSession(probs *[NumOutputs]float32, owner CubeOwner, state *MatchState, efficiency float64, pos *domain.Position) (Decision, bool) {
+func DecideForSession(probs *[board.NumOutputs]float32, owner board.CubeOwner, state *board.MatchState, efficiency float64, pos *domain.Position) (Decision, bool) {
 	beaver := state == nil && pos.HasBeaver == 1
 	dec, ok := DecideEx(probs, owner, state, efficiency, pos.HasJacoby == 1, beaver)
 	if !ok {
@@ -603,11 +540,11 @@ func DecideForSession(probs *[NumOutputs]float32, owner CubeOwner, state *MatchS
 // opponent would do if the cube came anyway, as XG writes it.
 func cubeActionLabel(dec Decision) string {
 	switch dec.Action {
-	case DoubleTake:
+	case board.DoubleTake:
 		return "Double, Take"
-	case DoublePass:
+	case board.DoublePass:
 		return "Double, Pass"
-	case TooGood:
+	case board.TooGood:
 		if dec.EquityDoubleTake <= dec.EquityDoublePass {
 			return "Too good to double, take"
 		}
@@ -620,7 +557,7 @@ func cubeActionLabel(dec Decision) string {
 // PlayEquity is a legal play named by the position it leaves, the opponent to
 // play, and its equity in the referential of the position it is played from.
 type PlayEquity struct {
-	Result Position
+	Result board.Position
 	Equity float64
 }
 
@@ -629,7 +566,7 @@ type PlayEquity struct {
 // plays, same equities, same order; none for a dance. pos's dice must be set;
 // searcher is re-aimed, nil takes a pooled one.
 func PlayEquities(searcher *Searcher, pos *domain.Position, met *engine.MET) ([]PlayEquity, error) {
-	gnPos, err := FromDomain(pos)
+	gnPos, err := board.FromDomain(pos)
 	if err != nil {
 		return nil, err
 	}

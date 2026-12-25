@@ -8,7 +8,7 @@ import (
 	"slices"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // rootFilter is how many plays, ranked at 0 ply, are searched deeper.
@@ -232,7 +232,7 @@ func NewEvaluator() (*Evaluator, error) {
 	}
 	e := &Evaluator{}
 	e.shared = s
-	e.eval = gammonnet.NewEvaluator(s.net)
+	e.eval = neural.NewEvaluator(s.net)
 	e.cache = newLeafCache(quickCacheBits)
 	e.decision = &decision{}
 	return e, nil

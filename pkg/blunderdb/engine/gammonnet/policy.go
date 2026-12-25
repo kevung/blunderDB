@@ -5,6 +5,8 @@ package gammonnet
 import (
 	"errors"
 	"fmt"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // The stateless playing policy: a decision goes in, an action comes out —
@@ -18,10 +20,6 @@ import (
 // .bin16 of that tag. It is not EngineVersion: the policy can move upstream
 // while the network, and so the analyses EngineVersion dates, stays the same.
 const PolicyEngineVersion = "gammonNet v1.9.0"
-
-// PolicyResignHorizon is H of spec §5.5: how many rolls ahead the certain
-// loss is read. Widening it is a measured choice, made upstream.
-const PolicyResignHorizon = 2
 
 // ErrPolicyRefused: the decision is refused, never approximated (spec §6).
 var ErrPolicyRefused = errors.New("gammonnet: policy refuses the decision")
@@ -54,11 +52,11 @@ const (
 // (Position.Turn). Score and cube owner are seen from them; who decides
 // follows from Pending (spec §2, §3).
 type PolicyDecision struct {
-	Position     Position
+	Position     board.Position
 	Pending      Pending
 	D1, D2       int // PendingMove only
 	Cube         int // 1, 2, 4, ...
-	CubeOwner    CubeOwner
+	CubeOwner    board.CubeOwner
 	Jacoby       bool // money only
 	UseMatch     bool
 	AwayOnRoll   int
@@ -72,8 +70,8 @@ type PolicyDecision struct {
 // nor shown (ADR-0019).
 type PolicyAction struct {
 	Kind        ActionKind
-	Play        Play // ActionMove only
-	ResignValue int  // ActionResign only
+	Play        board.Play // ActionMove only
+	ResignValue int        // ActionResign only
 	Searched    bool
 	EquityA     float64
 	EquityB     float64
@@ -88,18 +86,18 @@ const policyMaxAway = 25
 // cube state seen from the decider (spec §4). The trailing ulp is part of the
 // engine T35 measured: these are not DefaultEfficiency's rounded values.
 var policyEfficiency = [3]float64{
-	CubeCentred:  0.6880000000000001,
-	CubeOwned:    0.5660000000000001,
-	CubeOpponent: 0.687,
+	board.CubeCentred:  0.6880000000000001,
+	board.CubeOwned:    0.5660000000000001,
+	board.CubeOpponent: 0.687,
 }
 
 // Policy plays. It owns a Searcher and a generator, so it is not
 // goroutine-safe: one per goroutine, or behind a lock.
 type Policy struct {
-	s   *Searcher
-	gen Generator
-	// One play buffer per recursion level of the certain-loss reading.
-	plays [PolicyResignHorizon + 1][]Play
+	s      *Searcher
+	gen    board.Generator
+	plays  []board.Play
+	resign *board.ResignReader
 }
 
 // NewPolicy builds a policy over the embedded networks, the pruning one
@@ -109,11 +107,7 @@ func NewPolicy() (*Policy, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &Policy{s: s}
-	for i := range p.plays {
-		p.plays[i] = make([]Play, MaxPlays)
-	}
-	return p, nil
+	return &Policy{s: s, plays: make([]board.Play, board.MaxPlays), resign: board.NewResignReader()}, nil
 }
 
 // Decide answers d at the named level ("instant", "normal", "thorough",
@@ -145,12 +139,12 @@ func (p *Policy) Decide(level string, d *PolicyDecision) (PolicyAction, error) {
 	return out, nil
 }
 
-func (d *PolicyDecision) matchState() MatchState {
-	return MatchState{AwayOnRoll: d.AwayOnRoll, AwayOpponent: d.AwayOpponent, Cube: d.Cube, Crawford: d.Crawford}
+func (d *PolicyDecision) matchState() board.MatchState {
+	return board.MatchState{AwayOnRoll: d.AwayOnRoll, AwayOpponent: d.AwayOpponent, Cube: d.Cube, Crawford: d.Crawford}
 }
 
 func validDecision(d *PolicyDecision) bool {
-	if d == nil || !d.Position.Valid() || d.Position.isOver() {
+	if d == nil || !d.Position.Valid() || d.Position.IsOver() {
 		return false
 	}
 	if d.Pending < PendingMove || d.Pending > PendingResign {
@@ -159,11 +153,11 @@ func validDecision(d *PolicyDecision) bool {
 	if d.Cube < 1 || d.Cube&(d.Cube-1) != 0 {
 		return false
 	}
-	if d.CubeOwner < CubeCentred || d.CubeOwner > CubeOpponent {
+	if d.CubeOwner < board.CubeCentred || d.CubeOwner > board.CubeOpponent {
 		return false
 	}
 	// A turned cube has an owner, an unturned one none (no beaver, spec §7).
-	if (d.Cube == 1) != (d.CubeOwner == CubeCentred) {
+	if (d.Cube == 1) != (d.CubeOwner == board.CubeCentred) {
 		return false
 	}
 	if d.UseMatch {
@@ -206,7 +200,7 @@ func (p *Policy) configure(level *SearchLevel, d *PolicyDecision) bool {
 }
 
 func (p *Policy) decideMove(level *SearchLevel, d *PolicyDecision, out *PolicyAction) bool {
-	plays := p.plays[0]
+	plays := p.plays
 	n := p.gen.LegalPlays(&d.Position, d.D1, d.D2, plays)
 	if n < 0 {
 		return false
@@ -214,8 +208,8 @@ func (p *Policy) decideMove(level *SearchLevel, d *PolicyDecision, out *PolicyAc
 	out.Kind = ActionMove
 	switch n {
 	case 0:
-		out.Play = Play{Result: d.Position}
-		out.Play.Result.swapTurn()
+		out.Play = board.Play{Result: d.Position}
+		out.Play.Result.SwapTurn()
 		return true
 	case 1:
 		out.Play = plays[0]
@@ -236,9 +230,9 @@ func (p *Policy) decideMove(level *SearchLevel, d *PolicyDecision, out *PolicyAc
 
 // preRollProbs is the distribution before the roll at the level, from the
 // player on roll's side.
-func (p *Policy) preRollProbs(level *SearchLevel, d *PolicyDecision) ([NumOutputs]float32, bool) {
+func (p *Policy) preRollProbs(level *SearchLevel, d *PolicyDecision) ([board.NumOutputs]float32, bool) {
 	if !p.configure(level, d) {
-		return [NumOutputs]float32{}, false
+		return [board.NumOutputs]float32{}, false
 	}
 	return p.s.Probs(&d.Position)
 }
@@ -255,7 +249,7 @@ func (p *Policy) decideCube(level *SearchLevel, d *PolicyDecision, out *PolicyAc
 		return true
 	}
 
-	if d.CubeOwner == CubeOpponent {
+	if d.CubeOwner == board.CubeOpponent {
 		return true
 	}
 	if d.UseMatch && (d.Crawford || d.Cube >= d.AwayOnRoll) {
@@ -266,7 +260,7 @@ func (p *Policy) decideCube(level *SearchLevel, d *PolicyDecision, out *PolicyAc
 	if !ok {
 		return false
 	}
-	var state *MatchState
+	var state *board.MatchState
 	if d.UseMatch {
 		st := d.matchState()
 		state = &st
@@ -282,8 +276,8 @@ func (p *Policy) decideCube(level *SearchLevel, d *PolicyDecision, out *PolicyAc
 	// Double on double/take and double/pass — except the optional double, a
 	// double/pass worth exactly what not doubling is (spec §5.2).
 	verdict := decision.Action
-	if (verdict == DoubleTake || verdict == DoublePass) &&
-		!(verdict == DoublePass && out.EquityB == out.EquityA) {
+	if (verdict == board.DoubleTake || verdict == board.DoublePass) &&
+		!(verdict == board.DoublePass && out.EquityB == out.EquityA) {
 		out.Kind = ActionDouble
 	}
 	return true
@@ -293,8 +287,8 @@ func (p *Policy) decideCube(level *SearchLevel, d *PolicyDecision, out *PolicyAc
 // player on roll resigns for, 0 when the loss or its value is not certain.
 // An exact reading, never a search: cheap enough to ask before every roll.
 func (p *Policy) CertainResignation(d *PolicyDecision) int {
-	value := p.certainLoss(&d.Position)
-	if value > 0 && !d.UseMatch && d.Jacoby && d.CubeOwner == CubeCentred {
+	value := p.resign.CertainLoss(&d.Position)
+	if value > 0 && !d.UseMatch && d.Jacoby && d.CubeOwner == board.CubeCentred {
 		value = 1 // an unturned cube under Jacoby pays a single game
 	}
 	return value
@@ -303,10 +297,10 @@ func (p *Policy) CertainResignation(d *PolicyDecision) int {
 // decideTake is spec §5.3: the taker compares both branches with the
 // efficiency T35 measured, the "opponent" state seen from the doubler.
 func (p *Policy) decideTake(level *SearchLevel, d *PolicyDecision, out *PolicyAction) bool {
-	if d.CubeOwner == CubeOpponent || (d.UseMatch && d.Crawford) {
+	if d.CubeOwner == board.CubeOpponent || (d.UseMatch && d.Crawford) {
 		return false
 	}
-	xTaken := policyEfficiency[CubeOpponent]
+	xTaken := policyEfficiency[board.CubeOpponent]
 	probs, ok := p.preRollProbs(level, d)
 	if !ok {
 		return false
@@ -316,17 +310,17 @@ func (p *Policy) decideTake(level *SearchLevel, d *PolicyDecision, out *PolicyAc
 		state := d.matchState()
 		doubled := state
 		doubled.Cube = 2 * d.Cube
-		if eDT, ok = Value(&probs, CubeOpponent, &doubled, xTaken); !ok {
+		if eDT, ok = Value(&probs, board.CubeOpponent, &doubled, xTaken); !ok {
 			return false
 		}
-		cash, ok := metAfter(state, d.Cube, true)
+		cash, ok := board.METAfter(state, d.Cube, true)
 		if !ok {
 			return false
 		}
 		eDP = 2.0*cash - 1.0
 	} else {
 		in := CubeInputsFromProbs(&probs)
-		eDT = 2.0 * janowskiEquity(in.Win, in.WinPoints, in.LosePoints, CubeOpponent, xTaken)
+		eDT = 2.0 * janowskiEquity(in.Win, in.WinPoints, in.LosePoints, board.CubeOpponent, xTaken)
 		eDP = 1.0
 	}
 	out.Searched = true
@@ -358,17 +352,17 @@ func (p *Policy) decideResignOffer(level *SearchLevel, d *PolicyDecision, out *P
 		// The decider's view: the away scores trade places.
 		state := d.matchState().Swap()
 		var ok1, ok2 bool
-		accept, ok1 = metAfter(state, d.ResignValue*d.Cube, true)
-		playOn, ok2 = matchWinningChance(state, &mine)
+		accept, ok1 = board.METAfter(state, d.ResignValue*d.Cube, true)
+		playOn, ok2 = board.MatchWinningChance(state, &mine)
 		if !ok1 || !ok2 {
 			return false
 		}
 	} else {
 		accept = float64(d.ResignValue)
-		if d.Jacoby && d.CubeOwner == CubeCentred {
-			playOn = 2.0*float64(mine[PWin]) - 1.0
+		if d.Jacoby && d.CubeOwner == board.CubeCentred {
+			playOn = 2.0*float64(mine[board.PWin]) - 1.0
 		} else {
-			playOn = float64(moneyEquity(&mine))
+			playOn = float64(board.MoneyEquity(&mine))
 		}
 	}
 	out.Searched = true

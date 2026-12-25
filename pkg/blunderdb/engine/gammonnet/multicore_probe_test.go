@@ -12,6 +12,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // TestProbeMulticoreLevels mesure une décision de coup du corpus de parité,
@@ -33,7 +35,7 @@ func TestProbeMulticoreLevels(t *testing.T) {
 		n = min(v, len(cases))
 	}
 	cases = cases[:n]
-	fmt.Printf("noyau %s, GOMAXPROCS=%d, %d décisions\n", KernelName(), runtime.GOMAXPROCS(0), n)
+	fmt.Printf("noyau %s, GOMAXPROCS=%d, %d décisions\n", neural.KernelName(), runtime.GOMAXPROCS(0), n)
 	plies := []int{2, 3}
 	if v, err := strconv.Atoi(os.Getenv("BLUNDERDB_PROBE_PLY")); err == nil {
 		plies = []int{v}

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -81,15 +82,15 @@ var poolPairs = func() [][2]int {
 
 // poolSeed draws a pair of shapes — each side its own, so the two are
 // asymmetric the way a real race is — and a roller.
-func poolSeed(rng *rand.Rand) gammonnet.Position {
+func poolSeed(rng *rand.Rand) board.Position {
 	pair := poolPairs[rng.IntN(len(poolPairs))]
 	return layOut(pool[pair[0]], pool[pair[1]], rng.IntN(2))
 }
 
 // layOut places two own-frame sides on gammonNet's board. gammonNet index i
-// is White's (i+1)-point and Black's (24-i)-point (gammonnet.Position).
-func layOut(black, white side, onRoll int) gammonnet.Position {
-	var gp gammonnet.Position
+// is White's (i+1)-point and Black's (24-i)-point (board.Position).
+func layOut(black, white side, onRoll int) board.Position {
+	var gp board.Position
 	for p := 1; p <= 24; p++ {
 		if n := white[p]; n > 0 {
 			gp.Points[p-1] = int8(n)
@@ -98,11 +99,11 @@ func layOut(black, white side, onRoll int) gammonnet.Position {
 			gp.Points[24-p] = int8(-n)
 		}
 	}
-	gp.Off[gammonnet.White] = uint8(gammonnet.NumCheckers - white.checkers())
-	gp.Off[gammonnet.Black] = uint8(gammonnet.NumCheckers - black.checkers())
-	gp.Turn = gammonnet.Black
+	gp.Off[board.White] = uint8(board.NumCheckers - white.checkers())
+	gp.Off[board.Black] = uint8(board.NumCheckers - black.checkers())
+	gp.Turn = board.Black
 	if onRoll == domain.White {
-		gp.Turn = gammonnet.White
+		gp.Turn = board.White
 	}
 	return gp
 }
@@ -122,7 +123,7 @@ type walk struct {
 // what was really played.
 //
 // Past the deadline it drops the walk for a pool seed at zero plies (rule 5).
-func (w walk) playOut(seed gammonnet.Position, plies int, source, refusal string) EvaluationQuestion {
+func (w walk) playOut(seed board.Position, plies int, source, refusal string) EvaluationQuestion {
 	pos := seed
 	played := 0
 	for ; played < plies; played++ {
@@ -141,7 +142,7 @@ func (w walk) playOut(seed gammonnet.Position, plies int, source, refusal string
 // onePly rolls once and plays gammonNet's best play for the side on roll. A
 // dance passes the turn. It reports false — and changes nothing — when the
 // play would end the game.
-func (w walk) onePly(pos gammonnet.Position) (gammonnet.Position, bool) {
+func (w walk) onePly(pos board.Position) (board.Position, bool) {
 	d1, d2 := w.rng.IntN(6)+1, w.rng.IntN(6)+1
 	best, ok, err := w.walker.BestPlay(&pos, d1, d2)
 	if err != nil {
@@ -152,7 +153,7 @@ func (w walk) onePly(pos gammonnet.Position) (gammonnet.Position, bool) {
 		return pos, true
 	}
 	next := best.Play.Result
-	if next.Off[gammonnet.White] >= gammonnet.NumCheckers || next.Off[gammonnet.Black] >= gammonnet.NumCheckers {
+	if next.Off[board.White] >= board.NumCheckers || next.Off[board.Black] >= board.NumCheckers {
 		return pos, false
 	}
 	return next, true
@@ -160,7 +161,7 @@ func (w walk) onePly(pos gammonnet.Position) (gammonnet.Position, bool) {
 
 // framed is a walked position in the exercise's own frame: money play, cube
 // centred, no dice, pre-roll — the source makes no other kind of position.
-func framed(gp gammonnet.Position, played int, source, refusal string) EvaluationQuestion {
+func framed(gp board.Position, played int, source, refusal string) EvaluationQuestion {
 	return EvaluationQuestion{
 		Generated: true,
 		Refusal:   refusal,
@@ -177,22 +178,22 @@ func framed(gp gammonnet.Position, played int, source, refusal string) Evaluatio
 }
 
 func playerOf(turn uint8) int {
-	if turn == gammonnet.White {
+	if turn == board.White {
 		return domain.White
 	}
 	return domain.Black
 }
 
-// toDomain is gammonnet.FromDomain's inverse — the board only. Nothing in
+// toDomain is board.FromDomain's inverse — the board only. Nothing in
 // gammonnet needs to go back to a domain position, which is why the inverse is
 // here, next to the one caller that does, and held to FromDomain by a
 // round-trip test.
-func toDomain(gp *gammonnet.Position) domain.Board {
+func toDomain(gp *board.Position) domain.Board {
 	var b domain.Board
 	for i := range b.Points {
 		b.Points[i] = domain.Point{Color: domain.None}
 	}
-	for i := 0; i < gammonnet.NumPoints; i++ {
+	for i := 0; i < board.NumPoints; i++ {
 		n := int(gp.Points[i])
 		point := domain.NumPoints - i // gammonNet index i ↔ domain point 24-i
 		switch {
@@ -202,13 +203,13 @@ func toDomain(gp *gammonnet.Position) domain.Board {
 			b.Points[point] = domain.Point{Checkers: -n, Color: domain.Black}
 		}
 	}
-	if n := int(gp.Bar[gammonnet.White]); n > 0 {
+	if n := int(gp.Bar[board.White]); n > 0 {
 		b.Points[domain.WhiteBar] = domain.Point{Checkers: n, Color: domain.White}
 	}
-	if n := int(gp.Bar[gammonnet.Black]); n > 0 {
+	if n := int(gp.Bar[board.Black]); n > 0 {
 		b.Points[domain.BlackBar] = domain.Point{Checkers: n, Color: domain.Black}
 	}
-	b.Bearoff[domain.White] = int(gp.Off[gammonnet.White])
-	b.Bearoff[domain.Black] = int(gp.Off[gammonnet.Black])
+	b.Bearoff[domain.White] = int(gp.Off[board.White])
+	b.Bearoff[domain.Black] = int(gp.Off[board.Black])
 	return b
 }

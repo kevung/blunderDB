@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -30,7 +31,7 @@ type analysisPool struct {
 	// while its unit runs, and the searches fork into the rest, so a lone
 	// request spreads over every idle worker's core and a full pool runs
 	// serial searches — never more than workers cores either way.
-	cores *gammonnet.Cores
+	cores *cores.Cores
 
 	start sync.Once
 	mu    sync.Mutex
@@ -54,7 +55,7 @@ type analysisPool struct {
 // searchers under those evaluators, for the units that need gammonNet's own
 // search: a worker never holds two for the same settings.
 type workerEngine struct {
-	cores      *gammonnet.Cores
+	cores      *cores.Cores
 	evaluators map[analyst.Settings]analyst.Evaluator
 	searchers  map[[2]int]*gammonnet.Searcher
 }
@@ -154,7 +155,7 @@ func (j *poolJob) wait() { <-j.done }
 
 func newAnalysisPool(workers int, weights map[string]int) *analysisPool {
 	p := &analysisPool{workers: max(workers, 1), weights: weights, queues: map[string][]*poolJob{}, served: map[string]int64{}}
-	p.cores = gammonnet.NewCores(p.workers)
+	p.cores = cores.New(p.workers)
 	p.cond = sync.NewCond(&p.mu)
 	return p
 }

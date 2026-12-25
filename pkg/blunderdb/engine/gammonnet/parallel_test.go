@@ -9,6 +9,8 @@ import (
 	"runtime"
 	"sync"
 	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // fingerprint is every ranking a searcher returns over cases, in the order
@@ -19,7 +21,7 @@ type fingerprint []string
 
 func rankingFingerprint(t *testing.T, s *Searcher, cases []goldCase) fingerprint {
 	t.Helper()
-	out := make([]Candidate, MaxPlays)
+	out := make([]Candidate, board.MaxPlays)
 	var fp fingerprint
 	for i, c := range cases {
 		pos := c.pos

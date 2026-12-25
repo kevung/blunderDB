@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 )
 
 // Record is r as it is written down on a Position: a second Analysis with its
@@ -47,12 +47,12 @@ func candidateRecord(move string, e Estimate) domain.RolloutCandidate {
 	p := e.Chances
 	return domain.RolloutCandidate{
 		Move: move, Equity: e.Equity, StdErr: e.StdErr, CI95: e.CI95, Games: e.Games, JSD: e.JSD,
-		PlayerWinChance:          100 * p[gammonnet.PWin],
-		PlayerGammonChance:       100 * p[gammonnet.PWinGammon],
-		PlayerBackgammonChance:   100 * p[gammonnet.PWinBackgammon],
-		OpponentWinChance:        100 * (1 - p[gammonnet.PWin]),
-		OpponentGammonChance:     100 * p[gammonnet.PLoseGammon],
-		OpponentBackgammonChance: 100 * p[gammonnet.PLoseBackgammon],
+		PlayerWinChance:          100 * p[board.PWin],
+		PlayerGammonChance:       100 * p[board.PWinGammon],
+		PlayerBackgammonChance:   100 * p[board.PWinBackgammon],
+		OpponentWinChance:        100 * (1 - p[board.PWin]),
+		OpponentGammonChance:     100 * p[board.PLoseGammon],
+		OpponentBackgammonChance: 100 * p[board.PLoseBackgammon],
 	}
 }
 
@@ -60,12 +60,12 @@ func candidateRecord(move string, e Estimate) domain.RolloutCandidate {
 // the one the imports and gammonNet's own evaluation write, so the search
 // reads a rollout's verdict as it reads theirs.
 func cubeActionLabel(c *CubeResult) string {
-	switch gammonnet.Verdict(c.NoDouble.Equity, c.DoubleTake.Equity, c.DoublePass.Equity) {
-	case gammonnet.DoubleTake:
+	switch board.Verdict(c.NoDouble.Equity, c.DoubleTake.Equity, c.DoublePass.Equity) {
+	case board.DoubleTake:
 		return "Double, Take"
-	case gammonnet.DoublePass:
+	case board.DoublePass:
 		return "Double, Pass"
-	case gammonnet.TooGood:
+	case board.TooGood:
 		if c.DoubleTake.Equity <= c.DoublePass.Equity {
 			return "Too good to double, take"
 		}

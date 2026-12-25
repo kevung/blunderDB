@@ -11,11 +11,11 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
 // weights is the reference's network, data/puretd-prob5-512-512-256-256.bin,
-// under the BGNN header gammonnet.Load reads. In float32: half precision would
+// under the BGNN header neural.Load reads. In float32: half precision would
 // save 1.1 MB, but its rounding reorders near ties, and a gap from the reference
 // could then no longer be told from a defect. Same architecture as gammonnet's
 // alternate network, other weights: their answers do not compare.
@@ -130,14 +130,14 @@ func (t *oneSided) eval(b *board, side int) Probs {
 // shared is what every Evaluator reads: immutable once loaded, but for the
 // two-sided tables, which guard themselves.
 type shared struct {
-	net   *gammonnet.Network
-	tiles tiledNet  // nil: gammonnet's kernel answers
+	net   *neural.Network
+	tiles tiledNet  // nil: neural's kernel answers
 	one   *oneSided // nil: the network answers bear-offs too, as in the older references
 	two   *twoSided
 }
 
 var loadShared = sync.OnceValues(func() (*shared, error) {
-	net, err := gammonnet.Load(weights)
+	net, err := neural.Load(weights)
 	if err != nil {
 		return nil, fmt.Errorf("grebe: network: %w", err)
 	}
@@ -155,15 +155,15 @@ var loadShared = sync.OnceValues(func() (*shared, error) {
 })
 
 const (
-	blockOpponent = gammonnet.NumFeatures / 2
+	blockOpponent = neural.NumFeatures / 2
 	featureBar    = 96
 	featureOff    = 97
 )
 
-// encode writes b as side, on roll, sees it: gammonnet's perspective encoding,
+// encode writes b as side, on roll, sees it: neural's perspective encoding,
 // feature for feature (TestEncodingIsGammonnets).
-func encode(b *board, side int, x *[gammonnet.NumFeatures]float32) {
-	*x = [gammonnet.NumFeatures]float32{}
+func encode(b *board, side int, x *[neural.NumFeatures]float32) {
+	*x = [neural.NumFeatures]float32{}
 	for pip := 1; pip <= 24; pip++ {
 		n := int(b.pips[pip])
 		if n == 0 {
@@ -330,11 +330,11 @@ type leafCounts struct{ asked, computed int }
 // leaves evaluates positions at 0 ply. Not for concurrent use.
 type leaves struct {
 	*shared
-	eval  *gammonnet.Evaluator
+	eval  *neural.Evaluator
 	cache *leafCache
 
-	x       [leafBatch][gammonnet.NumFeatures]float32
-	y       [leafBatch][gammonnet.NumOutputs]float32
+	x       [leafBatch][neural.NumFeatures]float32
+	y       [leafBatch][neural.NumOutputs]float32
 	rows    [leafBatch]int
 	scratch tileScratch
 
@@ -445,9 +445,9 @@ func (l *leaves) network(n int) error {
 		l.tiles.forward(&l.scratch, &l.x, n, &l.y)
 		return nil
 	}
-	const width = gammonnet.EvalBatchWidth
+	const width = neural.EvalBatchWidth
 	for i := 0; i < n; i += width {
-		x, y := (*[width][gammonnet.NumFeatures]float32)(l.x[i:]), (*[width][gammonnet.NumOutputs]float32)(l.y[i:])
+		x, y := (*[width][neural.NumFeatures]float32)(l.x[i:]), (*[width][neural.NumOutputs]float32)(l.y[i:])
 		if err := l.eval.EvaluateBatch(x, min(n-i, width), y); err != nil {
 			return err
 		}

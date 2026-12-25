@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	gnboard "github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
@@ -105,7 +106,7 @@ func priorOf(searcher *gammonnet.Searcher, from board, s side, roll int, boards 
 	for _, p := range plays {
 		best = max(best, p.Equity)
 	}
-	weights := make(map[gammonnet.Position]float64, len(plays))
+	weights := make(map[gnboard.Position]float64, len(plays))
 	for _, p := range plays {
 		w := math.Exp(-(best - p.Equity) / priorHeat)
 		weights[p.Result] = w
@@ -119,12 +120,12 @@ func priorOf(searcher *gammonnet.Searcher, from board, s side, roll int, boards 
 }
 
 // gammonnet is the position s leaves, seen by s, the opponent to play.
-func (b *board) gammonnet() (out gammonnet.Position) {
+func (b *board) gammonnet() (out gnboard.Position) {
 	for i := range out.Points {
 		out.Points[i] = b[bands-i]
 	}
-	out.Bar = [2]uint8{gammonnet.White: uint8(b[whiteBar]), gammonnet.Black: uint8(-b[blackBar])}
-	out.Off = [2]uint8{gammonnet.White: uint8(b[whiteOff]), gammonnet.Black: uint8(b[blackOff])}
-	out.Turn = gammonnet.White
+	out.Bar = [2]uint8{gnboard.White: uint8(b[whiteBar]), gnboard.Black: uint8(-b[blackBar])}
+	out.Off = [2]uint8{gnboard.White: uint8(b[whiteOff]), gnboard.Black: uint8(b[blackOff])}
+	out.Turn = gnboard.White
 	return out
 }
