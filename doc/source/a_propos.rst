@@ -74,12 +74,15 @@ et présent à la racine du `dépôt
 <https://github.com/kevung/blunderDB/blob/main/THIRD_PARTY.md>`__.
 L'essentiel :
 
-* le réseau de neurones ``strehl-prob5-768-768-256-256-256`` est l'œuvre
-  d'*Alexander Strehl* (`alexstrehl/puretd
-  <https://github.com/alexstrehl/puretd>`__, licence MIT) ; la
-  recherche, le modèle de videau et la table d'équité de match qui l'entourent
-  forment la configuration propre de `gammonNet
-  <https://github.com/kevung/gammonNet>`__ (MIT) ;
+* le moteur d'analyse est `Grebe <https://github.com/chalkstreamdev/grebe>`__
+  (BackgammonDB, licence MIT), porté en Go. Il reprend des parties de
+  *HedgeHog*, d'*Eran Lambooij* (MIT), et le réseau de neurones et la table de
+  sortie à une face de *PureTD*, d'*Alexander Strehl* (`alexstrehl/puretd
+  <https://github.com/alexstrehl/puretd>`__, MIT) ;
+
+* `gammonNet <https://github.com/kevung/gammonNet>`__ (MIT), bâti sur un autre
+  réseau d'*Alexander Strehl*, a écrit les analyses des versions précédentes,
+  et des parties du code de blunderDB en dérivent ;
 
 * le moteur de tournoi **Nicomaque** est l'œuvre de *Nicolas Harmand*
   (`kevung/nicomaque

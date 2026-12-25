@@ -397,7 +397,7 @@ sa fiche, sous le titre **Provenance**, sur une ligne, même s'il n'a aucun coup
 s'il y a lieu, « Perdu au temps » avec le joueur dont la réserve s'est épuisée
 sous une cadence qui fait perdre le match, ou « Arrêté avant la fin » pour un
 Match qu'un Duel arrêté a laissé inachevé, la cadence, le joueur dont la réserve s'est épuisée en premier et
-le niveau du Bot avec la version de gammonNet dont il a joué la politique. Un
+le niveau du Bot avec la version du moteur qui l'a joué, ou les deux moteurs, « gammonNet … → Grebe … », quand le Duel a changé de moteur en route (voir :ref:`panneau_duel`). Un
 clic déplie le départ (la position initiale ou le XGID choisi), le germe des
 dés révélé et son SHA-256, à comparer avec l'empreinte publiée à la création
 du Duel : s'ils concordent, le germe permet de recalculer chaque lancer sans
@@ -466,7 +466,7 @@ voir), puis **Inverser** les inverse tous en une seule fois : si une inversion
 erreurs, ses commentaires, ses repères vidéo, sa transcription et son tournoi.
 Le joueur principal est reconnu sous tous ses alias, et chaque import ultérieur,
 quel qu'en soit le format, le place en joueur 1, comme une transcription
-terminée ; un match joué contre gammonNet garde ses places. Un match où un
+terminée ; un match joué contre le Bot garde ses places. Un match où un
 brouillon de transcription est ouvert, ou joué dans blunderDB, n'est pas
 inversé : leur nombre est indiqué à part.
 
@@ -626,7 +626,9 @@ Dès que le second dé tombe, tous les **coups légaux** du jet sont listés, cl
 par le moteur embarqué, le premier présélectionné. Il ne dessine rien sur le plateau
 tant qu'on ne le survole ni ne le choisit. La liste donne le coup, son équité et son
 écart au meilleur : transcrire, c'est reconnaître le coup qu'on a vu jouer, pas le
-juger — le panneau **Évaluation** est là pour cela. Ce classement est une
+juger — le panneau **Évaluation** est là pour cela. Au-delà de 0-ply, la recherche ne porte que sur
+les meilleurs coups du 0-ply ; les autres suivent, classés entre eux, avec « 0-ply » à côté du coup et un
+tiret à la place de l'écart, parce que leur équité ne se compare pas à celle des coups cherchés. Ce classement est une
 évaluation : il est affiché, il n'est jamais écrit dans la base. Lorsque le moteur n'est pas
 disponible, les coups sont listés sans classement et la liste le dit en tête.
 

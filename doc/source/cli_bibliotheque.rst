@@ -110,7 +110,7 @@ chacun équivaut à un jeton du langage de requête (:ref:`cmd_filter`) :
 * ``--pr <expr>`` — Le PR du match du joueur qui a pris la décision :
   ``>8``, ``<5``, ``4,9`` (``pr``).
 * ``--analysis <v1,v2>`` — Moteurs et profondeurs de l'analyse enregistrée :
-  ``xg``, ``gnubg``, ``bgblitz``, ``hedgehog``, ``gammonnet``, ``3ply``,
+  ``xg``, ``gnubg``, ``bgblitz``, ``hedgehog``, ``grebe``, ``gammonnet``, ``3ply``,
   ``3ply+``, ``book``, ``rollout`` (``ad:``).
 * ``--cube-response <type>`` — Un seul type de décision de videau :
   ``double`` (Double / No Double) ou ``takepass`` (Take / Pass).

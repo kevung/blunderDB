@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:19+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -350,20 +350,19 @@ msgstr "¿Necesito eXtreme Gammon para usar blunderDB?"
 #: ../../source/faq.rst:158
 msgid ""
 "Non. blunderDB lit également les fichiers de GNUbg, BGBlitz, Jellyfish et"
-" HedgeHog, et ses évaluateurs embarqués (Grebe et gammonNet) analysent "
-"n'importe quelle position sans dépendre d'un logiciel tiers — voir « "
-"Qu'a-t-on mesuré de l'évaluateur intégré ? » ci-dessous. Un import XG "
-"apporte cependant l'analyse la plus complète (coups, décisions de videau,"
-" marques, chance du lancer) : c'est le format le plus richement exploité "
-"par les statistiques."
+" HedgeHog, et son évaluateur embarqué, Grebe, analyse n'importe quelle "
+"position sans dépendre d'un logiciel tiers — voir « Qu'est-ce que "
+"l'évaluateur intégré ? » ci-dessous. Un import XG apporte cependant "
+"l'analyse la plus complète (coups, décisions de videau, marques, chance "
+"du lancer) : c'est le format le plus richement exploité par les "
+"statistiques."
 msgstr ""
 "No. blunderDB lee también archivos de GNUbg, BGBlitz, Jellyfish y "
-"HedgeHog, y sus evaluadores integrados (Grebe y gammonNet) analizan "
-"cualquier posición sin depender de un software de terceros — ver «¿Qué "
-"vale el evaluador integrado?» más abajo. Sin embargo, una importación de "
-"XG aporta el análisis más completo (jugadas, decisiones de cubo, marcas, "
-"suerte de la tirada): es el formato más ricamente explotado por las "
-"estadísticas."
+"HedgeHog, y su evaluador integrado, Grebe, analiza cualquier posición sin"
+" depender de un software de terceros — ver «¿Qué es el evaluador "
+"integrado?» más abajo. Sin embargo, una importación de XG aporta el "
+"análisis más completo (jugadas, decisiones de cubo, marcas, suerte de la "
+"tirada): es el formato más ricamente explotado por las estadísticas."
 
 #: ../../source/faq.rst:168
 msgid "J'utilise déjà eXtreme Gammon : à quoi me sert blunderDB ?"
@@ -433,46 +432,80 @@ msgstr ""
 
 #: ../../source/faq.rst:196
 msgid ""
-"blunderDB fait en revanche ses propres rollouts, joués par Grebe ou par "
-"gammonNet : le panneau Analyse roule la position affichée ou toute la "
-"liste affichée, et le résultat est stocké à côté de l'analyse, jamais à "
-"sa place (voir :ref:`rollouts`)."
+"blunderDB fait en revanche ses propres rollouts, joués par Grebe : le "
+"panneau Analyse roule la position affichée ou toute la liste affichée, et"
+" le résultat est stocké à côté de l'analyse, jamais à sa place (voir "
+":ref:`rollouts`)."
 msgstr ""
-"En cambio, blunderDB hace sus propios rollouts, jugados por Grebe o por "
-"gammonNet: el panel Análisis hace rodar la posición mostrada o toda la "
-"lista mostrada, y el resultado se guarda junto al análisis, nunca en su "
-"lugar (véase :ref:`rollouts`)."
+"En cambio, blunderDB hace sus propios rollouts, jugados por Grebe: el "
+"panel Análisis hace rodar la posición mostrada o toda la lista mostrada, "
+"y el resultado se guarda junto al análisis, nunca en su lugar (véase "
+":ref:`rollouts`)."
 
 #: ../../source/faq.rst:203
-msgid "Qu'a-t-on mesuré de l'évaluateur intégré, et que n'a-t-on pas mesuré ?"
-msgstr "¿Qué se ha medido del evaluador integrado, y qué no se ha medido?"
+msgid "Qu'est-ce que l'évaluateur intégré ?"
+msgstr "¿Qué es el evaluador integrado?"
 
 #: ../../source/faq.rst:205
-#, no-python-format
 msgid ""
-"Une mesure est publiée, sur le régime *évalué* du panneau Eval : 4000 "
-"décisions money de course, comparées à la table de bearoff exacte — 93,4 "
-"% d'accord de verdict (3735/4000), mais 61,1 % seulement à moins de 1 % "
-"du point de prise contre 94,4 % au-delà de 20 % ; écart de probabilité de"
-" gain moyen 0,85 %, maximum 8,30 %. Ce qui n'est pas mesuré : le verdict "
-"de videau **au score de match** et les **positions de contact**, pour "
-"lesquels aucun chiffre n'est publié. Le détail des hypothèses est dans "
-":ref:`epc_methodologie`."
+"`Grebe <https://github.com/chalkstreamdev/grebe>`_ est un moteur de "
+"backgammon libre, porté en Go et compilé dans blunderDB : aucun logiciel "
+"externe, aucune connexion réseau. Il évalue les positions qu'aucun "
+"fichier importé n'analyse : une réponse instantanée (0-ply), puis une "
+"recherche à 1 ou 2 plis, la décision de videau comprise, au score du "
+"match avec la table d'équité Kazaross-XG2. Les analyses d'XG ou de GNUbg "
+"s'importent aussi, et les sources cohabitent, chacune sous son nom. Voir "
+"la section « Panneau Eval » et « Méthodologie et hypothèses du panneau "
+"Eval » du manuel."
 msgstr ""
-"Se ha publicado una medición, sobre el régimen *evaluado* del panel Eval:"
-" 4000 decisiones money de carrera, comparadas con la tabla de bearoff "
-"exacta — 93,4 % de concordancia de veredicto (3735/4000), pero solo 61,1 "
-"% a menos del 1 % del punto de toma frente a 94,4 % más allá del 20 %; "
-"diferencia media de probabilidad de victoria 0,85 %, máximo 8,30 %. Lo "
-"que no está medido: el veredicto de cubo **al marcador de partida** y las"
-" **posiciones de contacto**, para los cuales no se publica ninguna cifra."
-" El detalle de las hipótesis está en :ref:`epc_methodologie`."
+"`Grebe <https://github.com/chalkstreamdev/grebe>`_ es un motor de "
+"backgammon libre, portado a Go y compilado en blunderDB: ningún software "
+"externo, ninguna conexión de red. Evalúa las posiciones que ningún "
+"archivo importado analiza: una respuesta instantánea (0-ply), luego una "
+"búsqueda a 1 o 2 ply, decisión de cubo incluida, al marcador del match "
+"con la tabla de equidad Kazaross-XG2. Los análisis de XG o de GNUbg "
+"también se importan, y las fuentes conviven, cada una bajo su nombre. Ver"
+" las secciones «Panel Eval» y «Metodología e hipótesis del panel Eval» "
+"del manual."
 
-#: ../../source/faq.rst:215
+#: ../../source/faq.rst:214
+msgid ""
+"``blunderdb analyze --compare`` le compare aux analyses venues de **vos**"
+" fichiers XG ou GNUbg — accord sur la meilleure réponse, coût des "
+"désaccords, ventilation par phase de partie — **sans rien écrire** (voir "
+":ref:`analyze --compare <analyze_compare>`)."
+msgstr ""
+"``blunderdb analyze --compare`` lo compara con los análisis venidos de "
+"**sus** archivos XG o GNUbg — acuerdo sobre la mejor respuesta, coste de "
+"los desacuerdos, desglose por fase de la partida — **sin escribir nada** "
+"(véase :ref:`analyze --compare <analyze_compare>`)."
+
+#: ../../source/faq.rst:220
+msgid "Que deviennent les analyses de gammonNet ?"
+msgstr "¿Qué ocurre con los análisis de gammonNet?"
+
+#: ../../source/faq.rst:222
+msgid ""
+"Les versions précédentes de blunderDB analysaient avec gammonNet. Ses "
+"analyses et ses rollouts restent dans la bibliothèque, sous son nom, et "
+"comptent toujours dans les statistiques ; gammonNet n'en fait plus de "
+"nouveaux. Pour les reprendre avec Grebe, lancer une analyse avec *Aussi "
+"celles d'une autre source* (voir :ref:`Lancer une analyse "
+"<lancer_analyse>`) : Grebe passe devant, l'analyse de gammonNet reste à "
+"côté."
+msgstr ""
+"Las versiones anteriores de blunderDB analizaban con gammonNet. Sus "
+"análisis y sus rollouts permanecen en la biblioteca, bajo su nombre, y "
+"siguen contando en las estadísticas; gammonNet ya no hace otros nuevos. "
+"Para rehacerlos con Grebe, lance un análisis con *También las de otra "
+"fuente* (véase :ref:`Lanzar un análisis <lancer_analyse>`): Grebe pasa "
+"delante, y el análisis de gammonNet queda al lado."
+
+#: ../../source/faq.rst:230
 msgid "Qu'est-ce qu'une collection?"
 msgstr "¿Qué es una colección?"
 
-#: ../../source/faq.rst:217
+#: ../../source/faq.rst:232
 msgid ""
 "Une collection est un regroupement personnalisé de positions. "
 "Contrairement à une recherche par filtres qui est dynamique, une "
@@ -486,11 +519,11 @@ msgstr ""
 "colecciones permiten, por ejemplo, agrupar posiciones de referencia sobre"
 " una temática particular."
 
-#: ../../source/faq.rst:225
+#: ../../source/faq.rst:240
 msgid "Qu'est-ce que l'EPC?"
 msgstr "¿Qué es el EPC?"
 
-#: ../../source/faq.rst:227
+#: ../../source/faq.rst:242
 msgid ""
 "L'EPC (Effective Pip Count) est une mesure plus précise que le simple pip"
 " count pour évaluer les positions de bearoff. Le panneau Eval de "
@@ -506,7 +539,7 @@ msgstr ""
 "el EPC, el número medio de tiradas, la desviación típica, el pip count y "
 "el wastage."
 
-#: ../../source/faq.rst:233
+#: ../../source/faq.rst:248
 msgid ""
 "Sur les positions de bearoff pur, le panneau affiche aussi la probabilité"
 " de gain du joueur au trait et, lorsque la position est couverte par une "
@@ -526,82 +559,11 @@ msgstr ""
 " deliberadamente, no se muestra. Véase la sección « Metodología e "
 "hipótesis del panel Eval » del manual para el detalle de las hipótesis."
 
-#: ../../source/faq.rst:244
-msgid "Que vaut l'évaluateur intégré (gammonNet) ?"
-msgstr "¿Qué vale el evaluador integrado (gammonNet)?"
-
-#: ../../source/faq.rst:246
-msgid ""
-"gammonNet est l'un des deux moteurs embarqués, avec Grebe, le moteur par "
-"défaut. C'est un réseau de neurones entraîné par un tiers (voir Crédits),"
-" porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune "
-"connexion réseau. Il joue le rôle d'XG ou de GNUbg pour les positions non"
-" importées — recherche de 0 à 4 plis d'avance (2 par défaut), décision de"
-" videau selon Janowski et la table d'équité de match de la base "
-"(Kazaross-XG2 intégrée, ou une table importée de GNUbg), honorant le "
-"score du match. Ce n'est ni le seul ni forcément le meilleur moteur du "
-"marché : c'est celui qui fonctionne hors ligne, sans compte ni "
-"abonnement, sur la position que vous regardez. Rien n'empêche par "
-"ailleurs d'importer les analyses d'XG ou de GNUbg quand elles existent — "
-"les deux sources cohabitent, une colonne indique l'origine de chaque "
-"analyse. Voir la section « Panneau Eval » et « Méthodologie et hypothèses"
-" du panneau Eval » du manuel."
-msgstr ""
-"gammonNet es uno de los dos motores integrados, junto con Grebe, el motor"
-" por defecto. Es una red neuronal entrenada por un tercero (ver "
-"Créditos), portada a Go y compilada en blunderDB: ningún software "
-"externo, ninguna conexión de red. Desempeña el papel de XG o de GNUbg "
-"para las posiciones no importadas — búsqueda de 0 a 4 plies de "
-"profundidad (2 por defecto), decisión de cubo según Janowski y la tabla "
-"de equidad de partido de la base (Kazaross-XG2 integrada, o una tabla "
-"importada de GNUbg), respetando el marcador. No es ni el único ni "
-"necesariamente el mejor motor del mercado: es el que funciona sin "
-"conexión, sin cuenta ni suscripción, sobre la posición que está mirando. "
-"Nada impide además importar los análisis de XG o de GNUbg cuando existen "
-"— las dos fuentes conviven, y una columna indica el origen de cada "
-"análisis. Ver las secciones «Panel Eval» y «Metodología e hipótesis del "
-"panel Eval» del manual."
-
 #: ../../source/faq.rst:259
-#, no-python-format
-msgid ""
-"**Ce que cela vaut, en chiffres.** Sur les positions de bearoff que la "
-"table exacte intégrée couvre — le seul endroit où un oracle existe — "
-"gammonNet à 2 plis rend le **même verdict de videau dans 93,4 % des "
-"cas**, et le désaccord se concentre exactement au point de prise (61 % "
-"d'accord à moins de 1 % du point de prise, 94 % au-delà de 10 %) : c'est "
-"là que deux méthodes légitimes divergent le plus sur une décision serrée,"
-" pas une erreur diffuse. Le détail et la méthode sont dans « Méthodologie"
-" et hypothèses du panneau Eval »."
-msgstr ""
-"**Lo que eso vale, en cifras.** Sobre las posiciones de retirada que "
-"cubre la tabla exacta integrada — el único sitio donde existe un oráculo "
-"— gammonNet a 2 plies da el **mismo veredicto de cubo en el 93,4 % de los"
-" casos**, y el desacuerdo se concentra exactamente en el punto de "
-"aceptación (61 % de acuerdo a menos del 1 % del punto de aceptación, 94 %"
-" más allá del 10 %): ahí es donde dos métodos legítimos divergen más en "
-"una decisión ajustada, no un error difuso. El detalle y el método están "
-"en «Metodología e hipótesis del panel Eval»."
-
-#: ../../source/faq.rst:267
-msgid ""
-"Pour la même question posée de **votre** bibliothèque plutôt que d'un "
-"corpus de référence, ``blunderdb analyze --compare`` compare le moteur "
-"embarqué aux analyses venues de vos fichiers XG ou GNUbg — accord sur la "
-"meilleure réponse, coût des désaccords, ventilation par phase de partie —"
-" **sans rien écrire**."
-msgstr ""
-"Para la misma pregunta planteada sobre **su** base en lugar de sobre un "
-"corpus de referencia, ``blunderdb analyze --compare`` compara el motor "
-"integrado con los análisis venidos de sus archivos XG o GNUbg — acuerdo "
-"sobre la mejor respuesta, coste de los desacuerdos, desglose por fase de "
-"la partida — **sin escribir nada**."
-
-#: ../../source/faq.rst:274
 msgid "Quelle est la différence entre le PR et le Snowie Error Rate?"
 msgstr "¿Cuál es la diferencia entre el PR y el Snowie Error Rate?"
 
-#: ../../source/faq.rst:276
+#: ../../source/faq.rst:261
 msgid ""
 "Le PR (*Performance Rating*) est l'erreur moyenne d'équité par décision "
 "comptée, multipliée par 500 comme le font eXtreme Gammon et GNUbg ; plus "
@@ -621,11 +583,11 @@ msgstr ""
 " de eXtreme Gammon y de GNUbg (ver :ref:`stats_parity` para el detalle de"
 " las reglas de recuento)."
 
-#: ../../source/faq.rst:286
+#: ../../source/faq.rst:271
 msgid "blunderDB dispose-t-il d'une interface en ligne de commande?"
 msgstr "¿Dispone blunderDB de una interfaz de línea de comandos?"
 
-#: ../../source/faq.rst:288
+#: ../../source/faq.rst:273
 msgid ""
 "Oui, blunderDB dispose d'une interface en ligne de commande (CLI) "
 "permettant d'effectuer sans interface graphique des opérations telles que"
@@ -639,11 +601,11 @@ msgstr ""
 "posiciones, la visualización de estadísticas, etc. Consulte la "
 "documentación de la CLI para más detalles."
 
-#: ../../source/faq.rst:296
+#: ../../source/faq.rst:281
 msgid "blunderDB propose-t-il un mode serveur?"
 msgstr "¿Ofrece blunderDB un modo servidor?"
 
-#: ../../source/faq.rst:298
+#: ../../source/faq.rst:283
 msgid ""
 "Oui, un mode « headless » facultatif : le même binaire, lancé avec "
 "``serve``, expose le moteur de blunderDB en HTTP + JSON derrière un "
@@ -669,11 +631,11 @@ msgstr ""
 "Docker lista para usar) y el tutorial «Desplegar el modo servidor detrás "
 "de un proxy» de la guía del usuario."
 
-#: ../../source/faq.rst:312
+#: ../../source/faq.rst:297
 msgid "Puis-je modifier, copier, partager blunderDB?"
 msgstr "¿Puedo modificar, copiar y compartir blunderDB?"
 
-#: ../../source/faq.rst:314
+#: ../../source/faq.rst:299
 msgid ""
 "Oui, tout à fait (et c'est même encouragé!). blunderDB est sous licence "
 "MIT."
@@ -681,11 +643,11 @@ msgstr ""
 "Sí, por supuesto (¡e incluso se anima a ello!). blunderDB está bajo "
 "licencia MIT."
 
-#: ../../source/faq.rst:318
+#: ../../source/faq.rst:303
 msgid "Où sont stockées mes données?"
 msgstr "¿Dónde se almacenan mis datos?"
 
-#: ../../source/faq.rst:320
+#: ../../source/faq.rst:305
 msgid ""
 "Sur votre disque, dans le fichier ``.db`` que vous avez choisi en créant "
 "la base : aucun compte, aucun serveur, aucune synchronisation par défaut."
@@ -699,11 +661,11 @@ msgstr ""
 "servidor opcional (ver más arriba) hace funcionar blunderDB a distancia, "
 "y en ese caso es usted quien aloja ese servidor."
 
-#: ../../source/faq.rst:328
+#: ../../source/faq.rst:313
 msgid "Puis-je partager une base avec un autre joueur?"
 msgstr "¿Puedo compartir una base de datos con otro jugador?"
 
-#: ../../source/faq.rst:330
+#: ../../source/faq.rst:315
 msgid ""
 "Oui : une base blunderDB est un simple fichier, il suffit de le copier ou"
 " de l'envoyer. Pour diffuser une base à un tiers, deux mécanismes "
@@ -725,11 +687,11 @@ msgstr ""
 "**protección con contraseña** produce un archivo ``.dbx`` cifrado. Ver "
 ":ref:`diffusion_controlee` en el manual."
 
-#: ../../source/faq.rst:341
+#: ../../source/faq.rst:326
 msgid "Quel format de données utilise blunderDB?"
 msgstr "¿Qué formato de datos utiliza blunderDB?"
 
-#: ../../source/faq.rst:343
+#: ../../source/faq.rst:328
 msgid ""
 "La base de données est un simple fichier Sqlite. En l'absence de "
 "blunderDB, elle peut ainsi s'ouvrir avec tout éditeur de fichier sqlite."
@@ -737,11 +699,11 @@ msgstr ""
 "La base de datos es un simple archivo SQLite. En ausencia de blunderDB, "
 "puede abrirse con cualquier editor de archivos SQLite."
 
-#: ../../source/faq.rst:348
+#: ../../source/faq.rst:333
 msgid "Quels ont été les principes de conception de blunderDB?"
 msgstr "¿Cuáles fueron los principios de diseño de blunderDB?"
 
-#: ../../source/faq.rst:350
+#: ../../source/faq.rst:335
 msgid ""
 "Je voulais une interface accessible, mais pensée pour un usage avancé et "
 "soutenu, où l'on enchaîne les positions et les recherches. La ligne de "
@@ -754,7 +716,7 @@ msgstr ""
 "*ESPACIADORA*, y los atajos de teclado sirven a ese uso, sin ser un paso "
 "obligado."
 
-#: ../../source/faq.rst:355
+#: ../../source/faq.rst:340
 msgid ""
 "Je souhaitais par ailleurs blunderDB léger, autonome, sans installation "
 "et disponible pour différentes plateformes, d'où mon choix du langage Go "
@@ -769,7 +731,7 @@ msgstr ""
 " formato de archivo debía ser multiplataforma y adecuado para contener "
 "una base de datos. El formato de archivo sqlite parecía la opción idónea."
 
-#: ../../source/faq.rst:362
+#: ../../source/faq.rst:347
 msgid ""
 "Je tenais aussi à ce qu'une base reste un simple fichier, que l'on peut "
 "copier, sauvegarder ou envoyer à un autre joueur."
@@ -777,7 +739,7 @@ msgstr ""
 "También quería que una base siguiera siendo un simple archivo, que se "
 "pueda copiar, guardar o enviar a otro jugador."
 
-#: ../../source/faq.rst:365
+#: ../../source/faq.rst:350
 msgid ""
 "Enfin, blunderDB ne se limite pas à l'application de bureau : le même "
 "binaire offre une interface en ligne de commande et un mode serveur "
@@ -791,11 +753,11 @@ msgstr ""
 "multiusuario. No obstante, el uso normal sigue siendo la aplicación de "
 "escritorio. Véase :ref:`cli` y :ref:`headless`."
 
-#: ../../source/faq.rst:373
+#: ../../source/faq.rst:358
 msgid "Quelle est l'architecture logicielle de blunderDB?"
 msgstr "¿Cuál es la arquitectura de software de blunderDB?"
 
-#: ../../source/faq.rst:375
+#: ../../source/faq.rst:360
 msgid ""
 "Le backend est codé en `Go <https://go.dev/>`_. Il est en charge de "
 "l'ensemble des opérations sur la base de données SQLite qui stocke les "
@@ -805,7 +767,7 @@ msgstr ""
 "todas las operaciones sobre la base de datos SQLite que almacena las "
 "posiciones."
 
-#: ../../source/faq.rst:379
+#: ../../source/faq.rst:364
 msgid ""
 "Le frontend est codé en `Svelte <https://svelte.dev/>`_. Il est en charge"
 " du rendu de l'interface graphique et du board de Backgammon."
@@ -814,7 +776,7 @@ msgstr ""
 "encarga del renderizado de la interfaz gráfica y del tablero de "
 "Backgammon."
 
-#: ../../source/faq.rst:382
+#: ../../source/faq.rst:367
 msgid ""
 "L'application est encapsulée avec `Wails <https://wails.io/>`_, "
 "permettant la production d'applications Desktop natives, déclinables sous"
@@ -824,11 +786,11 @@ msgstr ""
 "permite generar aplicaciones de escritorio nativas para Windows, Linux y "
 "macOS."
 
-#: ../../source/faq.rst:386
+#: ../../source/faq.rst:371
 msgid "La base de données est gérée par `Sqlite <https://www.sqlite.org/>`_."
 msgstr "La base de datos se gestiona con `SQLite <https://www.sqlite.org/>`_."
 
-#: ../../source/faq.rst:388
+#: ../../source/faq.rst:373
 msgid ""
 "Le mode serveur facultatif peut s'appuyer sur `PostgreSQL "
 "<https://www.postgresql.org/>`_ à la place de Sqlite pour les "
@@ -838,20 +800,20 @@ msgstr ""
 "<https://www.postgresql.org/>`_ en lugar de SQLite para los despliegues "
 "multiusuario."
 
-#: ../../source/faq.rst:392
+#: ../../source/faq.rst:377
 msgid ""
-"L'évaluateur embarqué (`gammonNet "
-"<https://github.com/kevung/gammonNet>`_, MIT) est un réseau de neurones "
-"porté en Go et compilé dans blunderDB : il évalue n'importe quelle "
-"position hors ligne, sans XG ni GNUbg. Voir « Que vaut l'évaluateur "
-"intégré ? » ci-dessus."
+"L'évaluateur embarqué (`Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_, MIT) est porté en Go et "
+"compilé dans blunderDB : il évalue n'importe quelle position hors ligne, "
+"sans XG ni GNUbg. Voir « Qu'est-ce que l'évaluateur intégré ? » ci-"
+"dessus."
 msgstr ""
-"El evaluador integrado (`gammonNet "
-"<https://github.com/kevung/gammonNet>`_, MIT) es una red neuronal portada"
-" a Go y compilada en blunderDB: evalúa cualquier posición sin conexión, "
-"sin XG ni GNUbg. Ver «¿Qué vale el evaluador integrado?» más arriba."
+"El evaluador integrado (`Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_, MIT) está portado a Go y "
+"compilado en blunderDB: evalúa cualquier posición sin conexión, sin XG ni"
+" GNUbg. Ver «¿Qué es el evaluador integrado?» más arriba."
 
-#: ../../source/faq.rst:397
+#: ../../source/faq.rst:382
 msgid ""
 "Pour plus d'informations, voir le `dépôt Github de blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
@@ -859,19 +821,19 @@ msgstr ""
 "Para más información, consulte el `repositorio GitHub de blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
 
-#: ../../source/faq.rst:400
+#: ../../source/faq.rst:385
 msgid "Sur quelles plateformes blunderDB fonctionne-t-il?"
 msgstr "¿En qué plataformas funciona blunderDB?"
 
-#: ../../source/faq.rst:402
+#: ../../source/faq.rst:387
 msgid "blunderDB fonctionne sur Windows, Linux et Mac."
 msgstr "blunderDB funciona en Windows, Linux y Mac."
 
-#: ../../source/faq.rst:405
+#: ../../source/faq.rst:390
 msgid "D'où vient l'icône de blunderDB?"
 msgstr "¿De dónde proviene el icono de blunderDB?"
 
-#: ../../source/faq.rst:407
+#: ../../source/faq.rst:392
 msgid ""
 "L'icône de blunderDB est l'émoticône \"goggling\" de la série `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."
@@ -881,3 +843,138 @@ msgstr ""
 
 #~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
 #~ msgstr "Haga clic en **Fusionar una base de datos** en la barra de herramientas"
+
+#~ msgid "Qu'a-t-on mesuré de l'évaluateur intégré, et que n'a-t-on pas mesuré ?"
+#~ msgstr "¿Qué se ha medido del evaluador integrado, y qué no se ha medido?"
+
+#~ msgid ""
+#~ "Une mesure est publiée, sur le "
+#~ "régime *évalué* du panneau Eval : "
+#~ "4000 décisions money de course, "
+#~ "comparées à la table de bearoff "
+#~ "exacte — 93,4 % d'accord de "
+#~ "verdict (3735/4000), mais 61,1 % "
+#~ "seulement à moins de 1 % du "
+#~ "point de prise contre 94,4 % "
+#~ "au-delà de 20 % ; écart de "
+#~ "probabilité de gain moyen 0,85 %, "
+#~ "maximum 8,30 %. Ce qui n'est pas"
+#~ " mesuré : le verdict de videau "
+#~ "**au score de match** et les "
+#~ "**positions de contact**, pour lesquels "
+#~ "aucun chiffre n'est publié. Le détail"
+#~ " des hypothèses est dans "
+#~ ":ref:`epc_methodologie`."
+#~ msgstr ""
+#~ "Se ha publicado una medición, sobre "
+#~ "el régimen *evaluado* del panel Eval:"
+#~ " 4000 decisiones money de carrera, "
+#~ "comparadas con la tabla de bearoff "
+#~ "exacta — 93,4 % de concordancia de"
+#~ " veredicto (3735/4000), pero solo 61,1 "
+#~ "% a menos del 1 % del punto"
+#~ " de toma frente a 94,4 % más"
+#~ " allá del 20 %; diferencia media "
+#~ "de probabilidad de victoria 0,85 %, "
+#~ "máximo 8,30 %. Lo que no está "
+#~ "medido: el veredicto de cubo **al "
+#~ "marcador de partida** y las **posiciones"
+#~ " de contacto**, para los cuales no"
+#~ " se publica ninguna cifra. El detalle"
+#~ " de las hipótesis está en "
+#~ ":ref:`epc_methodologie`."
+
+#~ msgid ""
+#~ "gammonNet est l'un des deux moteurs "
+#~ "embarqués, avec Grebe, le moteur par "
+#~ "défaut. C'est un réseau de neurones "
+#~ "entraîné par un tiers (voir Crédits),"
+#~ " porté en Go et compilé dans "
+#~ "blunderDB : aucun logiciel externe, "
+#~ "aucune connexion réseau. Il joue le "
+#~ "rôle d'XG ou de GNUbg pour les "
+#~ "positions non importées — recherche de"
+#~ " 0 à 4 plis d'avance (2 par "
+#~ "défaut), décision de videau selon "
+#~ "Janowski et la table d'équité de "
+#~ "match de la base (Kazaross-XG2 "
+#~ "intégrée, ou une table importée de "
+#~ "GNUbg), honorant le score du match. "
+#~ "Ce n'est ni le seul ni forcément"
+#~ " le meilleur moteur du marché : "
+#~ "c'est celui qui fonctionne hors ligne,"
+#~ " sans compte ni abonnement, sur la"
+#~ " position que vous regardez. Rien "
+#~ "n'empêche par ailleurs d'importer les "
+#~ "analyses d'XG ou de GNUbg quand "
+#~ "elles existent — les deux sources "
+#~ "cohabitent, une colonne indique l'origine "
+#~ "de chaque analyse. Voir la section "
+#~ "« Panneau Eval » et « Méthodologie"
+#~ " et hypothèses du panneau Eval » "
+#~ "du manuel."
+#~ msgstr ""
+#~ "gammonNet es uno de los dos "
+#~ "motores integrados, junto con Grebe, el"
+#~ " motor por defecto. Es una red "
+#~ "neuronal entrenada por un tercero (ver"
+#~ " Créditos), portada a Go y compilada"
+#~ " en blunderDB: ningún software externo, "
+#~ "ninguna conexión de red. Desempeña el"
+#~ " papel de XG o de GNUbg para"
+#~ " las posiciones no importadas — "
+#~ "búsqueda de 0 a 4 plies de "
+#~ "profundidad (2 por defecto), decisión de"
+#~ " cubo según Janowski y la tabla "
+#~ "de equidad de partido de la base"
+#~ " (Kazaross-XG2 integrada, o una tabla"
+#~ " importada de GNUbg), respetando el "
+#~ "marcador. No es ni el único ni "
+#~ "necesariamente el mejor motor del "
+#~ "mercado: es el que funciona sin "
+#~ "conexión, sin cuenta ni suscripción, "
+#~ "sobre la posición que está mirando. "
+#~ "Nada impide además importar los análisis"
+#~ " de XG o de GNUbg cuando "
+#~ "existen — las dos fuentes conviven, "
+#~ "y una columna indica el origen de"
+#~ " cada análisis. Ver las secciones "
+#~ "«Panel Eval» y «Metodología e hipótesis"
+#~ " del panel Eval» del manual."
+
+#~ msgid ""
+#~ "**Ce que cela vaut, en chiffres.** "
+#~ "Sur les positions de bearoff que "
+#~ "la table exacte intégrée couvre — "
+#~ "le seul endroit où un oracle "
+#~ "existe — gammonNet à 2 plis rend"
+#~ " le **même verdict de videau dans "
+#~ "93,4 % des cas**, et le désaccord"
+#~ " se concentre exactement au point de"
+#~ " prise (61 % d'accord à moins "
+#~ "de 1 % du point de prise, 94"
+#~ " % au-delà de 10 %) : "
+#~ "c'est là que deux méthodes légitimes "
+#~ "divergent le plus sur une décision "
+#~ "serrée, pas une erreur diffuse. Le "
+#~ "détail et la méthode sont dans «"
+#~ " Méthodologie et hypothèses du panneau "
+#~ "Eval »."
+#~ msgstr ""
+#~ "**Lo que eso vale, en cifras.** "
+#~ "Sobre las posiciones de retirada que "
+#~ "cubre la tabla exacta integrada — "
+#~ "el único sitio donde existe un "
+#~ "oráculo — gammonNet a 2 plies da"
+#~ " el **mismo veredicto de cubo en "
+#~ "el 93,4 % de los casos**, y "
+#~ "el desacuerdo se concentra exactamente "
+#~ "en el punto de aceptación (61 %"
+#~ " de acuerdo a menos del 1 % "
+#~ "del punto de aceptación, 94 % más"
+#~ " allá del 10 %): ahí es donde"
+#~ " dos métodos legítimos divergen más "
+#~ "en una decisión ajustada, no un "
+#~ "error difuso. El detalle y el "
+#~ "método están en «Metodología e hipótesis"
+#~ " del panel Eval»."

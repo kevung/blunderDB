@@ -157,8 +157,8 @@ Ai-je besoin d'eXtreme Gammon pour utiliser blunderDB?
 
 Non. blunderDB lit également les fichiers de GNUbg, BGBlitz, Jellyfish et
 HedgeHog, et
-ses évaluateurs embarqués (Grebe et gammonNet) analysent n'importe quelle position sans
-dépendre d'un logiciel tiers — voir « Qu'a-t-on mesuré de l'évaluateur
+son évaluateur embarqué, Grebe, analyse n'importe quelle position sans
+dépendre d'un logiciel tiers — voir « Qu'est-ce que l'évaluateur
 intégré ? » ci-dessous. Un import XG apporte cependant l'analyse la plus complète
 (coups, décisions de videau, marques, chance du lancer) : c'est le format le
 plus richement exploité par les statistiques.
@@ -193,22 +193,37 @@ n'ouvre pas les données de rollout du fichier ``.xg`` et n'en retient donc ni
 le nombre d'essais ni l'écart type. Une analyse XG collée en texte garde en
 revanche littéralement son étiquette, « Rollout » comprise.
 
-blunderDB fait en revanche ses propres rollouts, joués par Grebe ou par gammonNet :
+blunderDB fait en revanche ses propres rollouts, joués par Grebe :
 le panneau Analyse roule la position affichée ou toute la liste affichée, et
 le résultat est stocké à côté de l'analyse, jamais à sa place (voir
 :ref:`rollouts`).
 
 
-Qu'a-t-on mesuré de l'évaluateur intégré, et que n'a-t-on pas mesuré ?
-------------------------------------------------------------------------
+Qu'est-ce que l'évaluateur intégré ?
+------------------------------------
 
-Une mesure est publiée, sur le régime *évalué* du panneau Eval : 4000 décisions
-money de course, comparées à la table de bearoff exacte — 93,4 % d'accord de
-verdict (3735/4000), mais 61,1 % seulement à moins de 1 % du point de prise
-contre 94,4 % au-delà de 20 % ; écart de probabilité de gain moyen 0,85 %,
-maximum 8,30 %. Ce qui n'est pas mesuré : le verdict de videau **au score de
-match** et les **positions de contact**, pour lesquels aucun chiffre n'est
-publié. Le détail des hypothèses est dans :ref:`epc_methodologie`.
+`Grebe <https://github.com/chalkstreamdev/grebe>`_ est un moteur de backgammon
+libre, porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune
+connexion réseau. Il évalue les positions qu'aucun fichier importé n'analyse :
+une réponse instantanée (0-ply), puis une recherche à 1 ou 2 plis, la décision
+de videau comprise, au score du match avec la table d'équité Kazaross-XG2.
+Les analyses d'XG ou de GNUbg s'importent aussi, et les sources cohabitent, chacune
+sous son nom. Voir la section « Panneau Eval » et
+« Méthodologie et hypothèses du panneau Eval » du manuel.
+
+``blunderdb analyze --compare`` le compare aux analyses venues de **vos** fichiers
+XG ou GNUbg — accord sur la meilleure réponse, coût des désaccords, ventilation
+par phase de partie — **sans rien écrire** (voir :ref:`analyze --compare <analyze_compare>`).
+
+
+Que deviennent les analyses de gammonNet ?
+------------------------------------------
+
+Les versions précédentes de blunderDB analysaient avec gammonNet. Ses analyses et
+ses rollouts restent dans la bibliothèque, sous son nom, et comptent toujours dans
+les statistiques ; gammonNet n'en fait plus de nouveaux. Pour les reprendre avec
+Grebe, lancer une analyse avec *Aussi celles d'une autre source* (voir
+:ref:`Lancer une analyse <lancer_analyse>`) : Grebe passe devant, l'analyse de gammonNet reste à côté.
 
 
 Qu'est-ce qu'une collection?
@@ -238,36 +253,6 @@ de videau money exact. Hors de ce domaine, la
 probabilité est estimée avec sa marge d'erreur et le verdict n'est
 volontairement pas affiché. Voir la section « Méthodologie et hypothèses du
 panneau Eval » du manuel pour le détail des hypothèses.
-
-
-Que vaut l'évaluateur intégré (gammonNet) ?
----------------------------------------------
-
-gammonNet est l'un des deux moteurs embarqués, avec Grebe, le moteur par défaut.
-C'est un réseau de neurones entraîné par un tiers (voir Crédits),
-porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune
-connexion réseau. Il joue le rôle d'XG ou de GNUbg pour les positions non
-importées — recherche de 0 à 4 plis d'avance (2 par défaut), décision de videau selon
-Janowski et la table d'équité de match de la base (Kazaross-XG2 intégrée,
-ou une table importée de GNUbg), honorant le score du match. Ce n'est ni le seul ni forcément le meilleur moteur du marché : c'est
-celui qui fonctionne hors ligne, sans compte ni abonnement, sur la position
-que vous regardez. Rien n'empêche par ailleurs d'importer les analyses d'XG
-ou de GNUbg quand elles existent — les deux sources cohabitent, une colonne
-indique l'origine de chaque analyse. Voir la section « Panneau Eval » et
-« Méthodologie et hypothèses du panneau Eval » du manuel.
-
-**Ce que cela vaut, en chiffres.** Sur les positions de bearoff que la table
-exacte intégrée couvre — le seul endroit où un oracle existe — gammonNet à
-2 plis rend le **même verdict de videau dans 93,4 % des cas**, et le désaccord
-se concentre exactement au point de prise (61 % d'accord à moins de 1 % du
-point de prise, 94 % au-delà de 10 %) : c'est là que deux méthodes légitimes
-divergent le plus sur une décision serrée, pas une erreur diffuse. Le détail
-et la méthode sont dans « Méthodologie et hypothèses du panneau Eval ».
-
-Pour la même question posée de **votre** bibliothèque plutôt que d'un corpus
-de référence, ``blunderdb analyze --compare`` compare le moteur embarqué aux
-analyses venues de vos fichiers XG ou GNUbg — accord sur la meilleure réponse,
-coût des désaccords, ventilation par phase de partie — **sans rien écrire**.
 
 
 Quelle est la différence entre le PR et le Snowie Error Rate?
@@ -389,10 +374,10 @@ Quelle est l'architecture logicielle de blunderDB?
   <https://www.postgresql.org/>`_ à la place de Sqlite pour les déploiements
   multi-utilisateurs.
 
-* L'évaluateur embarqué (`gammonNet <https://github.com/kevung/gammonNet>`_,
-  MIT) est un réseau de neurones porté en Go et compilé dans blunderDB : il
-  évalue n'importe quelle position hors ligne, sans XG ni GNUbg. Voir « Que
-  vaut l'évaluateur intégré ? » ci-dessus.
+* L'évaluateur embarqué (`Grebe <https://github.com/chalkstreamdev/grebe>`_,
+  MIT) est porté en Go et compilé dans blunderDB : il
+  évalue n'importe quelle position hors ligne, sans XG ni GNUbg. Voir
+  « Qu'est-ce que l'évaluateur intégré ? » ci-dessus.
 
 Pour plus d'informations, voir le `dépôt Github de blunderDB <https://github.com/kevung/blunderDB>`_.
 

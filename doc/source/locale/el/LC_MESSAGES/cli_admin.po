@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 12:54+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -33,18 +33,18 @@ msgstr "Εμφανίζει τα μεταδεδομένα και τα στατι�
 
 #: ../../source/cli_admin.rst:15 ../../source/cli_admin.rst:102
 #: ../../source/cli_admin.rst:136 ../../source/cli_admin.rst:272
-#: ../../source/cli_admin.rst:317 ../../source/cli_admin.rst:357
-#: ../../source/cli_admin.rst:418 ../../source/cli_admin.rst:571
-#: ../../source/cli_admin.rst:722 ../../source/cli_admin.rst:752
-#: ../../source/cli_admin.rst:795
+#: ../../source/cli_admin.rst:320 ../../source/cli_admin.rst:364
+#: ../../source/cli_admin.rst:425 ../../source/cli_admin.rst:578
+#: ../../source/cli_admin.rst:729 ../../source/cli_admin.rst:759
+#: ../../source/cli_admin.rst:802
 msgid "**Options:**"
 msgstr "**Επιλογές:**"
 
 #: ../../source/cli_admin.rst:17 ../../source/cli_admin.rst:104
 #: ../../source/cli_admin.rst:138 ../../source/cli_admin.rst:274
-#: ../../source/cli_admin.rst:319 ../../source/cli_admin.rst:359
-#: ../../source/cli_admin.rst:420 ../../source/cli_admin.rst:573
-#: ../../source/cli_admin.rst:724
+#: ../../source/cli_admin.rst:322 ../../source/cli_admin.rst:366
+#: ../../source/cli_admin.rst:427 ../../source/cli_admin.rst:580
+#: ../../source/cli_admin.rst:731
 msgid "``--db`` — Base de données (obligatoire)."
 msgstr "``--db`` — Βάση δεδομένων (υποχρεωτικό)."
 
@@ -72,8 +72,8 @@ msgstr ""
 "μπορεί να την αλλάξει (εισαγωγή, ανάλυση, διαγραφή, αλλαγή ορίου)."
 
 #: ../../source/cli_admin.rst:28 ../../source/cli_admin.rst:118
-#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:731
-#: ../../source/cli_admin.rst:823
+#: ../../source/cli_admin.rst:191 ../../source/cli_admin.rst:738
+#: ../../source/cli_admin.rst:830
 msgid "**Exemples:**"
 msgstr "**Παραδείγματα:**"
 
@@ -379,34 +379,37 @@ msgstr ""
 "ακόμη αποθηκευμένη σε JSON ξαναγράφεται στη συμπαγή δυαδική μορφή (βλ. "
 "``reencode``)."
 
-#: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:332
-#: ../../source/cli_admin.rst:370 ../../source/cli_admin.rst:431
-#: ../../source/cli_admin.rst:703 ../../source/cli_admin.rst:764
+#: ../../source/cli_admin.rst:292 ../../source/cli_admin.rst:335
+#: ../../source/cli_admin.rst:377 ../../source/cli_admin.rst:438
+#: ../../source/cli_admin.rst:710 ../../source/cli_admin.rst:771
 msgid "**Exemple:**"
 msgstr "**Παράδειγμα:**"
 
-#: ../../source/cli_admin.rst:304
+#: ../../source/cli_admin.rst:306
 msgid "met — La table d'équité de match de la base"
 msgstr "met — Ο πίνακας ισοτιμίας αγώνα της βάσης"
 
-#: ../../source/cli_admin.rst:306
+#: ../../source/cli_admin.rst:308
 msgid ""
-"Liste, importe ou choisit la table d'équité de match (MET) avec laquelle "
-"gammonNet valorise les scores de match de la base : Kazaross-XG2, "
-"intégrée, par défaut, ou une table explicite au format ``.xml`` de GNUbg."
-" Chaque analyse calculée enregistre sa table ; une analyse à un score de "
-"match calculée avec une autre table que la table courante est sortie des "
-"statistiques. Changer de table ne réécrit aucune analyse."
+"Liste ou importe les tables d'équité de match (MET) de la base, et ramène"
+" la table courante à Kazaross-XG2, l'intégrée. Grebe valorise les scores "
+"de match avec elle seule : une table explicite au format ``.xml`` de "
+"GNUbg s'importe et se lit, mais ne peut pas devenir la courante. Une base"
+" dont la table courante était déjà une autre la garde jusqu'à ``--use "
+"0``. Une analyse à un score de match calculée avec une autre table que la"
+" table courante est sortie des statistiques, avec son match. Changer de "
+"table ne réécrit aucune analyse."
 msgstr ""
-"Εμφανίζει, εισάγει ή επιλέγει τον πίνακα ισοτιμίας αγώνα (MET) με τον "
-"οποίο το gammonNet αξιολογεί τα σκορ αγώνα της βάσης: Kazaross-XG2, "
-"ενσωματωμένος και προεπιλεγμένος, ή ρητός πίνακας σε μορφή ``.xml`` του "
-"GNUbg. Κάθε υπολογισμένη ανάλυση καταγράφει τον πίνακά της· μια ανάλυση "
-"σε σκορ αγώνα που υπολογίστηκε με πίνακα διαφορετικό από τον τρέχοντα "
-"εξαιρείται από τα στατιστικά. Η αλλαγή πίνακα δεν ξαναγράφει καμία "
-"ανάλυση."
+"Εμφανίζει ή εισάγει τους πίνακες ισοτιμίας αγώνα (MET) της βάσης, και "
+"επαναφέρει τον τρέχοντα πίνακα στον Kazaross-XG2, τον ενσωματωμένο. Το "
+"Grebe αξιολογεί τα σκορ αγώνα μόνο με αυτόν: ένας ρητός πίνακας σε μορφή "
+"``.xml`` του GNUbg εισάγεται και διαβάζεται, αλλά δεν μπορεί να γίνει ο "
+"τρέχων. Μια βάση της οποίας ο τρέχων πίνακας ήταν ήδη άλλος τον κρατά έως"
+" το ``--use 0``. Μια ανάλυση σε σκορ αγώνα που υπολογίστηκε με πίνακα "
+"διαφορετικό από τον τρέχοντα εξαιρείται από τα στατιστικά, μαζί με τον "
+"αγώνα της. Η αλλαγή πίνακα δεν ξαναγράφει καμία ανάλυση."
 
-#: ../../source/cli_admin.rst:320
+#: ../../source/cli_admin.rst:323
 msgid ""
 "``--import`` — Importe une table ``.xml`` de GNUbg. Une table déjà "
 "présente, ou identique à Kazaross-XG2, n'est pas ajoutée une seconde "
@@ -416,23 +419,27 @@ msgstr ""
 "υπάρχει ήδη, ή είναι πανομοιότυπος με τον Kazaross-XG2, δεν προστίθεται "
 "δεύτερη φορά."
 
-#: ../../source/cli_admin.rst:322
-msgid "``--current`` — Avec ``--import`` : rend la table importée courante."
-msgstr "``--current`` — Με το ``--import``: κάνει τον εισαγόμενο πίνακα τρέχοντα."
-
-#: ../../source/cli_admin.rst:323
-msgid ""
-"``--use`` — Rend courante la table d'identifiant donné ; ``0`` revient à "
-"Kazaross-XG2."
-msgstr ""
-"``--use`` — Κάνει τρέχοντα τον πίνακα με τον δοθέντα αναγνωριστικό "
-"αριθμό· το ``0`` επιστρέφει στον Kazaross-XG2."
-
 #: ../../source/cli_admin.rst:325
+msgid ""
+"``--current`` — Avec ``--import`` : rend la table importée courante ; "
+"refusé, sauf si le fichier est Kazaross-XG2."
+msgstr ""
+"``--current`` — Με το ``--import``: κάνει τον εισαγόμενο πίνακα τρέχοντα·"
+" απορρίπτεται, εκτός αν το αρχείο είναι ο Kazaross-XG2."
+
+#: ../../source/cli_admin.rst:327
+msgid ""
+"``--use`` — ``0`` rend courante Kazaross-XG2 ; tout autre identifiant est"
+" refusé."
+msgstr ""
+"``--use`` — Το ``0`` κάνει τρέχοντα τον Kazaross-XG2· κάθε άλλο "
+"αναγνωριστικό απορρίπτεται."
+
+#: ../../source/cli_admin.rst:328
 msgid "``--format`` — Format de sortie : ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — Μορφή εξόδου: ``text`` (προεπιλογή) ή ``json``."
 
-#: ../../source/cli_admin.rst:327
+#: ../../source/cli_admin.rst:330
 msgid ""
 "La commande affiche ensuite les tables de la base, la courante marquée "
 "d'un ``*``. Le démon expose les mêmes opérations sur les routes "
@@ -444,11 +451,11 @@ msgstr ""
 "διαδρομές ``met.list``, ``met.import``, ``met.setCurrent`` και "
 "``met.ofAnalysis``, περιορισμένες στον tenant του καλούντος."
 
-#: ../../source/cli_admin.rst:342
+#: ../../source/cli_admin.rst:349
 msgid "reencode — Réécrire les analyses au format compact"
 msgstr "reencode — Επανεγγραφή των αναλύσεων σε συμπαγή μορφή"
 
-#: ../../source/cli_admin.rst:344
+#: ../../source/cli_admin.rst:351
 msgid ""
 "Les analyses sont rangées dans un format binaire compact, environ deux "
 "fois plus petit que le JSON compressé des versions antérieures et "
@@ -469,7 +476,7 @@ msgstr ""
 "αντίγραφο που γράφει ένα ``vacuum``, ή σε διακομιστή PostgreSQL, που δεν "
 "έχει ``vacuum``."
 
-#: ../../source/cli_admin.rst:360
+#: ../../source/cli_admin.rst:367
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -478,7 +485,7 @@ msgstr ""
 "``--format`` — Μορφή εξόδου: ``text`` (προεπιλογή) ή ``json`` "
 "(``{\"rewritten\"}``, το πλήθος των αναλύσεων που ξαναγράφτηκαν)."
 
-#: ../../source/cli_admin.rst:363
+#: ../../source/cli_admin.rst:370
 msgid ""
 "La conversion avance par lots de 2 000 analyses, chacun dans sa propre "
 "transaction. Interrompue, elle reprend au lancement suivant là où elle "
@@ -496,11 +503,11 @@ msgstr ""
 "ίδια λειτουργία στη διαδρομή ``maintenance.reencode``, περιορισμένη στο "
 "tenant του καλούντος."
 
-#: ../../source/cli_admin.rst:379
+#: ../../source/cli_admin.rst:386
 msgid "maintenance — L'état de santé de la base"
 msgstr "maintenance — Η κατάσταση υγείας της βάσης"
 
-#: ../../source/cli_admin.rst:381
+#: ../../source/cli_admin.rst:388
 msgid ""
 "Une ligne par opération de maintenance : ce qu'elle compte, son action et"
 " sa dernière exécution. Rien ne se lance de soi-même : ni à l'ouverture "
@@ -510,11 +517,11 @@ msgstr ""
 "τελευταία της εκτέλεση. Τίποτα δεν ξεκινά από μόνο του: ούτε κατά το "
 "άνοιγμα της βάσης ούτε κατά την ανάγνωση της κατάστασης."
 
-#: ../../source/cli_admin.rst:392
+#: ../../source/cli_admin.rst:399
 msgid "**Sous-commandes:**"
 msgstr "**Υποεντολές:**"
 
-#: ../../source/cli_admin.rst:394
+#: ../../source/cli_admin.rst:401
 msgid ""
 "``status`` — Toutes les opérations, avec les compteurs gratuits et la "
 "dernière exécution de chacune. Un compteur coûteux affiche ``(count on "
@@ -524,13 +531,13 @@ msgstr ""
 "τελευταία εκτέλεση της καθεμιάς. Ένας δαπανηρός μετρητής εμφανίζει "
 "``(count on demand)``: το ``count`` τον υπολογίζει."
 
-#: ../../source/cli_admin.rst:397
+#: ../../source/cli_admin.rst:404
 msgid "``count`` — Calcule le compteur d'une opération, quel qu'en soit le coût."
 msgstr ""
 "``count`` — Υπολογίζει τον μετρητή μιας λειτουργίας, όποιο κι αν είναι το"
 " κόστος."
 
-#: ../../source/cli_admin.rst:398
+#: ../../source/cli_admin.rst:405
 msgid ""
 "``ids`` — Liste les identifiants que l'opération compte (positions ou "
 "matchs) ; leur nombre est la réponse de ``count``."
@@ -539,7 +546,7 @@ msgstr ""
 "λειτουργία (θέσεις ή αγώνες). Το πλήθος τους είναι η απάντηση του "
 "``count``."
 
-#: ../../source/cli_admin.rst:400
+#: ../../source/cli_admin.rst:407
 msgid ""
 "``run`` — Lance l'action d'une opération et l'inscrit comme sa dernière "
 "exécution (terminée, annulée ou en échec). Ctrl-C l'arrête entre deux "
@@ -549,7 +556,7 @@ msgstr ""
 "τελευταία της εκτέλεση (ολοκληρώθηκε, ακυρώθηκε ή απέτυχε). Το Ctrl-C τη "
 "σταματά ανάμεσα σε δύο παρτίδες."
 
-#: ../../source/cli_admin.rst:403
+#: ../../source/cli_admin.rst:410
 msgid "**Opérations:**"
 msgstr "**Λειτουργίες:**"
 
@@ -661,19 +668,19 @@ msgstr "Ελεύθερα byte του αρχείου (SQLite)."
 msgid "La commande ``vacuum``."
 msgstr "Η εντολή ``vacuum``."
 
-#: ../../source/cli_admin.rst:421
+#: ../../source/cli_admin.rst:428
 msgid "``--format`` — Format de sortie: ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — Μορφή εξόδου: ``text`` (προεπιλογή) ή ``json``."
 
-#: ../../source/cli_admin.rst:423
+#: ../../source/cli_admin.rst:430
 msgid ""
 "La dernière exécution est rangée dans la base, avec ses réglages ; un "
 "export ne l'emporte pas. Une seule opération tourne à la fois. Le démon "
 "expose les mêmes sous-commandes sur les routes ``maintenance.status``, "
 "``maintenance.count``, ``maintenance.ids``, ``maintenance.run`` (en flux "
 "NDJSON, annulable par ``maintenance.cancel``), limitées au tenant de "
-"l'appelant ; une opération demandée pendant qu'une analyse gammonNet ou "
-"un rollout tourne pour ce tenant est refusée."
+"l'appelant ; une opération demandée pendant qu'un lot d'analyse ou un "
+"rollout tourne pour ce tenant est refusée."
 msgstr ""
 "Η τελευταία εκτέλεση αποθηκεύεται στη βάση, μαζί με τις ρυθμίσεις της· "
 "μια εξαγωγή δεν τη μεταφέρει. Μία μόνο λειτουργία εκτελείται κάθε φορά. Ο"
@@ -681,14 +688,14 @@ msgstr ""
 "``maintenance.status``, ``maintenance.count``, ``maintenance.ids``, "
 "``maintenance.run`` (ως ροή NDJSON, ακυρώσιμη μέσω "
 "``maintenance.cancel``), περιορισμένες στον tenant του καλούντος· μια "
-"λειτουργία που ζητείται ενώ τρέχει ανάλυση gammonNet ή rollout για αυτόν "
-"τον tenant απορρίπτεται."
+"λειτουργία που ζητείται ενώ τρέχει ανάλυση batch ή rollout για αυτόν τον "
+"tenant απορρίπτεται."
 
-#: ../../source/cli_admin.rst:440
+#: ../../source/cli_admin.rst:447
 msgid "players — Les graphies d'un joueur"
 msgstr "players — Οι γραφές ενός παίκτη"
 
-#: ../../source/cli_admin.rst:442
+#: ../../source/cli_admin.rst:449
 msgid ""
 "Une même personne signe parfois de plusieurs façons d'un fichier à "
 "l'autre (« Doe J. », « John Doe »). Un **alias** dit qu'un nom est une "
@@ -707,11 +714,11 @@ msgstr ""
 "κανονικό όνομα. Η συγχώνευση παικτών του παραθύρου των αγώνων δημιουργεί "
 "τα ίδια ψευδώνυμα."
 
-#: ../../source/cli_admin.rst:454
+#: ../../source/cli_admin.rst:461
 msgid "**Actions:**"
 msgstr "**Ενέργειες:**"
 
-#: ../../source/cli_admin.rst:456
+#: ../../source/cli_admin.rst:463
 msgid ""
 "``add ALIAS CANONIQUE`` — ``ALIAS`` devient une graphie de ``CANONIQUE``."
 " Un canonique qui est lui-même un alias est suivi jusqu'à son propre "
@@ -723,13 +730,13 @@ msgstr ""
 " του κανονικό, και τα ψευδώνυμα που στόχευαν το ``ALIAS`` περνούν στο "
 "``CANONIQUE``: ένα μόνο επίπεδο, ποτέ αλυσίδα."
 
-#: ../../source/cli_admin.rst:460
+#: ../../source/cli_admin.rst:467
 msgid "``list [--format text|json]`` — Les alias, rangés par nom canonique."
 msgstr ""
 "``list [--format text|json]`` — Τα ψευδώνυμα, ταξινομημένα κατά κανονικό "
 "όνομα."
 
-#: ../../source/cli_admin.rst:461
+#: ../../source/cli_admin.rst:468
 msgid ""
 "``remove ALIAS`` — Oublie un alias ; sort en erreur si ce n'en était pas "
 "un."
@@ -737,7 +744,7 @@ msgstr ""
 "``remove ALIAS`` — Ξεχνά ένα ψευδώνυμο· τερματίζει με σφάλμα αν δεν ήταν "
 "ψευδώνυμο."
 
-#: ../../source/cli_admin.rst:462
+#: ../../source/cli_admin.rst:469
 msgid ""
 "``suggest [--format text|json]`` — Propose les noms qui ne diffèrent que "
 "par la casse, les accents, la ponctuation ou l'ordre des mots, avec pour "
@@ -749,7 +756,7 @@ msgstr ""
 "συχνότερη γραφή. Τίποτα δεν καταγράφεται: κάθε πρόταση γράφεται ως η "
 "εντολή ``add`` που θα την εφάρμοζε."
 
-#: ../../source/cli_admin.rst:467
+#: ../../source/cli_admin.rst:474
 msgid ""
 "**Empreintes.** Les empreintes d'un match (``match_hash``, "
 "``canonical_hash``) gardent les noms du fichier : l'alias s'applique "
@@ -769,7 +776,7 @@ msgstr ""
 "γνωστά ψευδώνυμα, αναγνωρίζεται ως ο ίδιος αγώνας: οι αναλύσεις του "
 "εμπλουτίζουν τον υπάρχοντα, δεν δημιουργείται δεύτερος αγώνας."
 
-#: ../../source/cli_admin.rst:480
+#: ../../source/cli_admin.rst:487
 msgid ""
 "**players merge** — La fusion de joueurs de la fenêtre des matchs, du "
 "même code que la route ``matches.mergePlayers`` du démon : chaque nom "
@@ -781,7 +788,7 @@ msgstr ""
 "όνομα γίνεται γραφή του κανονικού ονόματος, όπως άλλα τόσα ``players "
 "alias add``."
 
-#: ../../source/cli_admin.rst:488
+#: ../../source/cli_admin.rst:495
 msgid ""
 "**players swap** — L'inversion des deux joueurs d'un match, que le "
 "fichier avait nommés dans le mauvais ordre (route "
@@ -797,7 +804,7 @@ msgstr ""
 "πρόχειρο μεταγραφής είναι ανοιχτό στον αγώνα, καθώς και για αγώνα που "
 "παίχτηκε στο blunderDB."
 
-#: ../../source/cli_admin.rst:498
+#: ../../source/cli_admin.rst:505
 msgid ""
 "**players main** — Le joueur principal de la fenêtre des matchs (routes "
 "``players.main.*``). Sans nom, affiche le joueur principal ; avec un nom,"
@@ -818,7 +825,7 @@ msgstr ""
 " μεταγραφής, ή παιγμένος στο blunderDB, μένει ως έχει και παρατίθεται "
 "χωριστά."
 
-#: ../../source/cli_admin.rst:511
+#: ../../source/cli_admin.rst:518
 msgid ""
 "**players matches** — Les identifiants des matchs d'un joueur, à l'un ou "
 "l'autre siège et sous tous ses alias (route ``players.matchIds``)."
@@ -827,11 +834,11 @@ msgstr ""
 "οποιαδήποτε από τις δύο θέσεις και υπό όλα τα ψευδώνυμά του (διαδρομή "
 "``players.matchIds``)."
 
-#: ../../source/cli_admin.rst:525
+#: ../../source/cli_admin.rst:532
 msgid "events — Les graphies d'un événement"
 msgstr "events — Οι γραφές μιας διοργάνωσης"
 
-#: ../../source/cli_admin.rst:527
+#: ../../source/cli_admin.rst:534
 msgid ""
 "Les mêmes actions que ``players alias``, pour les noms d'événement (le "
 "champ Event d'un fichier). À l'import, un match dont l'événement est un "
@@ -842,11 +849,11 @@ msgstr ""
 "η διοργάνωση είναι ψευδώνυμο τοποθετείται στο τουρνουά με το κανονικό "
 "όνομα."
 
-#: ../../source/cli_admin.rst:539
+#: ../../source/cli_admin.rst:546
 msgid "repair — Recalculer ce qui est dérivé"
 msgstr "repair — Επανυπολογισμός όσων είναι παράγωγα"
 
-#: ../../source/cli_admin.rst:541
+#: ../../source/cli_admin.rst:548
 msgid ""
 "Recalcule ce que la base tire de ce qu'elle stocke : les colonnes "
 "scalaires de chaque analyse à partir de l'analyse elle-même, dont elles "
@@ -863,7 +870,7 @@ msgstr ""
 "η θέση, ή από το XGID με το οποίο μπήκε. Οι αναλύσεις δεν θίγονται: αυτό "
 "που ξαναγίνεται είναι οι τιμές που είχαν εξαχθεί από αυτές."
 
-#: ../../source/cli_admin.rst:548
+#: ../../source/cli_admin.rst:555
 msgid ""
 "Une base qui a reçu des analyses par l'import d'une autre base (``import "
 "--type database``, y compris par un dossier de synchronisation surveillé)"
@@ -883,7 +890,7 @@ msgstr ""
 "ανάλυση και ξαναφτιάχνει όσες διαφέρουν· το ίδιο περιεχόμενο μετράει τότε"
 " σαν να είχε έρθει μέσω ``transfer``."
 
-#: ../../source/cli_admin.rst:556
+#: ../../source/cli_admin.rst:563
 msgid ""
 "Une analyse importée d'XG, de GNU Backgammon, de HedgeHog ou de BGBlitz "
 "par une version antérieure à celle-ci range les positions trop bonnes "
@@ -910,7 +917,7 @@ msgstr ""
 "από το σφάλμα, το PR και τα στατιστικά, όπως κάθε κίνηση που η ανάλυση "
 "δεν κατατάσσει."
 
-#: ../../source/cli_admin.rst:574
+#: ../../source/cli_admin.rst:581
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` — un "
 "compteur par passe : ``repaired`` (colonnes d'analyse), ``phases`` "
@@ -929,13 +936,13 @@ msgstr ""
 "πραγματικά. Με το ``--stats`` προστίθεται το ``match_stats`` (αγώνες που "
 "υπολογίστηκαν ξανά)."
 
-#: ../../source/cli_admin.rst:581
+#: ../../source/cli_admin.rst:588
 msgid "``--stats`` — Recalcule aussi, de zéro, les statistiques par match."
 msgstr ""
 "``--stats`` — Υπολογίζει επίσης εκ νέου, από το μηδέν, τα στατιστικά ανά "
 "αγώνα."
 
-#: ../../source/cli_admin.rst:582
+#: ../../source/cli_admin.rst:589
 msgid ""
 "``--duplicates`` — Ne lance aucune des passes : liste les paires de "
 "matchs que les dés disent identiques, sans rien fusionner (voir ci-"
@@ -945,7 +952,7 @@ msgstr ""
 "ζεύγη αγώνων που τα ζάρια δείχνουν πανομοιότυπα, χωρίς να συγχωνεύσει "
 "τίποτα (βλ. παρακάτω)."
 
-#: ../../source/cli_admin.rst:584
+#: ../../source/cli_admin.rst:591
 msgid ""
 "``--xg-cube-sides`` — Ne lance aucune des passes : liste les analyses de "
 "videau collées depuis XG dont les chances sont du mauvais côté (voir ci-"
@@ -956,7 +963,7 @@ msgstr ""
 " βρίσκονται στη λάθος πλευρά (δείτε παρακάτω). Τίποτα δεν γράφεται χωρίς "
 "``--apply``."
 
-#: ../../source/cli_admin.rst:587
+#: ../../source/cli_admin.rst:594
 msgid ""
 "``--xg-checker-sides`` — Ne lance aucune des passes : liste les analyses "
 "de coups collées depuis XG dont les chances sont du mauvais côté (voir "
@@ -967,7 +974,7 @@ msgstr ""
 "πιθανότητες βρίσκονται στη λάθος πλευρά (δείτε παρακάτω). Τίποτα δεν "
 "γράφεται χωρίς ``--apply``."
 
-#: ../../source/cli_admin.rst:590
+#: ../../source/cli_admin.rst:597
 msgid ""
 "``--apply`` — Avec ``--xg-cube-sides`` ou ``--xg-checker-sides`` : "
 "rétablit ces chances, en une seule transaction."
@@ -975,7 +982,7 @@ msgstr ""
 "``--apply`` — Με ``--xg-cube-sides`` ή ``--xg-checker-sides``: αποκαθιστά"
 " αυτές τις πιθανότητες, σε μία μόνο συναλλαγή."
 
-#: ../../source/cli_admin.rst:593
+#: ../../source/cli_admin.rst:600
 msgid ""
 "Les statistiques par match sont, pour chaque joueur de chaque match, ses "
 "décisions, son erreur cumulée, son PR, ses blunders, sa chance et la "
@@ -999,7 +1006,7 @@ msgstr ""
 "στο πρώτο άνοιγμα. Το ``--stats`` τα ξαναφτιάχνει όλα: η λύση αν αυτή η "
 "τήρηση λογαριασμών κάποτε πάει στραβά."
 
-#: ../../source/cli_admin.rst:603
+#: ../../source/cli_admin.rst:610
 #, no-python-brace-format
 msgid ""
 "**Doublons probables.** ``repair --duplicates`` compare les matchs par "
@@ -1039,7 +1046,7 @@ msgstr ""
 " Ένας αγώνας που εισήχθη πριν υπάρξει το αποτύπωμα ζαριών το λαμβάνει "
 "στην πορεία· αυτή είναι η μόνη εγγραφή αυτής της λειτουργίας."
 
-#: ../../source/cli_admin.rst:619
+#: ../../source/cli_admin.rst:626
 msgid ""
 "**Chances de videau XG du mauvais côté.** XG écrit une décision de videau"
 " du point de vue du joueur au trait, comme blunderDB la stocke. Jusqu'à "
@@ -1087,7 +1094,7 @@ msgstr ""
 "``healthy`` (επικολλημένες αναλύσεις ήδη σωστές), ``swapped`` (γραμμές "
 "που ξαναγράφτηκαν) και ``applied``."
 
-#: ../../source/cli_admin.rst:640
+#: ../../source/cli_admin.rst:647
 msgid ""
 "**Chances des coups XG du mauvais côté.** XG écrit chaque coup candidat "
 "du point de vue du joueur au trait. Jusqu'à la version 0.66.1, le collage"
@@ -1145,7 +1152,7 @@ msgstr ""
 "έχει πια τίποτα να ανταλλάξει. Το ``--format json`` επιστρέφει τα ίδια "
 "πεδία με το ``--xg-cube-sides``."
 
-#: ../../source/cli_admin.rst:666
+#: ../../source/cli_admin.rst:673
 msgid ""
 "Utile après une correction de la façon dont une analyse importée est lue."
 " Le cas s'est déjà produit deux fois. L'importeur XG écrit un « pas de "
@@ -1168,7 +1175,7 @@ msgstr ""
 "ανάγνωσης δεν αλλάζει τίποτα στις ήδη γραμμένες γραμμές· αυτή η εντολή "
 "τις ξαναφτιάχνει."
 
-#: ../../source/cli_admin.rst:676
+#: ../../source/cli_admin.rst:683
 msgid ""
 "La passe Crawford, elle, touche les positions elles-mêmes. Un score à "
 "``1`` signifie « un point à faire, et cette partie EST la Crawford » ; "
@@ -1220,7 +1227,7 @@ msgstr ""
 " άλλη θέση χωρίς αγώνα μένει ως έχει: τίποτα δεν αντιφάσκει με όσα "
 "δηλώνει το σκορ της."
 
-#: ../../source/cli_admin.rst:698
+#: ../../source/cli_admin.rst:705
 msgid ""
 "Rien ne la déclenche automatiquement, et c'est voulu : réécrire les "
 "colonnes d'analyse de tout le monde, ou réhacher des positions, à la "
@@ -1232,11 +1239,11 @@ msgstr ""
 " με το απλό άνοιγμα μιας βάσης δεν είναι κάτι που ένα εργαλείο πρέπει να "
 "κάνει πίσω από την πλάτη του χρήστη του."
 
-#: ../../source/cli_admin.rst:714
+#: ../../source/cli_admin.rst:721
 msgid "delete — Supprimer des données"
 msgstr "delete — Διαγραφή δεδομένων"
 
-#: ../../source/cli_admin.rst:716
+#: ../../source/cli_admin.rst:723
 msgid ""
 "Supprime un match et toutes les données associées (parties, coups, "
 "analyses)."
@@ -1244,19 +1251,19 @@ msgstr ""
 "Διαγράφει έναν αγώνα και όλα τα σχετικά δεδομένα (παρτίδες, κινήσεις, "
 "αναλύσεις)."
 
-#: ../../source/cli_admin.rst:725
+#: ../../source/cli_admin.rst:732
 msgid "``--type`` — Type de suppression: ``match`` (obligatoire)."
 msgstr "``--type`` — Τύπος διαγραφής: ``match`` (υποχρεωτικό)."
 
-#: ../../source/cli_admin.rst:726
+#: ../../source/cli_admin.rst:733
 msgid "``--id`` — ID de l'élément à supprimer (obligatoire)."
 msgstr "``--id`` — ID του στοιχείου προς διαγραφή (υποχρεωτικό)."
 
-#: ../../source/cli_admin.rst:727
+#: ../../source/cli_admin.rst:734
 msgid "``--confirm`` — Supprimer sans demander de confirmation."
 msgstr "``--confirm`` — Διαγραφή χωρίς αίτημα επιβεβαίωσης."
 
-#: ../../source/cli_admin.rst:728
+#: ../../source/cli_admin.rst:735
 #, no-python-brace-format
 msgid ""
 "``--format`` — Format de sortie: ``text`` (défaut) ou ``json`` "
@@ -1265,11 +1272,11 @@ msgstr ""
 "``--format`` — Μορφή εξόδου: ``text`` (προεπιλογή) ή ``json`` "
 "(``{\"match_id\": N, \"deleted\": true}``)."
 
-#: ../../source/cli_admin.rst:740
+#: ../../source/cli_admin.rst:747
 msgid "healthcheck — Sonder un démon"
 msgstr "healthcheck — Έλεγχος ενός δαίμονα"
 
-#: ../../source/cli_admin.rst:742
+#: ../../source/cli_admin.rst:749
 msgid ""
 "Demande à un démon ``serve`` en marche (voir :doc:`mode_headless`) s'il "
 "est disponible : une requête ``GET /readyz``, code de retour ``0`` si le "
@@ -1283,7 +1290,7 @@ msgstr ""
 "έκδοση), ``1`` αλλιώς — αποθήκευση μη προσβάσιμη, ξεπερασμένο σχήμα ή "
 "τίποτα δεν ακούει στη διεύθυνση. Δεν ανοίγει κανένα αρχείο βάσης."
 
-#: ../../source/cli_admin.rst:754
+#: ../../source/cli_admin.rst:761
 msgid ""
 "``--addr`` — Adresse d'écoute du démon (par défaut ``BLUNDERDB_ADDR``, "
 "sinon ``:8080``). Une adresse sans hôte (``:8080``) ou avec un hôte "
@@ -1294,7 +1301,7 @@ msgstr ""
 "(``:8080``) ή με γενικό host (``0.0.0.0``, ``[::]``) ελέγχεται μέσω της "
 "διεπαφής loopback."
 
-#: ../../source/cli_admin.rst:757
+#: ../../source/cli_admin.rst:764
 msgid ""
 "``--timeout`` — Délai au-delà duquel la sonde abandonne (``2s`` par "
 "défaut)."
@@ -1302,7 +1309,7 @@ msgstr ""
 "``--timeout`` — Χρόνος μετά τον οποίο ο έλεγχος εγκαταλείπει (``2s`` από "
 "προεπιλογή)."
 
-#: ../../source/cli_admin.rst:759
+#: ../../source/cli_admin.rst:766
 msgid ""
 "C'est la commande que lance le ``HEALTHCHECK`` de l'image conteneur (une "
 "image *distroless*, sans ``curl``) ; le binaire ``serve`` construit "
@@ -1314,7 +1321,7 @@ msgstr ""
 "από το ``cmd/serve`` την καταλαβαίνει επίσης. Είναι εξίσου χρήσιμη σε ένα"
 " script ή σε μια μονάδα systemd."
 
-#: ../../source/cli_admin.rst:773
+#: ../../source/cli_admin.rst:780
 msgid ""
 "En cas d'échec la raison est affichée, ce que ``docker inspect`` "
 "reproduit pour un conteneur ``unhealthy`` :"
@@ -1322,11 +1329,11 @@ msgstr ""
 "Σε περίπτωση αποτυχίας εμφανίζεται η αιτία, την οποία το ``docker "
 "inspect`` αναπαράγει για ένα container ``unhealthy``:"
 
-#: ../../source/cli_admin.rst:781
+#: ../../source/cli_admin.rst:788
 msgid "mcp — Offrir la base à un assistant IA"
 msgstr "mcp — Προσφορά της βάσης σε έναν βοηθό ΤΝ"
 
-#: ../../source/cli_admin.rst:783
+#: ../../source/cli_admin.rst:790
 msgid ""
 "Sert les outils de la base à un assistant IA par le *Model Context "
 "Protocol*, sur l'entrée et la sortie standard : c'est l'assistant qui "
@@ -1345,11 +1352,11 @@ msgstr ""
 "θέτουν ένα κουίζ. Μόνο διαβάζουν, εκτός αν δοθεί ``--write``. Ο πλήρης "
 "κατάλογος και το ισοδύναμο HTTP του δαίμονα: :ref:`headless_mcp`."
 
-#: ../../source/cli_admin.rst:797
+#: ../../source/cli_admin.rst:804
 msgid "``--db`` — Fichier de base de données (obligatoire)."
 msgstr "``--db`` — Αρχείο βάσης δεδομένων (υποχρεωτικό)."
 
-#: ../../source/cli_admin.rst:798
+#: ../../source/cli_admin.rst:805
 msgid ""
 "``--write`` — Offre aussi les outils qui écrivent : enregistrer une "
 "position, la commenter, créer et remplir une collection. Rien n'efface."
@@ -1358,7 +1365,7 @@ msgstr ""
 " σχολιασμός της, δημιουργία και συμπλήρωση συλλογής. Τίποτα δεν "
 "διαγράφεται."
 
-#: ../../source/cli_admin.rst:801
+#: ../../source/cli_admin.rst:808
 msgid ""
 "Comme ``call``, la commande migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."
@@ -1366,15 +1373,15 @@ msgstr ""
 "Όπως η ``call``, η εντολή μεταφέρει το σχήμα μιας παλαιότερης βάσης κατά "
 "το άνοιγμα, ακόμη και χωρίς ``--write``."
 
-#: ../../source/cli_admin.rst:804
+#: ../../source/cli_admin.rst:811
 msgid "**Exemple:** déclarer la base à Claude Code."
 msgstr "**Παράδειγμα:** δήλωση της βάσης στο Claude Code."
 
-#: ../../source/cli_admin.rst:811
+#: ../../source/cli_admin.rst:818
 msgid "completion — Complétion shell"
 msgstr "completion — Συμπλήρωση κελύφους"
 
-#: ../../source/cli_admin.rst:813
+#: ../../source/cli_admin.rst:820
 msgid ""
 "Affiche sur la sortie standard un script de complétion pour les noms de "
 "sous-commandes. La liste des commandes intégrée à chaque script est "
@@ -1390,7 +1397,7 @@ msgstr ""
 "προσφέρεται από τη συμπλήρωση μόλις συνδεθεί, χωρίς τίποτα να χρειάζεται "
 "χειροκίνητη συντήρηση."
 
-#: ../../source/cli_admin.rst:837
+#: ../../source/cli_admin.rst:844
 msgid ""
 "Les paquets installent cela automatiquement : le ``.deb``/``.rpm`` (nfpm)"
 " et le paquet AUR génèrent les trois scripts depuis le binaire empaqueté "
@@ -1408,11 +1415,11 @@ msgstr ""
 "αποθετήριο, οπότε η συμπλήρωση δεν μπορεί ποτέ να αποκλίνει από τον "
 "πίνακα υποεντολών."
 
-#: ../../source/cli_admin.rst:845
+#: ../../source/cli_admin.rst:852
 msgid "version — Afficher la version"
 msgstr "version — Εμφάνιση της έκδοσης"
 
-#: ../../source/cli_admin.rst:847
+#: ../../source/cli_admin.rst:854
 msgid ""
 "Affiche la version de blunderDB et celle du schéma de base de données que"
 " ce binaire écrit ; c'est la première chose à joindre à un rapport de "
@@ -1451,3 +1458,12 @@ msgstr ""
 #~ "μεγάλη βιβλιοθήκη διαρκεί αρκετά λεπτά. "
 #~ "Στην πλευρά του διακομιστή: "
 #~ "``matches.scoreMoves``."
+
+#~ msgid ""
+#~ "``--use`` — Rend courante la table "
+#~ "d'identifiant donné ; ``0`` revient à"
+#~ " Kazaross-XG2."
+#~ msgstr ""
+#~ "``--use`` — Κάνει τρέχοντα τον πίνακα"
+#~ " με τον δοθέντα αναγνωριστικό αριθμό· "
+#~ "το ``0`` επιστρέφει στον Kazaross-XG2."

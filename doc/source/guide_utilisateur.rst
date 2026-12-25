@@ -837,7 +837,7 @@ Le panneau Eval évalue n'importe quelle position — pas seulement une course.
 Sur une position de bearoff pur, il calcule l'EPC (Effective Pip Count, voir
 le :ref:`glossaire`) et
 les autres statistiques de bearoff ; sur toute autre position, l'évaluateur
-embarqué gammonNet fournit les coups candidats ou la décision de videau,
+embarqué, Grebe, fournit les coups candidats ou la décision de videau,
 hors ligne, sans XG ni GNUbg.
 
 .. figure:: img/panel_eval.png
@@ -845,7 +845,7 @@ hors ligne, sans XG ni GNUbg.
    :alt: Panneau Eval sur une décision de coups de pions
 
    Le panneau Eval : chances de gain/gammon/backgammon, équité et erreur de
-   chaque coup candidat, calculées par gammonNet.
+   chaque coup candidat, calculées par le moteur intégré.
 
 #. Appuyer *CTRL-E*, cliquer sur l'onglet Eval dans le panneau inférieur,
    ou exécuter la commande ``eval`` : le panneau s'ouvre sur un plateau

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 21:19+0100\n"
+"POT-Creation-Date: 2026-12-25 14:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -356,20 +356,19 @@ msgstr "Χρειάζομαι το eXtreme Gammon για να χρησιμοπο�
 #: ../../source/faq.rst:158
 msgid ""
 "Non. blunderDB lit également les fichiers de GNUbg, BGBlitz, Jellyfish et"
-" HedgeHog, et ses évaluateurs embarqués (Grebe et gammonNet) analysent "
-"n'importe quelle position sans dépendre d'un logiciel tiers — voir « "
-"Qu'a-t-on mesuré de l'évaluateur intégré ? » ci-dessous. Un import XG "
-"apporte cependant l'analyse la plus complète (coups, décisions de videau,"
-" marques, chance du lancer) : c'est le format le plus richement exploité "
-"par les statistiques."
+" HedgeHog, et son évaluateur embarqué, Grebe, analyse n'importe quelle "
+"position sans dépendre d'un logiciel tiers — voir « Qu'est-ce que "
+"l'évaluateur intégré ? » ci-dessous. Un import XG apporte cependant "
+"l'analyse la plus complète (coups, décisions de videau, marques, chance "
+"du lancer) : c'est le format le plus richement exploité par les "
+"statistiques."
 msgstr ""
 "Όχι. Το blunderDB διαβάζει επίσης αρχεία από τα GNUbg, BGBlitz, Jellyfish"
-" και HedgeHog, και οι ενσωματωμένοι αξιολογητές του (Grebe και gammonNet)"
-" αναλύουν οποιαδήποτε θέση χωρίς να εξαρτάται από λογισμικό τρίτων — "
-"δείτε «Τι μετρήθηκε για τον ενσωματωμένο αξιολογητή;» παρακάτω. Μια "
-"εισαγωγή XG προσφέρει ωστόσο την πληρέστερη ανάλυση (κινήσεις, αποφάσεις "
-"κύβου, σημάνσεις, τύχη ζαριάς): είναι η μορφή που αξιοποιείται πιο "
-"πλούσια από τα στατιστικά."
+" και HedgeHog, και ο ενσωματωμένος αξιολογητής του, το Grebe, αναλύει "
+"οποιαδήποτε θέση χωρίς να εξαρτάται από λογισμικό τρίτων — δείτε «Τι "
+"είναι ο ενσωματωμένος αξιολογητής;» παρακάτω. Μια εισαγωγή XG προσφέρει "
+"ωστόσο την πληρέστερη ανάλυση (κινήσεις, αποφάσεις κύβου, σημάνσεις, τύχη"
+" ζαριάς): είναι η μορφή που αξιοποιείται πιο πλούσια από τα στατιστικά."
 
 #: ../../source/faq.rst:168
 msgid "J'utilise déjà eXtreme Gammon : à quoi me sert blunderDB ?"
@@ -440,47 +439,81 @@ msgstr ""
 
 #: ../../source/faq.rst:196
 msgid ""
-"blunderDB fait en revanche ses propres rollouts, joués par Grebe ou par "
-"gammonNet : le panneau Analyse roule la position affichée ou toute la "
-"liste affichée, et le résultat est stocké à côté de l'analyse, jamais à "
-"sa place (voir :ref:`rollouts`)."
+"blunderDB fait en revanche ses propres rollouts, joués par Grebe : le "
+"panneau Analyse roule la position affichée ou toute la liste affichée, et"
+" le résultat est stocké à côté de l'analyse, jamais à sa place (voir "
+":ref:`rollouts`)."
 msgstr ""
 "Το blunderDB κάνει ωστόσο τα δικά του rollouts, που παίζονται από το "
-"Grebe ή από το gammonNet: ο πίνακας Ανάλυσης κάνει rollout στη θέση που "
-"εμφανίζεται ή σε ολόκληρη την εμφανιζόμενη λίστα, και το αποτέλεσμα "
-"αποθηκεύεται δίπλα στην ανάλυση, ποτέ στη θέση της (δείτε "
-":ref:`rollouts`)."
+"Grebe: ο πίνακας Ανάλυσης κάνει rollout στη θέση που εμφανίζεται ή σε "
+"ολόκληρη την εμφανιζόμενη λίστα, και το αποτέλεσμα αποθηκεύεται δίπλα "
+"στην ανάλυση, ποτέ στη θέση της (δείτε :ref:`rollouts`)."
 
 #: ../../source/faq.rst:203
-msgid "Qu'a-t-on mesuré de l'évaluateur intégré, et que n'a-t-on pas mesuré ?"
-msgstr "Τι μετρήθηκε στον ενσωματωμένο αξιολογητή, και τι δεν μετρήθηκε;"
+msgid "Qu'est-ce que l'évaluateur intégré ?"
+msgstr "Τι είναι ο ενσωματωμένος αξιολογητής;"
 
 #: ../../source/faq.rst:205
-#, no-python-format
 msgid ""
-"Une mesure est publiée, sur le régime *évalué* du panneau Eval : 4000 "
-"décisions money de course, comparées à la table de bearoff exacte — 93,4 "
-"% d'accord de verdict (3735/4000), mais 61,1 % seulement à moins de 1 % "
-"du point de prise contre 94,4 % au-delà de 20 % ; écart de probabilité de"
-" gain moyen 0,85 %, maximum 8,30 %. Ce qui n'est pas mesuré : le verdict "
-"de videau **au score de match** et les **positions de contact**, pour "
-"lesquels aucun chiffre n'est publié. Le détail des hypothèses est dans "
-":ref:`epc_methodologie`."
+"`Grebe <https://github.com/chalkstreamdev/grebe>`_ est un moteur de "
+"backgammon libre, porté en Go et compilé dans blunderDB : aucun logiciel "
+"externe, aucune connexion réseau. Il évalue les positions qu'aucun "
+"fichier importé n'analyse : une réponse instantanée (0-ply), puis une "
+"recherche à 1 ou 2 plis, la décision de videau comprise, au score du "
+"match avec la table d'équité Kazaross-XG2. Les analyses d'XG ou de GNUbg "
+"s'importent aussi, et les sources cohabitent, chacune sous son nom. Voir "
+"la section « Panneau Eval » et « Méthodologie et hypothèses du panneau "
+"Eval » du manuel."
 msgstr ""
-"Μία μέτρηση έχει δημοσιευτεί, για το *αξιολογημένο* καθεστώς του πίνακα "
-"Eval: 4000 αποφάσεις κύβου money σε κούρσα, συγκρινόμενες με τον ακριβή "
-"πίνακα bearoff — 93,4 % συμφωνία ετυμηγορίας (3735/4000), αλλά μόνο 61,1 "
-"% σε λιγότερο από 1 % από το σημείο αποδοχής, έναντι 94,4 % πέρα από το "
-"20 %· μέση απόκλιση πιθανότητας νίκης 0,85 %, μέγιστη 8,30 %. Αυτό που "
-"δεν μετρήθηκε: η ετυμηγορία κύβου **σε σκορ αγώνα** και οι **θέσεις "
-"επαφής**, για τα οποία δεν δημοσιεύεται κανένα νούμερο. Η λεπτομέρεια των"
-" υποθέσεων βρίσκεται στο :ref:`epc_methodologie`."
+"Το `Grebe <https://github.com/chalkstreamdev/grebe>`_ είναι μια ελεύθερη "
+"μηχανή backgammon, μεταφερμένη σε Go και μεταγλωττισμένη στο blunderDB: "
+"καμία εξωτερική εφαρμογή, καμία σύνδεση δικτύου. Αξιολογεί τις θέσεις που"
+" κανένα εισηγμένο αρχείο δεν αναλύει: μια στιγμιαία απάντηση (0-ply), "
+"έπειτα μια αναζήτηση 1 ή 2 ply, μαζί με την απόφαση κύβου, στο σκορ του "
+"αγώνα με τον πίνακα ισοτιμίας Kazaross-XG2. Οι αναλύσεις του XG ή του "
+"GNUbg εισάγονται επίσης, και οι πηγές συνυπάρχουν, η καθεμία με το όνομά "
+"της. Δείτε την ενότητα «Πίνακας Eval» και «Μεθοδολογία και υποθέσεις του "
+"πίνακα Eval» στο εγχειρίδιο."
 
-#: ../../source/faq.rst:215
+#: ../../source/faq.rst:214
+msgid ""
+"``blunderdb analyze --compare`` le compare aux analyses venues de **vos**"
+" fichiers XG ou GNUbg — accord sur la meilleure réponse, coût des "
+"désaccords, ventilation par phase de partie — **sans rien écrire** (voir "
+":ref:`analyze --compare <analyze_compare>`)."
+msgstr ""
+"Το ``blunderdb analyze --compare`` τη συγκρίνει με τις αναλύσεις που "
+"ήρθαν από τα **δικά σας** αρχεία XG ή GNUbg — συμφωνία στην καλύτερη "
+"απάντηση, κόστος των διαφωνιών, ανάλυση ανά φάση του παιχνιδιού — **χωρίς"
+" να γράφει τίποτα** (δείτε :ref:`analyze --compare <analyze_compare>`)."
+
+#: ../../source/faq.rst:220
+msgid "Que deviennent les analyses de gammonNet ?"
+msgstr "Τι απογίνονται οι αναλύσεις του gammonNet;"
+
+#: ../../source/faq.rst:222
+msgid ""
+"Les versions précédentes de blunderDB analysaient avec gammonNet. Ses "
+"analyses et ses rollouts restent dans la bibliothèque, sous son nom, et "
+"comptent toujours dans les statistiques ; gammonNet n'en fait plus de "
+"nouveaux. Pour les reprendre avec Grebe, lancer une analyse avec *Aussi "
+"celles d'une autre source* (voir :ref:`Lancer une analyse "
+"<lancer_analyse>`) : Grebe passe devant, l'analyse de gammonNet reste à "
+"côté."
+msgstr ""
+"Οι προηγούμενες εκδόσεις του blunderDB αναλύαν με το gammonNet. Οι "
+"αναλύσεις και τα rollouts του μένουν στη βιβλιοθήκη, με το όνομά του, και"
+" μετρούν πάντα στα στατιστικά· το gammonNet δεν κάνει πια νέες. Για να "
+"τις ξαναπάρετε με το Grebe, ξεκινήστε μια ανάλυση με την επιλογή *Και "
+"όσες έχει αναλύσει άλλη πηγή* (δείτε :ref:`Εκκίνηση μιας ανάλυσης "
+"<lancer_analyse>`): το Grebe περνά μπροστά, η ανάλυση του gammonNet μένει"
+" δίπλα."
+
+#: ../../source/faq.rst:230
 msgid "Qu'est-ce qu'une collection?"
 msgstr "Τι είναι μια συλλογή;"
 
-#: ../../source/faq.rst:217
+#: ../../source/faq.rst:232
 msgid ""
 "Une collection est un regroupement personnalisé de positions. "
 "Contrairement à une recherche par filtres qui est dynamique, une "
@@ -494,11 +527,11 @@ msgstr ""
 "επιτρέπουν, για παράδειγμα, την ομαδοποίηση θέσεων αναφοράς για ένα "
 "συγκεκριμένο θέμα."
 
-#: ../../source/faq.rst:225
+#: ../../source/faq.rst:240
 msgid "Qu'est-ce que l'EPC?"
 msgstr "Τι είναι το EPC;"
 
-#: ../../source/faq.rst:227
+#: ../../source/faq.rst:242
 msgid ""
 "L'EPC (Effective Pip Count) est une mesure plus précise que le simple pip"
 " count pour évaluer les positions de bearoff. Le panneau Eval de "
@@ -514,7 +547,7 @@ msgstr ""
 " σε πραγματικό χρόνο το EPC, τον μέσο αριθμό ζαριών, την τυπική απόκλιση,"
 " το pip count και το wastage."
 
-#: ../../source/faq.rst:233
+#: ../../source/faq.rst:248
 msgid ""
 "Sur les positions de bearoff pur, le panneau affiche aussi la probabilité"
 " de gain du joueur au trait et, lorsque la position est couverte par une "
@@ -534,82 +567,11 @@ msgstr ""
 "σκόπιμα δεν εμφανίζεται. Δείτε την ενότητα «Μεθοδολογία και υποθέσεις του"
 " πίνακα Eval» του εγχειριδίου για τις λεπτομέρειες των υποθέσεων."
 
-#: ../../source/faq.rst:244
-msgid "Que vaut l'évaluateur intégré (gammonNet) ?"
-msgstr "Τι αξίζει ο ενσωματωμένος αξιολογητής (gammonNet);"
-
-#: ../../source/faq.rst:246
-msgid ""
-"gammonNet est l'un des deux moteurs embarqués, avec Grebe, le moteur par "
-"défaut. C'est un réseau de neurones entraîné par un tiers (voir Crédits),"
-" porté en Go et compilé dans blunderDB : aucun logiciel externe, aucune "
-"connexion réseau. Il joue le rôle d'XG ou de GNUbg pour les positions non"
-" importées — recherche de 0 à 4 plis d'avance (2 par défaut), décision de"
-" videau selon Janowski et la table d'équité de match de la base "
-"(Kazaross-XG2 intégrée, ou une table importée de GNUbg), honorant le "
-"score du match. Ce n'est ni le seul ni forcément le meilleur moteur du "
-"marché : c'est celui qui fonctionne hors ligne, sans compte ni "
-"abonnement, sur la position que vous regardez. Rien n'empêche par "
-"ailleurs d'importer les analyses d'XG ou de GNUbg quand elles existent — "
-"les deux sources cohabitent, une colonne indique l'origine de chaque "
-"analyse. Voir la section « Panneau Eval » et « Méthodologie et hypothèses"
-" du panneau Eval » du manuel."
-msgstr ""
-"Το gammonNet είναι μία από τις δύο ενσωματωμένες μηχανές, μαζί με το "
-"Grebe, την προεπιλεγμένη μηχανή. Είναι ένα νευρωνικό δίκτυο εκπαιδευμένο "
-"από τρίτο (δείτε Ευχαριστίες), μεταφερμένο σε Go και μεταγλωττισμένο στο "
-"blunderDB: καμία εξωτερική εφαρμογή, καμία σύνδεση δικτύου. Παίζει τον "
-"ρόλο του XG ή του GNUbg για τις μη εισαγμένες θέσεις — αναζήτηση από 0 "
-"έως 4 ply μπροστά (2 από προεπιλογή), απόφαση κύβου κατά Janowski και τον"
-" πίνακα ισοτιμίας αγώνα της βάσης (ενσωματωμένος Kazaross-XG2, ή πίνακας "
-"εισαγμένος από το GNUbg), τηρώντας το σκορ του αγώνα. Δεν είναι ούτε ο "
-"μοναδικός ούτε απαραίτητα ο καλύτερος κινητήρας στην αγορά: είναι αυτός "
-"που λειτουργεί χωρίς σύνδεση, χωρίς λογαριασμό ή συνδρομή, στη θέση που "
-"κοιτάτε. Τίποτα δεν εμποδίζει εξάλλου την εισαγωγή αναλύσεων από XG ή "
-"GNUbg όπου υπάρχουν — οι δύο πηγές συνυπάρχουν, και μια στήλη δείχνει την"
-" προέλευση κάθε ανάλυσης. Δείτε την ενότητα «Πίνακας Eval» και "
-"«Μεθοδολογία και υποθέσεις του πίνακα Eval» στο εγχειρίδιο."
-
 #: ../../source/faq.rst:259
-#, no-python-format
-msgid ""
-"**Ce que cela vaut, en chiffres.** Sur les positions de bearoff que la "
-"table exacte intégrée couvre — le seul endroit où un oracle existe — "
-"gammonNet à 2 plis rend le **même verdict de videau dans 93,4 % des "
-"cas**, et le désaccord se concentre exactement au point de prise (61 % "
-"d'accord à moins de 1 % du point de prise, 94 % au-delà de 10 %) : c'est "
-"là que deux méthodes légitimes divergent le plus sur une décision serrée,"
-" pas une erreur diffuse. Le détail et la méthode sont dans « Méthodologie"
-" et hypothèses du panneau Eval »."
-msgstr ""
-"**Τι αξίζει αυτό, σε αριθμούς.** Στις θέσεις μαζέματος που καλύπτει ο "
-"ενσωματωμένος ακριβής πίνακας — το μόνο σημείο όπου υπάρχει μαντείο — το "
-"gammonNet στα 2 ply δίνει την **ίδια ετυμηγορία κύβου στο 93,4 % των "
-"περιπτώσεων**, και η διαφωνία συγκεντρώνεται ακριβώς στο σημείο αποδοχής "
-"(61 % συμφωνία σε απόσταση μικρότερη του 1 % από το σημείο αποδοχής, 94 %"
-" πέρα από το 10 %): εκεί δύο θεμιτές μέθοδοι αποκλίνουν περισσότερο σε "
-"μια οριακή απόφαση, δεν πρόκειται για διάχυτο σφάλμα. Η λεπτομέρεια και η"
-" μέθοδος βρίσκονται στο «Μεθοδολογία και παραδοχές του πίνακα Eval»."
-
-#: ../../source/faq.rst:267
-msgid ""
-"Pour la même question posée de **votre** bibliothèque plutôt que d'un "
-"corpus de référence, ``blunderdb analyze --compare`` compare le moteur "
-"embarqué aux analyses venues de vos fichiers XG ou GNUbg — accord sur la "
-"meilleure réponse, coût des désaccords, ventilation par phase de partie —"
-" **sans rien écrire**."
-msgstr ""
-"Για το ίδιο ερώτημα τεθειμένο στη **δική σας** βάση αντί σε ένα σώμα "
-"αναφοράς, το ``blunderdb analyze --compare`` συγκρίνει την ενσωματωμένη "
-"μηχανή με τις αναλύσεις που ήρθαν από τα αρχεία XG ή GNUbg σας — συμφωνία"
-" στην καλύτερη απάντηση, κόστος των διαφωνιών, ανάλυση ανά φάση του "
-"παιχνιδιού — **χωρίς να γράφει τίποτα**."
-
-#: ../../source/faq.rst:274
 msgid "Quelle est la différence entre le PR et le Snowie Error Rate?"
 msgstr "Ποια είναι η διαφορά μεταξύ του PR και του Snowie Error Rate;"
 
-#: ../../source/faq.rst:276
+#: ../../source/faq.rst:261
 msgid ""
 "Le PR (*Performance Rating*) est l'erreur moyenne d'équité par décision "
 "comptée, multipliée par 500 comme le font eXtreme Gammon et GNUbg ; plus "
@@ -629,11 +591,11 @@ msgstr ""
 "ευθυγραμμισμένα με τις συμβάσεις των eXtreme Gammon και GNUbg (δείτε "
 ":ref:`stats_parity` για τη λεπτομέρεια των κανόνων υπολογισμού)."
 
-#: ../../source/faq.rst:286
+#: ../../source/faq.rst:271
 msgid "blunderDB dispose-t-il d'une interface en ligne de commande?"
 msgstr "Διαθέτει το blunderDB διεπαφή γραμμής εντολών;"
 
-#: ../../source/faq.rst:288
+#: ../../source/faq.rst:273
 msgid ""
 "Oui, blunderDB dispose d'une interface en ligne de commande (CLI) "
 "permettant d'effectuer sans interface graphique des opérations telles que"
@@ -647,11 +609,11 @@ msgstr ""
 "στατιστικών, κ.λπ. Συμβουλευτείτε την τεκμηρίωση CLI για περισσότερες "
 "λεπτομέρειες."
 
-#: ../../source/faq.rst:296
+#: ../../source/faq.rst:281
 msgid "blunderDB propose-t-il un mode serveur?"
 msgstr "Προσφέρει το blunderDB λειτουργία διακομιστή;"
 
-#: ../../source/faq.rst:298
+#: ../../source/faq.rst:283
 msgid ""
 "Oui, un mode « headless » facultatif : le même binaire, lancé avec "
 "``serve``, expose le moteur de blunderDB en HTTP + JSON derrière un "
@@ -679,11 +641,11 @@ msgstr ""
 "εκπαιδευτικό μάθημα «Ανάπτυξη της λειτουργίας διακομιστή πίσω από έναν "
 "proxy» στον οδηγό χρήσης."
 
-#: ../../source/faq.rst:312
+#: ../../source/faq.rst:297
 msgid "Puis-je modifier, copier, partager blunderDB?"
 msgstr "Μπορώ να τροποποιήσω, να αντιγράψω, να μοιραστώ το blunderDB;"
 
-#: ../../source/faq.rst:314
+#: ../../source/faq.rst:299
 msgid ""
 "Oui, tout à fait (et c'est même encouragé!). blunderDB est sous licence "
 "MIT."
@@ -691,11 +653,11 @@ msgstr ""
 "Ναι, απολύτως (και μάλιστα ενθαρρύνεται!). Το blunderDB διανέμεται υπό "
 "την άδεια MIT."
 
-#: ../../source/faq.rst:318
+#: ../../source/faq.rst:303
 msgid "Où sont stockées mes données?"
 msgstr "Πού αποθηκεύονται τα δεδομένα μου;"
 
-#: ../../source/faq.rst:320
+#: ../../source/faq.rst:305
 msgid ""
 "Sur votre disque, dans le fichier ``.db`` que vous avez choisi en créant "
 "la base : aucun compte, aucun serveur, aucune synchronisation par défaut."
@@ -710,11 +672,11 @@ msgstr ""
 "εξ αποστάσεως, και σε αυτή την περίπτωση εσείς φιλοξενείτε αυτόν τον "
 "διακομιστή."
 
-#: ../../source/faq.rst:328
+#: ../../source/faq.rst:313
 msgid "Puis-je partager une base avec un autre joueur?"
 msgstr "Μπορώ να μοιραστώ μια βάση δεδομένων με άλλον παίκτη;"
 
-#: ../../source/faq.rst:330
+#: ../../source/faq.rst:315
 msgid ""
 "Oui : une base blunderDB est un simple fichier, il suffit de le copier ou"
 " de l'envoyer. Pour diffuser une base à un tiers, deux mécanismes "
@@ -737,11 +699,11 @@ msgstr ""
 "κρυπτογραφημένο αρχείο ``.dbx``. Δείτε :ref:`diffusion_controlee` στο "
 "εγχειρίδιο."
 
-#: ../../source/faq.rst:341
+#: ../../source/faq.rst:326
 msgid "Quel format de données utilise blunderDB?"
 msgstr "Ποια μορφή δεδομένων χρησιμοποιεί το blunderDB;"
 
-#: ../../source/faq.rst:343
+#: ../../source/faq.rst:328
 msgid ""
 "La base de données est un simple fichier Sqlite. En l'absence de "
 "blunderDB, elle peut ainsi s'ouvrir avec tout éditeur de fichier sqlite."
@@ -749,11 +711,11 @@ msgstr ""
 "Η βάση δεδομένων είναι ένα απλό αρχείο SQLite. Έτσι, ελλείψει του "
 "blunderDB, μπορεί να ανοιχτεί με οποιονδήποτε επεξεργαστή αρχείων SQLite."
 
-#: ../../source/faq.rst:348
+#: ../../source/faq.rst:333
 msgid "Quels ont été les principes de conception de blunderDB?"
 msgstr "Ποιες ήταν οι αρχές σχεδιασμού του blunderDB;"
 
-#: ../../source/faq.rst:350
+#: ../../source/faq.rst:335
 msgid ""
 "Je voulais une interface accessible, mais pensée pour un usage avancé et "
 "soutenu, où l'on enchaîne les positions et les recherches. La ligne de "
@@ -766,7 +728,7 @@ msgstr ""
 "συντομεύσεις πληκτρολογίου εξυπηρετούν αυτή τη χρήση, χωρίς να είναι "
 "υποχρεωτικές."
 
-#: ../../source/faq.rst:355
+#: ../../source/faq.rst:340
 msgid ""
 "Je souhaitais par ailleurs blunderDB léger, autonome, sans installation "
 "et disponible pour différentes plateformes, d'où mon choix du langage Go "
@@ -782,7 +744,7 @@ msgstr ""
 "για να περιέχει μια βάση δεδομένων. Η μορφή αρχείου SQLite φαινόταν η "
 "ιδανική επιλογή."
 
-#: ../../source/faq.rst:362
+#: ../../source/faq.rst:347
 msgid ""
 "Je tenais aussi à ce qu'une base reste un simple fichier, que l'on peut "
 "copier, sauvegarder ou envoyer à un autre joueur."
@@ -790,7 +752,7 @@ msgstr ""
 "Μου ήταν επίσης σημαντικό μια βάση να παραμένει ένα απλό αρχείο, που "
 "μπορεί κανείς να αντιγράψει, να αποθηκεύσει ή να στείλει σε άλλον παίκτη."
 
-#: ../../source/faq.rst:365
+#: ../../source/faq.rst:350
 msgid ""
 "Enfin, blunderDB ne se limite pas à l'application de bureau : le même "
 "binaire offre une interface en ligne de commande et un mode serveur "
@@ -805,11 +767,11 @@ msgstr ""
 "παραμένει ωστόσο η εφαρμογή επιφάνειας εργασίας. Δείτε :ref:`cli` και "
 ":ref:`headless`."
 
-#: ../../source/faq.rst:373
+#: ../../source/faq.rst:358
 msgid "Quelle est l'architecture logicielle de blunderDB?"
 msgstr "Ποια είναι η αρχιτεκτονική λογισμικού του blunderDB;"
 
-#: ../../source/faq.rst:375
+#: ../../source/faq.rst:360
 msgid ""
 "Le backend est codé en `Go <https://go.dev/>`_. Il est en charge de "
 "l'ensemble des opérations sur la base de données SQLite qui stocke les "
@@ -819,7 +781,7 @@ msgstr ""
 "το σύνολο των λειτουργιών στη βάση δεδομένων SQLite που αποθηκεύει τις "
 "θέσεις."
 
-#: ../../source/faq.rst:379
+#: ../../source/faq.rst:364
 msgid ""
 "Le frontend est codé en `Svelte <https://svelte.dev/>`_. Il est en charge"
 " du rendu de l'interface graphique et du board de Backgammon."
@@ -828,7 +790,7 @@ msgstr ""
 "υπεύθυνο για την απόδοση της γραφικής διεπαφής και του ταμπλό του "
 "Backgammon."
 
-#: ../../source/faq.rst:382
+#: ../../source/faq.rst:367
 msgid ""
 "L'application est encapsulée avec `Wails <https://wails.io/>`_, "
 "permettant la production d'applications Desktop natives, déclinables sous"
@@ -838,11 +800,11 @@ msgstr ""
 "επιτρέπει την παραγωγή εγγενών εφαρμογών επιφάνειας εργασίας για Windows,"
 " Linux και macOS."
 
-#: ../../source/faq.rst:386
+#: ../../source/faq.rst:371
 msgid "La base de données est gérée par `Sqlite <https://www.sqlite.org/>`_."
 msgstr "Η βάση δεδομένων διαχειρίζεται από το `SQLite <https://www.sqlite.org/>`_."
 
-#: ../../source/faq.rst:388
+#: ../../source/faq.rst:373
 msgid ""
 "Le mode serveur facultatif peut s'appuyer sur `PostgreSQL "
 "<https://www.postgresql.org/>`_ à la place de Sqlite pour les "
@@ -852,21 +814,21 @@ msgstr ""
 "<https://www.postgresql.org/>`_ αντί της SQLite για εγκαταστάσεις "
 "πολλαπλών χρηστών."
 
-#: ../../source/faq.rst:392
+#: ../../source/faq.rst:377
 msgid ""
-"L'évaluateur embarqué (`gammonNet "
-"<https://github.com/kevung/gammonNet>`_, MIT) est un réseau de neurones "
-"porté en Go et compilé dans blunderDB : il évalue n'importe quelle "
-"position hors ligne, sans XG ni GNUbg. Voir « Que vaut l'évaluateur "
-"intégré ? » ci-dessus."
+"L'évaluateur embarqué (`Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_, MIT) est porté en Go et "
+"compilé dans blunderDB : il évalue n'importe quelle position hors ligne, "
+"sans XG ni GNUbg. Voir « Qu'est-ce que l'évaluateur intégré ? » ci-"
+"dessus."
 msgstr ""
-"Ο ενσωματωμένος αξιολογητής (`gammonNet "
-"<https://github.com/kevung/gammonNet>`_, MIT) είναι ένα νευρωνικό δίκτυο "
-"μεταφερμένο σε Go και μεταγλωττισμένο στο blunderDB: αξιολογεί "
-"οποιαδήποτε θέση χωρίς σύνδεση, χωρίς XG ή GNUbg. Δείτε «Τι μετρήθηκε για"
-" τον ενσωματωμένο αξιολογητή;» παραπάνω."
+"Ο ενσωματωμένος αξιολογητής (`Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_, MIT) είναι μεταφερμένος σε "
+"Go και μεταγλωττισμένος στο blunderDB: αξιολογεί οποιαδήποτε θέση χωρίς "
+"σύνδεση, χωρίς XG ή GNUbg. Δείτε «Τι είναι ο ενσωματωμένος αξιολογητής;» "
+"παραπάνω."
 
-#: ../../source/faq.rst:397
+#: ../../source/faq.rst:382
 msgid ""
 "Pour plus d'informations, voir le `dépôt Github de blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
@@ -874,19 +836,19 @@ msgstr ""
 "Για περισσότερες πληροφορίες, δείτε το `αποθετήριο GitHub του blunderDB "
 "<https://github.com/kevung/blunderDB>`_."
 
-#: ../../source/faq.rst:400
+#: ../../source/faq.rst:385
 msgid "Sur quelles plateformes blunderDB fonctionne-t-il?"
 msgstr "Σε ποιες πλατφόρμες λειτουργεί το blunderDB;"
 
-#: ../../source/faq.rst:402
+#: ../../source/faq.rst:387
 msgid "blunderDB fonctionne sur Windows, Linux et Mac."
 msgstr "Το blunderDB λειτουργεί σε Windows, Linux και Mac."
 
-#: ../../source/faq.rst:405
+#: ../../source/faq.rst:390
 msgid "D'où vient l'icône de blunderDB?"
 msgstr "Από πού προέρχεται το εικονίδιο του blunderDB;"
 
-#: ../../source/faq.rst:407
+#: ../../source/faq.rst:392
 msgid ""
 "L'icône de blunderDB est l'émoticône \"goggling\" de la série `SMirC "
 "<https://commons.wikimedia.org/wiki/SMirC>`_."
@@ -896,3 +858,138 @@ msgstr ""
 
 #~ msgid "Cliquez sur **Fusionner une base de données** dans la barre d'outils"
 #~ msgstr "Κάντε κλικ στο **Συγχώνευση βάσης δεδομένων** στη γραμμή εργαλείων"
+
+#~ msgid "Qu'a-t-on mesuré de l'évaluateur intégré, et que n'a-t-on pas mesuré ?"
+#~ msgstr "Τι μετρήθηκε στον ενσωματωμένο αξιολογητή, και τι δεν μετρήθηκε;"
+
+#~ msgid ""
+#~ "Une mesure est publiée, sur le "
+#~ "régime *évalué* du panneau Eval : "
+#~ "4000 décisions money de course, "
+#~ "comparées à la table de bearoff "
+#~ "exacte — 93,4 % d'accord de "
+#~ "verdict (3735/4000), mais 61,1 % "
+#~ "seulement à moins de 1 % du "
+#~ "point de prise contre 94,4 % "
+#~ "au-delà de 20 % ; écart de "
+#~ "probabilité de gain moyen 0,85 %, "
+#~ "maximum 8,30 %. Ce qui n'est pas"
+#~ " mesuré : le verdict de videau "
+#~ "**au score de match** et les "
+#~ "**positions de contact**, pour lesquels "
+#~ "aucun chiffre n'est publié. Le détail"
+#~ " des hypothèses est dans "
+#~ ":ref:`epc_methodologie`."
+#~ msgstr ""
+#~ "Μία μέτρηση έχει δημοσιευτεί, για το "
+#~ "*αξιολογημένο* καθεστώς του πίνακα Eval: "
+#~ "4000 αποφάσεις κύβου money σε κούρσα,"
+#~ " συγκρινόμενες με τον ακριβή πίνακα "
+#~ "bearoff — 93,4 % συμφωνία ετυμηγορίας"
+#~ " (3735/4000), αλλά μόνο 61,1 % σε "
+#~ "λιγότερο από 1 % από το σημείο "
+#~ "αποδοχής, έναντι 94,4 % πέρα από "
+#~ "το 20 %· μέση απόκλιση πιθανότητας "
+#~ "νίκης 0,85 %, μέγιστη 8,30 %. Αυτό"
+#~ " που δεν μετρήθηκε: η ετυμηγορία "
+#~ "κύβου **σε σκορ αγώνα** και οι "
+#~ "**θέσεις επαφής**, για τα οποία δεν "
+#~ "δημοσιεύεται κανένα νούμερο. Η λεπτομέρεια "
+#~ "των υποθέσεων βρίσκεται στο "
+#~ ":ref:`epc_methodologie`."
+
+#~ msgid ""
+#~ "gammonNet est l'un des deux moteurs "
+#~ "embarqués, avec Grebe, le moteur par "
+#~ "défaut. C'est un réseau de neurones "
+#~ "entraîné par un tiers (voir Crédits),"
+#~ " porté en Go et compilé dans "
+#~ "blunderDB : aucun logiciel externe, "
+#~ "aucune connexion réseau. Il joue le "
+#~ "rôle d'XG ou de GNUbg pour les "
+#~ "positions non importées — recherche de"
+#~ " 0 à 4 plis d'avance (2 par "
+#~ "défaut), décision de videau selon "
+#~ "Janowski et la table d'équité de "
+#~ "match de la base (Kazaross-XG2 "
+#~ "intégrée, ou une table importée de "
+#~ "GNUbg), honorant le score du match. "
+#~ "Ce n'est ni le seul ni forcément"
+#~ " le meilleur moteur du marché : "
+#~ "c'est celui qui fonctionne hors ligne,"
+#~ " sans compte ni abonnement, sur la"
+#~ " position que vous regardez. Rien "
+#~ "n'empêche par ailleurs d'importer les "
+#~ "analyses d'XG ou de GNUbg quand "
+#~ "elles existent — les deux sources "
+#~ "cohabitent, une colonne indique l'origine "
+#~ "de chaque analyse. Voir la section "
+#~ "« Panneau Eval » et « Méthodologie"
+#~ " et hypothèses du panneau Eval » "
+#~ "du manuel."
+#~ msgstr ""
+#~ "Το gammonNet είναι μία από τις δύο"
+#~ " ενσωματωμένες μηχανές, μαζί με το "
+#~ "Grebe, την προεπιλεγμένη μηχανή. Είναι "
+#~ "ένα νευρωνικό δίκτυο εκπαιδευμένο από "
+#~ "τρίτο (δείτε Ευχαριστίες), μεταφερμένο σε "
+#~ "Go και μεταγλωττισμένο στο blunderDB: "
+#~ "καμία εξωτερική εφαρμογή, καμία σύνδεση "
+#~ "δικτύου. Παίζει τον ρόλο του XG ή"
+#~ " του GNUbg για τις μη εισαγμένες "
+#~ "θέσεις — αναζήτηση από 0 έως 4 "
+#~ "ply μπροστά (2 από προεπιλογή), απόφαση"
+#~ " κύβου κατά Janowski και τον πίνακα"
+#~ " ισοτιμίας αγώνα της βάσης (ενσωματωμένος"
+#~ " Kazaross-XG2, ή πίνακας εισαγμένος "
+#~ "από το GNUbg), τηρώντας το σκορ "
+#~ "του αγώνα. Δεν είναι ούτε ο "
+#~ "μοναδικός ούτε απαραίτητα ο καλύτερος "
+#~ "κινητήρας στην αγορά: είναι αυτός που"
+#~ " λειτουργεί χωρίς σύνδεση, χωρίς λογαριασμό"
+#~ " ή συνδρομή, στη θέση που κοιτάτε."
+#~ " Τίποτα δεν εμποδίζει εξάλλου την "
+#~ "εισαγωγή αναλύσεων από XG ή GNUbg "
+#~ "όπου υπάρχουν — οι δύο πηγές "
+#~ "συνυπάρχουν, και μια στήλη δείχνει την"
+#~ " προέλευση κάθε ανάλυσης. Δείτε την "
+#~ "ενότητα «Πίνακας Eval» και «Μεθοδολογία "
+#~ "και υποθέσεις του πίνακα Eval» στο "
+#~ "εγχειρίδιο."
+
+#~ msgid ""
+#~ "**Ce que cela vaut, en chiffres.** "
+#~ "Sur les positions de bearoff que "
+#~ "la table exacte intégrée couvre — "
+#~ "le seul endroit où un oracle "
+#~ "existe — gammonNet à 2 plis rend"
+#~ " le **même verdict de videau dans "
+#~ "93,4 % des cas**, et le désaccord"
+#~ " se concentre exactement au point de"
+#~ " prise (61 % d'accord à moins "
+#~ "de 1 % du point de prise, 94"
+#~ " % au-delà de 10 %) : "
+#~ "c'est là que deux méthodes légitimes "
+#~ "divergent le plus sur une décision "
+#~ "serrée, pas une erreur diffuse. Le "
+#~ "détail et la méthode sont dans «"
+#~ " Méthodologie et hypothèses du panneau "
+#~ "Eval »."
+#~ msgstr ""
+#~ "**Τι αξίζει αυτό, σε αριθμούς.** Στις"
+#~ " θέσεις μαζέματος που καλύπτει ο "
+#~ "ενσωματωμένος ακριβής πίνακας — το μόνο"
+#~ " σημείο όπου υπάρχει μαντείο — το "
+#~ "gammonNet στα 2 ply δίνει την "
+#~ "**ίδια ετυμηγορία κύβου στο 93,4 % "
+#~ "των περιπτώσεων**, και η διαφωνία "
+#~ "συγκεντρώνεται ακριβώς στο σημείο αποδοχής "
+#~ "(61 % συμφωνία σε απόσταση μικρότερη "
+#~ "του 1 % από το σημείο αποδοχής,"
+#~ " 94 % πέρα από το 10 %): "
+#~ "εκεί δύο θεμιτές μέθοδοι αποκλίνουν "
+#~ "περισσότερο σε μια οριακή απόφαση, δεν"
+#~ " πρόκειται για διάχυτο σφάλμα. Η "
+#~ "λεπτομέρεια και η μέθοδος βρίσκονται στο"
+#~ " «Μεθοδολογία και παραδοχές του πίνακα "
+#~ "Eval»."

@@ -339,7 +339,7 @@ camp, ou une partie finie — est **refusé en le disant** ; un plateau vide fai
 venir la question du vivier.
 
 La vérité est celle du moteur : la base de bearoff à deux camps quand la
-position y figure, gammonNet à sa profondeur canonique partout ailleurs, et le
+position y figure, Grebe 2-ply partout ailleurs, et le
 panneau dit laquelle a répondu. Rien n'est estimé : une position que le moteur
 n'évalue pas n'est pas posée.
 
@@ -558,10 +558,9 @@ Le reste du formulaire :
   match. Un nom et « Enregistrer » gardent les deux nombres comme cadence du
   menu, dans les réglages de l'utilisateur ; « Supprimer » retire la cadence
   enregistrée choisie. Une session en argent se joue sans cadence.
-* **Côté joué** (joueur 1 ou 2) et **niveau du Bot** (``instant``, ``normal``,
-  ``thorough``, ceux de l'analyse). Le sélecteur dit la profondeur de chaque
-  niveau, par exemple « instant (0 coup) » ou « normal (2 coups, élagué) » ; plus profond, c'est plus
-  fort et plus lent.
+* **Côté joué** (joueur 1 ou 2) et **niveau du Bot**, la profondeur à laquelle
+  Grebe cherche : **0-ply**, **1-ply** ou **2-ply** (par défaut). Plus profond,
+  c'est plus lent.
 * **Votre nom** et **Enregistrer le match** : décoché, le Duel terminé est
   jeté au lieu de devenir un Match ; sans base ouverte, la case est grisée.
 * **Pipcount** : décoché, le pipcount reste masqué pendant le Duel, même par
@@ -579,7 +578,10 @@ l'onglet **Duel** de la :ref:`configuration <configuration>`.
   un pion à jouer.
 
 « Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés à
-venir ; ses horloges étaient arrêtées.
+venir ; ses horloges étaient arrêtées. Un Duel commencé contre gammonNet, dans une
+version précédente, se poursuit avec Grebe, à la même profondeur : la bande du
+panneau et l'origine du Match nomment les deux moteurs. Dès que Grebe y a joué,
+ce Duel ne s'ouvre plus avec une version antérieure de blunderDB.
 
 Un Duel en suspens ne quitte pas sa base : l'export de la base ne l'emporte
 pas, parce que ses dés à venir ne doivent sortir par aucune voie avant la fin.

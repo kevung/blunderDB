@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 03:31+0100\n"
+"POT-Creation-Date: 2026-12-25 14:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -176,9 +176,9 @@ msgstr "パフォーマンス統計を表示する（Stats パネル）、"
 
 #: ../../source/manuel_interface.rst:79
 msgid ""
-"évaluer n'importe quelle position avec gammonNet (panneau Eval) et, en "
-"bearoff, calculer son EPC (Effective Pip Count),"
-msgstr "gammonNet であらゆる局面を評価し（Eval パネル）、ベアオフでは EPC（Effective Pip Count）を計算する、"
+"évaluer n'importe quelle position avec le moteur intégré, Grebe (panneau "
+"Eval) et, en bearoff, calculer son EPC (Effective Pip Count),"
+msgstr "内蔵エンジンの Grebe であらゆる局面を評価し（Eval パネル）、ベアオフでは EPC（Effective Pip Count）を計算する、"
 
 #: ../../source/manuel_interface.rst:81
 msgid "s'entraîner sur des exercices de calcul (panneau Entraînement),"
@@ -488,18 +488,22 @@ msgstr "解析は開始時から対象の名前（マッチ、トーナメント
 #: ../../source/manuel_interface.rst:235
 msgid ""
 "Une analyse donne sous sa ligne son moteur, son niveau et ce qu'elle a "
-"fait : positions *Analysées*, *Par gammonNet* (celles que Grebe a "
-"refusées), *Erreurs* (parmi elles, celles où une décision jouée dans un "
-"match coûte au moins le seuil *Erreur* de la bibliothèque), *Refusées* "
-"par le moteur, avec leur motif, *Échouées*, avec la raison du dernier "
-"échec. Chaque compte ouvre ses positions, pendant l'analyse, une fois "
-"finie ou après son annulation ; les erreurs se comptent quand elle "
-"s'arrête. Une tâche en erreur affiche sa raison. *Relancer* reprend ce "
-"qu'une analyse annulée, en erreur, refusée ou en partie échouée a laissé."
+"fait : positions *Analysées*, *Avec la table intégrée* (celles dont le "
+"score est valorisé avec Kazaross-XG2 alors que la bibliothèque utilise "
+"une autre table, voir :ref:`table d'équité de match "
+"<table_equite_match>`), *Erreurs* (parmi les analysées, celles où une "
+"décision jouée dans un match coûte au moins le seuil *Erreur* de la "
+"bibliothèque), *Refusées* par le moteur, avec leur motif, *Échouées*, "
+"avec la raison du dernier échec. Chaque compte ouvre ses positions, "
+"pendant l'analyse, une fois finie ou après son annulation ; les erreurs "
+"se comptent quand elle s'arrête. Une tâche en erreur affiche sa raison. "
+"*Relancer* reprend ce qu'une analyse annulée, en erreur, refusée ou en "
+"partie échouée a laissé."
 msgstr ""
-"解析は、その行の下にエンジン、レベル、実行内容を示します。\\ *解析済み*\\ の局面、\\ *gammonNet による*\\ "
-"局面（Grebe が拒否したもの）、\\ *エラー*\\ （そのうち、マッチで指した判断のコストがライブラリの\\ *エラー*\\ "
-"しきい値以上のもの）、エンジンに\\ *拒否*\\ された局面（理由付き）、\\ *失敗*\\ "
+"解析は、その行の下にエンジン、レベル、実行内容を示します。\\ *解析済み*\\ の局面、\\ *内蔵テーブルで評価*\\ "
+"の局面（ライブラリが別のテーブルを使っているのに、スコアが Kazaross-XG2 で評価されたもの。:ref:`マッチエクイティ表 "
+"<table_equite_match>` を参照）、\\ *エラー*\\ （解析済みのうち、マッチで指した判断のコストがライブラリの\\ "
+"*エラー*\\ しきい値以上のもの）、エンジンに\\ *拒否*\\ された局面（理由付き）、\\ *失敗*\\ "
 "した局面（最後の失敗の理由付き）です。各件数は、解析中、終了後、またはキャンセル後に、その局面を開きます。エラーは解析が止まったときに数えられます。エラーになったタスクはその理由を表示します。\\"
 " *再実行*\\ は、キャンセルされた、エラーになった、拒否された、または一部失敗した解析が残したものを再開します。"
 
@@ -855,25 +859,23 @@ msgstr ""
 #: ../../source/manuel_interface.rst:424
 msgid ""
 "Les tâches de fond restent attachées à leur bibliothèque : un import de "
-"fichiers de matchs, le dossier surveillé et l'analyse GammonNet par lots "
-"continuent dans le groupe où ils ont commencé quand on en affiche un "
-"autre, et n'écrivent jamais dans la bibliothèque affichée. Leur "
-"progression se suit de partout dans le :ref:`panneau Calculs "
-"<manuel_calculs>`, qui nomme la bibliothèque de chaque tâche ; leur "
-"compte rendu reste dans leur groupe : tant qu'il n'est pas affiché, son "
-"en-tête porte une pastille, qui clignote pendant que la tâche travaille "
-"et devient fixe quand elle est terminée. Au retour sur le groupe, la "
-"pastille s'efface, la barre d'état dit ce que la tâche a fait et la liste"
-" des matchs est relue. L'analyse automatique qui suit un import se lance "
-"dans la bibliothèque de l'import. Le dossier surveillé appartient au "
-"groupe où il a été démarré : les fichiers de matchs y sont importés en "
-"fond, tandis qu'une base à fusionner ou un texte de position attend que "
-"ce groupe soit de nouveau affiché. Fermer un groupe arrête ses tâches et "
-"sa surveillance."
+"fichiers de matchs, le dossier surveillé et l'analyse par lots continuent"
+" dans le groupe où ils ont commencé quand on en affiche un autre, et "
+"n'écrivent jamais dans la bibliothèque affichée. Leur progression se suit"
+" de partout dans le :ref:`panneau Calculs <manuel_calculs>`, qui nomme la"
+" bibliothèque de chaque tâche ; leur compte rendu reste dans leur groupe "
+": tant qu'il n'est pas affiché, son en-tête porte une pastille, qui "
+"clignote pendant que la tâche travaille et devient fixe quand elle est "
+"terminée. Au retour sur le groupe, la pastille s'efface, la barre d'état "
+"dit ce que la tâche a fait et la liste des matchs est relue. L'analyse "
+"automatique qui suit un import se lance dans la bibliothèque de l'import."
+" Le dossier surveillé appartient au groupe où il a été démarré : les "
+"fichiers de matchs y sont importés en fond, tandis qu'une base à "
+"fusionner ou un texte de position attend que ce groupe soit de nouveau "
+"affiché. Fermer un groupe arrête ses tâches et sa surveillance."
 msgstr ""
-"バックグラウンドタスクは自分のライブラリに結び付いたままです。マッチファイルのインポート、監視フォルダ、GammonNet "
-"のバッチ解析は、別のグループを表示しても開始したグループで続行され、表示中のライブラリには一切書き込みません。進捗はどこからでも\\ "
-":ref:`計算パネル <manuel_calculs>`\\ "
+"バックグラウンドタスクは自分のライブラリに結び付いたままです。マッチファイルのインポート、監視フォルダ、バッチ解析は、別のグループを表示しても開始したグループで続行され、表示中のライブラリには一切書き込みません。進捗はどこからでも\\"
+" :ref:`計算パネル <manuel_calculs>`\\ "
 "で確認でき、各タスクのライブラリ名も示されます。レポートはそのグループに残ります。グループが表示されていない間は、その見出しにバッジが付き、タスクが動作中は点滅し、完了すると点灯したままになります。グループに戻るとバッジは消え、ステータスバーにタスクの実行内容が表示され、マッチ一覧が読み直されます。インポートに続く自動解析は、インポート先のライブラリで開始されます。監視フォルダは開始したグループに属します。マッチファイルはそこでバックグラウンドでインポートされ、統合するデータベースやポジションテキストは、そのグループが再び表示されるまで待機します。グループを閉じると、そのタスクと監視が停止します。"
 
 #: ../../source/manuel_interface.rst:440
@@ -1969,55 +1971,68 @@ msgid ""
 "matchs. Une opération tourne en arrière-plan : sa progression et un "
 "bouton d'annulation s'affichent dans le :ref:`panneau Calculs "
 "<manuel_calculs>`. Une seule opération écrit la base à la fois : pendant "
-"qu'une opération ou une analyse gammonNet par lots tourne, les boutons de"
-" l'onglet sont grisés, et un travail demandé d'ailleurs attend son tour "
-"dans la file de la bibliothèque (voir plus bas). Sur une base ouverte en "
-"lecture seule, les actions sont désactivées. Les mêmes opérations "
-"existent en ligne de commande (``blunderdb maintenance``)."
+"qu'une opération ou une analyse par lots tourne, les boutons de l'onglet "
+"sont grisés, et un travail demandé d'ailleurs attend son tour dans la "
+"file de la bibliothèque (voir plus bas). Sur une base ouverte en lecture "
+"seule, les actions sont désactivées. Les mêmes opérations existent en "
+"ligne de commande (``blunderdb maintenance``)."
 msgstr ""
 "負荷の大きい件数（テーブル全体を読み込みます）は、\\ **数える**\\ "
 "ボタンを待ちます。ポジションの件数をクリックすると、それらのポジションがリストに開きます。統計のないマッチの件数をクリックすると、それらのマッチがマッチパネルに開きます。操作はバックグラウンドで実行され、進行状況とキャンセルボタンが\\"
 " :ref:`計算パネル <manuel_calculs>`\\ "
-"に表示されます。データベースに書き込む操作は同時に一つしか実行されません。操作または gammonNet "
-"の一括解析の実行中は、このタブのボタンが無効になり、他から要求された作業はライブラリの待ち行列で順番を待ちます（後述）。読み取り専用で開いたデータベースでは、アクションは無効になります。同じ操作はコマンドライン（\\"
+"に表示されます。データベースに書き込む操作は同時に一つしか実行されません。操作または一括解析の実行中は、このタブのボタンが無効になり、他から要求された作業はライブラリの待ち行列で順番を待ちます（後述）。読み取り専用で開いたデータベースでは、アクションは無効になります。同じ操作はコマンドライン（\\"
 " ``blunderdb maintenance``\\ ）にもあります。"
 
 #: ../../source/manuel_interface.rst:987
 msgid ""
-"L'onglet **Moteurs** choisit et règle les moteurs d'analyse embarqués : "
-"**gammonNet**, qui cherche à 0, 1, 2, 3 ou 4 plis (voir `ADR-0011 "
-"<https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-"
-"is-ported-to-go-and-the-representation-boundary-sits-at-the-"
-"evaluator-s-edge.md>`__), et `Grebe "
-"<https://github.com/chalkstreamdev/grebe>`_, au niveau **1-ply (Quick)** "
-"ou **2-ply (Smart)**. Le premier cherche un coup à 1 pli, mais va à 2 "
-"plis en course et pour le videau ; le second, plus lent, cherche tout à 2"
-" plis, et ne diffère donc que sur les coups hors course. 1-ply suffit "
-"pour suivre le plateau dans le panneau Eval ; 2-ply convient aux analyses"
-" à garder. Les plis se comptent comme dans GNUbg, un de moins que dans XG"
-" : 1-ply ici correspond au 2-ply d'XG, 2-ply à son 3-ply. Un moteur et "
-"son niveau se choisissent ensemble, deux fois — changer un choix ne "
-"modifie jamais l'autre :"
+"L'onglet **Moteurs** règle le moteur d'analyse embarqué, `Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_. Il a trois niveaux :"
 msgstr ""
-"**エンジン**\\ タブでは、内蔵の解析エンジンを選択・設定します。\\ **gammonNet**\\ は 0、1、2、3、4 ply "
-"で探索し（\\ `ADR-0011 "
-"<https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-"
-"is-ported-to-go-and-the-representation-boundary-sits-at-the-"
-"evaluator-s-edge.md>`__\\ を参照）、\\ `Grebe "
-"<https://github.com/chalkstreamdev/grebe>`_\\ は\\ **1-ply (Quick)**\\ "
-"または\\ **2-ply (Smart)**\\ レベルで動作します。前者は手を 1 ply で探索しますが、レースとキューブでは 2 ply "
-"まで読みます。より遅い後者はすべてを 2 ply で探索するため、違いが出るのはレース以外の手だけです。Eval パネルで盤面を追うには "
-"1-ply で十分で、保存する解析には 2-ply が適しています。ply の数え方は GNUbg と同じで、XG "
-"より一つ少なくなります。ここでの 1-ply は XG の 2-ply に、2-ply は XG の 3-ply "
-"に相当します。エンジンとそのレベルは組にして、二度選びます——一方の選択を変えても、もう一方は変わりません："
+"**エンジン**\\ タブは、内蔵の解析エンジンである `Grebe "
+"<https://github.com/chalkstreamdev/grebe>`_ を設定します。レベルは三つあります："
 
-#: ../../source/manuel_interface.rst:999
+#: ../../source/manuel_interface.rst:990
 msgid ""
-"**Moteur d'affichage** — celui du panneau Eval ; il n'écrit rien en base "
-"de lui-même."
-msgstr "**表示エンジン** — Eval パネルのエンジン。それ自体はデータベースに何も書き込みません。"
+"**0-ply (Instant)** : le réseau seul, sans recherche. C'est la première "
+"réponse du panneau Eval et le classement par défaut en transcription ; "
+"elle n'est jamais enregistrée comme analyse ;"
+msgstr ""
+"**0-ply (Instant)**：ネットワークだけで、探索はしません。Eval "
+"パネルの最初の答えであり、トランスクリプションでの既定の順位付けです。解析として記録されることは決してありません；"
 
-#: ../../source/manuel_interface.rst:1001
+#: ../../source/manuel_interface.rst:993
+msgid ""
+"**1-ply (Quick)** : cherche un coup à 1 pli, mais va à 2 plis en course "
+"et pour le videau ;"
+msgstr "**1-ply (Quick)**：手は 1 ply で探索しますが、レースとキューブでは 2 ply まで読みます；"
+
+#: ../../source/manuel_interface.rst:995
+msgid ""
+"**2-ply (Smart)**, plus lent : cherche tout à 2 plis, et ne diffère donc "
+"de 1-ply que sur les coups hors course."
+msgstr "**2-ply (Smart)**、より遅い：すべてを 2 ply で探索するため、1-ply と違いが出るのはレース以外の手だけです。"
+
+#: ../../source/manuel_interface.rst:998
+msgid ""
+"1-ply suffit pour suivre le plateau dans le panneau Eval ; 2-ply convient"
+" aux analyses à garder. Les plis se comptent comme dans GNUbg, un de "
+"moins que dans XG : 1-ply ici correspond au 2-ply d'XG, 2-ply à son "
+"3-ply. Le niveau se choisit deux fois — changer un choix ne modifie "
+"jamais l'autre :"
+msgstr ""
+"1-ply は Eval パネルで盤面を追うのに十分で、2-ply は保存する解析に適しています。ply の数え方は GNUbg と同じで、XG "
+"より一つ少なくなります。ここでの 1-ply は XG の 2-ply に、2-ply は XG の 3-ply "
+"に相当します。レベルは二度選びます——一方の選択を変えても、もう一方は変わりません："
+
+#: ../../source/manuel_interface.rst:1003
+msgid ""
+"**Moteur d'affichage** — celui du panneau Eval et de ses vues *Scores* et"
+" *Jets* ; il n'écrit rien en base de lui-même."
+msgstr ""
+"**表示エンジン** — Eval パネルと、その\\ *スコア*\\ および\\ *ロール*\\ "
+"のビューのエンジン。それ自体はデータベースに何も書き込みません。"
+
+#: ../../source/manuel_interface.rst:1005
 msgid ""
 "**Moteur d'analyse** — celui des analyses par lot, après un import ou "
 "depuis l'onglet *Maintenance*, écrites dans l'Analyse d'une position."
@@ -2025,87 +2040,79 @@ msgstr ""
 "**解析エンジン** — インポート後、または\\ *メンテナンス*\\ "
 "タブから実行する一括解析のエンジン。結果はポジションの「分析」に書き込まれます。"
 
-#: ../../source/manuel_interface.rst:1004
+#: ../../source/manuel_interface.rst:1008
 msgid ""
-"Les analyses des deux moteurs sont deux sources distinctes : l'une ne "
-"remplace ni ne périme l'autre, et le panneau Analyse les nomme. Ce que "
-"Grebe ne sait pas évaluer est décrit avec le :ref:`panneau Eval "
-"<manuel_eval>` ; une position que les deux ont analysée n'est réévaluée "
-"que sous la table d'équité qui a servi à ces analyses. Le message de fin "
-"d'un lot compte à part les positions que gammonNet a évaluées à la place "
-"de Grebe, quand aucun moteur n'a été choisi, ou celles que Grebe, choisi,"
-" a refusées et que gammonNet évalue."
-msgstr ""
-"二つのエンジンの解析は二つの別個のソースです。一方が他方を置き換えることも古くすることもなく、解析パネルがそれぞれの名前を示します。Grebe "
-"が評価できないものは、\\ :ref:`Eval パネル <manuel_eval>`\\ "
-"の項で説明しています。両方が解析したポジションは、その解析に使われたエクイティ表のもとでのみ再評価されます。一括解析の終了メッセージは、エンジンが選ばれていないときに"
-" Grebe の代わりに gammonNet が評価したポジション、または選ばれた Grebe が拒否して gammonNet "
-"が評価するポジションを別に数えます。"
+"Ce que Grebe ne sait pas évaluer est décrit avec le :ref:`panneau Eval "
+"<manuel_eval>`."
+msgstr "Grebe が評価できないものは、\\ :ref:`Eval パネル <manuel_eval>`\\ の項で説明しています。"
 
-#: ../../source/manuel_interface.rst:1012
+#: ../../source/manuel_interface.rst:1011
 msgid ""
-"La **profondeur des cartes** (0, 1 ou 2-ply), proposée quand Grebe est le"
-" moteur d'affichage, règle les vues *Scores* et *Jets*, que gammonNet "
-"calcule toujours."
+"La **profondeur en transcription** (0, 1 ou 2-ply, **0-ply** par défaut) "
+"règle le classement des coups candidats pendant la saisie d'un match : "
+"elle seule s'y applique, et l'analyse du match enregistré garde le moteur"
+" d'analyse."
 msgstr ""
-"**マップの深度**\\ （0、1、2-ply）は、Grebe が表示エンジンのときに表示され、常に gammonNet が計算する\\ "
-"*スコア*\\ と\\ *ロール*\\ のビューに適用されます。"
+"**転記時の深度**\\ （0、1 または 2-ply、デフォルトは\\ **0-ply**\\ "
+"）は、マッチの入力中の候補手の順位付けを決めます。そこで適用されるのはこれだけで、記録済みマッチの解析は解析エンジンのままです。"
 
-#: ../../source/manuel_interface.rst:1015
+#: ../../source/manuel_interface.rst:1016
 msgid ""
-"La **profondeur en transcription** (0, 1 ou 2-ply, **0-ply** par défaut),"
-" règle le classement des coups candidats pendant la saisie d'un match : "
-"elle seule s'y applique, toujours avec gammonNet, et l'analyse du match "
-"enregistré garde le moteur d'analyse."
+"**Analyses de gammonNet.** Les versions précédentes de blunderDB "
+"analysaient aussi avec gammonNet. Ses analyses et ses rollouts restent "
+"dans la bibliothèque, sous son nom, lisibles et comptés dans les "
+"statistiques ; gammonNet n'en fait plus de nouveaux. Un réglage qui le "
+"choisissait devient Grebe : 0 et 1-ply donnent 1-ply, une profondeur plus"
+" grande 2-ply, ce qu'un message annonce une fois. Rien n'est réanalysé de"
+" soi-même : *Aussi celles d'une autre source* (voir :ref:`Lancer une "
+"analyse <lancer_analyse>`) reprend ces positions avec Grebe."
 msgstr ""
-"**トランスクリプション深度**\\ （0、1 または 2-ply、デフォルトは\\ **0-ply**\\ "
-"）は、マッチの入力中の候補手の順位付けを決めます。そこで適用されるのはこれだけで、常に gammonNet "
-"が使われ、記録済みマッチの解析は解析エンジンのままです。"
+"**gammonNet の解析。** 以前のバージョンの blunderDB は gammonNet "
+"でも解析していました。その解析とロールアウトは gammonNet "
+"の名前でライブラリに残り、読むことができ、統計に数えられます。gammonNet が新たに作ることはもうありません。gammonNet "
+"を選んでいた設定は Grebe になります：0 と 1-ply は 1-ply に、それより深いものは 2-ply "
+"になり、メッセージが一度だけそれを知らせます。何も自動的には再解析されません。\\ *他のソースで解析済みのものも*\\ "
+"（:ref:`解析を起動する <lancer_analyse>` を参照）が、これらの局面を Grebe でやり直します。"
 
-#: ../../source/manuel_interface.rst:1020
+#: ../../source/manuel_interface.rst:1024
 msgid ""
 "Tant qu'aucun choix n'est fait, **Grebe 1-ply** affiche et **Grebe "
-"2-ply** analyse ; un moteur ou une profondeur déjà choisis sont "
-"conservés. Le menu marque d'un ⚠ les profondeurs 3-ply et 4-ply, dont le "
-"coût par position dépasse de loin celui de 2-ply. L'onglet propose aussi "
-"l'**élagage** de gammonNet (par défaut ``k=12``) et le **nombre de coups "
-"candidats affichés** (par défaut 10), ainsi qu'une case **analyser "
-"automatiquement après import** qui, une fois activée, vérifie après "
-"chaque import s'il reste des positions **sans aucune analyse** (ni "
-"gammonNet, ni Grebe, ni XG, ni GNUbg, ni BGBlitz — la règle est « une "
-"évaluation ne comble qu'un trou », jamais un remplacement) et, le cas "
-"échéant, lance en tâche de fond une analyse par le moteur d'analyse "
-"configuré. La ligne **Positions sans analyse** de l'onglet *Maintenance* "
-"relance manuellement le même rattrapage, utile pour une bibliothèque "
-"constituée avant l'existence de cette fonctionnalité."
+"2-ply** analyse. L'onglet propose aussi le **nombre de coups candidats "
+"affichés** (par défaut 10), ainsi qu'une case **analyser automatiquement "
+"après import** qui, une fois activée, vérifie après chaque import s'il "
+"reste des positions **sans aucune analyse** (ni Grebe, ni gammonNet, ni "
+"XG, ni GNUbg, ni BGBlitz — la règle est « une évaluation ne comble qu'un "
+"trou », jamais un remplacement) et, le cas échéant, lance en tâche de "
+"fond une analyse par le moteur d'analyse configuré. La ligne **Positions "
+"sans analyse** de l'onglet *Maintenance* relance manuellement le même "
+"rattrapage, utile pour une bibliothèque constituée avant l'existence de "
+"cette fonctionnalité."
 msgstr ""
 "選択がなされていない間は、\\ **Grebe 1-ply**\\ が表示し、\\ **Grebe 2-ply**\\ "
-"が解析します。すでに選ばれたエンジンや深さは保持されます。表示のメニューでは 3-ply と 4-ply の深さに ⚠ が付き、1 "
-"ポジションあたりのコストは 2-ply を大きく上回ります。このタブではさらに\\ **枝刈り**\\ （デフォルト ``k=12``\\ "
-"）と\\ **表示する候補手の数**\\ （デフォルト 10）、そして\\ **インポート後に自動解析する**\\ "
+"が解析します。このタブではさらに\\ **表示する候補手の数**\\ （デフォルト 10）、そして\\ **インポート後に自動解析する**\\ "
 "チェックボックスを設定できます。このチェックボックスを有効にすると、各インポートの後に\\ **解析を一つも持たない**\\ "
-"ポジション（gammonNet も Grebe も XG も GNUbg も BGBlitz "
+"ポジション（Grebe も gammonNet も XG も GNUbg も BGBlitz "
 "もない——ルールは「評価は穴を埋めるだけ」であり、決して置き換えではありません）が残っていないかを確認し、あればバックグラウンドで、設定された解析エンジンによる解析を起動します。\\"
 " *メンテナンス*\\ タブの\\ **解析のないポジション**\\ "
 "の行は、同じ追いつき解析を手動で再実行します。この機能の追加前に作られたライブラリに便利です。"
 
-#: ../../source/manuel_interface.rst:1035
+#: ../../source/manuel_interface.rst:1036
 msgid ""
-"Une prise ou un refus est évalué par gammonNet sur la décision du "
-"doubleur, avant le double. Un verdict gammonNet écrit sur une telle "
-"réponse par une version antérieure de blunderDB jugeait le redouble du "
-"receveur : il est supprimé à l'ouverture de la bibliothèque, ou à "
-"l'import d'une base qui le porte. La prise ou le refus redevient une "
-"position sans analyse, absente des statistiques jusqu'à ce que la ligne "
-"*Positions sans analyse* de l'onglet *Maintenance* (ou l'analyse "
-"automatique après import) la réévalue."
+"Une prise ou un refus est évalué sur la décision du doubleur, avant le "
+"double. Un verdict de gammonNet écrit sur une telle réponse par une "
+"version antérieure de blunderDB jugeait le redouble du receveur : il est "
+"supprimé à l'ouverture de la bibliothèque, ou à l'import d'une base qui "
+"le porte. La prise ou le refus redevient une position sans analyse, "
+"absente des statistiques jusqu'à ce que la ligne *Positions sans analyse*"
+" de l'onglet *Maintenance* (ou l'analyse automatique après import) la "
+"réévalue."
 msgstr ""
-"テイクまたはパスは、ダブルの前の、ダブルを提示する側の判断について gammonNet が評価します。以前のバージョンの blunderDB "
-"がこのような応答に書き込んだ gammonNet "
+"テイクまたはパスは、ダブルの前の、ダブルを提示する側の判断で評価されます。以前のバージョンの blunderDB がこのような応答に書き込んだ "
+"gammonNet "
 "の判定は、受け手のリダブルを評価していました。その判定は、ライブラリを開くとき、またはそれを持つデータベースをインポートするときに削除されます。テイクまたはパスは再び解析のないポジションとなり、\\"
 " *メンテナンス*\\ タブの\\ *解析のないポジション*\\ の行（またはインポート後の自動解析）が再評価するまで、統計には含まれません。"
 
-#: ../../source/manuel_interface.rst:1043
+#: ../../source/manuel_interface.rst:1044
 msgid ""
 "La ligne **Analyses périmées** de l'onglet *Maintenance* couvre le cas "
 "inverse : une position déjà analysée par le moteur d'analyse, mais dont "
@@ -2113,23 +2120,22 @@ msgid ""
 " que celle en cours d'exécution, ou à un autre niveau que celui configuré"
 " ci-dessus, y est signalée comme périmée et réévaluée. Une position "
 "portant en plus une analyse XG, GNUbg ou BGBlitz n'est jamais touchée par"
-" ce lot, et l'analyse de l'autre moteur embarqué est gardée — la "
-"protection d'`ADR-0013 "
-"<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
-"fill-gaps-an-imported-analysis-is-never-overwritten.md>`__ reste "
-"inconditionnelle. Le compte des positions périmées lit chaque analyse de "
-"gammonNet et de Grebe dans la base : il attend le bouton **Compter**. Le "
-"lot recalcule sa propre liste au moment de démarrer."
+" ce lot, et une analyse de gammonNet n'est jamais périmée — la protection"
+" d'`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013"
+"-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__ "
+"reste inconditionnelle. Le compte des positions périmées lit chaque "
+"analyse de Grebe dans la base : il attend le bouton **Compter**. Le lot "
+"recalcule sa propre liste au moment de démarrer."
 msgstr ""
-"\\ *メンテナンス*\\ タブの\\ **古い 解析**\\ "
+"*メンテナンス*\\ タブの\\ **古い 解析**\\ "
 "の行は、その逆のケースを扱います。すでに解析エンジンで解析されているが、保存された解析が実行中のものより古いエンジンバージョンで、または上で設定したレベルとは異なるレベルで書かれたポジションは、そこで古いものとして示され、再評価されます。XG、GNUbg、BGBlitz"
-" の解析も持つポジションは、この一括処理では決して変更されず、もう一方の内蔵エンジンの解析は保持されます。\\ `ADR-0013 "
+" の解析も持つポジションは、この一括処理では決して変更されず、gammonNet の解析が古いとされることはありません。\\ `ADR-0013 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-"
 "fill-gaps-an-imported-analysis-is-never-overwritten.md>`__\\ "
-"の保護は無条件のままです。古いポジションの件数はデータベース内のすべての gammonNet と Grebe の解析を読むため、\\ "
-"**数える**\\ ボタンを待ちます。一括処理は、開始時に独自のリストを再計算します。"
+"の保護は無条件のままです。古いポジションの件数はデータベース内のすべての Grebe の解析を読むため、\\ **数える**\\ "
+"ボタンを待ちます。一括処理は、開始時に独自のリストを再計算します。"
 
-#: ../../source/manuel_interface.rst:1055
+#: ../../source/manuel_interface.rst:1056
 msgid ""
 "Les deux lots sont **bornés, visibles et annulables, jamais un démon "
 "silencieux** : leur progression (``positions analysées / total``, dès "
@@ -2137,43 +2143,39 @@ msgid ""
 "panneau Calculs pendant toute leur durée ; une fois terminés, un message "
 "de la barre d'état résume le résultat — combien de positions ont été "
 "**analysées**, combien ont été **refusées** (une position que le moteur "
-"décline d'évaluer, comme un score de match hors de portée de sa table de "
-"match, ce qui n'est jamais une panne) et combien ont **échoué** "
-"(retentées, inchangées, au prochain lancement). Fermer l'application "
-"pendant l'un ou l'autre ne perd rien : chaque position analysée est "
-"écrite au fil de l'eau, et un prochain lancement reprend exactement là où"
-" l'analyse s'était arrêtée, sans aucun journal à tenir. L'annulation "
-"comme la fermeture interrompent aussi la position en cours de calcul, qui"
-" reste sans analyse."
+"décline d'évaluer, comme un match presque joué, ce qui n'est jamais une "
+"panne) et combien ont **échoué** (retentées, inchangées, au prochain "
+"lancement). Fermer l'application pendant l'un ou l'autre ne perd rien : "
+"chaque position analysée est écrite au fil de l'eau, et un prochain "
+"lancement reprend exactement là où l'analyse s'était arrêtée, sans aucun "
+"journal à tenir. L'annulation comme la fermeture interrompent aussi la "
+"position en cours de calcul, qui reste sans analyse."
 msgstr ""
 "両方のロットは\\ **範囲が定まり、可視で、キャンセル可能であり、決して静かなデーモンではありません**\\ ：その進捗（\\ "
 "``分析済みポジション / 総数``\\ 、起動時は ``0`` "
 "から）、一時停止、キャンセルは、実行中ずっと計算パネルにあります。完了すると、ステータスバーのメッセージが結果を要約します——何件のポジションが\\"
 " **解析され**\\ 、何件が\\ **拒否され**\\ "
-"（エンジンが評価を拒否するポジション、たとえばそのマッチテーブルの範囲を超えたスコアなど、これは決して故障ではありません）、何件が\\ "
-"**失敗した**\\ "
+"（エンジンが評価を拒否するポジション、たとえばほぼ決着した試合など、これは決して故障ではありません）、何件が\\ **失敗した**\\ "
 "か（次回の実行で変更されずに再試行されます）。どちらかの実行中にアプリケーションを閉じても何も失われません：解析されたポジションはその都度書き込まれ、次の実行は解析が止まった正確にその場所から再開します——ジャーナルを持つ必要は一切ありません。キャンセルでも終了でも、計算中のポジションも中断され、その分析は残りません。"
 
-#: ../../source/manuel_interface.rst:1069
+#: ../../source/manuel_interface.rst:1070
 msgid ""
-"Un seul travail écrit la bibliothèque à la fois : un lot gammonNet, un "
+"Un seul travail écrit la bibliothèque à la fois : un lot d'analyse, un "
 "rollout stocké ou une opération de maintenance. Un travail demandé "
 "pendant qu'un autre est en cours n'est pas refusé : il prend place dans "
 "la file de la bibliothèque, après les travaux de même priorité, et part "
 "dès que son tour vient ; le panneau Calculs le range dans *En attente*. "
-"Un rollout passe avant un lot gammonNet ou une opération de maintenance "
-"qui attendent ; un lot gammonNet en cours lui rend la bibliothèque entre "
-"deux positions et reprend après lui ce qui reste à analyser. Un lot "
-"gammonNet en cours cède aussi la main, entre deux positions, à un rollout"
-" qui calcule sans écrire."
+"Un rollout passe avant un lot d'analyse ou une opération de maintenance "
+"qui attendent ; un lot d'analyse en cours lui rend la bibliothèque entre "
+"deux positions et reprend après lui ce qui reste à analyser. Il cède "
+"aussi la main, entre deux positions, à un rollout qui calcule sans "
+"écrire."
 msgstr ""
-"ライブラリに書き込む作業は一度に一つだけです。gammonNet "
-"の一括解析、保存するロールアウト、メンテナンス操作のいずれかです。別の作業の実行中に依頼された作業は拒否されず、ライブラリの待ち行列に入って同じ優先度の作業の後ろに並び、順番が来るとすぐに開始します。計算パネルはそれを\\"
-" *待機中*\\ に入れます。ロールアウトは待機中の gammonNet 一括解析やメンテナンス操作より先に進みます。実行中の gammonNet"
-" 一括解析は二つの局面の間でロールアウトにライブラリを譲り、その後で残りの解析を再開します。実行中の gammonNet "
-"一括解析は、書き込まずに計算するロールアウトにも、二つの局面の間で順番を譲ります。"
+"ライブラリに書き込む作業は一度に一つだけです。一括解析、保存するロールアウト、メンテナンス操作のいずれかです。別の作業の実行中に依頼された作業は拒否されず、ライブラリの待ち行列に入って同じ優先度の作業の後ろに並び、順番が来るとすぐに開始します。計算パネルはそれを\\"
+" *待機中*\\ に入れます。ロールアウトは待機中の 一括解析やメンテナンス操作より先に進みます。実行中の "
+"一括解析は二つの局面の間でロールアウトにライブラリを譲り、その後で残りの解析を再開します。また、書き込まずに計算するロールアウトにも、二つの局面の間で順番を譲ります。"
 
-#: ../../source/manuel_interface.rst:1081
+#: ../../source/manuel_interface.rst:1082
 msgid ""
 "**Lancer une analyse.** *Analyser…* se trouve dans le menu contextuel "
 "d'un match (ou de la sélection de matchs), d'un tournoi et d'une "
@@ -2182,33 +2184,57 @@ msgid ""
 "menu d'une position porte *Analyser la liste…* — le résultat de la "
 "recherche, la collection ouverte ou la bibliothèque —, *Analyser la "
 "sélection…* et, en mode MATCH, *Analyser le match…* ; la commande "
-"``analyze`` fait de même. La fenêtre reprend le dernier moteur et le "
-"dernier niveau choisis pour les lots, et en changer les change pour tous."
-" Elle vise les positions sans aucune analyse ; *Aussi celles d'une autre "
-"source* ajoute celles que XG, GNUbg, BGBlitz ou l'autre moteur ont "
-"analysées et que le moteur choisi n'a pas : son analyse s'ajoute à la "
-"leur, qui reste celle des statistiques. Quand la leur n'avait pas listé "
-"le coup joué, l'analyse ajoutée le note, et la décision entre dans le PR."
-" Une position dont l'analyse mêle plusieurs moteurs sans dire ce que "
-"chacun a dit reste telle quelle, comptée dans les refusées (*Sources "
-"mêlées*). Les deux nombres s'affichent, et chacun ouvre ses positions ; "
-"quand tout porte déjà une analyse, la case est cochée d'avance. Entrée "
-"lance l'analyse. La durée annoncée vient du dernier lot fait sur ce poste"
-" avec ce moteur et ce niveau ; sans mesure, rien ne s'affiche."
+"``analyze`` fait de même. La fenêtre propose les deux niveaux de Grebe "
+"et, sous **Rollout**, les rollouts *Rapide* et *Standard*. Elle reprend "
+"le dernier niveau choisi pour les lots, et en changer le change pour "
+"tous. Elle vise les positions sans aucune analyse ; *Aussi celles d'une "
+"autre source* ajoute celles que XG, GNUbg, BGBlitz ou gammonNet ont "
+"analysées et que Grebe n'a pas. À côté de XG, GNUbg ou BGBlitz, son "
+"analyse s'ajoute à la leur, qui reste celle des statistiques. Quand la "
+"leur n'avait pas listé le coup joué, l'analyse ajoutée le note, et la "
+"décision entre dans le PR. Une position dont l'analyse mêle plusieurs "
+"moteurs sans dire ce que chacun a dit reste telle quelle, comptée dans "
+"les refusées (*Sources mêlées*). Devant une analyse de gammonNet, Grebe "
+"passe en premier : les statistiques lisent la sienne, et celle de "
+"gammonNet reste à côté. Ce remplacement en tête ne se fait jamais de soi-"
+"même, seulement par cette case. Les deux nombres s'affichent, et chacun "
+"ouvre ses positions ; quand tout porte déjà une analyse, la case est "
+"cochée d'avance. Entrée lance l'analyse. La durée annoncée vient du "
+"dernier lot fait sur ce poste avec ce moteur et ce niveau ; sans mesure, "
+"rien ne s'affiche."
 msgstr ""
 "**解析を起動する。**\\ *解析…*\\ は、マッチ（またはマッチの選択）、トーナメント、コレクションのコンテキストメニュー、マッチシートの "
 "⋯ メニュー、開いているトーナメントの先頭、および「他のデータベース」パネルのバッチにあります。局面メニューの\\ *解析*\\ "
 "グループには、\\ *リストを解析…*\\ （検索結果、開いているコレクション、またはライブラリ）、\\ *選択を解析…*\\ 、MATCH "
-"モードでは\\ *マッチを解析…*\\ があり、コマンド ``analyze`` "
-"も同じことを行います。ウィンドウは、バッチ用に最後に選ばれたエンジンとレベルを引き継ぎ、それらを変更するとすべてのバッチで変わります。対象は解析をまったく持たない局面で、\\"
-" *他のソースで解析済みのものも*\\ "
-"は、XG、GNUbg、BGBlitz、または別のエンジンが解析済みで、選んだエンジンが解析していない局面を加えます。そのエンジンの解析は既存のものに追加され、統計に使われるのは引き続き既存の解析です。既存の解析に実際の手が載っていなかった場合は、追加された解析がその手を評価し、その判断は"
+"モードでは\\ *マッチを解析…*\\ があり、コマンド ``analyze`` も同じことを行います。ウィンドウは Grebe "
+"の二つのレベルと、\\ **ロールアウト**\\ の下に\\ *高速*\\ と\\ *標準*\\ "
+"のロールアウトを提示します。バッチ用に最後に選ばれたレベルを引き継ぎ、それを変更するとすべてのバッチで変わります。対象は解析をまったく持たない局面で、\\"
+" *他のソースで解析済みのものも*\\ は、XG、GNUbg、BGBlitz、または gammonNet が解析済みで、Grebe "
+"が解析していない局面を加えます。XG、GNUbg、BGBlitz がある場合、Grebe "
+"の解析はそれらに追加され、統計に使われるのは引き続きそれらの解析です。それらに実際の手が載っていなかった場合は、追加された解析がその手を評価し、その判断は"
 " PR に算入されます。複数のエンジンの解析が混在し、どのエンジンが何を示したか分からない局面は、そのまま残され、拒否された局面（\\ "
-"*混在する解析元*\\ "
-"）に数えられます。両方の件数が表示され、それぞれをクリックするとその局面が開きます。すべてに解析がある場合は、あらかじめチェックが入っています。Enter"
+"*混在する解析元*\\ ）に数えられます。gammonNet の解析がある場合は、Grebe が先頭に来ます。統計は Grebe "
+"の解析を読み、gammonNet "
+"の解析は並んで残ります。この先頭への入れ替えは自動では行われず、このチェックボックスでのみ行われます。両方の件数が表示され、それぞれをクリックするとその局面が開きます。すべてに解析がある場合は、あらかじめチェックが入っています。Enter"
 " で解析を開始します。表示される所要時間は、このマシンでこのエンジンとレベルで最後に行ったバッチに基づき、計測がなければ何も表示されません。"
 
-#: ../../source/manuel_interface.rst:1099
+#: ../../source/manuel_interface.rst:1103
+msgid ""
+"Un **rollout** choisi dans cette fenêtre vise les positions de la portée "
+"qui n'ont pas encore ce rollout (*Sans ce rollout*). Grebe en joue les "
+"parties, avec le préréglage nommé (voir :ref:`réglage des rollouts "
+"<rollout_reglage>`). Il s'écrit à côté de l'analyse, sans la remplacer, "
+"et court comme une tâche du panneau Calculs : pause, reprise, relance. "
+"Une confirmation donne d'abord le nombre de positions et de parties : un "
+"rollout peut durer des heures, et l'annuler garde ce qui est fait. Le "
+"niveau choisi pour les lots n'en change pas."
+msgstr ""
+"**ロールアウト**\\ をこのウィンドウで選ぶと、対象範囲のうち、まだそのロールアウトを持たない局面（\\ *このロールアウトなし*\\ "
+"）が対象になります。Grebe が、指定したプリセットでゲームをプレイします（:ref:`ロールアウトの設定 <rollout_reglage>`"
+" "
+"を参照）。解析の隣に、それを置き換えることなく書き込まれ、計算パネルのタスクとして実行されます：一時停止、再開、再実行。最初に確認画面で局面数とゲーム数が示されます：ロールアウトは数時間かかることがあり、キャンセルしても完了した分は残ります。バッチ用に選んだレベルは変わりません。"
+
+#: ../../source/manuel_interface.rst:1109
 msgid ""
 "La durée suit la nature des positions : contact ou course, pions ou "
 "videau. Dans un match, une position sans analyse propose *Analyser le "
@@ -2217,87 +2243,110 @@ msgstr ""
 "所要時間はポジションの性質（コンタクトかレースか、チェッカープレイかキューブか）に従います。マッチでは、解析のないポジションが結果の代わりに\\ "
 "*マッチを解析…*\\ を提示します。"
 
-#: ../../source/manuel_interface.rst:1104
+#: ../../source/manuel_interface.rst:1114
 msgid ""
 "Le même onglet porte le **réglage des rollouts** lancés depuis le panneau"
-" Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : le "
-"**moteur** qui joue les parties, Grebe ou gammonNet, puis **Rapide** (216"
-" parties, tronquées à 7 demi-coups), **Standard** (1296 parties, "
-"tronquées à 11 demi-coups) ou **Libre**, où tous les paramètres s'éditent"
-" — troncature, parties minimum et maximum (multiples de 36), limite de "
-"JSD, profondeur (ply), nombre de candidats, graine et nombre de "
-"processus."
+" Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : "
+"**Rapide** (216 parties, tronquées à 7 demi-coups), **Standard** (1296 "
+"parties, tronquées à 11 demi-coups) ou **Libre**, où tous les paramètres "
+"s'éditent — troncature, parties minimum et maximum (multiples de 36), "
+"limite de JSD, profondeur (ply), nombre de candidats, graine et nombre de"
+" processus."
 msgstr ""
 "同じタブには、解析パネルから開始する\\ **ロールアウトの設定**\\ があり(:ref:`rollouts` "
-"を参照)、セッションをまたいで保持されます。ゲームをプレイする\\ **エンジン**\\ (Grebe または gammonNet)に続けて、\\"
-" **高速**\\ (216 ゲーム、7 ハーフムーブで打ち切り)、\\ **標準**\\ (1296 ゲーム、11 "
-"ハーフムーブで打ち切り)、または\\ **自由**\\ です。自由では、打ち切り、最小・最大ゲーム数(36 の倍数)、JSD "
-"の上限、深さ(ply)、候補数、シード、プロセス数のすべてを編集できます。"
+"を参照)、セッションをまたいで保持されます。\\ **高速**\\ (216 ゲーム、7 ハーフムーブで打ち切り)、\\ **標準**\\ "
+"(1296 ゲーム、11 ハーフムーブで打ち切り)、または\\ **カスタム**\\ です。カスタムでは、打ち切り、最小・最大ゲーム数(36 "
+"の倍数)、JSD の上限、深さ(ply)、候補数、シード、プロセス数のすべてを編集できます。"
 
-#: ../../source/manuel_interface.rst:1112
+#: ../../source/manuel_interface.rst:1123
 msgid ""
-"**Table d'équité de match de la base.** Au bas de l'onglet, la liste "
-"**Table d'équité de match (MET) de la base** choisit la table avec "
-"laquelle gammonNet valorise les scores de match : Kazaross-XG2, intégrée,"
-" par défaut, ou une table importée d'un fichier ``.xml`` de GNUbg par le "
-"bouton **Importer une MET .xml…**. Le choix appartient à la base, pas à "
-"l'application : ouvrir une autre base, c'est retrouver sa table. Seules "
-"les tables explicites sont lues (pas les tables paramétriques ``zadeh`` "
-"ou ``mec``) ; au-delà de la longueur d'une table importée, la table "
-"intégrée prend le relais. Une table s'identifie par ses valeurs, non par "
-"son nom : importer le ``Kazaross-XG2.xml`` de GNUbg n'ajoute rien, c'est "
-"la table intégrée. Chaque analyse calculée par gammonNet enregistre la "
-"table avec laquelle elle l'a été ; les analyses importées (XG, GNUbg, "
-"BGBlitz) sont réputées calculées avec Kazaross-XG2. Une analyse à un "
-"score de match calculée avec une autre table que la table courante est "
-"marquée **MET différente** dans le panneau d'analyse et sortie des "
-"statistiques (moyennes d'erreur, PR, classements, face-à-face) ; une "
-"analyse en money game ne l'est jamais. Changer de table ne réécrit aucune"
-" analyse : seul change ce que les comparaisons retiennent."
+"**Table d'équité de match de la base.** Grebe valorise tout score de "
+"match avec **Kazaross-XG2**, la table intégrée. Au bas de l'onglet, la "
+"liste **Table d'équité de match (MET) de la base** montre la table "
+"courante, celle avec laquelle les analyses se comparent, et les tables "
+"importées d'un fichier ``.xml`` de GNUbg par le bouton **Importer une MET"
+" .xml…**. Une table importée se lit et voyage avec la base, mais ne peut "
+"pas devenir la courante ; Kazaross-XG2 le peut toujours. La table "
+"courante appartient à la base, pas à l'application : ouvrir une autre "
+"base, c'est retrouver sa table. Seules les tables explicites sont lues "
+"(pas les tables paramétriques ``zadeh`` ou ``mec``) ; au-delà de la "
+"longueur d'une table importée, la table intégrée prend le relais. Une "
+"table s'identifie par ses valeurs, non par son nom : importer le "
+"``Kazaross-XG2.xml`` de GNUbg n'ajoute rien, c'est la table intégrée. "
+"Chaque analyse de gammonNet garde la table avec laquelle elle a été "
+"calculée ; celles de Grebe et les analyses importées (XG, GNUbg, BGBlitz)"
+" sont réputées calculées avec Kazaross-XG2. Une analyse à un score de "
+"match calculée avec une autre table que la table courante est marquée "
+"**MET différente** dans le panneau d'analyse et sortie des statistiques "
+"(moyennes d'erreur, PR, classements, face-à-face) ; une analyse en money "
+"game ne l'est jamais. Changer de table ne réécrit aucune analyse : seul "
+"change ce que les comparaisons retiennent."
 msgstr ""
-"**データベースのマッチエクイティテーブル。** タブの下部にあるリスト\\ **データベースのマッチエクイティテーブル（MET）**\\ "
-"で、gammonNet がマッチスコアの評価に使うテーブルを選びます。既定は内蔵の Kazaross-XG2 で、GNUbg の ``.xml``"
-" ファイルから読み込んだテーブルをボタン\\ **.xml の MET を読み込む…**\\ "
-"で選ぶこともできます。この選択はアプリケーションではなくデータベースに属します。別のデータベースを開くと、そのデータベースのテーブルに戻ります。読み込まれるのは明示的なテーブルのみです（パラメトリックな"
+"**データベースのマッチエクイティテーブル。** Grebe はすべてのマッチスコアを、内蔵テーブルの\\ **Kazaross-XG2**\\ "
+"で評価します。タブの下部にあるリスト\\ **データベースのマッチエクイティテーブル（MET）**\\ "
+"は、解析の比較に使われる現在のテーブルと、GNUbg の ``.xml`` ファイルからボタン\\ **.xml の MET を読み込む…**\\"
+" で読み込んだテーブルを示します。読み込んだテーブルは読み取りができ、データベースとともに移動しますが、現在のテーブルにはできません"
+"。Kazaross-XG2 "
+"はいつでも現在のテーブルにできます。現在のテーブルはアプリケーションではなくデータベースに属します。別のデータベースを開くと、そのデータベースのテーブルに戻ります。読み込まれるのは明示的なテーブルのみです（パラメトリックな"
 " ``zadeh`` や ``mec`` "
 "テーブルは対象外）。読み込んだテーブルの長さを超える範囲では、内蔵テーブルが引き継ぎます。テーブルは名前ではなく値で識別されます。GNUbg の "
 "``Kazaross-XG2.xml`` を読み込んでも何も追加されません。それは内蔵テーブルだからです。gammonNet "
-"が計算した各解析は、計算に使ったテーブルを記録します。読み込まれた解析（XG、GNUbg、BGBlitz）は Kazaross-XG2 "
-"で計算されたものとみなされます。現在のテーブルと異なるテーブルで計算されたマッチスコアの解析は、解析パネルで\\ **異なる MET**\\ "
+"の各解析は、計算に使ったテーブルを保持します。Grebe の解析と読み込まれた解析（XG、GNUbg、BGBlitz）は Kazaross-XG2"
+" で計算されたものとみなされます。現在のテーブルと異なるテーブルで計算されたマッチスコアの解析は、解析パネルで\\ **異なる MET**\\ "
 "と表示され、統計（エラー平均、PR、ランキング、直接対決）から除外されます。マネーゲームの解析が除外されることはありません。テーブルを変更しても解析は書き換えられず、比較が対象とするものだけが変わります。"
 
-#: ../../source/manuel_interface.rst:1131
+#: ../../source/manuel_interface.rst:1143
 msgid ""
-"L'évaluation en direct du panneau et la grille de videau sont valorisées "
-"avec la table de la base, comme les analyses qu'elle enregistre. Une "
-"table voyage avec les analyses qui la citent : l'export d'une base "
+"**Bibliothèque sous une autre table.** Une base dont la table courante "
+"était déjà une autre que Kazaross-XG2 la garde. Grebe y valorise les "
+"scores avec Kazaross-XG2, et ses analyses à un score de match sont donc "
+"marquées **MET différente** : les statistiques écartent ces positions, et"
+" le match entier avec elles. Le panneau Eval porte alors le badge **table"
+" intégrée**, et la fin d'un lot en donne le nombre. Pour les compter, "
+"choisir Kazaross-XG2 dans la liste, puis relancer l'analyse avec *Aussi "
+"celles d'une autre source* : Grebe reprend aussi les positions que "
+"gammonNet avait analysées avec l'ancienne table. En ligne de commande, "
+"``blunderdb met --use 0`` puis ``blunderdb analyze --others`` font de "
+"même."
+msgstr ""
+"**別のテーブルのライブラリ。** 現在のテーブルがすでに Kazaross-XG2 以外だったデータベースは、それを保ちます。そこで Grebe"
+" はスコアを Kazaross-XG2 で評価するため、そのマッチスコアの解析は\\ **異なる MET**\\ "
+"と表示されます。統計はこれらの局面を、そのマッチ全体とともに除外します。Eval パネルにはバッジ\\ **内蔵テーブル**\\ "
+"が表示され、バッチの終了時にその件数が示されます。これらを統計に数えるには、リストで Kazaross-XG2 を選び、\\ "
+"*他のソースで解析済みのものも*\\ を付けて解析をやり直します。Grebe は、gammonNet "
+"が以前のテーブルで解析した局面も引き継ぎます。コマンドラインでは、``blunderdb met --use 0`` に続けて "
+"``blunderdb analyze --others`` が同じことを行います。"
+
+#: ../../source/manuel_interface.rst:1153
+msgid ""
+"Une table voyage avec les analyses qui la citent : l'export d'une base "
 "l'emporte, et l'import d'une base l'ajoute à la base qui reçoit, sans "
 "doublon (une table déjà présente est reconnue à ses valeurs) et sans la "
-"rendre courante. Une analyse gammonNet remplacée par celle d'un autre "
+"rendre courante. Une analyse de gammonNet remplacée par celle d'un autre "
 "moteur (XG, GNUbg) redevient réputée calculée avec Kazaross-XG2."
 msgstr ""
-"パネルのライブ評価とキューブマトリクスは、データベースが保存する解析と同じく、データベースのテーブルで評価されます。テーブルはそれを参照する解析とともに移動します。データベースのエクスポートはテーブルを含め、データベースのインポートは受け取り側のデータベースにテーブルを追加します。重複はせず（既にあるテーブルは値で識別されます）、現在のテーブルにもしません。別のエンジン（XG、GNUbg）の解析で置き換えられた"
+"テーブルはそれを参照する解析とともに移動します。データベースのエクスポートはテーブルを含め、データベースのインポートは受け取り側のデータベースにテーブルを追加します。重複はせず（既にあるテーブルは値で識別されます）、現在のテーブルにもしません。別のエンジン（XG、GNUbg）の解析で置き換えられた"
 " gammonNet の解析は、再び Kazaross-XG2 で計算されたものとみなされます。"
 
-#: ../../source/manuel_interface.rst:1139
+#: ../../source/manuel_interface.rst:1160
 msgid ""
 "**Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un "
 "match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a"
 " fait passer par XG : blunderDB en connaissait les positions et les coups"
 " joués, mais aucune analyse ne disait ce qu'ils valaient. Une fois le lot"
-" passé, le coup effectivement joué est comparé au classement de gammonNet"
-" et l'écart alimente le PR, le taux d'erreur, les pires décisions et tous"
-" les autres indicateurs, exactement comme un match analysé par XG. La "
+" passé, le coup effectivement joué est comparé au classement de Grebe et "
+"l'écart alimente le PR, le taux d'erreur, les pires décisions et tous les"
+" autres indicateurs, exactement comme un match analysé par XG. La "
 "comparaison ne s'invente rien : le coup joué vient de la table des coups "
 "du match, écrite à l'import, que le fichier ait porté une analyse ou non."
 msgstr ""
 "**解析なしで取り込んだマッチにも、こうして PR が付きます。**\\ オンラインで指したマッチや、XG を通していない Jellyfish の"
 " ``.mat`` ファイルがこれに当たります。blunderDB "
-"は局面と指された手を知っていましたが、それがどれだけの価値かを語る解析がありませんでした。バッチが走ると、実際に指された手が gammonNet "
+"は局面と指された手を知っていましたが、それがどれだけの価値かを語る解析がありませんでした。バッチが走ると、実際に指された手が Grebe "
 "の順位づけと比較され、その差が PR、エラー率、最悪の判断、そのほかすべての指標に、XG "
 "が解析したマッチとまったく同じように反映されます。この比較は何も作り出しません。指された手はマッチの手のテーブル、すなわち取り込み時に書かれたものから来ます。ファイルが解析を持っていたかどうかは関係ありません。"
 
-#: ../../source/manuel_interface.rst:1149
+#: ../../source/manuel_interface.rst:1170
 msgid ""
 "Une base analysée avec une version antérieure à celle-ci n'a pas besoin "
 "d'être réévaluée : ``blunderdb repair`` recalcule les colonnes à partir "
@@ -2307,7 +2356,7 @@ msgstr ""
 "本バージョンより前に解析したデータベースを評価し直す必要はありません。``blunderdb repair`` "
 "が既存の解析と手から列を計算し直し、それらのマッチに PR を取り戻します（:ref:`repair <cli_repair>` を参照）。"
 
-#: ../../source/manuel_interface.rst:1154
+#: ../../source/manuel_interface.rst:1175
 msgid ""
 "Une réserve honnête : une position est identifiée par sa structure, donc "
 "une position rencontrée deux fois — bien jouée une fois, mal l'autre — ne"
@@ -2318,11 +2367,11 @@ msgstr ""
 "正直な留保をひとつ。局面はその構造で識別されるため、二度現れた局面は——一方はうまく、他方はまずく指されていても——最初に記録された出現の差だけを持ちます。これはこの計算に固有のことではありません。XG"
 " のライブラリもまったく同じ形をしています。"
 
-#: ../../source/manuel_interface.rst:1162
+#: ../../source/manuel_interface.rst:1183
 msgid "Dossier surveillé"
 msgstr "監視フォルダ"
 
-#: ../../source/manuel_interface.rst:1164
+#: ../../source/manuel_interface.rst:1185
 msgid ""
 "L'onglet **Dossier surveillé** demande à blunderDB de regarder un dossier"
 " pendant qu'il tourne et d'importer chaque fichier de match qui y "
@@ -2333,7 +2382,7 @@ msgstr ""
 "マッチファイルを取り込むよう指示します。eXtreme Gammon でセッションを打ち、blunderDB "
 "に戻ると、マッチがすでにそこにあります。"
 
-#: ../../source/manuel_interface.rst:1169
+#: ../../source/manuel_interface.rst:1190
 msgid ""
 "Rien n'est deviné. Tant qu'aucun dossier n'est désigné, il n'y a pas de "
 "surveillance : blunderDB ne se met pas à lire un répertoire parce qu'il a"
@@ -2346,11 +2395,11 @@ msgstr ""
 "があなたのマッチの置き場所を推測してディレクトリを読み始めることはありません。\\ **候補を出す**\\ "
 "ボタンはこのマシンのよくある場所を探し、実際に存在する場合にのみ候補を示します。見つからなければそう伝え、フォルダの指定はあなたに委ねられます。"
 
-#: ../../source/manuel_interface.rst:1175
+#: ../../source/manuel_interface.rst:1196
 msgid "Trois points méritent d'être connus avant d'activer la case :"
 msgstr "チェックを入れる前に知っておく価値のあることが三つあります。"
 
-#: ../../source/manuel_interface.rst:1177
+#: ../../source/manuel_interface.rst:1198
 msgid ""
 "**Seuls les fichiers qui apparaissent sont importés.** Ce que le dossier "
 "contient déjà au moment où la surveillance démarre est enregistré comme "
@@ -2362,7 +2411,7 @@ msgstr ""
 "**取り込まれるのは現れたファイルだけです。**\\ "
 "監視を始めた時点でフォルダにあるものは既知として記録され、そのまま残されます。四年分のマッチに監視を向けたからといって、それらをすべて取り込んではいけません。すでにあるものを取り込むには、そのためにあるフォルダの取り込みを使ってください。二つはとてもよく噛み合います。先に取り込み、次に監視です。"
 
-#: ../../source/manuel_interface.rst:1183
+#: ../../source/manuel_interface.rst:1204
 msgid ""
 "**Un fichier n'est importé qu'une fois sa taille stable.** Un match qu'un"
 " autre programme est en train d'écrire grossit d'un coup d'œil à l'autre "
@@ -2374,7 +2423,7 @@ msgstr ""
 "他のプログラムが書いている途中のマッチは、見るたびに大きくなります。書きかけで取り込めば、誰にも手の打ちようがない構文解析エラーになります。そこで"
 " blunderDB は、同じファイルを二度、変化なしと確認するまで待ちます。"
 
-#: ../../source/manuel_interface.rst:1188
+#: ../../source/manuel_interface.rst:1209
 msgid ""
 "**L'import est silencieux.** Vous étiez en train d'étudier une position "
 "quand vos matchs sont arrivés : vous reprendre l'écran serait le pire "
@@ -2390,7 +2439,7 @@ msgstr ""
 "**取り込みは静かに行われます。**\\ "
 "マッチが届いたとき、あなたは局面を検討している最中でした。そこで画面を奪うのは最悪のタイミングです。モード、有効な検索、タブ、表示中の局面は動きません。局面の一覧は再読み込みされず、新しいマッチは次の再読み込みで表示されます。取り込みはウィンドウを出さずに行われ、ステータスバーに、取り込んだ数・（重複として）飛ばした数・失敗した数を示す帯が出ます。望めば完全な報告を開くボタンもあります。ほかはすべて手動の取り込みと同じです。重複の検出も、取り込みのロットも、有効なら自動解析も同じです。"
 
-#: ../../source/manuel_interface.rst:1199
+#: ../../source/manuel_interface.rst:1220
 msgid ""
 "L'intervalle par défaut est de dix secondes ; le plancher est de deux. Le"
 " dossier n'est pas parcouru récursivement : un dossier surveillé est "
@@ -2401,7 +2450,7 @@ msgstr ""
 "既定の間隔は 10 秒、下限は 2 "
 "秒です。フォルダは再帰的にはたどりません。監視フォルダは道具がマッチを置く場所であって、探索すべき木ではないからです。アンマウントされたネットワーク共有は監視を止めず、復帰したときにその中身を新規と見せることもありません。"
 
-#: ../../source/manuel_interface.rst:1205
+#: ../../source/manuel_interface.rst:1226
 msgid ""
 "La même surveillance existe en ligne de commande, avec ``blunderdb import"
 " --type batch --dir <dossier> --watch`` (voir :ref:`cli`) : c'est la "
@@ -2410,11 +2459,11 @@ msgstr ""
 "同じ監視はコマンドラインにもあり、``blunderdb import --type batch --dir <フォルダ> --watch`` "
 "で使えます（:ref:`cli` を参照）。サーバや定期実行、スクリプトが使えるのはこの形です。"
 
-#: ../../source/manuel_interface.rst:1213
+#: ../../source/manuel_interface.rst:1234
 msgid "Synchroniser deux machines"
 msgstr "2台のマシンを同期する"
 
-#: ../../source/manuel_interface.rst:1215
+#: ../../source/manuel_interface.rst:1236
 msgid ""
 "Copier sa base ``.db`` d'une machine à l'autre, ou la ranger dans un "
 "dossier synchronisé (Syncthing, Dropbox…), finit par l'abîmer : SQLite "
@@ -2430,7 +2479,7 @@ msgstr ""
 "は代わりに、もう一方のマシンが\\ **監視**\\ するフォルダーに置かれる\\ **増分エクスポート**\\ "
 "で二つのライブラリを同期します。転送手段は自由です（Syncthing、USB メモリ、メールなど）。サーバーもアカウントも不要です。"
 
-#: ../../source/manuel_interface.rst:1223
+#: ../../source/manuel_interface.rst:1244
 msgid ""
 "Sur la machine A, dans la fenêtre d'export, choisissez *Toute la "
 "bibliothèque*, cochez *Seulement ce qui est nouveau depuis le dernier "
@@ -2444,7 +2493,7 @@ msgstr ""
 "``sync-<machine>-<date>.db``\\ "
 "ファイルが書き込まれます。これには同じフォルダーへの前回のエクスポート以降にライブラリへ入ったものだけが含まれ、最初のファイルにはすべてが含まれます。"
 
-#: ../../source/manuel_interface.rst:1229
+#: ../../source/manuel_interface.rst:1250
 msgid ""
 "Sur la machine B, faites de ce dossier le :ref:`dossier surveillé "
 "<dossier_surveille>`. Chaque fichier ``.db`` qui y apparaît est fusionné "
@@ -2456,15 +2505,15 @@ msgstr ""
 "``.db``\\ "
 "ファイルはすべて、データベースのインポートと同じようにプレビューなしでマージされます。既知のポジションは重複せず、既知のマッチは認識され、コレクションとレッスンは名前でマージされます。"
 
-#: ../../source/manuel_interface.rst:1234
+#: ../../source/manuel_interface.rst:1255
 msgid "Faites de même dans l'autre sens, avec un second dossier."
 msgstr "反対方向も、二つ目のフォルダーで同じようにします。"
 
-#: ../../source/manuel_interface.rst:1236
+#: ../../source/manuel_interface.rst:1257
 msgid "Ce qu'il faut savoir :"
 msgstr "知っておくべきこと："
 
-#: ../../source/manuel_interface.rst:1238
+#: ../../source/manuel_interface.rst:1259
 msgid ""
 "**Le repère « dernière synchronisation » est chez celui qui exporte**, un"
 " par dossier de destination, et n'avance que lorsque le fichier est "
@@ -2472,7 +2521,7 @@ msgid ""
 "laisse le repère en place : le suivant emporte les mêmes lignes."
 msgstr "**「最後の同期」の目印はエクスポートする側にあり**、書き出し先フォルダーごとに一つで、ファイルが完成したときだけ進みます。受け取る側のマシンは何も記録しません。エクスポートが失敗すると目印はそのままで、次のエクスポートが同じ行を運びます。"
 
-#: ../../source/manuel_interface.rst:1242
+#: ../../source/manuel_interface.rst:1263
 msgid ""
 "**La synchronisation se fait par ajout seul.** Une suppression ne se "
 "propage pas : supprimer un match sur A ne le supprime pas sur B. Une "
@@ -2491,7 +2540,7 @@ msgstr ""
 "では削除されません。その場での変更も同様です。書き直したコメント、名前を変えたマッチ、送信済みのポジションでやり直した解析などです。送られるのは、前回のエクスポート以降に入ったポジション、マッチ、トーナメント、コレクション、レッスン、コメントです。コレクションはポジションが追加されたときにも、ポジションはコメントが追加されたときにも再び送られます。書き直したコメントは再び送られません。受け取る側のマシンは既に持っているテキストを置き換えないためです。訂正を伝えるには、新しいコメントとして追加してください。保存済みフィルターと"
 " Anki デッキは対象外です。チェックボックスなしの\\ *ライブラリ全体*\\ のエクスポートにはこれらが含まれます。"
 
-#: ../../source/manuel_interface.rst:1253
+#: ../../source/manuel_interface.rst:1274
 msgid ""
 "**Ce qu'une machine a reçu repart une fois vers l'autre**, puisque c'est "
 "nouveau dans sa bibliothèque ; l'autre le reconnaît sans rien ajouter, et"
@@ -2500,7 +2549,7 @@ msgstr ""
 "**マシンが受け取ったものは、一度だけ相手へ戻ります。**\\ "
 "そのマシンのライブラリでは新しいものだからです。相手は何も追加せずにそれを認識し、次の交換は空になります。"
 
-#: ../../source/manuel_interface.rst:1256
+#: ../../source/manuel_interface.rst:1277
 msgid ""
 "**Un fichier arrivé pendant que blunderDB était fermé n'est pas perdu** :"
 " au démarrage de la surveillance, chaque ``.db`` déjà présent dans le "
@@ -2514,7 +2563,7 @@ msgstr ""
 "がマージされます（マッチファイルとは異なります）。受け取る側のマシンは読み込んだものを記録しないため、起動のたびにフォルダーにまだ残っているすべてのファイルを再びマージします。何も追加されませんが、読み直す時間がかかります。この起動を速く保つため、受信済みの\\"
 " ``sync-…``\\ ファイルは時々削除してください。"
 
-#: ../../source/manuel_interface.rst:1263
+#: ../../source/manuel_interface.rst:1284
 msgid ""
 "**Un export incrémental n'écrase jamais un fichier.** Le fichier "
 "précédent porte peut-être des lignes que l'autre machine n'a pas encore "
@@ -2524,20 +2573,20 @@ msgstr ""
 "**増分エクスポートはファイルを上書きしません。**\\ "
 "前のファイルには、相手のマシンがまだ受け取っていない行が入っているかもしれません。既に存在するファイル名へのエクスポートは拒否されます。フォルダーを指定すれば、エクスポートのたびに新しい名前が付きます。"
 
-#: ../../source/manuel_interface.rst:1267
+#: ../../source/manuel_interface.rst:1288
 msgid ""
 "**Un fichier réécrit sous un nom déjà vu est fusionné de nouveau** : la "
 "surveillance reconnaît un fichier à son nom, sa taille et sa date de "
 "modification."
 msgstr "**既に見た名前で書き直されたファイルは再び統合されます**\\ 。監視はファイルを名前、サイズ、更新日時で識別します。"
 
-#: ../../source/manuel_interface.rst:1270
+#: ../../source/manuel_interface.rst:1291
 msgid ""
 "**La bibliothèque ouverte n'est jamais fusionnée dans elle-même** : si "
 "elle se trouve dans le dossier surveillé, la surveillance la passe."
 msgstr "**開いているライブラリが自分自身に統合されることはありません**\\ ：監視フォルダーの中にあっても、監視はそれを飛ばします。"
 
-#: ../../source/manuel_interface.rst:1272
+#: ../../source/manuel_interface.rst:1293
 msgid ""
 "**Un export qui a dû écarter des lignes** (signalées dans le journal) ne "
 "fait pas avancer le repère : le suivant les retente, avec tout ce qui les"
@@ -2546,7 +2595,7 @@ msgstr ""
 "**行を除外せざるを得なかったエクスポート**\\ "
 "（ログに記録されます）は、目印を進めません。次のエクスポートが、それらとその後に続くすべてを再試行します。"
 
-#: ../../source/manuel_interface.rst:1274
+#: ../../source/manuel_interface.rst:1295
 msgid ""
 "**Un export n'est jamais vu à moitié écrit** : il est écrit sous un nom "
 "caché puis renommé d'un coup. Un fichier protégé par mot de passe "
@@ -2557,7 +2606,7 @@ msgstr ""
 "隠し名で書き込まれ、その後一度に名前が変更されます。パスワード保護されたファイル（\\ ``.dbx``\\ "
 "）は、パスワードを尋ねられない監視では取り込まれません。"
 
-#: ../../source/manuel_interface.rst:1278
+#: ../../source/manuel_interface.rst:1299
 msgid ""
 "En ligne de commande, ``blunderdb export --type database --incremental "
 "--file <dossier>`` d'un côté et ``blunderdb import --type batch --dir "
@@ -2570,17 +2619,17 @@ msgstr ""
 "--watch``\\ を実行します（\\ :ref:`cli`\\ を参照）。サーバーは\\ ``/v1/exports.sqlite``\\ "
 "で\\ ``\"incremental\": true``\\ を受け付けます（\\ :ref:`headless`\\ を参照）。"
 
-#: ../../source/manuel_interface.rst:1286
+#: ../../source/manuel_interface.rst:1307
 msgid "Assistant et MCP"
 msgstr "アシスタントと MCP"
 
-#: ../../source/manuel_interface.rst:1288
+#: ../../source/manuel_interface.rst:1309
 msgid ""
 "L'onglet **Assistant et MCP** règle deux choses, toutes deux désactivées "
 "par défaut."
 msgstr "**アシスタントと MCP** タブでは二つの項目を設定します。どちらも初期状態では無効です。"
 
-#: ../../source/manuel_interface.rst:1291
+#: ../../source/manuel_interface.rst:1312
 msgid ""
 "Le **serveur MCP local** offre les outils de blunderDB (recherche, "
 "lecture d'une position et de son analyse, statistiques d'un joueur, "
@@ -2604,7 +2653,7 @@ msgstr ""
 "カードの評価、ポジションの分析の隣へのロールアウトの保存ができるようになります。何も消去されません。ウィンドウが開いていないときは、\\ "
 "``blunderdb mcp`` が同じツールを提供します（\\ :ref:`cli` を参照）。"
 
-#: ../../source/manuel_interface.rst:1303
+#: ../../source/manuel_interface.rst:1324
 msgid ""
 "L'**assistant interne** est un client de ces mêmes outils. Aucun modèle "
 "n'est embarqué : il s'adresse à un fournisseur compatible OpenAI — Ollama"
@@ -2625,7 +2674,7 @@ msgstr ""
 " キーはシステムのキーリングに保存され、データベースにも設定ファイルにも保存されません。Ollama の既定のモデル ``qwen2.5:7b``"
 " は出発点であって、推奨ではありません。ソースコードに同梱の計測用ベンチのスコアがない限り、モデルの推奨は行われません。"
 
-#: ../../source/manuel_interface.rst:1315
+#: ../../source/manuel_interface.rst:1336
 msgid ""
 "Une fois activé, l'assistant est un sous-onglet **Assistant** du panneau "
 "Recherche. Une phrase — « mes erreurs de plus de 50 millipoints dans la "
@@ -2645,11 +2694,11 @@ msgstr ""
 "**アシスタントに変更の提案を許可する（それぞれ確認あり）**\\ にチェックを入れた場合だけです。これはローカル MCP "
 "サーバーの書き込みとは別の設定です。アシスタントが準備した変更はそれぞれ表示され、\\ **確定**\\ の後にのみ実行されます。"
 
-#: ../../source/manuel_interface.rst:1328
+#: ../../source/manuel_interface.rst:1349
 msgid "Synchronisation"
 msgstr "同期"
 
-#: ../../source/manuel_interface.rst:1330
+#: ../../source/manuel_interface.rst:1351
 msgid ""
 "L'onglet **Synchronisation** tient la bibliothèque ouverte au même état "
 "qu'une bibliothèque distante. Collez l'**adresse du serveur** "
@@ -2663,7 +2712,7 @@ msgstr ""
 "(``https://``、このマシン上に限り ``http://``)と、サーバーから受け取った\\ **個人トークン**\\ "
 "を貼り付けてください。トークンはシステムのキーリングに保存され、データベース、設定ファイル、ログには一切保存されず、エクスポートにも含まれません。トークンを削除するには、空のフィールドを保存します。"
 
-#: ../../source/manuel_interface.rst:1337
+#: ../../source/manuel_interface.rst:1358
 msgid ""
 "**Synchroniser maintenant** envoie ce qui a changé ici, puis reçoit ce "
 "qui a changé là-bas, une page à la fois ; **Synchroniser au démarrage** "
@@ -2679,7 +2728,7 @@ msgstr ""
 "は、ウィンドウを開いたときに同じ処理を行います。前回以降の変更のみが転送されます。同じオブジェクトが両側で変更された場合は、最も新しい変更が優先されます。タブには、最後に成功した同期と、送受信した内容が表示されます。障害は原因とともに通知されます(トークンの拒否、サーバーの無応答、上限到達など)。ライブラリは引き続き使用でき、同期は中断した箇所から再開します。プロトコルは"
 " :ref:`headless` の章で説明しています。"
 
-#: ../../source/manuel_interface.rst:1347
+#: ../../source/manuel_interface.rst:1368
 msgid ""
 "La fenêtre de configuration regroupe également des réglages d'affichage "
 "de l'interface. Un curseur d'**échelle de l'interface** permet d'agrandir"
@@ -2698,15 +2747,15 @@ msgstr ""
 "メニューでは、パネル（検索、マッチ、分析）をボードに対してどこに配置するかを決定します： *下*\\ 、\\ *横* または *自動*\\ "
 "（自動の場合、横長の画面では利用可能なスペースをより有効に活用するため横が選択されます）。他の設定と同様に、これらの選択はセッションをまたいで保持されます。"
 
-#: ../../source/manuel_interface.rst:1360
+#: ../../source/manuel_interface.rst:1381
 msgid "Navigation dans les positions"
 msgstr "ポジションのナビゲーション"
 
-#: ../../source/manuel_interface.rst:1362
+#: ../../source/manuel_interface.rst:1383
 msgid "Par défaut, blunderDB permet de:"
 msgstr "既定では、blunderDB では次のことができます："
 
-#: ../../source/manuel_interface.rst:1364
+#: ../../source/manuel_interface.rst:1385
 msgid ""
 "faire défiler les différentes positions de la bibliothèque courante — qui"
 " n'est jamais chargée d'un bloc : blunderDB n'en tient que la liste des "
@@ -2718,15 +2767,15 @@ msgstr ""
 "は識別子のリストだけを保持し、表示中のポジションの前後 50 "
 "件ずつの窓でポジションを読み込みます。そのため、数万件のポジションを含むデータベースでも小さなものと同じ速さで開きます。"
 
-#: ../../source/manuel_interface.rst:1370
+#: ../../source/manuel_interface.rst:1391
 msgid "afficher les informations d'analyse associées à une position,"
 msgstr "ポジションに関連する分析情報を表示する、"
 
-#: ../../source/manuel_interface.rst:1372
+#: ../../source/manuel_interface.rst:1393
 msgid "afficher, ajouter et modifier les commentaires d'une position."
 msgstr "ポジションのコメントを表示、追加、編集する。"
 
-#: ../../source/manuel_interface.rst:1374
+#: ../../source/manuel_interface.rst:1395
 msgid ""
 "Le bouton **Aller à la position** de la barre d'outils ouvre une fenêtre "
 "où saisir directement l'indice d'une position pour y sauter, sans avoir à"
@@ -2737,16 +2786,16 @@ msgstr ""
 "ボタンを押すと、局面の番号を直接入力してそこへ跳べるウィンドウが開きます。スクロールは不要です。コマンドラインの ``[number]`` "
 "コマンドに相当します（:ref:`cmd_positions` を参照）。"
 
-#: ../../source/manuel_interface.rst:1379
-#: ../../source/manuel_interface.rst:1398
+#: ../../source/manuel_interface.rst:1400
+#: ../../source/manuel_interface.rst:1419
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "利用可能なショートカットについては :ref:`raccourcis` を参照してください。"
 
-#: ../../source/manuel_interface.rst:1384
+#: ../../source/manuel_interface.rst:1405
 msgid "Édition de positions"
 msgstr "ポジションの編集"
 
-#: ../../source/manuel_interface.rst:1386
+#: ../../source/manuel_interface.rst:1407
 msgid ""
 "L'appui sur la touche *TAB* ouvre le panneau de recherche et permet "
 "d'éditer une position sur le plateau pour l'ajouter à la base de données "
@@ -2758,7 +2807,7 @@ msgstr ""
 "キーを押すと検索パネルが開き、ボード上のポジションを編集して、データベースに追加したり、検索するポジションの構造を定義したりできます。チェッカーの配置、キューブ、スコア、手番はマウスで変更できます（:ref:`guide_edit_position`"
 " を参照）。"
 
-#: ../../source/manuel_interface.rst:1392
+#: ../../source/manuel_interface.rst:1413
 msgid ""
 "La mise à jour d'une position (``write!``) ne change pas le score d'une "
 "position jouée dans un match : ce score est celui de la partie, et les "
@@ -2772,11 +2821,11 @@ msgstr ""
 "はそこから読み取ります。許されるのは二つのスコアの入れ替えと、クロフォードゲームからその後のゲームへの移行だけです。同じ局面を別のスコアで扱うには、新しい局面として保存します（\\"
 " *CTRL-S*\\ ）。"
 
-#: ../../source/manuel_interface.rst:1403
+#: ../../source/manuel_interface.rst:1424
 msgid "La ligne de commande"
 msgstr "コマンドライン"
 
-#: ../../source/manuel_interface.rst:1405
+#: ../../source/manuel_interface.rst:1426
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -2791,14 +2840,14 @@ msgstr ""
 "のすべての機能を実行できます。データベースに対する一般的な操作、ポジションのナビゲーション、分析やコメントの表示、フィルターに基づくポジションの検索などです。インターフェースにある程度慣れたら、特にポジション検索機能において"
 " blunderDB を強力かつ快適に使用できるコマンドラインを徐々に使うことをお勧めします。"
 
-#: ../../source/manuel_interface.rst:1414
+#: ../../source/manuel_interface.rst:1435
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
 " *ENTREE*."
 msgstr "コマンドラインを開くには、\\ *スペース* キーを押します。リクエストを送信してコマンドラインを閉じるには、\\ *Enter* キーを押します。"
 
-#: ../../source/manuel_interface.rst:1418
+#: ../../source/manuel_interface.rst:1439
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -2808,17 +2857,17 @@ msgstr ""
 "blunderDB "
 "は、ユーザーが送信したリクエストが有効である限りそれを実行し、必要に応じてデータベースの状態を即座に変更します。ユーザーによる明示的な保存操作はありません。"
 
-#: ../../source/manuel_interface.rst:1423
+#: ../../source/manuel_interface.rst:1444
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
 msgstr "コマンドラインで利用可能なコマンドの一覧については :ref:`コマンド一覧 <cmd_mode>` を参照してください。"
 
-#: ../../source/manuel_interface.rst:1429
+#: ../../source/manuel_interface.rst:1450
 msgid "La palette de commandes"
 msgstr "コマンドパレット"
 
-#: ../../source/manuel_interface.rst:1431
+#: ../../source/manuel_interface.rst:1452
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -2830,7 +2879,7 @@ msgstr ""
 "コマンドパレット（\\ *CTRL-SHIFT-P*\\ "
 "）は、どこを探せばよいか分からなくなったものを、おおよその名前で見つけます。コマンドラインのコマンド、タブ、ライブラリのフィルター、マッチなどです。入力した文字は順番どおりに現れればよく、隣り合っている必要はなく、大文字小文字やアクセントは区別されません。「スマ」はスコアマップを、「lyon」はリヨンのトーナメントのマッチを見つけます。"
 
-#: ../../source/manuel_interface.rst:1438
+#: ../../source/manuel_interface.rst:1459
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -2842,7 +2891,7 @@ msgstr ""
 " ``ss`` "
 "はフィルターを書き込めるようにコマンドラインを開きます。フィルターはライブラリでダブルクリックしたときと同じように実行され、マッチはマッチパネルでダブルクリックしたときと同じように開きます。"
 
-#: ../../source/manuel_interface.rst:1443
+#: ../../source/manuel_interface.rst:1464
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "
@@ -3116,3 +3165,83 @@ msgstr ""
 #~ "interactif pendant l'édition du plateau "
 #~ "; jamais écrite en base."
 #~ msgstr "**表示深度**\\ ——ボード編集時の対話的な快適さのための設定；データベースには決して書き込まれません。"
+
+#~ msgid ""
+#~ "L'onglet **Moteurs** choisit et règle "
+#~ "les moteurs d'analyse embarqués : "
+#~ "**gammonNet**, qui cherche à 0, 1, "
+#~ "2, 3 ou 4 plis (voir `ADR-0011 "
+#~ "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0011"
+#~ "-gammonnet-is-ported-to-go-and-"
+#~ "the-representation-boundary-sits-at-the-"
+#~ "evaluator-s-edge.md>`__), et `Grebe "
+#~ "<https://github.com/chalkstreamdev/grebe>`_, au niveau "
+#~ "**1-ply (Quick)** ou **2-ply (Smart)**. "
+#~ "Le premier cherche un coup à 1 "
+#~ "pli, mais va à 2 plis en "
+#~ "course et pour le videau ; le "
+#~ "second, plus lent, cherche tout à "
+#~ "2 plis, et ne diffère donc que "
+#~ "sur les coups hors course. 1-ply "
+#~ "suffit pour suivre le plateau dans "
+#~ "le panneau Eval ; 2-ply convient "
+#~ "aux analyses à garder. Les plis se"
+#~ " comptent comme dans GNUbg, un de "
+#~ "moins que dans XG : 1-ply ici "
+#~ "correspond au 2-ply d'XG, 2-ply à "
+#~ "son 3-ply. Un moteur et son niveau"
+#~ " se choisissent ensemble, deux fois —"
+#~ " changer un choix ne modifie jamais"
+#~ " l'autre :"
+#~ msgstr ""
+#~ "**エンジン**\\ タブでは、内蔵の解析エンジンを選択・設定します。\\ **gammonNet**\\ "
+#~ "は 0、1、2、3、4 ply で探索し（\\ `ADR-0011 "
+#~ "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0011"
+#~ "-gammonnet-is-ported-to-go-and-"
+#~ "the-representation-boundary-sits-at-the-"
+#~ "evaluator-s-edge.md>`__\\ を参照）、\\ `Grebe "
+#~ "<https://github.com/chalkstreamdev/grebe>`_\\ は\\ **1-ply"
+#~ " (Quick)**\\ または\\ **2-ply (Smart)**\\ "
+#~ "レベルで動作します。前者は手を 1 ply で探索しますが、レースとキューブでは 2 "
+#~ "ply まで読みます。より遅い後者はすべてを 2 ply "
+#~ "で探索するため、違いが出るのはレース以外の手だけです。Eval パネルで盤面を追うには 1-ply "
+#~ "で十分で、保存する解析には 2-ply が適しています。ply の数え方は GNUbg"
+#~ " と同じで、XG より一つ少なくなります。ここでの 1-ply は XG "
+#~ "の 2-ply に、2-ply は XG の 3-ply "
+#~ "に相当します。エンジンとそのレベルは組にして、二度選びます——一方の選択を変えても、もう一方は変わりません："
+
+#~ msgid ""
+#~ "Les analyses des deux moteurs sont "
+#~ "deux sources distinctes : l'une ne "
+#~ "remplace ni ne périme l'autre, et "
+#~ "le panneau Analyse les nomme. Ce "
+#~ "que Grebe ne sait pas évaluer est"
+#~ " décrit avec le :ref:`panneau Eval "
+#~ "<manuel_eval>` ; une position que les"
+#~ " deux ont analysée n'est réévaluée "
+#~ "que sous la table d'équité qui a"
+#~ " servi à ces analyses. Le message "
+#~ "de fin d'un lot compte à part "
+#~ "les positions que gammonNet a évaluées"
+#~ " à la place de Grebe, quand "
+#~ "aucun moteur n'a été choisi, ou "
+#~ "celles que Grebe, choisi, a refusées "
+#~ "et que gammonNet évalue."
+#~ msgstr ""
+#~ "二つのエンジンの解析は二つの別個のソースです。一方が他方を置き換えることも古くすることもなく、解析パネルがそれぞれの名前を示します。Grebe"
+#~ " が評価できないものは、\\ :ref:`Eval パネル <manuel_eval>`\\"
+#~ " "
+#~ "の項で説明しています。両方が解析したポジションは、その解析に使われたエクイティ表のもとでのみ再評価されます。一括解析の終了メッセージは、エンジンが選ばれていないときに"
+#~ " Grebe の代わりに gammonNet が評価したポジション、または選ばれた "
+#~ "Grebe が拒否して gammonNet が評価するポジションを別に数えます。"
+
+#~ msgid ""
+#~ "La **profondeur des cartes** (0, 1 "
+#~ "ou 2-ply), proposée quand Grebe est "
+#~ "le moteur d'affichage, règle les vues"
+#~ " *Scores* et *Jets*, que gammonNet "
+#~ "calcule toujours."
+#~ msgstr ""
+#~ "**マップの深度**\\ （0、1、2-ply）は、Grebe が表示エンジンのときに表示され、常に "
+#~ "gammonNet が計算する\\ *スコア*\\ と\\ *ロール*\\ "
+#~ "のビューに適用されます。"

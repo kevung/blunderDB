@@ -31,7 +31,7 @@ ajoutent son origine : le départ, le germe des dés révélé et son SHA-256, �
 comparer avec l'empreinte publiée à la création du Duel, la fin du match
 (joué jusqu'au bout, arrêté avant la fin, ou perdu au temps et par qui), la
 cadence, le joueur dont la réserve s'est épuisée en premier et le Bot (niveau,
-version de gammonNet). Pour un match qui n'a pas été joué ici, elles écrivent
+moteur et version). Pour un match qui n'a pas été joué ici, elles écrivent
 ``Origin: not played here``. La sortie ``json`` porte l'origine sous
 ``origin`` (dont ``lost_on_time``), ``null`` pour un match qui n'a pas été joué
 ici. Le serveur la sert par ``/v1/matches.origin`` : ``null`` pour un match
@@ -374,10 +374,12 @@ durées des coups d'un Duel joué ainsi sont inconnues, jamais nulles.
 * ``create`` — Démarre un Duel et joue jusqu'à la première décision d'un Côté
   externe. ``--length`` (1 à 25 points) ou ``--money`` ; ``--start`` (XGID du
   Départ) ; ``--name1`` et ``--name2`` ; ``--side1`` et ``--side2``
-  (``external``, ou ``bot:<niveau>`` avec ``instant``, ``normal`` ou
-  ``thorough``, ou ``external:<configuration>@<moteur>``, un Côté externe qui
+  (``external``, ou ``bot:<niveau>`` avec ``0-ply``, ``1-ply`` ou
+  ``2-ply``, la profondeur à laquelle Grebe joue ;
+  ``instant`` vaut encore ``0-ply``, ``normal`` et ``thorough`` valent ``2-ply``.
+  Ou ``external:<configuration>@<moteur>``, un Côté externe qui
   déclare le Bot qui joue derrière lui : l'origine du Match l'enregistre comme
-  déclaré, non attesté) ; ``--discard-at-end`` jette le brouillon à la fin au lieu
+  déclaré, non attesté). ``--discard-at-end`` jette le brouillon à la fin au lieu
   d'écrire le Match ; ``--combined-seed`` ne lance aucun dé avant l'apport de
   chaque Côté externe au germe. ``--away`` donne le score de la première
   partie en points manquants, ``joueur1,joueur2`` (``1`` : la partie Crawford,
@@ -395,11 +397,13 @@ durées des coups d'un Duel joué ainsi sont inconnues, jamais nulles.
   épuisée. Un Départ que les règles n'admettent pas (pions, score hors de la
   longueur, deux joueurs en partie Crawford, videau) est refusé avec son motif.
   Avec deux Bots, le match se joue en entier dans cet appel
-  (``--side1 bot:instant --side2 bot:instant``) ; une session en argent entre
+  (``--side1 bot:0-ply --side2 bot:0-ply``) ; une session en argent entre
   deux Bots est refusée, car elle ne finirait jamais, sauf en une seule partie.
 * ``show`` — Score, ce que le Duel attend et, pour un coup, les jeux légaux. Le
   germe des dés n'est jamais affiché avant la fin : l'empreinte le représente.
-* ``list`` — Les Duels en suspens.
+* ``list`` — Les Duels en suspens. Un Duel commencé contre gammonNet se poursuit
+  avec Grebe à la même profondeur ; une fois que Grebe y a joué, une version
+  antérieure de blunderDB ne l'ouvre plus.
 * ``roll``, ``move``, ``double``, ``take``, ``pass``, ``resign`` — Une Action du
   Côté que le Duel attend (``--side 1|2`` pour le nommer) ; ``--play`` donne le
   coup en notation, dans l'ordre qu'on veut ; ``--level`` (1 à 3) la valeur d'un

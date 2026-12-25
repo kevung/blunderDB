@@ -6,7 +6,7 @@ Analyse et moteur
 analyze — Rattrapage des analyses
 ---------------------------------
 
-Écrit une analyse de Grebe, ou de gammonNet, pour chaque position qui n'en a aucune — le
+Écrit une analyse de Grebe pour chaque position qui n'en a aucune — le
 rattrapage d'une bibliothèque constituée avant que cette fonctionnalité
 existe (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__,
 `ADR-0015 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0015-blunderdb-serve-operates-on-a-library-it-does-not-expose-an-evaluator.md>`__).
@@ -23,15 +23,12 @@ trois logiques distinctes (voir :ref:`headless`).
 **Options:**
 
 * ``--db`` — Base de données (obligatoire).
-* ``--engine`` — Moteur d'analyse : ``Grebe`` (défaut) ou ``gammonNet``. Sans
-  ``--engine``, une option que seul gammonNet possède le choisit : ``--ply``,
-  ``--prune-k``, un ``--level`` ``0-ply``, ``3-ply`` ou ``4-ply`` et ``--compare``.
-  Avec ``--rollout``, le moteur qui joue les parties (défaut : ``gammonNet``).
-* ``--level`` — Niveau du moteur : ``1-ply`` (Quick) ou ``2-ply`` (Smart, défaut) pour
-  Grebe ; pour
-  gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``.
-* ``--ply`` — Profondeur de recherche de gammonNet (défaut: 2, le paramètre canonique).
-* ``--prune-k`` — Largeur d'élagage de gammonNet (défaut: 12, le paramètre canonique).
+* ``--engine`` — Moteur d'analyse, et moteur qui joue les parties avec
+  ``--rollout`` : ``Grebe``, le seul.
+* ``--level`` — Niveau du moteur : ``1-ply`` (Quick) ou ``2-ply`` (Smart, défaut) ;
+  avec ``--compare``, aussi ``0-ply``.
+* ``--ply`` — La même chose par la profondeur, ``1`` ou ``2``, à la place de
+  ``--level``.
 * ``--candidates`` — Nombre de coups candidats conservés par décision de
   déplacement (défaut: 10) ; un coup joué est toujours évalué et conservé.
 * ``--jobs`` — Nombre de positions analysées en parallèle (défaut: le nombre
@@ -43,7 +40,7 @@ trois logiques distinctes (voir :ref:`headless`).
   des virgules) ; par défaut, toute la bibliothèque.
 * ``--others`` — Analyse aussi les positions qu'une autre source a analysées et
   que le moteur n'a pas.
-* ``--compare`` — **N'écrit rien** : compare gammonNet aux analyses importées
+* ``--compare`` — **N'écrit rien** : compare Grebe aux analyses importées
   au lieu de combler des trous (voir plus bas).
 * ``--stale`` — Réanalyse les positions dont l'analyse par le moteur choisi est périmée —
   écrite par une version antérieure du moteur, ou à un autre niveau que celui
@@ -60,17 +57,19 @@ trois logiques distinctes (voir :ref:`headless`).
   refusée. Une seule de ``--match``,
   ``--tournament``, ``--position`` et ``--query`` à la fois.
 
-**Choisir le moteur** (``--engine``). Les analyses de gammonNet et de Grebe
-sont deux sources distinctes : sur une même position, chacune est périmée et
-remplacée seule, et ``--stale`` ne réanalyse que celles du moteur choisi.
-Grebe règle sa profondeur par ``--level`` et n'a pas de largeur d'élagage : ``--ply`` et ``--prune-k``
-sont refusés avec lui, comme ``--compare``, qui reste sur
-gammonNet. Il refuse un score de match quand la bibliothèque utilise une autre
-table que Kazaross-XG2, en partie d'argent avec beaver la décision de videau où
-l'adversaire répondrait par un beaver, et un videau au-delà de 64 ou un match
-presque joué. Sans ``--engine``, gammonNet évalue ces positions, sous son nom, et
-le bilan les compte à part ; avec ``--engine Grebe``, elles sont refusées et
-comptées par motif.
+**Le moteur et ses niveaux.** Grebe est le seul moteur d'analyse. Son 1-ply
+(Quick) va à 2 plis en course et pour le videau ; son 2-ply (Smart) y va partout.
+Un 0-ply est une réponse instantanée, que le lot n'enregistre pas et refuse.
+gammonNet, le moteur des versions précédentes, ne fait plus d'analyse : les siennes restent dans la
+bibliothèque, et ``--engine gammonNet`` est refusé, comme ``--prune-k``, l'élagage
+qui lui était propre. Grebe refuse un match presque joué ; ces positions sont
+comptées refusées.
+
+**La table d'équité.** Grebe valorise tout score de match avec Kazaross-XG2,
+quelle que soit la table courante de la bibliothèque (voir :ref:`cli_met`). Sous
+une autre table, le bilan compte les positions concernées
+(``built_in_met``) et rappelle qu'elles sont hors des statistiques, avec leur
+match ; ``met --use 0`` puis ``analyze --others`` les y ramènent.
 
 **Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un
 match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a fait
@@ -102,13 +101,19 @@ Quand elle n'avait pas listé le coup joué, l'analyse ajoutée le note, et la d
 entre dans le PR. Une position dont l'analyse mêle plusieurs moteurs sans dire ce que
 chacun a dit, comme les anciennes versions l'écrivaient, reste telle quelle : le bilan la
 compte refusée, à part (``refused_mixed``).
-Une position évaluée sous une autre table d'équité que celle du moteur est
-laissée de côté.
+Une position qu'une autre source que gammonNet a évaluée sous une autre table
+d'équité que celle du moteur est laissée de côté.
+
+Devant gammonNet, Grebe passe en premier : les statistiques lisent alors son analyse,
+et celle de gammonNet reste à côté. Ce changement ne se fait qu'avec ``--others``,
+jamais par le lot ordinaire ni par ``--stale``.
 
 **Les erreurs jouées.** Le bilan compte, parmi les positions évaluées, celles où
 une décision jouée coûte au moins le seuil *Erreur* de la bibliothèque ;
 ``--format json`` en donne la liste (``error_position_ids``), même après une
-interruption.
+interruption. Le document JSON porte aussi ``engine``, ``level`` (le nom du
+niveau enregistré, par exemple ``Smart``), ``candidates``, ``jobs`` et les
+comptes ``evaluated``, ``refused``, ``failed``, ``no_move`` et ``built_in_met``.
 
 **Le parallélisme** (``--jobs``). Les positions d'un lot sont indépendantes —
 aucune recherche n'informe la suivante — donc elles sont réparties sur
@@ -119,7 +124,7 @@ chose. L'annulation n'est pas affectée : Ctrl-C arrête le lot avant toute
 nouvelle position, et tout ce qui était déjà calculé est écrit.
 
 **La règle du trou** (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__). Une position portant déjà une analyse —
-XG, GNUbg, BGBlitz, ou un précédent passage de Grebe ou de gammonNet — n'est jamais
+XG, GNUbg, BGBlitz, gammonNet ou un précédent passage de Grebe — n'est jamais
 touchée, quel que soit le moteur manquant, sauf si ``--others`` le demande. Seule une position **sans aucune**
 analyse est écrite. La commande peut donc être relancée à tout moment sans
 risque, et interrompue proprement : Ctrl-C annule sans rien perdre de ce qui
@@ -153,7 +158,7 @@ est jouée par un :ref:`rollout <cli_rollout>`, l'une après l'autre sur tous
 les cœurs, et le rollout est enregistré à côté de son analyse, jamais à sa
 place. La valeur est un préréglage — ``fast`` (216 parties tronquées à 7) ou
 ``standard`` (1296 parties tronquées à 11) — ou des réglages libres : un
-préréglage facultatif, puis ``engine=``, ``games=``, ``min-games=``, ``truncation=``,
+préréglage facultatif, puis ``games=``, ``min-games=``, ``truncation=``,
 ``jsd=``, ``ply=``, ``candidates=``, ``seed=``, séparés par des virgules. Une
 position qui porte déjà un rollout aux mêmes réglages est sautée : une
 exécution interrompue par Ctrl-C reprend là où elle s'est arrêtée, la position
@@ -165,15 +170,12 @@ les colonnes de son analyse.
 
    ./blunderdb analyze --db base.db --rollout fast --query 'E>80'
    ./blunderdb analyze --db base.db --rollout 'standard,ply=1' --query 'c'
-   ./blunderdb analyze --db base.db --rollout standard --engine Grebe --query 'c'
 
 .. _analyze_compare:
 
-``--compare`` : **que vaut gammonNet sur votre bibliothèque ?**
+``--compare`` : **Grebe et vos analyses importées**
 
-La précision du moteur est mesurée ailleurs contre des corpus de référence et
-contre la table de bearoff exacte. Aucune de ces mesures ne répond à la
-question qu'un utilisateur se pose vraiment, qui porte sur **ses** positions :
+La commande compare le moteur aux analyses importées de **vos** positions :
 sur les matchs importés d'XG, où le moteur embarqué est-il en désaccord avec
 l'analyse venue du fichier, et que coûterait ce désaccord ?
 
@@ -188,7 +190,7 @@ Le compte rendu donne :
   et décisions de videau — les deux n'ont rien à voir et un taux unique
   cacherait lequel des deux décroche ;
 * le **coût du désaccord**, tarifé sur l'échelle de l'analyse importée : ce
-  que le coup préféré par gammonNet vaut *selon le moteur importé*, moins ce
+  que le coup préféré par Grebe vaut *selon le moteur importé*, moins ce
   que vaut son propre meilleur coup. Ce sens est le seul que les deux moteurs
   puissent chiffrer ensemble ; tarifer un désaccord deux fois inviterait à
   lire le plus petit des deux nombres ;
@@ -196,13 +198,11 @@ Le compte rendu donne :
   désaccords se concentrent ;
 * les dix désaccords les plus coûteux, position par position.
 
-Deux moteurs écrivent le même coup différemment — XG note « 13/7 » là où
-gammonNet écrit « 13/8 8/7 », les frappes sont marquées d'un côté et pas de
+Deux moteurs écrivent parfois le même coup différemment : « 13/7 » chez l'un,
+« 13/8 8/7 » chez l'autre, les frappes sont marquées d'un côté et pas de
 l'autre, la répétition est parfois condensée en « (2) ». Ces différences sont
 du dialecte et non du désaccord : la comparaison ramène les deux notations à
-une forme canonique avant de les comparer. Sans cela, un corpus de test
-affichait 78,8 % d'accord au lieu de 93,2 % — quinze points de faux
-désaccords.
+une forme canonique avant de les comparer.
 
 Un coup que le moteur importé n'a **pas listé** ne peut pas être tarifé sur
 son échelle : il compte comme un désaccord de coût nul plutôt que d'un coût
@@ -213,18 +213,21 @@ inventé.
    # Comparer sur un échantillon de 500 positions
    ./blunderdb analyze --db base.db --compare --limit 500
 
-   # compared: 118 decision(s)  (refused 2, failed 0)
-   # same best answer: 93.2% (110/118)
-   #   checker play:   93.7% (59/63)
-   #   cube decision:  92.7% (51/55)
-   # ...
+   # Le même compte au niveau 1-ply, en JSON
+   ./blunderdb analyze --db base.db --compare --level 1-ply --format json
+
+Sans ``--level``, la comparaison se fait en 2-ply ; sans ``--limit``, elle parcourt
+toute la bibliothèque. Le document JSON nomme le moteur et le niveau comparés
+(``engine``, ``level``) ; chaque désaccord de ``worst`` porte la réponse importée
+(``stored``) et le moteur qui l'a écrite (``engine``), la réponse de Grebe
+(``computed``) et son coût (``cost``).
 
 .. _cli_rollout:
 
 rollout — Rollout d'une position
 ---------------------------------
 
-Joue une position un grand nombre de fois avec gammonNet ou Grebe, pour trancher ce
+Joue une position un grand nombre de fois avec Grebe, pour trancher ce
 qu'une recherche ne tranche pas : deux coups à quelques millièmes, ou une
 décision de videau où le modèle hésite. Avec des dés, ce sont ses coups qui
 sont joués (les meilleurs à la profondeur du rollout, au moins 2 ply, ou ceux nommés par
@@ -239,15 +242,15 @@ ou d'une base (``--db`` et ``--id``) ; sans ``--store``, rien n'est enregistré.
 
 **Options:**
 
-* ``--engine`` — Moteur qui joue les parties : ``gammonNet`` (défaut) ou
-  ``Grebe``. Les rollouts des deux moteurs s'enregistrent côte à côte. Grebe va
-  de 0 à 2 plis (``--ply``) et refuse un videau au-delà de 64 ou un match presque
-  joué. Les deux comptent un score de match avec la table Kazaross-XG2.
+* ``--engine`` — Moteur qui joue les parties : ``Grebe``, le seul. Il va
+  de 0 à 2 plis (``--ply``), refuse un match presque joué et compte un score de
+  match avec la table Kazaross-XG2. Un rollout que gammonNet a joué dans une
+  version précédente se lit encore (``--list``), sans être prolongé.
 * ``--preset`` — Réglage de départ : ``fast`` (défaut : 216 parties tronquées
   à 7 demi-coups, arrêt à JSD 3 après 108) ou ``standard`` (1296 parties
   tronquées à 11, arrêt à JSD 3 après 324). Les deux jouent à 0 ply — le
-  réseau seul, pour les coups, le videau et les feuilles —, sauf que Grebe joue
-  toujours le videau et les feuilles à 1 ply au moins ; ``--ply 1`` ou plus
+  réseau seul — pour les coups ; le videau et les feuilles se jouent
+  toujours à 1 ply au moins ; ``--ply 1`` ou plus
   joue plus profond, pour un temps plusieurs fois plus long. Les options
   suivantes remplacent le préréglage une à une.
 * ``--games``, ``--min-games``, ``--truncation``, ``--jsd``, ``--ply``,
@@ -407,10 +410,8 @@ XGID ou son OGID (OpenGammon).
 * ``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : ``text``).
 * ``--match-length`` — Longueur du match que la grille couvre, de 1 à 25
   (défaut : 7).
-* ``--ply`` — Profondeur de recherche de chaque case, ``0`` ou ``2``
+* ``--ply`` — Profondeur de recherche de chaque case, de 0 à 2
   (défaut : 2).
-* ``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage
-  (défaut : 12).
 * ``--jobs`` — Recherches menées en parallèle (défaut : une par cœur). La
   grille est identique quelle que soit la valeur ; seul le temps change.
 
@@ -423,6 +424,12 @@ post-Crawford d'un bout à l'autre.
 Chaque case est une recherche à part entière, parce que le moteur tient compte
 du score : une seule recherche relue à travers des équités de match
 différentes serait fausse exactement là où le score compte.
+
+Une case marquée ``*`` (``"searched": true`` en JSON) est une sortie de pions
+courte, six pions au plus par camp, dont la valeur vient d'une recherche et non
+de la table exacte de sortie : la grille demanderait une table par score, de 23 à
+92 Mo chacune. L'évaluation de la position à ce seul score lit la table exacte,
+et les deux peuvent différer. ``scoremap`` marque ses cases de même.
 
 **Exemples:**
 
@@ -486,7 +493,8 @@ JSON, ``C`` en texte) ; une case de videau reste post-Crawford, comme dans
    ./blunderdb scoremap --match-length 5 --ply 0 --format json '<XGID>'
 
 Sortie ``text`` : avec dés, une ligne par case (score, équité, meilleur coup,
-écart, deuxième coup) ; sans dés, la grille de ``cubematrix``.
+écart, deuxième coup) ; sans dés, la grille de ``cubematrix``. Le ``*`` a le
+même sens que dans ``cubematrix``.
 
 .. _cli_rolls:
 
@@ -517,16 +525,14 @@ XGID ou son OGID. Les dés de la position sont ignorés.
 
 L'équité suit l'échelle des autres évaluations : points de money en money,
 équité normalisée à un score de match. Le poids d'un jet est 1 sur 36 pour un
-double, 2 sur 36 sinon. La moyenne pondérée des 21 lignes, videau non tourné,
-est une recherche un ply plus profonde menée avec les mêmes réglages : à
-``--ply 0`` ou ``1``, l'équité de la position à 1 ou 2 ply, que la carte
-décompose jet par jet ; à ``--ply 2``, une recherche à 3 ply avec les filtres
-du 2 ply, qui n'est pas le niveau 3 ply publié du moteur.
+double, 2 sur 36 sinon. La moyenne pondérée des 21 lignes est ce que vaut la
+position avant le jet, videau non tourné : proche de l'équité *pas de double* de
+sa décision de videau, qui est cherchée à part, sans lui être égale.
 
 Un jet **perd le marché** quand, après ce jet et le meilleur coup, un double du
 joueur serait refusé : la décision de videau du joueur, lue sur la position que
-l'adversaire va lancer, est « double, passe » ou « trop bon ». Cette décision
-est cherchée un ply moins profond que le jet. La colonne est vide quand le
+l'adversaire va lancer, est « double, passe » ou « trop bon ». Le modèle de
+videau la tire des chances du meilleur coup, sans autre recherche. La colonne est vide quand le
 joueur n'a pas accès au videau (videau adverse, partie Crawford).
 
 **Exemples:**

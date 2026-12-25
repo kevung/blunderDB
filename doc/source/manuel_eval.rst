@@ -41,7 +41,7 @@ pastilles — ils se lisent comme un seul objet à deux étages. Au-dessus des
 tableaux, la bande d'en-tête porte le titre, le badge de régime et
 l'attribution du moteur (la profondeur de la dernière évaluation y figure
 aussi), puis, à droite, la case *Défi*, deux petites icônes (*Position de départ*, *Effacer la position*) et le bouton *Ajouter à la base*.
-Tant que gammonNet n'a rien rendu, le panneau le dit en une ligne :
+Tant que le moteur n'a rien rendu, le panneau le dit en une ligne :
 « Évaluation… », ou « Posez une position » sur un plateau vide.
 
 Seule la liste des coups candidats défile — la ligne *avant le jet*, elle
@@ -50,28 +50,29 @@ décision de videau) reste toujours visible, sans réglage particulier de la
 taille du panneau.
 
 Le tableau de faits et la décision sont calculés par un moteur embarqué,
-gammonNet ou Grebe, sans XG ni gnubg. Le calcul suit la position sans jamais
-figer l'interface : gammonNet 0-ply s'affiche immédiatement à chaque geste,
-puis, après une demi-seconde d'immobilité, l'évaluation du **moteur
+Grebe, sans XG ni gnubg. Le calcul suit la position sans jamais
+figer l'interface : une réponse instantanée, le 0-ply (le réseau seul, sans
+recherche), s'affiche à chaque geste, dans un badge à bordure tiretée ;
+puis, après une demi-seconde d'immobilité, l'évaluation au **niveau
 d'affichage** (Grebe 1-ply par défaut, réglable dans l'onglet *Moteurs*
 de la configuration) la remplace en arrière-plan — tout nouveau geste annule
 ce calcul de fond. Le moteur et la profondeur affichés dans la bande de badges, ou au sein du badge de régime sur une
 position de course, sont toujours ceux qui ont effectivement produit le
 chiffre montré, jamais ceux demandés ; la profondeur ne se répète sur chaque
 ligne, dans une colonne **Profondeur**, que lorsque les coups viennent de
-profondeurs différentes, et la bande donne alors l'étendue (« 2–4-ply »).
+profondeurs différentes, et la bande donne alors l'étendue (« 1–2-ply »).
 
 Chaque évaluation reste en mémoire le temps de la session : revenir à une
 position déjà évaluée — par un autre plateau, une autre vue (*Décision*,
 *Scores*, *Jets*) ou un autre score — réaffiche aussitôt le résultat le plus
 profond déjà calculé, sans nouvelle recherche. Une position s'y reconnaît à
 tout ce qui change l'évaluation (plateau, score, videau, dés, règles de la
-séance, moteur, élagage, nombre de candidats, table d'équités de match), et
+séance, moteur, nombre de candidats, table d'équités de match), et
 pour chacune seule l'évaluation la plus profonde est gardée, coup par coup. Ce
 cache n'est jamais écrit sur le disque ni exporté.
 
-Le sélecteur de la bande relance l'évaluation affichée avec le moteur et au
-niveau choisis, pour ce panneau seulement : le réglage de la configuration ne
+Le sélecteur de la bande relance l'évaluation affichée au
+niveau choisi, pour ce panneau seulement : le réglage de la configuration ne
 change pas, et un changement de position y revient. Le bouton voisin relance
 au niveau affiché par le sélecteur ; pendant une relance, il l'arrête, comme *Esc*. Avec des
 coups sélectionnés (*Ctrl+clic*, *Maj+clic*, ou un clic), seuls ces coups
@@ -80,17 +81,19 @@ leur évaluation et leur profondeur, et le tableau se reclasse. Après une
 relance, la colonne **Δ** donne, pour chaque coup réévalué, l'écart de son
 équité avec celle qu'il affichait avant. Un coup réévalué seul reçoit
 exactement l'équité qu'une évaluation complète à la même profondeur lui
-donne. Changer de moteur relance toute la position : les équités de deux
-moteurs ne se mêlent pas dans un même classement.
+donne.
 
-**Ce que Grebe n'évalue pas** : en partie d'argent avec beaver, un double auquel
-l'adversaire répondrait par un beaver ; un score de match quand la base
-utilise une autre table d'équité que Kazaross-XG2 ; un videau au-delà de 64 ou
-un match presque joué (un camp à un point, l'autre à plus de trente). Tant
-qu'aucun moteur n'a été choisi, gammonNet évalue ces positions, sous son nom ; si
-Grebe a été choisi, le motif s'affiche à la place du verdict, et gammonNet se
-choisit au sélecteur de la bande. Les vues *Scores* et *Jets*, les rollouts
-et le classement des coups en transcription restent calculés par gammonNet.
+**Ce que Grebe n'évalue pas** : un match presque joué (un camp à un point,
+l'autre à plus de trente) et un score au-delà de 64 points ; le motif s'affiche
+à la place du verdict. Un videau au-delà de 64 est évalué : à un score de match
+il compte comme un videau de 64, et en argent l'équité, rapportée au videau, ne
+dépend pas de sa valeur. En partie d'argent avec beaver, le verdict tient compte
+du beaver que l'adversaire peut répondre.
+
+**Table d'équité de match.** Grebe valorise tout score de match avec
+Kazaross-XG2. Quand la bibliothèque utilise une autre table, le badge
+**table intégrée** le signale ; un clic ouvre l'onglet *Moteurs* de la
+configuration (voir :ref:`table d'équité de match <table_equite_match>`).
 
 L'équité des coups candidats et de la décision de videau suit le score de
 la position : en money game elle est exprimée en points, à un score de
@@ -100,23 +103,20 @@ mélangées dans un même tableau. L'en-tête de la colonne le dit explicitement
 plutôt que de laisser deviner l'échelle : « Équité (money) » en money game,
 « Équité (match) » à un score de match. Elle tient compte du **videau
 vivant** : la
-recherche valorise chaque position finale par le modèle de videau (Janowski,
-efficacité mesurée) dans l'état du videau de la position, comme le font XG
+recherche valorise chaque position finale par un modèle de videau (Janowski)
+dans l'état du videau de la position, comme le font XG
 et GNU Backgammon en évaluation *cubeful*. C'est ce qui rend visibles au
 score les effets gammon-go et gammon-save — à 4-away/2-away, le joueur mené
 joue 8/2 6/2 sur un 6-4 d'ouverture parce que son double précoce donnera
 au gammon la valeur du match, ce qu'une évaluation sans videau ne peut pas
 voir. La ligne *avant le jet*, elle, reste une équité **cubeless** : c'est
-un fait de la position, pas une décision. L'évaluation n'est jamais
-enregistrée : c'est un calcul, pas une analyse. Cliquer un coup
+un fait de la position, pas une décision. L'évaluation n'est pas
+enregistrée d'elle-même : c'est un calcul, pas une analyse. Cliquer un coup
 candidat l'affiche sur le plateau sous forme de flèches, exactement comme
 dans le panneau Analyse. Le bouton **?** discret, dans la bande de
-badges, mène au dépôt du moteur
-dont viennent les chiffres,
-`gammonNet <https://github.com/kevung/gammonNet>`_ ou
-`Grebe <https://github.com/chalkstreamdev/grebe>`_ ; l'attribution complète
-de gammonNet (réseau Strehl, configuration gammonNet) figure dans les Remerciements de
-l'aide.
+badges, mène au dépôt de
+`Grebe <https://github.com/chalkstreamdev/grebe>`_ ; ses auteurs figurent dans
+les Crédits de l'aide.
 
 Dans le panneau Analyse, un clic sur l'en-tête d'une colonne trie les coups sur elle ; **Maj+clic**
 l'ajoute comme critère suivant (ou inverse son sens si elle en est déjà un) : le rang de chaque
@@ -147,15 +147,16 @@ et le bouton *Enregistrer la position* de la barre d'outils font de même.
 L'évaluation affichée pour ce plateau (les coups quand les dés
 sont posés, le videau sinon, avec son moteur et sa profondeur) est enregistrée avec la
 position, telle que l'analyse par lot l'aurait écrite : la recherche
-``s i ad:gammonnet``, ou ``s i ad:grebe``, retrouve ces positions (en ligne de
-commande, ``--individual`` avec ``--analysis gammonnet`` ou ``grebe``). Si la position figurait déjà dans la base avec
+``s i ad:grebe`` retrouve ces positions (en ligne de
+commande, ``--individual`` avec ``--analysis grebe``). La réponse instantanée
+n'est jamais enregistrée : tant que le niveau d'affichage n'a pas fini de
+calculer, seule la position est écrite. Si la position figurait déjà dans la base avec
 une analyse (importée, du même moteur à une autre profondeur, rollout), cette
 analyse est conservée telle quelle et la barre d'état dit que l'évaluation
-affichée n'a pas été enregistrée ; si seul l'autre moteur embarqué l'avait
-analysée, avec la même table d'équité, l'évaluation s'ajoute à la sienne comme
-une seconde source ; sans évaluation affichée (moteur en cours
-ou position refusée), seule la position est écrite, de même si la table d'équité de
-match a changé depuis le calcul, ce que la barre d'état signale. Si l'analyse
+affichée n'a pas été enregistrée ; si seul gammonNet, le moteur des versions
+précédentes, l'avait analysée, avec la même table d'équité, l'évaluation s'ajoute à la sienne comme
+une seconde source ; sans évaluation affichée (position refusée), seule la
+position est écrite. Si l'analyse
 automatique est activée, son lot démarre ensuite, comme après un
 import. La barre d'état annonce le numéro de la position, y compris quand
 elle figurait déjà dans la base : elle y est alors marquée comme importée
@@ -189,7 +190,7 @@ tableaux de faits eux-mêmes : les quatre colonnes qu'ils portaient viennent
 de changer d'axe, au trait, en tête de la liste des coups.
 
 La décision de videau a toujours la même forme, quelle que soit l'origine des
-chiffres — table exacte, régime évalué ou évaluation gammonNet ordinaire :
+chiffres — table exacte, régime évalué ou évaluation ordinaire :
 **une ligne par option**, dans l'ordre *pas de double*, *double/prend*,
 *double/passe*, avec son équité dans le référentiel de la position et son
 écart à la meilleure option. L'ordre ne change jamais, contrairement à la
@@ -287,10 +288,10 @@ Un sélecteur à trois segments en tête du panneau choisit sa vue : **Décision
 calcule : les cartes et l'évaluation au repos partagent un seul créneau de
 calcul, lancer l'une annule l'autre, et chaque changement de vue relance le
 calcul de la vue qui apparaît. Dans les deux cartes, un résultat d'abord
-affiché en 0-ply est affiné à la profondeur d'affichage configurée, 2-ply au
-plus ; la progression s'écrit « 2-ply : n / N ». Changer de position dans
+affiché en 0-ply est affiné au niveau d'affichage configuré (1-ply ou
+2-ply) ; la progression s'écrit « 2-ply : n / N ». Changer de position dans
 l'application annule le calcul en cours. Un calcul affiché passe avant les
-tâches de fond : pendant qu'il tourne, une analyse gammonNet par lots ou un
+tâches de fond : pendant qu'il tourne, une analyse par lots ou un
 rollout en cours *cède* à son prochain point de contrôle, puis reprend (voir
 :ref:`le panneau Calculs <manuel_calculs>`).
 
@@ -337,6 +338,16 @@ tiret dit *Refusé* et n'a pas **Évaluer**. Le sélecteur *Match en N* choisit
 la longueur ; sa valeur par défaut (9) se règle dans la configuration, onglet
 *Moteurs*, ligne *Match par défaut*.
 
+Le tiret vient d'une règle du jeu, non du moteur : ce videau ne peut pas exister
+à ce score. Grebe évalue tout videau, au-delà de 64 compris.
+
+Un petit point dans une case marque une sortie de pions courte (six pions au
+plus par camp) dont la valeur vient d'une recherche, et non de la table exacte
+de sortie : cette table diffère à chaque score, pèse de 23 à 92 Mo, et la grille
+en demanderait une par case. **Évaluer**, qui n'ouvre qu'un score, lit la table
+exacte ; son verdict peut donc différer de celui de la case. La vue *Jets*, qui
+ne porte que sur un score, la lit aussi.
+
 Les commandes ``sm`` et ``cm`` ouvrent cette vue. Elle remplace l'ancienne
 matrice du videau, dont la grille se calcule toujours hors de l'interface avec
 la commande :ref:`cubematrix <cli_cubematrix>` de la ligne de commande.
@@ -378,7 +389,7 @@ Une carte déjà calculée tant que blunderDB reste ouvert — des jets ou des
 scores, à la profondeur demandée ou à une profondeur qu'un calcul plus profond
 a traversée — s'affiche aussitôt, sans nouvelle recherche, et un calcul plus
 profond reprend à la dernière profondeur connue. Changer la position, la
-profondeur, l'élagage ou la table d'équités de match relance la recherche.
+profondeur ou la table d'équités de match relance la recherche.
 
 Une fois la carte des jets achevée, blunderDB calcule en fond les cartes un jet
 plus bas, pour que **Réponses** s'affiche aussitôt : les réponses aux 21 jets à
@@ -525,7 +536,7 @@ joueur au trait :
   haut pour le cas du score,
 
 * en régime *évalué* : les mêmes équités et le même verdict à quatre valeurs,
-  mais **joués par gammonNet** (recherche + modèle de videau Janowski) plutôt
+  mais **calculés par la recherche de Grebe** et son modèle de videau plutôt
   que lus dans une table — disponibles **même au score de match**, ce que le
   régime estimé n'a jamais pu offrir ;
 
@@ -541,7 +552,7 @@ tête de la liste des coups, à côté de l'EPC qui, lui, reste affiché juste �
 gauche.
 
 Un badge indique le régime : **exact** (valeur lue dans une base de données
-two-sided), **évalué · <profondeur>** (joué par gammonNet — la profondeur
+two-sided), **évalué · <profondeur>** (calculé par Grebe — la profondeur
 affichée est celle qui a effectivement produit le chiffre montré),
 **estimé ± marge**, ou, au score de match dans le domaine exact,
 **exact (gain) · évalué (videau)** — voir plus haut. Le régime exact l'emporte
@@ -688,48 +699,13 @@ règle de GNUbg, validée trait pour trait contre son analyse.
    affichée, elle, coïncide avec celle des moteurs.
 
 **Probabilité de gain et verdict, régime évalué.** Hors du domaine exact, la
-probabilité de gain provient de la sortie brute de gammonNet (recherche 0-ply,
-puis à la profondeur configurée, jamais lue dans une table), et le verdict d'un
-« Decide » Janowski appliqué à cette sortie — la recherche *joue* la
-trajectoire au lieu d'en résumer un instantané, ce qui est précisément ce que
-le régime estimé ne pouvait pas faire (voir plus bas) et permet, seul des
-trois régimes avec l'exact, un verdict **au score de match**.
-
-Ce régime a été mesuré, pas seulement supposé, contre la table two-sided
-intégrée (``TestEvalMeasure``, 4000 décisions money échantillonnées,
-paramètres canoniques 2-plis k=12) : accord de verdict money **93,4 %**
-(3735/4000), ventilé par distance au point de prise de gammonNet — 61,1 % à
-moins de 1 % du point de prise (la zone la plus sensible à un pile ou face),
-88,3 % entre 1 et 5 %, 91,5 % entre 5 et 10 %, 94,0 % entre 10 et 20 %,
-94,4 % au-delà. Écart de probabilité de gain : moyenne 0,85 %, médiane
-0,44 %, 95e centile 3,21 %, maximum 8,30 %. Écart d'équité cubeful : moyenne
-0,039, médiane 0,018, 95e centile 0,151, maximum 0,406. La forme est celle
-attendue : l'essentiel du désaccord se concentre exactement au point de
-prise, où deux méthodes légitimement différentes divergent le plus sur une
-décision serrée — pas une erreur diffuse qui coûterait de l'équité partout.
-
-Cette mesure porte sur des décisions **money**, en course. Le verdict au score
-de match — que ce régime est seul à savoir rendre — et les positions de contact
-n'ont pas de mesure publiée : ce qui précède ne se transporte pas à ces cas.
-
-**Pourquoi pas plus profond que 2 plis ?** Parce que la mesure dit que cela ne
-rapporte rien. Une décision de pions à 3 plis évalue le réseau **14 fois plus**
-qu'à 2 plis (159 000 évaluations contre 11 400, moyenne sur vingt décisions
-réelles) et prend environ 14 fois plus de temps (3,9 s contre 0,27 s sur un
-seul cœur de la même machine). Sur quarante décisions réelles rejouées aux
-deux profondeurs, la recherche plus profonde a changé d'avis **deux fois**, et
-les deux fois le gain qu'elle s'attribuait à elle-même valait au plus 0,0002
-d'équité normalisée : deux ordres de grandeur sous 0,020, le seuil à partir
-duquel eXtreme Gammon parle d'erreur. Par décision, tous cas confondus, le gain
-est de 0,0000.
-
-Les 2 plis restent donc le défaut ; 3 et 4 plis se choisissent dans l'onglet
-*Moteurs* de la configuration. À 3 et 4 plis, comme dans GNUbg, seule la
-racine compare plusieurs coups : à chaque nœud intérieur, la réplique retenue
-est la meilleure à 0 pli, seule approfondie. Il ne s'agit pas de dire que 3 plis ne vaut
-rien en général, mais que sur *ce* réseau, avec ce filtre, il ne paie
-pas l'attente de quelqu'un devant un panneau. La mesure est reproductible
-(``TestThreePlyMeasure``) et la conclusion se rejugera si le réseau change.
+probabilité de gain et le verdict de videau viennent de la recherche de Grebe
+(0-ply, puis au niveau configuré). Une position finale où les deux camps ont tous
+leurs pions dans leur jan est lue dans une table à une face, les autres sont
+évaluées par le réseau. La recherche *joue* la trajectoire au lieu d'en
+résumer un instantané, ce que le régime estimé ne peut pas faire (voir plus
+bas), et permet, seul des trois régimes avec l'exact, un verdict **au score de
+match**.
 
 **Pourquoi le verdict estimé n'existe-t-il pas ?** Ce qui suit vise
 spécifiquement la méthode par *convolution* (régime estimé), pas le régime

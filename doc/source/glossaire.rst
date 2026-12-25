@@ -104,7 +104,7 @@ Position marquée (*flagged position*)
 
 Analyse (*analysis*)
     Ce qu'un moteur (eXtreme Gammon, GNUbg, BGBlitz ou l'évaluateur
-    gammonNet embarqué) a conclu sur une position, enregistré et relu plus
+    embarqué, Grebe) a conclu sur une position, enregistré et relu plus
     tard. Une position porte une analyse par moteur ; importer une analyse
     n'écrase jamais celle d'un autre moteur, ni une analyse déjà présente
     (voir :ref:`import_regles`).
@@ -222,7 +222,7 @@ Marché perdu (*lost market*)
     trop bon. Ne se compte que si le joueur a accès au videau.
 
 Tâche (*task*)
-    Un travail qui dure au-delà d'un clic — analyse gammonNet par lots,
+    Un travail qui dure au-delà d'un clic — analyse par lots,
     rollout, maintenance, import, tables de bearoff, synchronisation —,
     rattaché à sa bibliothèque et listé dans le :ref:`panneau Calculs
     <manuel_calculs>`.

@@ -105,7 +105,7 @@ Commandes disponibles
    "capture", "Lit la position que montre une capture d'écran d'un plateau eXtreme Gammon."
    "openingbook", "Le coup d'ouverture ou la réponse d'une partie à un score, tiré du livre d'ouverture embarqué et jugé contre lui."
    "bearoff", "Fabrique, liste, vérifie et supprime les bases de sortie."
-   "analyze", "Écrit une analyse de Grebe, ou de gammonNet, pour chaque position qui n'en a aucune."
+   "analyze", "Écrit une analyse de Grebe pour chaque position qui n'en a aucune."
    "tournament", "Lit un tournoi dirigé (classement, tableaux, pages) et confirme ses propositions."
    "players", "Les graphies d'un joueur (alias), la fusion et l'inversion des joueurs."
    "events", "Les graphies d'un événement (alias)."

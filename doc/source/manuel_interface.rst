@@ -76,7 +76,7 @@ Des panneaux peuvent être affichés pour:
 
 * afficher les statistiques de performance (panneau Stats),
 
-* évaluer n'importe quelle position avec gammonNet (panneau Eval) et, en bearoff, calculer son EPC (Effective Pip Count),
+* évaluer n'importe quelle position avec le moteur intégré, Grebe (panneau Eval) et, en bearoff, calculer son EPC (Effective Pip Count),
 
 * s'entraîner sur des exercices de calcul (panneau Entraînement),
 
@@ -233,7 +233,7 @@ Une analyse porte dès son lancement le nom de sa portée — le match, le tourn
 nombre de positions — et, pendant qu'elle court, sa vitesse et le temps restant.
 
 Une analyse donne sous sa ligne son moteur, son niveau et ce qu'elle a fait :
-positions *Analysées*, *Par gammonNet* (celles que Grebe a refusées), *Erreurs* (parmi elles, celles où une décision jouée dans
+positions *Analysées*, *Avec la table intégrée* (celles dont le score est valorisé avec Kazaross-XG2 alors que la bibliothèque utilise une autre table, voir :ref:`table d'équité de match <table_equite_match>`), *Erreurs* (parmi les analysées, celles où une décision jouée dans
 un match coûte au moins le seuil *Erreur* de la bibliothèque), *Refusées* par le
 moteur, avec leur motif, *Échouées*, avec la raison du dernier échec. Chaque compte ouvre ses positions, pendant
 l'analyse, une fois finie ou après son annulation ; les erreurs se comptent
@@ -422,7 +422,7 @@ pendant un long import. Une bibliothèque d'un autre groupe est relue à son
 retour.
 
 Les tâches de fond restent attachées à leur bibliothèque : un import de
-fichiers de matchs, le dossier surveillé et l'analyse GammonNet par lots
+fichiers de matchs, le dossier surveillé et l'analyse par lots
 continuent dans le groupe où ils ont commencé quand on en affiche un autre, et
 n'écrivent jamais dans la bibliothèque affichée. Leur progression se suit de
 partout dans le :ref:`panneau Calculs <manuel_calculs>`, qui nomme la
@@ -978,53 +978,54 @@ Un compte de positions ouvre ces positions dans la liste ; celui des matchs
 sans statistiques ouvre ces matchs dans le panneau des matchs. Une opération
 tourne en arrière-plan : sa progression et un bouton d'annulation s'affichent
 dans le :ref:`panneau Calculs <manuel_calculs>`. Une seule opération écrit la
-base à la fois : pendant qu'une opération ou une analyse gammonNet par lots
+base à la fois : pendant qu'une opération ou une analyse par lots
 tourne, les boutons de l'onglet sont grisés, et un travail demandé d'ailleurs
 attend son tour dans la file de la bibliothèque (voir plus bas). Sur une base ouverte en lecture seule, les actions sont
 désactivées. Les mêmes opérations existent en ligne de commande
 (``blunderdb maintenance``).
 
-L'onglet **Moteurs** choisit et règle les moteurs d'analyse embarqués :
-**gammonNet**, qui cherche à 0, 1, 2, 3 ou 4 plis (voir `ADR-0011 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0011-gammonnet-is-ported-to-go-and-the-representation-boundary-sits-at-the-evaluator-s-edge.md>`__),
-et `Grebe <https://github.com/chalkstreamdev/grebe>`_, au niveau
-**1-ply (Quick)** ou **2-ply (Smart)**. Le premier cherche un coup à 1 pli, mais
-va à 2 plis en course et pour le videau ; le second, plus lent, cherche tout à
-2 plis, et ne diffère donc que sur les coups hors course. 1-ply suffit pour
-suivre le plateau dans le panneau Eval ; 2-ply convient aux analyses à garder.
-Les plis se comptent comme dans GNUbg, un de moins que dans XG : 1-ply ici
-correspond au 2-ply d'XG, 2-ply à son 3-ply.
-Un moteur et son niveau se choisissent ensemble, deux fois — changer un choix
-ne modifie jamais l'autre :
+L'onglet **Moteurs** règle le moteur d'analyse embarqué,
+`Grebe <https://github.com/chalkstreamdev/grebe>`_. Il a trois niveaux :
 
-* **Moteur d'affichage** — celui du panneau Eval ; il n'écrit rien en base de
-  lui-même.
+* **0-ply (Instant)** : le réseau seul, sans recherche. C'est la première réponse
+  du panneau Eval et le classement par défaut en transcription ; elle n'est jamais
+  enregistrée comme analyse ;
+* **1-ply (Quick)** : cherche un coup à 1 pli, mais va à 2 plis en course et pour
+  le videau ;
+* **2-ply (Smart)**, plus lent : cherche tout à 2 plis, et ne diffère donc de
+  1-ply que sur les coups hors course.
+
+1-ply suffit pour suivre le plateau dans le panneau Eval ; 2-ply convient aux
+analyses à garder. Les plis se comptent comme dans GNUbg, un de moins que dans
+XG : 1-ply ici correspond au 2-ply d'XG, 2-ply à son 3-ply.
+Le niveau se choisit deux fois — changer un choix ne modifie jamais l'autre :
+
+* **Moteur d'affichage** — celui du panneau Eval et de ses vues *Scores* et
+  *Jets* ; il n'écrit rien en base de lui-même.
 * **Moteur d'analyse** — celui des analyses par lot, après un import ou depuis
   l'onglet *Maintenance*, écrites dans l'Analyse d'une position.
 
-Les analyses des deux moteurs sont deux sources distinctes : l'une ne remplace
-ni ne périme l'autre, et le panneau Analyse les nomme. Ce que Grebe ne sait pas
-évaluer est décrit avec le :ref:`panneau Eval <manuel_eval>` ; une position que
-les deux ont analysée n'est réévaluée que sous la table d'équité qui a servi à
-ces analyses. Le message de fin d'un lot compte à part les positions que gammonNet
-a évaluées à la place de Grebe, quand aucun moteur n'a été choisi, ou celles que
-Grebe, choisi, a refusées et que gammonNet évalue.
-
-La **profondeur des cartes** (0, 1 ou 2-ply), proposée quand Grebe est le moteur
-d'affichage, règle les vues *Scores* et *Jets*, que gammonNet calcule toujours.
+Ce que Grebe ne sait pas évaluer est décrit avec le :ref:`panneau Eval
+<manuel_eval>`.
 
 La **profondeur en transcription** (0, 1 ou 2-ply, **0-ply** par
-défaut), règle le classement des coups candidats pendant la saisie d'un match :
-elle seule s'y applique, toujours avec gammonNet, et l'analyse du match
-enregistré garde le moteur d'analyse.
+défaut) règle le classement des coups candidats pendant la saisie d'un match :
+elle seule s'y applique, et l'analyse du match enregistré garde le moteur
+d'analyse.
 
-Tant qu'aucun choix n'est fait, **Grebe 1-ply** affiche et **Grebe 2-ply** analyse ;
-un moteur ou une profondeur déjà choisis sont conservés. Le menu
-marque d'un ⚠ les profondeurs 3-ply et 4-ply, dont le coût par position
-dépasse de loin celui de 2-ply. L'onglet
-propose aussi l'**élagage** de gammonNet (par défaut ``k=12``) et le **nombre de coups
+**Analyses de gammonNet.** Les versions précédentes de blunderDB analysaient
+aussi avec gammonNet. Ses analyses et ses rollouts restent dans la bibliothèque,
+sous son nom, lisibles et comptés dans les statistiques ; gammonNet n'en fait
+plus de nouveaux. Un réglage qui le choisissait devient Grebe : 0 et 1-ply
+donnent 1-ply, une profondeur plus grande 2-ply, ce qu'un message annonce une
+fois. Rien n'est réanalysé de soi-même : *Aussi celles d'une autre source*
+(voir :ref:`Lancer une analyse <lancer_analyse>`) reprend ces positions avec Grebe.
+
+Tant qu'aucun choix n'est fait, **Grebe 1-ply** affiche et **Grebe 2-ply** analyse.
+L'onglet propose aussi le **nombre de coups
 candidats affichés** (par défaut 10), ainsi qu'une case **analyser
 automatiquement après import** qui, une fois activée, vérifie après chaque
-import s'il reste des positions **sans aucune analyse** (ni gammonNet, ni Grebe, ni XG,
+import s'il reste des positions **sans aucune analyse** (ni Grebe, ni gammonNet, ni XG,
 ni GNUbg, ni BGBlitz — la règle est « une évaluation ne comble qu'un trou »,
 jamais un remplacement) et, le cas échéant, lance en tâche de fond une analyse
 par le moteur d'analyse configuré. La ligne **Positions sans
@@ -1032,8 +1033,8 @@ analyse** de l'onglet *Maintenance* relance manuellement le même rattrapage,
 utile pour une bibliothèque constituée avant l'existence de cette
 fonctionnalité.
 
-Une prise ou un refus est évalué par gammonNet sur la décision du doubleur,
-avant le double. Un verdict gammonNet écrit sur une telle réponse par une
+Une prise ou un refus est évalué sur la décision du doubleur,
+avant le double. Un verdict de gammonNet écrit sur une telle réponse par une
 version antérieure de blunderDB jugeait le redouble du receveur : il est
 supprimé à l'ouverture de la bibliothèque, ou à l'import d'une base qui le
 porte. La prise ou le refus redevient une position sans analyse, absente des
@@ -1046,10 +1047,10 @@ l'analyse stockée a été écrite par une version de ce moteur plus ancienne qu
 celle en cours d'exécution, ou à un autre niveau que celui configuré
 ci-dessus, y est signalée comme périmée et réévaluée. Une position
 portant en plus une analyse XG, GNUbg ou BGBlitz n'est jamais touchée par ce
-lot, et l'analyse de l'autre moteur embarqué est gardée — la protection
+lot, et une analyse de gammonNet n'est jamais périmée — la protection
 d'`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__
 reste inconditionnelle. Le compte des positions périmées lit chaque analyse
-de gammonNet et de Grebe dans la base : il attend le bouton **Compter**. Le lot recalcule sa
+de Grebe dans la base : il attend le bouton **Compter**. Le lot recalcule sa
 propre liste au moment de démarrer.
 
 Les deux lots sont **bornés, visibles et annulables, jamais un démon
@@ -1057,8 +1058,8 @@ silencieux** : leur progression (``positions analysées / total``, dès ``0`` au
 lancement), leur pause et leur annulation se trouvent dans le panneau Calculs
 pendant toute leur durée ; une fois terminés, un message de la barre d'état
 résume le résultat — combien de positions ont été **analysées**, combien ont été
-**refusées** (une position que le moteur décline d'évaluer, comme un score de
-match hors de portée de sa table de match, ce qui n'est jamais une panne) et
+**refusées** (une position que le moteur décline d'évaluer, comme un match
+presque joué, ce qui n'est jamais une panne) et
 combien ont **échoué** (retentées, inchangées, au prochain lancement).
 Fermer l'application pendant l'un ou l'autre ne perd rien : chaque position
 analysée est écrite au fil de l'eau, et un prochain lancement reprend
@@ -1066,14 +1067,14 @@ exactement là où l'analyse s'était arrêtée, sans aucun journal à tenir.
 L'annulation comme la fermeture interrompent aussi la position en cours de
 calcul, qui reste sans analyse.
 
-Un seul travail écrit la bibliothèque à la fois : un lot gammonNet, un rollout
+Un seul travail écrit la bibliothèque à la fois : un lot d'analyse, un rollout
 stocké ou une opération de maintenance. Un travail demandé pendant qu'un autre
 est en cours n'est pas refusé : il prend place dans la file de la bibliothèque,
 après les travaux de même priorité, et part dès que son tour vient ; le panneau
 Calculs le range dans *En attente*. Un rollout passe
-avant un lot gammonNet ou une opération de maintenance qui attendent ; un lot
-gammonNet en cours lui rend la bibliothèque entre deux positions et reprend
-après lui ce qui reste à analyser. Un lot gammonNet en cours cède aussi la
+avant un lot d'analyse ou une opération de maintenance qui attendent ; un lot
+d'analyse en cours lui rend la bibliothèque entre deux positions et reprend
+après lui ce qui reste à analyser. Il cède aussi la
 main, entre deux positions, à un rollout qui calcule sans écrire.
 
 .. _lancer_analyse:
@@ -1084,17 +1085,26 @@ feuille d'un match, en tête d'un tournoi ouvert et sur le lot du panneau Autres
 *Analyser* du menu d'une position porte *Analyser la liste…* — le résultat de la
 recherche, la collection ouverte ou la bibliothèque —, *Analyser la sélection…*
 et, en mode MATCH, *Analyser le match…* ; la commande ``analyze`` fait de même.
-La fenêtre reprend le dernier moteur et le dernier niveau choisis pour les lots, et en changer les
+La fenêtre propose les deux niveaux de Grebe et, sous **Rollout**, les rollouts *Rapide* et *Standard*. Elle reprend le
+dernier niveau choisi pour les lots, et en changer le
 change pour tous. Elle vise les positions sans aucune analyse ; *Aussi celles d'une autre source*
-ajoute celles que XG, GNUbg, BGBlitz ou l'autre moteur ont analysées et que le
-moteur choisi n'a pas : son analyse s'ajoute à la leur, qui reste celle des statistiques. Quand la leur n'avait pas
+ajoute celles que XG, GNUbg, BGBlitz ou gammonNet ont analysées et que
+Grebe n'a pas. À côté de XG, GNUbg ou BGBlitz, son analyse s'ajoute à la leur, qui reste celle des statistiques. Quand la leur n'avait pas
 listé le coup joué, l'analyse ajoutée le note, et la décision entre dans le PR. Une position
 dont l'analyse mêle plusieurs moteurs sans dire ce que chacun a dit reste telle quelle,
-comptée dans les refusées (*Sources mêlées*). Les deux
+comptée dans les refusées (*Sources mêlées*). Devant une analyse de gammonNet, Grebe passe en premier : les
+statistiques lisent la sienne, et celle de gammonNet reste à côté. Ce remplacement en tête ne se fait
+jamais de soi-même, seulement par cette case. Les deux
 nombres s'affichent, et chacun ouvre ses positions ; quand tout porte déjà une analyse, la case est
 cochée d'avance. Entrée lance l'analyse. La durée
 annoncée vient du dernier lot fait sur ce poste avec ce moteur et ce niveau ;
 sans mesure, rien ne s'affiche.
+
+Un **rollout** choisi dans cette fenêtre vise les positions de la portée qui n'ont pas encore ce rollout
+(*Sans ce rollout*). Grebe en joue les parties, avec le préréglage nommé (voir :ref:`réglage des rollouts <rollout_reglage>`). Il
+s'écrit à côté de l'analyse, sans la remplacer, et court comme une tâche du panneau Calculs : pause,
+reprise, relance. Une confirmation donne d'abord le nombre de positions et de parties : un rollout peut durer
+des heures, et l'annuler garde ce qui est fait. Le niveau choisi pour les lots n'en change pas.
 
 La durée suit la nature des positions : contact ou course, pions ou videau. Dans un match, une position
 sans analyse propose *Analyser le match…* à la place du résultat.
@@ -1102,25 +1112,27 @@ sans analyse propose *Analyser le match…* à la place du résultat.
 .. _rollout_reglage:
 
 Le même onglet porte le **réglage des rollouts** lancés depuis le panneau
-Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : le
-**moteur** qui joue les parties, Grebe ou gammonNet, puis **Rapide**
+Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : **Rapide**
 (216 parties, tronquées à 7 demi-coups), **Standard** (1296 parties, tronquées
 à 11 demi-coups) ou **Libre**, où tous les paramètres s'éditent — troncature,
 parties minimum et maximum (multiples de 36), limite de JSD, profondeur (ply),
 nombre de candidats, graine et nombre de processus.
 
-**Table d'équité de match de la base.** Au bas de l'onglet, la liste
-**Table d'équité de match (MET) de la base** choisit la table avec laquelle
-gammonNet valorise les scores de match : Kazaross-XG2, intégrée, par défaut,
-ou une table importée d'un fichier ``.xml`` de GNUbg par le bouton
-**Importer une MET .xml…**. Le choix appartient à la base, pas à
+.. _table_equite_match:
+
+**Table d'équité de match de la base.** Grebe valorise tout score de match avec
+**Kazaross-XG2**, la table intégrée. Au bas de l'onglet, la liste
+**Table d'équité de match (MET) de la base** montre la table courante, celle avec
+laquelle les analyses se comparent, et les tables importées d'un fichier ``.xml`` de GNUbg par le bouton
+**Importer une MET .xml…**. Une table importée se lit et voyage avec la base, mais
+ne peut pas devenir la courante ; Kazaross-XG2 le peut toujours. La table courante appartient à la base, pas à
 l'application : ouvrir une autre base, c'est retrouver sa table. Seules les
 tables explicites sont lues (pas les tables paramétriques ``zadeh`` ou
 ``mec``) ; au-delà de la longueur d'une table importée, la table intégrée
 prend le relais. Une table s'identifie par ses valeurs, non par son nom :
 importer le ``Kazaross-XG2.xml`` de GNUbg n'ajoute rien, c'est la table
-intégrée. Chaque analyse calculée par gammonNet enregistre la table avec
-laquelle elle l'a été ; les analyses importées (XG, GNUbg, BGBlitz) sont
+intégrée. Chaque analyse de gammonNet garde la table avec
+laquelle elle a été calculée ; celles de Grebe et les analyses importées (XG, GNUbg, BGBlitz) sont
 réputées calculées avec Kazaross-XG2. Une analyse à un score de match
 calculée avec une autre table que la table courante est marquée
 **MET différente** dans le panneau d'analyse et sortie des statistiques
@@ -1128,11 +1140,20 @@ calculée avec une autre table que la table courante est marquée
 ne l'est jamais. Changer de table ne réécrit aucune analyse : seul change ce
 que les comparaisons retiennent.
 
-L'évaluation en direct du panneau et la grille de videau sont valorisées avec
-la table de la base, comme les analyses qu'elle enregistre. Une table voyage
+**Bibliothèque sous une autre table.** Une base dont la table courante était déjà
+une autre que Kazaross-XG2 la garde. Grebe y valorise les scores avec
+Kazaross-XG2, et ses analyses à un score de match sont donc marquées **MET différente** : les
+statistiques écartent ces positions, et le match entier avec elles. Le panneau Eval porte alors le badge
+**table intégrée**, et la fin d'un lot en donne le nombre. Pour les compter,
+choisir Kazaross-XG2 dans la liste, puis relancer l'analyse avec *Aussi celles
+d'une autre source* : Grebe reprend aussi les positions que gammonNet avait
+analysées avec l'ancienne table. En ligne de commande, ``blunderdb met --use 0``
+puis ``blunderdb analyze --others`` font de même.
+
+Une table voyage
 avec les analyses qui la citent : l'export d'une base l'emporte, et l'import
 d'une base l'ajoute à la base qui reçoit, sans doublon (une table déjà présente
-est reconnue à ses valeurs) et sans la rendre courante. Une analyse gammonNet
+est reconnue à ses valeurs) et sans la rendre courante. Une analyse de gammonNet
 remplacée par celle d'un autre moteur (XG, GNUbg) redevient réputée calculée
 avec Kazaross-XG2.
 
@@ -1140,7 +1161,7 @@ avec Kazaross-XG2.
 joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a fait
 passer par XG : blunderDB en connaissait les positions et les coups joués,
 mais aucune analyse ne disait ce qu'ils valaient. Une fois le lot passé, le
-coup effectivement joué est comparé au classement de gammonNet et l'écart
+coup effectivement joué est comparé au classement de Grebe et l'écart
 alimente le PR, le taux d'erreur, les pires décisions et tous les autres
 indicateurs, exactement comme un match analysé par XG. La comparaison ne
 s'invente rien : le coup joué vient de la table des coups du match, écrite à
