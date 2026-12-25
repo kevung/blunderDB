@@ -362,10 +362,12 @@ func checkCertain(t *testing.T, pos domain.Position, level int) {
 func TestBotsPlayWholeDuels(t *testing.T) {
 	for i, level := range BotLevels {
 		seeds := []byte{3, 4, 5, 6}
-		if i > 0 {
+		if i > 0 || raceEnabled {
 			seeds = seeds[:1]
 		}
-		if i > 1 && testing.Short() {
+		// These Duels are played by one goroutine: the detector has nothing to
+		// find there and multiplies their cost.
+		if i > 1 && testing.Short() || i > 0 && raceEnabled {
 			continue
 		}
 		t.Run(level, func(t *testing.T) {
@@ -399,7 +401,7 @@ func TestBotsPlayWholeDuels(t *testing.T) {
 			}
 			t.Log(w.seen)
 			want := []string{"move", "roll", "double", "crawford", "post-crawford"}
-			if i == 0 {
+			if i == 0 && !raceEnabled {
 				want = append(want, "take", "pass", "resign")
 			}
 			for _, k := range want {
@@ -417,6 +419,9 @@ func TestBotAnswersAtEveryScore(t *testing.T) {
 	bot, err := NewBot("0-ply")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if raceEnabled {
+		t.Skip("one goroutine, thousands of evaluations")
 	}
 	const longest = 25
 	pos := domain.Position{Board: transcript.InitialBoard(), PlayerOnRoll: domain.Black, DecisionType: domain.CubeAction}
