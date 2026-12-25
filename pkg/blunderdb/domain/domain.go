@@ -400,7 +400,7 @@ type Position struct {
 	DecisionType int    `json:"decision_type"`
 	HasJacoby    int    `json:"has_jacoby"`
 	// HasBeaver is stored beside HasJacoby (neither is hashed, ADR-0028). At
-	// money the cube decision reads it (gammonnet.DecideForSession): the
+	// money an engine that takes beavers reads it (analyst.Capabilities): the
 	// opponent's answer to a double may then be a beaver, and the doubler's a
 	// raccoon.
 	HasBeaver int `json:"has_beaver"`

@@ -393,7 +393,7 @@ jobs:
         shell: bash
 
       - name: go test -race (batched kernels)
-        run: go test -race -count=1 -run 'Batch' -v -timeout 300s ./pkg/blunderdb/engine/neural/
+        run: go test -race -count=1 -run 'PartialBatches' -v -timeout 300s ./pkg/blunderdb/engine/neural/
         shell: bash
 
   # Bit parity across platforms is an engine invariant

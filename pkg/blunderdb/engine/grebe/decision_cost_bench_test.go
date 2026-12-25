@@ -45,6 +45,9 @@ func BenchmarkDecision(b *testing.B) {
 			if kind.cube && tier == Smart {
 				continue // Quick's decision
 			}
+			if tier == Smart && testing.Short() {
+				continue // minutes on one core
+			}
 			onCores(b, kind.name+"/"+tier.Name(), func(b *testing.B, cores *cores.Cores) {
 				e := newTestEvaluator(b)
 				e.SetCores(cores, false)

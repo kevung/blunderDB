@@ -30,6 +30,6 @@ personne. Les bibliothèques, elles, gardent ce qu'il a écrit.
 
 - Une analyse de gammonNet n'est plus reproductible par blunderDB ; elle l'est par une version
   antérieure, ou par gammonNet lui-même.
-- Un réglage propre à un moteur (élagage, repli, refus par table) sans moteur pour le porter
-  disparaît avec lui.
+- Le repli, le refus sous beaver et le refus par table n'ont plus de moteur pour les porter : le
+  compte rendu d'un lot les perd, l'API les rend à zéro.
 - Les invariants des noyaux et du parallélisme vivent dans `engine/neural/CLAUDE.md`.

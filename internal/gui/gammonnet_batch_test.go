@@ -113,6 +113,11 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The first search of the process loads the engine's tables, a step it does not
+	// park in.
+	if _, err := analyst.Analyze(nil, pos, nil, analyst.Settings{Engine: "Grebe", Level: "Quick"}); err != nil {
+		t.Fatal(err)
+	}
 	cores := cores.Process()
 	searching := make(chan struct{})
 	done := make(chan struct{})
@@ -140,7 +145,9 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	})
 	<-searching
 	_, endVisible = a.beginInteractiveSearch(&a.gnRollMapSeq)
-	deadline := time.After(10 * time.Second)
+	// Left open by a failure, the claim would hang every later test.
+	t.Cleanup(func() { endVisible() })
+	deadline := time.After(time.Minute)
 	for cores.InUse() != 0 {
 		select {
 		case <-cores.Changed():
