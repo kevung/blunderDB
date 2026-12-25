@@ -52,7 +52,9 @@ var (
 	// angle brackets are already `&lt;`/`&gt;`.
 	refLabelRe = regexp.MustCompile(":ref:`([^`]+?)&lt;([^`]+?)&gt;`")
 	refBareRe  = regexp.MustCompile(":ref:`([^`]+)`")
-	roleRe     = regexp.MustCompile(":[a-z]+:`([^`]+)`")
+	// `text <https://…>`_ and its anonymous form `…`__, matched after escaping too.
+	linkRe = regexp.MustCompile("`([^`]+?)\\s*&lt;https?://[^`]+?&gt;`__?")
+	roleRe = regexp.MustCompile(":[a-z]+:`([^`]+)`")
 	// A backslash escapes the next character in reStructuredText.
 	escapeRe = regexp.MustCompile(`\\(.)`)
 )
@@ -103,6 +105,9 @@ func (g *generator) inline(text string, tr translator) (string, error) {
 	if refErr != nil {
 		return "", refErr
 	}
+
+	// An external link keeps its text: fragments carry no attributes, so no address.
+	s = linkRe.ReplaceAllString(s, "$1")
 
 	// Any interpreted-text role other than :ref: (:kbd:, :menuselection:, …)
 	// renders as its own text rather than as unreadable markup.

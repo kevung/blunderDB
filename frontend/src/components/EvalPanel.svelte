@@ -20,7 +20,7 @@
     import { moverFactsToSides } from '../utils/positionFacts.js';
     import { cubeDecision, cubeTurnability, isMoneyPosition, DECISION_STATE } from '../utils/cubeDecision.js';
     import { NO_CHOICE, engineOf, loadEngines } from '../services/analysisEngines.js';
-    import { refusalText } from '../utils/analysisRows.js';
+    import { baselineFromFacts, refusalText } from '../utils/analysisRows.js';
     import BuiltInTableBadge from './BuiltInTableBadge.svelte';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import CandidateMovesTable from './CandidateMovesTable.svelte';
@@ -505,17 +505,17 @@
     let baselineFacts = $derived.by(() => {
         if (data.race) {
             if (!displayRace) return null;
-            return {
-                cubelessEquity: displayRace.money?.cubeless ?? null,
+            return baselineFromFacts({
+                cubelessEquity: displayRace.money?.cubeless ?? undefined,
                 playerWinChance: displayRace.win_prob,
                 playerGammonChance: displayRace.win_gammon ?? 0,
                 playerBackgammonChance: displayRace.win_backgammon ?? 0,
-                opponentWinChance: displayRace.win_prob != null ? 1 - displayRace.win_prob : null,
+                opponentWinChance: displayRace.win_prob != null ? 1 - displayRace.win_prob : undefined,
                 opponentGammonChance: displayRace.lose_gammon ?? 0,
                 opponentBackgammonChance: displayRace.lose_backgammon ?? 0
-            };
+            });
         }
-        return evalPreRoll;
+        return baselineFromFacts(evalPreRoll);
     });
 
     // One cube Decision shape (ADR-0020) from race.Money or DoublingCubeAnalysis,

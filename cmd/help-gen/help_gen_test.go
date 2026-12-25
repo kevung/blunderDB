@@ -159,6 +159,21 @@ func truncate(s string, n int) string {
 	return s
 }
 
+// TestInlineExternalLinkKeepsItsText: the reader of the help sees a link's words, never its
+// reStructuredText.
+func TestInlineExternalLinkKeepsItsText(t *testing.T) {
+	g := &generator{refs: map[string]refTarget{}, cats: map[string]catalogue{}}
+	for in, want := range map[string]string{
+		"`Grebe <https://example.org/a?b=1&c=2>`_ ; ses auteurs":        "Grebe ; ses auteurs",
+		"d'`ADR-0013 <https://example.org/0013.md>`__ reste, `code` et": "d'ADR-0013 reste, <code>code</code> et",
+		"のは\\ `Grebe <https://example.org>`_\\ です":                      "のはGrebeです",
+	} {
+		if got, err := g.inline(in, translator{lang: sourceLang}); err != nil || got != want {
+			t.Errorf("inline(%q) = %q (%v), want %q", in, got, err, want)
+		}
+	}
+}
+
 func TestInlineQuoteEscaping(t *testing.T) {
 	// Quotes are not escaped: the renderer never builds an attribute from a
 	// source string.

@@ -272,6 +272,16 @@ describe('EvalPanel — move navigation', () => {
             selectedMoveStore.set(null);
         });
 
+        test('the row before the roll reads in percent, as the move rows below it', async () => {
+            // A board of its own: the evaluation is cached by position.
+            positionStore.set({ ...emptyPosition(), dice: [4, 2] });
+            evaluateInstantly.mockResolvedValue({ moves: MOVES, preRoll: { cubelessEquity: 0.05, playerWinChance: 0.5605, playerGammonChance: 0.1649 } });
+            const { container } = render(EvalPanel);
+            await vi.advanceTimersByTimeAsync(0);
+            const row = must(container.querySelector('.baseline-row'));
+            expect([...row.querySelectorAll('td')].map((c) => c.textContent)).toEqual(expect.arrayContaining(['56.05', '16.49']));
+        });
+
         test('CTRL-HAUT / CTRL-BAS belong to the board: the selection stays put', async () => {
             const { panel, rows } = await mountWithMoves();
             await fireEvent.click(rows[1]);
