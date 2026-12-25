@@ -16,6 +16,7 @@ const traitGap = 1e-5
 // coefficients embedded here.
 func TestSyntheticMatch_DoubtedAsPython(t *testing.T) {
 	s := readSynthetic(t)
+	fittedOnPrior(t)
 	if !slices.Equal(fitted.Names, traitNames[:]) {
 		t.Fatalf("traits %v, embedded %v", traitNames, fitted.Names)
 	}
@@ -28,6 +29,7 @@ func TestSyntheticMatch_DoubtedAsPython(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		d.d.cache.asPython()
 		row, python := 0, m.On
 		if n := len(python.Traits); len(python.Wrong) != n || len(python.States) != n || len(python.Seen) != n {
 			t.Fatalf("%s: %d plays in Python, %d chances, %d states, %d seen", name, n, len(python.Wrong), len(python.States), len(python.Seen))
@@ -92,6 +94,10 @@ func TestDoubtOf_NeverSureWhereNothingBacksIt(t *testing.T) {
 		return &x
 	}
 	on, off := &decoder{prior: true}, &decoder{}
+	if got, p := on.doubtOf(with("")); got != Check {
+		t.Errorf("a map fitted on another prior: %s at %v, want %s", got, p, Check)
+	}
+	fittedOnPrior(t)
 	for _, c := range []struct {
 		name string
 		d    *decoder

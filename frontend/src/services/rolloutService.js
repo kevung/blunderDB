@@ -2,7 +2,7 @@
 // with the CLI and the daemon; this is the GUI's side of the events and the one place that starts,
 // cancels and asks.
 import { get } from 'svelte/store';
-import { rolloutStore, rolloutChoiceStore, idleRollout } from '../stores/rolloutStore.js';
+import { rolloutStore, rolloutChoiceStore, idleRollout, ROLLOUT_ENGINE } from '../stores/rolloutStore.js';
 import { positionStore } from '../stores/positionStore.js';
 import { statusBarTextStore, activeTabStore } from '../stores/uiStore.js';
 import { withDisplayedPositionIDs } from './modeMachine.js';
@@ -277,9 +277,8 @@ export async function loadRolloutPresets() {
  */
 export function chosenSettings(choice, available) {
     if (!available) return null;
-    const engine = choice.engine ?? '';
     const settings = choice.preset === 'custom' ? choice.custom : /** @type {Record<string, RolloutSettingsWire>} */ (available)[choice.preset];
-    return /** @type {RolloutSettingsWire} */ ({ ...(settings ?? available.standard), engine });
+    return /** @type {RolloutSettingsWire} */ ({ ...(settings ?? available.standard), engine: ROLLOUT_ENGINE });
 }
 
 const FIELDS = ['truncation', 'min_games', 'max_games', 'jsd_limit', 'ply', 'candidates', 'seed', 'workers'];
@@ -306,7 +305,7 @@ export function settingsProblem(s) {
  */
 export function settingsForWire(s) {
     return {
-        engine: s.engine ?? '',
+        engine: ROLLOUT_ENGINE,
         truncation: Number(s.truncation),
         min_games: Number(s.min_games),
         max_games: Number(s.max_games),
@@ -480,11 +479,14 @@ export async function toggleRollout(moves = [], options = {}) {
 
 const PRESETS = ['fast', 'standard', 'custom'];
 
+// The engine's deepest search: a setting saved for the engine before it may go beyond.
+const MAX_PLY = 2;
+
 /** Loads the persisted setting into rolloutChoiceStore. */
 export async function initRolloutChoice() {
     try {
         const saved = await GetRolloutChoice();
-        if (saved && PRESETS.includes(saved.preset)) rolloutChoiceStore.set({ preset: saved.preset, engine: saved.engine ?? '', custom: saved.custom ?? null });
+        if (saved && PRESETS.includes(saved.preset)) rolloutChoiceStore.set({ preset: saved.preset, custom: saved.custom ? { ...saved.custom, ply: Math.min(saved.custom.ply, MAX_PLY) } : null });
     } catch (err) {
         logger.error('could not read the rollout setting:', err);
     }
@@ -498,7 +500,7 @@ export function setRolloutChoice(choice) {
     rolloutChoiceStore.set(choice);
     const custom = choice.custom && !settingsProblem(choice.custom) ? settingsForWire(choice.custom) : null;
     if (choice.preset === 'custom' && !custom) return;
-    const wire = /** @type {import('../../wailsjs/go/models.js').main.RolloutChoice} */ (/** @type {unknown} */ ({ preset: choice.preset, engine: choice.engine ?? '', custom }));
+    const wire = /** @type {import('../../wailsjs/go/models.js').main.RolloutChoice} */ (/** @type {unknown} */ ({ preset: choice.preset, engine: ROLLOUT_ENGINE, custom }));
     SaveRolloutChoice(wire).catch((err) => logger.error('could not save the rollout setting:', err));
 }
 
@@ -510,7 +512,7 @@ async function mayReplaceRunning() {
 
 /**
  * The command `rollout [fast|standard|stop|search [fast|standard]]` (alias `ro`): the same actions
- * as the panel, with the stored choice when no preset is named; the engine is the chosen one either way.
+ * as the panel, with the stored choice when no preset is named.
  * @param {string} args
  */
 export async function runRolloutCommand(args) {

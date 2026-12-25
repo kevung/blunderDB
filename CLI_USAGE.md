@@ -58,7 +58,7 @@ When you provide a CLI command as the first argument, it automatically runs in h
 - `gnubgid` - The GNUbg Position ID and Match ID of a position
 - `arkid` - The ArkID, blunderDB's readable notation, of a position
 - `capture` - Read a position from a screen capture of an XG board
-- `rollout` - Roll out a position's plays or cube decision (gammonNet)
+- `rollout` - Roll out a position's plays or cube decision (Grebe)
 - `bearoff` - Generate, list, verify and delete the bearoff tables
 - `analyze` - Write an analysis (Grebe or gammonNet) for every position missing one
 - `duel` - Play a Duel one Action per call (create, show, move, double, take, pass, stop)
@@ -1383,7 +1383,7 @@ The daemon serves the same reading: `POST /v1/positions.fromImage` with
 
 ## Rollout Command
 
-Roll a position out with gammonNet, to settle what a search cannot: two plays a
+Roll a position out with Grebe, to settle what a search cannot: two plays a
 few thousandths apart, or a cube decision the cube model is unsure of. With
 dice on the position, its plays are rolled out (the best few at the rollout's
 ply, at least 2, or the ones named with `--move`); without dice, its cube decision (No
@@ -1397,9 +1397,9 @@ is stored and no database is needed.
 **Options:**
 - `--preset` - `fast` (default: 216 games, truncated at 7 half-moves, stop at
   JSD 3 after 108) or `standard` (1296 games, truncated at 11, stop at JSD 3
-  after 324). Both play at 0 ply — gammonNet's network alone, for plays, cube
-  actions and leaves; `--ply 1` or more plays deeper, at several times the
-  cost. Every flag below overrides the preset
+  after 324). Both play at 0 ply, the network alone, with cube
+  actions and leaves at 1 ply; `--ply 1` or `2` plays deeper, at several times
+  the cost. Every flag below overrides the preset
 - `--games`, `--min-games`, `--truncation`, `--jsd`, `--ply`, `--candidates` -
   the rollout's own parameters (`--truncation 0` plays every game to its end,
   `--jsd 0` never stops early)
@@ -2475,8 +2475,7 @@ Kazaross-XG2, whatever table is current, and says how many positions
 that concerns; it declines a match all but decided. gammonNet makes no
 analysis any more: those it wrote stay, and Grebe takes the first place
 over them when --others analyses their positions.
---compare stays on gammonNet, alone in reading --prune-k, and so does
---rollout unless --engine names Grebe.
+--compare stays on gammonNet, alone in reading --prune-k.
 
 --match, --tournament, --position or --query, one of them, restricts
 the sweep, --stale included, to the positions of matches, of the
@@ -2576,7 +2575,6 @@ Examples:
   blunderdb analyze --db database.db --compare --limit 500
   blunderdb analyze --db database.db --rollout fast --query 'E>80'
   blunderdb analyze --db database.db --rollout 'standard,ply=1' --query 'c'
-  blunderdb analyze --db database.db --rollout standard --engine Grebe --query 'c'
 ```
 
 ### `blunderdb anki card`
@@ -5328,7 +5326,7 @@ Examples:
 Usage: blunderdb rollout [options] <XGID|OGID|ArkID>
        blunderdb rollout --db <file> --id <position> [--store] [options]
 
-Roll a position out with gammonNet or Grebe: its plays when it has dice,
+Roll a position out with Grebe: its plays when it has dice,
 its cube decision otherwise. Each candidate plays the same dice; the luck
 of every roll is taken out of each game (variance reduction); the first two
 rolls are stratified; a game stops where the two-sided bearoff table
@@ -5340,7 +5338,8 @@ equity at a match score. Ctrl-C prints what the games finished so far
 concluded. With --store, a finished rollout is written on the position as a
 second analysis with its own settings, beside the imported or evaluated one;
 an interrupted rollout is never stored. Of two rollouts with the same
-settings, the one with more games is kept (a tie keeps the newer).
+settings, the one with more games is kept (a tie keeps the newer). Those
+gammonNet once played are listed as they were stored, and never played on.
 
 Options:
   -candidates int
@@ -5348,7 +5347,7 @@ Options:
   -db string
     	Database to read the position from (with --id)
   -engine string
-    	Engine that plays the games: gammonNet (default) or Grebe
+    	Engine that plays the games: Grebe, the only one
   -format string
     	Output format: text, json (default "text")
   -games int
@@ -5366,7 +5365,7 @@ Options:
   -move value
     	A play to roll out, in blunderDB notation (repeatable)
   -ply int
-    	Depth of the plays, cube actions and leaves inside the games, 0 to 4 with gammonNet, 0 to 2 with Grebe, whose cube actions and leaves take at least 1 (-1 = the preset's) (default -1)
+    	Depth of the plays, cube actions and leaves inside the games, 0 to 2; cube actions and leaves take at least 1 (-1 = the preset's) (default -1)
   -preset string
     	Starting settings, both at 0 ply: fast (216 games, truncated at 7) or standard (1296 games, truncated at 11); the flags below override it, --ply plays deeper (default "fast")
   -seed uint
@@ -5380,7 +5379,6 @@ Examples:
   blunderdb rollout 'XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10'
   blunderdb rollout --move '8/5 6/5' --move '24/23 13/10' '<XGID>'
   blunderdb rollout --preset standard --format json '<XGID>'
-  blunderdb rollout --engine Grebe --preset standard '<XGID>'
   blunderdb rollout --games 648 --truncation 0 --ply 1 '<XGID>'
   blunderdb rollout --db library.db --id 42 --preset standard --store
   blunderdb rollout --db library.db --id 42 --list

@@ -10,7 +10,6 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // ErrNotOriented reports a trace whose pictures fit no sense of the board, or the
@@ -21,13 +20,12 @@ var ErrNotOriented = errors.New("assist: the calibration does not match the boar
 var ErrBadBoard = errors.New("assist: the board to start from does not hold fifteen checkers a side")
 
 // EachFunc runs unit for every i below n, side by side where it can, and returns
-// once all are done, or ctx's error. searcher may be nil: the unit then takes a
-// pooled one.
-type EachFunc func(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error
+// once all are done, or ctx's error.
+type EachFunc func(ctx context.Context, n int, unit func(i int)) error
 
 // Options are the settings of a Decoder.
 type Options struct {
-	// NoPrior leaves gammonNet out: the pictures and the rules alone decide.
+	// NoPrior leaves the engine out: the pictures and the rules alone decide.
 	NoPrior bool
 	// Each lends the cores; nil runs on the caller's alone.
 	Each EachFunc
@@ -69,16 +67,16 @@ func NewDecoder(ctx context.Context, t *Trace, o Options) (*Decoder, error) {
 	return &Decoder{events, d}, nil
 }
 
-func oneByOne(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error {
+func oneByOne(ctx context.Context, n int, unit func(i int)) error {
 	for i := 0; i < n && ctx.Err() == nil; i++ {
-		unit(i, nil)
+		unit(i)
 	}
 	return ctx.Err()
 }
 
 // OnCores runs the units on every core of c, a token held for each.
 func OnCores(c *cores.Cores) EachFunc {
-	return func(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error {
+	return func(ctx context.Context, n int, unit func(i int)) error {
 		var next atomic.Int64
 		var workers sync.WaitGroup
 		for range min(n, c.Cap()) {
@@ -88,7 +86,7 @@ func OnCores(c *cores.Cores) EachFunc {
 				}
 				defer c.Hold()()
 				for i := int(next.Add(1)) - 1; i < n && ctx.Err() == nil; i = int(next.Add(1)) - 1 {
-					unit(i, nil)
+					unit(i)
 				}
 			})
 		}

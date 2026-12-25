@@ -70,6 +70,7 @@ func TestSyntheticMatch_DecodedAsPython(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			d.d.cache.asPython()
 			beam := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
 			for i := range d.events {
 				if beam, err = d.d.advance(context.Background(), i, beam, false); err != nil {

@@ -3,9 +3,12 @@ package transcription
 import (
 	"context"
 	"errors"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
 
@@ -79,4 +82,80 @@ func TestRankCandidatesPassesPlyToTheRanker(t *testing.T) {
 	if got != 2 {
 		t.Fatalf("ranker asked for ply %d, want 2", got)
 	}
+}
+
+// TestRankPlaysRanksTheLegalPlays holds the ranking to the legal move generator
+// over random games: every play once, none besides, all with an evaluation. A play
+// missing would be offered without a rank, and the one played may be it.
+func TestRankPlaysRanksTheLegalPlays(t *testing.T) {
+	stakes := []struct {
+		score [2]int
+		cube  domain.Cube
+	}{
+		{[2]int{7, 7}, domain.Cube{Owner: domain.None}},
+		{[2]int{1, 4}, domain.Cube{Owner: domain.None}}, // Crawford
+		{[2]int{5, 0}, domain.Cube{Owner: domain.White, Value: 1}},
+		{[2]int{-1, -1}, domain.Cube{Owner: domain.Black, Value: 2}},
+	}
+	for _, c := range []struct{ ply, games int }{{0, 24}, {1, 1}} {
+		games := c.games
+		if testing.Short() {
+			games = max(1, games/4)
+		}
+		settings, err := CandidateSettings(c.ply)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ev, err := settings.NewEvaluator(analyst.Budget{Cores: cores.New(1)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rng := rand.New(rand.NewPCG(11, uint64(c.ply)))
+		rolls, all, most := 0, 0, 0
+		for g := range games {
+			pos := domain.InitializePosition()
+			pos.DecisionType, pos.PlayerOnRoll = domain.CheckerAction, g%2
+			pos.Score, pos.Cube = stakes[g%len(stakes)].score, stakes[g%len(stakes)].cube
+			for !gameOver(&pos.Board) {
+				pos.Dice = [2]int{1 + rng.IntN(6), 1 + rng.IntN(6)}
+				legal := domain.LegalMoves(&pos)
+				if len(legal) > 0 {
+					rolls, all, most = rolls+1, all+len(legal), max(most, len(legal))
+					ranksEveryPlay(t, ev, pos, settings, len(legal))
+					pos.Board = legal[rng.IntN(len(legal))].Result.Board
+				}
+				pos.PlayerOnRoll = 1 - pos.PlayerOnRoll
+			}
+		}
+		t.Logf("%d-ply: %d rolls, %d plays, %d at most for one roll", c.ply, rolls, all, most)
+	}
+}
+
+func ranksEveryPlay(t *testing.T, ev analyst.Evaluator, pos domain.Position, s analyst.Settings, legal int) {
+	t.Helper()
+	moves, err := RankPlays(context.Background(), ev, pos, nil, s)
+	if err != nil {
+		t.Fatalf("%s: %v", domain.EncodeXGID(&pos), err)
+	}
+	got := RankCandidates(context.Background(), pos, 0, func(context.Context, domain.Position, int) ([]domain.CheckerMove, error) { return moves, nil })
+	if len(moves) != legal || len(got.Candidates) != legal {
+		t.Fatalf("%s: %d plays ranked, %d offered, %d legal", domain.EncodeXGID(&pos), len(moves), len(got.Candidates), legal)
+	}
+	seen := make([]bool, legal)
+	for i, c := range got.Candidates {
+		if c.Rank != i+1 || c.Analysis == nil || seen[c.Index] {
+			t.Fatalf("%s: candidate %d is %+v", domain.EncodeXGID(&pos), i, c)
+		}
+		seen[c.Index] = true
+	}
+}
+
+func gameOver(b *domain.Board) bool {
+	var left [2]int
+	for _, p := range b.Points {
+		if p.Checkers > 0 {
+			left[p.Color] += p.Checkers
+		}
+	}
+	return left[0] == 0 || left[1] == 0
 }

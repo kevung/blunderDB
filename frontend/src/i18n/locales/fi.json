@@ -932,8 +932,6 @@
     },
     "rollout": {
         "title": "Rollout",
-        "engine": "Moottori",
-        "engineHint": "Moottori, joka pelaa pelit. Kunkin moottorin rolloutit säilytetään erikseen.",
         "setting": "Asetus",
         "fast": "Nopea",
         "standard": "Vakio",

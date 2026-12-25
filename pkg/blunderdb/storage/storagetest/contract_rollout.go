@@ -2,6 +2,9 @@ package storagetest
 
 import (
 	"context"
+	"reflect"
+	"slices"
+	"strings"
 	"sync"
 	"testing"
 
@@ -21,7 +24,7 @@ func movesRollout(s rollout.Settings, best string, winChance float64) *rollout.R
 		return e
 	}
 	return &rollout.Result{
-		Kind: rollout.KindMoves, EngineVersion: rollout.EngineVersion, Settings: s, Signature: s.Signature(),
+		Kind: rollout.KindMoves, EngineVersion: s.EngineVersion(), Settings: s, Signature: s.Signature(),
 		Candidates: []rollout.Candidate{{Move: best, Estimate: est(0.2, 0)}, {Move: "24/23 13/10", Estimate: est(0.1, 3.5)}},
 		Games:      s.MaxGames, Stop: rollout.StopMaxGames, CubefulBias: true,
 	}
@@ -63,7 +66,7 @@ func testRolloutIsASecondAnalysis(t *testing.T, s storage.Storage) {
 		t.Fatalf("rollouts: got %d, want 1", len(got.Rollouts))
 	}
 	r := got.Rollouts[0]
-	if r.Signature != fast.Signature() || r.AnalysisEngine != rollout.EngineVersion || r.AnalysisDepth != fast.DepthLabel() ||
+	if r.Signature != fast.Signature() || r.AnalysisEngine != fast.EngineVersion() || r.AnalysisDepth != fast.DepthLabel() ||
 		r.Settings.MaxGames != fast.MaxGames || r.Kind != domain.RolloutKindMoves || !r.CubefulBias {
 		t.Errorf("rollout configuration not kept: %+v", r)
 	}
@@ -135,6 +138,67 @@ func testRolloutAloneFeedsTheSearch(t *testing.T, s storage.Storage) {
 	}
 	if todo, _ := rollouts.Gather(ctx, s, "", domain.SearchFilters{}, rollout.Standard()); len(todo) != 1 {
 		t.Errorf("Gather with another Configuration: got %d, want 1", len(todo))
+	}
+}
+
+// testFormerRolloutIsKeptAndNotPlayedOn: a rollout gammonNet played, whose
+// settings name no engine, is read as it was stored and stays gammonNet's: the
+// same settings played by Grebe still find the position to do, and their rollout
+// stands beside it, however few or many games either played.
+func testFormerRolloutIsKeptAndNotPlayedOn(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+	p := checkerPos()
+	id, err := s.Positions().Save(ctx, "", &p)
+	if err != nil {
+		t.Fatalf("Save position: %v", err)
+	}
+	fast := rollout.Fast()
+	former := fast
+	former.Engine = ""
+	const label = "blunderDB rollout v1 / gammonNet v1.8.1"
+	old := movesRollout(former, "13/10 6/5", 0.80)
+	old.EngineVersion = label
+	old.Signature = label + strings.TrimPrefix(old.Signature, former.EngineVersion())
+	if err := rollouts.Store(ctx, s, "", id, old); err != nil {
+		t.Fatalf("Store: %v", err)
+	}
+	stored := func() []domain.RolloutAnalysis {
+		t.Helper()
+		list, err := rollouts.List(ctx, s, "", id)
+		if err != nil {
+			t.Fatalf("List: %v", err)
+		}
+		return list
+	}
+	before := stored()
+	if len(before) != 1 || before[0].AnalysisEngine != label || before[0].Signature != old.Signature || before[0].Candidates[0].Move != "13/10 6/5" || before[0].Games != fast.MaxGames {
+		t.Fatalf("the former rollout reads %+v", before)
+	}
+
+	if _, err := rollouts.Gather(ctx, s, "", domain.SearchFilters{}, former); err == nil {
+		t.Error("Gather looks for positions to play without an engine")
+	}
+	if _, err := rollouts.GatherIDs(ctx, s, "", []int64{id}, former); err == nil {
+		t.Error("GatherIDs looks for positions to play without an engine")
+	}
+	if todo, err := rollouts.Gather(ctx, s, "", domain.SearchFilters{}, fast); err != nil || len(todo) != 1 {
+		t.Errorf("Gather: %d positions, %v; gammonNet's rollout passes for Grebe's", len(todo), err)
+	}
+
+	short := movesRollout(fast, "8/5 6/5", 0.6)
+	short.Games = fast.MinGames
+	if err := rollouts.Store(ctx, s, "", id, short); err != nil {
+		t.Fatalf("Store Grebe's: %v", err)
+	}
+	after := stored()
+	if len(after) != 2 {
+		t.Fatalf("%d rollouts, want gammonNet's and Grebe's", len(after))
+	}
+	i := slices.IndexFunc(after, func(r domain.RolloutAnalysis) bool { return r.AnalysisEngine == label })
+	if i < 0 || !reflect.DeepEqual(after[i], before[0]) {
+		t.Errorf("the former rollout became %+v, was %+v", after, before[0])
+	} else if after[1-i].AnalysisEngine != fast.EngineVersion() || after[1-i].Games != fast.MinGames {
+		t.Errorf("Grebe's rollout reads %+v", after[1-i])
 	}
 }
 

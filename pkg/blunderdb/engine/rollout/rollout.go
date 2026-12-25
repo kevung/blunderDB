@@ -69,7 +69,7 @@ type Estimate struct {
 	JSD float64 `json:"jsd"`
 	// Chances are the mean outcome, root's view (the answerer's for a
 	// take/pass position), in [0,1], nested as
-	// gammonnet's outputs are; not luck-corrected, and cubeful games end on
+	// an engine's outputs are; not luck-corrected, and cubeful games end on
 	// a pass, so they are not true cubeless chances.
 	Chances [board.NumOutputs]float64 `json:"chances"`
 }
@@ -151,6 +151,8 @@ type Options struct {
 	withoutLuck bool
 	// noDecision lets a test set a table up where nobody may double.
 	noDecision bool
+	// engine lets a test play with an engine no Settings name any more.
+	engine *gameEngine
 }
 
 // accumulator is a running mean and variance (Welford), fed in game order
@@ -214,13 +216,18 @@ type plan struct {
 
 // prepare reads the position and the settings into the branches to play.
 func prepare(ctx context.Context, pos domain.Position, s Settings, opt Options) (*plan, error) {
-	if err := s.Validate(); err != nil {
+	eng := opt.engine
+	if eng == nil {
+		if err := s.Validate(); err != nil {
+			return nil, err
+		}
+		eng, _ = engineNamed(s.Engine) // validated
+	} else if err := s.validFor(eng); err != nil {
 		return nil, err
 	}
-	eng, _ := engineNamed(s.Engine) // validated
 	// A take/pass position is the second half of the doubler's cube
 	// decision: it is rolled out from the doubler's side before the double,
-	// as gammonNet evaluates it and every importer stores it.
+	// as every importer stores it.
 	answer := !hasDice(&pos) && domain.IsResponsePosition(&pos)
 	if answer {
 		pos = board.DoublerPosition(pos)
@@ -604,7 +611,7 @@ func (t *table) candidates(names []string, accs []accumulator, scale board.Equit
 	return out
 }
 
-// turnChances reads p, nested as gammonnet's outputs, from the opponent's
+// turnChances reads p, nested as an engine's outputs, from the opponent's
 // side.
 func turnChances(p [board.NumOutputs]float64) [board.NumOutputs]float64 {
 	var q [board.NumOutputs]float64

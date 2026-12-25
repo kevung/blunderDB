@@ -4,20 +4,32 @@ import (
 	"context"
 	"errors"
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 )
 
 // opening31 is the opening 3-1 at money, centred cube.
 const opening31 = "XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10"
+
+// searched is Grebe's own evaluation of pos at tier.
+func searched(t *testing.T, pos domain.Position, tier grebe.Tier) analyst.Verdict {
+	t.Helper()
+	s := analyst.Settings{Engine: Grebe, Level: tier.Name()}
+	ev, err := s.NewEvaluator(analyst.Budget{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := ev.Evaluate(pos, nil, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
 
 func decode(t *testing.T, xgid string) domain.Position {
 	t.Helper()
@@ -31,7 +43,7 @@ func decode(t *testing.T, xgid string) domain.Position {
 // small is a rollout cheap enough for a unit test: what it checks does not
 // depend on the game count.
 func small() Settings {
-	return Settings{Truncation: 2, MinGames: 36, MaxGames: 72, Ply: 0, Candidates: 2, Seed: 7}
+	return Settings{Engine: Grebe, Truncation: 2, MinGames: 36, MaxGames: 72, Ply: 0, Candidates: 2, Seed: 7}
 }
 
 func TestDiceStratification(t *testing.T) {
@@ -78,7 +90,7 @@ func TestReproducibleAcrossWorkers(t *testing.T) {
 		ply  int
 	}{
 		{"moves", opening31, 0},
-		// At 1 ply the plays come from policy.BestPlay, not from the luck pass.
+		// At 1 ply the plays come from a search, not from the luck pass.
 		{"moves-1ply", opening31, 1},
 		{"cube", "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10", 0},
 		{"match", "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:2:3:0:7:10", 0},
@@ -90,7 +102,7 @@ func TestReproducibleAcrossWorkers(t *testing.T) {
 				s := small()
 				s.Ply = tc.ply
 				if tc.ply > 0 {
-					s.MaxGames = 36
+					s.MaxGames, s.Truncation = 36, 1
 				}
 				return s
 			}
@@ -210,61 +222,20 @@ func TestCubeRolloutIsDecided(t *testing.T) {
 func TestPresets(t *testing.T) {
 	fast, _ := Preset("rapide")
 	std, _ := Preset("standard")
+	if fast.Engine != Grebe || std.Engine != Grebe {
+		t.Fatalf("presets played by %q and %q, want %s", fast.Engine, std.Engine, Grebe)
+	}
 	if fast.Truncation != 7 || fast.MaxGames != 216 || fast.MinGames != 108 || fast.JSDLimit != 3 {
 		t.Fatalf("fast preset %+v", fast)
 	}
 	if std.MaxGames != 1296 || std.MinGames != 324 || std.JSDLimit != 3 {
 		t.Fatalf("standard preset %+v", std)
 	}
-	if err := (Settings{MaxGames: 10, MinGames: 20}).Validate(); err == nil {
+	if err := (Settings{Engine: Grebe, MaxGames: 10, MinGames: 20}).Validate(); err == nil {
 		t.Fatal("min games above max games accepted")
 	}
 	if got := domain.AnalysisDepthRank(fast.DepthLabel()); got <= domain.AnalysisDepthRank("XG Roller++") {
 		t.Fatalf("depth label %q ranks %d, not above every ply and XG roller", fast.DepthLabel(), got)
-	}
-}
-
-// fakeTwoSided writes a two-checker two-sided table in which every entry
-// says the side on roll wins outright, and makes it the one race.Resolve
-// finds.
-func fakeTwoSided(t *testing.T) {
-	t.Helper()
-	const nPos = 28 // C(2+6, 6)
-	hdr := "gnubg-TS-06-02-1"
-	hdr += strings.Repeat("x", 39-len(hdr)) + "\n"
-	raw := []byte(hdr)
-	for i := 0; i < nPos*nPos*4; i++ {
-		raw = append(raw, 0xff, 0xff)
-	}
-	path := filepath.Join(t.TempDir(), "fake.bd")
-	if err := os.WriteFile(path, raw, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	race.SetDataDir(t.TempDir())
-	race.SetExternalPath(path)
-	t.Cleanup(func() {
-		race.SetExternalPath("")
-		race.SetDataDir("")
-		race.Invalidate()
-	})
-}
-
-// TestExactBearoffEndsTheGame: in a bearoff the table covers, every game
-// stops at once on the table's value — here an outright win for the side on
-// roll, so No double is +1 exactly, Double/Take +2, and the verdict a pass.
-func TestExactBearoffEndsTheGame(t *testing.T) {
-	fakeTwoSided(t)
-	pos := decode(t, "XGID=-B----------------------b-:0:0:1:00:0:0:0:0:10")
-	r, err := Run(context.Background(), pos, small(), Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !r.ExactBearoff {
-		t.Fatal("the table was not picked up")
-	}
-	c := r.Cube
-	if c.NoDouble.Equity != 1 || c.DoubleTake.Equity != 2 || c.NoDouble.StdErr != 0 || c.Action != "Double, pass" {
-		t.Fatalf("ND %+.4f DT %+.4f sigma %g action %s: want +1, +2, 0, Double, pass", c.NoDouble.Equity, c.DoubleTake.Equity, c.NoDouble.StdErr, c.Action)
 	}
 }
 
@@ -299,10 +270,7 @@ func TestVarianceReductionKeepsTheMean(t *testing.T) {
 // rollout counted in raw points would read twice as large.
 func TestOwnedCubeRolloutScale(t *testing.T) {
 	pos := decode(t, "XGID=-CCCBBB-----------bbbccc--:1:1:1:00:0:0:0:0:10")
-	eval, err := gammonnet.EvaluatePosition(pos, 0, 0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
+	eval := searched(t, pos, grebe.Instant)
 	s := small()
 	r, err := Run(context.Background(), pos, s, Options{NoBearoffTable: true})
 	if err != nil {
@@ -321,13 +289,10 @@ func TestOwnedCubeRolloutScale(t *testing.T) {
 // equity, on the search's scale and in its order for a clear decision.
 func TestMatchMoveRollout(t *testing.T) {
 	pos := decode(t, "XGID=-b----E-C---eE---c-e----B-:0:0:1:31:2:3:0:7:10")
-	eval, err := gammonnet.EvaluatePosition(pos, 0, 0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	searched := map[string]float64{}
+	eval := searched(t, pos, grebe.Instant)
+	equity := map[string]float64{}
 	for _, m := range eval.Moves {
-		searched[m.Move] = m.Equity
+		equity[m.Move] = m.Equity
 	}
 	s := small()
 	r, err := Run(context.Background(), pos, s, Options{Moves: []string{"13/10 10/9", "8/5 6/5"}, NoBearoffTable: true})
@@ -338,8 +303,8 @@ func TestMatchMoveRollout(t *testing.T) {
 		t.Fatalf("best %s, want 8/5 6/5", r.Candidates[0].Move)
 	}
 	for _, c := range r.Candidates {
-		if math.Abs(c.Equity-searched[c.Move]) > 0.15 {
-			t.Fatalf("%s: rollout %+.4f, search %+.4f — not the same scale", c.Move, c.Equity, searched[c.Move])
+		if math.Abs(c.Equity-equity[c.Move]) > 0.15 {
+			t.Fatalf("%s: rollout %+.4f, search %+.4f — not the same scale", c.Move, c.Equity, equity[c.Move])
 		}
 	}
 }
@@ -353,7 +318,7 @@ func TestDMPRolloutIsGammonless(t *testing.T) {
 	if pos.Score != [2]int{domain.PostCrawford, domain.PostCrawford} {
 		t.Fatalf("score %v, want DMP", pos.Score)
 	}
-	s := Settings{Truncation: 0, MinGames: 72, MaxGames: 72, Ply: 0, Candidates: 2, Seed: 7}
+	s := Settings{Engine: Grebe, Truncation: 0, MinGames: 72, MaxGames: 72, Ply: 0, Candidates: 2, Seed: 7}
 	r, err := Run(context.Background(), pos, s, Options{NoBearoffTable: true, withoutLuck: true})
 	if err != nil {
 		t.Fatal(err)
@@ -399,7 +364,7 @@ func TestResponseRolloutIsTheDoublersDecision(t *testing.T) {
 		answer := doubler
 		answer.PlayerOnRoll = 1 - doubler.PlayerOnRoll
 		answer.Cube = domain.Cube{Value: doubler.Cube.Value + 1, Owner: domain.None}
-		if !gammonnet.IsResponsePosition(&answer) {
+		if !domain.IsResponsePosition(&answer) {
 			t.Fatalf("%s: the answer's position is not a take/pass one", xgid)
 		}
 		want, err := Run(context.Background(), doubler, small(), Options{NoBearoffTable: true})
@@ -446,30 +411,30 @@ func TestMoveBranches_LesPrisesDistinguentDeuxCoups(t *testing.T) {
 	pos.Board.Points[1] = domain.Point{Checkers: 1, Color: domain.White}
 	cube := cubeState{value: 1, owner: noOwner}
 
-	names, branches, err := moveBranches(context.Background(), &gammonNetEngine, &pos, Settings{}, []string{"6/5*/1*", "6/2/1*"}, nil, cube)
+	names, branches, err := moveBranches(context.Background(), &grebeGameEngine, &pos, Settings{}, []string{"6/5*/1*", "6/2/1*"}, nil, cube)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(branches) != 2 || branches[0].start == branches[1].start {
 		t.Fatalf("%v : deux prises et une prise donnent une seule branche", names)
 	}
-	if _, _, err := moveBranches(context.Background(), &gammonNetEngine, &pos, Settings{}, []string{"6/1"}, nil, cube); err == nil {
+	if _, _, err := moveBranches(context.Background(), &grebeGameEngine, &pos, Settings{}, []string{"6/1"}, nil, cube); err == nil {
 		t.Error("« 6/1 » d'une liste sans marque nomme deux coups : deviné au lieu de refusé")
 	}
 	// Une sélection mêle les moteurs : chaque nom se lit dans le dialecte du
 	// sien. Le « 6/2 2/1 » de gnubg ne dit pas sa prise ; celui de XG dit
 	// qu'il n'en fait pas.
 	gnu := []domain.CheckerMove{{Move: "6/1", AnalysisEngine: "GNUbg"}, {Move: "6/5*/1*", AnalysisEngine: "XG"}}
-	if _, _, err := moveBranches(context.Background(), &gammonNetEngine, &pos, Settings{}, []string{"6/5*/1*", "6/1"}, gnu, cube); err == nil {
+	if _, _, err := moveBranches(context.Background(), &grebeGameEngine, &pos, Settings{}, []string{"6/5*/1*", "6/1"}, gnu, cube); err == nil {
 		t.Error("« 6/1 » de gnubg nomme deux coups (une ou deux prises) : deviné au lieu de refusé")
 	}
 	gnuOne := []domain.CheckerMove{{Move: "6/2 2/1", AnalysisEngine: "GNUbg"}, {Move: "6/5*/1*", AnalysisEngine: "XG"}}
-	names, _, err = moveBranches(context.Background(), &gammonNetEngine, &pos, Settings{}, []string{"6/2 2/1"}, gnuOne, cube)
+	names, _, err = moveBranches(context.Background(), &grebeGameEngine, &pos, Settings{}, []string{"6/2 2/1"}, gnuOne, cube)
 	if err != nil || len(names) != 1 || names[0] != "6/2 2/1*" {
 		t.Errorf("le « 6/2 2/1 » de gnubg frappe sur 1 : %v, %v", names, err)
 	}
 	xg := []domain.CheckerMove{{Move: "6/2 2/1", AnalysisEngine: "XG"}}
-	if _, _, err := moveBranches(context.Background(), &gammonNetEngine, &pos, Settings{}, []string{"6/2 2/1"}, xg, cube); err == nil {
+	if _, _, err := moveBranches(context.Background(), &grebeGameEngine, &pos, Settings{}, []string{"6/2 2/1"}, xg, cube); err == nil {
 		t.Error("le « 6/2 2/1 » de XG ne frappe pas : aucun coup légal")
 	}
 }
@@ -485,7 +450,7 @@ func TestMoveBranches_UnNomAmbiguEstRangéSousCeluiDuGénérateur(t *testing.T) 
 	pos.Board.Points[12] = domain.Point{Checkers: 6, Color: domain.White}
 	cube := cubeState{value: 1, owner: noOwner}
 	xg := []domain.CheckerMove{{Move: "6/1", AnalysisEngine: "XG"}}
-	names, _, err := moveBranches(context.Background(), &gammonNetEngine, &pos, Settings{}, []string{"6/1"}, xg, cube)
+	names, _, err := moveBranches(context.Background(), &grebeGameEngine, &pos, Settings{}, []string{"6/1"}, xg, cube)
 	if err != nil || len(names) != 1 || names[0] != "6/5 5/1" {
 		t.Errorf("le « 6/1 » de XG passe par 5 : %v, %v", names, err)
 	}

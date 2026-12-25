@@ -101,6 +101,9 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    plan. Les actions écrites sans être vues (fin de partie avant la sortie des pions, supposée
    double refusé) sont incertaines. Le panneau compte les douteuses, le compte se clique, deux
    touches vont à la précédente et à la suivante.
+   La carte ne vaut qu'avec l'a priori sous lequel elle a été ajustée, et le nomme (`prior`). Celle
+   qui est embarquée l'a été sous gammonNet ; l'a priori est depuis celui de Grebe, à 0-ply et aux
+   mêmes réglages : tant qu'elle n'est pas refaite, aucune Proposition n'est sûre.
 8. **Activer, désactiver, annuler, dans le panneau actuel.** L'interrupteur « Assistant » est
    sur la barre du panneau ; il n'existe que si `VISION_AVAILABLE` est vrai. Activé, l'assistant
    propose après la dernière action et se recale depuis toute correction ou insertion de

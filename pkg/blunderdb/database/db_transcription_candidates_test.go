@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
@@ -53,7 +52,7 @@ func TestTranscriptionCandidates_EveryPlayRanked(t *testing.T) {
 }
 
 // A keystroke's ranking never queues behind a batch that holds every core:
-// it is a serial 0-ply search of about a millisecond, run under d.mu.RLock,
+// it is a 0-ply ranking of about a millisecond, run under d.mu.RLock,
 // where waiting for a token would stall the panel for a whole deep position.
 // Not parallel: it takes the whole process budget while it runs.
 func TestTranscriptionCandidates_NeverWaitsForACore(t *testing.T) {
@@ -68,7 +67,7 @@ func TestTranscriptionCandidates_NeverWaitsForACore(t *testing.T) {
 		}
 	}
 	for range cores.Process().Cap() {
-		release := gammonnet.HoldCore()
+		release := cores.Process().Hold()
 		defer release()
 	}
 	done := make(chan error, 1)

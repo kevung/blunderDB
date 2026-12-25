@@ -57,7 +57,7 @@ func candidateRecord(move string, e Estimate) domain.RolloutCandidate {
 }
 
 // cubeActionLabel speaks DoublingCubeAnalysis.BestCubeAction's vocabulary,
-// the one the imports and gammonNet's own evaluation write, so the search
+// the one the imports and an engine's own evaluation write, so the search
 // reads a rollout's verdict as it reads theirs.
 func cubeActionLabel(c *CubeResult) string {
 	switch board.Verdict(c.NoDouble.Equity, c.DoubleTake.Equity, c.DoublePass.Equity) {

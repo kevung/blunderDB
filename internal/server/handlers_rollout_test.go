@@ -134,7 +134,6 @@ func TestRolloutOnPoolMatchesItsOwnWorkers(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		settings.Engine = engine
 		want, err := rollout.Run(context.Background(), pos, settings, rollout.Options{})
 		if err != nil {
 			t.Fatal(err)
@@ -143,11 +142,22 @@ func TestRolloutOnPoolMatchesItsOwnWorkers(t *testing.T) {
 			t.Fatalf("%q: rollout on the pool differs from its own workers:\n%+v\n%+v", engine, got.Result, want)
 		}
 	}
-	// Same settings, two engines: two rollouts, neither in the other's place.
+	// Grebe plays when none is named: the same rollout, stored once.
 	var stored rolloutListResp
 	postDecode(t, ts, "/v1/rollout.list", positionIDReq{PositionID: id}, &stored)
-	if len(stored.Rollouts) != 2 || stored.Rollouts[0].AnalysisEngine == stored.Rollouts[1].AnalysisEngine {
-		t.Errorf("stored %+v, want one rollout of each engine", stored.Rollouts)
+	if len(stored.Rollouts) != 1 || stored.Rollouts[0].AnalysisEngine != rollout.Fast().EngineVersion() {
+		t.Errorf("stored %+v, want one rollout of Grebe's", stored.Rollouts)
+	}
+	for _, req := range []rolloutPositionReq{
+		{PositionID: id, Rollout: tinyRollout, Engine: "gammonNet"},
+		{PositionID: id, Rollout: "engine=gammonNet," + tinyRollout},
+		{PositionID: id, Rollout: tinyRollout + ",engine=gammonNet"},
+	} {
+		resp := post(t, ts, "/v1/rollout.position", req)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusBadRequest {
+			t.Errorf("%+v: status %d, want 400", req, resp.StatusCode)
+		}
 	}
 }
 

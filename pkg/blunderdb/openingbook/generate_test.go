@@ -14,7 +14,7 @@ import (
 // tiny is the cheapest rollout that still runs every step: 36 games, two
 // half-moves, two candidates.
 func tiny() rollout.Settings {
-	return rollout.Settings{Truncation: 2, MinGames: 36, MaxGames: 36, Ply: 0, Candidates: 2, Seed: rollout.DefaultSeed}
+	return rollout.Settings{Engine: rollout.Grebe, Truncation: 2, MinGames: 36, MaxGames: 36, Ply: 0, Candidates: 2, Seed: rollout.DefaultSeed}
 }
 
 func TestGenerate_ResumesWithoutRedoing(t *testing.T) {

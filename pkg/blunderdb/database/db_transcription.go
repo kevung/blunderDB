@@ -6,11 +6,12 @@ import (
 	"fmt"
 	"iter"
 	"os"
+	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcription"
@@ -199,22 +200,36 @@ func AssistTranscription(ctx context.Context, d *Database, id int64, r transcrip
 	return out, err
 }
 
-// rankTranscribedPlays is the desktop's Ranker: the library's own match
-// equity table, a pooled serial searcher, pruning off. Caller holds d.mu.
+// candidateEvaluators keeps the evaluators of rankTranscribedPlays, by depth.
+var candidateEvaluators [transcription.MaxCandidatePly + 1]sync.Pool
+
+// rankTranscribedPlays is the desktop's Ranker. Caller holds d.mu.
 //
-// It takes no token of cores.Process, unlike a search of a batch: a
-// 0-ply ranking forks nothing and lasts a few milliseconds, up to ~9 ms for a
-// double on a heavy contact board (152 plays), so it can only overrun the
-// budget by one goroutine for that long, whereas waiting for a
-// token behind a saturating batch would stall a keystroke for a whole deep
-// position, with the library held under d.mu.RLock all the while. The daemon
-// does queue it, on its own analysis pool, for tenant fairness.
+// It takes no token of cores.Process, unlike a search of a batch: a 0-ply
+// ranking is one evaluation a play, a few milliseconds for a double on a heavy
+// contact board (183 plays), so it can only overrun the budget by one goroutine
+// for that long, whereas waiting for a token behind a saturating batch would
+// stall a keystroke for a whole deep position, with the library held under
+// d.mu.RLock all the while. The daemon does queue it, on its own analysis pool,
+// for tenant fairness.
 func (d *Database) rankTranscribedPlays(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error) {
 	_, met, err := mets.Current(ctx, d.store, "")
 	if err != nil {
 		return nil, err
 	}
-	return gammonnet.RankAllPlaysAtPlyWithMET(nil, pos, met, ply)
+	s, err := transcription.CandidateSettings(ply)
+	if err != nil {
+		return nil, err
+	}
+	pool := &candidateEvaluators[min(max(ply, 0), transcription.MaxCandidatePly)]
+	ev, ok := pool.Get().(analyst.Evaluator)
+	if !ok {
+		if ev, err = s.NewEvaluator(analyst.Budget{}); err != nil {
+			return nil, err
+		}
+	}
+	defer pool.Put(ev)
+	return transcription.RankPlays(ctx, ev, pos, met, s)
 }
 
 // TranscriptionMAT renders the draft as .mat text through the library's own

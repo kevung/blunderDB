@@ -8,7 +8,7 @@ import { writable } from 'svelte/store';
  *   done: number, total: number, candidates: RolloutCandidateRow[], result: any, resultKey: string,
  *   pendingKey: string, outcome: RolloutOutcome | null, error: string, revision: number
  * }} RolloutState
- * @typedef {{ preset: string, engine: string, custom: import('../../wailsjs/go/models.js').rollout.Settings | null }} RolloutChoiceState
+ * @typedef {{ preset: string, custom: import('../../wailsjs/go/models.js').rollout.Settings | null }} RolloutChoiceState
  */
 
 // What the rollout panel shows, fed by services/rolloutService.js from the
@@ -46,7 +46,9 @@ export function idleRollout() {
 
 export const rolloutStore = writable(/** @type {RolloutState} */ (idleRollout()));
 
+// The engine that plays every new rollout, as the settings name it.
+export const ROLLOUT_ENGINE = 'Grebe';
+
 // The setting chosen in the panel: 'fast' | 'standard' | 'custom'. The custom
-// settings start from the preset last in use and are kept across mounts. engine plays the games:
-// 'Grebe', or '' for gammonNet.
-export const rolloutChoiceStore = writable(/** @type {RolloutChoiceState} */ ({ preset: 'standard', engine: '', custom: null }));
+// settings start from the preset last in use and are kept across mounts.
+export const rolloutChoiceStore = writable(/** @type {RolloutChoiceState} */ ({ preset: 'standard', custom: null }));

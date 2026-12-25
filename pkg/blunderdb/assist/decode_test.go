@@ -11,7 +11,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist/assisttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // game is n random plays from the opening position, one every EveryMS.
@@ -156,7 +155,7 @@ func TestDecode_StopsWithItsContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	rounds := 0
-	d := newDecoder(t, assisttest.Trace(rolls), assist.Options{Each: func(ctx context.Context, n int, unit func(int, *gammonnet.Searcher)) error {
+	d := newDecoder(t, assisttest.Trace(rolls), assist.Options{Each: func(ctx context.Context, n int, unit func(int)) error {
 		if rounds++; rounds == 3 {
 			cancel()
 		}

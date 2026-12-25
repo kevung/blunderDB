@@ -3,7 +3,7 @@
 // selected, with those plays only.
 import { get } from 'svelte/store';
 import { t } from '../i18n';
-import { rolloutStore, rolloutChoiceStore } from '../stores/rolloutStore.js';
+import { rolloutStore, rolloutChoiceStore, ROLLOUT_ENGINE } from '../stores/rolloutStore.js';
 import { toggleRollout, cancelRollout } from './rolloutService.js';
 import { copyBoardWithAnalysisImage } from './clipboardService.js';
 import { positionStore } from '../stores/positionStore.js';
@@ -20,8 +20,8 @@ import { positionAfterPlay, candidateMarksHits } from '../utils/moveNotation.js'
  */
 export function analysisMenuItems(moves, options = {}, candidates = []) {
     const tr = get(t);
-    const { preset: choice, engine } = get(rolloutChoiceStore);
-    const preset = `${engine || 'gammonNet'}, ${tr(`rollout.${choice === 'custom' || choice === 'fast' ? choice : 'standard'}`)}`;
+    const { preset: choice } = get(rolloutChoiceStore);
+    const preset = `${ROLLOUT_ENGINE}, ${tr(`rollout.${choice === 'custom' || choice === 'fast' ? choice : 'standard'}`)}`;
     /** @type {{ label: string, shortcut?: string, disabled?: boolean, onClick: () => void }[]} */
     const items = get(rolloutStore).running
         ? [{ label: tr('rollout.menuCancel'), shortcut: 'Shift+R', onClick: cancelRollout }]
