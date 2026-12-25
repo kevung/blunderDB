@@ -24,9 +24,19 @@ export const isWaiting = (job) => job.state === 'waiting' || (job.state === 'pau
 /** @param {JobInfo} job */
 export const isRunning = (job) => job.state === 'running' || (job.state === 'paused' && !(job.position > 0));
 
-export const runningJobs = derived(jobsStore, ($jobs) => $jobs.filter(isRunning));
+/** The last one asked for first. */
+export const runningJobs = derived(jobsStore, ($jobs) => $jobs.filter(isRunning).sort((a, b) => b.id - a.id));
 export const waitingJobs = derived(jobsStore, ($jobs) => $jobs.filter(isWaiting).sort((a, b) => a.library - b.library || a.position - b.position));
-export const endedJobs = derived(jobsStore, ($jobs) => $jobs.filter(isEnded));
+/** The last one ended first. */
+export const endedJobs = derived(jobsStore, ($jobs) => $jobs.filter(isEnded).sort((a, b) => b.ended - a.ended || b.id - a.id));
+
+/** The drawer of the tasks, beside the board. */
+export const jobsPanelOpenStore = writable(false);
+
+const ANALYSES = new Set(['gammonnet-missing', 'gammonnet-stale', 'gammonnet-match', 'analysis', 'rollout', 'rollout-batch']);
+
+/** What an engine works out, apart from what serves the library (import, export, print, sync). @param {JobInfo} job */
+export const isAnalysis = (job) => ANALYSES.has(job.kind);
 
 /** The analyses that ended since the panel was last looked at: their results wait to be opened. */
 export const unseenAnalysesStore = writable(/** @type {Set<number>} */ (new Set()));

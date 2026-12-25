@@ -14,6 +14,7 @@ import { tMsg } from './i18n';
 import { withDisplayedPositionIDs, searchQueryBoard, showReferencePanel, toggleReferencePanel } from './services/positionService.js';
 import { openContactSheet } from './services/contactSheet.js';
 import { offerBrowsed } from './services/analysisLauncher.js';
+import { jobsPanelOpenStore } from './stores/jobsStore.js';
 import { runRolloutCommand } from './services/rolloutService.js';
 import { openEvalView } from './services/mapService.js';
 import { EVAL_VIEW } from './stores/mapStore.js';
@@ -130,7 +131,7 @@ export function processCommand(command) {
     } else if (command === 'trash') {
         openModal(MODAL.TRASH);
     } else if (command === 'jobs' || command === 'calculs') {
-        openModal(MODAL.JOBS);
+        jobsPanelOpenStore.set(true);
     } else if (command === 'resume') {
         openModal(MODAL.RESUME_BATCH);
     } else if (command === 'e') {

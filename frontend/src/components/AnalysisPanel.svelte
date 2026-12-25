@@ -2,6 +2,7 @@
     import { depthRank } from '../utils/depthLabel.js';
     import { onMount, onDestroy } from 'svelte';
     import { logger } from '../utils/logger.js';
+    import { offerMatches } from '../services/analysisLauncher.js';
     import { focusPanelUnlessTyping } from '../utils/panelFocus.js';
     import { nextSortKeys, compareByKeys } from '../utils/tableSort.js';
     import { viewPrefs } from '../utils/viewPrefs.js';
@@ -475,6 +476,25 @@
     // pending or running.
     let showsAnalysis = $derived(viewKind === 'cube' ? !!(analysisData?.allCubeAnalyses?.length || analysisData?.doublingCubeAnalysis) : !!hasCheckerAnalysis);
     let isEmpty = $derived(!showsAnalysis && storedRollouts.length === 0 && !unsavedRollout && !(liveCandidates?.length > 0) && !playedTime && !rollout.running);
+
+    // The match a position without analysis comes from: the one reviewed, else the first that plays it.
+    let matchHere = $state(0);
+    let matchPlayers = $derived(matchCtx.isMatchMode ? `${matchCtx.player1Name} – ${matchCtx.player2Name}` : '');
+    $effect(() => {
+        matchHere = 0;
+        const reviewed = matchCtx.isMatchMode ? matchCtx.matchID : 0;
+        const id = isEmpty ? $positionStore?.id : 0;
+        if (reviewed || !(id > 0)) {
+            matchHere = isEmpty && reviewed ? reviewed : 0;
+            return;
+        }
+        let current = true;
+        import('../../wailsjs/go/database/Database.js')
+            .then(({ GetPositionMatchMoves }) => GetPositionMatchMoves(id))
+            .then((moves) => current && (matchHere = moves?.[0]?.match_id ?? 0))
+            .catch((error) => logger.error('could not read the match of the position:', error));
+        return () => (current = false);
+    });
 </script>
 
 <!-- Keyboard delegation on a focus container; no ARIA role fits, hence the ignore. -->
@@ -487,7 +507,12 @@
             <AnswerMask onReveal={$analysisMaskStore === 'challenge' ? revealAnalysis : null} title={$analysisMaskStore === 'challenge' ? $t('epc.clickToReveal') : ''} />
         {:else if isEmpty}
             <!-- A position without analysis still says what to do: evaluate it (ADR-0085, G5). -->
-            <EmptyState text={$t('analysis.empty')} action={$positionStore ? { label: $t('analysis.evaluate'), onClick: () => sendPositionToEval($positionStore) } : null} actions={!!$positionStore} />
+            <EmptyState
+                text={$t('analysis.empty')}
+                action={$positionStore ? { label: $t('analysis.evaluate'), onClick: () => sendPositionToEval($positionStore) } : null}
+                extra={matchHere ? { label: $t('analyze.menuMatch'), onClick: () => offerMatches([matchHere], matchPlayers) } : null}
+                actions={!!$positionStore}
+            />
             <RolloutStrip here={onBoard.here} />
         {:else}
             <EngineComparison analysis={analysisData} kind={viewKind} />

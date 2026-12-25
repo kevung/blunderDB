@@ -167,6 +167,17 @@ func singleMoves(pos *Position, mover, die int) []CheckerStep {
 	return moves
 }
 
+// NothingToPlay reports a checker decision whose roll has no legal play: neither
+// die moves a checker, none entering from the bar included. There is nothing to
+// decide there, hence nothing to analyse.
+func NothingToPlay(p *Position) bool {
+	d1, d2 := p.Dice[0], p.Dice[1]
+	if p.DecisionType != CheckerAction || d1 < 1 || d1 > 6 || d2 < 1 || d2 > 6 {
+		return false
+	}
+	return len(singleMoves(p, p.PlayerOnRoll, d1)) == 0 && len(singleMoves(p, p.PlayerOnRoll, d2)) == 0
+}
+
 func barIndex(mover int) int {
 	if mover == Black {
 		return BlackBar

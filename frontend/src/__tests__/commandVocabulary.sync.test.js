@@ -11,6 +11,7 @@
 // a callback access, a modal, a status message with a different key, a log
 // line, or a Wails call.
 
+import { jobsPanelOpenStore } from '../stores/jobsStore.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
@@ -41,7 +42,7 @@ function trackingCallbacks(/** @type {Set<string>} */ touched) {
 }
 
 /** @type {import('svelte/store').Readable<unknown>[]} */
-const OBSERVED = [activeModal, analysisOfferStore, statusBarTextStore, statusBarModeStore, currentPositionIndexStore, activeTabStore];
+const OBSERVED = [jobsPanelOpenStore, activeModal, analysisOfferStore, statusBarTextStore, statusBarModeStore, currentPositionIndexStore, activeTabStore];
 
 describe('commandVocabulary ↔ commandProcessor sync', () => {
     beforeEach(() => {
@@ -51,6 +52,7 @@ describe('commandVocabulary ↔ commandProcessor sync', () => {
         databasePathStore.set('/tmp/test.db');
         positionsStore.set([{ id: 1 }]);
         activeModal.set(null);
+        jobsPanelOpenStore.set(false);
         analysisOfferStore.set(null);
         statusBarTextStore.set('');
         statusBarModeStore.set('');

@@ -11,7 +11,8 @@ const mocks = vi.hoisted(() => ({
     CancelAnalysisScope: vi.fn(() => Promise.resolve()),
     StartAnalysis: vi.fn(() => Promise.resolve(4)),
     SaveAnalysisEngine: vi.fn(() => Promise.resolve()),
-    GetAnalysisRate: vi.fn(() => Promise.resolve(0)),
+    GetAnalysisRates: vi.fn(() => Promise.resolve(/** @type {Record<string, number>} */ ({}))),
+    AnalysisNatures: vi.fn((ids) => Promise.resolve(/** @type {Record<string, number>} */ ({ contact: ids.length }))),
     IsReadOnly: vi.fn(() => Promise.resolve(false)),
     openPositionIDs: vi.fn()
 }));
@@ -20,6 +21,7 @@ vi.mock('../../wailsjs/go/gui/App.js', async (original) => ({
     AnalysisScopeIDs: mocks.AnalysisScopeIDs,
     CancelAnalysisScope: mocks.CancelAnalysisScope,
     StartAnalysis: mocks.StartAnalysis,
+    AnalysisNatures: mocks.AnalysisNatures,
     AnalysisEngines: () =>
         Promise.resolve([
             { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] },
@@ -30,13 +32,17 @@ vi.mock('../../wailsjs/go/main/Config.js', async (original) => ({
     .../** @type {object} */ (await original()),
     GetAnalysisSettings: () => Promise.resolve({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 5, unchosen: true }),
     SaveAnalysisEngine: mocks.SaveAnalysisEngine,
-    GetAnalysisRate: mocks.GetAnalysisRate
+    GetAnalysisRates: mocks.GetAnalysisRates
 }));
 vi.mock('../../wailsjs/go/database/Database.js', async (original) => ({ .../** @type {object} */ (await original()), IsReadOnly: mocks.IsReadOnly }));
 vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: mocks.openPositionIDs }));
 
 import AnalyzeModal from '../components/AnalyzeModal.svelte';
-import { analysisOfferStore, offerMatches, offerPositions, roughDuration } from '../services/analysisLauncher.js';
+import { analysisOfferStore, offerMatches, offerBrowsed, offerPositions, roughDuration, secondsFor } from '../services/analysisLauncher.js';
+import { searchEmptyStore } from '../stores/searchParamsStore.js';
+import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
+import { matchContextStore } from '../stores/positionStore.js';
+import '../services/modeMachine.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 
 /** @param {number[]} missing @param {number[]} [beside] those only another source analysed */
@@ -45,7 +51,7 @@ const counts = (missing, beside = []) => mocks.AnalysisScopeIDs.mockImplementati
 beforeEach(() => {
     vi.clearAllMocks();
     counts([3, 5, 8]);
-    mocks.GetAnalysisRate.mockResolvedValue(0);
+    mocks.GetAnalysisRates.mockResolvedValue({});
     mocks.IsReadOnly.mockResolvedValue(false);
     databasePathStore.set('/tmp/a.db');
     analysisOfferStore.set(null);
@@ -68,7 +74,7 @@ describe('AnalyzeModal', () => {
     });
 
     test('un autre moteur et les autres sources recomptent, et le choix est retenu', async () => {
-        mocks.GetAnalysisRate.mockResolvedValue(0.05);
+        mocks.GetAnalysisRates.mockResolvedValue({ contact: 0.05 });
         const { getByTestId } = render(AnalyzeModal);
         offerPositions([3, 5, 8, 9], 's E>100');
         await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('3'));
@@ -87,7 +93,7 @@ describe('AnalyzeModal', () => {
         offerMatches([4], '');
         await waitFor(() => expect(getByTestId('analyze-count').tagName).toBe('BUTTON'));
         await fireEvent.click(getByTestId('analyze-count'));
-        expect(mocks.openPositionIDs).toHaveBeenCalledWith([3, 5, 8]);
+        expect(mocks.openPositionIDs).toHaveBeenCalledWith([3, 5, 8], expect.objectContaining({ comeBack: true }));
         expect(get(analysisOfferStore)).toBeNull();
     });
 
@@ -115,7 +121,7 @@ describe('AnalyzeModal', () => {
         await waitFor(() => expect(go.disabled).toBe(false));
         expect(/** @type {HTMLInputElement} */ (getByTestId('analyze-others')).checked).toBe(true);
         await fireEvent.click(getByTestId('analyze-beside'));
-        expect(mocks.openPositionIDs).toHaveBeenCalledWith([3, 5]);
+        expect(mocks.openPositionIDs).toHaveBeenCalledWith([3, 5], expect.objectContaining({ comeBack: true }));
     });
 
     test('Analyser a le focus, Entrée lance ; tenue depuis la commande, elle ne lance rien', async () => {
@@ -167,4 +173,45 @@ test('roughDuration arrondit à une unité, deux passé une heure', () => {
     expect(roughDuration(58)).toMatch(/^1\D/);
     expect(roughDuration(12 * 60)).toMatch(/^12\D/);
     expect(roughDuration(80 * 60)).toMatch(/^1\D+20\D/);
+});
+
+describe('secondsFor', () => {
+    const at = { engine: 'Grebe', level: 'Smart' };
+    const ids = Array.from({ length: 1000 }, (_, i) => i + 1);
+
+    test('chaque nature à sa vitesse, sur un échantillon de la liste', async () => {
+        mocks.GetAnalysisRates.mockResolvedValue({ contact: 10, race: 1 });
+        mocks.AnalysisNatures.mockResolvedValueOnce({ contact: 250, race: 250 });
+        expect(await secondsFor(ids, at)).toBeCloseTo(500 / 10 + 500 / 1);
+        expect(mocks.AnalysisNatures.mock.calls[0][0]).toHaveLength(500);
+    });
+
+    test('rien quand l’essentiel est d’une nature jamais mesurée', async () => {
+        mocks.GetAnalysisRates.mockResolvedValue({ contact: 10 });
+        mocks.AnalysisNatures.mockResolvedValueOnce({ contact: 100, race: 400 });
+        expect(await secondsFor(ids, at)).toBeNull();
+    });
+});
+
+test('une recherche sans résultat ne propose aucune portée', async () => {
+    searchEmptyStore.set(true);
+    await offerBrowsed();
+    expect(get(analysisOfferStore)).toBeNull();
+    expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'status.noMatchingPositions' });
+    searchEmptyStore.set(false);
+});
+
+test('dans un match, une recherche sans résultat ne propose pas le match ; un match ouvert ensuite, si', async () => {
+    const open = (/** @type {number} */ matchID) => {
+        matchContextStore.set(/** @type {any} */ ({ isMatchMode: true, matchID, movePositions: [], currentIndex: 0, player1Name: 'Ann', player2Name: 'Bob' }));
+        statusBarModeStore.set('MATCH');
+    };
+    open(4);
+    searchEmptyStore.set(true);
+    await offerBrowsed();
+    expect(get(analysisOfferStore)).toBeNull();
+    open(5);
+    await offerBrowsed();
+    expect(get(analysisOfferStore)?.reach).toEqual({ matches: [5] });
+    statusBarModeStore.set('NORMAL');
 });

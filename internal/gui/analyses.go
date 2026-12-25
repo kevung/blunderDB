@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"slices"
 	"sync"
-	"time"
+	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
@@ -35,6 +35,12 @@ type analysisSpec struct {
 	// opening is the library a run again must still find (analysisRun.opening),
 	// nil for a first launch.
 	opening *uint64
+	// logged is its entry among the interrupted analyses (interrupted.go), 0
+	// for none.
+	logged int64
+	// resumed: taken up after an interruption, over what is still there of its
+	// scope (database.AnalysisRun.Resumed).
+	resumed bool
 	// work is what a test runs in place of database.Analyze.
 	work batchRun
 }
@@ -49,15 +55,47 @@ type analysisRun struct {
 	// group may open another, at the same path even.
 	opening uint64
 	record  batch.Record
+	pace    batch.Pace
 	task    *jobs.Job
+	// stop is what stopped it first.
+	stop atomic.Int32
 }
+
+const (
+	stoppedByUser    = 1 // cancelled, or replaced by a newer automatic batch
+	stoppedByClosing = 2 // the application or the library closing
+)
 
 // AnalysisDetail is the Detail of an analysis task.
 type AnalysisDetail struct {
 	Engine string `json:"engine"`
 	Level  string `json:"level"`
 	Cover  string `json:"cover"`
+	// Reach is what the scope names (library, matches, tournaments, positions,
+	// query), and ReachCount how many of them: what a task without a label is
+	// called by.
+	Reach      string `json:"reach"`
+	ReachCount int    `json:"reachCount"`
+	// PerSecond and SecondsLeft are the speed and the time left of a run under
+	// way, 0 while too little was done to say.
+	PerSecond   float64 `json:"perSecond"`
+	SecondsLeft float64 `json:"secondsLeft"`
 	batch.Tally
+}
+
+// reachOf names the reach of a scope, and counts it.
+func reachOf(s batch.Scope) (string, int) {
+	switch {
+	case s.Matches != nil:
+		return "matches", len(s.Matches)
+	case s.Tournaments != nil:
+		return "tournaments", len(s.Tournaments)
+	case s.Positions != nil:
+		return "positions", len(s.Positions)
+	case s.Query != nil:
+		return "query", 1
+	}
+	return "library", 1
 }
 
 func (r *analysisRun) detail() AnalysisDetail {
@@ -65,7 +103,12 @@ func (r *analysisRun) detail() AnalysisDetail {
 	if cover == "" {
 		cover = batch.Missing
 	}
-	return AnalysisDetail{Engine: r.spec.settings.Engine, Level: r.spec.settings.Level, Cover: string(cover), Tally: r.record.Tally()}
+	reach, n := reachOf(r.spec.scope)
+	perSecond, left := r.pace.Left()
+	return AnalysisDetail{
+		Engine: r.spec.settings.Engine, Level: r.spec.settings.Level, Cover: string(cover),
+		Reach: reach, ReachCount: n, PerSecond: perSecond, SecondsLeft: left.Seconds(), Tally: r.record.Tally(),
+	}
 }
 
 // findErrors records the errors among what the run evaluated, whatever ended
@@ -103,6 +146,18 @@ func (s *analysisRuns) forget(id int64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.byID, id)
+}
+
+// closing marks the runs of a library group (0: every one) as stopped by its
+// closing, but those stopped already.
+func (s *analysisRuns) closing(group int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, r := range s.byID {
+		if group == 0 || r.spec.group == group {
+			r.stop.CompareAndSwap(0, stoppedByClosing)
+		}
+	}
 }
 
 func (s *analysisRuns) get(id int64) (*analysisRun, error) {
@@ -243,7 +298,7 @@ func (a *App) RestartAnalysis(id int64) (int64, error) {
 		}
 	}
 	spec := r.spec
-	spec.opening = &r.opening
+	spec.opening, spec.logged = &r.opening, 0
 	return a.launch(spec)
 }
 
@@ -268,7 +323,7 @@ func (a *App) AnalysisIDs(id int64, part string) ([]int64, error) {
 	if err != nil || len(held) == len(ids) {
 		return held, err
 	}
-	all := append(append(r.record.IDs(batch.PartEvaluated), r.record.IDs(batch.PartRefused)...), r.record.IDs(batch.PartFailed)...)
+	all := slices.Concat(r.record.IDs(batch.PartEvaluated), r.record.IDs(batch.PartNoMove), r.record.IDs(batch.PartRefused), r.record.IDs(batch.PartFailed))
 	left, err := database.HeldPositions(a.batchCtx(), db, all)
 	if err != nil {
 		return nil, err
@@ -290,61 +345,24 @@ func (a *App) AnalysisIDs(id int64, part string) ([]int64, error) {
 // keeps it in the configuration of this machine.
 const analysisRateEvent = "analysis:rate"
 
-// AnalysisRate is the speed of a batch at one level of one engine.
+// AnalysisRate is the speed of a batch at one level of one engine: evaluations
+// per second, by nature of position.
 type AnalysisRate struct {
-	Engine    string  `json:"engine"`
-	Level     string  `json:"level"`
-	PerSecond float64 `json:"perSecond"`
+	Engine    string                   `json:"engine"`
+	Level     string                   `json:"level"`
+	PerSecond map[batch.Nature]float64 `json:"perSecond"`
 }
 
-// rateSample is how many evaluations make a speed worth keeping: fewer mostly
-// time one hard position and the wait for the last.
-const rateSample = 32
-
-// rateMeter times a run without the time it is held at its checkpoint, by a
-// pause or by a more urgent computation.
-type rateMeter struct {
-	mu      sync.Mutex
-	began   time.Time
-	blocked int
-	since   time.Time
-	lost    time.Duration
-}
-
-// start marks the first evaluation; later calls do nothing.
-func (m *rateMeter) start() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.began.IsZero() {
-		m.began = time.Now()
+// AnalysisNatures counts the positions of ids by nature: what the time of an
+// analysis is worked out from. The caller sends a sample of a long list.
+func (a *App) AnalysisNatures(ids []int64) (map[string]int, error) {
+	if a.db == nil {
+		return nil, errors.New("no database handle")
 	}
-}
-
-// held runs yield, whose time does not count.
-func (m *rateMeter) held(yield func()) {
-	m.mu.Lock()
-	if m.blocked++; m.blocked == 1 {
-		m.since = time.Now()
+	positions, err := a.db.LoadPositionsByIDs(ids)
+	natures := map[string]int{}
+	for nature, n := range batch.Natures(positions) {
+		natures[string(nature)] = n
 	}
-	m.mu.Unlock()
-	defer func() {
-		m.mu.Lock()
-		defer m.mu.Unlock()
-		if m.blocked--; m.blocked == 0 {
-			m.lost += time.Since(m.since)
-		}
-	}()
-	yield()
-}
-
-// rate is n evaluations per second of the time worked, 0 when they are too few
-// to say.
-func (m *rateMeter) rate(n int) float64 {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	worked := time.Since(m.began) - m.lost
-	if m.began.IsZero() || n < rateSample || worked <= 0 {
-		return 0
-	}
-	return float64(n) / worked.Seconds()
+	return natures, err
 }

@@ -8,18 +8,17 @@ import { activateGroup, activeGroupId } from '../stores/libraryGroupStore.js';
 
 /**
  * Opens the positions behind one count of a task, in the library it worked on.
- * @param {{ id: number, library: number }} job @param {string} part batch.Part
- * @returns {Promise<boolean>} whether they are on screen
+ * @param {{ id: number, library: number }} job @param {string} part batch.Part @param {string} [label] what the list is called
  */
-export async function openAnalysisPart(job, part) {
+export async function openAnalysisPart(job, part, label = '') {
     try {
         const ids = (await AnalysisIDs(job.id, part)) ?? [];
-        if (job.library > 0 && job.library !== get(activeGroupId)) await activateGroup(job.library);
-        openPositionIDs(ids);
-        return true;
+        const from = get(activeGroupId);
+        const elsewhere = job.library > 0 && job.library !== from;
+        if (elsewhere) await activateGroup(job.library);
+        openPositionIDs(ids, { comeBack: true, fromGroup: elsewhere ? from : undefined, label });
     } catch (error) {
         say(error);
-        return false;
     }
 }
 

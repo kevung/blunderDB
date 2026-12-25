@@ -1,7 +1,7 @@
 <script>
     import { busyMessage, failureText } from '../utils/busyMessage.js';
     import { onDestroy, onMount, tick } from 'svelte';
-    import { openModal, MODAL, statusBarTextStore, currentPositionIndexStore, commandTextStore, showCommandInputStore, dbMutationCounterStore, activeTabStore } from '../stores/uiStore';
+    import { statusBarTextStore, currentPositionIndexStore, commandTextStore, showCommandInputStore, dbMutationCounterStore, activeTabStore } from '../stores/uiStore';
     import { libraryCountsStore, refreshLibraryCounts, formatCount } from '../stores/libraryCountsStore.js';
     import { listBlunderCountStore, refreshListBlunderCount } from '../stores/listBlunderCountStore.js';
     import { processCommand } from '../commandProcessor.js';
@@ -18,8 +18,9 @@
     import { activeGroupId, noteGroupJob, libraryWritten, libraryRereadStore } from '../stores/groupActivityStore.js';
     import { positionsStore, matchContextStore, positionStore as boardPositionStore } from '../stores/positionStore';
     import { commandHistoryStore } from '../stores/commandHistoryStore';
-    import { jobsProgress, runningJobs, waitingJobs, yieldedJobs, startJobsFeed, unseenAnalysesStore } from '../stores/jobsStore.js';
+    import { jobsProgress, runningJobs, waitingJobs, endedJobs, isAnalysis, yieldedJobs, startJobsFeed, unseenAnalysesStore, jobsPanelOpenStore } from '../stores/jobsStore.js';
     import { keepRate } from '../services/analysisLauncher.js';
+    import { interruptedStore, readInterrupted } from '../services/interruptedAnalyses.js';
     import { gammonNetBatchStore } from '../stores/gammonNetBatchStore';
     import { maintenanceStore, maintenanceEndedStore, startMatchStatsFill, dropMatchStatsFill } from '../stores/maintenanceStore.js';
     import { LoadCommandHistory, SaveCommand } from '../../wailsjs/go/database/Database.js';
@@ -214,6 +215,12 @@
         refreshShownAnalysis();
     });
     onDestroy(startJobsFeed());
+    // What a closing cut short is offered with the library it worked on.
+    $effect(() => {
+        void $activeGroupId;
+        readInterrupted($databasePathStore);
+    });
+    const toggleJobs = () => jobsPanelOpenStore.update((open) => !open);
     onDestroy(() => unsubGammonNetBatch.forEach((off) => off && off()));
 
     // A maintenance pass (ADR-0088): its progress and its cancel live here, as the batch's.
@@ -422,13 +429,17 @@
     {/if}
     <!-- Toutes les tâches de fond en une puce ; un clic ouvre le panneau Calculs. -->
     {#if $runningJobs.length + $waitingJobs.length > 0}
-        <button type="button" class="jobs-chip" data-testid="jobs-chip" onclick={() => openModal(MODAL.JOBS)}>
+        <button type="button" class="jobs-chip" data-testid="jobs-chip" aria-expanded={$jobsPanelOpenStore} onclick={toggleJobs}>
             {$t('calculs.chip', { running: $runningJobs.length, waiting: $waitingJobs.length })}
             {#if $yieldedJobs.length > 0}<span class="jobs-chip-yielded" data-testid="jobs-chip-yielded">· {$t('calculs.yielded')}</span>{/if}
             <progress class="jobs-chip-bar" value={$jobsProgress ?? undefined} max="1" aria-label={$t('calculs.progress')}></progress>
         </button>
     {:else if $unseenAnalysesStore.size > 0}
-        <button type="button" class="jobs-chip" data-testid="jobs-chip-ended" onclick={() => openModal(MODAL.JOBS)}>{$t('calculs.chipEnded', { n: $unseenAnalysesStore.size })}</button>
+        <button type="button" class="jobs-chip" data-testid="jobs-chip-ended" onclick={toggleJobs}>{$t('calculs.chipEnded', { n: $unseenAnalysesStore.size })}</button>
+    {:else if $interruptedStore.length > 0}
+        <button type="button" class="jobs-chip" data-testid="jobs-chip-interrupted" onclick={toggleJobs}>{$t('calculs.chipInterrupted', { n: $interruptedStore.length })}</button>
+    {:else if $endedJobs.some(isAnalysis)}
+        <button type="button" class="jobs-chip" data-testid="jobs-chip-last" onclick={toggleJobs}>{$t('calculs.chipLast')}</button>
     {/if}
     {#if $matchContextStore.isMatchMode && $matchContextStore.movePositions.length > 0}
         <span class="position-info">{$t('statusBar.move')} {checkerCountUpTo[$matchContextStore.currentIndex] ?? 0}/{checkerMoves.length}</span>

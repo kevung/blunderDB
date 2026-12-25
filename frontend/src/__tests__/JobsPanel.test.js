@@ -1,9 +1,9 @@
 /**
- * Le panneau Calculs et sa puce : trois groupes, les actions de chaque ligne, la puce unique
- * de la barre d'état. Monté pour de bon : un composant qui plante au montage échoue ici.
+ * Le volet Calculs : analyses et tâches de service, leurs actions, ce qu'elles laissent, et ce
+ * qu'une fermeture a interrompu. Monté pour de bon : un composant qui plante au montage échoue ici.
  */
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
+import { render, cleanup, fireEvent, waitFor, within } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 
 const mocks = vi.hoisted(() => ({
@@ -17,11 +17,18 @@ const mocks = vi.hoisted(() => ({
     RemoveJob: vi.fn(() => Promise.resolve()),
     AnalysisIDs: vi.fn(() => Promise.resolve([7, 9])),
     RestartAnalysis: vi.fn(() => Promise.resolve(12)),
+    InterruptedAnalyses: vi.fn(() => Promise.resolve(/** @type {any[]} */ ([]))),
+    ResumeAnalysis: vi.fn(() => Promise.resolve(13)),
+    ForgetAnalysis: vi.fn(() => Promise.resolve()),
     openPositionIDs: vi.fn()
 }));
 
 vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: mocks.openPositionIDs }));
-vi.mock('../../wailsjs/go/gui/App.js', () => ({
+vi.mock('../../wailsjs/go/gui/App.js', async (original) => ({
+    .../** @type {object} */ (await original()),
+    InterruptedAnalyses: mocks.InterruptedAnalyses,
+    ResumeAnalysis: mocks.ResumeAnalysis,
+    ForgetAnalysis: mocks.ForgetAnalysis,
     ListJobs: mocks.ListJobs,
     JobCores: mocks.JobCores,
     CancelJob: mocks.CancelJob,
@@ -41,7 +48,10 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({
 
 import { statusBarTextStore } from '../stores/uiStore.js';
 import { jobsStore, unseenAnalysesStore, coresStore, yieldedJobs, startJobsFeed, runningJobs, waitingJobs, endedJobs, jobsProgress } from '../stores/jobsStore.js';
-import JobsModal from '../components/JobsModal.svelte';
+import { databasePathStore } from '../stores/databaseStore.js';
+import { interruptedStore, readInterrupted } from '../services/interruptedAnalyses.js';
+import { registerKeys } from '../services/keyDispatch.js';
+import JobsPanel from '../components/JobsPanel.svelte';
 
 /** @param {Record<string, any>} [over] */
 const job = (over) => ({
@@ -57,6 +67,7 @@ const job = (over) => ({
     position: 0,
     pausable: true,
     cancelable: true,
+    ended: 0,
     ...over
 });
 
@@ -74,6 +85,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     jobsStore.set([]);
+    interruptedStore.set([]);
     coresStore.set(null);
 });
 
@@ -133,48 +145,47 @@ describe('jobsStore, cœurs et cession', () => {
     });
 });
 
-describe('JobsModal', () => {
+describe('JobsPanel', () => {
     test('cœurs utilisés en tête et marque de la tâche qui cède', async () => {
         coresStore.set({ used: 3, total: 8 });
         jobsStore.set([job({ id: 1, yielded: true }), job({ id: 5, yielded: false })]);
-        const { findByTestId, getAllByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+        const { findByTestId, getAllByTestId } = render(JobsPanel);
         expect((await findByTestId('jobs-cores')).textContent).toContain('3 / 8');
-        const marks = getAllByTestId('job-yielded');
-        expect(marks).toHaveLength(1);
-        expect(/** @type {HTMLElement} */ (marks[0].closest('[data-testid="job-row"]')).dataset.jobId).toBe('1');
+        expect(getAllByTestId('job-state').map((e) => e.textContent)).toEqual(['Running', 'Yielding']);
     });
 
-    test('une tâche en attente mise en pause se reprend', async () => {
-        jobsStore.set([job({ id: 2, state: 'paused', position: 1, pausable: false })]);
-        const { findByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
-        await findByTestId('job-paused');
-        await fireEvent.click(await findByTestId('job-resume'));
+    test.each([0, 1])('une tâche en pause le dit et se reprend, rang %i', async (position) => {
+        jobsStore.set([job({ id: 2, state: 'paused', position, total: 0, done: 0 })]);
+        const { getByTestId, container } = render(JobsPanel);
+        expect(getByTestId('job-state').textContent).toBe('Paused');
+        // Rien n'avance : pas de barre animée.
+        expect(container.querySelector('progress')?.getAttribute('value')).toBe('0');
+        await fireEvent.click(getByTestId('job-resume'));
         expect(mocks.ResumeJob).toHaveBeenCalledWith(2);
     });
 
-    test('monte les trois groupes, les terminés repliés tant que quelque chose court', async () => {
-        const { findByTestId, getAllByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
-        await findByTestId('jobs-running');
-        await findByTestId('jobs-waiting');
-        await findByTestId('jobs-ended');
-        expect(getAllByTestId('job-row')).toHaveLength(3);
-        const toggle = await findByTestId('jobs-ended-toggle');
-        expect(toggle.getAttribute('aria-expanded')).toBe('false');
-        await fireEvent.click(toggle);
-        expect(getAllByTestId('job-row')).toHaveLength(4);
+    test('les analyses à part des tâches de service, les terminées repliées tant que quelque chose court', async () => {
+        jobsStore.set([...JOBS, job({ id: 6, kind: 'export', label: 'a.db', state: 'done', ended: 9 })]);
+        const { getByTestId } = render(JobsPanel);
+        const analyses = within(getByTestId('jobs-analyses'));
+        const services = within(getByTestId('jobs-services'));
+        expect(analyses.getAllByTestId('job-row').map((r) => r.dataset.jobId)).toEqual(['1', '2', '3']);
+        expect(services.getAllByTestId('job-row').map((r) => r.dataset.jobId)).toEqual(['6']);
+        await fireEvent.click(analyses.getByTestId('jobs-ended-toggle'));
+        expect(analyses.getAllByTestId('job-row')).toHaveLength(4);
     });
 
-    test('sans rien en cours, les terminés sont ouverts et s’effacent ensemble', async () => {
-        jobsStore.set([job({ id: 4, state: 'done' }), job({ id: 5, state: 'error' })]);
-        const { findByTestId, getAllByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+    test('sans rien en cours, les terminées sont ouvertes, la dernière finie en haut, et s’effacent ensemble', async () => {
+        jobsStore.set([job({ id: 4, state: 'done', ended: 2 }), job({ id: 5, state: 'error', ended: 1 }), job({ id: 6, state: 'done', ended: 3 })]);
+        const { findByTestId, getAllByTestId } = render(JobsPanel);
         expect((await findByTestId('jobs-ended-toggle')).getAttribute('aria-expanded')).toBe('true');
-        expect(getAllByTestId('job-row')).toHaveLength(2);
+        expect(getAllByTestId('job-row').map((r) => r.dataset.jobId)).toEqual(['6', '4', '5']);
         await fireEvent.click(await findByTestId('jobs-clear-ended'));
-        expect(mocks.RemoveJob.mock.calls.map((c) => /** @type {unknown[]} */ (c)[0])).toEqual([4, 5]);
+        expect(mocks.RemoveJob.mock.calls.map((c) => /** @type {unknown[]} */ (c)[0])).toEqual([6, 4, 5]);
     });
 
     test('pastille de bibliothèque et compteur fait / total', async () => {
-        const { findAllByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+        const { findAllByTestId } = render(JobsPanel);
         const [chip] = await findAllByTestId('job-library');
         expect(chip.getAttribute('style')).toContain('--group-color-1');
         const [count] = await findAllByTestId('job-count');
@@ -182,7 +193,7 @@ describe('JobsModal', () => {
     });
 
     test('une tâche en cours se met en pause et s’annule', async () => {
-        const { findByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+        const { findByTestId } = render(JobsPanel);
         await fireEvent.click(await findByTestId('job-pause'));
         expect(mocks.PauseJob).toHaveBeenCalledWith(1);
         await fireEvent.click(await findByTestId('job-cancel'));
@@ -190,7 +201,7 @@ describe('JobsModal', () => {
     });
 
     test('une tâche en attente monte, descend et se retire', async () => {
-        const { findAllByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+        const { findAllByTestId } = render(JobsPanel);
         const ups = await findAllByTestId('job-up');
         const downs = await findAllByTestId('job-down');
         expect(/** @type {HTMLButtonElement} */ (ups[0]).disabled).toBe(true);
@@ -205,21 +216,39 @@ describe('JobsModal', () => {
     });
 
     test('Tout en pause arrête ce qui court et ce qui attend', async () => {
-        const { findByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+        const { findByTestId } = render(JobsPanel);
         await fireEvent.click(await findByTestId('jobs-pause-all'));
         await waitFor(() => expect(mocks.PauseJob).toHaveBeenCalledTimes(3));
     });
 
-    test('le compteur ouvre la bibliothèque de la tâche et ferme le panneau', async () => {
+    test('Échap depuis le volet le ferme', async () => {
         const onClose = vi.fn();
-        const { findAllByTestId } = render(JobsModal, { props: { visible: true, onClose } });
-        await fireEvent.click((await findAllByTestId('job-count'))[0]);
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        const { getByTestId } = render(JobsPanel, { props: { onClose } });
+        await fireEvent.keyDown(getByTestId('jobs-close'), { key: 'Escape' });
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    test('Échap le ferme où que soit le focus, avant le panneau de l’onglet, sauf une saisie en cours', async () => {
+        const onClose = vi.fn();
+        const docked = vi.fn();
+        const off = registerKeys('matchPanel', docked);
+        const { unmount } = render(JobsPanel, { props: { onClose } });
+        const field = document.body.appendChild(document.createElement('input'));
+        field.focus();
+        await fireEvent.keyDown(field, { key: 'Escape' });
+        expect(onClose).not.toHaveBeenCalled();
+        expect(docked).toHaveBeenCalledTimes(1);
+        field.remove(); // what « Retirer » does: the focused element goes, the focus falls on the page
+        await fireEvent.keyDown(document.body, { key: 'Escape' });
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(docked).toHaveBeenCalledTimes(1);
+        unmount();
+        off();
     });
 
     test('sans tâche, une ligne vide', async () => {
         jobsStore.set([]);
-        const { findByTestId } = render(JobsModal, { props: { visible: true, onClose: vi.fn() } });
+        const { findByTestId } = render(JobsPanel);
         await findByTestId('jobs-empty');
     });
 });
@@ -229,25 +258,51 @@ describe("le résultat d'une analyse", () => {
     const analysis = (/** @type {Record<string, any>} */ over) =>
         job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, pausable: false, cancelable: false, detail, ...over });
 
-    test('chaque compte ouvre ses positions et ferme le panneau', async () => {
-        jobsStore.set([analysis({})]);
+    test('chaque compte ouvre ses positions, et le volet reste', async () => {
+        jobsStore.set([analysis({ detail: { ...detail, noMove: 4 } })]);
         const onClose = vi.fn();
-        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose } });
+        const { getByTestId, queryByTestId } = render(JobsPanel, { props: { onClose } });
         expect(getByTestId('job-engine').textContent).toContain('Grebe');
         expect(getByTestId('job-part-refused-beaver').textContent).toBe('2');
+        expect(getByTestId('job-part-no-move').textContent).toBe('4');
         expect(queryByTestId('job-part-refused-range')).toBeNull();
         expect(queryByTestId('job-part-failed')).toBeNull();
         await fireEvent.click(getByTestId('job-part-errors'));
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        await waitFor(() => expect(mocks.openPositionIDs).toHaveBeenCalledWith([7, 9], { comeBack: true, fromGroup: undefined, label: 'Ann – Bob · Errors' }));
         expect(mocks.AnalysisIDs).toHaveBeenCalledWith(5, 'errors');
-        expect(mocks.openPositionIDs).toHaveBeenCalledWith([7, 9]);
+        expect(onClose).not.toHaveBeenCalled();
     });
 
-    test('une bibliothèque fermée le dit et laisse le panneau ouvert', async () => {
+    test('nommée dès le lancement : portée, moteur et niveau, vitesse et temps restant', () => {
+        const live = { ...detail, evaluated: 40, reach: 'matches', reachCount: 3, perSecond: 8.24, secondsLeft: 610 };
+        jobsStore.set([analysis({ label: '', state: 'running', done: 40, total: 5000, detail: live })]);
+        const { getByTestId } = render(JobsPanel);
+        expect(getByTestId('job-object').textContent).toContain('3');
+        expect(getByTestId('job-engine').textContent).toBe('Grebe 2-ply (Smart)');
+        expect(getByTestId('job-speed').textContent).toBe('8.2/s');
+        expect(getByTestId('job-left').textContent).toContain('10 min');
+    });
+
+    test('ce qu’une fermeture a interrompu se reprend ou se retire', async () => {
+        databasePathStore.set('/tmp/a.db');
+        mocks.InterruptedAnalyses.mockResolvedValueOnce([{ id: 77, label: 'Ann – Bob', detail: { ...detail, evaluated: 0, errors: 0, refused: 0, refusedBeaver: 0, refusedTable: 0 } }]);
+        await readInterrupted('/tmp/a.db');
+        const { getByTestId, queryByTestId } = render(JobsPanel);
+        expect(getByTestId('job-interrupted').textContent).toContain('Ann – Bob');
+        await fireEvent.click(getByTestId('interrupted-resume'));
+        expect(mocks.ResumeAnalysis).toHaveBeenCalledWith(77);
+        await waitFor(() => expect(queryByTestId('job-interrupted')).toBeNull());
+        interruptedStore.set(/** @type {any} */ ([{ id: 78, label: '', detail: { ...detail, reach: 'library', reachCount: 1 } }]));
+        await waitFor(() => getByTestId('interrupted-forget'));
+        await fireEvent.click(getByTestId('interrupted-forget'));
+        expect(mocks.ForgetAnalysis).toHaveBeenCalledWith(78);
+    });
+
+    test('une bibliothèque fermée le dit', async () => {
         jobsStore.set([analysis({})]);
         mocks.AnalysisIDs.mockRejectedValueOnce(new Error('the library this analysis worked on is no longer open'));
         const onClose = vi.fn();
-        const { getByTestId } = render(JobsModal, { props: { visible: true, onClose } });
+        const { getByTestId } = render(JobsPanel, { props: { onClose } });
         await fireEvent.click(getByTestId('job-part-evaluated'));
         await waitFor(() => expect(get(statusBarTextStore)).toBeTruthy());
         expect(onClose).not.toHaveBeenCalled();
@@ -259,7 +314,7 @@ describe("le résultat d'une analyse", () => {
         ['des échecs', { evaluated: 120, failed: 185, failedReason: 'sqlite: disk I/O error (8714)' }, 'Done, with failures']
     ])('%s : la fin le dit, et Relancer est proposé', (_name, over, end) => {
         jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 305, total: 305, detail: { ...detail, ...over } })]);
-        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        const { getByTestId, queryByTestId } = render(JobsPanel, {});
         expect(getByTestId('job-end').textContent).toBe(end);
         expect(getByTestId('job-restart')).toBeTruthy();
         if (over.failedReason) expect(getByTestId('job-failed-reason').textContent).toBe("another program is changing the library's files");
@@ -268,7 +323,7 @@ describe("le résultat d'une analyse", () => {
 
     test('ce que gammonNet a suppléé porte son nom et ouvre ses positions', async () => {
         jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 7 } })]);
-        const { getByTestId, queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        const { getByTestId, queryByTestId } = render(JobsPanel, {});
         expect(getByTestId('job-engine').textContent).toContain('Grebe');
         expect(getByTestId('job-part-recourse').textContent).toBe('7');
         jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 120 } })]);
@@ -278,7 +333,7 @@ describe("le résultat d'une analyse", () => {
 
     test("la raison d'un échec se lit, et ce qui reste se relance", async () => {
         jobsStore.set([analysis({ state: 'error', error: 'disk full' })]);
-        const { getByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        const { getByTestId } = render(JobsPanel, {});
         expect(getByTestId('job-error').textContent).toBe('disk full');
         await fireEvent.click(getByTestId('job-restart'));
         expect(mocks.RestartAnalysis).toHaveBeenCalledWith(5);
@@ -286,7 +341,7 @@ describe("le résultat d'une analyse", () => {
 
     test('rien à relancer après une analyse finie sans échec', () => {
         jobsStore.set([analysis({})]);
-        const { queryByTestId } = render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        const { queryByTestId } = render(JobsPanel, {});
         expect(queryByTestId('job-restart')).toBeNull();
     });
 
@@ -295,7 +350,7 @@ describe("le résultat d'une analyse", () => {
         const stop = startJobsFeed();
         mocks.handlers['jobs:changed'](analysis({}));
         expect([...get(unseenAnalysesStore)]).toEqual([5]);
-        render(JobsModal, { props: { visible: true, onClose: () => {} } });
+        render(JobsPanel, {});
         await waitFor(() => expect(get(unseenAnalysesStore).size).toBe(0));
         stop();
     });

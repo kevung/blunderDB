@@ -7,8 +7,8 @@
     import { formatNumber } from '../utils/format.js';
     import { openAnalysisPart } from '../services/analysisResult.js';
 
-    /** @type {{ job: import('../stores/jobsStore.js').JobInfo, onopened?: () => void }} */
-    let { job, onopened = () => {} } = $props();
+    /** @type {{ job: any, label?: string }} a task (JobInfo), or the detail alone of one that is not running */
+    let { job, label = '' } = $props();
 
     const detail = $derived(/** @type {import('../services/analysisLauncher.js').AnalysisDetail} */ (job.detail));
 
@@ -27,14 +27,10 @@
             { part: 'refused-range', label: 'calculs.refusedRange', n: detail.refusedRange, reason: true },
             { part: 'refused-mixed', label: 'calculs.refusedMixed', n: detail.refusedMixed, reason: true },
             { part: 'refused-other', label: 'calculs.refusedOther', n: detail.refusedOther, reason: true },
+            { part: 'no-move', label: 'calculs.noMove', n: detail.noMove },
             { part: 'failed', label: 'calculs.failed', n: detail.failed }
         ].filter((p) => p.n > 0)
     );
-
-    /** @param {string} part */
-    async function open(part) {
-        if (await openAnalysisPart(job, part)) onopened();
-    }
 </script>
 
 <span class="detail" data-testid="job-analysis">
@@ -42,7 +38,7 @@
     {#each parts as p (p.part)}
         <span class="part" class:reason={p.reason}>
             {$t(p.label)}
-            <CountLink label={formatNumber(p.n)} testid="job-part-{p.part}" onclick={() => open(p.part)} />
+            <CountLink label={formatNumber(p.n)} testid="job-part-{p.part}" onclick={() => openAnalysisPart(job, p.part, [label, $t(p.label)].filter(Boolean).join(' · '))} />
         </span>
     {/each}
     {#if detail.failed > 0 && detail.failedReason}

@@ -83,8 +83,9 @@ type Spec struct {
 	Compute bool
 	// Preemptible marks an exclusive task whose work resumes where it
 	// stopped (a batch finds what is still missing): its checkpoint returns
-	// ErrPreempted while a task of a higher priority waits for its library,
-	// and its owner gives the library back with Requeue.
+	// ErrPreempted once it is paused, or while a task of a higher priority
+	// waits for its library, and its owner gives the library back with
+	// Requeue. Paused, it holds up no other task.
 	Preemptible bool
 	// Cancel stops the work; nil for a task that cannot be stopped.
 	Cancel func()
@@ -104,6 +105,9 @@ type Info struct {
 	// Position is the rank (1 first) among its library's waiting tasks, 0
 	// for a task not in the queue.
 	Position int `json:"position"`
+	// Ended ranks the finished tasks by their end, the greatest last; 0 for one
+	// not finished.
+	Ended int64 `json:"ended"`
 	// Yielded marks a running task held at its checkpoint by a more urgent
 	// computation: it makes no progress until that one ends.
 	Yielded    bool `json:"yielded"`
@@ -130,7 +134,7 @@ var (
 	ErrRunning     = errors.New("jobs: a running task is cancelled, not removed")
 	ErrNoCancel    = errors.New("jobs: the task cannot be cancelled")
 	// ErrPreempted tells a preemptible task to give its library back.
-	ErrPreempted = errors.New("jobs: a task of a higher priority waits for the library")
+	ErrPreempted = errors.New("jobs: the library is to be given back")
 )
 
 // keepFinished bounds the finished tasks still listed.
@@ -140,6 +144,7 @@ const keepFinished = 32
 type Registry struct {
 	mu   sync.Mutex
 	seq  int64
+	ends int64  // tasks finished
 	jobs []*Job // registration order
 	// queue is the waiting exclusive tasks, every library mixed: a
 	// library's queue is its tasks in this order.
@@ -168,6 +173,7 @@ type Job struct {
 	total    int
 	err      string
 	detail   any
+	ended    int64
 	paused   bool
 	holding  bool // an exclusive task that has its turn
 	stopping bool // Cancel was asked
@@ -381,11 +387,14 @@ func (r *Registry) leaveCheckpointLocked(j *Job, err error) error {
 	return err
 }
 
-// preemptedLocked reports a preemptible task holding its library while a
-// task of a higher priority, not paused, waits for it.
+// preemptedLocked reports a preemptible task holding its library while it is
+// paused, or while a task of a higher priority, not paused, waits for it.
 func (r *Registry) preemptedLocked(j *Job) bool {
 	if !j.spec.Preemptible || !j.holding {
 		return false
+	}
+	if j.paused {
+		return true
 	}
 	for _, q := range r.queue {
 		if q.spec.Library == j.spec.Library && !q.paused && !q.stopping && q.spec.Priority < j.spec.Priority {
@@ -474,6 +483,8 @@ func (j *Job) Finish(err error) {
 		j.err = err.Error()
 	}
 	j.holding, j.paused = false, false
+	r.ends++
+	j.ended = r.ends
 	r.queue = slices.DeleteFunc(r.queue, func(q *Job) bool { return q == j })
 	close(j.finished)
 	evs := r.changedLocked(r.queuedLocked(j.spec.Library, j)...)
@@ -514,7 +525,7 @@ func (r *Registry) infoLocked(j *Job) Info {
 	in := Info{
 		ID: j.id, Kind: j.spec.Kind, Label: j.spec.Label, Library: j.spec.Library,
 		Priority: j.spec.Priority.String(), State: j.state, Done: j.done, Total: j.total, Error: j.err, Detail: j.detail,
-		Pausable: j.spec.Pausable, Cancelable: j.spec.Cancel != nil,
+		Pausable: j.spec.Pausable, Cancelable: j.spec.Cancel != nil, Ended: j.ended,
 		Yielded: j.yielding && j.state == Running && !j.paused,
 	}
 	if j.paused && !j.state.Finished() {

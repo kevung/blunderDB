@@ -1922,6 +1922,8 @@ Kazaross-XG2 à un score de match), ``refusedRange`` (un videau au-delà de 64 o
 match presque joué). Un motif n'est compté qu'à la première passe qui le rencontre,
 tant que le démon tourne.
 
+``noMove`` compte à part les jets sans coup légal, où il n'y a rien à analyser.
+
 ``gammonnet.analyzeMissing`` et ``gammonnet.sweepStale`` acceptent une portée, une
 seule à la fois : ``matches``, ``tournaments`` ou ``positions`` (listes
 d'identifiants), ou ``query``, une recherche. Tout le tenant se demande par

@@ -1151,6 +1151,7 @@
         "raceDomainTooltip": "EPC aus der Tabelle {domain}: ein Stein steht außerhalb des Heimfelds."
     },
     "jobs": {
+        "locked": "ein anderes Programm hält die Bibliothek gesperrt",
         "disturbed": "ein anderes Programm verändert die Dateien der Bibliothek",
         "busy": "Datenbank belegt: {job} läuft",
         "maintenance": "ein Wartungsvorgang",
@@ -4127,6 +4128,14 @@
         "failed": "Analyse nicht möglich: {error}"
     },
     "calculs": {
+        "chipLast": "Letzte Analyse",
+        "analyses": "Analysen",
+        "services": "Dienste",
+        "interrupted": "Unterbrochen",
+        "paused": "Pausiert",
+        "noMove": "Kein legaler Zug",
+        "positions": "{n} Positionen",
+        "chipInterrupted": "Fortsetzbare Analysen: {n}",
         "restart": "Erneut starten",
         "evaluated": "Analysiert",
         "recourse": "Von gammonNet",

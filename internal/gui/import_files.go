@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"path/filepath"
 	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
@@ -96,7 +97,7 @@ func (a *App) ImportFiles(paths []string, background bool) (ImportFilesSummary, 
 	paths = ingest.KeepImportable(paths)
 	if !background {
 		group := a.activeGroup()
-		job := a.jobs.Start(jobs.Spec{Kind: jobs.Import, Library: group, Priority: jobs.Requested, Cancel: a.db.CancelImport})
+		job := a.jobs.Start(jobs.Spec{Kind: jobs.Import, Label: importLabel(paths), Library: group, Priority: jobs.Requested, Cancel: a.db.CancelImport})
 		defer job.Finish(errTaskPanicked) // after a panic; a no-op otherwise
 		out, err := a.db.ImportFiles(paths, database.ImportFilesOptions{
 			OnProgress: func(p ingest.BatchProgress) {
@@ -122,7 +123,7 @@ func (a *App) ImportFiles(paths []string, background bool) (ImportFilesSummary, 
 		return ImportFilesSummary{Group: group}, err
 	}
 	database.HandOverImportBatch(a.db, lent)
-	done := a.imports.add(group, lent)
+	done := a.imports.add(group, lent, importLabel(paths))
 	a.libs.mu.Unlock()
 	s, err := a.importOn(group, lent, paths, done)
 	s.BatchClosed = true
@@ -146,7 +147,7 @@ func (a *App) ImportFilesIn(group int, paths []string, source string) (ImportFil
 		a.libs.mu.Unlock()
 		return ImportFilesSummary{Group: group}, err
 	}
-	done := a.imports.add(group, lent)
+	done := a.imports.add(group, lent, importLabel(paths))
 	a.libs.mu.Unlock()
 	if _, err := lent.BeginImportBatch(source, "mixed"); err != nil {
 		slog.Warn("could not open an import batch; importing without one", "err", err)
@@ -233,6 +234,17 @@ type backgroundImports struct {
 	reg     *jobs.Registry
 }
 
+// importLabel names an import by its first file, and how many follow it.
+func importLabel(paths []string) string {
+	switch len(paths) {
+	case 0:
+		return ""
+	case 1:
+		return filepath.Base(paths[0])
+	}
+	return fmt.Sprintf("%s +%d", filepath.Base(paths[0]), len(paths)-1)
+}
+
 type runningImport struct {
 	group  int
 	cancel func()
@@ -242,8 +254,8 @@ type runningImport struct {
 
 // add registers an import on lent, listed in the registry; the returned
 // function ends it with the import's error (nil: done).
-func (b *backgroundImports) add(group int, lent *database.Database) func(err error) {
-	return b.register(jobs.Import, group, lent, lent.CancelImport)
+func (b *backgroundImports) add(group int, lent *database.Database, label string) func(err error) {
+	return b.register(jobs.Import, label, group, lent, lent.CancelImport)
 }
 
 // addCancel registers a job writing or reading lent, a handle borrowed from
@@ -251,12 +263,12 @@ func (b *backgroundImports) add(group int, lent *database.Database) func(err err
 // each of its two libraries, stops when either group closes. It is listed
 // once, by the transfer itself.
 func (b *backgroundImports) addCancel(group int, lent *database.Database, cancel func()) func() {
-	end := b.register("", group, lent, cancel)
+	end := b.register("", "", group, lent, cancel)
 	return func() { end(nil) }
 }
 
 // register records the job; kind, when set, lists it in the registry.
-func (b *backgroundImports) register(kind jobs.Kind, group int, lent *database.Database, cancel func()) func(err error) {
+func (b *backgroundImports) register(kind jobs.Kind, label string, group int, lent *database.Database, cancel func()) func(err error) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.running == nil {
@@ -264,7 +276,7 @@ func (b *backgroundImports) register(kind jobs.Kind, group int, lent *database.D
 	}
 	r := runningImport{group: group, cancel: cancel, done: make(chan struct{})}
 	if b.reg != nil && kind != "" {
-		r.job = b.reg.Start(jobs.Spec{Kind: kind, Library: group, Priority: jobs.Requested, Cancel: cancel})
+		r.job = b.reg.Start(jobs.Spec{Kind: kind, Label: label, Library: group, Priority: jobs.Requested, Cancel: cancel})
 	}
 	b.running[lent] = r
 	return func(err error) {

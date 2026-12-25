@@ -5,6 +5,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
@@ -78,8 +79,8 @@ func TestAnalysisScopes(t *testing.T) {
 		{"match, other sources", batch.Scope{Matches: []int64{match}, Cover: batch.Other}, []string{"xg", "bare"}},
 		{"two matches", batch.Scope{Matches: []int64{match, last}, Cover: batch.Other}, []string{"xg", "bare"}},
 		{"analysed match", batch.Scope{Matches: []int64{between}}, nil},
-		{"positions", batch.Scope{Positions: []int64{ids["bare"], ids["ours"], 12345}}, []string{"bare"}},
-		{"positions, other sources", batch.Scope{Positions: []int64{ids["bare"], ids["ours"], ids["both"], 12345}, Cover: batch.Other}, []string{"ours", "bare"}},
+		{"positions", batch.Scope{Positions: []int64{ids["bare"], ids["ours"]}}, []string{"bare"}},
+		{"positions, other sources", batch.Scope{Positions: []int64{ids["bare"], ids["ours"], ids["both"]}, Cover: batch.Other}, []string{"ours", "bare"}},
 		{"query", batch.Scope{Query: ptr("ma1"), Cover: batch.Other}, []string{"xg", "bare"}},
 	} {
 		var want []int64
@@ -109,10 +110,10 @@ func TestAnalysisScopes(t *testing.T) {
 	// What is not there has nothing left to analyse, which is not the same as
 	// being analysed already.
 	for name, absent := range map[string]batch.Scope{
-		"match": {Matches: []int64{match, 999}}, "tournament": {Tournaments: []int64{999}}, "positions": {Positions: []int64{12345}},
+		"match": {Matches: []int64{match, 999}}, "tournament": {Tournaments: []int64{999}}, "position": {Positions: []int64{ids["bare"], 999}},
 	} {
-		if _, err := GatherAnalysis(ctx, d, absent, quick); !errors.Is(err, storage.ErrNotFound) {
-			t.Errorf("absent %s: %v, want ErrNotFound", name, err)
+		if _, err := GatherAnalysis(ctx, d, absent, quick); !errors.Is(err, storage.ErrNotFound) || !strings.Contains(err.Error(), name+" 999") {
+			t.Errorf("absent %s: %v, want it named", name, err)
 		}
 	}
 }
