@@ -497,6 +497,12 @@ time (skill release-blunderdb)": this phase is that verification.
 `--changelog` is given — `doc/source/historique.rst`), then commits `Release <version>`
 and creates the `<version>` tag.
 
+The first release after 0.68.0 also dates `rightSince` in
+`pkg/blunderdb/engine/former/right_since.go`; check that the diff shows it. If the
+release goes out on a later day than the script ran, set it to the publication date
+before tagging: an analysis received without a schema stamp is taken for an old one
+when it is older than this date (ADR-0130). Later releases leave it alone.
+
 Recommended invocation (do **not** auto-push yet so the user can review):
 
 ```bash

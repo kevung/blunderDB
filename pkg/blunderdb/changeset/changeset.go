@@ -33,6 +33,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/trash"
 )
@@ -111,6 +112,9 @@ type codec struct {
 	// greater tieKey simply wins. It keeps what the winner would lose for no
 	// reason; a same result on both sides is what lets them converge.
 	merge func(winner, loser json.RawMessage) (json.RawMessage, error)
+	// settle gives an incoming content, before it is compared or written, what
+	// the object held here already proves of it; nil for nothing to prove.
+	settle func(ctx context.Context, s storage.Stores, scope string, id int64, payload json.RawMessage) (json.RawMessage, error)
 	// twins says a record found under another uuid by locate is merged with the
 	// local content whatever the dates say, instead of the later one winning.
 	twins bool
@@ -304,7 +308,7 @@ func loadPayload(ctx context.Context, s storage.Stores, uuids storage.ObjectUUID
 		return false, err
 	}
 	if p, ok := content.(positionPayload); ok && p.Analysis != nil {
-		p.SchemaVersion = domain.DatabaseVersion
+		p.SchemaVersion = former.StampOf(&p.Position, p.Analysis)
 		content = p
 	}
 	rec.Payload, err = json.Marshal(content)
@@ -531,6 +535,11 @@ func apply(ctx context.Context, s storage.Stores, scope string, cd codec, r Reco
 		}
 		if held {
 			r.UUID, twin = uuid, true
+		}
+	}
+	if held && cd.settle != nil && len(r.Payload) > 0 {
+		if r.Payload, err = cd.settle(ctx, s, scope, id, r.Payload); err != nil {
+			return lost, err
 		}
 	}
 	local, err := journal.Entry(ctx, scope, r.UUID)

@@ -45,7 +45,8 @@ func findPosition(ctx context.Context, s storage.Stores, scope, ref string) (int
 type positionPayload struct {
 	Position domain.Position          `json:"position"`
 	Analysis *domain.PositionAnalysis `json:"analysis,omitempty"`
-	// SchemaVersion is the schema Analysis was written under. An export writes
+	// SchemaVersion is the schema Analysis was written under, former.Unknown
+	// where the library cannot tell. An export writes
 	// it and an import takes it off (upgradePosition): between two contents it
 	// is no difference. It is in the payload because a server that hands records
 	// on keeps that whole.
@@ -74,7 +75,7 @@ func upgradePosition(raw json.RawMessage) (json.RawMessage, error) {
 		return raw, nil
 	}
 	_, stamped := fields["schemaVersion"]
-	changed := former.Relayed(&p.Position, p.Analysis, p.SchemaVersion)
+	changed := former.Relayed(&p.Position, p.Analysis, former.Source{Version: p.SchemaVersion})
 	if !stamped && !changed {
 		return raw, nil
 	}
@@ -166,6 +167,8 @@ var positionCodec = codec{
 		w.Position.Flagged = w.Position.Flagged || l.Position.Flagged
 		if w.Analysis == nil {
 			w.Analysis = l.Analysis
+		} else {
+			former.Settle(&w.Position, w.Analysis, l.Analysis)
 		}
 		if w.PublicID == "" {
 			w.PublicID = l.PublicID
@@ -177,6 +180,21 @@ var positionCodec = codec{
 			w.DerivedFrom, w.DerivedAt = l.DerivedFrom, l.DerivedAt
 		}
 		return json.Marshal(w)
+	},
+	settle: func(ctx context.Context, s storage.Stores, scope string, id int64, raw json.RawMessage) (json.RawMessage, error) {
+		var p positionPayload
+		if json.Unmarshal(raw, &p) != nil || !former.Doubtful(&p.Position, p.Analysis) {
+			return raw, nil
+		}
+		held, err := s.Analyses().Load(ctx, scope, id)
+		if ctx.Err() != nil {
+			return nil, err
+		}
+		// One that does not read proves nothing, and the record replaces it.
+		if err != nil || !former.Settle(&p.Position, p.Analysis, held) {
+			return raw, nil
+		}
+		return json.Marshal(p)
 	},
 	// The same board under two uuids (two libraries named it before they met):
 	// the older uuid, which sorts first, is kept on both sides. Whatever

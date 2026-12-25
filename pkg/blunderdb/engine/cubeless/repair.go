@@ -181,7 +181,11 @@ func priced(d *domain.DoublingCubeAnalysis, pos *domain.Position, xg bool) (nd, 
 		return 0, 0, false, false
 	}
 	if domain.IsResponsePosition(pos) {
-		return nd, double, xg && math.Abs(stored+nd) < math.Abs(stored-nd), true
+		// Near zero both signs are within what the chances tell: only a double
+		// copied from the no-double equity then says an earlier importer wrote it.
+		turned = xg && math.Abs(stored+nd) < math.Abs(stored-nd) &&
+			(math.Abs(stored-nd) > xgProvenWithin || d.CubelessDoubleEquity == stored && math.Abs(double-nd) > provenWithin)
+		return nd, double, turned, true
 	}
 	if pos.DecisionType == domain.CheckerAction && pos.Cube.Value > 0 && pos.Cube.Owner == 1-pos.PlayerOnRoll {
 		before := *pos

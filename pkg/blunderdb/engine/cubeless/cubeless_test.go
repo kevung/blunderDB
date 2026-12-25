@@ -192,6 +192,34 @@ func TestRepair(t *testing.T) {
 	}
 }
 
+// The sign of an equity near zero tells nothing of the side it was written for:
+// source and chances may fall on either side of it. The double tells then.
+func TestRepairAnswerNearZero(t *testing.T) {
+	pos := at(4, 2, 1, domain.None)
+	d := chances(61.76, 12, 0, 20, 0)
+	d.AnalysisEngine = "XG"
+	nd, double, ok := cubeless.Of(&d, pos, nil)
+	if !ok || math.Abs(nd) > 0.002 || math.Abs(double) < 0.3 {
+		t.Fatalf("%v %v: the answer is not near zero", nd, double)
+	}
+	opposite := math.Copysign(0.001, -nd)
+	for _, unknown := range []bool{false, true} {
+		right := d
+		right.CubelessNoDoubleEquity, right.CubelessDoubleEquity = opposite, engine.RoundToMillipoint(double)
+		a := domain.PositionAnalysis{DoublingCubeAnalysis: &right}
+		if cubeless.Repair(&a, cubeless.Row{Position: pos, AgeUnknown: unknown}) {
+			t.Errorf("right, turned into %v %v", right.CubelessNoDoubleEquity, right.CubelessDoubleEquity)
+		}
+		copied := d
+		copied.CubelessNoDoubleEquity, copied.CubelessDoubleEquity = opposite, opposite
+		a.DoublingCubeAnalysis = &copied
+		if !cubeless.Repair(&a, cubeless.Row{Position: pos, AgeUnknown: unknown}) || copied.CubelessNoDoubleEquity != -opposite ||
+			math.Abs(copied.CubelessDoubleEquity-double) > 0.004 {
+			t.Errorf("copied, left at %v %v", copied.CubelessNoDoubleEquity, copied.CubelessDoubleEquity)
+		}
+	}
+}
+
 // The table of a row is the one it names; an empty name is the built-in one
 // while gammonNet signs the row, or in a library without a table.
 func TestTablesRow(t *testing.T) {

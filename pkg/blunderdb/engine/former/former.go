@@ -8,7 +8,6 @@ package former
 import (
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -26,9 +25,6 @@ var (
 	// cubelessRight is the first schema whose cube analyses hold the cubeless
 	// equities of the player on roll, the double's priced at its stake.
 	cubelessRight = [3]int{2, 69, 0}
-	// levelsRightSince is when no binary named XG's levels right yet: an
-	// analysis last modified before can only hold the former names.
-	levelsRightSince = time.Date(2026, time.December, 23, 0, 0, 0, 0, time.UTC)
 )
 
 // Source is where an analysis comes from.
@@ -67,23 +63,39 @@ func Analysis(pos *domain.Position, a *domain.PositionAnalysis, src Source) bool
 	return repairCubeless(pos, a, src) || changed
 }
 
-// Relayed is Analysis for a change a peer sends, version being the stamp it
-// carries. Without one the peer is of an earlier release, but the values may
-// not be: it hands on, unstamped, what a current library gave it. An "XG
-// Roller", right or wrong by who wrote it, is then renamed only where the
-// analysis itself proves an earlier importer: its date, a bare level code, or
-// cubeless equities no current library holds. Its table does not travel: the
-// receiver files the analysis under the built-in one, which prices it here.
-func Relayed(pos *domain.Position, a *domain.PositionAnalysis, version string) bool {
-	if a == nil || version != "" {
-		return Analysis(pos, a, Source{Version: version})
+// Relayed is Analysis for a change or a record another library sends,
+// src.Version being the stamp it carries. Without one the sender is of an
+// earlier release, but the values may not be: it hands on, unstamped, what a
+// current library gave it. What earlier importers wrote of XG is then rewritten
+// only where the analysis proves their hand: its date, or one XG entry no
+// current importer writes, a bare level code or a wrong cubeless equity.
+// Another engine's entry proves nothing: the sender may have added it beside.
+// What stays unproven is Doubtful.
+func Relayed(pos *domain.Position, a *domain.PositionAnalysis, src Source) bool {
+	if a == nil || src.Version != "" {
+		return Analysis(pos, a, src)
 	}
-	proven := a.LastModifiedDate.Before(levelsRightSince)
-	changed := repairCubeless(pos, a, Source{Version: unstamped, ageUnknown: !proven})
+	src.Version = unstamped
+	if provenByDate(a.LastModifiedDate) || xgProves(pos, a) {
+		return Analysis(pos, a, src)
+	}
+	src.ageUnknown = true
+	return repairCubeless(pos, a, src)
+}
+
+// xgProves reports whether an XG entry of a is one only an earlier importer
+// writes.
+func xgProves(pos *domain.Position, a *domain.PositionAnalysis) bool {
+	probe := clone(a)
 	// Asked to spare "XG Roller", it renames the bare codes alone.
-	bare := engine.NameXGLevels(a, true)
-	if proven || changed || bare {
-		return engine.NameXGLevels(a, pos.IndividuallyImported) || changed || bare
+	if engine.NameXGLevels(probe, true) {
+		return true
+	}
+	for _, d := range cubesOf(probe) {
+		one := domain.PositionAnalysis{XGID: a.XGID, AnalysisEngineVersion: a.AnalysisEngineVersion, DoublingCubeAnalysis: d}
+		if d.AnalysisEngine == "XG" && cubeless.Repair(&one, cubeless.Row{Position: pos, AgeUnknown: true}) {
+			return true
+		}
 	}
 	return false
 }

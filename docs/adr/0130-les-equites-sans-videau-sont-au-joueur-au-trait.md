@@ -39,10 +39,21 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
 - **Ce qui entre après la migration porte le schéma sous lequel il a été écrit** : entrée de
   corbeille, changement synchronisé, enregistrement JSON (`schemaVersion`), base source.
   `engine/former` lui donne, une fois et seulement si ce schéma est antérieur, ce que la migration
-  aurait écrit, noms des niveaux d'XG compris. Sans marque, l'entrée vient d'une version publiée
-  jusqu'au schéma 2.66. Un changement synchronisé sans marque peut pourtant porter une valeur
-  juste, relayée par un pair ancien : « XG Roller » n'y est renommé que si l'analyse prouve son âge
-  (sa date, un code de niveau nu, une équité sans videau que plus rien n'écrit).
+  aurait écrit, noms des niveaux d'XG compris. Une base source ou une entrée de corbeille sans
+  marque est du schéma 2.66 ou d'avant.
+- **Un changement ou un enregistrement JSON sans marque peut porter une valeur juste**, relayée par
+  un pair ancien. Les niveaux et le double d'XG n'y sont refaits que si l'analyse prouve son âge :
+  par une entrée d'XG que plus rien n'écrit (code de niveau nu, équité du double recopiée), ou par
+  sa date, antérieure à la première version publiée qui écrit juste (`rightSince`). Une version
+  ancienne continue d'écrire faux après cette date : plus récente, elle ne prouve rien.
+  `scripts/release.sh` écrit cette date avec cette version ; tant qu'elle est vide, aucune version
+  publiée n'écrit juste et tout ce qui n'a pas de marque est réparé. La CI refuse une version
+  suivante sans elle.
+- **Un doute ne se transmet pas comme une certitude.** Il ne s'enregistre pas (ADR-0007), il se
+  relit : une analyse que la réparation ordinaire changerait encore part sous la marque `unknown`,
+  que personne ne répare ni ne tient pour juste. À la synchronisation, elle prend les valeurs de la
+  même évaluation tenue sans doute de l'autre côté, au lieu de les remplacer. Un « XG Roller » lu
+  juste dans son fichier porte aussi cette marque : elle ne lui retire rien.
 - **Sous PostgreSQL la passe est différée, pas la valeur** : tant qu'elle est due, une analyse plus
   ancienne que la migration est réparée à la lecture, donc avant toute fusion, et une analyse
   écrite est datée au plus tôt de la migration. La passe distingue ainsi ce qu'elle doit de ce qui
@@ -65,6 +76,12 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
   prouve (un refus n'y vaut pas 1), mais la ligne ne garde que trois décimales d'une chance et pas
   la chance après une perte : l'équité serait à 0,01 près au mieux, sous une autre table. Le
   `.bgf` réimporté rend tout ; aucune migration ne s'en charge.
+- D'un pair resté en 0.68.0 après la date de la première version juste, ce qui n'est pas prouvé
+  reste tel que reçu quand le receveur ne tient pas déjà la même évaluation : « XG Roller » peut y
+  être un XG Roller+, « Book » un XG Roller, et l'équité sans videau du double le double de celle
+  sans double au lieu de son prix au score (3 % des analyses
+  de videau d'XG, jusqu'à 1,26 d'écart).
+  Le fichier réimporté les corrige ; mettre le pair à jour en arrête la source.
 - Une analyse de gammonNet synchronisée par un pair ancien est valuée par la table intégrée, sous
   laquelle le receveur la range : le changement ne nomme pas sa table.
 

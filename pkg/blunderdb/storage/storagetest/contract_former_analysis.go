@@ -12,6 +12,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/changeset"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
@@ -19,9 +20,14 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/trash"
 )
 
-// formerPos is a double at 7 away, 5 away, one board per n.
+// formerPos is a double at 7 away, 5 away; n, from 700 to 741 and of last digit
+// 0 or 1, names its board.
 func formerPos(n int) domain.Position {
-	p := provenancePos(n)
+	p := domain.InitializePosition()
+	from := &p.Board.Points[6]
+	to := &p.Board.Points[[]int{2, 3, 4, 5, 7, 9, 10, 11, 14, 15}[n/10%10*2+n%10]]
+	from.Checkers--
+	to.Checkers, to.Color = 1, from.Color
 	p.DecisionType, p.PlayerOnRoll, p.Dice = domain.CubeAction, domain.Black, [2]int{0, 0}
 	p.Score, p.Cube = [2]int{7, 5}, domain.Cube{Owner: domain.None}
 	return p
@@ -93,12 +99,17 @@ func loadFormer(t *testing.T, ctx context.Context, s storage.Storage, scope stri
 // wrote.
 func unstamp(t *testing.T, raw []byte) []byte {
 	t.Helper()
-	stamp := []byte(`"schemaVersion":"` + domain.DatabaseVersion + `"`)
-	if !bytes.Contains(raw, stamp) {
+	found := false
+	for _, version := range []string{domain.DatabaseVersion, former.Unknown} {
+		stamp := []byte(`"schemaVersion":"` + version + `"`)
+		found = found || bytes.Contains(raw, stamp)
+		raw = bytes.ReplaceAll(raw, append([]byte(`,`), stamp...), nil)
+		raw = bytes.ReplaceAll(raw, append(stamp, ','), nil)
+	}
+	if !found {
 		t.Fatalf("no schema stamp in %.200s", raw)
 	}
-	raw = bytes.ReplaceAll(raw, append([]byte(`,`), stamp...), nil)
-	return bytes.ReplaceAll(raw, append(stamp, ','), nil)
+	return raw
 }
 
 // testTrashFormerAnalysis pins what a restore gives back of an analysis deleted
@@ -107,9 +118,9 @@ func unstamp(t *testing.T, raw []byte) []byte {
 func testTrashFormerAnalysis(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
 	ms := s.Matches()
-	restore := func(entryID int64, former bool) {
+	restore := func(entryID int64, earlier bool) {
 		t.Helper()
-		if former {
+		if earlier {
 			e, err := s.Trash().Load(ctx, "", entryID)
 			if err != nil {
 				t.Fatal(err)
@@ -125,14 +136,14 @@ func testTrashFormerAnalysis(t *testing.T, s storage.Storage) {
 			t.Fatal(err)
 		}
 	}
-	for n, former := range []bool{true, false} {
+	for n, earlier := range []bool{true, false} {
 		id := saveFormer(t, ctx, s, "", 700+n)
 		entry, err := trash.Position(ctx, s, "", id)
 		if err != nil {
 			t.Fatal(err)
 		}
-		restore(entry, former)
-		checkUpgraded(t, "position", loadFormer(t, ctx, s, "", id), former)
+		restore(entry, earlier)
+		checkUpgraded(t, "position", loadFormer(t, ctx, s, "", id), earlier)
 
 		posID := saveFormer(t, ctx, s, "", 710+n)
 		matchID, err := ms.Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 7})
@@ -149,8 +160,8 @@ func testTrashFormerAnalysis(t *testing.T, s storage.Storage) {
 		if entry, err = trash.Match(ctx, s, "", matchID); err != nil {
 			t.Fatal(err)
 		}
-		restore(entry, former)
-		checkUpgraded(t, "match", loadFormer(t, ctx, s, "", posID), former)
+		restore(entry, earlier)
+		checkUpgraded(t, "match", loadFormer(t, ctx, s, "", posID), earlier)
 	}
 }
 
@@ -172,12 +183,12 @@ func testJSONFormerAnalysis(t *testing.T, s storage.Storage) {
 	if err := (ingest.JSONExporter{S: s}).Export(ctx, "", &stream, ingest.ExportOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	for _, former := range []bool{false, true} {
+	for _, earlier := range []bool{false, true} {
 		if err := s.Positions().Delete(ctx, "", id); err != nil {
 			t.Fatal(err)
 		}
 		text := stream.Bytes()
-		if former {
+		if earlier {
 			text = unstamp(t, text)
 		}
 		if _, err := (ingest.JSONImporter{S: s}).Import(ctx, "", ingest.Source{Reader: bytes.NewReader(text)}, nil); err != nil {
@@ -189,7 +200,58 @@ func testJSONFormerAnalysis(t *testing.T, s storage.Storage) {
 		if id, found, err = s.Positions().Exists(ctx, "", storage.ZobristOf(&p)); err != nil || !found {
 			t.Fatalf("position absent: %v", err)
 		}
-		checkUpgraded(t, "stream", loadFormer(t, ctx, s, "", id), former)
+		checkUpgraded(t, "stream", loadFormer(t, ctx, s, "", id), earlier)
+	}
+
+	// Once a release writes right values, an old binary may hand one on without
+	// a stamp: XG Roller read from its file, and a double worth twice.
+	late := afterRightRelease(t)
+	p := formerPos(721)
+	bundle, err := json.Marshal(map[string]any{"position": &p, "analysis": lateAnalysis(late, "XG Roller", 1.360)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (ingest.JSONImporter{S: s}).Import(ctx, "", ingest.Source{Reader: bytes.NewReader(bundle)}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if id, _, err = s.Positions().Exists(ctx, "", storage.ZobristOf(&p)); err != nil {
+		t.Fatal(err)
+	}
+	checkCube(t, "relayed stream", loadFormer(t, ctx, s, "", id), "XG Roller", 1.360)
+	stream.Reset()
+	if err := (ingest.JSONExporter{S: s}).Export(ctx, "", &stream, ingest.ExportOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(stream.Bytes(), []byte(`"schemaVersion":"`+former.Unknown+`"`)) {
+		t.Error("what no one can tell is streamed on as right")
+	}
+}
+
+// afterRightRelease sets the first right release in the past, and gives a date
+// after it.
+func afterRightRelease(t *testing.T) time.Time {
+	t.Helper()
+	was := former.RightSince
+	t.Cleanup(func() { former.RightSince = was })
+	former.RightSince = time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+	return former.RightSince.AddDate(0, 1, 0)
+}
+
+// lateAnalysis is an XG analysis at written at, whose level and double are
+// either right or what an earlier release still writes: nothing in it tells.
+func lateAnalysis(at time.Time, level string, double float64) *domain.PositionAnalysis {
+	a := formerAnalysis()
+	a.CreationDate, a.LastModifiedDate, a.AllCubeAnalyses = at, at, nil
+	a.DoublingCubeAnalysis.AnalysisDepth, a.DoublingCubeAnalysis.CubelessDoubleEquity = level, double
+	a.CheckerAnalysis.Moves[0].AnalysisDepth = level
+	return a
+}
+
+func checkCube(t *testing.T, what string, a *domain.PositionAnalysis, level string, double float64) {
+	t.Helper()
+	d, play := a.DoublingCubeAnalysis, a.CheckerAnalysis.Moves[0].AnalysisDepth
+	if d.AnalysisDepth != level || play != level || math.Abs(d.CubelessDoubleEquity-double) > 0.0015 {
+		t.Errorf("%s: %s, play %s, double %v; want %s %v", what, d.AnalysisDepth, play, d.CubelessDoubleEquity, level, double)
 	}
 }
 
@@ -220,7 +282,7 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 			t.Errorf("%s: levels %v", what, depth)
 		}
 	}
-	former := func() int64 {
+	stored := func() int64 {
 		t.Helper()
 		matchID, posID := unevenMatch(t, s)
 		if err := storage.SaveMergedAnalysis(ctx, s.Analyses(), "", posID, unevenAnalysis("XG", "100", "XG Roller", 0)); err != nil {
@@ -235,7 +297,7 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 		}
 	}
 
-	matchID := former()
+	matchID := stored()
 	entry, err := trash.Match(ctx, s, "", matchID)
 	if err != nil {
 		t.Fatal(err)
@@ -264,7 +326,7 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 	check("restored, then a verdict", matchID, posID)
 	drop(matchID)
 
-	matchID = former()
+	matchID = stored()
 	var stream bytes.Buffer
 	if err := (ingest.JSONExporter{S: s}).Export(ctx, "", &stream, ingest.ExportOptions{}); err != nil {
 		t.Fatal(err)
@@ -311,24 +373,91 @@ func CheckChangeSetFormerAnalysis(t *testing.T, pair func(t *testing.T) *ChangeS
 		t.Errorf("sent again: %+v, %v; want nothing applied", rep, err)
 	}
 
-	// A right value is handed on as it is, whatever it looks like: under its
-	// stamp nothing here is a fault.
-	stamped := formerAnalysis()
-	if err := p.a.Analyses().Save(p.ca, p.sa, id, stamped); err != nil {
+	// What a current library holds is handed on as it is, whatever it looks like.
+	other := saveFormer(t, p.ca, p.a, p.sa, 731)
+	if set, err = changeset.Export(p.ca, p.a, p.sa, set.Cursor, 1000); err != nil {
 		t.Fatal(err)
-	}
-	now := time.Now().UTC().Add(time.Millisecond).Format(storage.ChangedAtLayout)
-	if set, err = changeset.Export(p.ca, p.a, p.sa, storage.Cursor{}, 1000); err != nil {
-		t.Fatal(err)
-	}
-	for i := range set.Records {
-		set.Records[i].ChangedAt = now
 	}
 	if _, err := changeset.Import(p.cb, p.b, p.sb, set); err != nil {
 		t.Fatal(err)
 	}
-	checkUpgraded(t, "stamped", loadFormer(t, p.cb, p.b, p.sb, onB), false)
+	checkUpgraded(t, "stamped", loadFormer(t, p.cb, p.b, p.sb, p.onB(other)), false)
 	if rep, err := changeset.Import(p.cb, p.b, p.sb, set); err != nil || rep.Applied != 0 {
 		t.Errorf("stamped, sent again: %+v, %v; want nothing applied", rep, err)
 	}
+	scenarioOldPeerThroughANewOne(p)
+}
+
+// scenarioOldPeerThroughANewOne: a peer still at an earlier release writes wrong
+// values after the first right one is out, and sends them to a, which cannot
+// tell and hands them on to b, migrated, which holds the same evaluation right.
+// b keeps its values, and a takes them.
+func scenarioOldPeerThroughANewOne(p *csPair) {
+	t := p.t
+	t.Helper()
+	late := afterRightRelease(t)
+	pos := formerPos(740)
+	onB, err := p.b.Positions().Save(p.cb, p.sb, &pos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.b.Analyses().Save(p.cb, p.sb, onB, lateAnalysis(late, "XG Roller+", 1.462)); err != nil {
+		t.Fatal(err)
+	}
+	tick()
+	pos = formerPos(740)
+	payload, err := json.Marshal(map[string]any{"position": &pos, "analysis": lateAnalysis(late, "XG Roller", 1.360)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := changeset.Record{Payload: payload, Change: storage.Change{Family: "position", UUID: "ffffffff-ffff-7fff-bfff-ffffffffff40", Op: storage.ChangeCreate,
+		ChangedAt: time.Now().UTC().Format(storage.ChangedAtLayout)}}
+	if _, err := changeset.Import(p.ca, p.a, p.sa, changeset.Set{Records: []changeset.Record{record}}); err != nil {
+		t.Fatal(err)
+	}
+	onA, found, err := p.a.Positions().Exists(p.ca, p.sa, storage.ZobristOf(&pos))
+	if err != nil || !found {
+		t.Fatalf("not received: %v", err)
+	}
+	checkCube(t, "from the old peer", loadFormer(t, p.ca, p.a, p.sa, onA), "XG Roller", 1.360)
+
+	handOn := func(from, to storage.Storage, cf, ct context.Context, sf, st string) {
+		t.Helper()
+		set, err := changeset.Export(cf, from, sf, storage.Cursor{}, 1000)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := changeset.Import(ct, to, st, set); err != nil {
+			t.Fatal(err)
+		}
+	}
+	set, err := changeset.Export(p.ca, p.a, p.sa, storage.Cursor{}, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range set.Records {
+		if r.UUID == record.UUID && !bytes.Contains(r.Payload, []byte(`"schemaVersion":"`+former.Unknown+`"`)) {
+			t.Errorf("handed on as right: %s", r.Payload)
+		}
+	}
+	handOn(p.a, p.b, p.ca, p.cb, p.sa, p.sb)
+	checkCube(t, "through the new one", loadFormer(t, p.cb, p.b, p.sb, onB), "XG Roller+", 1.462)
+
+	// The two now hold one change under two contents: the right one stays.
+	handOn(p.b, p.a, p.cb, p.ca, p.sb, p.sa)
+	checkCube(t, "the tie, on the new one", loadFormer(t, p.ca, p.a, p.sa, onA), "XG Roller+", 1.462)
+
+	// The old peer writes it again, later than anything held.
+	if record.UUID, err = p.b.(storage.ObjectUUIDProvider).ObjectUUIDs().ObjectUUID(p.cb, p.sb, "position", onB); err != nil {
+		t.Fatal(err)
+	}
+	tick()
+	record.Op, record.ChangedAt = storage.ChangeUpdate, time.Now().UTC().Format(storage.ChangedAtLayout)
+	if _, err := changeset.Import(p.cb, p.b, p.sb, changeset.Set{Records: []changeset.Record{record}}); err != nil {
+		t.Fatal(err)
+	}
+	checkCube(t, "straight from the old one", loadFormer(t, p.cb, p.b, p.sb, onB), "XG Roller+", 1.462)
+
+	handOn(p.b, p.a, p.cb, p.ca, p.sb, p.sa)
+	checkCube(t, "back to the new one", loadFormer(t, p.ca, p.a, p.sa, onA), "XG Roller+", 1.462)
 }
