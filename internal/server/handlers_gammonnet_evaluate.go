@@ -22,7 +22,7 @@ type gammonnetEvaluateReq struct {
 	Level string `json:"level,omitempty"`
 	// Ply is the level's depth, 0 to 2.
 	Ply *int `json:"ply,omitempty"`
-	// PruneK is refused: no engine prunes.
+	// PruneK is refused unless 0: no engine prunes.
 	PruneK *int `json:"pruneK,omitempty"`
 	// Candidates bounds the checker plays returned, 1 to 20 (default 5).
 	Candidates int `json:"candidates"`

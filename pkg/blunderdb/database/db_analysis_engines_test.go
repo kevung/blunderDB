@@ -508,6 +508,30 @@ func TestProvisionalEvaluationIsNotSaved(t *testing.T) {
 	}
 }
 
+// A play still at the instant level makes the list provisional wherever it
+// ranks; plays taken to different depths by targeted searches do not.
+func TestPartlyProvisionalMovesAreNotSaved(t *testing.T) {
+	d := newBatchTestDB(t)
+	p := racePosition(6, 19, domain.White)
+	id, err := d.SavePosition(&p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves := func(depths ...string) PositionAnalysis {
+		c := &CheckerAnalysis{}
+		for i, depth := range depths {
+			c.Moves = append(c.Moves, CheckerMove{Index: i, Move: fmt.Sprintf("%d/%d", 13-i, 7-i), AnalysisEngine: analyst.GrebeIdentity.Version, AnalysisDepth: depth})
+		}
+		return PositionAnalysis{CheckerAnalysis: c}
+	}
+	if got, err := d.SaveDisplayedEvaluation(id, moves("Smart", "Quick", "Instant"), 0); err != nil || got != EvaluationProvisional {
+		t.Errorf("one instant play: %q, %v", got, err)
+	}
+	if got, err := d.SaveDisplayedEvaluation(id, moves("Smart", "Quick"), 0); err != nil || got != EvaluationWritten {
+		t.Errorf("mixed depths: %q, %v", got, err)
+	}
+}
+
 // A row two engines share is refreshed only under the table that valued it: one
 // view never ranks equities of two tables.
 func TestStaleSweepKeepsOneTablePerRow(t *testing.T) {

@@ -1010,7 +1010,7 @@
         },
         "noDecision": "Keine Entscheidung",
         "refused": "Bei diesem Stand nicht auswertbar",
-        "refusedRange": "{engine}: Spielstand oder Würfel außer Reichweite",
+        "refusedRange": "{engine}: Match so gut wie entschieden",
         "cubeOpponent": "Gegner besitzt den Doppler",
         "crawford": "Doppler tot (Crawford)",
         "jacoby": "Jacoby",
@@ -4121,7 +4121,8 @@
         "missing": "Ohne Analyse",
         "go": "Analysieren",
         "failed": "Analyse nicht möglich: {error}",
-        "unrolled": "Ohne diesen Rollout"
+        "unrolled": "Ohne diesen Rollout",
+        "rolloutConfirm": "{total} Stellungen rollen, höchstens {depth} Partien je Stellung? Das kann Stunden dauern; Abbrechen behält das Erledigte."
     },
     "calculs": {
         "chipLast": "Letzte Analyse",
@@ -4136,7 +4137,7 @@
         "evaluated": "Analysiert",
         "errors": "Fehler",
         "refused": "Abgelehnt",
-        "refusedRange": "Spielstand oder Würfel",
+        "refusedRange": "Match so gut wie entschieden",
         "builtInMet": "Mit der eingebauten Tabelle",
         "builtInMetNotice": "Fehlen samt Match in der Statistik: die eingebaute Tabelle wieder wählen, dann mit „Auch die einer anderen Quelle“ erneut analysieren.",
         "refusedMixed": "Vermischte Quellen",

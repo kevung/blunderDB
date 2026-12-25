@@ -40,7 +40,7 @@ type gammonnetAnalyzeReq struct {
 	Engine string `json:"engine,omitempty"`
 	// Level is a level of the engine, "1-ply" (Quick) or "2-ply" (Smart, the default), in place of Ply.
 	Level string `json:"level,omitempty"`
-	// Ply is the level's depth, 1 or 2. PruneK is refused: no engine prunes.
+	// Ply is the level's depth, 1 or 2. PruneK is refused unless 0: no engine prunes.
 	Ply        *int `json:"ply,omitempty"`
 	PruneK     *int `json:"pruneK,omitempty"`
 	Candidates int  `json:"candidates"`

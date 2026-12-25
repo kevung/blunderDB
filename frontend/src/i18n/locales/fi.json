@@ -1010,7 +1010,7 @@
         },
         "noDecision": "Ei päätöstä",
         "refused": "Ei arvioitavissa tässä tilanteessa",
-        "refusedRange": "{engine}: tilanne tai kuutio alueen ulkopuolella",
+        "refusedRange": "{engine}: ottelu käytännössä ratkennut",
         "cubeOpponent": "Vastustaja omistaa kuution",
         "crawford": "Kuutio kuollut (Crawford)",
         "jacoby": "Jacoby",
@@ -4121,7 +4121,8 @@
         "missing": "Ilman analyysia",
         "go": "Analysoi",
         "failed": "Analyysi ei onnistu: {error}",
-        "unrolled": "Ilman tätä rolloutia"
+        "unrolled": "Ilman tätä rolloutia",
+        "rolloutConfirm": "Rollataanko {total} asemaa, enintään {depth} peliä kutakin? Tähän voi mennä tunteja; peruutus säilyttää tehdyn."
     },
     "calculs": {
         "chipLast": "Viimeisin analyysi",
@@ -4136,7 +4137,7 @@
         "evaluated": "Analysoitu",
         "errors": "Virheet",
         "refused": "Hylätty",
-        "refusedRange": "Tilanne tai kuutio",
+        "refusedRange": "Ottelu käytännössä ratkennut",
         "builtInMet": "Sisäänrakennetulla taulukolla",
         "builtInMetNotice": "Puuttuvat otteluineen tilastoista: palauta sisäänrakennettu taulukko ja analysoi uudelleen valinnalla ”Myös toisen lähteen analysoimat”.",
         "refusedMixed": "Sekoittuneet lähteet",

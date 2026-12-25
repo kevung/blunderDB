@@ -1010,7 +1010,7 @@
         },
         "noDecision": "Pas de décision",
         "refused": "Non évaluable à ce score",
-        "refusedRange": "{engine} : score ou videau hors de portée",
+        "refusedRange": "{engine} : match presque joué",
         "cubeOpponent": "Videau adverse",
         "crawford": "Videau mort (Crawford)",
         "jacoby": "Jacoby",
@@ -4121,7 +4121,8 @@
         "missing": "Sans analyse",
         "go": "Analyser",
         "failed": "Analyse impossible : {error}",
-        "unrolled": "Sans ce rollout"
+        "unrolled": "Sans ce rollout",
+        "rolloutConfirm": "Rouler {total} positions, {depth} parties au plus chacune ? Cela peut prendre des heures ; annuler garde ce qui est fait."
     },
     "calculs": {
         "chipLast": "Dernière analyse",
@@ -4136,7 +4137,7 @@
         "evaluated": "Analysées",
         "errors": "Erreurs",
         "refused": "Refusées",
-        "refusedRange": "Score ou videau",
+        "refusedRange": "Match presque joué",
         "builtInMet": "Avec la table intégrée",
         "builtInMetNotice": "Hors statistiques, match compris : rétablir la table intégrée, puis relancer avec « Aussi celles d'une autre source ».",
         "refusedMixed": "Sources mêlées",

@@ -476,6 +476,37 @@ describe('EvalPanel — depth and cache', () => {
             expect(badge().classList).not.toContain('provisional');
         });
 
+        test('a play selected while the answer is provisional re-runs the whole position, so that none is saved as final', async () => {
+            const { container } = render(EvalPanel);
+            const button = must(container.querySelector('[data-testid="eval-rerun"]'));
+            const badge = () => must(container.querySelector('.badge-evaluated'));
+            await vi.advanceTimersByTimeAsync(500);
+
+            // Before the search has answered.
+            await fireEvent.click(container.querySelectorAll('tr[data-move]')[1]);
+            expect(button.querySelector('.rerun-count')).toBeNull();
+            await fireEvent.click(button);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(startRerun).toHaveBeenCalledTimes(1);
+
+            // Then stopped, the instant rows still on screen: nothing is on its way any more.
+            expect(badge().classList).toContain('provisional');
+            await fireEvent.click(button);
+            expect(badge().textContent).toBe('Grebe 0-ply (Instant)');
+            expect(badge().classList).not.toContain('provisional');
+            expect(badge().getAttribute('title')).not.toContain('→');
+            expect(get(evalVerdictStore)).toBeNull();
+
+            await fireEvent.click(container.querySelectorAll('tr[data-move]')[2]);
+            await fireEvent.click(button);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(startRerun).toHaveBeenCalledTimes(2);
+            expect(startPlaysEvaluationAtRest).not.toHaveBeenCalled();
+            await answer({ moves: ONE }, startRerun);
+            const saved = must(get(evalVerdictStore)).analysis.checkerAnalysis.moves;
+            expect(new Set(saved.map((/** @type {any} */ m) => m.analysisDepth))).toEqual(new Set(['Quick']));
+        });
+
         test('a score valued with the built-in table in the place of the library one says so', async () => {
             const { container } = await mountAtRest();
             expect(container.querySelector('[data-testid="built-in-table"]')).toBeNull();
@@ -546,7 +577,7 @@ describe('EvalPanel — depth and cache', () => {
             const { container } = render(EvalPanel);
             await vi.advanceTimersByTimeAsync(500);
             await answer({ refused: true, refusalReason: 'range' }, startEvaluationAtRest);
-            expect(container.textContent).toContain('Grebe: score or cube out of range');
+            expect(container.textContent).toContain('Grebe: match all but decided');
         });
 
         test('the board reset icons stay beside the depth selector', async () => {

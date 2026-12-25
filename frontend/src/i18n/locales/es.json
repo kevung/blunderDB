@@ -1010,7 +1010,7 @@
         },
         "noDecision": "Sin decisión",
         "refused": "No evaluable con este marcador",
-        "refusedRange": "{engine}: marcador o cubo fuera de alcance",
+        "refusedRange": "{engine}: match prácticamente decidido",
         "cubeOpponent": "El oponente tiene el cubo",
         "crawford": "Cubo muerto (Crawford)",
         "jacoby": "Jacoby",
@@ -4121,7 +4121,8 @@
         "missing": "Sin análisis",
         "go": "Analizar",
         "failed": "Análisis imposible: {error}",
-        "unrolled": "Sin este rollout"
+        "unrolled": "Sin este rollout",
+        "rolloutConfirm": "¿Rodar {total} posiciones, como máximo {depth} partidas cada una? Puede tardar horas; cancelar conserva lo hecho."
     },
     "calculs": {
         "chipLast": "Último análisis",
@@ -4136,7 +4137,7 @@
         "evaluated": "Analizadas",
         "errors": "Errores",
         "refused": "Rechazadas",
-        "refusedRange": "Marcador o cubo",
+        "refusedRange": "Match prácticamente decidido",
         "builtInMet": "Con la tabla integrada",
         "builtInMetNotice": "Fuera de las estadísticas con su match: restablecer la tabla integrada y volver a analizar con «También las de otra fuente».",
         "refusedMixed": "Fuentes mezcladas",
