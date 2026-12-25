@@ -20,7 +20,7 @@
             { part: 'evaluated', label: 'calculs.evaluated', n: detail.evaluated },
             // The default engine declined them all: the engine named already is gammonNet.
             { part: 'recourse', label: 'calculs.recourse', n: suppliedAll ? 0 : detail.recourse, reason: true },
-            { part: 'built-in-met', label: 'calculs.builtInMet', n: detail.builtInMet, reason: true },
+            { part: 'built-in-met', label: 'calculs.builtInMet', n: detail.builtInMet ?? 0, reason: true },
             { part: 'errors', label: 'calculs.errors', n: detail.errors },
             { part: 'refused', label: 'calculs.refused', n: detail.refused },
             { part: 'refused-beaver', label: 'calculs.refusedBeaver', n: detail.refusedBeaver, reason: true },
@@ -42,7 +42,7 @@
             <CountLink label={formatNumber(p.n)} testid="job-part-{p.part}" onclick={() => openAnalysisPart(job, p.part, [label, $t(p.label)].filter(Boolean).join(' · '))} />
         </span>
     {/each}
-    {#if detail.builtInMet > 0}
+    {#if (detail.builtInMet ?? 0) > 0}
         <span class="reason" data-testid="job-built-in-met">{$t('calculs.builtInMetNotice')}</span>
     {/if}
     {#if detail.failed > 0 && detail.failedReason}
