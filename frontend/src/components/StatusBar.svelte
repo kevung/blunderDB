@@ -451,11 +451,11 @@
             {$matchContextStore.movePositions[$matchContextStore.currentIndex]?.game_number || 1}/{lastGameNumber}
         </span>
     {:else}
-        <!-- The position on the board, carried from its counter onto another library group. -->
+        <!-- The position on the board, carried from its counter onto another library group; the id is there only once a position is, as the drag needs one. -->
         <span
             class="position-info"
             data-testid="position-counter"
-            data-position-id={$boardPositionStore?.id ?? undefined}
+            data-position-id={$boardPositionStore?.id || undefined}
             title={$t('transfer.dragPosition')}
             use:libraryDrag={() => ($boardPositionStore?.id ? { group: $activeGroupId, kind: 'position', id: $boardPositionStore.id, label: `#${$boardPositionStore.id}` } : null)}
         >
