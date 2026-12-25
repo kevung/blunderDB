@@ -131,14 +131,12 @@
         "enginePrior": "A priori del motor",
         "enginePriorTitle": "Asistente de transcripción",
         "gammonnetAnalysisPlyNote": "Lo que el lote de análisis tras la importación escribe en el Análisis de una posición.",
-        "gammonnetPly": "{n}-ply",
-        "gammonnetPruneK": "Poda (gammonNet, k)",
         "gammonnetCandidates": "Movimientos candidatos mostrados",
         "gammonnetAutoAnalyze": "Analizar automáticamente tras importar",
         "gammonnetAutoAnalyzeNote": "Tras importar una partida sin análisis, ejecuta en segundo plano un análisis acotado y cancelable de las posiciones aún sin análisis.",
         "metCurrent": "Tabla de equidad de partido (MET) de la base",
         "metImport": "Importar una MET .xml…",
-        "metNote": "gammonNet valora los marcadores de partido con esta tabla, y cada análisis que calcula la registra. Un análisis a un marcador de partido calculado con otra tabla se marca «MET distinta» y queda fuera de las estadísticas. Cambiar de tabla no reescribe ningún análisis. Solo se leen tablas gnubg explícitas.",
+        "metNote": "Grebe valora todo marcador de partido con Kazaross-XG2, la tabla integrada. Un análisis a un marcador de partido calculado con otra tabla se marca «MET distinta» y queda fuera de las estadísticas. Cambiar de tabla no reescribe ningún análisis. Solo se leen tablas gnubg explícitas.",
         "metImported": "Tabla importada: {name}",
         "metAlreadyHeld": "Tabla ya presente: {name}",
         "metBuiltInImported": "Este archivo es Kazaross-XG2, la tabla integrada: no se ha añadido nada.",
@@ -195,7 +193,8 @@
         "boardLabels_both": "ambos",
         "arkidOpenSheet": "Abrir la ficha",
         "srsTitle": "Repaso espaciado",
-        "srsDefaultsHint": "Valores por defecto de todos los mazos; un mazo puede sobrescribir cada ajuste."
+        "srsDefaultsHint": "Valores por defecto de todos los mazos; un mazo puede sobrescribir cada ajuste.",
+        "engineNotice": "Grebe sustituye a gammonNet. Visualización: {display}. Análisis: {analysis}."
     },
     "toolbar": {
         "importDocument": "Importar un documento…",
@@ -1011,9 +1010,7 @@
         },
         "noDecision": "Sin decisión",
         "refused": "No evaluable con este marcador",
-        "refusedBeaver": "{engine} no evalúa el beaver: elegir gammonNet",
-        "refusedMet": "{engine}: solo Kazaross-XG2, elegir gammonNet",
-        "refusedRange": "{engine}: marcador o cubo fuera de alcance, elegir gammonNet",
+        "refusedRange": "{engine}: marcador o cubo fuera de alcance",
         "cubeOpponent": "El oponente tiene el cubo",
         "crawford": "Cubo muerto (Crawford)",
         "jacoby": "Jacoby",
@@ -1135,7 +1132,6 @@
             "evaluated": "evaluado",
             "exactTooltip": "Leído de la base two-sided: exacto hasta {n} fichas por jugador.",
             "estimatedTooltip": "Estimado por convolución de las distribuciones one-sided + corrección calibrada; p99 = {p99} %.",
-            "evaluatedTooltip": "Jugado por la búsqueda de gammonNet (modelo de cubo Janowski) — no una consulta; concordancia de veredicto con la tabla exacta: 93,4 %.",
             "downloadHint": "Un veredicto de cubo exacto hasta 11 fichas por jugador requiere la base descargable (1,2 GB).",
             "openConfig": "Ver los parámetros de configuración",
             "exactAndEvaluated": "exacto (victoria) · evaluado (cubo)",
@@ -1169,15 +1165,15 @@
         "inactive": "El panel Eval está inactivo. Edita el tablero para evaluar la posición.",
         "batchDone": "{engine}: {evaluated} analizada(s), {refused} rechazada(s), {failed} fallida(s)",
         "batchDoneBuiltInMet": "{engine}: {evaluated} analizada(s), {refused} rechazada(s), {failed} fallida(s). Tabla de equidad integrada usada en {builtInMet} posición(es), fuera de las estadísticas con su match. Restablecer la tabla integrada y volver a analizar con «También las de otra fuente».",
-        "batchDoneRefused": "{engine}: {evaluated} analizada(s), {refused} rechazada(s), {failed} fallida(s). gammonNet evalúa: beaver {refusedBeaver}, tabla de equity {refusedTable}, marcador o cubo {refusedRange}",
-        "batchDoneRecourse": "{engine}: {evaluated} analizada(s), {recourse} de ellas por gammonNet, {refused} rechazada(s), {failed} fallida(s)",
         "batchFailed": "{engine}: análisis no realizado — {error}",
         "baseline": "Antes de la tirada",
         "depthSelect": "Motor y nivel para esta posición",
         "rerun": "Reevaluar la posición a esta profundidad",
         "rerunPlays": "Reevaluar las {n} jugadas seleccionadas a esta profundidad",
         "rerunStop": "Detener (Esc)",
-        "baselineTooltip": "Valores antes de la tirada, en el eje de la lista — una referencia, no una jugada candidata. La diferencia con esta fila es la suerte de la tirada, no el mérito de una jugada."
+        "baselineTooltip": "Valores antes de la tirada, en el eje de la lista — una referencia, no una jugada candidata. La diferencia con esta fila es la suerte de la tirada, no el mérito de una jugada.",
+        "builtInMet": "tabla integrada",
+        "builtInMetHint": "Marcador valorado con Kazaross-XG2, no con la tabla de la base"
     },
     "searchHistory": {
         "enterFilterName": "Introduce un nombre para el filtro",
@@ -4085,7 +4081,8 @@
             },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
-            "error": "Error"
+            "error": "Error",
+            "searched": "Valor de una búsqueda, no de la tabla exacta de salida"
         },
         "verdict": {
             "short": {
@@ -4123,7 +4120,8 @@
         "others": "También las de otra fuente",
         "missing": "Sin análisis",
         "go": "Analizar",
-        "failed": "Análisis imposible: {error}"
+        "failed": "Análisis imposible: {error}",
+        "unrolled": "Sin este rollout"
     },
     "calculs": {
         "chipLast": "Último análisis",
@@ -4136,11 +4134,8 @@
         "chipInterrupted": "Análisis por reanudar: {n}",
         "restart": "Relanzar",
         "evaluated": "Analizadas",
-        "recourse": "Por gammonNet",
         "errors": "Errores",
         "refused": "Rechazadas",
-        "refusedBeaver": "Beaver",
-        "refusedTable": "Tabla de equidad",
         "refusedRange": "Marcador o cubo",
         "builtInMet": "Con la tabla integrada",
         "builtInMetNotice": "Fuera de las estadísticas con su match: restablecer la tabla integrada y volver a analizar con «También las de otra fuente».",

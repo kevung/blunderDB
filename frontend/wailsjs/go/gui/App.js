@@ -182,10 +182,6 @@ export function EvaluateInstantly(arg1, arg2) {
   return window['go']['gui']['App']['EvaluateInstantly'](arg1, arg2);
 }
 
-export function EvaluatePositionImmediate(arg1, arg2, arg3) {
-  return window['go']['gui']['App']['EvaluatePositionImmediate'](arg1, arg2, arg3);
-}
-
 export function ExportIssuerIdentity(arg1) {
   return window['go']['gui']['App']['ExportIssuerIdentity'](arg1);
 }

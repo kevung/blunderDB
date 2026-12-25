@@ -10,7 +10,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
-// The live panel evaluates with a second engine, alternately with gammonNet:
+// The live panel evaluates with a second engine, alternately with Grebe:
 // the shared evaluator is never the wrong engine's, and an engine that adds
 // nothing for the panel still gives its verdict.
 func TestSecondEngineInTheLivePanel(t *testing.T) {
@@ -29,9 +29,9 @@ func TestSecondEngineInTheLivePanel(t *testing.T) {
 		if got.PreRoll != nil || got.Race != nil {
 			t.Errorf("%s: facts nobody gave: %+v", level, got)
 		}
-		ours, err := a.evaluateGammonNet(pos, 2, 0, 0)
-		if err != nil || ours.Cube == nil || ours.Cube.AnalysisEngine != gammonNetEngineVersion {
-			t.Errorf("gammonNet after %s: %+v, %v", level, ours, err)
+		ours, err := a.evaluateLive(context.Background(), pos, analyst.Settings{Engine: "Grebe", Level: "Quick"})
+		if err != nil || ours.Cube == nil || ours.Cube.AnalysisEngine != analyst.GrebeIdentity.Version {
+			t.Errorf("Grebe after %s: %+v, %v", level, ours, err)
 		}
 	}
 	plays, err := a.evaluatePlaysLive(context.Background(), pos, analyst.Settings{Engine: analysttest.Name, Level: "Smart"}, []string{"6/5"})
@@ -142,8 +142,7 @@ func TestRefinedEvaluation(t *testing.T) {
 	}
 }
 
-// The search at rest runs at the depth asked, on gammonNet: the detail of a map
-// cell waits for its "done". A retired engine sent as a choice ends in an error.
+// The search at rest runs at the level asked. A retired engine sent as a choice ends in an error.
 func TestEvaluationAtRestAnswers(t *testing.T) {
 	a := &App{}
 	type event struct {

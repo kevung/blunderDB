@@ -15,6 +15,7 @@
     import { plyOf } from '../utils/depthLabel.js';
     import { logger } from '../utils/logger.js';
     import { nextMapTag } from '../utils/mapTag.js';
+    import BuiltInTableBadge from './BuiltInTableBadge.svelte';
     import ScoreCellDetail from './ScoreCellDetail.svelte';
     import { t } from '../i18n';
 
@@ -38,6 +39,7 @@
     let matchLength = $derived($mapMatchLengthStore ?? configured);
     let cells = $state(/** @type {Array<any>} */ ([]));
     let decision = $state(/** @type {string} */ (''));
+    let builtInMet = $state(false);
     let error = $state('');
     let targetPly = $state(MAX_PLY);
     let focus = $state(/** @type {string | null} */ (null));
@@ -62,6 +64,7 @@
         const mine = (tag = nextMapTag());
         cells = Array(matchLength * matchLength).fill(null);
         decision = '';
+        builtInMet = false;
         error = '';
         focus = null;
         detail = null;
@@ -112,11 +115,13 @@
             EventsOn('gammonnet-scoremap:cell', (e) => {
                 if (e?.tag !== tag) return;
                 cells[e.index] = e.cell;
+                builtInMet = !!e.builtInMet;
             }),
             EventsOn('gammonnet-scoremap:done', (e) => {
                 if (e?.tag !== tag) return;
                 decision = e.map?.decision ?? '';
                 cells = e.map?.cells ?? cells;
+                builtInMet = !!e.map?.builtInMet;
             }),
             EventsOn('gammonnet-scoremap:cancelled', () => {}),
             EventsOn('gammonnet-scoremap:error', (e) => {
@@ -217,6 +222,7 @@
                 {/each}
             </select>
         </label>
+        {#if builtInMet}<BuiltInTableBadge />{/if}
         <span class="progress" aria-live="polite">{$t('maps.scores.progress', { ply: targetPly, n: refined, total: matchLength * matchLength })}</span>
     </div>
 
@@ -246,13 +252,14 @@
                                             class:here={isHere(cell)}
                                             class:pending={cell.ply < targetPly}
                                             class:dim={dimmed(cell)}
+                                            class:searched={cell.searched}
                                             style={slotStyle(cell)}
                                             onmouseenter={() => hover(cell)}
                                             onmouseleave={() => hover(null)}
                                             onfocus={() => hover(cell)}
                                             onblur={() => hover(null)}
                                             onclick={() => (detail = cell)}
-                                            title={`${cell.awayOnRoll}-${cell.awayOpponent}${cell.crawford ? ' ' + $t('maps.scores.crawford') : ''}${refusal(cell) ? ' — ' + refusal(cell) : ''}`}
+                                            title={`${cell.awayOnRoll}-${cell.awayOpponent}${cell.crawford ? ' ' + $t('maps.scores.crawford') : ''}${refusal(cell) ? ' — ' + refusal(cell) : ''}${cell.searched ? ' — ' + $t('maps.scores.searched') : ''}`}
                                         >
                                             <span class="glyph">{close(cell) && !cell.refused ? '≈ ' : ''}{glyph(cell)}</span>
                                             {#if kind === 'checker' && !cell.refused}
@@ -303,6 +310,7 @@
                                 ✕
                             </button>
                         </div>
+                        {#if detail.searched}<div class="reason">{$t('maps.scores.searched')}</div>{/if}
                         {#if detail.refused}
                             <div>{$t('maps.scores.refused')}</div>
                             {#if refusal(detail)}<div class="reason">{refusal(detail)}</div>{/if}
@@ -372,6 +380,7 @@
         font-weight: 400;
     }
     .cell {
+        position: relative;
         font-size: var(--font-size-small);
         width: 44px;
         height: 38px;
@@ -397,6 +406,18 @@
         border: 2px solid var(--color-text);
         outline: 2px solid var(--color-text);
         outline-offset: 1px;
+    }
+    /* A dot in the corner: the value of a search where an exact table exists. */
+    .cell.searched::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.6;
     }
     .cell.dim {
         opacity: 0.3;

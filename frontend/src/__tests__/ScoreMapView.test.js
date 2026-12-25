@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { evalCache } from '../services/evalCache.js';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
@@ -43,6 +44,7 @@ function cells(n) {
 
 describe('ScoreMapView', () => {
     beforeEach(() => {
+        evalCache.clear();
         vi.clearAllMocks();
         mapMatchLengthStore.set(null);
         evalViewStore.set('scores');
@@ -86,7 +88,7 @@ describe('ScoreMapView', () => {
         move,
         equity,
         equityError: 0,
-        analysisDepth: '0-ply',
+        analysisDepth: 'Smart',
         analysisEngine: 'Grebe',
         playerWinChance: 0.5,
         playerGammonChance: 0.1,
@@ -154,6 +156,18 @@ describe('ScoreMapView', () => {
         await openCell(container, 4);
         await vi.waitFor(() => expect(getByText('done/second')).toBeTruthy());
         expect(app.StartRefinedEvaluation).toHaveBeenCalledTimes(3);
+    });
+
+    test('the built-in table and the cells a search answered in the place of an exact table are marked', async () => {
+        const { container, queryByTestId, getByTestId } = render(ScoreMapView, { active: true });
+        await vi.waitFor(() => expect(app.StartScoreMap).toHaveBeenCalled());
+        const tag = must(app.StartScoreMap.mock.calls.at(-1))[3];
+        expect(queryByTestId('built-in-table')).toBeNull();
+        cells(3).forEach((cell, index) => handlers['gammonnet-scoremap:cell']({ tag, index, builtInMet: true, cell: { ...cell, searched: index === 2 } }));
+        await vi.waitFor(() => expect(getByTestId('built-in-table')).toBeTruthy());
+        const marked = container.querySelectorAll('.cell.searched');
+        expect(marked).toHaveLength(1);
+        expect(marked[0].getAttribute('title')).toContain('exact bearoff table');
     });
 
     test('a refusal is shown, not a grid', async () => {

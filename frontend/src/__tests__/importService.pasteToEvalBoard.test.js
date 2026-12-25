@@ -14,7 +14,7 @@ const SaveIndividualPosition = vi.fn();
 const ClipboardGetText = vi.fn();
 const ParsePositionText = vi.fn();
 
-const GetAnalysisSettings = vi.fn(() => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }));
+const GetAnalysisSettings = vi.fn(() => Promise.resolve({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10 }));
 const CountPositionsWithoutAnalysis = vi.fn(() => Promise.resolve(0));
 const GetGammonNetAutoAnalyze = vi.fn(() => Promise.resolve(false));
 

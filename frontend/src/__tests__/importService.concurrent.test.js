@@ -31,7 +31,7 @@ const CommitImportDatabase = vi.fn(
 
 const CancelLibraryImport = vi.fn(async () => {});
 const GetGammonNetAutoAnalyze = vi.fn(async () => true);
-const GetAnalysisSettings = vi.fn(async () => ({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }));
+const GetAnalysisSettings = vi.fn(async () => ({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10 }));
 
 const setStatusBarMessage = vi.fn();
 
@@ -75,7 +75,7 @@ describe('one file import at a time, attached to its group', () => {
         finishA();
         await first;
         // A's end analyses A, never B: no backlog count on the library on screen.
-        expect(QueueEngineBatchIn).toHaveBeenCalledWith(1, { engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
+        expect(QueueEngineBatchIn).toHaveBeenCalledWith(1, { engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 0 });
         expect(CountPositionsWithoutAnalysis).not.toHaveBeenCalled();
         expect(get(groupActivityStore).get(1)).toEqual({
             state: 'done',

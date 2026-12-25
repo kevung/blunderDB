@@ -104,7 +104,7 @@ test('galerie de captures panneau par panneau', async ({ page }) => {
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await capture('analysis');
 
-    // 3. Panneau Eval — même position (dés posés) : évaluation gammonNet.
+    // 3. Panneau Eval — même position (dés posés) : évaluation de Grebe.
     // Cliquer l'onglet Eval directement ouvre le panneau sur un plateau vierge
     // (defaultEvalPosition) : c'est le clic droit sur le plateau, « Evaluate
     // this position » (Board.svelte → sendPositionToEval), qui y envoie la

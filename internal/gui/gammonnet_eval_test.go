@@ -5,17 +5,13 @@ import (
 	"math"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/bearoffgen/bearofftest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
-
-// gammonNetEngineVersion is the label the batch stores too.
-const gammonNetEngineVersion = gammonnet.EngineVersion
 
 // racePosition puts every checker of each colour on one point — enough
 // structure for a legal 0-ply search without needing the full opening board.
@@ -30,12 +26,12 @@ func racePosition(whitePoint, blackPoint int, dice [2]int, onRoll int) domain.Po
 	return p
 }
 
-func TestEvaluateGammonNetMovesCarriesNotationAndDepthLabel(t *testing.T) {
+func TestLiveEvaluationMovesCarriesNotationAndDepthLabel(t *testing.T) {
 	pos := racePosition(24, 1, [2]int{6, 5}, domain.White)
 
-	result, err := (&App{}).evaluateGammonNet(pos, 0, 0, 0)
+	result, err := (&App{}).EvaluateInstantly(pos, 0)
 	if err != nil {
-		t.Fatalf("evaluateGammonNet: %v", err)
+		t.Fatalf("EvaluateInstantly: %v", err)
 	}
 	if len(result.Moves) == 0 {
 		t.Fatal("expected candidate moves for a position with dice set")
@@ -44,11 +40,11 @@ func TestEvaluateGammonNetMovesCarriesNotationAndDepthLabel(t *testing.T) {
 		t.Error("dice were set: no cube decision should be returned")
 	}
 	for _, m := range result.Moves {
-		if m.AnalysisDepth != "0-ply" {
-			t.Errorf("move %q: AnalysisDepth = %q, want %q (the depth that actually ran)", m.Move, m.AnalysisDepth, "0-ply")
+		if m.AnalysisDepth != "Instant" {
+			t.Errorf("move %q: AnalysisDepth = %q, want %q (the depth that actually ran)", m.Move, m.AnalysisDepth, "Instant")
 		}
-		if m.AnalysisEngine != gammonNetEngineVersion {
-			t.Errorf("move %q: AnalysisEngine = %q, want %q", m.Move, m.AnalysisEngine, gammonNetEngineVersion)
+		if m.AnalysisEngine != analyst.GrebeIdentity.Version {
+			t.Errorf("move %q: AnalysisEngine = %q, want %q", m.Move, m.AnalysisEngine, analyst.GrebeIdentity.Version)
 		}
 		if strings.TrimSpace(m.Move) == "" {
 			t.Errorf("candidate %d has no notation — did it fail to match any domain.LegalMoves play?", m.Index)
@@ -56,12 +52,12 @@ func TestEvaluateGammonNetMovesCarriesNotationAndDepthLabel(t *testing.T) {
 	}
 }
 
-func TestEvaluateGammonNetCubeDecisionMoneyNoDice(t *testing.T) {
+func TestLiveEvaluationCubeDecisionMoneyNoDice(t *testing.T) {
 	pos := racePosition(6, 19, [2]int{0, 0}, domain.White)
 
-	result, err := (&App{}).evaluateGammonNet(pos, 0, 0, 0)
+	result, err := (&App{}).EvaluateInstantly(pos, 0)
 	if err != nil {
-		t.Fatalf("evaluateGammonNet: %v", err)
+		t.Fatalf("EvaluateInstantly: %v", err)
 	}
 	if result.Moves != nil {
 		t.Error("no dice were set: no candidate moves should be returned")
@@ -69,32 +65,16 @@ func TestEvaluateGammonNetCubeDecisionMoneyNoDice(t *testing.T) {
 	if result.Cube == nil {
 		t.Fatal("expected a cube decision for a position with no dice set")
 	}
-	if result.Cube.AnalysisDepth != "0-ply" {
-		t.Errorf("AnalysisDepth = %q, want %q", result.Cube.AnalysisDepth, "0-ply")
+	if result.Cube.AnalysisDepth != "Instant" {
+		t.Errorf("AnalysisDepth = %q, want %q", result.Cube.AnalysisDepth, "Instant")
 	}
-	if result.Cube.AnalysisEngine != gammonNetEngineVersion {
-		t.Errorf("AnalysisEngine = %q, want %q", result.Cube.AnalysisEngine, gammonNetEngineVersion)
+	if result.Cube.AnalysisEngine != analyst.GrebeIdentity.Version {
+		t.Errorf("AnalysisEngine = %q, want %q", result.Cube.AnalysisEngine, analyst.GrebeIdentity.Version)
 	}
 	switch result.Cube.BestCubeAction {
 	case "No Double", "Double, Take", "Double, Pass":
 	default:
 		t.Errorf("BestCubeAction = %q, not one of the three the frontend understands", result.Cube.BestCubeAction)
-	}
-}
-
-func TestEvaluateGammonNetDepthLabelReflectsWhatRan(t *testing.T) {
-	pos := racePosition(24, 1, [2]int{6, 5}, domain.White)
-
-	// A ply past MaxPly clamps and the label names what ran. pruneK=1,
-	// candidates=1 keep it cheap under the race detector.
-	result, err := (&App{}).evaluateGammonNet(pos, 99, 1, 1)
-	if err != nil {
-		t.Fatalf("evaluateGammonNet: %v", err)
-	}
-	for _, m := range result.Moves {
-		if m.AnalysisDepth == "99-ply" {
-			t.Fatalf("AnalysisDepth reports the requested depth (99-ply), not the depth that ran")
-		}
 	}
 }
 
@@ -117,7 +97,7 @@ func isolateRaceSources(t *testing.T) {
 // The three race regimes as the panel receives them (ADR-0012, ADR-0017
 // decision 4): exact at money leaves Race nil; an estimate, or exact at a
 // match score, is replaced by the evaluated regime.
-func TestEvaluateGammonNetRaceRegimes(t *testing.T) {
+func TestLiveEvaluationRaceRegimes(t *testing.T) {
 	isolateRaceSources(t)
 
 	inside := func(score [2]int) domain.Position {
@@ -160,9 +140,9 @@ func TestEvaluateGammonNetRaceRegimes(t *testing.T) {
 				t.Errorf("an exact lookup without its table or verdict: %+v", fast.Race)
 			}
 
-			result, err := (&App{}).evaluateGammonNet(c.pos, 0, 0, 0)
+			result, err := (&App{}).EvaluateInstantly(c.pos, 0)
 			if err != nil {
-				t.Fatalf("evaluateGammonNet: %v", err)
+				t.Fatalf("EvaluateInstantly: %v", err)
 			}
 			if result.Refused {
 				t.Fatal("refused a position the engine evaluates")
@@ -182,7 +162,7 @@ func TestEvaluateGammonNetRaceRegimes(t *testing.T) {
 			if result.Race.Money == nil || result.Race.Money.Verdict == "" {
 				t.Errorf("evaluated regime without a verdict: %+v", result.Race)
 			}
-			if result.Race.Depth != "0-ply" {
+			if result.Race.Depth != "Instant" {
 				t.Errorf("Depth %q, want the depth that ran", result.Race.Depth)
 			}
 			// In a symmetric bear-off both agree the roller is favourite.
@@ -194,13 +174,13 @@ func TestEvaluateGammonNetRaceRegimes(t *testing.T) {
 }
 
 // A score past the MET horizon comes back as Refused alone (ADR-0019 rule 4).
-func TestEvaluateGammonNetRefusesBeyondTheHorizon(t *testing.T) {
+func TestLiveEvaluationRefusesBeyondTheHorizon(t *testing.T) {
 	isolateRaceSources(t)
 	for _, dice := range [][2]int{{0, 0}, {6, 5}} {
 		pos := racePosition(24, 1, dice, domain.White)
 		pos.Score = [2]int{65, 65}
 
-		result, err := (&App{}).evaluateGammonNet(pos, 0, 0, 0)
+		result, err := (&App{}).EvaluateInstantly(pos, 0)
 		if err != nil {
 			t.Fatalf("dice %v: a refusal must be data, got an error: %v", dice, err)
 		}
@@ -213,16 +193,15 @@ func TestEvaluateGammonNetRefusesBeyondTheHorizon(t *testing.T) {
 	}
 }
 
-// TestEvaluateGammonNetRaceMatchesCubeAtMatchScore: the race regime and the
-// Cube branch both use gammonnet.ConfigForPosition (ADR-0023), so their
-// equities at a match score are bit-identical.
-func TestEvaluateGammonNetRaceMatchesCubeAtMatchScore(t *testing.T) {
+// TestLiveEvaluationRaceMatchesCubeAtMatchScore: the race regime is
+// read off the cube verdict, so their equities at a match score are bit-identical.
+func TestLiveEvaluationRaceMatchesCubeAtMatchScore(t *testing.T) {
 	pos := racePosition(24, 1, [2]int{0, 0}, domain.White)
 	pos.Score = [2]int{5, 7} // White 5-away, Black 7-away — not Crawford, well within the MET horizon
 
-	result, err := (&App{}).evaluateGammonNet(pos, 0, 0, 0)
+	result, err := (&App{}).EvaluateInstantly(pos, 0)
 	if err != nil {
-		t.Fatalf("evaluateGammonNet: %v", err)
+		t.Fatalf("EvaluateInstantly: %v", err)
 	}
 	if result.Cube == nil {
 		t.Fatal("expected a cube decision — no dice are set on the board")
@@ -234,7 +213,7 @@ func TestEvaluateGammonNetRaceMatchesCubeAtMatchScore(t *testing.T) {
 	const tol = 1e-9
 	cube, money := result.Cube, result.Race.Money
 	if diff := math.Abs(cube.CubefulNoDoubleEquity - money.NoDouble); diff > tol {
-		t.Errorf("NoDouble disagrees between Cube (%.9f) and Race.Money (%.9f), diff %.2e — evaluateRaceRegime is not reading pos's own match/cube configuration", cube.CubefulNoDoubleEquity, money.NoDouble, diff)
+		t.Errorf("NoDouble disagrees between Cube (%.9f) and Race.Money (%.9f), diff %.2e", cube.CubefulNoDoubleEquity, money.NoDouble, diff)
 	}
 	if diff := math.Abs(cube.CubefulDoubleTakeEquity - money.DoubleTake); diff > tol {
 		t.Errorf("DoubleTake disagrees between Cube (%.9f) and Race.Money (%.9f), diff %.2e", cube.CubefulDoubleTakeEquity, money.DoubleTake, diff)
@@ -276,27 +255,20 @@ func TestEvaluationAtRestEndClearsOnlyItsOwn(t *testing.T) {
 	}
 }
 
-// TestEvaluateGammonNetCtxStopsDeepSearch: a superseded display search stops
-// inside the search instead of holding the shared searcher to its end.
-func TestEvaluateGammonNetCtxStopsDeepSearch(t *testing.T) {
-	if testing.Short() {
-		t.Skip("deep search")
-	}
-	pos, err := domain.DecodeXGID("XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10")
-	if err != nil {
-		t.Fatalf("DecodeXGID: %v", err)
-	}
-	pos.Dice = [2]int{0, 0}
+// A superseded display search stops inside the search instead of holding the
+// shared evaluator to its end.
+func TestLiveEvaluationStopsWithItsContext(t *testing.T) {
+	pos := domain.InitializePosition()
+	pos.Dice = [2]int{}
 	a := &App{}
-	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
-	defer cancel()
-	start := time.Now()
-	_, err = a.evaluateGammonNetCtx(ctx, pos, 4, 0, 0)
-	if !cores.IsCanceled(err) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	smart := analyst.Settings{Engine: "Grebe", Level: "Smart"}
+	if _, err := a.evaluateLive(ctx, pos, smart); !cores.IsCanceled(err) {
 		t.Fatalf("err = %v, want a cancelled search", err)
 	}
-	if elapsed := time.Since(start); elapsed > 2*time.Second {
-		t.Fatalf("cancelled 4-ply evaluation returned after %v", elapsed)
+	if got, err := a.evaluateLive(context.Background(), pos, smart); err != nil || got.Cube == nil {
+		t.Fatalf("the evaluator after a cancelled search: %+v, %v", got, err)
 	}
 }
 

@@ -19,7 +19,7 @@
     let others = $state(false);
     let readOnly = $state(false);
     let busy = $state(false);
-    /** The positions without any analysis, null while they are read. */
+    /** The positions without any analysis, or without the rollout asked for, null while they are read. */
     let missing = $state.raw(/** @type {number[] | null} */ (null));
     /** Those only another source analysed, null until they are read. */
     let beside = $state.raw(/** @type {number[] | null} */ (null));
@@ -28,9 +28,10 @@
     let touched = false;
     let goButton = $state(/** @type {HTMLButtonElement | undefined} */ (undefined));
 
-    const ids = $derived(missing && (!others ? missing : beside && [...missing, ...beside]));
+    const rollout = $derived(settings?.rollout ?? '');
+    const ids = $derived(missing && (!others || rollout ? missing : beside && [...missing, ...beside]));
     const ready = $derived(!!ids?.length && !busy && !readOnly);
-    // The counts depend on the engine, never on its level.
+    // The counts depend on the engine or on the rollout, never on a level.
     const engine = $derived(settings?.engine ?? '');
 
     $effect(() => {
@@ -76,10 +77,11 @@
     const known = $derived(!!engine);
     $effect(() => {
         missing = null;
+        void rollout;
         if (known) return read(false, (list) => (missing = list));
     });
 
-    const wantBeside = $derived(!!offered && (others || !isLibrary(offered.reach)));
+    const wantBeside = $derived(!!offered && !rollout && (others || !isLibrary(offered.reach)));
     $effect(() => {
         beside = null;
         if (!engine || !missing || !wantBeside) return;
@@ -161,20 +163,24 @@
                 {engines}
                 named
                 batch
+                rollouts
+                {rollout}
                 engine={settings?.engine ?? ''}
                 level={settings?.level ?? ''}
                 data-testid="analyze-engine"
                 onchange={(choice) => (settings = choose(settings, choice))}
             />
         </label>
-        <p class="line" aria-live="polite">{$t('analyze.missing')} {@render count(missing, 'analyze-count')}</p>
-        <div class="line">
-            <label class="line">
-                <input type="checkbox" bind:checked={others} data-testid="analyze-others" />
-                {$t('analyze.others')}
-            </label>
-            {#if wantBeside}{@render count(beside, 'analyze-beside')}{/if}
-        </div>
+        <p class="line" aria-live="polite">{$t(rollout ? 'analyze.unrolled' : 'analyze.missing')} {@render count(missing, 'analyze-count')}</p>
+        {#if !rollout}
+            <div class="line">
+                <label class="line">
+                    <input type="checkbox" bind:checked={others} data-testid="analyze-others" />
+                    {$t('analyze.others')}
+                </label>
+                {#if wantBeside}{@render count(beside, 'analyze-beside')}{/if}
+            </div>
+        {/if}
         {#if seconds !== null}<p class="line time" data-testid="analyze-time">≈ {roughDuration(seconds)}</p>{/if}
     </div>
     {#snippet footer()}

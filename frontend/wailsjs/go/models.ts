@@ -5211,6 +5211,7 @@ export namespace gui {
 	export class AnalysisDetail {
 	    engine: string;
 	    level: string;
+	    rollout?: string;
 	    cover: string;
 	    reach: string;
 	    reachCount: number;
@@ -5238,6 +5239,7 @@ export namespace gui {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.engine = source["engine"];
 	        this.level = source["level"];
+	        this.rollout = source["rollout"];
 	        this.cover = source["cover"];
 	        this.reach = source["reach"];
 	        this.reachCount = source["reachCount"];
@@ -5318,6 +5320,7 @@ export namespace gui {
 	    scope: batch.Scope;
 	    settings: analyst.Settings;
 	    label: string;
+	    rollout?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new AnalysisRequest(source);
@@ -5329,6 +5332,7 @@ export namespace gui {
 	        this.scope = this.convertValues(source["scope"], batch.Scope);
 	        this.settings = this.convertValues(source["settings"], analyst.Settings);
 	        this.label = source["label"];
+	        this.rollout = source["rollout"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -7149,8 +7153,9 @@ export namespace main {
 	    analysis_engine_level?: string;
 	    gammonnet_display_ply?: number;
 	    gammonnet_analysis_ply?: number;
-	    gammonnet_transcription_ply?: number;
 	    gammonnet_prune_k?: number;
+	    engine_notice_shown?: boolean;
+	    gammonnet_transcription_ply?: number;
 	    gammonnet_candidates?: number;
 	    gammonnet_auto_analyze?: boolean;
 	    map_match_length?: number;
@@ -7215,8 +7220,9 @@ export namespace main {
 	        this.analysis_engine_level = source["analysis_engine_level"];
 	        this.gammonnet_display_ply = source["gammonnet_display_ply"];
 	        this.gammonnet_analysis_ply = source["gammonnet_analysis_ply"];
-	        this.gammonnet_transcription_ply = source["gammonnet_transcription_ply"];
 	        this.gammonnet_prune_k = source["gammonnet_prune_k"];
+	        this.engine_notice_shown = source["engine_notice_shown"];
+	        this.gammonnet_transcription_ply = source["gammonnet_transcription_ply"];
 	        this.gammonnet_candidates = source["gammonnet_candidates"];
 	        this.gammonnet_auto_analyze = source["gammonnet_auto_analyze"];
 	        this.map_match_length = source["map_match_length"];

@@ -23,10 +23,10 @@ Documentation, in nine languages: <https://kevung.github.io/blunderDB/>
 
 - **Stats panel**, four tabs: *Dashboard* (PR, Snowie error rate, MWC cost, rolling PR, top blunders), *Progression* (per tournament and per match), *Errors* (checker vs. cube, direction of cube errors, magnitude histogram) and *Players*, which compares every player in the database (record, PR, error rate, blunders, luck). Indicators are aligned on XG and GnuBG, and each one drills down to the positions behind it.
 - **Spaced repetition** (Anki-style, FSRS scheduler) with study and cram modes, forecasts and parameter optimisation.
-- **Eval panel** with two embedded evaluators, compiled into the binary, that evaluate any position offline: **Grebe**, the default, at 1-ply (Quick) on screen and 2-ply (Smart) for batches; and **gammonNet**, ported to Go — neural network, 0- to 4-ply search, Janowski cube decisions, match-aware search — which can be chosen instead. The panel shows the facts of the position (win, gammon and backgammon chances, equity) and the one decision the board asks; match equities are normalised, and "too good to double" is a verdict you actually see. Races run in three regimes: **exact** from a two-sided bearoff table (up to 6 checkers embedded, up to 11 with an optional 1.2 GB download), **evaluated** by the chosen engine beyond it, and **estimated** — a win probability with an error bound, never a cube verdict. A *challenge* mode hides the numbers until you click.
+- **Eval panel** with an embedded evaluator, **Grebe**, compiled into the binary, that evaluates any position offline: an instant answer first, then 1-ply (Quick) on screen and 2-ply (Smart) for batches by default. The panel shows the facts of the position (win, gammon and backgammon chances, equity) and the one decision the board asks; match equities are normalised, and "too good to double" is a verdict you actually see. Races run in three regimes: **exact** from a two-sided bearoff table (up to 6 checkers embedded, up to 11 with an optional 1.2 GB download), **evaluated** by the engine beyond it, and **estimated** — a win probability with an error bound, never a cube verdict. A *challenge* mode hides the numbers until you click.
 - **Batch analysis** fills the positions that have no analysis, after an import or across an existing library (`blunderdb analyze`), without ever overwriting an imported analysis.
 
-| Eval panel (gammonNet) | Stats dashboard |
+| Eval panel (Grebe) | Stats dashboard |
 |---|---|
 | ![Eval panel](doc/source/img/panel_eval.png) | ![Stats dashboard](doc/source/img/panel_stats_dashboard.png) |
 
@@ -98,7 +98,7 @@ In the desktop app, open or create a `.db` file, then import match files via the
 | Layer | Technology |
 |---|---|
 | Backend | Go · pure-Go SQLite ([modernc.org/sqlite](https://pkg.go.dev/modernc.org/sqlite)) · PostgreSQL (server mode) |
-| Evaluator | gammonNet ported to Go · GnuBG bearoff tables (one-sided and two-sided) |
+| Evaluator | Grebe ported to Go · GnuBG bearoff tables (one-sided and two-sided) |
 | Frontend | Svelte 5 · Vite · two.js (board rendering) |
 | Framework | [Wails v2](https://wails.io/) (Go ↔ WebView bridge) |
 | Docs | Sphinx, 9 languages (French source + 8 gettext translations) |

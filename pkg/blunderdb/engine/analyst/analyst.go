@@ -190,6 +190,9 @@ type Verdict struct {
 	// BuiltInMET: Kazaross-XG2 valued this match score in the place of the
 	// library's table, which the engine cannot use (OnBuiltInMET).
 	BuiltInMET bool
+	// TableSkipped: Settings.Searched kept an exact table from answering, so
+	// that the same position asked without it gets other numbers.
+	TableSkipped bool
 }
 
 // Facts is a position's fact vector before any dice are rolled: chances of
@@ -203,17 +206,4 @@ type Facts struct {
 	OpponentGammonChance     float64
 	OpponentBackgammonChance float64
 	CubelessEquity           float64
-}
-
-// PanelEvaluator is what gammonNet adds for the live panel, beside the decision
-// itself. Another engine's lines are read off its verdict on the position
-// before the dice (PreRoller, RaceOf).
-type PanelEvaluator interface {
-	// PreRollFacts is the fact vector of a pos whose dice are set, before
-	// they were rolled; nil when the engine has none to give. It may cost a
-	// search.
-	PreRollFacts(pos *domain.Position, met *engine.MET, s Settings) *Facts
-	// RaceRegime is the "evaluated" regime of the race panel (ADR-0012), nil
-	// when pos is no pure bearoff or the exact table answers better.
-	RaceRegime(pos *domain.Position, met *engine.MET, s Settings) *race.Eval
 }

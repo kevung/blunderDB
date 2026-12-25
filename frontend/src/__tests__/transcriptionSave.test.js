@@ -58,7 +58,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     StartEngineMatchesBatch
 }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetAnalysisSettings: vi.fn().mockResolvedValue({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 })
+    GetAnalysisSettings: vi.fn().mockResolvedValue({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10 })
 }));
 vi.mock('../services/confirmService.js', () => ({ confirmAction, confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) } }));
 
@@ -139,7 +139,7 @@ describe('Terminer', () => {
 
     test("le lot d'analyse ciblé part sur le match écrit", async () => {
         await finishDraft(draft({ actions: clean }));
-        expect(StartEngineMatchesBatch).toHaveBeenCalledWith([7], { engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
+        expect(StartEngineMatchesBatch).toHaveBeenCalledWith([7], { engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 0 });
     });
 
     test('rien à analyser, pas de lot', async () => {
@@ -286,7 +286,7 @@ describe("la reprise de l'analyse", () => {
         PendingTranscriptionAnalysis.mockResolvedValue({ match_id: 7, label: '', to_analyze: 12 });
         await refreshTranscriptionResume();
         await resumeTranscriptionAnalysis();
-        expect(StartEngineMatchesBatch).toHaveBeenCalledWith([7], { engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
+        expect(StartEngineMatchesBatch).toHaveBeenCalledWith([7], { engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 0 });
         expect(get(transcriptionResumeStore)).toBeNull();
     });
 

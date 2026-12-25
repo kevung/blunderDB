@@ -159,9 +159,9 @@ func TestConfigRoundTripLoadSave(t *testing.T) {
 		{"HiddenTabs", loaded.GetHiddenTabs(), original.HiddenTabs},
 		{"BearoffTSPath", loaded.GetBearoffTSPath(), original.BearoffTSPath},
 		{"EpcChallenge", loaded.GetEpcChallenge(), original.EpcChallenge},
-		{"GammonNetDisplayPly", loaded.GetGammonNetDisplayPly(), *original.GammonNetDisplayPly},
-		{"GammonNetAnalysisPly", loaded.GetGammonNetAnalysisPly(), *original.GammonNetAnalysisPly},
-		{"GammonNetPruneK", loaded.GetGammonNetPruneK(), original.GammonNetPruneK},
+		{"GammonNetDisplayPly", *loaded.GammonNetDisplayPly, *original.GammonNetDisplayPly},
+		{"GammonNetAnalysisPly", *loaded.GammonNetAnalysisPly, *original.GammonNetAnalysisPly},
+		{"GammonNetPruneK", loaded.GammonNetPruneK, original.GammonNetPruneK},
 		{"GammonNetCandidates", loaded.GetGammonNetCandidates(), original.GammonNetCandidates},
 		{"GammonNetAutoAnalyze", loaded.GetGammonNetAutoAnalyze(), original.GammonNetAutoAnalyze},
 		{"MapMatchLength", loaded.GetMapMatchLength(), original.MapMatchLength},
@@ -220,15 +220,6 @@ func TestConfigRoundTripEmptyFieldsKeepDefaults(t *testing.T) {
 	if got := loaded.GetEpcChallenge(); got != false {
 		t.Errorf("GetEpcChallenge() = %v, want false", got)
 	}
-	if got := loaded.GetGammonNetDisplayPly(); got != DefaultGammonNetPly {
-		t.Errorf("GetGammonNetDisplayPly() = %d, want default %d", got, DefaultGammonNetPly)
-	}
-	if got := loaded.GetGammonNetAnalysisPly(); got != DefaultGammonNetPly {
-		t.Errorf("GetGammonNetAnalysisPly() = %d, want default %d", got, DefaultGammonNetPly)
-	}
-	if got := loaded.GetGammonNetPruneK(); got != DefaultGammonNetPruneK {
-		t.Errorf("GetGammonNetPruneK() = %d, want default %d", got, DefaultGammonNetPruneK)
-	}
 	if got := loaded.GetGammonNetCandidates(); got != DefaultGammonNetCandidates {
 		t.Errorf("GetGammonNetCandidates() = %d, want default %d", got, DefaultGammonNetCandidates)
 	}
@@ -246,45 +237,6 @@ func TestConfigRoundTripEmptyFieldsKeepDefaults(t *testing.T) {
 	}
 	if got, want := loaded.GetArkIDDisplay(), (ArkIDDisplay{Bar: "never", Form: "compact", Labels: "numbers"}); got != want {
 		t.Errorf("GetArkIDDisplay() = %+v, want %+v (nothing shown by default)", got, want)
-	}
-}
-
-// TestGammonNetDisplayAndAnalysisPlyAreIndependent: neither depth moves the
-// other (ADR-0013).
-func TestGammonNetDisplayAndAnalysisPlyAreIndependent(t *testing.T) {
-	isolateXDGConfig(t)
-
-	c := NewConfig()
-	if err := c.SaveConfig(c); err != nil {
-		t.Fatalf("SaveConfig: %v", err)
-	}
-	if err := c.SaveGammonNetDisplayPly(1); err != nil {
-		t.Fatalf("SaveGammonNetDisplayPly: %v", err)
-	}
-	if got := c.GetGammonNetAnalysisPly(); got != DefaultGammonNetPly {
-		t.Errorf("changing display ply moved analysis ply: GetGammonNetAnalysisPly() = %d, want %d", got, DefaultGammonNetPly)
-	}
-}
-
-// TestGammonNetZeroPlyExplicitlySavedSurvivesReload: an explicit 0-ply
-// reloads as 0, not DefaultGammonNetPly.
-func TestGammonNetZeroPlyExplicitlySavedSurvivesReload(t *testing.T) {
-	isolateXDGConfig(t)
-
-	c := NewConfig()
-	if err := c.SaveConfig(c); err != nil {
-		t.Fatalf("SaveConfig: %v", err)
-	}
-	if err := c.SaveGammonNetDisplayPly(0); err != nil {
-		t.Fatalf("SaveGammonNetDisplayPly: %v", err)
-	}
-
-	loaded := &Config{}
-	if _, err := loaded.LoadConfig(); err != nil {
-		t.Fatalf("LoadConfig: %v", err)
-	}
-	if got := loaded.GetGammonNetDisplayPly(); got != 0 {
-		t.Errorf("GetGammonNetDisplayPly() after explicit 0-ply save = %d, want 0", got)
 	}
 }
 
@@ -310,8 +262,8 @@ func TestGammonNetTranscriptionPly(t *testing.T) {
 	if got := loaded.GetGammonNetTranscriptionPly(); got != 1 {
 		t.Errorf("after reload = %d, want 1", got)
 	}
-	if loaded.GetGammonNetDisplayPly() != DefaultGammonNetPly || loaded.GetGammonNetAnalysisPly() != DefaultGammonNetPly {
-		t.Error("transcription ply moved the display or analysis depth")
+	if got := loaded.GetDisplaySettings(); got != NewConfig().GetDisplaySettings() {
+		t.Errorf("transcription ply moved the display level: %+v", got)
 	}
 	if err := c.SaveGammonNetTranscriptionPly(4); err != nil {
 		t.Fatalf("SaveGammonNetTranscriptionPly: %v", err)
@@ -694,9 +646,6 @@ func TestClampsAndSanitizers(t *testing.T) {
 		{"clampUIScale", clampUIScale, [][2]int{{0, DefaultUIScale}, {100, 100}, {50, 50}, {200, 200}, {10, MinUIScale}, {1000, MaxUIScale}, {-5, MinUIScale}}},
 		{"clampPanelHeight", clampPanelHeight, [][2]int{{0, DefaultPanelHeight}, {380, 380}, {MinPanelHeight - 10, MinPanelHeight}, {MaxPanelHeight + 10, MaxPanelHeight}}},
 		{"clampPanelWidth", clampPanelWidth, [][2]int{{0, DefaultPanelWidth}, {520, 520}, {MinPanelWidth - 10, MinPanelWidth}, {MaxPanelWidth + 10, MaxPanelWidth}}},
-		// 0-ply is a legitimate explicit depth, not a "missing" sentinel.
-		{"clampGammonNetPly", clampGammonNetPly, [][2]int{{0, 0}, {2, 2}, {4, MaxGammonNetPly}, {-1, MinGammonNetPly}, {9, MaxGammonNetPly}}},
-		{"clampGammonNetPruneK", clampGammonNetPruneK, [][2]int{{0, DefaultGammonNetPruneK}, {12, 12}, {-3, MinGammonNetPruneK}, {1000, MaxGammonNetPruneK}}},
 		{"clampMapMatchLength", clampMapMatchLength, [][2]int{{0, 9}, {3, 3}, {15, 15}, {8, 9}, {17, 9}, {-1, 9}}},
 		{"clampGammonNetCandidates", clampGammonNetCandidates, [][2]int{{0, DefaultGammonNetCandidates}, {10, 10}, {-1, MinGammonNetCandidates}, {1000, MaxGammonNetCandidates}}},
 	}
@@ -854,7 +803,7 @@ func TestAnalysisRates(t *testing.T) {
 }
 
 // A choice saved in any form earlier versions wrote is kept, a depth as the
-// nearest there is; what never was
+// nearest there is, and what became of gammonNet's is told once; what never was
 // chosen follows the default engine, fast on screen and strong for a batch.
 func TestDefaultEngineLeavesAChoiceAlone(t *testing.T) {
 	chosen := analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: DefaultGammonNetCandidates}
@@ -865,14 +814,20 @@ func TestDefaultEngineLeavesAChoiceAlone(t *testing.T) {
 	for _, tc := range []struct {
 		name, file       string
 		display, analyse analyst.Settings
+		told             bool
 	}{
-		{"fresh", ``, quick, smart},
-		{"never chosen", `{"config_version":1,"gammonnet_prune_k":12,"gammonnet_candidates":10}`, quick, smart},
-		{"depths chosen", `{"config_version":1,"gammonnet_display_ply":0,"gammonnet_analysis_ply":2}`, quickChosen, chosen},
-		{"one depth chosen", `{"gammonnet_analysis_ply":3}`, quick, chosen},
-		{"engine chosen", `{"display_engine":"Grebe","display_engine_level":"Smart","gammonnet_display_ply":1}`, chosen, smart},
-		{"an engine of another version", `{"display_engine":"Later","display_engine_level":"9","analysis_engine":"Later"}`, quick, smart},
-		{"that engine and a depth", `{"display_engine":"Later","gammonnet_display_ply":0}`, quick, smart},
+		{"fresh", ``, quick, smart, false},
+		{"never chosen", `{"config_version":1,"gammonnet_prune_k":12,"gammonnet_candidates":10}`, quick, smart, false},
+		{"depths chosen", `{"config_version":1,"gammonnet_display_ply":0,"gammonnet_analysis_ply":2}`, quickChosen, chosen, true},
+		{"one depth chosen", `{"gammonnet_analysis_ply":3}`, quick, chosen, true},
+		{"engine chosen", `{"display_engine":"Grebe","display_engine_level":"Smart","gammonnet_display_ply":1}`, chosen, smart, false},
+		{"an engine of another version", `{"display_engine":"Later","display_engine_level":"9","analysis_engine":"Later"}`, quick, smart, false},
+		{"that engine and a depth", `{"display_engine":"Later","gammonnet_display_ply":0}`, quick, smart, false},
+		{"gammonNet by name", `{"display_engine":"gammonNet","display_engine_level":"3-ply","analysis_engine":"gammonNet","analysis_engine_level":"0-ply"}`, chosen, quickChosen, true},
+		{"gammonNet, its level lost", `{"analysis_engine":"gammonNet","analysis_engine_level":"?"}`, quick, smart, true},
+		{"depths of the maps", `{"display_engine":"default","gammonnet_display_ply":0,"analysis_engine":"default","gammonnet_analysis_ply":1}`, quick, smart, false},
+		{"rollouts of gammonNet", `{"rollout_choice":{"preset":"fast"}}`, quick, smart, true},
+		{"rollouts of Grebe", `{"rollout_choice":{"preset":"fast","engine":"Grebe"}}`, quick, smart, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			isolateXDGConfig(t)
@@ -895,18 +850,16 @@ func TestDefaultEngineLeavesAChoiceAlone(t *testing.T) {
 			if got := c.GetAnalysisSettings(); got != tc.analyse {
 				t.Errorf("analysis: %+v, want %+v", got, tc.analyse)
 			}
-			// The depth of the maps is not a choice of engine.
-			for _, ply := range []int{0, 1} {
-				if err := c.SaveGammonNetDisplayPly(ply); err != nil {
-					t.Fatal(err)
+			for _, want := range []bool{tc.told, false} {
+				if got, err := c.TakeEngineNotice(); err != nil || got != want {
+					t.Errorf("notice %v, %v; want %v", got, err, want)
 				}
 				if _, err := c.LoadConfig(); err != nil {
 					t.Fatal(err)
 				}
-				got := c.GetDisplaySettings()
-				if got.Engine != tc.display.Engine || got.Unchosen != tc.display.Unchosen || c.GetGammonNetDisplayPly() != ply {
-					t.Errorf("the maps' depth %d moved the engine: %+v", ply, got)
-				}
+			}
+			if got := c.GetDisplaySettings(); got != tc.display {
+				t.Errorf("display, once told: %+v, want %+v", got, tc.display)
 			}
 			if err := c.SaveDisplayEngine("gammonNet", "2-ply"); err == nil {
 				t.Error("a retired engine was chosen")
@@ -918,5 +871,42 @@ func TestDefaultEngineLeavesAChoiceAlone(t *testing.T) {
 				t.Errorf("Grebe chosen: %+v", got)
 			}
 		})
+	}
+}
+
+// What gammonNet was told is written back as it was read, for the version that
+// still has it.
+func TestRetiredSettingsAreWrittenBack(t *testing.T) {
+	isolateXDGConfig(t)
+	path := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), configFilePath)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	old := map[string]any{"gammonnet_display_ply": 0.0, "gammonnet_analysis_ply": 4.0, "gammonnet_prune_k": 20.0, "analysis_engine": "gammonNet", "analysis_engine_level": "4-ply"}
+	raw, err := json.Marshal(old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c := NewConfig()
+	if _, err := c.LoadConfig(); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.SaveConfig(c); err != nil {
+		t.Fatal(err)
+	}
+	var kept map[string]any
+	if raw, err = os.ReadFile(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &kept); err != nil {
+		t.Fatal(err)
+	}
+	for key, want := range old {
+		if kept[key] != want {
+			t.Errorf("%s = %v, want %v", key, kept[key], want)
+		}
 	}
 }

@@ -510,7 +510,7 @@ func TestInterruptedLogSharedByTwoInstances(t *testing.T) {
 // A damaged file or one of a later version hides nothing and is left as it is.
 func TestInterruptedLogLeavesWhatItCannotRead(t *testing.T) {
 	l := analysisLog{dir: t.TempDir()}
-	strange := map[int64]string{1: "{", 2: `{"format":2,"library":"x"}`}
+	strange := map[int64]string{1: "{", 2: `{"format":3,"library":"x"}`}
 	for id, raw := range strange {
 		if err := os.WriteFile(l.file(id), []byte(raw), 0o600); err != nil {
 			t.Fatal(err)

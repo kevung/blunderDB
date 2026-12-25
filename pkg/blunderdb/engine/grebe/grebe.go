@@ -61,6 +61,13 @@ func (p Position) Searched() Position {
 	return p
 }
 
+// SkipsTable reports whether p is searched where a two-sided table would have
+// answered it, its cube decision or its plays: the numbers then differ from
+// those of the same position asked without Searched.
+func (p *Position) SkipsTable(cube bool) bool {
+	return p.searched && p.board.twoSided() && (!cube || p.stakes.tabled())
+}
+
 // FromDomain converts a blunderDB position. A score the match equity table
 // does not cover is refused, never valued as money (ADR-0016).
 func FromDomain(p *domain.Position) (Position, error) {

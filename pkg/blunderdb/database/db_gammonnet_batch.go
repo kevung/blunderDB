@@ -13,6 +13,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -41,6 +42,10 @@ func (d *Database) CountPositionsWithoutAnalysis() (int, error) {
 type AnalysisRun struct {
 	Scope    batch.Scope
 	Settings analyst.Settings
+	// Rollout, when not nil, rolls the positions out in the place of evaluating
+	// them: Settings, Jobs and the cover of Scope are then unread, and what
+	// carries that rollout already is left out (GatherRollouts).
+	Rollout *rollout.Settings
 	// Resumed goes on with what the library still holds of Scope; without it an
 	// absent id refuses the run.
 	Resumed bool
@@ -63,7 +68,11 @@ type AnalysisRun struct {
 // runs. A fresh call finds what is still to do: ADR-0013's resume, with no
 // journal.
 func Analyze(ctx context.Context, d *Database, r AnalysisRun) (GammonNetBatchSummary, error) {
-	release, err := d.acquireJob(ctx, JobGammonNet, nil)
+	slot := JobGammonNet
+	if r.Rollout != nil {
+		slot = JobRollout
+	}
+	release, err := d.acquireJob(ctx, slot, nil)
 	if err != nil {
 		return GammonNetBatchSummary{}, err
 	}
@@ -77,6 +86,13 @@ func Analyze(ctx context.Context, d *Database, r AnalysisRun) (GammonNetBatchSum
 		if r.Scope, err = r.Scope.Left(ctx, st, ""); err != nil {
 			return GammonNetBatchSummary{}, err
 		}
+	}
+	if r.Rollout != nil {
+		positions, err := batch.GatherRollouts(ctx, st, "", r.Scope, *r.Rollout)
+		if err != nil {
+			return GammonNetBatchSummary{}, err
+		}
+		return d.rollOutWork(ctx, gen, positions, r)
 	}
 	work, err := batch.Gather(ctx, st, "", r.Scope, r.Settings)
 	if err != nil {

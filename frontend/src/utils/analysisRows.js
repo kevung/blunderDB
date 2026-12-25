@@ -102,10 +102,6 @@ export function isPlayedOption(key, isPlayedCubeAction) {
  */
 export function refusalText(refusal, t) {
     switch (refusal?.reason) {
-        case 'beaver':
-            return t('cube.refusedBeaver', { engine: refusal.engine });
-        case 'met':
-            return t('cube.refusedMet', { engine: refusal.engine });
         case 'range':
             return t('cube.refusedRange', { engine: refusal.engine });
         default:

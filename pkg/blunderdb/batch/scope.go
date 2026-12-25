@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -387,4 +389,23 @@ func ErrorsAmong(ctx context.Context, st storage.Storage, tenant string, ids []i
 		return nil, nil
 	}
 	return st.Stats().ErrorsAmong(ctx, tenant, ids)
+}
+
+// GatherRollouts is the positions s names that carry no rollout at settings yet,
+// less the rolls without a legal play. The cover of s says nothing here.
+func GatherRollouts(ctx context.Context, st storage.Storage, tenant string, s Scope, settings rollout.Settings) ([]domain.Position, error) {
+	if err := s.Validate(); err != nil {
+		return nil, err
+	}
+	reach, err := s.reach(ctx, st, tenant)
+	if err != nil {
+		return nil, err
+	}
+	var positions []domain.Position
+	if reach == nil {
+		positions, err = rollouts.Gather(ctx, st, tenant, domain.SearchFilters{}, settings)
+	} else {
+		positions, err = rollouts.GatherIDs(ctx, st, tenant, slices.Sorted(maps.Keys(reach)), settings)
+	}
+	return slices.DeleteFunc(positions, func(p domain.Position) bool { return domain.NothingToPlay(&p) }), err
 }

@@ -13,16 +13,16 @@ import (
 func TestEvaluatePlaysAnswersOnlyThePlaysAsked(t *testing.T) {
 	pos := racePosition(6, 19, [2]int{2, 1}, domain.White)
 	a := &App{}
-	full, err := a.evaluateGammonNet(pos, 0, 0, 0)
+	full, err := a.EvaluateInstantly(pos, 0)
 	if err != nil || len(full.Moves) < 2 {
 		t.Fatalf("full evaluation: %v, %d moves", err, len(full.Moves))
 	}
 	asked := full.Moves[len(full.Moves)-1].Move
-	got, err := a.evaluatePlaysLive(context.Background(), pos, analyst.AtPly(1, 0, 0), []string{asked})
+	got, err := a.evaluatePlaysLive(context.Background(), pos, analyst.Settings{Engine: "Grebe", Level: "Quick"}, []string{asked})
 	if err != nil {
 		t.Fatalf("evaluatePlaysLive: %v", err)
 	}
-	if !got.Partial || len(got.Moves) != 1 || got.Moves[0].Move != asked || got.Moves[0].AnalysisDepth != "1-ply" {
+	if !got.Partial || len(got.Moves) != 1 || got.Moves[0].Move != asked || got.Moves[0].AnalysisDepth != "Quick" {
 		t.Fatalf("got %+v", got)
 	}
 }

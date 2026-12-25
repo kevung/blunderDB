@@ -6,9 +6,8 @@ import (
 )
 
 // RaceOf is the race panel's "evaluated" regime (ADR-0012) read off v, the cube
-// verdict of pos at the level labelled depth: what stands in for
-// PanelEvaluator.RaceRegime with an engine that has none. nil when pos is no
-// pure bearoff, when the exact table answers better (at money play; at a match
+// verdict of pos at the level labelled depth. nil when pos is no pure bearoff,
+// when the exact table answers better (at money play; at a match
 // score its equities are in the wrong scale), or when v has no cube to read.
 func RaceOf(pos *domain.Position, v Verdict, depth string) *race.Eval {
 	fast := race.Evaluate(pos).Race

@@ -113,7 +113,7 @@ func (c *Cache) rollMap(ctx context.Context, scope string, pos domain.Position, 
 	}
 	last := phases[len(phases)-1]
 	m := RollMap{
-		Ply: last.ply, Level: level.Text(), BuiltInMET: onBuiltInMET(last.settings, met) && !pos.IsMoney(),
+		Ply: last.ply, Level: level.Text(), BuiltInMET: OnBuiltInMET(last.settings, met) && !pos.IsMoney(),
 		Rows: make([]RollMapRow, NumRolls),
 	}
 

@@ -48,6 +48,9 @@ type CubeMatrixCell struct {
 	ReasonCode string `json:"reasonCode,omitempty"`
 	ReasonCube int    `json:"reasonCube,omitempty"`
 	ReasonAway int    `json:"reasonAway,omitempty"`
+	// Searched: a short bear-off searched where the panel, asked at this score,
+	// reads an exact table; the two may differ, in the verdict too.
+	Searched bool `json:"searched,omitempty"`
 }
 
 // CubeMatrix is the grid for one position at one match length.
@@ -105,7 +108,7 @@ func ComputeCubeMatrix(ctx context.Context, pos domain.Position, met *engine.MET
 	}
 	last := phases[len(phases)-1]
 	m := CubeMatrix{
-		MatchLength: matchLength, Ply: last.ply, Level: level.Text(), BuiltInMET: onBuiltInMET(last.settings, met),
+		MatchLength: matchLength, Ply: last.ply, Level: level.Text(), BuiltInMET: OnBuiltInMET(last.settings, met),
 		Cells: make([]CubeMatrixCell, matchLength*matchLength),
 	}
 	err = exec(len(m.Cells), func(i int, ev analyst.Evaluator) {
@@ -121,9 +124,9 @@ func ComputeCubeMatrix(ctx context.Context, pos domain.Position, met *engine.MET
 	return m, err
 }
 
-// onBuiltInMET reports whether the scores of a map are valued with Kazaross-XG2
+// OnBuiltInMET reports whether the scores of a map are valued with Kazaross-XG2
 // while met, the library's table, is another.
-func onBuiltInMET(s analyst.Settings, met *engine.MET) bool {
+func OnBuiltInMET(s analyst.Settings, met *engine.MET) bool {
 	e, _, err := s.Resolve()
 	return err == nil && met != nil && !e.Capabilities().MET
 }
@@ -148,7 +151,7 @@ func cubeCell(ev analyst.Evaluator, pos domain.Position, met *engine.MET, awayOn
 		cell.refuse(err)
 		return cell
 	}
-	cell.Verdict = string(v.CubeVerdict)
+	cell.Verdict, cell.Searched = string(v.CubeVerdict), v.TableSkipped
 	cell.NoDouble = v.Cube.CubefulNoDoubleEquity
 	cell.DoubleTake = v.Cube.CubefulDoubleTakeEquity
 	cell.DoublePass = v.Cube.CubefulDoublePassEquity

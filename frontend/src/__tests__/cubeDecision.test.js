@@ -83,7 +83,7 @@ describe('cubeDecision — the four ways there is no verdict', () => {
         expect(d.state).toBe(DECISION_STATE.NO_DECISION);
     });
 
-    test('…but not before gammonNet has answered: the fast race path lands first', () => {
+    test('…but not before the engine has answered: the fast race path lands first', () => {
         // updateEPC fills the estimated block well before the evaluated regime
         // does. Claiming "no decision" in that window would flash a settled
         // state at a position still being computed.

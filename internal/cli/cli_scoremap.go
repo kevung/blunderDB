@@ -35,6 +35,8 @@ func (cli *CLI) runScoreMap(args []string) error {
 		fmt.Fprintln(cli.stdout(), "cell where that cube cannot stand is marked not evaluable. With dice, a")
 		fmt.Fprintln(cli.stdout(), "cell at 1-away against more is the Crawford game (\"crawford\": true in")
 		fmt.Fprintln(cli.stdout(), "JSON, a C in text); a cube cell is post-Crawford, as in cubematrix.")
+		fmt.Fprintln(cli.stdout(), "A cell marked * (\"searched\": true in JSON) is the value of a search")
+		fmt.Fprintln(cli.stdout(), "where evaluate reads an exact bearoff table: the two can differ.")
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Options:")
 		cmd.PrintDefaults()
@@ -93,6 +95,7 @@ func (cli *CLI) printScoreMap(m evalmap.ScoreMap) {
 	fmt.Fprintf(cli.stdout(), "Score map, %d-point match, %s (away on roll / away opponent)\n\n",
 		m.MatchLength, m.Level)
 	fmt.Fprintf(cli.stdout(), "%-7s %9s  %-22s %7s  %s\n", "score", "equity", "best play", "gap", "second play")
+	searched := false
 	for _, c := range m.Cells {
 		score := fmt.Sprintf("%d/%d", c.AwayOnRoll, c.AwayOpponent)
 		if c.Crawford {
@@ -106,6 +109,8 @@ func (cli *CLI) printScoreMap(m evalmap.ScoreMap) {
 		if c.Gap != nil {
 			gap = fmt.Sprintf("%.3f", *c.Gap)
 		}
-		fmt.Fprintf(cli.stdout(), "%-7s %+9.3f  %-22s %7s  %s\n", score, c.Equity, c.Move, gap, c.SecondMove)
+		searched = searched || c.Searched
+		fmt.Fprintf(cli.stdout(), "%-7s %+9.3f%-1s %-22s %7s  %s\n", score, c.Equity, searchedMark(c.Searched), c.Move, gap, c.SecondMove)
 	}
+	cli.printSearchedLegend(searched)
 }

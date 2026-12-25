@@ -241,10 +241,7 @@ export async function installWailsMock(page, overrides = {}) {
                         {
                             ShowAlert: asyncVoid,
                             ShowQuestionDialog: () => Promise.resolve(false),
-                            AnalysisEngines: constant([
-                                { name: 'Grebe', version: '', levels: ['Quick', 'Smart'].map((name) => ({ name, instant: false })), beavers: false, met: false, pruning: false },
-                                { name: 'gammonNet', version: '', levels: [0, 1, 2, 3, 4].map((n) => ({ name: `${n}-ply`, instant: n === 0 })), beavers: true, met: true, pruning: true }
-                            ])
+                            AnalysisEngines: constant([{ name: 'Grebe', version: '', levels: ['Quick', 'Smart'].map((name) => ({ name, instant: false })), beavers: true, met: false, pruning: false }])
                         },
                         'app'
                     ),
@@ -260,8 +257,8 @@ export async function installWailsMock(page, overrides = {}) {
                             SaveWindowDimensions: asyncVoid,
                             LoadConfig: () => Promise.resolve({}),
                             GetStatsFilter: asyncNull,
-                            GetDisplaySettings: constant({ engine: 'Grebe', level: 'Quick', pruneK: 0, candidates: 10, unchosen: true }),
-                            GetAnalysisSettings: constant({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10, unchosen: true }),
+                            GetDisplaySettings: constant({ engine: 'Grebe', level: 'Quick', candidates: 10, unchosen: true }),
+                            GetAnalysisSettings: constant({ engine: 'Grebe', level: 'Smart', candidates: 10, unchosen: true }),
                             SaveStatsFilter: asyncVoid,
                             SaveConfig: asyncVoid
                         },

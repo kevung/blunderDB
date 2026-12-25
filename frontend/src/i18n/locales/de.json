@@ -131,14 +131,12 @@
         "enginePrior": "A-priori der Engine",
         "enginePriorTitle": "Transkriptionsassistent",
         "gammonnetAnalysisPlyNote": "Was der Analyselauf nach dem Import in die Analyse einer Position schreibt.",
-        "gammonnetPly": "{n}-Ply",
-        "gammonnetPruneK": "Beschneidung (gammonNet, k)",
         "gammonnetCandidates": "Angezeigte Kandidatenzüge",
         "gammonnetAutoAnalyze": "Nach Import automatisch analysieren",
         "gammonnetAutoAnalyzeNote": "Startet nach dem Import eines Matches ohne Analyse eine begrenzte, abbrechbare Hintergrundanalyse der Positionen ohne Analyse.",
         "metCurrent": "Match-Equity-Tabelle (MET) der Datenbank",
         "metImport": "MET aus .xml importieren…",
-        "metNote": "gammonNet bewertet Matchstände mit dieser Tabelle, und jede berechnete Analyse speichert sie. Eine Analyse bei Matchstand, die mit einer anderen Tabelle berechnet wurde, wird als „andere MET“ markiert und aus den Statistiken ausgeschlossen. Ein Tabellenwechsel schreibt keine Analyse um. Nur explizite gnubg-Tabellen werden gelesen.",
+        "metNote": "Grebe bewertet jeden Matchstand mit Kazaross-XG2, der integrierten Tabelle. Eine Analyse bei Matchstand, die mit einer anderen Tabelle berechnet wurde, wird als „andere MET“ markiert und aus den Statistiken ausgeschlossen. Ein Tabellenwechsel schreibt keine Analyse um. Nur explizite gnubg-Tabellen werden gelesen.",
         "metImported": "Tabelle importiert: {name}",
         "metAlreadyHeld": "Tabelle bereits vorhanden: {name}",
         "metBuiltInImported": "Diese Datei ist Kazaross-XG2, die eingebaute Tabelle: nichts wurde hinzugefügt.",
@@ -195,7 +193,8 @@
         "boardLabels_both": "beides",
         "arkidOpenSheet": "Übersicht öffnen",
         "srsTitle": "Verteiltes Wiederholen",
-        "srsDefaultsHint": "Standardwerte aller Stapel; ein Stapel kann jede Einstellung überschreiben."
+        "srsDefaultsHint": "Standardwerte aller Stapel; ein Stapel kann jede Einstellung überschreiben.",
+        "engineNotice": "Grebe ersetzt gammonNet. Anzeige: {display}. Analyse: {analysis}."
     },
     "toolbar": {
         "importDocument": "Dokument importieren…",
@@ -1011,9 +1010,7 @@
         },
         "noDecision": "Keine Entscheidung",
         "refused": "Bei diesem Stand nicht auswertbar",
-        "refusedBeaver": "{engine} bewertet den Beaver nicht: gammonNet wählen",
-        "refusedMet": "{engine}: nur Kazaross-XG2, gammonNet wählen",
-        "refusedRange": "{engine}: Spielstand oder Würfel außer Reichweite, gammonNet wählen",
+        "refusedRange": "{engine}: Spielstand oder Würfel außer Reichweite",
         "cubeOpponent": "Gegner besitzt den Doppler",
         "crawford": "Doppler tot (Crawford)",
         "jacoby": "Jacoby",
@@ -1135,7 +1132,6 @@
             "evaluated": "bewertet",
             "exactTooltip": "Aus der Two-Sided-Datenbank gelesen: exakt bis {n} Steine pro Spieler.",
             "estimatedTooltip": "Geschätzt durch Faltung der One-Sided-Verteilungen + kalibrierte Korrektur; p99 = {p99} %.",
-            "evaluatedTooltip": "Von gammonNets Suche durchgespielt (Janowski-Würfelmodell) — kein Nachschlagen; Urteilsübereinstimmung mit der exakten Tabelle: 93,4 %.",
             "downloadHint": "Ein exaktes Würfel-Urteil bis 11 Steine pro Spieler erfordert die herunterladbare Datenbank (1,2 GB).",
             "openConfig": "Konfigurationseinstellungen anzeigen",
             "exactAndEvaluated": "exakt (Gewinn) · bewertet (Würfel)",
@@ -1169,15 +1165,15 @@
         "inactive": "Das Eval-Panel ist inaktiv. Bearbeiten Sie das Brett, um die Position zu bewerten.",
         "batchDone": "{engine}: {evaluated} analysiert, {refused} abgelehnt, {failed} fehlgeschlagen",
         "batchDoneBuiltInMet": "{engine}: {evaluated} analysiert, {refused} abgelehnt, {failed} fehlgeschlagen. Eingebaute Equity-Tabelle für {builtInMet} Stellung(en) verwendet; sie fehlen samt Match in der Statistik. Die eingebaute Tabelle wieder wählen, dann mit „Auch die einer anderen Quelle“ erneut analysieren.",
-        "batchDoneRefused": "{engine}: {evaluated} analysiert, {refused} abgelehnt, {failed} fehlgeschlagen. gammonNet bewertet: Beaver {refusedBeaver}, Equity-Tabelle {refusedTable}, Spielstand oder Würfel {refusedRange}",
-        "batchDoneRecourse": "{engine}: {evaluated} analysiert, davon {recourse} von gammonNet, {refused} abgelehnt, {failed} fehlgeschlagen",
         "batchFailed": "{engine}: Analyse nicht ausgeführt — {error}",
         "baseline": "Vor dem Wurf",
         "depthSelect": "Engine und Stufe für diese Position",
         "rerun": "Position mit dieser Tiefe neu auswerten",
         "rerunPlays": "Die {n} ausgewählten Züge mit dieser Tiefe neu auswerten",
         "rerunStop": "Anhalten (Esc)",
-        "baselineTooltip": "Werte vor dem Wurf, in der Achse der Liste — ein Bezugspunkt, kein Zugkandidat. Der Abstand zu dieser Zeile ist das Würfelglück, nicht das Verdienst eines Zuges."
+        "baselineTooltip": "Werte vor dem Wurf, in der Achse der Liste — ein Bezugspunkt, kein Zugkandidat. Der Abstand zu dieser Zeile ist das Würfelglück, nicht das Verdienst eines Zuges.",
+        "builtInMet": "integrierte Tabelle",
+        "builtInMetHint": "Spielstand mit Kazaross-XG2 bewertet, nicht mit der Tabelle der Bibliothek"
     },
     "searchHistory": {
         "enterFilterName": "Bitte geben Sie einen Filternamen ein",
@@ -4085,7 +4081,8 @@
             },
             "crawford": "Crawford",
             "postCrawford": "Post-Crawford",
-            "error": "Fehler"
+            "error": "Fehler",
+            "searched": "Wert einer Suche, nicht der exakten Bearoff-Tabelle"
         },
         "verdict": {
             "short": {
@@ -4123,7 +4120,8 @@
         "others": "Auch die einer anderen Quelle",
         "missing": "Ohne Analyse",
         "go": "Analysieren",
-        "failed": "Analyse nicht möglich: {error}"
+        "failed": "Analyse nicht möglich: {error}",
+        "unrolled": "Ohne diesen Rollout"
     },
     "calculs": {
         "chipLast": "Letzte Analyse",
@@ -4136,11 +4134,8 @@
         "chipInterrupted": "Fortsetzbare Analysen: {n}",
         "restart": "Erneut starten",
         "evaluated": "Analysiert",
-        "recourse": "Von gammonNet",
         "errors": "Fehler",
         "refused": "Abgelehnt",
-        "refusedBeaver": "Beaver",
-        "refusedTable": "Equity-Tabelle",
         "refusedRange": "Spielstand oder Würfel",
         "builtInMet": "Mit der eingebauten Tabelle",
         "builtInMetNotice": "Fehlen samt Match in der Statistik: die eingebaute Tabelle wieder wählen, dann mit „Auch die einer anderen Quelle“ erneut analysieren.",

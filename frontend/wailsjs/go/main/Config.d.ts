@@ -35,15 +35,9 @@ export function GetDuelForm():Promise<string>;
 
 export function GetEpcChallenge():Promise<boolean>;
 
-export function GetGammonNetAnalysisPly():Promise<number>;
-
 export function GetGammonNetAutoAnalyze():Promise<boolean>;
 
 export function GetGammonNetCandidates():Promise<number>;
-
-export function GetGammonNetDisplayPly():Promise<number>;
-
-export function GetGammonNetPruneK():Promise<number>;
 
 export function GetGammonNetTranscriptionPly():Promise<number>;
 
@@ -127,15 +121,9 @@ export function SaveDuelForm(arg1:string):Promise<void>;
 
 export function SaveEpcChallenge(arg1:boolean):Promise<void>;
 
-export function SaveGammonNetAnalysisPly(arg1:number):Promise<void>;
-
 export function SaveGammonNetAutoAnalyze(arg1:boolean):Promise<void>;
 
 export function SaveGammonNetCandidates(arg1:number):Promise<void>;
-
-export function SaveGammonNetDisplayPly(arg1:number):Promise<void>;
-
-export function SaveGammonNetPruneK(arg1:number):Promise<void>;
 
 export function SaveGammonNetTranscriptionPly(arg1:number):Promise<void>;
 
@@ -188,3 +176,5 @@ export function SaveWindowDimensions(arg1:number,arg2:number):Promise<void>;
 export function SyncAutoStart():Promise<boolean>;
 
 export function SyncServerAddress():Promise<string>;
+
+export function TakeEngineNotice():Promise<boolean>;

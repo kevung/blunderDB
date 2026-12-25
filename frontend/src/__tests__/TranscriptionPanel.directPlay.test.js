@@ -33,13 +33,11 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     LegalMoves: vi.fn()
 }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetTranscriptionPly: vi.fn(),
-    GetGammonNetDisplayPly: vi.fn().mockResolvedValue(2),
-    GetGammonNetAnalysisPly: vi.fn().mockResolvedValue(2)
+    GetGammonNetTranscriptionPly: vi.fn()
 }));
 
 import { ApplyTranscriptionGesture, ListTranscriptions, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
-import { GetGammonNetTranscriptionPly, GetGammonNetDisplayPly, GetGammonNetAnalysisPly } from '../../wailsjs/go/main/Config.js';
+import { GetGammonNetTranscriptionPly } from '../../wailsjs/go/main/Config.js';
 import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
@@ -605,8 +603,6 @@ describe('la profondeur du classement des coups', () => {
         const calls = /** @type {any} */ (TranscriptionCandidates).mock.calls;
         expect(calls.length).toBeGreaterThan(0);
         for (const [, ply] of calls) expect(ply).toBe(1);
-        expect(GetGammonNetDisplayPly).not.toHaveBeenCalled();
-        expect(GetGammonNetAnalysisPly).not.toHaveBeenCalled();
     });
 
     test('sans réglage lisible, le classement reste en 0-ply', async () => {

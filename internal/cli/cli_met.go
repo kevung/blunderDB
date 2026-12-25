@@ -16,19 +16,20 @@ func (cli *CLI) runMET(args []string) error {
 
 	dbPath := cmd.String("db", "", "Path to the database file (required)")
 	importPath := cmd.String("import", "", "Import a gnubg match equity table (.xml)")
-	makeCurrent := cmd.Bool("current", false, "With --import: make the imported table current")
-	use := cmd.Int64("use", -1, "Make table ID current (0: the built-in Kazaross-XG2)")
+	makeCurrent := cmd.Bool("current", false, "With --import: make the imported table current; refused unless it is Kazaross-XG2")
+	use := cmd.Int64("use", -1, "Make table ID current: 0, the built-in Kazaross-XG2; any other is refused")
 	format := cmd.String("format", "text", "Output format: text or json")
 
 	cmd.Usage = func() {
 		fmt.Fprintln(cli.stdout(), "Usage: blunderdb met [options]")
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "List, import or choose the match equity table (MET) of a database.")
-		fmt.Fprintln(cli.stdout(), "Each database has its own table, Kazaross-XG2 by default. gammonNet")
-		fmt.Fprintln(cli.stdout(), "values match scores with the current table, and every analysis it")
-		fmt.Fprintln(cli.stdout(), "computes records that table. An analysis at a match score valued with")
-		fmt.Fprintln(cli.stdout(), "another table is shown as \"different MET\" and left out of the")
-		fmt.Fprintln(cli.stdout(), "statistics. Changing the current table rewrites no analysis.")
+		fmt.Fprintln(cli.stdout(), "Each database has its own table, Kazaross-XG2 by default. Grebe values")
+		fmt.Fprintln(cli.stdout(), "match scores with that one alone: another table can be imported and")
+		fmt.Fprintln(cli.stdout(), "read, not made current. A database whose current table is another one")
+		fmt.Fprintln(cli.stdout(), "keeps it until --use 0. An analysis at a match score valued with another")
+		fmt.Fprintln(cli.stdout(), "table than the current one is shown as \"different MET\" and left out of")
+		fmt.Fprintln(cli.stdout(), "the statistics. Changing the current table rewrites no analysis.")
 		fmt.Fprintln(cli.stdout(), "Only explicit gnubg tables are read (not the parametric zadeh or mec).")
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Options:")
@@ -36,7 +37,7 @@ func (cli *CLI) runMET(args []string) error {
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Examples:")
 		fmt.Fprintln(cli.stdout(), "  blunderdb met --db database.db")
-		fmt.Fprintln(cli.stdout(), "  blunderdb met --db database.db --import Rockwell-Kazaross.xml --current")
+		fmt.Fprintln(cli.stdout(), "  blunderdb met --db database.db --import Rockwell-Kazaross.xml")
 		fmt.Fprintln(cli.stdout(), "  blunderdb met --db database.db --use 0")
 	}
 

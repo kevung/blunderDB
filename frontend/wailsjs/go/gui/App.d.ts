@@ -103,8 +103,6 @@ export function EnsureBearoffTables():Promise<void>;
 
 export function EvaluateInstantly(arg1:domain.Position,arg2:number):Promise<gui.GammonNetEvalResult>;
 
-export function EvaluatePositionImmediate(arg1:domain.Position,arg2:number,arg3:number):Promise<gui.GammonNetEvalResult>;
-
 export function ExportIssuerIdentity(arg1:string):Promise<string>;
 
 export function FolderWatchStatus():Promise<gui.WatchStatus>;

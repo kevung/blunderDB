@@ -8,15 +8,17 @@
     // cancels that prefetch.
     import { onMount, onDestroy, untrack } from 'svelte';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
-    import { StartRollMap, CancelRollMap, PrefetchRollMaps, CancelRollMapPrefetch, EvaluateInstantly } from '../../wailsjs/go/gui/App.js';
+    import { StartRollMap, CancelRollMap, PrefetchRollMaps, CancelRollMapPrefetch } from '../../wailsjs/go/gui/App.js';
     import { GetDisplaySettings } from '../../wailsjs/go/main/Config.js';
     import { positionStore } from '../stores/positionStore';
     import { rollTrailStore, rollPreviewStore } from '../stores/mapStore.js';
     import { descend, climbTo } from '../services/mapService.js';
-    import { evalCache, evalCacheKey, rankMoves } from '../services/evalCache.js';
+    import { rankMoves } from '../services/evalCache.js';
+    import { instantAnswer } from '../services/refinedEvaluation.js';
     import { plyOf } from '../utils/depthLabel.js';
     import { nextSortKeys, sortRank } from '../utils/tableSort.js';
     import { ROLL_COUNT, rollStats, sortRowsBy, deviationScale, signed, rollLabel, rollIndex } from '../utils/rollMap.js';
+    import BuiltInTableBadge from './BuiltInTableBadge.svelte';
     import MiniDie from './MiniDie.svelte';
     import { nextMapTag } from '../utils/mapTag.js';
     import { logger } from '../utils/logger.js';
@@ -28,6 +30,7 @@
 
     let rows = $state(/** @type {Array<any>} */ (Array(ROLL_COUNT).fill(null)));
     let done = $state(/** @type {any} */ (null));
+    let builtInMet = $state(false);
     let error = $state('');
     let targetPly = $state(MAX_PLY);
     let sortKeys = $state(/** @type {{ column: string, direction: 'asc' | 'desc' }[]} */ ([{ column: 'roll', direction: 'asc' }]));
@@ -80,6 +83,7 @@
         const mine = (tag = nextMapTag());
         rows = Array(ROLL_COUNT).fill(null);
         done = null;
+        builtInMet = false;
         error = '';
         selected = -1;
         others = null;
@@ -112,10 +116,12 @@
             EventsOn('gammonnet-rolls:row', (e) => {
                 if (e?.tag !== tag) return;
                 rows[e.index] = { ...e.row, index: e.index };
+                builtInMet = !!e.builtInMet;
             }),
             EventsOn('gammonnet-rolls:done', (e) => {
                 if (e?.tag !== tag) return;
                 done = e.map;
+                builtInMet = !!e.map?.builtInMet;
                 (e.map?.rows ?? []).forEach((/** @type {any} */ row, /** @type {number} */ i) => (rows[i] = { ...row, index: i }));
             }),
             EventsOn('gammonnet-rolls:prefetched', (e) => {
@@ -227,10 +233,8 @@
         /** @type {any} */
         let entry = null;
         try {
-            const chosen = await GetDisplaySettings();
-            const result = await EvaluateInstantly(/** @type {any} */ (rolled), chosen.candidates);
             // A deeper ranking of this roll, computed earlier in the Eval panel, takes precedence.
-            entry = result?.refused ? null : evalCache.put(evalCacheKey(rolled, chosen), result);
+            entry = await instantAnswer(rolled, await GetDisplaySettings());
         } catch (e) {
             logger.error('roll map: other plays:', e);
         }
@@ -304,6 +308,7 @@
                 {stats.worst ? `${rollLabel(stats.worst)} ${stats.worst.equity.toFixed(3)}` : ''}
             </span>
             <span><b>{$t('maps.rolls.spread')}</b> {stats.stdev.toFixed(3)}</span>
+            {#if builtInMet}<BuiltInTableBadge />{/if}
             <span class="progress" aria-live="polite">{$t('maps.rolls.progress', { ply: targetPly, n: refined, total: ROLL_COUNT })}</span>
         </div>
 

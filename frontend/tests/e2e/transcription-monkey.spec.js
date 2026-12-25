@@ -57,7 +57,6 @@ const TRANSCRIPTION_CALLS = new Set([
     'StartEngineMatchesBatch',
     'GetAnalysisSettings',
     'LegalMoves',
-    'EvaluatePositionImmediate',
     'SaveSessionState',
     // Le plateau redessiné lit son marqueur de Pile : une lecture, qui suit la position dessinée.
     'IsPositionOnPile',

@@ -16,28 +16,30 @@ import { get } from 'svelte/store';
 import { statusBarModeStore } from '../stores/uiStore.js';
 import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { evalVerdictStore, evalAnalysisStore, selectedMoveStore } from '../stores/analysisStore.js';
-import { evalCache, evalCacheKey } from '../services/evalCache.js';
+import { evalCache } from '../services/evalCache.js';
 import EvalPanel from '../components/EvalPanel.svelte';
 import { analysisStrip } from '../services/clipboardService.js';
 import { tick } from 'svelte';
 
 const handlers = vi.hoisted(() => /** @type {Record<string, (e: any) => void>} */ ({}));
-const GAMMONNET = { engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 };
-const GREBE = { engine: 'Grebe', level: 'Quick', pruneK: 0, candidates: 10 };
-const display = { settings: GAMMONNET };
-const evaluatePositionImmediate = vi.fn();
+const QUICK = { engine: 'Grebe', level: 'Quick', candidates: 10 };
+const SMART = { engine: 'Grebe', level: 'Smart', candidates: 10 };
+const display = { settings: QUICK };
+const evaluateInstantly = vi.fn();
 const startEvaluationAtRest = vi.fn();
+const startRerun = vi.fn();
 const startPlaysEvaluationAtRest = vi.fn();
 const saveDisplayPly = vi.fn();
 const cancelEvaluationAtRest = vi.fn();
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    EvaluatePositionImmediate: (/** @type {any[]} */ ...a) => evaluatePositionImmediate(...a),
+    EvaluateInstantly: (/** @type {any[]} */ ...a) => evaluateInstantly(...a),
     AnalysisEngines: vi.fn().mockResolvedValue([
-        { name: 'gammonNet', levels: [0, 1, 2, 3, 4].map((n) => ({ name: `${n}-ply` })) },
-        { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] }
+        { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] },
+        { name: 'Other', levels: [{ name: 'Quick' }] }
     ]),
-    StartEngineEvaluation: (/** @type {any[]} */ ...a) => startEvaluationAtRest(...a),
+    StartRefinedEvaluation: (/** @type {any[]} */ ...a) => startEvaluationAtRest(...a),
+    StartEngineEvaluation: (/** @type {any[]} */ ...a) => startRerun(...a),
     StartEnginePlaysEvaluation: (/** @type {any[]} */ ...a) => startPlaysEvaluationAtRest(...a),
     CancelEvaluationAtRest: (/** @type {any[]} */ ...a) => cancelEvaluationAtRest(...a)
 }));
@@ -46,7 +48,6 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({
     SaveEpcChallenge: vi.fn().mockResolvedValue(undefined),
     GetDisplaySettings: () => Promise.resolve(display.settings),
     SaveDisplayEngine: (/** @type {any[]} */ ...a) => saveDisplayPly(...a),
-    GetGammonNetPruneK: vi.fn().mockResolvedValue(12),
     GetGammonNetCandidates: vi.fn().mockResolvedValue(10)
 }));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
@@ -58,17 +59,18 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({
 }));
 
 beforeEach(() => {
-    evaluatePositionImmediate.mockReset();
+    evaluateInstantly.mockReset();
     startEvaluationAtRest.mockReset().mockResolvedValue(undefined);
+    startRerun.mockReset().mockResolvedValue(undefined);
     startPlaysEvaluationAtRest.mockReset().mockResolvedValue(undefined);
     saveDisplayPly.mockReset();
     cancelEvaluationAtRest.mockReset().mockResolvedValue(undefined);
-    display.settings = GAMMONNET;
+    display.settings = QUICK;
 });
 
 describe('EvalPanel — verdict', () => {
-    const move = { index: 0, move: '13/7 8/5', analysisDepth: '2-ply', equity: 0.12 };
-    const cube = { analysisDepth: '2-ply', cubefulNoDoubleEquity: 0.8, cubefulDoubleTakeEquity: 1.1, cubefulDoublePassEquity: 1.0 };
+    const move = { index: 0, move: '13/7 8/5', analysisDepth: 'Quick', equity: 0.12 };
+    const cube = { analysisDepth: 'Quick', cubefulNoDoubleEquity: 0.8, cubefulDoubleTakeEquity: 1.1, cubefulDoublePassEquity: 1.0 };
 
     describe('EvalPanel exposes its verdict for CTRL-S', () => {
         beforeEach(() => {
@@ -86,7 +88,7 @@ describe('EvalPanel — verdict', () => {
         });
 
         test('dice set: the moves, tagged with the board they describe', async () => {
-            evaluatePositionImmediate.mockResolvedValue({ moves: [move] });
+            evaluateInstantly.mockResolvedValue({ moves: [move] });
             positionStore.set({ ...emptyPosition(), dice: [3, 3] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
@@ -98,7 +100,7 @@ describe('EvalPanel — verdict', () => {
         });
 
         test('no dice: the cube record as the engine gave it, without the panel facts', async () => {
-            evaluatePositionImmediate.mockResolvedValue({ cube, cubeVerdict: 'double_take', preRoll: { playerWinChance: 0.7 } });
+            evaluateInstantly.mockResolvedValue({ cube, cubeVerdict: 'double_take', preRoll: { playerWinChance: 0.7 } });
             positionStore.set({ ...emptyPosition(), dice: [0, 0] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
@@ -107,13 +109,13 @@ describe('EvalPanel — verdict', () => {
         });
 
         test('a declined position and a left panel leave nothing to store', async () => {
-            evaluatePositionImmediate.mockResolvedValue({ refused: true });
+            evaluateInstantly.mockResolvedValue({ refused: true });
             positionStore.set({ ...emptyPosition(), dice: [0, 0] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
             expect(get(evalVerdictStore)).toBeNull();
 
-            evaluatePositionImmediate.mockResolvedValue({ moves: [move] });
+            evaluateInstantly.mockResolvedValue({ moves: [move] });
             positionStore.set({ ...emptyPosition(), dice: [3, 3] });
             await vi.advanceTimersByTimeAsync(0);
             expect(get(evalVerdictStore)).not.toBeNull();
@@ -123,7 +125,7 @@ describe('EvalPanel — verdict', () => {
         });
 
         test('the metId of the result travels with the verdict', async () => {
-            evaluatePositionImmediate.mockResolvedValue({ moves: [move], metId: 5 });
+            evaluateInstantly.mockResolvedValue({ moves: [move], metId: 5 });
             positionStore.set({ ...emptyPosition(), dice: [3, 3] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
@@ -132,18 +134,18 @@ describe('EvalPanel — verdict', () => {
         });
 
         test('a late "done" from a search a newer gesture superseded is dropped', async () => {
-            // The immediate tier answers at 0-ply: a deeper answer would already stand in the cache.
-            const zero = { ...move, analysisDepth: '0-ply' };
+            // The instant answer is not the level asked: it shows, and is not kept.
+            const zero = { ...move, analysisDepth: 'Instant' };
             const stale = { ...zero, move: '24/18 13/10' };
             const fresh = { ...zero, move: '8/2 6/3' };
-            evaluatePositionImmediate.mockResolvedValue({ moves: [zero] });
+            evaluateInstantly.mockResolvedValue({ moves: [zero] });
             positionStore.set({ ...emptyPosition(), dice: [3, 3] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(600); // the at-rest search of board A starts
             expect(startEvaluationAtRest).toHaveBeenCalled();
             const staleTag = must(startEvaluationAtRest.mock.calls.at(-1))[2];
 
-            evaluatePositionImmediate.mockResolvedValue({ moves: [fresh] });
+            evaluateInstantly.mockResolvedValue({ moves: [fresh] });
             positionStore.set({ ...emptyPosition(), dice: [6, 5] }); // board B
             await vi.advanceTimersByTimeAsync(0);
             const boardB = JSON.stringify(get(positionStore));
@@ -151,18 +153,20 @@ describe('EvalPanel — verdict', () => {
             handlers['gammonnet-eval:done']({ moves: [stale], tag: staleTag });
             await vi.advanceTimersByTimeAsync(0);
 
-            let verdict = must(get(evalVerdictStore));
-            expect(verdict.signature).toBe(boardB);
-            expect(verdict.analysis.checkerAnalysis?.moves).toEqual([fresh]);
+            expect(must(get(evalAnalysisStore)).checkerAnalysis.moves).toEqual([fresh]);
+            expect(get(evalVerdictStore)).toBeNull();
 
             await vi.advanceTimersByTimeAsync(600); // board B's own at-rest search
             const freshTag = must(startEvaluationAtRest.mock.calls.at(-1))[2];
             expect(freshTag).not.toBe(staleTag);
-            const deeper = { ...fresh, analysisDepth: '3-ply' };
+            handlers['gammonnet-eval:step']({ moves: [fresh], provisional: true, tag: freshTag });
+            await vi.advanceTimersByTimeAsync(0);
+            expect(get(evalVerdictStore)).toBeNull();
+            const deeper = { ...fresh, analysisDepth: 'Quick' };
             handlers['gammonnet-eval:done']({ moves: [deeper], tag: freshTag });
             await vi.advanceTimersByTimeAsync(0);
 
-            verdict = must(get(evalVerdictStore));
+            const verdict = must(get(evalVerdictStore));
             expect(verdict.signature).toBe(boardB);
             expect(verdict.analysis.checkerAnalysis?.moves).toEqual([deeper]);
         });
@@ -170,9 +174,9 @@ describe('EvalPanel — verdict', () => {
 });
 
 describe('EvalPanel — image copy', () => {
-    const move = { index: 0, move: '13/7 8/5', analysisDepth: '0-ply', equity: 0.12, playerWinChance: 55, opponentWinChance: 45 };
+    const move = { index: 0, move: '13/7 8/5', analysisDepth: 'Instant', equity: 0.12, playerWinChance: 55, opponentWinChance: 45 };
     const cube = {
-        analysisDepth: '0-ply',
+        analysisDepth: 'Instant',
         playerWinChances: 70,
         playerGammonChances: 20,
         playerBackgammonChances: 1,
@@ -198,7 +202,7 @@ describe('EvalPanel — image copy', () => {
         });
 
         test('checker decision: the candidate moves', async () => {
-            evaluatePositionImmediate.mockResolvedValue({ moves: [move] });
+            evaluateInstantly.mockResolvedValue({ moves: [move] });
             positionStore.set({ ...emptyPosition(), dice: [3, 3] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
@@ -210,7 +214,7 @@ describe('EvalPanel — image copy', () => {
         });
 
         test('cube decision: the record and the panel decision', async () => {
-            evaluatePositionImmediate.mockResolvedValue({ cube, cubeVerdict: 'double_take' });
+            evaluateInstantly.mockResolvedValue({ cube, cubeVerdict: 'double_take' });
             positionStore.set({ ...emptyPosition(), dice: [0, 0] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
@@ -223,7 +227,7 @@ describe('EvalPanel — image copy', () => {
         });
 
         test('leaving the panel withdraws the evaluation', async () => {
-            evaluatePositionImmediate.mockResolvedValue({ moves: [move] });
+            evaluateInstantly.mockResolvedValue({ moves: [move] });
             positionStore.set({ ...emptyPosition(), dice: [3, 3] });
             render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
@@ -242,7 +246,7 @@ describe('EvalPanel — move navigation', () => {
         { move: '13/10 13/11', equity: 0.0, equityError: -0.1 }
     ];
 
-    beforeEach(() => evaluatePositionImmediate.mockResolvedValue({ moves: MOVES, preRoll: null }));
+    beforeEach(() => evaluateInstantly.mockResolvedValue({ moves: MOVES, preRoll: null }));
 
     async function mountWithMoves() {
         const { container } = render(EvalPanel);
@@ -326,14 +330,14 @@ describe('EvalPanel — move navigation', () => {
 });
 
 describe('EvalPanel — depth and cache', () => {
-    const at = (/** @type {string} */ depth, /** @type {[string, number][]} */ rows) => rows.map(([move, equity]) => ({ move, equity, analysisDepth: depth }));
+    const at = (/** @type {string} */ depth, /** @type {[string, number][]} */ rows) => rows.map(([move, equity]) => ({ move, equity, analysisDepth: depth, analysisEngine: 'Grebe 1' }));
 
-    const ZERO = at('0-ply', [
+    const ZERO = at('Instant', [
         ['8/5 6/5', 0.2],
         ['24/21 13/11', 0.1],
         ['13/10 13/11', 0.0]
     ]);
-    const TWO = at('2-ply', [
+    const ONE = at('Quick', [
         ['8/5 6/5', 0.15],
         ['24/21 13/11', 0.12],
         ['13/10 13/11', 0.01]
@@ -353,7 +357,7 @@ describe('EvalPanel — depth and cache', () => {
         beforeEach(() => {
             vi.useFakeTimers();
             evalCache.clear();
-            evaluatePositionImmediate.mockReset().mockResolvedValue({ moves: ZERO, metId: 0 });
+            evaluateInstantly.mockReset().mockResolvedValue({ moves: ZERO, metId: 0 });
             startEvaluationAtRest.mockClear();
             startPlaysEvaluationAtRest.mockClear();
             saveDisplayPly.mockClear();
@@ -373,7 +377,7 @@ describe('EvalPanel — depth and cache', () => {
             const view = render(EvalPanel);
             await vi.advanceTimersByTimeAsync(500);
             expect(startEvaluationAtRest).toHaveBeenCalledTimes(1);
-            await answer({ moves: TWO }, startEvaluationAtRest);
+            await answer({ moves: ONE }, startEvaluationAtRest);
             return view;
         }
 
@@ -386,40 +390,40 @@ describe('EvalPanel — depth and cache', () => {
             positionStore.update((p) => ({ ...p, dice: [3, 1] }));
             await vi.advanceTimersByTimeAsync(500);
             expect(startEvaluationAtRest).toHaveBeenCalledTimes(2);
-            expect(container.textContent).toContain('2-ply');
+            expect(container.textContent).toContain('Grebe 1-ply (Quick)');
             expect(container.textContent).toContain('0.150');
         });
 
         test('the depth selector re-runs the position at its depth, leaves the configuration, and shows each change', async () => {
             const { container } = await mountAtRest();
             const select = /** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="eval-depth"]')));
-            expect(select.value).toBe('gammonNet|2-ply');
+            expect(select.value).toBe('Grebe|Quick');
 
-            await fireEvent.change(select, { target: { value: 'gammonNet|3-ply' } });
+            await fireEvent.change(select, { target: { value: 'Grebe|Smart' } });
             await vi.advanceTimersByTimeAsync(0);
-            expect(startEvaluationAtRest).toHaveBeenCalledTimes(2);
-            expect(startEvaluationAtRest.mock.calls[1][1]).toEqual({ engine: 'gammonNet', level: '3-ply', pruneK: 12, candidates: 10 });
+            expect(startRerun).toHaveBeenCalledTimes(1);
+            expect(startRerun.mock.calls[0][1]).toEqual(SMART);
             expect(saveDisplayPly).not.toHaveBeenCalled();
 
             await answer(
                 {
-                    moves: at('3-ply', [
+                    moves: at('Smart', [
                         ['24/21 13/11', 0.14],
                         ['8/5 6/5', 0.13],
                         ['13/10 13/11', 0.0]
                     ])
                 },
-                startEvaluationAtRest
+                startRerun
             );
             expect(rowMoves(container)[0]).toBe('24/21 13/11');
             const deltas = [...container.querySelectorAll('[data-testid="row-delta"]')].map((c) => c.textContent);
             expect(deltas).toEqual(['+0.020', '−0.020', '−0.010']);
-            expect(select.value).toBe('gammonNet|3-ply');
+            expect(select.value).toBe('Grebe|Smart');
 
             // A new position goes back to the configured depth.
             positionStore.update((p) => ({ ...p, dice: [6, 5] }));
             await tick();
-            expect(select.value).toBe('gammonNet|2-ply');
+            expect(select.value).toBe('Grebe|Quick');
             expect(container.querySelector('[data-testid="row-delta"]')).toBeNull();
         });
 
@@ -432,18 +436,18 @@ describe('EvalPanel — depth and cache', () => {
             expect(rerun.textContent).toContain('2');
 
             const select = /** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="eval-depth"]')));
-            await fireEvent.change(select, { target: { value: 'gammonNet|4-ply' } });
+            await fireEvent.change(select, { target: { value: 'Grebe|Smart' } });
             await vi.advanceTimersByTimeAsync(0);
             expect(startEvaluationAtRest).toHaveBeenCalledTimes(1);
             expect(startPlaysEvaluationAtRest).toHaveBeenCalledTimes(1);
             const [, { level }, plays] = startPlaysEvaluationAtRest.mock.calls[0];
-            expect(level).toBe('4-ply');
+            expect(level).toBe('Smart');
             expect(plays).toEqual(['24/21 13/11', '13/10 13/11']);
 
             await answer(
                 {
                     partial: true,
-                    moves: at('4-ply', [
+                    moves: at('Smart', [
                         ['24/21 13/11', 0.18],
                         ['13/10 13/11', 0.02]
                     ])
@@ -452,49 +456,43 @@ describe('EvalPanel — depth and cache', () => {
             );
             expect(rowMoves(container)).toEqual(['24/21 13/11', '8/5 6/5', '13/10 13/11']);
             const depths = [...container.querySelectorAll('[data-testid="row-depth"]')].map((c) => c.textContent);
-            expect(depths).toEqual(['4-ply', '2-ply', '4-ply']);
+            expect(depths).toEqual(['2-ply', '1-ply', '2-ply']);
             const deltas = [...container.querySelectorAll('[data-testid="row-delta"]')].map((c) => c.textContent);
             expect(deltas).toEqual(['+0.060', '', '+0.010']);
-            expect(container.textContent).toContain('2–4-ply');
+            expect(container.textContent).toContain('1–2-ply');
         });
 
-        /** @param {[string, number][]} rows */
-        const byGrebe = (rows) => at('Quick', rows).map((m) => ({ ...m, analysisEngine: 'Grebe 1' }));
-        const QUICK = byGrebe([
-            ['24/21 13/11', 0.16],
-            ['8/5 6/5', 0.14]
-        ]);
-
-        test('with Grebe on display, gammonNet 0-ply answers the gesture and Grebe replaces it, under its name', async () => {
-            display.settings = GREBE;
+        test('the instant answer shows under its own level until the one asked replaces it', async () => {
             const { container } = render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
-            const badge = () => container.querySelector('.badge-evaluated')?.textContent;
-            expect(badge()).toBe('gammonNet 0-ply');
+            const badge = () => must(container.querySelector('.badge-evaluated'));
+            expect(badge().textContent).toBe('Grebe 0-ply (Instant)');
+            expect(badge().getAttribute('title')).toBe('→ Grebe 1-ply (Quick)');
+            expect(badge().classList).toContain('provisional');
             await vi.advanceTimersByTimeAsync(500);
-            expect(startEvaluationAtRest.mock.calls[0][1]).toEqual(GREBE);
-            await answer({ moves: QUICK }, startEvaluationAtRest);
-            expect(badge()).toBe('Grebe 1-ply');
-            expect(rowMoves(container)).toEqual(['24/21 13/11', '8/5 6/5']);
-
-            // Back on the position: Grebe's answer again, and no search.
-            positionStore.update((p) => ({ ...p, dice: [6, 5] }));
-            await vi.advanceTimersByTimeAsync(500);
-            positionStore.update((p) => ({ ...p, dice: [3, 1] }));
-            await vi.advanceTimersByTimeAsync(500);
-            expect(startEvaluationAtRest).toHaveBeenCalledTimes(2);
-            expect(badge()).toBe('Grebe 1-ply');
+            expect(startEvaluationAtRest.mock.calls[0][1]).toEqual(QUICK);
+            await answer({ moves: ONE }, startEvaluationAtRest);
+            expect(badge().textContent).toBe('Grebe 1-ply (Quick)');
+            expect(badge().classList).not.toContain('provisional');
         });
 
-        test('selected plays of one engine are not re-run alone by the other', async () => {
+        test('a score valued with the built-in table in the place of the library one says so', async () => {
+            const { container } = await mountAtRest();
+            expect(container.querySelector('[data-testid="built-in-table"]')).toBeNull();
+            evaluateInstantly.mockResolvedValue({ moves: ZERO, builtInMet: true });
+            positionStore.update((p) => ({ ...p, dice: [6, 5] }));
+            await vi.advanceTimersByTimeAsync(0);
+            expect(container.querySelector('[data-testid="built-in-table"]')).not.toBeNull();
+        });
+
+        test('selected plays of one engine are not re-run alone by another', async () => {
             const { container } = await mountAtRest();
             await fireEvent.click(container.querySelectorAll('tr[data-move]')[1], { ctrlKey: true });
             const select = /** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="eval-depth"]')));
-            await fireEvent.change(select, { target: { value: 'Grebe|Quick' } });
+            await fireEvent.change(select, { target: { value: 'Other|Quick' } });
             await vi.advanceTimersByTimeAsync(0);
             expect(startPlaysEvaluationAtRest).not.toHaveBeenCalled();
-            await answer({ moves: QUICK }, startEvaluationAtRest);
-            expect(rowMoves(container)).toEqual(['24/21 13/11', '8/5 6/5']);
+            expect(startRerun).toHaveBeenCalledTimes(1);
         });
 
         test('a re-run in flight is stopped by its button or Escape, the rows on screen staying', async () => {
@@ -512,20 +510,19 @@ describe('EvalPanel — depth and cache', () => {
                 await stop();
                 expect(cancelEvaluationAtRest).toHaveBeenCalledTimes(1);
                 expect(button.classList).not.toContain('running');
-                await answer({ moves: QUICK }, startEvaluationAtRest); // too late
+                await answer({ moves: at('Smart', [['24/21 13/11', 0.16]]) }, startRerun); // too late
                 expect(rowMoves(container)[0]).toBe('8/5 6/5');
             }
         });
 
-        test('a re-run by Grebe is found again by the search at rest', async () => {
+        test('a re-run is found again by the search at rest', async () => {
             await mountAtRest();
             const select = /** @type {HTMLSelectElement} */ (must(document.querySelector('[data-testid="eval-depth"]')));
-            await fireEvent.change(select, { target: { value: 'Grebe|Quick' } });
+            await fireEvent.change(select, { target: { value: 'Grebe|Smart' } });
             await vi.advanceTimersByTimeAsync(0);
-            expect(startEvaluationAtRest.mock.calls[1][1]).toEqual(GREBE);
-            await answer({ moves: QUICK }, startEvaluationAtRest);
+            await answer({ moves: at('Smart', [['24/21 13/11', 0.16]]) }, startRerun);
 
-            display.settings = GREBE;
+            display.settings = SMART;
             for (const dice of [
                 [6, 5],
                 [3, 1]
@@ -533,36 +530,23 @@ describe('EvalPanel — depth and cache', () => {
                 positionStore.update((p) => ({ ...p, dice }));
                 await vi.advanceTimersByTimeAsync(500);
             }
-            expect(startEvaluationAtRest).toHaveBeenCalledTimes(3); // the 6-5 alone
+            expect(startEvaluationAtRest).toHaveBeenCalledTimes(2); // the 6-5, not the 3-1 again
         });
 
         test('the selector names the configured engine before any search', async () => {
-            display.settings = GREBE;
+            display.settings = SMART;
             const { container } = render(EvalPanel);
             await vi.advanceTimersByTimeAsync(0);
-            expect(/** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="eval-depth"]'))).value).toBe('Grebe|Quick');
+            expect(/** @type {HTMLSelectElement} */ (must(container.querySelector('[data-testid="eval-depth"]'))).value).toBe('Grebe|Smart');
             expect(startEvaluationAtRest).not.toHaveBeenCalled();
         });
 
-        test('what Grebe lacks is said by name', async () => {
-            display.settings = GREBE;
+        test('what the engine declines is said by name', async () => {
             positionStore.update((p) => ({ ...p, dice: [0, 0] }));
             const { container } = render(EvalPanel);
             await vi.advanceTimersByTimeAsync(500);
-            await answer({ refused: true, refusalReason: 'beaver' }, startEvaluationAtRest);
-            expect(container.textContent).toContain('Grebe does not evaluate the beaver');
-        });
-
-        test('what gammonNet answers for the default engine shows and saves as its own', async () => {
-            display.settings = /** @type {any} */ ({ ...GREBE, unchosen: true });
-            const { container } = render(EvalPanel);
-            await vi.advanceTimersByTimeAsync(500);
-            expect(must(startEvaluationAtRest.mock.lastCall)[1]).toMatchObject({ engine: 'Grebe', unchosen: true });
-            const move = { index: 0, move: '8/5 6/5', equity: 0.1, analysisEngine: 'gammonNet 1.0', analysisDepth: '2-ply' };
-            await answer({ metId: 3, moves: [move] }, startEvaluationAtRest);
-            expect(must(container.querySelector('.eval-engine-badge')).getAttribute('title')).toBe('gammonNet');
-            expect(get(evalVerdictStore)).toMatchObject({ metId: 3, analysis: { checkerAnalysis: { moves: [{ analysisEngine: 'gammonNet 1.0' }] } } });
-            expect(evalCache.get(evalCacheKey(get(positionStore), GREBE), 3)).toBeUndefined();
+            await answer({ refused: true, refusalReason: 'range' }, startEvaluationAtRest);
+            expect(container.textContent).toContain('Grebe: score or cube out of range');
         });
 
         test('the board reset icons stay beside the depth selector', async () => {

@@ -24,7 +24,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     GammonNetBatchRunning: vi.fn(() => Promise.resolve(false))
 }));
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetAnalysisSettings: vi.fn(() => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 })),
+    GetAnalysisSettings: vi.fn(() => Promise.resolve({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10 })),
     GetDuelForm: vi.fn(),
     SaveDuelForm: vi.fn()
 }));

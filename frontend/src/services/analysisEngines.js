@@ -5,13 +5,10 @@
 import { AnalysisEngines } from '../../wailsjs/go/gui/App.js';
 import { GetAnalysisSettings } from '../../wailsjs/go/main/Config.js';
 
-/**
- * gammonNet by name, for what is its alone: the instant tier, the maps, an entry without a label.
- * It says nothing of the default engine, which the backend picks (analyst.Default).
- */
-export const GAMMONNET = 'gammonNet';
+// The engine that analysed before Grebe, some of whose entries carry no label.
+const UNLABELLED = 'gammonNet';
 
-/** unchosen: the engine is the default, not anyone's choice; gammonNet then answers for what it declines.
+/** unchosen: the engine is the default, not anyone's choice.
  * @typedef {{ engine: string, level: string, unchosen?: boolean }} EngineChoice */
 /** @typedef {{ name: string, version: string, levels: { name: string, instant: boolean }[], beavers: boolean, met: boolean, pruning: boolean }} AnalysisEngine */
 
@@ -33,5 +30,5 @@ export async function batchSettings() {
  * @param {string | null | undefined} label
  */
 export function engineOf(label) {
-    return (label ?? '').split(' ')[0] || GAMMONNET;
+    return (label ?? '').split(' ')[0] || UNLABELLED;
 }

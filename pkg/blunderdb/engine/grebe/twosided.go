@@ -387,10 +387,15 @@ type twoSided struct {
 	matches []*matchTable // most recently used first
 }
 
+// twoSided reports whether the board is in the class of the tables.
+func (b *board) twoSided() bool {
+	return b.left[root] <= tsCheckers && b.left[foe] <= tsCheckers && b.left[foe] != 0 && b.bothHome()
+}
+
 // locate gives the placements of the player on roll and of its opponent when
 // the board is in the class. The player's may be empty (0) after a play.
 func (t *twoSided) locate(b *board) (a, op int, ok bool) {
-	if b.left[root] > tsCheckers || b.left[foe] > tsCheckers || b.left[foe] == 0 || !b.bothHome() {
+	if !b.twoSided() {
 		return 0, 0, false
 	}
 	t.once.Do(func() {

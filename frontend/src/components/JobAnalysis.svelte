@@ -12,19 +12,15 @@
 
     const detail = $derived(/** @type {import('../services/analysisLauncher.js').AnalysisDetail} */ (job.detail));
 
-    const suppliedAll = $derived(detail.recourse > 0 && detail.recourse === detail.evaluated);
+    const engine = $derived(`${detail.engine} ${detail.rollout ? $t('rollout.menuStart', { preset: $t(`rollout.${detail.rollout}`) }) : levelText(detail.level)}`);
 
     /** The parts of the record (batch.Part), the reasons after the refusals they add up to. */
     const parts = $derived(
         [
             { part: 'evaluated', label: 'calculs.evaluated', n: detail.evaluated },
-            // The default engine declined them all: the engine named already is gammonNet.
-            { part: 'recourse', label: 'calculs.recourse', n: suppliedAll ? 0 : detail.recourse, reason: true },
             { part: 'built-in-met', label: 'calculs.builtInMet', n: detail.builtInMet ?? 0, reason: true },
             { part: 'errors', label: 'calculs.errors', n: detail.errors },
             { part: 'refused', label: 'calculs.refused', n: detail.refused },
-            { part: 'refused-beaver', label: 'calculs.refusedBeaver', n: detail.refusedBeaver, reason: true },
-            { part: 'refused-met', label: 'calculs.refusedTable', n: detail.refusedTable, reason: true },
             { part: 'refused-range', label: 'calculs.refusedRange', n: detail.refusedRange, reason: true },
             { part: 'refused-mixed', label: 'calculs.refusedMixed', n: detail.refusedMixed, reason: true },
             { part: 'refused-other', label: 'calculs.refusedOther', n: detail.refusedOther, reason: true },
@@ -35,7 +31,7 @@
 </script>
 
 <span class="detail" data-testid="job-analysis">
-    <span class="engine" data-testid="job-engine">{suppliedAll ? 'gammonNet' : `${detail.engine} ${levelText(detail.level)}`}</span>
+    <span class="engine" data-testid="job-engine">{engine}</span>
     {#each parts as p (p.part)}
         <span class="part" class:reason={p.reason}>
             {$t(p.label)}

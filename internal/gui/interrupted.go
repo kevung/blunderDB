@@ -43,9 +43,27 @@ type interruptedAnalysis struct {
 	Scope    batch.Scope          `json:"scope"`
 	Settings analyst.Settings     `json:"settings"`
 	Kind     jobs.Kind            `json:"kind"`
+	// Rollout is analysisSpec.rollout.
+	Rollout string `json:"rollout,omitempty"`
 }
 
-const analysisFormat = 1
+// A rollout has a format of its own: a version that knows none would take its
+// file for an evaluation.
+const (
+	analysisFormat = 1
+	rolloutFormat  = 2
+)
+
+// spec is what e runs again.
+func (e interruptedAnalysis) spec() (analysisSpec, error) {
+	s := analysisSpec{scope: e.Scope, kind: e.Kind}
+	if e.Rollout != "" {
+		return s.rollingOut(e.Rollout)
+	}
+	var err error
+	s.settings, err = chosenSettings(e.Settings, true)
+	return s, err
+}
 
 // keepInterrupted bounds the folder: libraries never opened again leave theirs.
 const keepInterrupted = 32
@@ -100,7 +118,7 @@ func (l *analysisLog) entriesLocked() []interruptedAnalysis {
 		if err == nil {
 			err = json.Unmarshal(raw, &e)
 		}
-		if err != nil || e.Format != analysisFormat {
+		if err != nil || (e.Format != analysisFormat && e.Format != rolloutFormat) {
 			slog.Warn("analyses: an interrupted one cannot be read", "file", l.file(id), "format", e.Format, "error", err)
 			continue
 		}
@@ -114,6 +132,9 @@ func (l *analysisLog) entriesLocked() []interruptedAnalysis {
 // add writes e down as a run under way.
 func (l *analysisLog) add(e interruptedAnalysis) (int64, error) {
 	e.Format = analysisFormat
+	if e.Rollout != "" {
+		e.Format = rolloutFormat
+	}
 	raw, err := json.Marshal(e)
 	if err != nil {
 		return 0, err
@@ -212,7 +233,7 @@ func (a *App) logStart(ctx context.Context, run *analysisRun, db *database.Datab
 	}
 	if err == nil {
 		run.spec.logged, err = a.interrupted.add(interruptedAnalysis{
-			Library: library, Print: print, Scope: run.spec.scope, Settings: run.spec.settings, Kind: run.spec.kind,
+			Library: library, Print: print, Scope: run.spec.scope, Settings: run.spec.settings, Kind: run.spec.kind, Rollout: run.spec.rollout,
 		})
 	}
 	if err != nil && ctx.Err() == nil {
@@ -263,7 +284,7 @@ func (a *App) InterruptedAnalyses() ([]InterruptedAnalysis, error) {
 			return out, err
 		}
 		if same {
-			run := analysisRun{spec: analysisSpec{scope: e.Scope, settings: e.Settings}}
+			run := analysisRun{spec: analysisSpec{scope: e.Scope, settings: e.Settings, rollout: e.Rollout}}
 			out = append(out, InterruptedAnalysis{ID: e.ID, Label: database.ScopeName(a.batchCtx(), a.db, e.Scope), Detail: run.detail()})
 		}
 	}
@@ -288,7 +309,7 @@ func (a *App) ResumeAnalysis(id int64) (int64, error) {
 }
 
 func (a *App) resume(e interruptedAnalysis) (int64, error) {
-	settings, err := chosenSettings(e.Settings, true)
+	spec, err := e.spec()
 	if err != nil {
 		return 0, err
 	}
@@ -310,7 +331,8 @@ func (a *App) resume(e interruptedAnalysis) (int64, error) {
 	if !same {
 		return 0, ErrAnotherLibrary
 	}
-	return a.launch(analysisSpec{group: group, scope: e.Scope, settings: settings, kind: e.Kind, opening: &opening, logged: e.ID, resumed: true})
+	spec.group, spec.opening, spec.logged, spec.resumed = group, &opening, e.ID, true
+	return a.launch(spec)
 }
 
 // ForgetAnalysis strikes an interrupted analysis out of the list.

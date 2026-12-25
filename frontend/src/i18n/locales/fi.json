@@ -131,14 +131,12 @@
         "enginePrior": "Moottorin ennakko",
         "enginePriorTitle": "Litterointiavustaja",
         "gammonnetAnalysisPlyNote": "Se, mitä tuonnin jälkeinen analyysierä kirjoittaa position Analyysiin.",
-        "gammonnetPly": "{n}-ply",
-        "gammonnetPruneK": "Karsinta (gammonNet, k)",
         "gammonnetCandidates": "Näytettävät ehdokassiirrot",
         "gammonnetAutoAnalyze": "Analysoi automaattisesti tuonnin jälkeen",
         "gammonnetAutoAnalyzeNote": "Kun ottelu tuodaan ilman analyysiä, käynnistää taustalla rajatun, peruutettavan analyysin positioista, joilta puuttuu vielä analyysi.",
         "metCurrent": "Tietokannan ottelun pääomataulukko (MET)",
         "metImport": "Tuo .xml-MET…",
-        "metNote": "gammonNet arvottaa ottelutilanteet tällä taulukolla, ja jokainen sen laskema analyysi tallentaa sen. Ottelutilanteen analyysi, joka on laskettu toisella taulukolla, merkitään ”eri MET” ja jätetään tilastojen ulkopuolelle. Taulukon vaihto ei kirjoita yhtään analyysia uudelleen. Vain eksplisiittiset gnubg-taulukot luetaan.",
+        "metNote": "Grebe arvottaa jokaisen ottelutilanteen sisäisellä Kazaross-XG2-taulukolla. Ottelutilanteen analyysi, joka on laskettu toisella taulukolla, merkitään ”eri MET” ja jätetään tilastojen ulkopuolelle. Taulukon vaihto ei kirjoita yhtään analyysia uudelleen. Vain eksplisiittiset gnubg-taulukot luetaan.",
         "metImported": "Taulukko tuotu: {name}",
         "metAlreadyHeld": "Taulukko on jo olemassa: {name}",
         "metBuiltInImported": "Tämä tiedosto on Kazaross-XG2, sisäänrakennettu taulukko: mitään ei lisätty.",
@@ -195,7 +193,8 @@
         "boardLabels_both": "molemmat",
         "arkidOpenSheet": "Avaa kortti",
         "srsTitle": "Jaksotettu kertaus",
-        "srsDefaultsHint": "Kaikkien pakkojen oletukset; pakka voi ohittaa jokaisen asetuksen."
+        "srsDefaultsHint": "Kaikkien pakkojen oletukset; pakka voi ohittaa jokaisen asetuksen.",
+        "engineNotice": "Grebe korvaa gammonNetin. Näyttö: {display}. Analyysi: {analysis}."
     },
     "toolbar": {
         "importDocument": "Tuo asiakirja…",
@@ -1011,9 +1010,7 @@
         },
         "noDecision": "Ei päätöstä",
         "refused": "Ei arvioitavissa tässä tilanteessa",
-        "refusedBeaver": "{engine} ei arvioi beaveria: valitse gammonNet",
-        "refusedMet": "{engine}: vain Kazaross-XG2, valitse gammonNet",
-        "refusedRange": "{engine}: tilanne tai kuutio alueen ulkopuolella, valitse gammonNet",
+        "refusedRange": "{engine}: tilanne tai kuutio alueen ulkopuolella",
         "cubeOpponent": "Vastustaja omistaa kuution",
         "crawford": "Kuutio kuollut (Crawford)",
         "jacoby": "Jacoby",
@@ -1135,7 +1132,6 @@
             "evaluated": "simuloitu",
             "exactTooltip": "Luettu two-sided-tietokannasta: tarkka {n} nappulaan asti pelaajaa kohden.",
             "estimatedTooltip": "Arvioitu one-sided-jakaumien konvoluutiolla + kalibroidulla korjauksella; p99 = {p99} %.",
-            "evaluatedTooltip": "gammonNetin haku on pelannut tilanteen loppuun (Janowskin kuutiomalli) — ei taulukkohaku; päätöksen yhtäpitävyys tarkan taulukon kanssa: 93,4 %.",
             "downloadHint": "Tarkka kuutiopäätös 11 nappulaan asti pelaajaa kohden vaatii ladattavan tietokannan (1,2 Gt).",
             "openConfig": "Näytä asetukset",
             "exactAndEvaluated": "tarkka (voitto) · simuloitu (kuutio)",
@@ -1169,15 +1165,15 @@
         "inactive": "Eval-paneeli ei ole käytössä. Muokkaa lautaa arvioidaksesi aseman.",
         "batchDone": "{engine}: {evaluated} analysoitu, {refused} hylätty, {failed} epäonnistui",
         "batchDoneBuiltInMet": "{engine}: {evaluated} analysoitu, {refused} hylätty, {failed} epäonnistui. Sisäänrakennettua equity-taulukkoa käytettiin {builtInMet} asemaan; ne puuttuvat otteluineen tilastoista. Palauta sisäänrakennettu taulukko ja analysoi uudelleen valinnalla ”Myös toisen lähteen analysoimat”.",
-        "batchDoneRefused": "{engine}: {evaluated} analysoitu, {refused} hylätty, {failed} epäonnistui. gammonNet arvioi: beaver {refusedBeaver}, equity-taulukko {refusedTable}, tilanne tai kuutio {refusedRange}",
-        "batchDoneRecourse": "{engine}: {evaluated} analysoitu, joista {recourse} gammonNetillä, {refused} hylätty, {failed} epäonnistui",
         "batchFailed": "{engine}: analyysia ei tehty — {error}",
         "baseline": "Ennen heittoa",
         "depthSelect": "Moottori ja taso tälle asemalle",
         "rerun": "Arvioi asema uudelleen tällä syvyydellä",
         "rerunPlays": "Arvioi {n} valittua siirtoa uudelleen tällä syvyydellä",
         "rerunStop": "Pysäytä (Esc)",
-        "baselineTooltip": "Arvot ennen heittoa, listan akselissa — vertailukohta, ei ehdokassiirto. Ero tähän riviin on heiton onni, ei siirron ansio."
+        "baselineTooltip": "Arvot ennen heittoa, listan akselissa — vertailukohta, ei ehdokassiirto. Ero tähän riviin on heiton onni, ei siirron ansio.",
+        "builtInMet": "sisäinen taulukko",
+        "builtInMetHint": "Tilanne arvotettu Kazaross-XG2:lla, ei tietokannan taulukolla"
     },
     "searchHistory": {
         "enterFilterName": "Anna suodattimelle nimi",
@@ -4085,7 +4081,8 @@
             },
             "crawford": "Crawford",
             "postCrawford": "Crawford-jälkeinen",
-            "error": "Virhe"
+            "error": "Virhe",
+            "searched": "Haun arvo, ei tarkan ulospelitaulukon"
         },
         "verdict": {
             "short": {
@@ -4123,7 +4120,8 @@
         "others": "Myös toisen lähteen analysoimat",
         "missing": "Ilman analyysia",
         "go": "Analysoi",
-        "failed": "Analyysi ei onnistu: {error}"
+        "failed": "Analyysi ei onnistu: {error}",
+        "unrolled": "Ilman tätä rolloutia"
     },
     "calculs": {
         "chipLast": "Viimeisin analyysi",
@@ -4136,11 +4134,8 @@
         "chipInterrupted": "Jatkettavia analyyseja: {n}",
         "restart": "Käynnistä uudelleen",
         "evaluated": "Analysoitu",
-        "recourse": "gammonNetin tekemät",
         "errors": "Virheet",
         "refused": "Hylätty",
-        "refusedBeaver": "Beaver",
-        "refusedTable": "Equity-taulukko",
         "refusedRange": "Tilanne tai kuutio",
         "builtInMet": "Sisäänrakennetulla taulukolla",
         "builtInMetNotice": "Puuttuvat otteluineen tilastoista: palauta sisäänrakennettu taulukko ja analysoi uudelleen valinnalla ”Myös toisen lähteen analysoimat”.",

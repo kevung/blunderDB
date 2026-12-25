@@ -13,6 +13,7 @@
     import { fmtDuration } from '../utils/decisionTime.js';
     import { transcriptionCursorStore } from '../stores/transcriptionStore.js';
     import { statusBarModeStore } from '../stores/uiStore.js';
+    import { libraryRereadStore } from '../stores/groupActivityStore.js';
     import { playedMovePredicate, playedCubeActionPredicate } from '../utils/playedMarks.js';
     import { t } from '../i18n';
     import { cubeTurnability, isMoneyPosition } from '../utils/cubeDecision.js';
@@ -113,6 +114,7 @@
     $effect(() => {
         const id = positionId;
         void rollout.revision;
+        void $libraryRereadStore;
         let current = true;
         if (!id) {
             storedRollouts = [];

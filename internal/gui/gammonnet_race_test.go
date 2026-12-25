@@ -12,12 +12,12 @@ import (
 // so always "evaluated".
 
 // Race ignores the dice, so it is populated alongside Moves too.
-func TestEvaluateGammonNetRacePopulatedAlongsideMoves(t *testing.T) {
+func TestLiveEvaluationRacePopulatedAlongsideMoves(t *testing.T) {
 	pos := racePosition(24, 1, [2]int{6, 5}, domain.White)
 
-	result, err := (&App{}).evaluateGammonNet(pos, 0, 0, 0)
+	result, err := (&App{}).EvaluateInstantly(pos, 0)
 	if err != nil {
-		t.Fatalf("evaluateGammonNet: %v", err)
+		t.Fatalf("EvaluateInstantly: %v", err)
 	}
 	if len(result.Moves) == 0 {
 		t.Fatal("expected candidate moves for a position with dice set")

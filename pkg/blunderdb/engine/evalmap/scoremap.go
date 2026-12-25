@@ -93,7 +93,7 @@ func (c *Cache) ScoreMap(ctx context.Context, scope string, pos domain.Position,
 	}
 	last := phases[len(phases)-1]
 	m := ScoreMap{
-		MatchLength: matchLength, Ply: last.ply, Level: level.Text(), BuiltInMET: onBuiltInMET(last.settings, met),
+		MatchLength: matchLength, Ply: last.ply, Level: level.Text(), BuiltInMET: OnBuiltInMET(last.settings, met),
 		Decision: "cube", Cells: make([]ScoreMapCell, matchLength*matchLength),
 	}
 	if checker {
@@ -265,7 +265,7 @@ func scoreCell(ctx context.Context, ev analyst.Evaluator, pos domain.Position, m
 		return c
 	}
 	c := ScoreMapCell{Ply: at.ply, Crawford: crawford, Move: v.Moves[0].Move, Equity: v.Moves[0].Equity}
-	c.AwayOnRoll, c.AwayOpponent = onRoll, opponent
+	c.AwayOnRoll, c.AwayOpponent, c.Searched = onRoll, opponent, v.TableSkipped
 	if len(v.Moves) > 1 {
 		second := v.Moves[1].Equity
 		gap := c.Equity - second

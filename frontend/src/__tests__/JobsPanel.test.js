@@ -254,7 +254,7 @@ describe('JobsPanel', () => {
 });
 
 describe("le résultat d'une analyse", () => {
-    const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 120, errors: 14, refused: 3, refusedBeaver: 2, refusedTable: 1, refusedRange: 0, refusedOther: 0, failed: 0 };
+    const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 120, errors: 14, refused: 2, refusedRange: 2, refusedMixed: 0, refusedOther: 0, failed: 0 };
     const analysis = (/** @type {Record<string, any>} */ over) =>
         job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, pausable: false, cancelable: false, detail, ...over });
 
@@ -263,9 +263,9 @@ describe("le résultat d'une analyse", () => {
         const onClose = vi.fn();
         const { getByTestId, queryByTestId } = render(JobsPanel, { props: { onClose } });
         expect(getByTestId('job-engine').textContent).toContain('Grebe');
-        expect(getByTestId('job-part-refused-beaver').textContent).toBe('2');
+        expect(getByTestId('job-part-refused-range').textContent).toBe('2');
         expect(getByTestId('job-part-no-move').textContent).toBe('4');
-        expect(queryByTestId('job-part-refused-range')).toBeNull();
+        expect(queryByTestId('job-part-refused-mixed')).toBeNull();
         expect(queryByTestId('job-part-failed')).toBeNull();
         await fireEvent.click(getByTestId('job-part-errors'));
         await waitFor(() => expect(mocks.openPositionIDs).toHaveBeenCalledWith([7, 9], { comeBack: true, fromGroup: undefined, label: 'Ann – Bob · Errors' }));
@@ -285,7 +285,7 @@ describe("le résultat d'une analyse", () => {
 
     test('ce qu’une fermeture a interrompu se reprend ou se retire', async () => {
         databasePathStore.set('/tmp/a.db');
-        mocks.InterruptedAnalyses.mockResolvedValueOnce([{ id: 77, label: 'Ann – Bob', detail: { ...detail, evaluated: 0, errors: 0, refused: 0, refusedBeaver: 0, refusedTable: 0 } }]);
+        mocks.InterruptedAnalyses.mockResolvedValueOnce([{ id: 77, label: 'Ann – Bob', detail: { ...detail, evaluated: 0, errors: 0, refused: 0, refusedRange: 0 } }]);
         await readInterrupted('/tmp/a.db');
         const { getByTestId, queryByTestId } = render(JobsPanel);
         expect(getByTestId('job-interrupted').textContent).toContain('Ann – Bob');
@@ -328,14 +328,11 @@ describe("le résultat d'une analyse", () => {
         expect(getByTestId('job-built-in-met').textContent).toContain('restore the built-in table');
     });
 
-    test('ce que gammonNet a suppléé porte son nom et ouvre ses positions', async () => {
-        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 7 } })]);
-        const { getByTestId, queryByTestId } = render(JobsPanel, {});
-        expect(getByTestId('job-engine').textContent).toContain('Grebe');
-        expect(getByTestId('job-part-recourse').textContent).toBe('7');
-        jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 120 } })]);
-        await waitFor(() => expect(getByTestId('job-engine').textContent).toBe('gammonNet'));
-        expect(queryByTestId('job-part-recourse')).toBeNull();
+    test('un rollout nomme son préréglage et ouvre ses positions', async () => {
+        jobsStore.set([job({ id: 5, kind: 'rollout-batch', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, engine: 'Grebe', level: '', rollout: 'fast' } })]);
+        const { getByTestId } = render(JobsPanel);
+        await waitFor(() => expect(getByTestId('job-engine').textContent).toBe('Grebe Rollout (Fast)'));
+        expect(getByTestId('job-part-evaluated').textContent).toBe(String(detail.evaluated));
     });
 
     test("la raison d'un échec se lit, et ce qui reste se relance", async () => {

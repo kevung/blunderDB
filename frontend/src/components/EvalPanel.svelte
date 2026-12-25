@@ -8,19 +8,20 @@
     import { databasePathStore } from '../stores/databaseStore';
     import { positionRefusal } from '../services/positionRefusal.js';
     import { saveScratchBoard } from '../services/scratchBoard.js';
-    import { GetEpcChallenge, SaveEpcChallenge, GetDisplaySettings, GetGammonNetPruneK, GetGammonNetCandidates } from '../../wailsjs/go/main/Config.js';
-    import { EvaluatePositionImmediate, StartEngineEvaluation, StartEnginePlaysEvaluation, CancelEvaluationAtRest } from '../../wailsjs/go/gui/App.js';
-    import { evalCache, evalCacheKey, equityDeltas, mergeMoves } from '../services/evalCache.js';
-    import { depthText, plyOf } from '../utils/depthLabel.js';
-    import { EventsOn, BrowserOpenURL } from '../../wailsjs/runtime/runtime.js';
+    import { GetEpcChallenge, SaveEpcChallenge, GetDisplaySettings, GetGammonNetCandidates } from '../../wailsjs/go/main/Config.js';
+    import { refinedEvaluation, REST_DELAY_MS } from '../services/refinedEvaluation.js';
+    import { equityDeltas, mergeMoves } from '../services/evalCache.js';
+    import { depthText, levelText, plyOf } from '../utils/depthLabel.js';
+    import { BrowserOpenURL } from '../../wailsjs/runtime/runtime.js';
     import { logger } from '../utils/logger.js';
     import { isBareLetter, isBareKey, isRolloutKey } from '../utils/keys.js';
     import { onChange } from '../utils/onChange.js';
     import { t } from '../i18n';
     import { moverFactsToSides } from '../utils/positionFacts.js';
     import { cubeDecision, cubeTurnability, isMoneyPosition, DECISION_STATE } from '../utils/cubeDecision.js';
-    import { GAMMONNET, NO_CHOICE, engineOf, loadEngines } from '../services/analysisEngines.js';
+    import { NO_CHOICE, engineOf, loadEngines } from '../services/analysisEngines.js';
     import { refusalText } from '../utils/analysisRows.js';
+    import BuiltInTableBadge from './BuiltInTableBadge.svelte';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import CandidateMovesTable from './CandidateMovesTable.svelte';
     import CubeVerdictTable from './CubeVerdictTable.svelte';
@@ -86,16 +87,18 @@
     // panel names, not an error (ADR-0020 rule 4).
     let evalRefused = $state(false);
     // Which engine declined, and why (analyst.Reason, '' when it does not say).
-    let evalRefusal = $state({ reason: '', engine: GAMMONNET });
+    let evalRefusal = $state({ reason: '', engine: '' });
     // Whether an engine has answered for this position: pending vs declined
     // (cubeDecision's `settled`).
     let evalSettled = $state(false);
-    // The engine never answered (Wails call rejected or `gammonnet-eval:error`),
+    // A deeper answer is still to come: what is on screen is shown, never saved.
+    let evalProvisional = $state(false);
+    // The engine never answered (the call rejected, or the search failed),
     // as opposed to declining; otherwise the panel would stay pending forever.
     // Cleared when a new evaluation starts or succeeds (`applyEvalResult`).
     let evalFailed = $state(false);
     let evalFailedMessage = $state('');
-    // Race "evaluated" regime (ADR-0012): gammonNet's async verdict, where the
+    // Race "evaluated" regime (ADR-0012): the engine's verdict, where the
     // synchronous exact/estimated path has none. Null unless the position is a
     // race outside the exact domain (same predicate as race.Evaluate).
     let evalRaceOverride = $state(/** @type {any} */ (null));
@@ -106,6 +109,7 @@
     // under that table (evalVerdictStore).
     let evalSignature = $state('');
     let evalMetId = $state(0);
+    let evalBuiltInMet = $state(false);
 
     // Exact keeps its win probability (ADR-0012), but its table is money-only:
     // at a match score the equities and verdict come from the match-aware
@@ -119,35 +123,44 @@
         return { ...evalRaceOverride, win_prob: data.race.win_prob, source_checkers: data.race.source_checkers, exactWin: true };
     });
 
-    // gammonNet 0-ply synchronously (~376µs, ADR-0011), whatever the engine chosen: the only level
-    // cheap enough for a gesture. Then the display engine after 500 ms of rest, cancelled by any
-    // newer gesture.
-    const EVAL_REST_DELAY_MS = 500;
-    /** @type {ReturnType<typeof setTimeout> | null} */
-    let evalRestTimer = null;
-    let evalGeneration = 0; // guards a late "done" against a position the user already left
-    let escalationSignature = ''; // the board of the escalation evalGeneration names
-    // What the search evalGeneration names is for: the at-rest escalation ('auto'), a re-run of
-    // the position at the panel's level ('local'), or of the selected plays only ('plays'); key
-    // is its evalCache entry, before the rows on screen when it started.
-    /** @type {{ kind: 'auto' | 'local' | 'plays', engine: string, key: string, before: any[] }} */
-    let pendingRun = { kind: 'auto', engine: GAMMONNET, key: '', before: [] };
+    // The board of the evaluation in flight, and the rows a re-run replaces, null for an evaluation
+    // of the board itself.
+    let evaluatedSignature = '';
+    /** @type {any[] | null} */
+    let rerunOver = null;
+    const evaluation = refinedEvaluation({
+        onSettings: (settings) => {
+            if (!rerunOver) globalChoice = { engine: settings.engine, level: settings.level, unchosen: settings.unchosen };
+        },
+        onAnswer: (answer, { provisional }) => {
+            const engine = rerunOver ? panelChoice.engine : globalChoice.engine;
+            if (!rerunOver || answer.refused) return applyEvalResult(answer, { provisional, engine });
+            // A re-run shows what it computed, deeper or not, and how far each play moved.
+            evalDeltas = equityDeltas(rerunOver, answer.moves);
+            const over = answer.partial
+                ? { metId: answer.metId, builtInMet: answer.builtInMet, moves: mergeMoves(evalMoves, answer.moves ?? []), race: evalRaceOverride, preRoll: evalPreRoll }
+                : answer;
+            applyEvalResult(over, { provisional, engine });
+        },
+        onEnd: () => (rerunning = false),
+        onError: (message) => {
+            logger.error('evaluation failed:', message);
+            rerunning = false;
+            evalFailed = true;
+            evalFailedMessage = message;
+        }
+    });
 
     let engines = $state(/** @type {import('../services/analysisEngines.js').AnalysisEngine[]} */ ([]));
     // The configured display engine, and the panel's own while the position stays: a new
     // position goes back to the configuration, so a deep check never slows the next gesture.
     /** @type {import('../services/analysisEngines.js').EngineChoice} */
     let globalChoice = $state(NO_CHOICE);
-    let localChoice = $state(/** @type {import('../services/analysisEngines.js').EngineChoice | null} */ (null));
+    let localChoice = $state.raw(/** @type {import('../services/analysisEngines.js').EngineChoice | null} */ (null));
     let panelChoice = $derived(localChoice ?? globalChoice);
     let rerunning = $state(false);
     // The equity change of each play the last re-run touched (the Δ column), null before one.
     let evalDeltas = $state(/** @type {Map<string, number> | null} */ (null));
-
-    /** The cache entry as an answer applyEvalResult takes. @param {any} entry @param {number} metId */
-    function entryResult(entry, metId) {
-        return { metId, moves: entry.moves, cube: entry.cube, cubeVerdict: entry.cubeVerdict, race: entry.race, preRoll: entry.preRoll };
-    }
 
     // The signature is the effect's only tracked dependency; everything else is
     // untrack()ed, since reading the $state it writes loops
@@ -161,7 +174,7 @@
         if (!signature || !active) return;
         untrack(() => {
             if (view === EVAL_VIEW.DECISION) runEvaluationEscalation();
-            else stopEvaluation();
+            else evaluation.stop();
         });
     });
 
@@ -184,16 +197,6 @@
             }
         });
     });
-
-    // The maps take the search slot the at-rest evaluation holds: leave it, and drop its answers.
-    function stopEvaluation() {
-        evalGeneration += 1;
-        if (evalRestTimer) {
-            clearTimeout(evalRestTimer);
-            evalRestTimer = null;
-        }
-        CancelEvaluationAtRest().catch(() => {});
-    }
 
     // Leaving the tab clears the selected-move arrow, as AnalysisPanel does.
     $effect(
@@ -222,63 +225,9 @@
         evalFailed = false;
         evalFailedMessage = '';
 
-        evalGeneration += 1;
-        const generation = evalGeneration;
-        const signature = positionSignature;
-        escalationSignature = signature;
-
-        if (evalRestTimer) {
-            clearTimeout(evalRestTimer);
-            evalRestTimer = null;
-        }
-        CancelEvaluationAtRest().catch(() => {});
-
-        GetGammonNetPruneK()
-            .then((pruneK) =>
-                GetGammonNetCandidates().then((candidates) =>
-                    EvaluatePositionImmediate(/** @type {any} */ (pos), pruneK, candidates).then((result) => {
-                        if (generation !== evalGeneration) return; // superseded while awaiting
-                        // A deeper answer already computed for this position shows at once.
-                        const entry = result?.refused ? null : evalCache.put(evalCacheKey(pos, { pruneK, candidates }), result);
-                        applyEvalResult(entry ? entryResult(entry, result.metId ?? 0) : result, signature);
-                    })
-                )
-            )
-            .catch((error) => {
-                logger.error('gammonNet 0-ply evaluation failed:', error);
-                if (generation !== evalGeneration) return; // superseded while awaiting
-                evalFailed = true;
-                evalFailedMessage = String(error);
-            });
-
-        evalRestTimer = setTimeout(() => {
-            if (generation !== evalGeneration) return;
-            GetDisplaySettings()
-                .then((settings) => {
-                    if (generation !== evalGeneration) return;
-                    globalChoice = { engine: settings.engine, level: settings.level, unchosen: settings.unchosen };
-                    const key = evalCacheKey(pos, settings);
-                    const cached = evalCache.get(key, settings.engine === GAMMONNET ? evalMetId : 0);
-                    if (cached && cached.ply >= plyOf(settings.level)) {
-                        // Already as deep in the cache: no search. gammonNet's entry was shown by the
-                        // 0-ply tier; another engine's, valued with the built-in table, shows here
-                        // unless that table is no longer the one a score is read with.
-                        if (settings.engine === GAMMONNET) return;
-                        if (isMoney || evalMetId === 0) {
-                            applyEvalResult(entryResult(cached, 0), signature);
-                            return;
-                        }
-                    }
-                    pendingRun = { kind: 'auto', engine: settings.engine, key, before: [] };
-                    return StartEngineEvaluation(/** @type {any} */ (pos), settings, generation);
-                })
-                .catch((error) => {
-                    logger.error('evaluation-at-rest failed to start:', error);
-                    if (generation !== evalGeneration) return;
-                    evalFailed = true;
-                    evalFailedMessage = String(error);
-                });
-        }, EVAL_REST_DELAY_MS);
+        rerunOver = null;
+        evaluatedSignature = positionSignature;
+        evaluation.start(pos, { delay: REST_DELAY_MS });
     }
 
     // The plays a re-run by engine is narrowed to: none when the rows on screen are another
@@ -292,77 +241,38 @@
     // Re-runs at the panel's engine and level, without touching the configuration: the selected plays only
     // when there are (the others keep their rows and depths), else the whole position.
     /** @param {import('../services/analysisEngines.js').EngineChoice} choice */
-    function rerunAt(choice) {
+    async function rerunAt(choice) {
         const pos = $positionStore;
         if (!isActive || !pos) return;
         localChoice = choice;
         // WebKitGTK leaves a clicked button unfocused: the panel takes the keyboard, for Escape to stop the run.
         if (!panelEl?.contains(document.activeElement)) panelEl?.focus({ preventScroll: true });
-        evalGeneration += 1;
-        const generation = evalGeneration;
-        escalationSignature = positionSignature;
-        if (evalRestTimer) {
-            clearTimeout(evalRestTimer);
-            evalRestTimer = null;
-        }
+        const signature = positionSignature;
         const plays = playsFor(choice.engine);
+        evaluation.stop();
         rerunning = true;
         evalFailed = false;
-        Promise.all([GetGammonNetPruneK(), GetGammonNetCandidates()])
-            .then(([pruneK, candidates]) => {
-                if (generation !== evalGeneration) return;
-                // As the configured settings name it, 0 where the engine prunes nothing: the width is
-                // part of the cache key, and both searches are the same one.
-                const prunes = engines.find((e) => e.name === choice.engine)?.pruning ?? choice.engine === GAMMONNET;
-                const settings = { ...choice, pruneK: prunes ? pruneK : 0, candidates };
-                pendingRun = { kind: plays.length ? 'plays' : 'local', engine: choice.engine, key: evalCacheKey(pos, settings), before: evalMoves };
-                const started = plays.length
-                    ? StartEnginePlaysEvaluation(/** @type {any} */ (pos), settings, plays, generation)
-                    : StartEngineEvaluation(/** @type {any} */ (pos), settings, generation);
-                return started;
-            })
-            .catch((error) => {
-                logger.error('re-run failed to start:', error);
-                if (generation !== evalGeneration) return;
-                rerunning = false;
-                evalFailed = true;
-                evalFailedMessage = String(error);
-            });
+        const candidates = await GetGammonNetCandidates().catch(() => 0);
+        if (signature !== positionSignature || localChoice !== choice || !rerunning) return;
+        rerunOver = evalMoves;
+        evaluatedSignature = signature;
+        evaluation.start(pos, { settings: { ...choice, candidates }, rerun: true, plays });
     }
 
     /** Drops the re-run in flight: the rows on screen stay as they are. */
     function stopRerun() {
-        stopEvaluation();
+        evaluation.stop();
         rerunning = false;
     }
 
-    /** An answer of the search evalGeneration names, folded into the cache, then shown. @param {any} result */
-    function applyRunResult(result) {
-        const run = pendingRun;
-        rerunning = false;
-        // An answer gammonNet gave in the default engine's place is not that engine's entry.
-        const label = result?.cube?.analysisEngine ?? result?.moves?.[0]?.analysisEngine;
-        const own = !label || engineOf(label) === run.engine;
-        const entry = result?.refused || !own ? null : evalCache.put(run.key, result);
-        if (run.kind === 'auto' || result?.refused) {
-            applyEvalResult(entry ? entryResult(entry, result.metId ?? 0) : result, escalationSignature, run.engine);
-            return;
-        }
-        // A re-run shows what it computed, deeper or not, and how far each play moved.
-        evalDeltas = equityDeltas(run.before, result.moves);
-        if (run.kind === 'plays') {
-            applyEvalResult({ metId: result.metId ?? 0, moves: mergeMoves(evalMoves, result.moves ?? []), race: evalRaceOverride, preRoll: evalPreRoll }, escalationSignature);
-        } else {
-            applyEvalResult(result, escalationSignature, run.engine);
-        }
-    }
-
-    // The depth label names what actually produced the result; "cancelled"
-    // leaves the 0-ply result as is. Moves and Cube never come together: touch
+    // The depth label names what actually produced the result; a cancelled
+    // search leaves the instant one as is. Moves and Cube never come together: touch
     // only the one present, or the other side flashes back to pending.
-    /** @param {any} result @param {string} signature the board it was computed for @param {string} [engine] who answered */
-    function applyEvalResult(result, signature, engine = GAMMONNET) {
-        evalSignature = signature;
+    /** @param {any} result @param {{ provisional: boolean, engine: string }} info engine: who answered */
+    function applyEvalResult(result, { provisional, engine }) {
+        evalSignature = evaluatedSignature;
+        evalProvisional = provisional;
+        evalBuiltInMet = !!result?.builtInMet;
         evalMetId = result?.metId ?? 0;
         evalSettled = true;
         evalFailed = false;
@@ -387,8 +297,6 @@
         evalPreRoll = result?.preRoll ?? null;
     }
 
-    /** @type {Array<() => void>} */
-    let unsubEval = [];
     onMount(() => {
         // A rollout outlives the panel: ask what runs, then listen.
         ensureRolloutEvents();
@@ -402,34 +310,13 @@
         GetEpcChallenge()
             .then((v) => epcChallengeStore.set(!!v))
             .catch(() => {});
-
-        unsubEval = [
-            // A search a newer gesture superseded can still answer: its tag
-            // names the escalation it belongs to.
-            EventsOn('gammonnet-eval:done', (result) => {
-                if (result?.tag !== evalGeneration) return;
-                applyRunResult(result);
-            }),
-            EventsOn('gammonnet-eval:cancelled', (e) => {
-                if (e?.tag === evalGeneration) rerunning = false;
-            }),
-            EventsOn('gammonnet-eval:error', (e) => {
-                if (e?.tag !== evalGeneration) return;
-                rerunning = false;
-                logger.error('evaluation-at-rest error:', e);
-                evalFailed = true;
-                evalFailedMessage = String(e);
-            })
-        ];
     });
 
     onDestroy(() => {
-        if (evalRestTimer) clearTimeout(evalRestTimer);
-        CancelEvaluationAtRest().catch(() => {});
+        evaluation.close();
         selectedMoveStore.set(null);
         evalAnalysisStore.set(null);
         evalVerdictStore.set(null);
-        unsubEval.forEach((off) => off && off());
     });
 
     function toggleChallenge(/** @type {Event} */ ev) {
@@ -450,11 +337,8 @@
     }
 
     // One-word attribution; full credit is in the help's Acknowledgements (ADR-0011).
-    /** @type {Record<string, string>} */
-    const ENGINE_REPOS = { gammonNet: 'https://github.com/kevung/gammonNet', Grebe: 'https://github.com/chalkstreamdev/grebe' };
-    function openEngineRepo() {
-        BrowserOpenURL(ENGINE_REPOS[shownEngine] ?? ENGINE_REPOS[GAMMONNET]);
-    }
+    const ENGINE_REPO = 'https://github.com/chalkstreamdev/grebe';
+    const openEngineRepo = () => BrowserOpenURL(ENGINE_REPO);
 
     // Focus target for the keyboard navigation below.
     /** @type {HTMLElement | undefined} */
@@ -662,7 +546,7 @@
     // What CTRL-S stores beside the board: the engine's own output, never the
     // panel's display shapes (a race table, facts folded into the cube block).
     $effect(() => {
-        evalVerdictStore.set(isActive && evalSettled ? evalVerdictSnapshot() : null);
+        evalVerdictStore.set(isActive && evalSettled && !evalProvisional ? evalVerdictSnapshot() : null);
     });
 
     function evalVerdictSnapshot() {
@@ -707,16 +591,19 @@
     // Rows from several depths (a targeted re-run) each name theirs, and the strip the span.
     let moveDepths = $derived([...new Set(evalMoves.map((m) => plyOf(m.analysisDepth)))].filter((p) => p >= 0).sort((a, b) => a - b));
     let mixedDepths = $derived(moveDepths.length > 1);
-    // Who the numbers on screen are by: gammonNet's 0-ply until the display engine answers.
-    let shownEngine = $derived(evalRefused ? evalRefusal.engine : engineOf(hasDiceSet ? evalMoves[0]?.analysisEngine : evalCubeAnalysis?.analysisEngine));
+    // Who the numbers on screen are by, the engine asked while there are none.
+    let shownLabel = $derived(hasDiceSet ? evalMoves[0]?.analysisEngine : evalCubeAnalysis?.analysisEngine);
+    let shownEngine = $derived(!evalRefused && shownLabel ? engineOf(shownLabel) : panelChoice.engine);
     let genericDepthLabel = $derived.by(() => {
         if (data.race) return null;
         const depth = hasDiceSet ? (evalMoves[0]?.analysisDepth ?? null) : (evalCubeAnalysis?.analysisDepth ?? null);
         if (!depth) return null;
         const named = [...evalMoves].sort((x, y) => plyOf(x.analysisDepth) - plyOf(y.analysisDepth));
-        const span = hasDiceSet && mixedDepths ? `${depthText(named[0].analysisDepth).replace('-ply', '')}–${depthText(named.at(-1).analysisDepth)}` : depthText(depth);
+        const span = hasDiceSet && mixedDepths ? `${depthText(named[0].analysisDepth).replace('-ply', '')}–${depthText(named.at(-1).analysisDepth)}` : levelText(depth);
         return `${shownEngine} ${span}`;
     });
+    // The level still to come, on the badge of a provisional answer.
+    let refining = $derived(evalProvisional ? `→ ${panelChoice.engine} ${levelText(panelChoice.level)}` : undefined);
     let rerunPlays = $derived(hasDiceSet && engineOf(evalMoves[0]?.analysisEngine) === panelChoice.engine ? selectedPlays({ picked: pickedMoves, anchor, selected: $selectedMoveStore }).length : 0);
     let rerunLabel = $derived(rerunning ? $t('eval.rerunStop') : rerunPlays ? $t('eval.rerunPlays', { n: rerunPlays }) : $t('eval.rerun'));
 </script>
@@ -752,9 +639,9 @@
                         {$t('epc.race.exact')}
                     </span>
                 {:else if displayRace?.regime === 'evaluated'}
-                    <span class="badge badge-evaluated" title={shownEngine === GAMMONNET ? $t('epc.race.evaluatedTooltip') : undefined}>
+                    <span class="badge badge-evaluated" class:provisional={evalProvisional} title={refining}>
                         {$t('epc.race.evaluated')} · {shownEngine}
-                        {depthText(displayRace.depth)}
+                        {levelText(displayRace.depth)}
                     </span>
                 {:else if displayRace}
                     <button
@@ -767,12 +654,12 @@
                     </button>
                 {/if}
             {/if}
-            {#if $evalViewStore !== EVAL_VIEW.DECISION && shownEngine !== GAMMONNET}
-                <!-- The maps are gammonNet's whichever engine values the decision; each says its depth. -->
-                <span class="badge badge-evaluated">{GAMMONNET}</span>
+            {#if $evalViewStore !== EVAL_VIEW.DECISION}
+                <span class="badge badge-evaluated">{globalChoice.engine} {levelText(globalChoice.level)}</span>
             {:else if genericDepthLabel}
-                <span class="badge badge-evaluated" title={$t('analysis.analysisDepth')}>{genericDepthLabel}</span>
+                <span class="badge badge-evaluated" class:provisional={evalProvisional} title={refining ?? $t('analysis.analysisDepth')}>{genericDepthLabel}</span>
             {/if}
+            {#if $evalViewStore === EVAL_VIEW.DECISION && evalBuiltInMet}<BuiltInTableBadge />{/if}
             {#if $evalViewStore === EVAL_VIEW.DECISION}
                 <span class="depth-rerun">
                     <EngineLevelSelect
@@ -1249,6 +1136,12 @@
         background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
         border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-surface));
         color: color-mix(in srgb, var(--color-primary) 80%, var(--color-text));
+    }
+
+    /* A deeper answer is on its way. */
+    .badge-evaluated.provisional {
+        border-style: dashed;
+        font-weight: 400;
     }
 
     /* Composite exact + evaluated (ADR-0017 decision 4). */
