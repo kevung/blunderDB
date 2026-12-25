@@ -9,8 +9,9 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/compare"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // seedComparePositions writes n opening checker decisions, each carrying an
@@ -48,11 +49,12 @@ func seedComparePositions(t *testing.T, d *Database, n int) {
 // wait for), cancelling it under the claim ends it at once with nothing
 // counted as failed, and once the claim is lifted it finishes with the very
 // answer it gives unclaimed. Not parallel: it owns ProcessCores.
-func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
-	const ply, total = 2, 4
+func TestCompareWithImportedYieldsToAClaim(t *testing.T) {
+	const total = 4
+	settings := analyst.Settings{Engine: "Grebe", Level: "Smart"}
 	d := newBatchTestDB(t)
 	seedComparePositions(t, d, total)
-	want, err := d.CompareWithGammonNet(context.Background(), ply, 0, 0, 1, 0, nil)
+	want, err := d.CompareWithImported(context.Background(), settings, 1, 0, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +69,7 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			type outcome struct {
-				cmp gammonnet.AnalysisComparison
+				cmp compare.Report
 				err error
 			}
 			done := make(chan outcome, 1)
@@ -84,7 +86,7 @@ func TestCompareWithGammonNetYieldsToAClaim(t *testing.T) {
 			t.Cleanup(func() { compareTokenTaken = nil })
 			var progress atomic.Int64
 			go func() {
-				cmp, err := d.CompareWithGammonNet(ctx, ply, 0, 0, 1, 0, func(n, _ int) { progress.Store(int64(n)) })
+				cmp, err := d.CompareWithImported(ctx, settings, 1, 0, func(n, _ int) { progress.Store(int64(n)) })
 				done <- outcome{cmp, err}
 			}()
 			var endClaim func()

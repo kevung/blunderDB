@@ -114,20 +114,20 @@ func (g *grebeEvaluator) Evaluate(pos domain.Position, _ *engine.MET, s Settings
 	case domain.IsResponsePosition(&pos):
 		// The doubler's decision the answer is judged by, its chances turned
 		// to the answerer, as gammonNet stores it.
-		v, err := g.cube(board.DoublerPosition(pos), tier)
+		v, err := g.cube(board.DoublerPosition(pos), tier, s.Searched)
 		if err != nil {
 			return Verdict{}, err
 		}
 		v.turn()
 		return v, nil
 	case hasDice(&pos):
-		moves, err := g.plays(pos, tier, nil, false)
+		moves, err := g.plays(pos, tier, nil, false, s.Searched)
 		if s.Candidates > 0 && len(moves) > s.Candidates {
 			moves = moves[:s.Candidates]
 		}
 		return Verdict{Moves: moves}, err
 	}
-	return g.cube(pos, tier)
+	return g.cube(pos, tier, s.Searched)
 }
 
 func (g *grebeEvaluator) EvaluatePlays(pos domain.Position, _ *engine.MET, s Settings, plays []string) ([]domain.CheckerMove, error) {
@@ -141,7 +141,7 @@ func (g *grebeEvaluator) EvaluatePlays(pos domain.Position, _ *engine.MET, s Set
 	if len(plays) == 0 {
 		return nil, errors.New("analyst: no play to evaluate")
 	}
-	return g.plays(pos, tier, plays, false)
+	return g.plays(pos, tier, plays, false, s.Searched)
 }
 
 func (g *grebeEvaluator) RankPlays(pos domain.Position, _ *engine.MET, s Settings) ([]domain.CheckerMove, error) {
@@ -152,26 +152,18 @@ func (g *grebeEvaluator) RankPlays(pos domain.Position, _ *engine.MET, s Setting
 	if !hasDice(&pos) {
 		return nil, fmt.Errorf("analyst: plays need dice, got %v", pos.Dice)
 	}
-	return g.plays(pos, tier, nil, true)
+	return g.plays(pos, tier, nil, true, s.Searched)
 }
 
 // plays values the plays of pos the tier searches, best first, or only the
 // named ones when there are any. The plays its filter leaves at 0 ply are left
 // out unless all is set: their equity compares with no searched one's.
-func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []string, all bool) ([]domain.CheckerMove, error) {
-	p, err := grebePosition(&pos)
+func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []string, all, searched bool) ([]domain.CheckerMove, error) {
+	p, err := grebePosition(&pos, searched)
 	if err != nil {
 		return nil, err
 	}
-	legal := domain.LegalMoves(&pos)
-	notations := make(map[moverBoard]string, len(legal))
-	hops := make(map[string][]grebe.Move, len(legal))
-	for _, l := range legal {
-		b := boardOf(&l.Result, pos.PlayerOnRoll)
-		if _, seen := notations[b]; !seen {
-			notations[b], hops[l.Notation] = l.Notation, hopsOf(l.Steps, pos.PlayerOnRoll)
-		}
-	}
+	notations, hops := notationsOf(&pos)
 	var also [][]grebe.Move
 	wanted := make(map[string]bool, len(named))
 	for _, n := range named {
@@ -214,9 +206,62 @@ func (g *grebeEvaluator) plays(pos domain.Position, tier grebe.Tier, named []str
 	return moves, nil
 }
 
+// notationsOf names the boards the legal plays of pos leave, and gives the hops
+// of each name.
+func notationsOf(pos *domain.Position) (map[moverBoard]string, map[string][]grebe.Move) {
+	legal := domain.LegalMoves(pos)
+	notations := make(map[moverBoard]string, len(legal))
+	hops := make(map[string][]grebe.Move, len(legal))
+	for _, l := range legal {
+		b := boardOf(&l.Result, pos.PlayerOnRoll)
+		if _, seen := notations[b]; !seen {
+			notations[b], hops[l.Notation] = l.Notation, hopsOf(l.Steps, pos.PlayerOnRoll)
+		}
+	}
+	return notations, hops
+}
+
+func (g *grebeEvaluator) ValueRoll(pos domain.Position, _ *engine.MET, s Settings) (Roll, error) {
+	tier, err := grebeTierNamed(s.Level)
+	if err != nil {
+		return Roll{}, err
+	}
+	if !hasDice(&pos) {
+		return Roll{}, fmt.Errorf("analyst: a roll needs dice, got %v", pos.Dice)
+	}
+	p, err := grebePosition(&pos, s.Searched)
+	if err != nil {
+		return Roll{}, err
+	}
+	found, err := g.CheckerAt(tier, &p, pos.Dice[0], pos.Dice[1])
+	var best grebe.Candidate
+	switch {
+	case err != nil:
+	case len(found) > 0:
+		best = found[0]
+	default:
+		best, err = g.Dance(tier, &p)
+	}
+	if err != nil {
+		return Roll{}, grebeRefusal(err)
+	}
+	r := Roll{Dance: len(found) == 0, Equity: float64(best.CubefulEquity)}
+	if !r.Dance {
+		notations, _ := notationsOf(&pos)
+		r.Move = notations[boardOf(&pos, pos.PlayerOnRoll).after(best.Moves)]
+	}
+	if lost, may := p.WouldPass(&best); may {
+		r.MarketLost = &lost
+	}
+	return r, nil
+}
+
 // grebePosition is pos as Grebe reads it, or its refusal.
-func grebePosition(pos *domain.Position) (grebe.Position, error) {
+func grebePosition(pos *domain.Position, searched bool) (grebe.Position, error) {
 	p, err := grebe.FromDomain(pos)
+	if searched {
+		p = p.Searched()
+	}
 	if errors.Is(err, grebe.ErrOutOfRange) {
 		return p, Refusal{ReasonRange, err}
 	}
@@ -226,8 +271,8 @@ func grebePosition(pos *domain.Position) (grebe.Position, error) {
 // cube is the cube decision of the player on roll at pos, before the dice, the
 // same at every tier but Instant. Where that player may not double there is
 // none: the verdict is no double, and the double is worth no more.
-func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier) (Verdict, error) {
-	p, err := grebePosition(&pos)
+func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier, searched bool) (Verdict, error) {
+	p, err := grebePosition(&pos, searched)
 	if err != nil {
 		return Verdict{}, err
 	}

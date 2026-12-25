@@ -1,9 +1,10 @@
-package gammonnet
+package compare
 
 import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
 // La comparaison porte sur la DÉCISION, pas sur sa notation : deux moteurs qui
@@ -48,11 +49,11 @@ func TestCubeActionKind_LesDialectesSeRejoignent(t *testing.T) {
 }
 
 func TestAggregate_UnRefusNEstPasUnEchec(t *testing.T) {
-	cmp := Aggregate([]ComparisonSample{
-		{outcome: GNRefused},
-		{outcome: GNFailed},
-		{same: true, dis: ComparisonDisagreement{Phase: "race"}},
-		{same: false, dis: ComparisonDisagreement{Phase: "race", Cost: 0.20}},
+	cmp := Aggregate(analyst.Settings{}, []Sample{
+		{outcome: refused},
+		{outcome: failed},
+		{same: true, dis: Disagreement{Phase: "race"}},
+		{same: false, dis: Disagreement{Phase: "race", Cost: 0.20}},
 	})
 	if cmp.Refused != 1 || cmp.Failed != 1 {
 		t.Errorf("refusés %d, échecs %d ; attendu 1 et 1", cmp.Refused, cmp.Failed)
@@ -71,7 +72,7 @@ func TestAggregate_UnRefusNEstPasUnEchec(t *testing.T) {
 	}
 }
 
-// TestCompareOne : la réponse de gammonNet contre la liste stockée d'un autre
+// TestCompareOne : la réponse du moteur contre la liste stockée d'un autre
 // moteur. Un coup que ce moteur n'a jamais listé ne se tarife pas sur son
 // échelle ; un coup stocké sans marque qui peut frapper ou non ne laisse pas un
 // plateau unique, il n'y a rien à comparer.
@@ -109,8 +110,8 @@ func TestCompareOne(t *testing.T) {
 		}
 		stored := &domain.PositionAnalysis{CheckerAnalysis: &domain.CheckerAnalysis{Moves: moves}}
 		got := compareCheckerAnswer(tc.pos, stored, tc.gn, tc.phase, 1)
-		if refused := got.outcome == GNRefused; refused != tc.refused {
-			t.Errorf("%s : refusé = %v, attendu %v (%+v)", tc.nom, refused, tc.refused, got)
+		if declined := got.outcome == refused; declined != tc.refused {
+			t.Errorf("%s : refusé = %v, attendu %v (%+v)", tc.nom, declined, tc.refused, got)
 			continue
 		}
 		if tc.refused {

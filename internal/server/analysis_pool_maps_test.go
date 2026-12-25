@@ -7,7 +7,8 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
 )
 
 // TestAnalysisPoolServesAnotherTenantDuringAMapsDeepPhase: a map's deep
@@ -19,9 +20,13 @@ func TestAnalysisPoolServesAnotherTenantDuringAMapsDeepPhase(t *testing.T) {
 	t.Cleanup(p.close)
 	ctx := context.Background()
 	const ply = 2
-	exec := func(n int, cell func(int, *gammonnet.Searcher)) error {
+	settings, err := evalmap.Request{Ply: ply}.Settings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	exec := func(n int, cell func(int, analyst.Evaluator)) error {
 		return p.each(ctx, "club", n, func(time.Duration) bool { return true }, func(i int, get searcherFor) {
-			cell(i, get.searcher(ply, 0))
+			cell(i, get.evaluator(settings))
 		})
 	}
 	// A cube decision at 3 points: nine cells, each a short 2-ply search.
@@ -34,7 +39,7 @@ func TestAnalysisPoolServesAnotherTenantDuringAMapsDeepPhase(t *testing.T) {
 	var events []string
 	var other sync.WaitGroup
 	asked := false
-	_, err = gammonnet.ComputeScoreMap(ctx, pos, nil, 3, ply, 0, exec, func(_ int, c gammonnet.ScoreMapCell) {
+	_, err = (*evalmap.Cache)(nil).ScoreMap(ctx, "", pos, nil, 3, settings, exec, func(_ int, c evalmap.ScoreMapCell) {
 		mu.Lock()
 		defer mu.Unlock()
 		if c.Ply != ply {

@@ -1,5 +1,5 @@
 <script module>
-    // A finished evaluation per (board, score, depth, search settings), kept for the session: a
+    // A finished evaluation per (board, score, engine settings), kept for the session: a
     // return to a cell is instant. Bounded, the oldest going first.
     const MEMORY_MAX = 200;
     // A plain cache, read and written outside any rendering: nothing reacts to it.
@@ -15,12 +15,12 @@
 
 <script>
     // The candidate plays of a checker-map cell, at that cell's score: the table of the Decision
-    // view, filled by the same engine calls — the 0-ply answer at once, then the configured depth.
-    // Changing cell cancels the search; a cell already evaluated at this depth answers from memory.
+    // view, filled by one evaluation of the panel's engine — an instant answer, then the panel's level.
+    // Changing cell cancels the search; a cell already evaluated at this level answers from memory.
     import { onDestroy } from 'svelte';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
-    import { EvaluatePositionImmediate, StartEvaluationAtRest, CancelEvaluationAtRest } from '../../wailsjs/go/gui/App.js';
-    import { GetGammonNetDisplayPly, GetGammonNetPruneK, GetGammonNetCandidates } from '../../wailsjs/go/main/Config.js';
+    import { StartRefinedEvaluation, CancelEvaluationAtRest } from '../../wailsjs/go/gui/App.js';
+    import { GetDisplaySettings } from '../../wailsjs/go/main/Config.js';
     import { selectedMoveStore } from '../stores/analysisStore';
     import { positionAtScore } from '../utils/scoreMap.js';
     import { nextMapTag } from '../utils/mapTag.js';
@@ -57,6 +57,9 @@
     });
 
     const offs = [
+        EventsOn('gammonnet-eval:step', (result) => {
+            if (tag && result?.tag === tag) apply(result);
+        }),
         EventsOn('gammonnet-eval:done', (result) => {
             if (!tag || result?.tag !== tag) return;
             apply(result);
@@ -102,9 +105,9 @@
         settled = false;
         failed = '';
         try {
-            const [ply, pruneK, candidates] = await Promise.all([GetGammonNetDisplayPly(), GetGammonNetPruneK(), GetGammonNetCandidates()]);
+            const settings = await GetDisplaySettings();
             if (mine !== generation) return;
-            memoryKey = JSON.stringify([pos, ply, pruneK, candidates]);
+            memoryKey = JSON.stringify([pos, settings]);
             const known = memory.get(memoryKey);
             if (known) {
                 moves = known.moves;
@@ -114,15 +117,8 @@
             }
             moves = [];
             preRoll = null;
-            const first = await EvaluatePositionImmediate(pos, pruneK, candidates);
-            if (mine !== generation) return;
-            apply(first);
-            if (ply <= 0 || first?.refused) {
-                settle();
-                return;
-            }
             tag = TAG_BASE + nextMapTag();
-            await StartEvaluationAtRest(pos, ply, pruneK, candidates, tag);
+            await StartRefinedEvaluation(pos, settings, tag);
         } catch (e) {
             if (mine === generation) fail(e);
         }

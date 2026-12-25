@@ -297,7 +297,7 @@ func TestQuotaCutComparisonSaysSo(t *testing.T) {
 	srv.quota.charge(testTenant, time.Second-time.Nanosecond)
 
 	var got gammonnetCompareResp
-	postDecode(t, ts, "/v1/gammonnet.compare", gammonnetCompareReq{Ply: 0}, &got)
+	postDecode(t, ts, "/v1/gammonnet.compare", gammonnetCompareReq{Level: "0-ply"}, &got)
 	if !got.QuotaExceeded || got.Gathered != 6 || got.Compared+got.Refused+got.Failed >= 6 {
 		t.Fatalf("comparison cut by the quota = %+v; want quotaExceeded over 6 gathered", got)
 	}
@@ -305,7 +305,7 @@ func TestQuotaCutComparisonSaysSo(t *testing.T) {
 	ts2, srv2 := newQuotaTestServer(t, TenantQuotas{})
 	saveOpeningRolls(t, srv2, 2)
 	var whole gammonnetCompareResp
-	postDecode(t, ts2, "/v1/gammonnet.compare", gammonnetCompareReq{Ply: 0}, &whole)
+	postDecode(t, ts2, "/v1/gammonnet.compare", gammonnetCompareReq{Level: "0-ply"}, &whole)
 	if whole.QuotaExceeded || whole.Gathered != 2 {
 		t.Fatalf("comparison under no quota = %+v", whole)
 	}

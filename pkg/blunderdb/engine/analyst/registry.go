@@ -22,7 +22,7 @@ func Default() Engine { return Engines()[0] }
 
 // retired lists the engines no user can ask for any more (engine.IsRetired):
 // their stored entries stay theirs. Settings that name one still run it, for
-// the maps, the Duel and what else is built on gammonNet's own search (AtPly).
+// the Duel and what else is built on gammonNet's own search (AtPly).
 func retired() []Engine { return []Engine{gammonNet{}} }
 
 func retiredNamed(name string) (Engine, bool) {
