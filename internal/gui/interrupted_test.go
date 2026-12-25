@@ -293,7 +293,15 @@ func TestInterruptedAnalysisOfDeletedMatches(t *testing.T) {
 	for _, deleted := range []int64{1, 2} {
 		db := libraryAt(t, filepath.Join(t.TempDir(), "lib.db"))
 		importInto(t, db, "gnubg_roll_then_resign_1p.mat")
-		importInto(t, db, "test.xg")
+		// Short, for the race detector: a whole match takes it a minute.
+		second := filepath.Join(t.TempDir(), "second.mat")
+		if err := os.WriteFile(second, []byte(" 3 point match\n\n Game 1\n Ann : 0                  Bob : 0\n"+
+			"  1) 31: 8/5 6/5            42: 8/4 6/4\n  2) 65: 24/13              61: 13/7 8/7\n      Wins 1 point\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.ImportGnuBGMatch(second); err != nil {
+			t.Fatal(err)
+		}
 		a := NewApp(db)
 		a.interrupted.dir = t.TempDir()
 		scope := batch.Scope{Matches: []int64{1, 2}, Cover: batch.Other}
