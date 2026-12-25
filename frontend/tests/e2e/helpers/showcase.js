@@ -77,12 +77,12 @@ const showcaseCubePosition = position(showcaseCubePositionId, { ...showcaseLayou
  */
 export const showcasePlayedMove = '21/18 13/7';
 
-function move(index, text, equity, error, chances, depth) {
+function move(index, text, equity, error, chances, depth, engine = 'XG') {
     const [pw, pg, pb, ow, og, ob] = chances;
     return {
         index,
         analysisDepth: depth,
-        analysisEngine: 'XG',
+        analysisEngine: engine,
         move: text,
         equity,
         equityError: error,
@@ -470,17 +470,18 @@ export const showcasePlayerTable = [
 ];
 
 /**
- * Panneau Eval (App.EvaluateInstantly) sur la position vitrine :
- * mêmes six coups classés que showcaseAnalysis, forme Grebe ({moves,
- * cube}) plutôt que XG (champ analysisEngine ignoré, showProvenance=false).
+ * Panneau Eval (App.EvaluateInstantly) sur la position vitrine : les chiffres
+ * que Grebe rend vraiment à 1-ply (`gammonnet.evaluate`), arrondis comme à
+ * l'écran — la légende de la capture nomme le moteur.
  */
+const GREBE = 'Grebe 483a344b-d6bd25f1';
 export const showcaseEvalResult = {
     moves: [
-        move(0, '24/18 21/18', 0.082, 0, [52.1, 13.6, 0.6, 47.9, 12.2, 0.53], '2-ply'),
-        move(1, '21/18 13/7', 0.038, 0.044, [51.05, 14.2, 0.71, 48.95, 13.1, 0.59], '2-ply'),
-        move(2, '24/15', 0.021, 0.061, [50.6, 13.1, 0.56, 49.4, 13.4, 0.62], '2-ply'),
-        move(3, '13/10 13/7', -0.01, 0.092, [49.9, 14.7, 0.75, 50.1, 14.3, 0.67], '2-ply'),
-        move(4, '8/2 5/2', -0.045, 0.127, [48.98, 13.9, 0.67, 51.02, 13.8, 0.64], '2-ply')
+        move(0, '24/18 21/18', 0.485, 0, [60.72, 15.38, 0.47, 39.28, 8.16, 0.27], 'Quick', GREBE),
+        move(1, '24/21 13/7', 0.272, 0.213, [54.16, 15.82, 0.55, 45.84, 8.92, 0.35], 'Quick', GREBE),
+        move(2, '24/21 8/2', 0.161, 0.324, [51.53, 15.07, 0.45, 48.47, 9.61, 0.39], 'Quick', GREBE),
+        move(3, '21/15 13/10', 0.09, 0.395, [51.93, 15.21, 0.82, 48.07, 15.46, 0.67], 'Quick', GREBE),
+        move(4, '21/15 8/5', 0.063, 0.422, [51.15, 14.93, 0.75, 48.85, 15.29, 0.59], 'Quick', GREBE)
     ],
     cube: null
 };
