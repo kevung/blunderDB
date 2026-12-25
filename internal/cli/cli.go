@@ -223,7 +223,7 @@ func (cli *CLI) printUsage() {
 	fmt.Fprintln(cli.stdout(), "  gnubgid   The GNUbg Position ID and Match ID of a position")
 	fmt.Fprintln(cli.stdout(), "  arkid     The ArkID, blunderDB's readable notation, of a position")
 	fmt.Fprintln(cli.stdout(), "  capture   Read a position from a screen capture of an XG board")
-	fmt.Fprintln(cli.stdout(), "  rollout   Roll out a position's plays or cube decision (gammonNet)")
+	fmt.Fprintln(cli.stdout(), "  rollout   Roll out a position's plays or cube decision (Grebe)")
 	fmt.Fprintln(cli.stdout(), "  bearoff   Generate, list, verify and delete the bearoff tables")
 	fmt.Fprintln(cli.stdout(), "  analyze   Write an analysis (Grebe or gammonNet) for every position missing one")
 	fmt.Fprintln(cli.stdout(), "  duel      Play a Duel one Action per call (create, show, move, double, take, pass, stop)")

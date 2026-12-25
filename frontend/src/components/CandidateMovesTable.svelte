@@ -178,7 +178,9 @@
                     onmouseenter={onRowHover ? () => onRowHover(row.move) : undefined}
                     onmouseleave={onRowHover ? () => onRowHover(null) : undefined}
                 >
-                    <td>{row.label}</td>
+                    <td>
+                        {row.label}{#if row.shallow && !depthCol}<span class="shallow" data-testid="row-shallow">{row.shallow}</span>{/if}
+                    </td>
                     {#each row.cells as cell, i (i)}
                         <td title={row.engineTitle && i === row.cells.length - 1 ? row.engineTitle : undefined}>{cell}</td>
                     {/each}
@@ -308,6 +310,12 @@
     .baseline-label {
         font-size: var(--font-size-small);
         font-weight: 600;
+    }
+
+    .shallow {
+        margin-left: 6px;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-small);
     }
 
     .rollout-col {

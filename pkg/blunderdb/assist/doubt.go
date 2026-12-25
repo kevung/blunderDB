@@ -43,12 +43,16 @@ type doubtModel struct {
 	Bias    float64   `json:"bias"`
 	// Threshold is the highest chance of being wrong a sure play may have.
 	Threshold float64 `json:"threshold"`
+	// Prior is the version of the engine whose prior was on when the map was
+	// fitted. Under another one the map says nothing, and no play is sure.
+	Prior string `json:"prior"`
 }
 
 // The map was fitted on the matches of the campaign by vision-proto's doubt/fit.py,
 // with the engine's prior on, a transcriber correcting each first error: two sure
 // plays in a hundred at most are wrong when all that precedes them is right. After
-// an error left there, more are.
+// an error left there, more are. That engine was gammonNet: the map names none, so
+// that nothing is sure until it is fitted again on the prior in use.
 //
 //go:embed doubt.json
 var doubtJSON []byte
@@ -255,7 +259,7 @@ func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits)
 		p := d.cache.plays(&w.board, s.side, r)
 		prior := make([]float64, len(p.boards))
 		if d.prior {
-			prior = p.priced(nil, &w.board, s.side, r)
+			prior = d.cache.priced(p, &w.board, s.side, r)
 		}
 		for k := range p.boards {
 			at := dice[r] + prior[k] + score(&p.boards[k])
@@ -288,13 +292,14 @@ func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits)
 }
 
 // doubtOf says how sure a play with these traits is, and the chance it is wrong.
-// The map was measured with the prior on: without it no play is sure.
+// The map was measured with one engine's prior on: without that prior no play is
+// sure.
 func (d *decoder) doubtOf(x *traits) (Doubt, float64) {
 	p := fitted.wrong(x)
 	switch {
 	case x[8] == 1 || x[14] == 1:
 		return Uncertain, p
-	case x[15] == 1 || !d.prior || !(p <= fitted.Threshold):
+	case x[15] == 1 || !d.prior || fitted.Prior != priorVersion || !(p <= fitted.Threshold):
 		return Check, p
 	}
 	return Sure, p

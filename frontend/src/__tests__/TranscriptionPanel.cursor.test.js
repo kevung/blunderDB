@@ -118,6 +118,30 @@ afterEach(() => {
 });
 
 describe('le Cursor au clavier', () => {
+    test('un coup laissé hors de la recherche porte sa profondeur et aucune erreur', async () => {
+        const ranked = RANKED.map((m, i) => ({ ...m, equityError: undefined, analysisEngine: 'Grebe', analysisDepth: i === 0 ? 'Quick' : 'Instant' }));
+        /** @type {any} */ (TranscriptionCandidates).mockResolvedValue(candidatesAnswer(PLAYS, ranked));
+        const { container } = await openedPanel();
+        await fireEvent.keyDown(document, { code: 'KeyH', key: 'h' });
+        await settle();
+
+        const rows = [...container.querySelectorAll('[data-testid="transcription-candidates"] tbody tr')];
+        expect(rows.length).toBeGreaterThan(1);
+        expect(rows.map((r) => r.querySelectorAll('td')[2].textContent)).toEqual(rows.map((_, i) => (i === 0 ? '+0.000' : '—')));
+        expect(rows.map((r) => r.querySelector('[data-testid="row-shallow"]')?.textContent ?? '')).toEqual(rows.map((_, i) => (i === 0 ? '' : '0-ply')));
+    });
+
+    test('un classement interrompu est redemandé tant que son jet est attendu, sans message', async () => {
+        /** @type {any} */ (TranscriptionCandidates).mockRejectedValueOnce('search canceled: context canceled');
+        const { container } = await openedPanel();
+        await fireEvent.keyDown(document, { code: 'KeyH', key: 'h' });
+        await settle(20);
+
+        expect(TranscriptionCandidates).toHaveBeenCalledTimes(2);
+        expect(container.querySelector('[data-testid="transcription-candidates"]')).not.toBeNull();
+        expect(container.textContent).not.toContain('search canceled');
+    });
+
     test('`h` recule d’une Action et présélectionne le coup qui a été joué', async () => {
         await openedPanel();
 

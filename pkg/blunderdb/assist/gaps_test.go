@@ -5,8 +5,6 @@ import (
 	"math"
 	"slices"
 	"testing"
-
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // picturesBut is the instants of the pictures of a video of endMS, those of unseen missing.
@@ -126,8 +124,7 @@ func TestDecoder_AnOldPictureDoesNotChooseTheMissedPlay(t *testing.T) {
 		d.rests.prepare(0, 0)
 		d.rests.prepare(1, 0)
 		m := &moment{decoder: d, threshold: math.Inf(-1), looks: []*look{{hypothesis: startAt(0, openingBoard, player1), held: []board{openingBoard}}}}
-		var searcher *gammonnet.Searcher
-		looks, _ := m.missedBefore(0, searcher)
+		looks, _ := m.missedBefore(0)
 		for _, l := range looks {
 			out = append(out, l.board)
 		}

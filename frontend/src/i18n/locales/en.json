@@ -931,8 +931,6 @@
     },
     "rollout": {
         "title": "Rollout",
-        "engine": "Engine",
-        "engineHint": "Engine that plays the games. Each engine's rollouts are kept apart.",
         "setting": "Setting",
         "fast": "Fast",
         "standard": "Standard",

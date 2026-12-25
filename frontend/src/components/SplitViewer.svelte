@@ -18,6 +18,7 @@
     import SplitPaneHeader from './SplitPaneHeader.svelte';
     import { logger } from '../utils/logger.js';
     import { t } from '../i18n';
+    import { unsearchedMoves } from '../utils/analysisRows.js';
     import { cubeVerdictText } from '../utils/cubeDecision.js';
 
     /** @type {{ group: number, side: 'left' | 'right', name: string, same?: boolean }} */
@@ -134,6 +135,7 @@
     );
     let summary = $derived(analysisSummary(item?.analysis));
     let moves = $derived((item?.analysis?.checkerAnalysis?.moves ?? []).slice(0, 5));
+    let unsearched = $derived(unsearchedMoves(moves));
     let cube = $derived(item?.analysis?.doublingCubeAnalysis ?? null);
     let step = $derived(steps[index] ?? null);
     let count = $derived(steps.length ? `${index + 1} / ${steps.length}` : '0 / 0');
@@ -190,7 +192,7 @@
                                 <td>{i + 1}.</td>
                                 <td class="move">{m.move}</td>
                                 <td class="num">{eq(m.equity)}</td>
-                                <td class="num">{i === 0 ? '' : eq(m.equityError != null ? -Math.abs(m.equityError) : m.equity - moves[0].equity)}</td>
+                                <td class="num">{i === 0 || unsearched.has(m) ? '' : eq(m.equityError != null ? -Math.abs(m.equityError) : m.equity - moves[0].equity)}</td>
                             </tr>
                         {/each}
                     </tbody>

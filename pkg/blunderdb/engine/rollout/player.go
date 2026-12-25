@@ -6,9 +6,8 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
 // player is what a rollout asks of the engine that plays its games, one turn at
@@ -42,8 +41,7 @@ type worth struct {
 
 // gameEngine is an engine a rollout can be played by.
 type gameEngine struct {
-	// name is Settings.Engine; "" is gammonNet's, so that a request and a
-	// stored rollout that name no engine keep their meaning.
+	// name is Settings.Engine.
 	name string
 	// version names the engine in EngineVersion, thus in every Signature.
 	version string
@@ -62,49 +60,30 @@ type gameEngine struct {
 	newPlayer func(t *table) (player, error)
 }
 
-var gammonNetEngine = gameEngine{
-	version: gammonnet.EngineVersion,
-	maxPly:  gammonnet.MaxPly,
-	// The same value from any root, so that a stored rollout is reproduced.
-	moneyCap: func(int) int { return maxMoneyCube },
-	hasTable: func() bool { return race.Resolve() != nil },
-	accepts:  func(*domain.Position) error { return nil },
-	best: func(_ context.Context, pos *domain.Position, ply, k int) ([]string, error) {
-		eval, err := gammonnet.EvaluatePosition(*pos, ply, 0, k)
-		if err != nil {
-			return nil, err
-		}
-		names := make([]string, len(eval.Moves))
-		for i, m := range eval.Moves {
-			names[i] = m.Move
-		}
-		return names, nil
-	},
-	newPlayer: newGammonNetPlayer,
-}
-
-// engineNamed finds the engine Settings.Engine names.
+// engineNamed finds the engine Settings.Engine names among those that play. A
+// name left out is not Grebe's: settings that name none are gammonNet's, from
+// before Grebe played, and nothing plays them on.
 func engineNamed(name string) (*gameEngine, bool) {
-	for _, e := range []*gameEngine{&gammonNetEngine, &grebeGameEngine} {
-		if e.name == name {
-			return e, true
-		}
+	if name == Grebe {
+		return &grebeGameEngine, true
 	}
 	return nil, false
 }
 
 // EngineSetting is the Settings.Engine of the engine a user calls name, in any
-// case; "" and "gammonNet" are the same.
+// case; Grebe when he names none. gammonNet is refused by name.
 func EngineSetting(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	switch {
-	case name == "" || strings.EqualFold(name, gammonnet.Identity.Name):
-		return "", nil
-	case strings.EqualFold(name, Grebe):
+	case name == "" || strings.EqualFold(name, Grebe):
 		return Grebe, nil
+	case strings.EqualFold(name, engine.GammonNet):
+		return "", errRetired
 	}
-	return "", fmt.Errorf("rollout: no engine %q; %s and %s play rollouts", name, gammonnet.Identity.Name, Grebe)
+	return "", fmt.Errorf("rollout: no engine %q; %s plays the rollouts", name, Grebe)
 }
+
+var errRetired = fmt.Errorf("rollout: %s plays no more: its rollouts stay in the library, and %s plays the new ones", engine.GammonNet, Grebe)
 
 // PlayedBy is s with the engine a caller names beside it; "" leaves s as it is.
 // An engine s already names must be that one.
@@ -115,9 +94,6 @@ func (s Settings) PlayedBy(name string) (Settings, error) {
 	setting, err := EngineSetting(name)
 	if err != nil {
 		return s, err
-	}
-	if s.Engine != "" && s.Engine != setting {
-		return s, fmt.Errorf("rollout: engine %q, but the settings name %s", name, s.Engine)
 	}
 	s.Engine = setting
 	return s, s.Validate()

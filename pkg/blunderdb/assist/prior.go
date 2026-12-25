@@ -4,13 +4,12 @@ import (
 	"math"
 	"sync"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	gnboard "github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 )
 
 // The prior on the plays, flat enough to keep the blunders: the campaign's
-// guard-rail (chantier S3) refused a sharper one, which rewrote them.
+// guard-rail (chantier S3) refused a sharper one, which rewrote them. It was set
+// on gammonNet's equities, not on those it now reads.
 const (
 	// priorHeat is the equity, in points of the cube, that divides a play's weight by e.
 	priorHeat = 0.5
@@ -42,10 +41,11 @@ type playCache struct {
 	mu          sync.Mutex
 	recent, old map[rollKey]*playsOf
 	generators  sync.Pool
+	values      valuer
 }
 
 func newPlayCache() *playCache {
-	return &playCache{recent: map[rollKey]*playsOf{}, generators: sync.Pool{New: func() any { return newGenerator() }}}
+	return &playCache{recent: map[rollKey]*playsOf{}, generators: sync.Pool{New: func() any { return newGenerator() }}, values: grebeValues}
 }
 
 func (c *playCache) plays(b *board, s side, roll int) *playsOf {
@@ -84,48 +84,81 @@ func (c *playCache) keep(k rollKey, p *playsOf) {
 }
 
 // priced is the log-prior of each of p's boards, played by s from b.
-func (p *playsOf) priced(searcher *gammonnet.Searcher, b *board, s side, roll int) []float64 {
+func (c *playCache) priced(p *playsOf, b *board, s side, roll int) []float64 {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.prior == nil {
-		p.prior = priorOf(searcher, b.seenBy(s), s, roll, p.boards)
+		p.prior = priorOf(c.values, b, s, roll, p.boards)
 	}
 	return p.prior
 }
 
-// priorOf is even where the engine has nothing to say: a dance, a finished game.
-func priorOf(searcher *gammonnet.Searcher, from board, s side, roll int, boards []board) []float64 {
+// valuer is what an engine makes of the plays of a roll: the equity to s, on roll
+// at from, of leaving each of boards; none where it has nothing to say.
+type valuer func(from *board, s side, roll int, boards []board) []float32
+
+// priorOf is even where the engine has nothing to say: a finished game.
+func priorOf(values valuer, from *board, s side, roll int, boards []board) []float64 {
 	out := make([]float64, len(boards))
-	pos := domain.Position{Board: from.domain(), PlayerOnRoll: domain.Black, DecisionType: domain.CheckerAction,
-		Dice: rolls[roll], Cube: domain.Cube{Owner: domain.None}, Score: [2]int{priorAway, priorAway}}
-	plays, err := gammonnet.PlayEquities(searcher, &pos, nil)
-	if err != nil || len(plays) == 0 {
+	equities := values(from, s, roll, boards)
+	if len(equities) == 0 {
 		return out
 	}
 	best, sum := math.Inf(-1), 0.0
-	for _, p := range plays {
-		best = max(best, p.Equity)
+	for _, e := range equities {
+		best = max(best, float64(e))
 	}
-	weights := make(map[gnboard.Position]float64, len(plays))
-	for _, p := range plays {
-		w := math.Exp(-(best - p.Equity) / priorHeat)
-		weights[p.Result] = w
-		sum += w
+	for i, e := range equities {
+		out[i] = math.Exp(-(best - float64(e)) / priorHeat)
+		sum += out[i]
 	}
-	for i := range boards {
-		mine := boards[i].seenBy(s)
-		out[i] = math.Log((1-priorEven)*weights[mine.gammonnet()]/sum + priorEven/float64(len(plays)))
+	for i, w := range out {
+		out[i] = math.Log((1-priorEven)*w/sum + priorEven/float64(len(boards)))
 	}
 	return out
 }
 
-// gammonnet is the position s leaves, seen by s, the opponent to play.
-func (b *board) gammonnet() (out gnboard.Position) {
-	for i := range out.Points {
-		out.Points[i] = b[bands-i]
+// priorVersion names the engine grebeValues asks: what a doubtModel must have been
+// fitted with.
+const priorVersion = grebe.EngineVersion
+
+// evaluators are shared by the decodings of the process: each holds the leaves it
+// has seen, and a unit of work borrows one.
+var evaluators = sync.Pool{New: func() any {
+	e, err := grebe.NewEvaluator()
+	if err != nil {
+		return err
 	}
-	out.Bar = [2]uint8{gnboard.White: uint8(b[whiteBar]), gnboard.Black: uint8(-b[blackBar])}
-	out.Off = [2]uint8{gnboard.White: uint8(b[whiteOff]), gnboard.Black: uint8(b[blackOff])}
-	out.Turn = gnboard.White
+	return e
+}}
+
+// grebeValues are Grebe's equities at 0 ply: one evaluation a play, no search.
+func grebeValues(from *board, s side, _ int, boards []board) []float32 {
+	if from.over() {
+		return nil
+	}
+	e, ok := evaluators.Get().(*grebe.Evaluator)
+	if !ok {
+		return nil
+	}
+	defer evaluators.Put(e)
+	before, after := from.pips(s), make([]grebe.Pips, len(boards))
+	for i := range boards {
+		after[i] = boards[i].pips(s)
+	}
+	at := grebe.At(&before, grebe.Stakes{Match: true, Away: priorAway, OppAway: priorAway, Cube: 1, Owner: grebe.CubeCentred})
+	out, err := e.PlayValues(&at, after, nil)
+	if err != nil {
+		return nil
+	}
+	return out
+}
+
+// pips is the board in s's numbering, as Grebe reads it.
+func (b *board) pips(s side) (out grebe.Pips) {
+	mine := b.seenBy(s)
+	for i := range out {
+		out[i] = -mine[i]
+	}
 	return out
 }

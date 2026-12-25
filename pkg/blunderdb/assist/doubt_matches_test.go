@@ -151,11 +151,12 @@ func TestWholeMatches_TrustedWhereSure(t *testing.T) {
 	if out == "" || maps == "" {
 		t.Skipf("%s or %s is not set", traitsEnv, doubtsEnv)
 	}
-	defer func(m doubtModel) { fitted = m }(fitted)
+	fittedOnPrior(t)
 	eachMatch(t, func(t *testing.T, dir string) {
 		name := filepath.Base(dir)
 		fitted = doubtModel{}
 		readJSON(t, filepath.Join(maps, name+".json"), &fitted)
+		fitted.Prior = priorVersion
 		m := readMatch(t, dir)
 		var all []proposition
 		a := &assisted{match: m}

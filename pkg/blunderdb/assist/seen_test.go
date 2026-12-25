@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // torn is a picture that shows b, hesitating with a wherever the two differ.
@@ -107,7 +106,7 @@ func TestDecode_SaysWhichRollThePicturesAlonePrefer(t *testing.T) {
 	blunder[13], blunder[11], blunder[6], blunder[4] = -4, -1, -1, -3 // 13/11 6/4(3)
 	events := []Event{tornRoll(10000, 13000, sixTwo, twos), sureEvent(20000, 23000, 2)}
 	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
-	defer func(m doubtModel) { fitted = m }(fitted)
+	fittedOnPrior(t)
 	fitted.Threshold = 1
 	for _, prior := range []bool{true, false} {
 		rests := []*Reading{torn(fromBelow, start, start), torn(fromBelow, book, blunder)}
@@ -150,8 +149,8 @@ func TestDecode_ABadBoardStaysWithItsCaller(t *testing.T) {
 	if err := (&Decoder{make([]Event, 2), d}).Decode(context.Background(), Anchor{Board: bad.domain(), Side: domain.Black}, nil); !errors.Is(err, ErrBadBoard) {
 		t.Errorf("got %v", err)
 	}
-	d.each = func(ctx context.Context, n int, unit func(int, *gammonnet.Searcher)) error {
-		return sideBySide(ctx, n, func(int, *gammonnet.Searcher) { unit(n, nil) })
+	d.each = func(ctx context.Context, n int, unit func(int)) error {
+		return sideBySide(ctx, n, func(int) { unit(n) })
 	}
 	defer func() {
 		if recover() == nil {

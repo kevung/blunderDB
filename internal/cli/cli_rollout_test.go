@@ -38,14 +38,16 @@ func TestRolloutCommandRollsNamedPlays(t *testing.T) {
 func TestRolloutCommandPlayedByGrebe(t *testing.T) {
 	cli := &CLI{}
 	id := "XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10"
-	var runErr error
-	out := captureOut(t, cli, func() {
-		runErr = cli.runRollout([]string{"--engine", "grebe", "--games", "36", "--truncation", "1", "--candidates", "2", id})
-	})
-	if runErr != nil || !strings.Contains(out, "blunderDB rollout v1 / Grebe") {
-		t.Errorf("%v\n%s", runErr, out)
+	for _, named := range [][]string{nil, {"--engine", "grebe"}} {
+		var runErr error
+		out := captureOut(t, cli, func() {
+			runErr = cli.runRollout(append(named, "--games", "36", "--truncation", "1", "--candidates", "2", id))
+		})
+		if runErr != nil || !strings.Contains(out, "blunderDB rollout v1 / Grebe") {
+			t.Errorf("%v: %v\n%s", named, runErr, out)
+		}
 	}
-	for _, args := range [][]string{{"--engine", "gnubg", id}, {"--engine", "Grebe", "--ply", "3", id}} {
+	for _, args := range [][]string{{"--engine", "gnubg", id}, {"--engine", "gammonNet", id}, {"--engine", "Grebe", "--ply", "3", id}} {
 		if err := (&CLI{}).runRollout(args); err == nil {
 			t.Errorf("%v accepted", args)
 		}

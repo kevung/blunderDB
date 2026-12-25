@@ -108,7 +108,7 @@ func readMatch(t testing.TB, dir string) *match {
 }
 
 func (m *match) decoder(prior bool, each EachFunc) *decoder {
-	d, err := newDecoder(context.Background(), &m.cache, m.events, m.rests, viewOf(m.H, m.C1), m.params(), newPlayCache(), prior, each)
+	d, err := newDecoder(context.Background(), &m.cache, m.events, m.rests, viewOf(m.H, m.C1), m.params(), newPlayCache().asPython(), prior, each)
 	if err != nil {
 		panic(err)
 	}

@@ -333,6 +333,26 @@ describe('checkerRows', () => {
         expect(block.rows[0].cells[0]).toBe('+0.123');
     });
 
+    test('a play left out of the search has no error, even above the searched ones, and names its depth when no column does', () => {
+        const list = [
+            checkerMove({ index: 0, move: '8/5 6/5', equity: 0.227, analysisDepth: 'Quick', analysisEngine: 'Grebe' }),
+            checkerMove({ index: 7, move: '13/9', equity: -0.146, equityError: 0.373, analysisDepth: 'Quick', analysisEngine: 'Grebe' }),
+            checkerMove({ index: 8, move: '24/23 13/10', equity: 0.3, analysisDepth: 'Instant', analysisEngine: 'Grebe' }),
+            checkerMove({ index: 9, move: '6/5 6/3', equity: -0.092, analysisDepth: 'Instant', analysisEngine: 'Grebe' })
+        ];
+        const identify = checkerRows(list, { t, projection: 'identify', showProvenance: false }).rows;
+        expect(identify.map((r) => r.cells[1])).toEqual(['+0.000', '+0.373', DASH, DASH]);
+        expect(identify.map((r) => r.shallow)).toEqual([undefined, undefined, '0-ply', '0-ply']);
+        const judge = checkerRows([...list].reverse(), { t }).rows;
+        expect(judge.map((r) => r.cells[1])).toEqual([DASH, DASH, '+0.373', '+0.000']);
+        expect(judge.every((r) => r.shallow === undefined)).toBe(true);
+    });
+
+    test('each engine of a list measures its errors from its own best play', () => {
+        const list = [checkerMove({ move: 'a', equity: 0.2, analysisDepth: '3-ply', analysisEngine: 'XG' }), checkerMove({ move: 'b', equity: 0.1, analysisDepth: 'Quick', analysisEngine: 'Grebe' })];
+        expect(checkerRows(list, { t }).rows.map((r) => r.cells[1])).toEqual(['+0.000', '+0.000']);
+    });
+
     test('every other absent value is a dash — never measured, never a zero', () => {
         expect(checkerRows([checkerMove({ move: '8/5 6/5' })], { t }).rows[0].cells).toEqual([DASH, '+0.000', DASH, DASH, DASH, DASH, DASH, DASH, '', '']);
     });
