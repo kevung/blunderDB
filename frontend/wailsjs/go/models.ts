@@ -852,28 +852,6 @@ export namespace database {
 		    return a;
 		}
 	}
-	export class GammonNetBatchSummary {
-	    Evaluated: number;
-	    Refused: number;
-	    Failed: number;
-	    NoMove: number;
-	    builtInMet?: number;
-	    refusedRange?: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new GammonNetBatchSummary(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.Evaluated = source["Evaluated"];
-	        this.Refused = source["Refused"];
-	        this.Failed = source["Failed"];
-	        this.NoMove = source["NoMove"];
-	        this.builtInMet = source["builtInMet"];
-	        this.refusedRange = source["refusedRange"];
-	    }
-	}
 	export class ImportFilesOptions {
 	    Workers: number;
 	    FilesPerTx: number;
