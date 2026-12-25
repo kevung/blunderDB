@@ -123,6 +123,10 @@ de videau, et ses intervalles sont optimistes.
    Son videau se décide à 1-ply au moins, et la `Signature` le dit : à 0-ply, son erreur moyenne contre
    les valeurs exactes de 72 sorties était de 0,0062 (max 0,186), à 1-ply de 0,0020 (max 0,036), pour
    un sixième de calcul en plus. gammonNet garde son videau au pli de la partie, et ses bits.
+   En money, Grebe lit toujours un videau de 1 : l'équité est par unité de videau, et sa recherche, qui
+   n'en tourne plus à 64, rendrait un double interdit égal au pas de double, donc pris pour un double. Le
+   seul plafond est celui du rollout, compté depuis le videau de la racine
+   (`TestMoneyRolloutsIgnoreTheSizeOfTheCube`).
 
 ## Jauge
 

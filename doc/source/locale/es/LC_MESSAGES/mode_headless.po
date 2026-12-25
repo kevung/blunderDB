@@ -4619,7 +4619,7 @@ msgstr ""
 "motor evalúa (un marcador a más de 64 puntos)."
 
 #: ../../source/mode_headless.rst:1964
-#, no-python-format, python-format
+#, no-python-format
 msgid ""
 "``rollout.position`` joue une position de la bibliothèque "
 "(``positionId``) par un :ref:`rollout <cli_rollout>` et rend, pour chaque"

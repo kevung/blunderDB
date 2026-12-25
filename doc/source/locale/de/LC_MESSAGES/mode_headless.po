@@ -4722,7 +4722,7 @@ msgstr ""
 " Stellung, die keine Engine bewertet (ein Matchstand über 64 Punkte)."
 
 #: ../../source/mode_headless.rst:1964
-#, no-python-format, python-format
+#, no-python-format
 msgid ""
 "``rollout.position`` joue une position de la bibliothèque "
 "(``positionId``) par un :ref:`rollout <cli_rollout>` et rend, pour chaque"

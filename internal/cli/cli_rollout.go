@@ -35,7 +35,7 @@ func (cli *CLI) runRollout(args []string) error {
 	minGames := cmd.Int("min-games", -1, "Games before the JSD rule may stop a candidate (-1 = the preset's)")
 	truncation := cmd.Int("truncation", -1, "Half-moves per game before the engine values it; 0 plays to the end (-1 = the preset's)")
 	jsd := cmd.Float64("jsd", -1, "Stop a candidate when its gap to the best reaches this many standard deviations; 0 never stops early (-1 = the preset's)")
-	ply := cmd.Int("ply", -1, "Depth of the plays, cube actions and leaves inside the games, 0 to 4 with gammonNet, 0 to 2 with Grebe (-1 = the preset's)")
+	ply := cmd.Int("ply", -1, "Depth of the plays, cube actions and leaves inside the games, 0 to 4 with gammonNet, 0 to 2 with Grebe, whose cube actions and leaves take at least 1 (-1 = the preset's)")
 	candidates := cmd.Int("candidates", 0, "Plays rolled out when no --move is given, best first at max(--ply, 2) (0 = the preset's)")
 	seed := cmd.Uint64("seed", rollout.DefaultSeed, "Dice seed: the same seed gives the same numbers")
 	jobs := cmd.Int("jobs", 0, "Games played at once (0 = one per core); never changes the numbers")

@@ -26,6 +26,7 @@ var grebeGameEngine = gameEngine{
 	version:  analyst.GrebeIdentity.Version,
 	maxPly:   grebeMaxPly,
 	cubePly:  grebeCubePly,
+	moneyCap: func(root int) int { return root * maxMoneyCube },
 	hasTable: func() bool { return true },
 	accepts: func(pos *domain.Position) error {
 		_, err := grebe.FromDomain(pos)
@@ -77,7 +78,10 @@ func newGrebePlayer(t *table) (player, error) {
 	return &grebePlayer{t: t, ev: ev}, nil
 }
 
-// at is p as Grebe reads it, seen by the side on roll.
+// at is p as Grebe reads it, seen by the side on roll. In money its cube reads 1
+// whatever it shows: equities are per unit of the cube, and Grebe, whose cube
+// stops at 64, values a double it forbids as no double. The rollout's own cap is
+// then the only one.
 func (w *grebePlayer) at(p *gammonnet.Position, c cubeState) grebe.Position {
 	t, mover := w.t, p.Turn
 	pips := pipsOf(p)
@@ -88,7 +92,9 @@ func (w *grebePlayer) at(p *gammonnet.Position, c cubeState) grebe.Position {
 	case int(mover):
 		s.Owner = grebe.CubeMine
 	}
-	if t.match {
+	if !t.match {
+		s.Cube = 1
+	} else {
 		s.Match, s.Crawford = true, t.crawford
 		s.Away, s.OppAway = t.away[mover], t.away[1-mover]
 	}
