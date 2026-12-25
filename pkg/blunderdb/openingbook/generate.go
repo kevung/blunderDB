@@ -20,7 +20,7 @@ import (
 // plays at 2 ply. Only the generator reads them: the exercise reads lines,
 // whatever settings their signature names.
 func FullSettings() rollout.Settings {
-	return rollout.Settings{Truncation: 0, MinGames: 324, MaxGames: 1296, JSDLimit: 3, Ply: 2, Candidates: 4, Seed: rollout.DefaultSeed}
+	return rollout.Settings{Engine: rollout.Grebe, Truncation: 0, MinGames: 324, MaxGames: 1296, JSDLimit: 3, Ply: 2, Candidates: 4, Seed: rollout.DefaultSeed}
 }
 
 // Filter narrows the jobs to a chosen subset, to check a sample against

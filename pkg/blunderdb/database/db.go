@@ -92,6 +92,9 @@ type Database struct {
 	// transcriptOn is the store transcriptSvc was made on: a service left on
 	// a store that has since been replaced is dropped, not used.
 	transcriptOn storage.Storage
+	// ranking is the ranking of a typed roll's plays under way, which the next
+	// gesture ends.
+	ranking latest
 	// duelSvc is the Arbiter over this handle's store (db_duel.go); duelMu
 	// guards the pointer and duelBoard.
 	duelMu  sync.Mutex

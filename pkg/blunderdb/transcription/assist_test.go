@@ -122,8 +122,9 @@ func TestAssist_FromAnEmptyDraft(t *testing.T) {
 			t.Errorf("action %d: %+v", i, a)
 		}
 	}
-	// Both are as clearly seen: what sets them apart is what the engine makes of them.
-	if got[1].Assist.State != transcript.AssistSure || got[6].Assist.State != transcript.AssistCheck {
+	// However clearly seen, no play is sure: the map of the doubt was fitted on the
+	// prior of another engine.
+	if got[1].Assist.State != transcript.AssistCheck || got[6].Assist.State != transcript.AssistCheck {
 		t.Errorf("a natural play is %s, a poor one %s", got[1].Assist.State, got[6].Assist.State)
 	}
 	if last.Until != nil || last.MS != trace.DurationMS {

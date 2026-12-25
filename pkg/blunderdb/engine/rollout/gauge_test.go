@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 )
 
@@ -128,26 +127,5 @@ func TestGaugeAgainstXGRollouts(t *testing.T) {
 				t.Errorf("mean gap difference to XG Roller++ %.4f, want <= 0.015", mean)
 			}
 		})
-	}
-}
-
-// TestRolloutOverturnsTheSearch: the search plays one move, XG Roller++
-// prefers another, and the rollout must side with XG, with a JSD that
-// separates the two.
-func TestRolloutOverturnsTheSearch(t *testing.T) {
-	heavy(t)
-	p := overturnPair
-	pos := decode(t, p.xgid)
-	eval, err := gammonnet.EvaluatePosition(pos, 2, 0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(eval.Moves) == 0 || eval.Moves[0].Move != p.second {
-		t.Fatalf("2-ply no longer plays %s: the case no longer tests a reversal", p.second)
-	}
-	ro := rollPair(t, "", p)
-	if ro[p.best].Equity <= ro[p.second].Equity || ro[p.second].JSD < 3 {
-		t.Fatalf("rollout %s %+.4f, %s %+.4f (JSD %.2f): want %s ahead with JSD >= 3",
-			p.best, ro[p.best].Equity, p.second, ro[p.second].Equity, ro[p.second].JSD, p.best)
 	}
 }

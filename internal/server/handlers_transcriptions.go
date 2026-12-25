@@ -10,7 +10,7 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -41,12 +41,9 @@ type transcriptionSessionReq struct {
 	ID        int64  `json:"id"`
 	SessionID string `json:"sessionId"`
 	// Ply is the depth of transcriptions.candidates, 0 when absent (the
-	// instant ranking), at most maxCandidatePly.
+	// instant ranking), at most transcription.MaxCandidatePly.
 	Ply int `json:"ply,omitempty"`
 }
-
-// maxCandidatePly caps the depth a typing aid may ask for.
-const maxCandidatePly = 2
 
 type transcriptionApplyReq struct {
 	ID        int64              `json:"id"`
@@ -154,7 +151,7 @@ func (s *Server) transcriptionRoutes() []route {
 			if err := s.sessionOf(req.SessionID); err != nil {
 				return nil, err
 			}
-			return s.transcripts().Candidates(ctx, scope, req.ID, req.SessionID, clampCandidatePly(req.Ply), s.candidateRanker(scope))
+			return s.transcripts().Candidates(ctx, scope, req.ID, req.SessionID, req.Ply, s.candidateRanker(scope))
 		})},
 		{http.MethodPost, "/v1/transcriptions.assist", rpcStream(func(ctx context.Context, scope string, req transcriptionAssistReq) iterAssist {
 			return s.assist(ctx, scope, req)
@@ -256,10 +253,6 @@ func parseRevision(h string) (int64, bool) {
 
 func revisionETag(rev int64) string { return `"` + strconv.FormatInt(rev, 10) + `"` }
 
-func clampCandidatePly(ply int) int {
-	return min(max(ply, 0), maxCandidatePly)
-}
-
 // candidateRanker ranks the plays of a roll being transcribed at the asked
 // ply (0 by default), every play and no cap: a transcriber picks what was played, often not among the
 // best. It is neither refused nor charged by the analysis quota — it is the
@@ -272,11 +265,20 @@ func (s *Server) candidateRanker(scope string) transcription.Ranker {
 		if err != nil {
 			return nil, err
 		}
+		settings, err := transcription.CandidateSettings(ply)
+		if err != nil {
+			return nil, err
+		}
 		var moves []domain.CheckerMove
 		ran := s.analysis.run(ctx, scope, func(get searcherFor) {
-			searcher, release := boundSearcher(ctx, get, ply, 0)
-			moves, err = gammonnet.RankAllPlaysAtPlyWithMET(searcher, pos, met, ply)
-			release()
+			ev := get.evaluator(settings)
+			if ev == nil {
+				// The worker could not build one: this says why.
+				if ev, err = settings.NewEvaluator(analyst.Budget{}); err != nil {
+					return
+				}
+			}
+			moves, err = transcription.RankPlays(ctx, ev, pos, met, settings)
 		})
 		if !ran {
 			return nil, errPoolClosed
@@ -289,7 +291,7 @@ func (s *Server) candidateRanker(scope string) transcription.Ranker {
 // taking turns. Like the candidates of a roll, it is no analysis the tenant keeps:
 // its analysis time is not charged.
 func (s *Server) assistCores(scope string) assist.EachFunc {
-	return func(ctx context.Context, n int, unit func(i int, searcher *gammonnet.Searcher)) error {
-		return s.analysis.each(ctx, scope, n, func(time.Duration) bool { return true }, func(i int, _ searcherFor) { unit(i, nil) })
+	return func(ctx context.Context, n int, unit func(i int)) error {
+		return s.analysis.each(ctx, scope, n, func(time.Duration) bool { return true }, func(i int, _ searcherFor) { unit(i) })
 	}
 }

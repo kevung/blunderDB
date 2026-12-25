@@ -5,16 +5,44 @@ import (
 	"fmt"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
 
-// Ranker evaluates a checker Position and returns EVERY legal play, best
-// first: gammonnet.RankAllPlaysAtPlyWithMET at ply (0 unless the typist asked
-// for more), pruning off, which the desktop (Database.TranscriptionCandidates)
-// and the daemon (transcriptions.candidates) both wrap. An error, or no play recognised,
-// leaves the candidates unranked.
+// Ranker evaluates a checker Position and returns EVERY legal play, best first, at
+// ply, 0 unless the typist asked for more: RankPlays, on the evaluator the desktop
+// (Database.TranscriptionCandidates) or the daemon (transcriptions.candidates)
+// lends. An error, or no play recognised, leaves the candidates unranked.
 type Ranker func(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error)
+
+// MaxCandidatePly is the deepest ranking a typing aid may ask for.
+const MaxCandidatePly = 2
+
+// CandidateSettings is the ranking at ply, a depth out of range brought back into
+// it. 0 ply is the engine's instant level: one evaluation a play, no search.
+//
+// No exact bear-off table answers: a session meets a new score, and so a new table,
+// at every game, and one takes seconds to fill between two keystrokes.
+func CandidateSettings(ply int) (analyst.Settings, error) {
+	ply = min(max(ply, 0), MaxCandidatePly)
+	s, err := analyst.Choice{Ply: &ply}.Choose()
+	s.Searched = true
+	return s, err
+}
+
+// RankPlays ranks every legal play of pos on ev, an evaluator made for s. Beyond
+// 0 ply, the plays the search leaves out follow the others, under their own depth
+// label and without an error.
+func RankPlays(ctx context.Context, ev analyst.Evaluator, pos domain.Position, met *engine.MET, s analyst.Settings) ([]domain.CheckerMove, error) {
+	r, ok := ev.(analyst.PlayRanker)
+	if !ok {
+		return nil, fmt.Errorf("transcription: %s does not rank every play", s.Engine)
+	}
+	defer ev.Bind(ctx)()
+	return r.RankPlays(pos, met, s)
+}
 
 // Candidate is one legal play of the roll being entered.
 type Candidate struct {
@@ -46,16 +74,26 @@ type Candidates struct {
 // (sessionID "" opens one) but nothing is written: the ranking runs outside
 // the session's lock, so a slow engine never holds the draft's gestures.
 func (s *Service) Candidates(ctx context.Context, scope string, id int64, sessionID string, ply int, rank Ranker) (*Candidates, error) {
-	ss, err := s.acquire(ctx, scope, id, sessionID)
+	pos, err := s.CandidatePosition(ctx, scope, id, sessionID)
 	if err != nil {
 		return nil, err
+	}
+	return RankCandidates(ctx, pos, ply, rank), nil
+}
+
+// CandidatePosition is the position Candidates ranks the plays of, for a caller
+// that ranks them once it has let the library go.
+func (s *Service) CandidatePosition(ctx context.Context, scope string, id int64, sessionID string) (domain.Position, error) {
+	ss, err := s.acquire(ctx, scope, id, sessionID)
+	if err != nil {
+		return domain.Position{}, err
 	}
 	pos := transcript.CandidatePosition(ss.ed.Doc)
 	ss.mu.Unlock()
 	if pos.Dice[0] == 0 || pos.Dice[1] == 0 {
-		return nil, fmt.Errorf("%w: %w", storage.ErrInvalid, transcript.ErrNoDice)
+		return domain.Position{}, fmt.Errorf("%w: %w", storage.ErrInvalid, transcript.ErrNoDice)
 	}
-	return RankCandidates(ctx, pos, ply, rank), nil
+	return pos, nil
 }
 
 // RankCandidates lists the legal plays of pos and ranks them by rank. The

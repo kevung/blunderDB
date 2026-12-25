@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"iter"
 	"os"
+	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcription"
@@ -149,6 +151,11 @@ func (d *Database) OpenTranscription(id int64) (*TranscriptionState, error) {
 // another writer changed the draft first, the gesture is not recorded and
 // the draft comes back as it now stands, flagged Conflict.
 func (d *Database) ApplyTranscriptionGesture(id int64, g transcript.Gesture) (*TranscriptionState, error) {
+	// What is typed makes the ranking under way pointless. The assistant's batches
+	// come on their own: they would restart a long one for ever.
+	if g.Kind != transcript.GestureAssistPropose {
+		d.ranking.stop()
+	}
 	return d.transcriptState(func(svc *transcription.Service) (*transcription.State, error) {
 		return svc.Apply(context.Background(), "", id, transcription.Expect{}, g)
 	})
@@ -157,15 +164,68 @@ func (d *Database) ApplyTranscriptionGesture(id int64, g transcript.Gesture) (*T
 // TranscriptionCandidates lists the plays of the roll being entered in the
 // draft's session, both dice typed: every legal play, ranked at ply (the
 // transcription depth, 0 to 2) without pruning, as the daemon's
-// transcriptions.candidates ranks them. It never waits
-// for a core a batch holds (rankTranscribedPlays). Writes nothing.
+// transcriptions.candidates ranks them. It never waits for a core a batch holds (rankTranscribedPlays). Writes nothing.
+//
+// The library is held only while the draft is read: a gesture waiting for the
+// write lock would sit through a deep ranking. The next gesture, or the next call, ends the ranking instead, and
+// the overtaken call returns an error analyst.IsCanceled recognises.
 func (d *Database) TranscriptionCandidates(id int64, ply int) (*transcription.Candidates, error) {
-	var out *transcription.Candidates
+	return d.transcriptionCandidates(id, ply, rankTranscribedPlays)
+}
+
+// playRanking ranks the plays of a position with a match equity table.
+type playRanking func(ctx context.Context, pos domain.Position, met *engine.MET, ply int) ([]domain.CheckerMove, error)
+
+func (d *Database) transcriptionCandidates(id int64, ply int, rank playRanking) (*transcription.Candidates, error) {
+	ctx, done := d.ranking.begin()
+	defer done()
+	var pos domain.Position
+	var met *engine.MET
 	err := d.withTranscripts(func(svc *transcription.Service) (err error) {
-		out, err = svc.Candidates(context.Background(), "", id, "", ply, d.rankTranscribedPlays)
+		if pos, err = svc.CandidatePosition(ctx, "", id, ""); err != nil {
+			return err
+		}
+		_, met, err = mets.Current(ctx, d.store, "")
 		return err
 	})
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	out := transcription.RankCandidates(ctx, pos, ply, func(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error) {
+		return rank(ctx, pos, met, ply)
+	})
+	if ctx.Err() != nil {
+		return nil, cores.ErrCanceled
+	}
+	return out, nil
+}
+
+// latest is a computation of which only the last one asked is wanted.
+type latest struct {
+	mu     sync.Mutex
+	cancel context.CancelFunc
+}
+
+// begin ends the computation under way and starts the next; done releases it.
+func (l *latest) begin() (ctx context.Context, done func()) {
+	ctx, cancel := context.WithCancel(context.Background())
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.cancel != nil {
+		l.cancel()
+	}
+	l.cancel = cancel
+	return ctx, cancel
+}
+
+// stop ends the computation under way, if any.
+func (l *latest) stop() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.cancel != nil {
+		l.cancel()
+		l.cancel = nil
+	}
 }
 
 // ReadTranscribedPlay says which play of a typed roll the video shows, from what
@@ -199,22 +259,29 @@ func AssistTranscription(ctx context.Context, d *Database, id int64, r transcrip
 	return out, err
 }
 
-// rankTranscribedPlays is the desktop's Ranker: the library's own match
-// equity table, a pooled serial searcher, pruning off. Caller holds d.mu.
+// candidateEvaluators keeps the evaluators of rankTranscribedPlays, by depth.
+var candidateEvaluators [transcription.MaxCandidatePly + 1]sync.Pool
+
+// rankTranscribedPlays is the desktop's Ranker, on met, the library's current table.
 //
-// It takes no token of cores.Process, unlike a search of a batch: a
-// 0-ply ranking forks nothing and lasts a few milliseconds, up to ~9 ms for a
-// double on a heavy contact board (152 plays), so it can only overrun the
-// budget by one goroutine for that long, whereas waiting for a
-// token behind a saturating batch would stall a keystroke for a whole deep
-// position, with the library held under d.mu.RLock all the while. The daemon
-// does queue it, on its own analysis pool, for tenant fairness.
-func (d *Database) rankTranscribedPlays(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error) {
-	_, met, err := mets.Current(ctx, d.store, "")
+// It takes no token of cores.Process, unlike a search of a batch: waiting for one
+// behind a saturating batch would stall a keystroke for a whole deep position,
+// whereas a ranking overruns the budget by one goroutine, until the next keystroke
+// at most. The daemon does queue it, on its own analysis pool, for tenant fairness.
+func rankTranscribedPlays(ctx context.Context, pos domain.Position, met *engine.MET, ply int) ([]domain.CheckerMove, error) {
+	s, err := transcription.CandidateSettings(ply)
 	if err != nil {
 		return nil, err
 	}
-	return gammonnet.RankAllPlaysAtPlyWithMET(nil, pos, met, ply)
+	pool := &candidateEvaluators[min(max(ply, 0), transcription.MaxCandidatePly)]
+	ev, ok := pool.Get().(analyst.Evaluator)
+	if !ok {
+		if ev, err = s.NewEvaluator(analyst.Budget{}); err != nil {
+			return nil, err
+		}
+	}
+	defer pool.Put(ev)
+	return transcription.RankPlays(ctx, ev, pos, met, s)
 }
 
 // TranscriptionMAT renders the draft as .mat text through the library's own
@@ -231,6 +298,7 @@ func (d *Database) TranscriptionMAT(id int64) (string, error) {
 // CloseTranscription releases the in-memory session only; the draft resumes
 // from the drafts list and leaves only by Finish or Abandon (ADR-0045 §2).
 func (d *Database) CloseTranscription(id int64) error {
+	d.ranking.stop()
 	d.transcriptMu.Lock()
 	svc := d.transcriptSvc
 	d.transcriptMu.Unlock()
@@ -300,6 +368,7 @@ func conflictState(err error) *TranscriptionState {
 // or closed, BEFORE d.mu is taken; otherwise a row id of the previous library
 // would answer for the next one.
 func (d *Database) forgetTranscriptSessions() {
+	d.ranking.stop()
 	d.transcriptMu.Lock()
 	defer d.transcriptMu.Unlock()
 	if d.transcriptSvc != nil {

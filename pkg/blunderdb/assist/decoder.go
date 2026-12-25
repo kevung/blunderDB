@@ -9,8 +9,6 @@ import (
 	"runtime/debug"
 	"slices"
 	"sync/atomic"
-
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 const (
@@ -436,7 +434,7 @@ func (m *moment) work(ctx context.Context, first int) error {
 		}
 		plays, looks, left := make([][]found, n), make([][]*look, n), make([]float64, n)
 		var crash atomic.Pointer[string]
-		err := m.each(ctx, n, func(t int, searcher *gammonnet.Searcher) {
+		err := m.each(ctx, n, func(t int) {
 			// The unit runs on a goroutine of its own, where a panic ends the process.
 			defer func() {
 				if p := recover(); p != nil {
@@ -445,9 +443,9 @@ func (m *moment) work(ctx context.Context, first int) error {
 				}
 			}()
 			if round[t].roll < 0 {
-				looks[t], left[t] = m.missedBefore(round[t].look, searcher)
+				looks[t], left[t] = m.missedBefore(round[t].look)
 			} else {
-				plays[t], left[t] = m.play(round[t], searcher)
+				plays[t], left[t] = m.play(round[t])
 			}
 		})
 		if said := crash.Load(); said != nil {
@@ -521,7 +519,7 @@ func kthLargest(v []float64, k int) float64 {
 
 // play is every board the roll of t leaves that may reach the beam, and a bound on
 // the score of the others.
-func (m *moment) play(t task, searcher *gammonnet.Searcher) (out []found, left float64) {
+func (m *moment) play(t task) (out []found, left float64) {
 	l := m.looks[t.look]
 	p := m.cache.plays(&l.board, l.side, t.roll)
 	out, left = make([]found, 0, len(p.boards)), math.Inf(-1)
@@ -536,7 +534,7 @@ func (m *moment) play(t task, searcher *gammonnet.Searcher) (out []found, left f
 		}
 		if m.prior {
 			if prior == nil {
-				prior = p.priced(searcher, &l.board, l.side, t.roll)
+				prior = m.cache.priced(p, &l.board, l.side, t.roll)
 			}
 			f.score += prior[k]
 			if bound := m.bound(&f); bound < m.threshold-m.slack {
@@ -569,7 +567,7 @@ func (m *moment) bound(f *found) float64 {
 // missedBefore is the likeliest plays of a roll without an event, made after look
 // at and before the event; none, and a bound on what they lead to, when that is
 // under the threshold.
-func (m *moment) missedBefore(at int, searcher *gammonnet.Searcher) (out []*look, left float64) {
+func (m *moment) missedBefore(at int) (out []*look, left float64) {
 	l := m.looks[at]
 	type option struct {
 		score float64
@@ -646,7 +644,7 @@ func (m *moment) missedBefore(at int, searcher *gammonnet.Searcher) (out []*look
 		}
 		var prior []float64
 		if m.prior {
-			prior = plays[roll].priced(searcher, &l.board, l.side, roll)
+			prior = m.cache.priced(plays[roll], &l.board, l.side, roll)
 		}
 		for k, o := range options[roll] {
 			if prior != nil {

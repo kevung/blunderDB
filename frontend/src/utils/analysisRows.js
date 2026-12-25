@@ -6,7 +6,7 @@
 // a component (`$t`) get identical labels.
 
 import { engineAt, engineName } from './engineLabel.js';
-import { depthText } from './depthLabel.js';
+import { depthRank, depthText } from './depthLabel.js';
 import { CUBE_OPTIONS, DECISION_STATE } from './cubeDecision.js';
 
 /** @typedef {import('../../wailsjs/go/models').domain.DoublingCubeAnalysis} CubeAnalysis */
@@ -23,7 +23,7 @@ import { CUBE_OPTIONS, DECISION_STATE } from './cubeDecision.js';
 /** @typedef {{ label: string, text: string, unavailable: boolean }} CubeVerdict */
 /** @typedef {{ header: string[], rows: TableRow[] }} FactRows */
 /** @typedef {{ columns: string[], header: string[], headerTitles: string[], baseline: TableRow | null, rows: CheckerRow[] }} CheckerRowSet */
-/** @typedef {{ key: string | number, move: CheckerMove, label: string, cells: (string | null)[], highlight: boolean, engineTitle?: string }} CheckerRow */
+/** @typedef {{ key: string | number, move: CheckerMove, label: string, cells: (string | null)[], highlight: boolean, engineTitle?: string, shallow?: string }} CheckerRow */
 /**
  * The pre-roll vector shown above a candidate list.
  * @typedef {{ cubelessEquity?: number, playerWinChance?: number, playerGammonChance?: number, playerBackgammonChance?: number, opponentWinChance?: number, opponentGammonChance?: number, opponentBackgammonChance?: number }} ChanceVector
@@ -426,10 +426,33 @@ function chanceCells(vector) {
 }
 
 /**
+ * The plays without an error that are not the one the errors are measured from: for each engine
+ * that one is its deepest play without an error, the best of them. The others were left out of
+ * the search, and their equity does not compare with the best's.
+ *
+ * @template {{ equity?: number, equityError?: number | null, analysisDepth?: string, analysisEngine?: string }} M
+ * @param {M[] | null | undefined} moves
+ * @returns {Set<M>}
+ */
+export function unsearchedMoves(moves) {
+    const bare = (moves ?? []).filter((m) => m.equityError == null);
+    /** @type {Map<string, M>} */
+    const reference = new Map();
+    for (const m of bare) {
+        const engine = m.analysisEngine ?? '';
+        const best = reference.get(engine);
+        const deeper = best ? depthRank(m.analysisDepth) - depthRank(best.analysisDepth) : 1;
+        if (deeper > 0 || (deeper === 0 && (m.equity ?? -Infinity) > (best?.equity ?? -Infinity))) reference.set(engine, m);
+    }
+    return new Set(bare.filter((m) => reference.get(m.analysisEngine ?? '') !== m));
+}
+
+/**
  * checkerRows lays out a ranked candidate list, in the order given (sorting, truncation and
  * selection stay with the caller); move cells go through moveLabel. An absent value is a dash
  * (never measured, never a zero) — except the error column: the best move of a stored record
- * has no error by construction (it IS the reference), written +0.000.
+ * has no error by construction (it IS the reference), written +0.000. A play its engine left
+ * out of the search has none either, and says its depth in `shallow` when no column does.
  *
  * @param {CheckerMove[] | null | undefined} moves
  * @param {{ t: Translate, isPlayedMove?: (move: CheckerMove) => boolean, showProvenance?: boolean, baseline?: ChanceVector | null, isMoney?: boolean, projection?: 'judge' | 'identify' }} opts
@@ -441,6 +464,8 @@ export function checkerRows(moves, { t, isPlayedMove = () => false, showProvenan
     const columns = identifying ? CHECKER_PROJECTIONS.identify : showProvenance ? CHECKER_COLUMNS : CHECKER_COLUMNS.slice(0, 9);
     const provenance = (/** @type {string[]} */ cells) => (showProvenance && !identifying ? cells : []);
     const chances = (/** @type {ChanceVector} */ row) => (identifying ? [] : chanceCells(row));
+    const unsearched = unsearchedMoves(moves);
+    const depthShown = columns.includes('depth');
     return {
         columns,
         header: columns.map((c) => (c === 'equity' ? t(equityHeaderKey(isMoney)) : t(CHECKER_HEADER_KEYS[c]))),
@@ -458,8 +483,14 @@ export function checkerRows(moves, { t, isPlayedMove = () => false, showProvenan
             key: move.index ?? move.move,
             move,
             label: moveLabel(move.move),
-            cells: [formatEquity(move.equity) ?? DASH, formatEquity(move.equityError ?? 0), ...chances(move), ...provenance([depthText(move.analysisDepth), engineName(move.analysisEngine)])],
+            cells: [
+                formatEquity(move.equity) ?? DASH,
+                unsearched.has(move) ? DASH : formatEquity(move.equityError ?? 0),
+                ...chances(move),
+                ...provenance([depthText(move.analysisDepth), engineName(move.analysisEngine)])
+            ],
             engineTitle: engineName(move.analysisEngine) === (move.analysisEngine ?? '') ? undefined : move.analysisEngine,
+            shallow: unsearched.has(move) && !depthShown ? depthText(move.analysisDepth) : undefined,
             highlight: isPlayedMove(move)
         }))
     };

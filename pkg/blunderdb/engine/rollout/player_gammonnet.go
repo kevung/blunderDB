@@ -1,12 +1,37 @@
 package rollout
 
 import (
+	"context"
 	"fmt"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
+
+// gammonNetEngine played the rollouts stored without an engine's name. No
+// Settings lead to it any more.
+var gammonNetEngine = gameEngine{
+	version: gammonnet.EngineVersion,
+	maxPly:  gammonnet.MaxPly,
+	// The same value from any root, so that a stored rollout is reproduced.
+	moneyCap: func(int) int { return maxMoneyCube },
+	hasTable: func() bool { return race.Resolve() != nil },
+	accepts:  func(*domain.Position) error { return nil },
+	best: func(_ context.Context, pos *domain.Position, ply, k int) ([]string, error) {
+		eval, err := gammonnet.EvaluatePosition(*pos, ply, 0, k)
+		if err != nil {
+			return nil, err
+		}
+		names := make([]string, len(eval.Moves))
+		for i, m := range eval.Moves {
+			names[i] = m.Move
+		}
+		return names, nil
+	},
+	newPlayer: newGammonNetPlayer,
+}
 
 // gammonNetPlayer plays with gammonNet's searchers.
 type gammonNetPlayer struct {

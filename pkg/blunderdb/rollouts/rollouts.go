@@ -135,6 +135,9 @@ func List(ctx context.Context, st storage.Storage, scope string, positionID int6
 // s's Signature, by ascending id as the search returns them. A snapshot, not
 // a cursor: the batch writes the rows the search reads.
 func Gather(ctx context.Context, st storage.Storage, scope string, f domain.SearchFilters, s rollout.Settings) ([]domain.Position, error) {
+	if err := s.Validate(); err != nil {
+		return nil, err
+	}
 	var found []domain.Position
 	for p, err := range st.Search().Find(ctx, scope, f, storage.ListOpts{}) {
 		if err != nil {
@@ -166,6 +169,9 @@ func Gather(ctx context.Context, st storage.Storage, scope string, f domain.Sear
 // screen): those of ids that exist and do not yet carry a rollout of s's
 // Signature, in the order of ids, each once.
 func GatherIDs(ctx context.Context, st storage.Storage, scope string, ids []int64, s rollout.Settings) ([]domain.Position, error) {
+	if err := s.Validate(); err != nil {
+		return nil, err
+	}
 	seen := make(map[int64]bool, len(ids))
 	unique := make([]int64, 0, len(ids))
 	for _, id := range ids {

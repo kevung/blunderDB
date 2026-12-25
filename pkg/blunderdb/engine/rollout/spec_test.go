@@ -1,10 +1,12 @@
 package rollout
 
 import (
+	"context"
 	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
 
 func TestParseSpec(t *testing.T) {
@@ -18,6 +20,7 @@ func TestParseSpec(t *testing.T) {
 		"standard,ply=1":               std,
 		"libre games=648 truncation=0": free,
 		"games=648;truncation=0":       free,
+		"engine=grebe":                 Fast(),
 	}
 	for spec, want := range cases {
 		got, err := ParseSpec(spec)
@@ -25,7 +28,7 @@ func TestParseSpec(t *testing.T) {
 			t.Errorf("ParseSpec(%q) = %+v, %v; want %+v", spec, got, err, want)
 		}
 	}
-	for _, bad := range []string{"turbo", "games=100", "ply=1,standard", "depth=3", "jsd=x"} {
+	for _, bad := range []string{"turbo", "games=100", "ply=1,standard", "depth=3", "jsd=x", "ply=3", "engine=gammonNet", "standard,engine=XG"} {
 		if _, err := ParseSpec(bad); err == nil {
 			t.Errorf("ParseSpec(%q) accepted", bad)
 		}
@@ -51,7 +54,7 @@ func TestSignatureNamesTheCandidates(t *testing.T) {
 	if named == five.SignatureFor([]string{"8/5 6/5", "24/21 13/11"}) {
 		t.Error("two different sets of named plays share a Signature")
 	}
-	if !strings.HasPrefix(five.Signature(), EngineVersion+";") {
+	if !strings.HasPrefix(five.Signature(), five.EngineVersion()+";") {
 		t.Errorf("Signature %q no longer starts with the EngineVersion", five.Signature())
 	}
 }
@@ -85,5 +88,30 @@ func TestCubeSignatureIgnoresCandidates(t *testing.T) {
 	pos.Dice = [2]int{3, 1}
 	if five.SignatureAt(&pos) != five.Signature() {
 		t.Error("SignatureAt on a position with dice is not the best plays'")
+	}
+}
+
+// Settings that name no engine are gammonNet's: nothing plays them, and they are
+// never taken for Grebe's.
+func TestSettingsWithoutAnEngineAreNotPlayed(t *testing.T) {
+	old := Fast()
+	old.Engine = ""
+	if !strings.HasPrefix(old.Signature(), "blunderDB rollout v1 / gammonNet v") || old.Signature() == Fast().Signature() {
+		t.Errorf("Signature %q", old.Signature())
+	}
+	err := old.Validate()
+	if err == nil || !strings.Contains(err.Error(), engine.GammonNet) {
+		t.Errorf("Validate: %v, want a refusal naming %s", err, engine.GammonNet)
+	}
+	if _, err := Run(context.Background(), decode(t, opening31), old, Options{}); err == nil {
+		t.Error("a rollout ran without an engine")
+	}
+	for name, want := range map[string]string{"": Grebe, "grebe": Grebe, " Grebe ": Grebe} {
+		if got, err := EngineSetting(name); err != nil || got != want {
+			t.Errorf("EngineSetting(%q) = %q, %v", name, got, err)
+		}
+	}
+	if _, err := EngineSetting("GAMMONNET"); err == nil {
+		t.Error("gammonNet accepted for a new rollout")
 	}
 }

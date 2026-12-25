@@ -500,7 +500,6 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "that concerns; it declines a match all but decided. gammonNet makes no")
 	fmt.Fprintln(cli.stdout(), "analysis any more: those it wrote stay, and Grebe takes the first place")
 	fmt.Fprintln(cli.stdout(), "over them when --others analyses their positions.")
-	fmt.Fprintln(cli.stdout(), "--rollout stays on gammonNet unless --engine names Grebe.")
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "--match, --tournament, --position or --query, one of them, restricts")
 	fmt.Fprintln(cli.stdout(), "the sweep, --stale included, to the positions of matches, of the")
@@ -567,5 +566,4 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --compare --limit 500")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout fast --query 'E>80'")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout 'standard,ply=1' --query 'c'")
-	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout standard --engine Grebe --query 'c'")
 }

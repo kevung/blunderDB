@@ -1,12 +1,15 @@
 package database
 
 import (
+	"context"
 	"errors"
 	"testing"
 	"time"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
@@ -53,8 +56,7 @@ func TestTranscriptionCandidates_EveryPlayRanked(t *testing.T) {
 }
 
 // A keystroke's ranking never queues behind a batch that holds every core:
-// it is a serial 0-ply search of about a millisecond, run under d.mu.RLock,
-// where waiting for a token would stall the panel for a whole deep position.
+// waiting for a token would stall the panel for a whole deep position.
 // Not parallel: it takes the whole process budget while it runs.
 func TestTranscriptionCandidates_NeverWaitsForACore(t *testing.T) {
 	db := newTestDB(t)
@@ -68,7 +70,7 @@ func TestTranscriptionCandidates_NeverWaitsForACore(t *testing.T) {
 		}
 	}
 	for range cores.Process().Cap() {
-		release := gammonnet.HoldCore()
+		release := cores.Process().Hold()
 		defer release()
 	}
 	done := make(chan error, 1)
@@ -83,5 +85,64 @@ func TestTranscriptionCandidates_NeverWaitsForACore(t *testing.T) {
 		}
 	case <-time.After(30 * time.Second):
 		t.Fatal("TranscriptionCandidates waited for a core while a batch held them all")
+	}
+}
+
+// A ranking that lasts holds no gesture up: whatever is typed next ends it, and so
+// does the ranking of the next roll. The ranking here ends only when it is canceled.
+func TestTranscriptionCandidates_HoldNoGestureUp(t *testing.T) {
+	t.Parallel()
+	db := newTestDB(t)
+	state, err := db.CreateTranscription(transcript.Header{MatchLength: 7})
+	if err != nil {
+		t.Fatalf("CreateTranscription: %v", err)
+	}
+	enter := func(die int) error {
+		_, err := db.ApplyTranscriptionGesture(state.ID, transcript.Gesture{Kind: transcript.GestureEnterDie, Die: die})
+		return err
+	}
+	for _, die := range []int{3, 1} {
+		if err := enter(die); err != nil {
+			t.Fatalf("enter die: %v", err)
+		}
+	}
+	for _, c := range []struct {
+		name string
+		next func() error
+	}{
+		{"gesture", func() error {
+			_, err := db.ApplyTranscriptionGesture(state.ID, transcript.Gesture{Kind: transcript.GestureSelectCandidate, Candidate: 0})
+			return err
+		}},
+		{"next ranking", func() error { _, err := db.TranscriptionCandidates(state.ID, 0); return err }},
+		// Last: the roll half entered goes with the session.
+		{"close", func() error { return db.CloseTranscription(state.ID) }},
+	} {
+		started, ended := make(chan struct{}), make(chan error, 1)
+		go func() {
+			_, err := db.transcriptionCandidates(state.ID, 1, func(ctx context.Context, _ domain.Position, _ *engine.MET, _ int) ([]domain.CheckerMove, error) {
+				close(started)
+				<-ctx.Done()
+				return nil, ctx.Err()
+			})
+			ended <- err
+		}()
+		select {
+		case <-started:
+		case err := <-ended:
+			t.Fatalf("%s: no ranking started: %v", c.name, err)
+		}
+		moved := make(chan error, 1)
+		go func() { moved <- c.next() }()
+		for what, back := range map[string]chan error{"what came next": moved, "the ranking": ended} {
+			select {
+			case err := <-back:
+				if canceled := analyst.IsCanceled(err); canceled != (what == "the ranking") || (!canceled && err != nil) {
+					t.Errorf("%s: %s returned %v", c.name, what, err)
+				}
+			case <-time.After(30 * time.Second):
+				t.Fatalf("%s: %s still waits", c.name, what)
+			}
+		}
 	}
 }

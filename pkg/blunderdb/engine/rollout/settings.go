@@ -7,20 +7,23 @@ import (
 	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
 
 // procedure names the rollout procedure. A change to it that moves a number
 // (dice, variance reduction, cube policy, leaf valuation) bumps it.
 const procedure = "blunderDB rollout v1 / "
 
-// EngineVersion names a gammonNet rollout as a Configuration (CONTEXT.md): the
-// procedure on top of the engine that plays with it.
-const EngineVersion = procedure + gammonnet.EngineVersion
+// formerVersion is the last engine that played under Settings naming none.
+const formerVersion = engine.GammonNet + " v1.9.0"
 
-// EngineVersion names the Configuration of a rollout of these settings, its
-// engine included: rollouts two engines played are never one series.
+// EngineVersion names a rollout of these settings as a Configuration
+// (CONTEXT.md): the procedure on top of the engine that plays with it, so that
+// rollouts two engines played are never one series.
 func (s Settings) EngineVersion() string {
+	if s.Engine == "" {
+		return procedure + formerVersion
+	}
 	if e, ok := engineNamed(s.Engine); ok {
 		return procedure + e.version
 	}
@@ -39,7 +42,8 @@ const maxGames = 36 * 36 * 36 * 16
 // result: two rollouts with equal Settings (Workers aside) on the same
 // position print the same numbers, bit for bit.
 type Settings struct {
-	// Engine plays the games and values their ends: "" for gammonNet, Grebe.
+	// Engine plays the games and values their ends: Grebe. "" is gammonNet, which
+	// played before any engine was named and plays no more: Validate refuses it.
 	Engine string `json:"engine,omitempty"`
 	// Truncation is how many half-moves each game plays before its position
 	// is valued by the engine; 0 plays every game to its end. A game that
@@ -70,14 +74,14 @@ type Settings struct {
 // Fast is the « Rapide » preset: a first sort, to confirm a hint or drop a
 // clear loser — truncated at 7 half-moves, 216 games, stop at JSD 3 after 108.
 func Fast() Settings {
-	return Settings{Truncation: 7, MinGames: 108, MaxGames: 216, JSDLimit: 3, Ply: 0, Candidates: 5, Seed: DefaultSeed}
+	return Settings{Engine: Grebe, Truncation: 7, MinGames: 108, MaxGames: 216, JSDLimit: 3, Ply: 0, Candidates: 5, Seed: DefaultSeed}
 }
 
 // Standard is the « Standard » preset: 1296 games (every ordered pair of
 // opening rolls once), stop at JSD 3 after 324, truncated at 11 half-moves
 // as gnubg's default rollout is.
 func Standard() Settings {
-	return Settings{Truncation: 11, MinGames: 324, MaxGames: 1296, JSDLimit: 3, Ply: 0, Candidates: 5, Seed: DefaultSeed}
+	return Settings{Engine: Grebe, Truncation: 11, MinGames: 324, MaxGames: 1296, JSDLimit: 3, Ply: 0, Candidates: 5, Seed: DefaultSeed}
 }
 
 // Preset returns a named preset: "fast" (rapide) or "standard". A custom
@@ -96,8 +100,16 @@ func Preset(name string) (Settings, bool) {
 func (s Settings) Validate() error {
 	e, ok := engineNamed(s.Engine)
 	switch {
+	case s.Engine == "":
+		return errRetired
 	case !ok:
 		return fmt.Errorf("rollout: no engine %q", s.Engine)
+	}
+	return s.validFor(e)
+}
+
+func (s Settings) validFor(e *gameEngine) error {
+	switch {
 	case s.MaxGames < 1 || s.MaxGames > maxGames:
 		return fmt.Errorf("rollout: max games %d outside 1..%d", s.MaxGames, maxGames)
 	case s.MinGames < 0 || s.MinGames > s.MaxGames:
@@ -128,8 +140,10 @@ func (s Settings) DepthLabel() string {
 	if s.Truncation > 0 {
 		trunc = fmt.Sprintf("truncated %d", s.Truncation)
 	}
-	return fmt.Sprintf("Rollout %d games (%s, %s)", s.MaxGames, gammonnet.DepthLabel(s.Ply), trunc)
+	return fmt.Sprintf("Rollout %d games (%s, %s)", s.MaxGames, plyLabel(s.Ply), trunc)
 }
+
+func plyLabel(ply int) string { return fmt.Sprintf("%d-ply", ply) }
 
 // Signature is the full line a rollout of the Candidates best plays is
 // reproduced from: everything that moves a number, in one place.
@@ -174,9 +188,9 @@ func (s Settings) signature(plays string) string {
 	if s.JSDLimit > 0 {
 		stop = fmt.Sprintf("JSD >= %g after %d games", s.JSDLimit, s.MinGames)
 	}
-	depths := gammonnet.DepthLabel(s.Ply) + " plays, cube and leaves"
+	depths := plyLabel(s.Ply) + " plays, cube and leaves"
 	if e, ok := engineNamed(s.Engine); ok && e.cubePly > s.Ply {
-		depths = fmt.Sprintf("%s plays, %s cube and leaves", gammonnet.DepthLabel(s.Ply), gammonnet.DepthLabel(e.cubePly))
+		depths = fmt.Sprintf("%s plays, %s cube and leaves", plyLabel(s.Ply), plyLabel(e.cubePly))
 	}
 	return fmt.Sprintf("%s; cubeful; %s; %s; variance reduction 1-ply; "+
 		"common quasi-random dice (2 plies); seed %d; games <= %d; stop %s; truncation %s; exact bearoff when covered",

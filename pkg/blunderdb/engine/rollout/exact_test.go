@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // xgid spells a board: X's points positive, O's negative, by X's numbering.
@@ -107,7 +106,7 @@ func (e *expectation) of(tb testing.TB, s state) outcome {
 }
 
 // engines are the Settings.Engine a rollout can be played by.
-var engines = map[string]string{"gammonNet": "", "Grebe": Grebe}
+var engines = map[string]string{"Grebe": Grebe}
 
 // TestRolloutConvergesToTheExactMean: over many seeds, the mean of the rollouts
 // is the enumerated value, and the 95 % interval each prints holds it about 95
@@ -178,7 +177,7 @@ func TestRolloutConvergesToTheExactMean(t *testing.T) {
 // match equity table, and no engine.
 type optimum struct {
 	t     *table
-	plays *gammonnet.Searcher // lists the legal plays; its ranking is not read
+	plays *board.Generator
 	memo  map[state]float64
 }
 
@@ -200,17 +199,17 @@ func (o *optimum) of(tb testing.TB, s state) float64 {
 		o.memo[s] = v
 		return v
 	}
-	cands := make([]gammonnet.Candidate, board.MaxPlays)
+	plays := make([]board.Play, board.MaxPlays)
 	sum := 0.0
 	for d1 := 1; d1 <= 6; d1++ {
 		for d2 := 1; d2 <= 6; d2++ {
-			n, err := o.plays.Plays(&s.pos, max(d1, d2), min(d1, d2), cands)
-			if err != nil || n == 0 {
-				tb.Fatalf("no play in a bear-off: %v", err)
+			n := o.plays.LegalPlays(&s.pos, max(d1, d2), min(d1, d2), plays)
+			if n == 0 {
+				tb.Fatal("no play in a bear-off")
 			}
 			boards := make([]board.Position, n)
 			for i := range boards {
-				boards[i] = cands[i].Play.Result
+				boards[i] = plays[i].Result
 			}
 			best := math.Inf(-1)
 			for i := range boards {
@@ -265,11 +264,7 @@ func TestGrebeStopsOnTheExactValue(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		plays, err := gammonnet.NewSearcher(gammonnet.DefaultConfig(0))
-		if err != nil {
-			t.Fatal(err)
-		}
-		o := optimum{t: setup.t, plays: plays, memo: map[state]float64{}}
+		o := optimum{t: setup.t, plays: new(board.Generator), memo: map[state]float64{}}
 		start := setup.branches[0].start
 		cubes := []cubeState{{1, noOwner}}
 		if !setup.t.crawford {

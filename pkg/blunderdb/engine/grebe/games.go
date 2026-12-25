@@ -39,11 +39,7 @@ func At(pips *Pips, s Stakes) Position {
 	if s.Match {
 		p.stakes.score = matchScore{my: s.Away, opp: s.OppAway, crawford: s.Crawford}
 	}
-	for pip, n := range pips {
-		if n != 0 {
-			p.board.add(pip, n)
-		}
-	}
+	p.board = boardOf(pips)
 	return p
 }
 

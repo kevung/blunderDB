@@ -28,7 +28,7 @@ import (
 // "games=648,ply=1", …); empty means fast. Store writes the finished rollout
 // beside the position's analysis; without it nothing is written.
 type rolloutPositionReq struct {
-	// Engine plays the games: "gammonNet", the default, or "Grebe".
+	// Engine plays the games: "Grebe", the only one, or left out.
 	Engine     string   `json:"engine,omitempty"`
 	PositionID int64    `json:"positionId"`
 	Rollout    string   `json:"rollout"`
@@ -44,7 +44,7 @@ type rolloutPositionResp struct {
 
 // rolloutFilterReq selects positions with the search query language.
 type rolloutFilterReq struct {
-	// Engine plays the games: "gammonNet", the default, or "Grebe".
+	// Engine plays the games: "Grebe", the only one, or left out.
 	Engine  string `json:"engine,omitempty"`
 	Query   string `json:"query"`
 	Rollout string `json:"rollout"`

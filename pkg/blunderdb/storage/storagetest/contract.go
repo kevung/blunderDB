@@ -74,6 +74,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Analysis/MergeTakesPlayedFromTheCaller", testAnalysisMergeTakesPlayedFromTheCaller},
 		{"Analysis/RolloutIsASecondAnalysis", testRolloutIsASecondAnalysis},
 		{"Analysis/RolloutAloneFeedsTheSearch", testRolloutAloneFeedsTheSearch},
+		{"Analysis/FormerRolloutIsKeptAndNotPlayedOn", testFormerRolloutIsKeptAndNotPlayedOn},
 		{"Analysis/GammonNetVerdictKeepsTheRow", testGammonNetVerdictKeepsTheRow},
 		{"Analysis/VerdictBesideAnotherSource", testVerdictBesideAnotherSource},
 		{"Analysis/ErrorOfAPlayIsTheFirstWrites", testErrorOfAPlayIsTheFirstWrites},
