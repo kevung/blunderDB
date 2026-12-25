@@ -297,7 +297,6 @@ export async function installTranscriptionEngine(page, opts = {}) {
 
             db.TranscriptionCandidates = () => Promise.resolve(candidatesOf(plays, moves));
             app.LegalMoves = () => Promise.resolve(plays);
-            app.EvaluatePositionImmediate = () => Promise.resolve({ moves, refused: false });
         },
         {
             doc: annotatedAt(opts.cursor ?? ACTION_COUNT, opts.board && positionOf(opts.board)),

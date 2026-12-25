@@ -372,6 +372,7 @@ var databaseParity = map[string]parityEntry{
 	"OpenDuel":                          {Why: whyDuelClock + "; " + whyDuelGated},
 	"SuspendDuel":                       {Why: whyDuelClock + "; " + whyDuelGated},
 	"FlagDuel":                          {Why: whyDuelClock + "; " + whyDuelGated},
+	"InterruptDuel":                     {Why: "gives up the Bot's thinking before the window changes library; a CLI call ends with its process, a daemon request with its context"},
 	"PlayDuel":                          {CLI: "duel move", Why: whyDuelGated},
 	"StopDuel":                          {CLI: "duel stop", Why: whyDuelGated},
 	"ForfeitDuel":                       {CLI: "duel forfeit", Why: whyDuelGated},

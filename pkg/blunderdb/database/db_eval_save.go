@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
@@ -97,9 +98,18 @@ func (d *Database) SaveDisplayedEvaluation(positionID int64, verdict PositionAna
 	return EvaluationWritten, nil
 }
 
-// provisional reports a verdict of an instant level, the first answer of a
-// progressive evaluation: shown, never stored (ADR-0132).
+// provisional reports a verdict holding an instant answer, the first of a
+// progressive evaluation: shown, never stored (ADR-0132). One such play is
+// enough, wherever it ranks: a search leaves out the plays it did not take
+// deeper, so it can only come from a list still being refined.
 func provisional(verdict *PositionAnalysis) bool {
+	if verdict.CheckerAnalysis != nil {
+		for _, m := range verdict.CheckerAnalysis.Moves {
+			if domain.AnalysisDepthRank(m.AnalysisDepth) == 0 {
+				return true
+			}
+		}
+	}
 	_, depth, _ := engine.AnalysisProvenance(verdict)
 	return depth == 0
 }

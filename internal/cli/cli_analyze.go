@@ -38,7 +38,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 	level := analyzeCmd.String("level", "", "Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default)")
 	// Read back by analyzeSettings, which must know whether they were given.
 	analyzeCmd.Int("ply", 2, "Depth of the level, in place of --level")
-	analyzeCmd.Int("prune-k", 12, "Refused: no engine prunes")
+	analyzeCmd.Int("prune-k", 0, "Refused: no engine prunes")
 	candidates := analyzeCmd.Int("candidates", 10, "Candidate moves kept per checker decision")
 	jobs := analyzeCmd.Int("jobs", NumCPU(), "Positions analysed in parallel (one CPU each)")
 	stale := analyzeCmd.Bool("stale", false, "Re-analyse positions whose analysis by the engine is outdated, instead of filling gaps")
@@ -291,7 +291,7 @@ type analyzeResult struct {
 	Cancelled bool `json:"cancelled,omitempty"`
 	// Stale says which sweep ran: filling gaps, or re-analysing what is
 	// outdated. Evaluated/Refused/Failed are the same three counters the text
-	// output prints — a position gammonNet declines to judge is not a
+	// output prints — a position the engine declines to judge is not a
 	// failure, and the JSON must not flatten the two either.
 	Stale bool `json:"stale,omitempty"`
 	// Scope names what the sweep was restricted to, absent for the gaps of the
@@ -321,15 +321,11 @@ type analyzeResult struct {
 	RefusedRange  int `json:"refused_range,omitempty"`
 	// RefusedMixed is the part of Refused whose analyses mix engines, their
 	// sources not kept: no engine's verdict joins them.
-	RefusedMixed int `json:"refused_mixed,omitempty"`
-	// Ply and PruneK are gammonNet's; another engine names itself and its
-	// level instead.
-	Engine     string `json:"engine,omitempty"`
-	Level      string `json:"level,omitempty"`
-	Ply        *int   `json:"ply,omitempty"`
-	PruneK     *int   `json:"prune_k,omitempty"`
-	Candidates int    `json:"candidates"`
-	Jobs       int    `json:"jobs"`
+	RefusedMixed int    `json:"refused_mixed,omitempty"`
+	Engine       string `json:"engine,omitempty"`
+	Level        string `json:"level,omitempty"`
+	Candidates   int    `json:"candidates"`
+	Jobs         int    `json:"jobs"`
 }
 
 // with is r naming what it was computed with, and on what.
@@ -341,12 +337,7 @@ func (r analyzeResult) with(s analyst.Settings, scope batch.Scope) analyzeResult
 	if len(scope.Matches) == 1 {
 		r.MatchID = scope.Matches[0]
 	}
-	r.Candidates = s.Candidates
-	if ply, ok := s.Ply(); ok {
-		r.Ply, r.PruneK = &ply, &s.PruneK
-	} else {
-		r.Engine, r.Level = s.Engine, s.Level
-	}
+	r.Candidates, r.Engine, r.Level = s.Candidates, s.Engine, s.Level
 	return r
 }
 

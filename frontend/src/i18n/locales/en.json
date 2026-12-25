@@ -131,14 +131,12 @@
         "enginePrior": "Engine prior",
         "enginePriorTitle": "Transcription assistant",
         "gammonnetAnalysisPlyNote": "What the post-import analysis batch writes into a position's Analysis.",
-        "gammonnetPly": "{n}-ply",
-        "gammonnetPruneK": "Pruning (gammonNet, k)",
         "gammonnetCandidates": "Candidate moves shown",
         "gammonnetAutoAnalyze": "Auto-analyze after import",
         "gammonnetAutoAnalyzeNote": "After importing a match with no analysis, runs a bounded, cancellable background analysis of positions still missing an analysis.",
         "metCurrent": "Library match equity table (MET)",
         "metImport": "Import a .xml MET…",
-        "metNote": "gammonNet values match scores with this table, and every analysis it computes records it. An analysis at a match score computed with another table is marked \"different MET\" and left out of the statistics. Changing the table rewrites no analysis. Only explicit gnubg tables are read.",
+        "metNote": "Grebe values every match score with Kazaross-XG2, the built-in table. An analysis at a match score computed with another table is marked \"different MET\" and left out of the statistics. Changing the table rewrites no analysis. Only explicit gnubg tables are read.",
         "metImported": "Table imported: {name}",
         "metAlreadyHeld": "Table already present: {name}",
         "metBuiltInImported": "This file is Kazaross-XG2, the built-in table: nothing was added.",
@@ -195,7 +193,8 @@
         "boardLabels_both": "both",
         "arkidOpenSheet": "Open the sheet",
         "srsTitle": "Spaced repetition",
-        "srsDefaultsHint": "Defaults of every deck; a deck can override each setting."
+        "srsDefaultsHint": "Defaults of every deck; a deck can override each setting.",
+        "engineNotice": "Grebe replaces gammonNet. Display: {display}. Analysis: {analysis}."
     },
     "toolbar": {
         "importDocument": "Import a document…",
@@ -1011,9 +1010,7 @@
         },
         "noDecision": "No decision",
         "refused": "Not evaluable at this score",
-        "refusedBeaver": "{engine} does not evaluate the beaver: choose gammonNet",
-        "refusedMet": "{engine}: Kazaross-XG2 only, choose gammonNet",
-        "refusedRange": "{engine}: score or cube out of range, choose gammonNet",
+        "refusedRange": "{engine}: match all but decided",
         "cubeOpponent": "Opponent owns the cube",
         "crawford": "Cube dead (Crawford)",
         "jacoby": "Jacoby",
@@ -1135,7 +1132,6 @@
             "evaluated": "evaluated",
             "exactTooltip": "Read from the two-sided database: exact up to {n} checkers per player.",
             "estimatedTooltip": "Estimated by convolving the one-sided distributions + calibrated correction; p99 = {p99} %.",
-            "evaluatedTooltip": "Played out by gammonNet's search (Janowski cube model) — not a lookup; verdict agreement with the exact table: 93.4%.",
             "downloadHint": "An exact cube verdict up to 11 checkers per player requires the downloadable database (1.2 GB).",
             "openConfig": "See configuration settings",
             "exactAndEvaluated": "exact (win) · evaluated (cube)",
@@ -1169,15 +1165,15 @@
         "inactive": "The Eval panel is inactive. Edit the board to evaluate the position.",
         "batchDone": "{engine}: {evaluated} analyzed, {refused} refused, {failed} failed",
         "batchDoneBuiltInMet": "{engine}: {evaluated} analyzed, {refused} refused, {failed} failed. Built-in equity table used for {builtInMet} position(s), left out of the statistics with their match. Restore the built-in table, then analyze again with “Also those of another source”.",
-        "batchDoneRefused": "{engine}: {evaluated} analyzed, {refused} refused, {failed} failed. gammonNet evaluates: beaver {refusedBeaver}, equity table {refusedTable}, score or cube {refusedRange}",
-        "batchDoneRecourse": "{engine}: {evaluated} analyzed, {recourse} of them by gammonNet, {refused} refused, {failed} failed",
         "batchFailed": "{engine}: analysis not run — {error}",
         "baseline": "Before the roll",
         "depthSelect": "Engine and level for this position",
         "rerun": "Re-evaluate the position at this depth",
         "rerunPlays": "Re-evaluate the {n} selected moves at this depth",
         "rerunStop": "Stop (Esc)",
-        "baselineTooltip": "Pre-roll figures, in the axis of the list — a reference, not a candidate move. The gap to this row is the luck of the roll, not the merit of a play."
+        "baselineTooltip": "Pre-roll figures, in the axis of the list — a reference, not a candidate move. The gap to this row is the luck of the roll, not the merit of a play.",
+        "builtInMet": "built-in table",
+        "builtInMetHint": "Score valued with Kazaross-XG2, not with the library's table"
     },
     "searchHistory": {
         "enterFilterName": "Please enter a filter name",
@@ -4085,7 +4081,8 @@
             },
             "crawford": "Crawford",
             "postCrawford": "post-Crawford",
-            "error": "Error"
+            "error": "Error",
+            "searched": "Value of a search, not of the exact bearoff table"
         },
         "verdict": {
             "short": {
@@ -4123,7 +4120,9 @@
         "others": "Also those of another source",
         "missing": "Not analyzed",
         "go": "Analyze",
-        "failed": "Cannot analyze: {error}"
+        "failed": "Cannot analyze: {error}",
+        "unrolled": "Without this rollout",
+        "rolloutConfirm": "Roll out {total} positions, at most {depth} games each? This can take hours; cancelling keeps what is done."
     },
     "calculs": {
         "chipLast": "Last analysis",
@@ -4136,12 +4135,9 @@
         "chipInterrupted": "Analyses to resume: {n}",
         "restart": "Run again",
         "evaluated": "Analyzed",
-        "recourse": "By gammonNet",
         "errors": "Errors",
         "refused": "Refused",
-        "refusedBeaver": "Beaver",
-        "refusedTable": "Equity table",
-        "refusedRange": "Score or cube",
+        "refusedRange": "Match all but decided",
         "builtInMet": "With the built-in table",
         "builtInMetNotice": "Left out of the statistics with their match: restore the built-in table, then analyze again with “Also those of another source”.",
         "refusedMixed": "Mixed sources",

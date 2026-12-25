@@ -37,7 +37,7 @@ const db = vi.hoisted(() => ({
 }));
 const config = vi.hoisted(() => ({
     GetGammonNetAutoAnalyze: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve(false)),
-    GetAnalysisSettings: vi.fn(() => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }))
+    GetAnalysisSettings: vi.fn(() => Promise.resolve({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 10 }))
 }));
 const app = vi.hoisted(() => ({ StartEngineBatch: vi.fn((/** @type {unknown[]} */ ..._args) => Promise.resolve()) }));
 const status = vi.hoisted(() => ({ setStatusBarMessage: vi.fn() }));
@@ -335,7 +335,7 @@ describe('saving the Search scratch board', () => {
 
         await saveCurrentPosition();
 
-        expect(app.StartEngineBatch).toHaveBeenCalledWith({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
+        expect(app.StartEngineBatch).toHaveBeenCalledWith({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 0 });
     });
 
     test('a refused board is not written, and the refusal is said', async () => {
@@ -527,7 +527,7 @@ describe('saving the Eval scratch board (#399)', () => {
 
         await saveCurrentPosition();
 
-        expect(app.StartEngineBatch).toHaveBeenCalledWith({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 0 });
+        expect(app.StartEngineBatch).toHaveBeenCalledWith({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 0 });
     });
 
     test('without a verdict on screen, no evaluation is written', async () => {

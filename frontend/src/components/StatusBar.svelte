@@ -170,6 +170,9 @@
 
     // The analysis batch, whichever engine runs it (ADR-0013): a bounded, visible job, shown and cancelled
     // here since the status bar is always mounted.
+    /** The engine of a batch, with its rollout when it rolled out. @param {any} e */
+    const whoRan = (e) => [e?.engine, e?.rollout && $t('rollout.menuStart', { preset: $t(`rollout.${e.rollout}`) })].filter(Boolean).join(' ');
+
     const unsubGammonNetBatch = [
         EventsOn('gammonnet-batch:progress', (p) => {
             noteGroupJob(p?.group, 'running', 'batch');
@@ -180,15 +183,8 @@
         EventsOn('gammonnet-batch:done', (summary) => {
             gammonNetBatchStore.set(null);
             // The table that valued match scores comes first: it empties the statistics of their matches.
-            // What gammonNet evaluated in the default engine's place, or would in the chosen one's, is said apart.
-            const key = summary?.builtInMet
-                ? 'eval.batchDoneBuiltInMet'
-                : summary?.recourse
-                  ? 'eval.batchDoneRecourse'
-                  : summary?.refusedBeaver || summary?.refusedTable || summary?.refusedRange
-                    ? 'eval.batchDoneRefused'
-                    : 'eval.batchDone';
-            const message = tMsg(key, { engine: '', evaluated: 0, refused: 0, refusedBeaver: 0, refusedTable: 0, refusedRange: 0, failed: 0, ...summary });
+            const key = summary?.builtInMet ? 'eval.batchDoneBuiltInMet' : 'eval.batchDone';
+            const message = tMsg(key, { evaluated: 0, refused: 0, failed: 0, ...summary, engine: whoRan(summary) });
             if (noteGroupJob(summary?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
             // The analyses written move the errors, the PR and the statistics of the library.
             if (summary?.evaluated) libraryWritten(summary.group);
@@ -204,7 +200,7 @@
             gammonNetBatchStore.set(null);
             libraryWritten(e?.group);
             const error = e?.message ?? '';
-            const message = tMsg('eval.batchFailed', { engine: e?.engine ?? '', error: failureText(error) });
+            const message = tMsg('eval.batchFailed', { engine: whoRan(e), error: failureText(error) });
             if (noteGroupJob(e?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
         }),
         EventsOn('analysis:rate', keepRate),

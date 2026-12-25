@@ -66,11 +66,9 @@ describe('a', () => {
                 GetLikeMaxOrder: () => Promise.resolve(2),
                 GetCommentAuthor: () => Promise.resolve('Alice'),
                 GetCheckForUpdates: () => Promise.resolve(false),
-                GetDisplaySettings: () => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
-                GetAnalysisSettings: () => Promise.resolve({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
-                GetGammonNetDisplayPly: () => Promise.resolve(1),
+                GetDisplaySettings: () => Promise.resolve({ engine: 'Grebe', level: 'Smart', candidates: 10 }),
+                GetAnalysisSettings: () => Promise.resolve({ engine: 'Grebe', level: 'Smart', candidates: 10 }),
                 GetGammonNetTranscriptionPly: () => Promise.resolve(0),
-                GetGammonNetPruneK: () => Promise.resolve(12),
                 GetGammonNetCandidates: () => Promise.resolve(10),
                 GetGammonNetAutoAnalyze: () => Promise.resolve(false),
                 GetWatchFolder: () => Promise.resolve({ on: false, path: '', intervalSeconds: 0 }),
@@ -79,11 +77,7 @@ describe('a', () => {
                 GetBearoffCores: () => Promise.resolve(0)
             },
             'gui.App': {
-                AnalysisEngines: () =>
-                    Promise.resolve([
-                        { name: 'gammonNet', levels: [0, 1, 2, 3, 4].map((n) => ({ name: `${n}-ply` })) },
-                        { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] }
-                    ]),
+                AnalysisEngines: () => Promise.resolve([{ name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] }]),
                 GetIssuerIdentity: () => Promise.resolve({ present: true, name: 'Club', fingerprint: 'ab:cd' }),
                 BearoffStatus: () => Promise.resolve(null),
                 FolderWatchStatus: () => Promise.resolve({ running: false, folder: '' }),
@@ -147,7 +141,7 @@ describe('a', () => {
             setPriorOn(true);
         });
 
-        test('is on at first, and turned off and on from the gammonNet tab', async () => {
+        test('is on at first, and turned off and on from the engines tab', async () => {
             const { doc } = await mount({}, 'config.gammonnetTitle');
             const box = input(doc, 'config-engine-prior');
             expect(box.checked).toBe(true);
@@ -160,7 +154,7 @@ describe('a', () => {
         test('is not there while the vision is cut', async () => {
             visionSwitch.on = false;
             const { doc } = await mount({}, 'config.gammonnetTitle');
-            expect(doc.getElementById('config-gn-prune-k')).not.toBeNull();
+            expect(doc.getElementById('config-gn-candidates')).not.toBeNull();
             expect(doc.getElementById('config-engine-prior')).toBeNull();
         });
     });
@@ -281,38 +275,27 @@ describe('a', () => {
     describe('ConfigModal — engines tab', () => {
         test('the display and analysis engines are saved apart, each with its level', async () => {
             const { doc } = await mount({}, 'config.gammonnetTitle');
-            expect(input(doc, 'config-gn-display-ply').value).toBe('gammonNet|2-ply');
-            const offered = (/** @type {string} */ id) => [...input(doc, id).querySelectorAll('option')].map((o) => o.textContent).filter((l) => !/[034]-ply/.test(l ?? ''));
-            expect(offered('config-gn-display-ply')).toEqual(['gammonNet 1-ply', 'gammonNet 2-ply', 'Grebe 1-ply (Quick)', 'Grebe 2-ply (Smart)']);
-            expect(offered('config-gn-analysis-ply')).toEqual(['gammonNet 1-ply', 'gammonNet 2-ply', 'Grebe 2-ply (Smart)', 'Grebe 1-ply (Quick)']);
+            expect(input(doc, 'config-gn-display-ply').value).toBe('Grebe|Smart');
+            const offered = (/** @type {string} */ id) => [...input(doc, id).querySelectorAll('option')].map((o) => o.textContent);
+            expect(offered('config-gn-display-ply')).toEqual(['Grebe 1-ply (Quick)', 'Grebe 2-ply (Smart)']);
+            expect(offered('config-gn-analysis-ply')).toEqual(['Grebe 2-ply (Smart)', 'Grebe 1-ply (Quick)']);
             await fireEvent.change(input(doc, 'config-gn-display-ply'), { target: { value: 'Grebe|Quick' } });
-            await fireEvent.change(input(doc, 'config-gn-analysis-ply'), { target: { value: 'gammonNet|1-ply' } });
+            await fireEvent.change(input(doc, 'config-gn-analysis-ply'), { target: { value: 'Grebe|Quick' } });
             await flush();
             expect(spy('main.Config', 'SaveDisplayEngine')).toHaveBeenCalledWith('Grebe', 'Quick');
-            expect(spy('main.Config', 'SaveAnalysisEngine')).toHaveBeenCalledWith('gammonNet', '1-ply');
+            expect(spy('main.Config', 'SaveAnalysisEngine')).toHaveBeenCalledWith('Grebe', 'Quick');
         });
 
         test('the transcription depth is offered at 0, 1 or 2 and saved apart from the others', async () => {
             const { doc } = await mount({}, 'config.gammonnetTitle');
             const select = input(doc, 'config-gn-transcription-ply');
             expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual(['0', '1', '2']);
-            expect(select.textContent).not.toMatch(/gammonnet /i);
+            expect(select.textContent).toContain('Grebe 0-ply (Instant)');
             await fireEvent.change(select, { target: { value: '2' } });
             await flush();
             expect(spy('main.Config', 'SaveGammonNetTranscriptionPly')).toHaveBeenCalledWith(2);
             expect(spy('main.Config', 'SaveDisplayEngine')).not.toHaveBeenCalled();
             expect(spy('main.Config', 'SaveAnalysisEngine')).not.toHaveBeenCalled();
-        });
-
-        test('a pruning width below one is refused; a valid one is saved', async () => {
-            const { doc } = await mount({}, 'config.gammonnetTitle');
-            await fireEvent.change(input(doc, 'config-gn-prune-k'), { target: { value: '0' } });
-            await flush();
-            expect(spy('main.Config', 'SaveGammonNetPruneK')).not.toHaveBeenCalled();
-            expect(input(doc, 'config-gn-prune-k').value).toBe('12');
-            await fireEvent.change(input(doc, 'config-gn-prune-k'), { target: { value: '20' } });
-            await flush();
-            expect(spy('main.Config', 'SaveGammonNetPruneK')).toHaveBeenCalledWith(20);
         });
 
         test('a candidate count below one is refused', async () => {

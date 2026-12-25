@@ -73,7 +73,7 @@ const status = (/** @type {import('@playwright/test').Page} */ page) => page.loc
 async function openEvalWithPastedPosition(/** @type {import('@playwright/test').Page} */ page) {
     await installWailsMock(page, {
         app: {
-            EvaluatePositionImmediate: { moves: MOVES, preRoll: null },
+            EvaluateInstantly: { moves: MOVES, preRoll: null },
             StartRollout: 1,
             RolloutPresets: [
                 { name: 'fast', settings: FAST },

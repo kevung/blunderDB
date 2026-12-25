@@ -48,8 +48,6 @@
         SaveAnalysisEngine,
         GetGammonNetTranscriptionPly,
         SaveGammonNetTranscriptionPly,
-        GetGammonNetPruneK,
-        SaveGammonNetPruneK,
         GetGammonNetCandidates,
         SaveGammonNetCandidates,
         GetGammonNetAutoAnalyze,
@@ -66,6 +64,7 @@
         SaveLikeMaxDistance
     } from '../../wailsjs/go/main/Config.js';
     import { NO_CHOICE, loadEngines } from '../services/analysisEngines.js';
+    import { levelText } from '../utils/depthLabel.js';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import { watchStatusStore } from '../stores/watchStore.js';
     import { themeStore, setTheme } from '../stores/themeStore.js';
@@ -541,7 +540,7 @@
     }
 
     // The engines (ADR-0128): one for the live panel, one for what the batch
-    // writes; the rest is gammonNet's own (ADR-0011). Loaded when the tab becomes visible.
+    // writes; Loaded when the tab becomes visible.
     let engines = $state(/** @type {import('../services/analysisEngines.js').AnalysisEngine[]} */ ([]));
     let displayEngine = $state(NO_CHOICE);
     let mapMatchLength = $state(9);
@@ -549,8 +548,7 @@
     let analysisEngine = $state(NO_CHOICE);
     // Depth of the plays ranked while typing a match: 0 to 2, 0 by default.
     let gnTranscriptionPly = $state(0);
-    const TRANSCRIPTION_PLY_OPTIONS = [0, 1, 2];
-    let gnPruneK = $state(12);
+    const TRANSCRIPTION_LEVELS = ['Instant', 'Quick', 'Smart'];
     let gnCandidates = $state(10);
     let gnAutoAnalyze = $state(false);
 
@@ -610,18 +608,17 @@
 
     async function refreshGammonNet() {
         try {
-            [engines, displayEngine, analysisEngine, gnTranscriptionPly, gnPruneK, gnCandidates, gnAutoAnalyze] = await Promise.all([
+            [engines, displayEngine, analysisEngine, gnTranscriptionPly, gnCandidates, gnAutoAnalyze] = await Promise.all([
                 loadEngines(),
                 GetDisplaySettings(),
                 GetAnalysisSettings(),
                 GetGammonNetTranscriptionPly(),
-                GetGammonNetPruneK(),
                 GetGammonNetCandidates(),
                 GetGammonNetAutoAnalyze()
             ]);
             mapMatchLength = await GetMapMatchLength();
         } catch (error) {
-            logger.error('Error loading gammonNet settings:', error);
+            logger.error('Error loading the engine settings:', error);
         }
     }
 
@@ -651,17 +648,7 @@
 
     function onGnTranscriptionPlyChange(/** @type {Event & { currentTarget: HTMLSelectElement }} */ event) {
         gnTranscriptionPly = Number(event.currentTarget.value);
-        SaveGammonNetTranscriptionPly(gnTranscriptionPly).catch((error) => logger.error('Error saving gammonNet transcription ply:', error));
-    }
-
-    function onGnPruneKChange(/** @type {Event & { currentTarget: HTMLInputElement }} */ event) {
-        const k = Number(event.currentTarget.value);
-        if (!Number.isFinite(k) || k < 1) {
-            event.currentTarget.value = String(gnPruneK);
-            return;
-        }
-        gnPruneK = k;
-        SaveGammonNetPruneK(gnPruneK).catch((error) => logger.error('Error saving gammonNet prune k:', error));
+        SaveGammonNetTranscriptionPly(gnTranscriptionPly).catch((error) => logger.error('Error saving the transcription level:', error));
     }
 
     function onGnCandidatesChange(/** @type {Event & { currentTarget: HTMLInputElement }} */ event) {
@@ -671,7 +658,7 @@
             return;
         }
         gnCandidates = n;
-        SaveGammonNetCandidates(gnCandidates).catch((error) => logger.error('Error saving gammonNet candidate count:', error));
+        SaveGammonNetCandidates(gnCandidates).catch((error) => logger.error('Error saving the candidate count:', error));
     }
 
     async function onWatchToggle(/** @type {Event & { currentTarget: HTMLInputElement }} */ event) {
@@ -688,7 +675,7 @@
 
     function onGnAutoAnalyzeChange(/** @type {Event & { currentTarget: HTMLInputElement }} */ event) {
         gnAutoAnalyze = event.currentTarget.checked;
-        SaveGammonNetAutoAnalyze(gnAutoAnalyze).catch((error) => logger.error('Error saving gammonNet auto-analyze:', error));
+        SaveGammonNetAutoAnalyze(gnAutoAnalyze).catch((error) => logger.error('Error saving the auto-analysis:', error));
     }
 </script>
 
@@ -914,7 +901,7 @@
                     </div>
                 {/if}
             {:else if activeTab === 'maintenance'}
-                <MaintenanceSettings settings={{ ...analysisEngine, pruneK: gnPruneK, candidates: gnCandidates }} onLeave={onClose} />
+                <MaintenanceSettings settings={{ ...analysisEngine, pruneK: 0, candidates: gnCandidates }} onLeave={onClose} />
             {:else if activeTab === 'bearoff'}
                 <p class="setting-note">{$t('config.bearoffIntro')}</p>
                 {#if bearoff}
@@ -1083,8 +1070,8 @@
                 <div class="setting-row">
                     <label for="config-gn-transcription-ply">{$t('config.gammonnetTranscriptionPly')}</label>
                     <select id="config-gn-transcription-ply" class="setting-select" value={gnTranscriptionPly} onchange={onGnTranscriptionPlyChange}>
-                        {#each TRANSCRIPTION_PLY_OPTIONS as ply (ply)}
-                            <option value={ply}>{$t('config.gammonnetPly', { n: ply })}</option>
+                        {#each TRANSCRIPTION_LEVELS as level, ply (level)}
+                            <option value={ply}>Grebe {levelText(level)}</option>
                         {/each}
                     </select>
                 </div>
@@ -1101,10 +1088,6 @@
                         />
                     </div>
                 {/if}
-                <div class="setting-row">
-                    <label for="config-gn-prune-k">{$t('config.gammonnetPruneK')}</label>
-                    <input id="config-gn-prune-k" type="number" class="setting-input" min="1" max="64" value={gnPruneK} onchange={onGnPruneKChange} />
-                </div>
                 <div class="setting-row">
                     <label for="config-gn-candidates">{$t('config.gammonnetCandidates')}</label>
                     <input id="config-gn-candidates" type="number" class="setting-input" min="1" max="50" value={gnCandidates} onchange={onGnCandidatesChange} />

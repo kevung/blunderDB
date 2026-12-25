@@ -470,8 +470,8 @@ export const showcasePlayerTable = [
 ];
 
 /**
- * Panneau Eval (App.EvaluatePositionImmediate) sur la position vitrine :
- * mêmes six coups classés que showcaseAnalysis, forme gammonNet ({moves,
+ * Panneau Eval (App.EvaluateInstantly) sur la position vitrine :
+ * mêmes six coups classés que showcaseAnalysis, forme Grebe ({moves,
  * cube}) plutôt que XG (champ analysisEngine ignoré, showProvenance=false).
  */
 export const showcaseEvalResult = {
@@ -488,7 +488,7 @@ export const showcaseEvalResult = {
 /**
  * Overrides supplémentaires pour la galerie de captures : la vitrine
  * (showcaseMock) plus les panneaux Tournois, Collections, Anki, Commentaires
- * et Stats. Le panneau Eval (App.EvaluatePositionImmediate) est du namespace
+ * et Stats. Le panneau Eval (App.EvaluateInstantly) est du namespace
  * `app` (gui.App), pas `database` — installWailsMock accepte les deux.
  */
 export function showcaseGalleryMock() {
@@ -497,7 +497,7 @@ export function showcaseGalleryMock() {
         ...base,
         app: {
             ...base.app,
-            EvaluatePositionImmediate: showcaseEvalResult
+            EvaluateInstantly: showcaseEvalResult
         },
         database: {
             ...base.database,

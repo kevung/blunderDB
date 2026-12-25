@@ -60,7 +60,7 @@ When you provide a CLI command as the first argument, it automatically runs in h
 - `capture` - Read a position from a screen capture of an XG board
 - `rollout` - Roll out a position's plays or cube decision (Grebe)
 - `bearoff` - Generate, list, verify and delete the bearoff tables
-- `analyze` - Write an analysis (Grebe or gammonNet) for every position missing one
+- `analyze` - Write an analysis (Grebe) for every position missing one
 - `duel` - Play a Duel one Action per call (create, show, move, double, take, pass, stop)
 - `transcribe` - Replay a .mat, a match or a draft and report its inconsistencies
 - `tournament` - Read a directed tournament (list, verify, standings, page, export)
@@ -1529,11 +1529,11 @@ use is left out.
 where a decision played costs at least the library's error threshold. The JSON
 lists them in `error_position_ids`, after an interruption too.
 
-**What Grebe declines.** A match score when the library uses another match
-equity table than Kazaross-XG2, a money cube the opponent would beaver, a cube
-beyond 64 and a match all but decided. Without `--engine`, gammonNet evaluates
-those positions, under its own name, and the summary counts them apart; with
-`--engine Grebe` they are refused and counted by reason.
+**What Grebe declines.** A match all but decided, whatever the
+cube. Where the
+library uses another match equity table than Kazaross-XG2, Grebe values the
+match score with Kazaross-XG2: the summary counts those positions apart, which
+the statistics leave out with their match.
 
 **Refused, not failed.** A position the engine declines to evaluate reports
 "refused" in the end-of-run summary, not "failed": it is not retried to no
@@ -1562,9 +1562,8 @@ refusal) are retried on the next run.
 # A tournament, beside the XG analyses it came with
 ./blunderDB analyze --db database.db --tournament 3 --others
 
-# Re-analyse everything gammonNet wrote at an outdated version or depth,
-# at 3-ply
-./blunderDB analyze --db database.db --stale --ply 3
+# Re-analyse what Grebe wrote at an outdated version or another level, at 2-ply
+./blunderDB analyze --db database.db --stale --level 2-ply
 ```
 
 ## Transcribe Command
@@ -2078,31 +2077,32 @@ Compacting database...
 
 ## Met Command
 
-List, import or choose the match equity table (MET) gammonNet values a
-database's match scores with: the built-in Kazaross-XG2 by default, or an
-explicit gnubg `.xml` table. The table belongs to the database, not to the
-application. Every analysis gammonNet computes records its table; an analysis
-at a match score computed with another table than the current one is shown as
-"different MET" and left out of the statistics. Changing the table rewrites no
-analysis. The daemon exposes the same operations as `met.list`, `met.import`,
+List, import or choose the match equity table (MET) of a database: the built-in
+Kazaross-XG2 by default, or an explicit gnubg `.xml` table. The table belongs to
+the database, not to the application. Grebe values match scores with
+Kazaross-XG2 alone, so another table can be imported and read but not made
+current; a database whose current table is already another one keeps it until
+`--use 0`. An analysis at a match score computed with another table than the
+current one is shown as "different MET" and left out of the statistics. Changing
+the table rewrites no analysis. The daemon exposes the same operations as `met.list`, `met.import`,
 `met.setCurrent` and `met.ofAnalysis`, limited to the caller's tenant.
 
 ```bash
-./blunderDB met --db database.db --import Rockwell-Kazaross.xml --current
+./blunderDB met --db database.db --import Rockwell-Kazaross.xml
 ./blunderDB met --db database.db --use 0
 ```
 
 **Options:**
 - `--db` - Path to the database file (required)
 - `--import` - Import a gnubg table; a table already held, or equal to Kazaross-XG2, is not added twice
-- `--current` - With `--import`: make the imported table current
-- `--use` - Make table ID current; `0` returns to Kazaross-XG2
+- `--current` - With `--import`: make the imported table current; refused unless it is Kazaross-XG2
+- `--use` - Make table ID current: `0` returns to Kazaross-XG2, any other is refused
 - `--format` - Output format: `text` (default) or `json`
 
 **Example output:**
 ```
-      0  Kazaross-XG2
-  *   1  Rockwell/Kazaross 25 point MET
+  *   0  Kazaross-XG2
+      1  Rockwell/Kazaross 25 point MET
 ```
 
 ## Reencode Command
@@ -2167,7 +2167,7 @@ The last run is stored in the database beside its settings; an export does not
 carry it. One operation runs at a time. The daemon exposes the same
 sub-commands as `maintenance.status`, `maintenance.count`, `maintenance.ids` and
 `maintenance.run` (an NDJSON stream, cancelled by `maintenance.cancel`), limited
-to the caller's tenant; an operation asked for while a gammonNet analysis or a
+to the caller's tenant; an operation asked for while an analysis or a
 rollout runs for that tenant is refused.
 
 **Example output:**
@@ -2552,7 +2552,7 @@ Options:
   -position string
     	Restrict the sweep to these positions, comma-separated ids
   -prune-k int
-    	Refused: no engine prunes (default 12)
+    	Refused: no engine prunes
   -query string
     	Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); absent, every position
   -rollout string
@@ -3379,6 +3379,8 @@ cube is kept, so the answer is about this cube, not a centred one.
 Every cell is its own search: the engine is match-aware, so a single
 search read through different match equities would be wrong exactly
 where the score matters. The grid is post-Crawford throughout.
+A cell marked * ("searched": true in JSON) is the value of a search
+where evaluate reads an exact bearoff table: the two can differ.
 
 Options:
   -format string
@@ -5036,16 +5038,17 @@ Examples:
 Usage: blunderdb met [options]
 
 List, import or choose the match equity table (MET) of a database.
-Each database has its own table, Kazaross-XG2 by default. gammonNet
-values match scores with the current table, and every analysis it
-computes records that table. An analysis at a match score valued with
-another table is shown as "different MET" and left out of the
-statistics. Changing the current table rewrites no analysis.
+Each database has its own table, Kazaross-XG2 by default. Grebe values
+match scores with that one alone: another table can be imported and
+read, not made current. A database whose current table is another one
+keeps it until --use 0. An analysis at a match score valued with another
+table than the current one is shown as "different MET" and left out of
+the statistics. Changing the current table rewrites no analysis.
 Only explicit gnubg tables are read (not the parametric zadeh or mec).
 
 Options:
   -current
-    	With --import: make the imported table current
+    	With --import: make the imported table current; refused unless it is Kazaross-XG2
   -db string
     	Path to the database file (required)
   -format string
@@ -5053,11 +5056,11 @@ Options:
   -import string
     	Import a gnubg match equity table (.xml)
   -use int
-    	Make table ID current (0: the built-in Kazaross-XG2) (default -1)
+    	Make table ID current: 0, the built-in Kazaross-XG2; any other is refused (default -1)
 
 Examples:
   blunderdb met --db database.db
-  blunderdb met --db database.db --import Rockwell-Kazaross.xml --current
+  blunderdb met --db database.db --import Rockwell-Kazaross.xml
   blunderdb met --db database.db --use 0
 ```
 
@@ -5430,6 +5433,8 @@ The position's score is replaced by the grid; its cube is kept, and a
 cell where that cube cannot stand is marked not evaluable. With dice, a
 cell at 1-away against more is the Crawford game ("crawford": true in
 JSON, a C in text); a cube cell is post-Crawford, as in cubematrix.
+A cell marked * ("searched": true in JSON) is the value of a search
+where evaluate reads an exact bearoff table: the two can differ.
 
 Options:
   -format string

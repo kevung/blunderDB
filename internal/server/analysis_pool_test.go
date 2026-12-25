@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // poolOrder runs, on a one-worker pool held until every job is queued, n
@@ -192,42 +192,45 @@ func TestAnalysisPoolRunSkipsAContextEndedInQueue(t *testing.T) {
 	}
 }
 
-// TestBoundSearcherStopsOnCancel: a worker's searcher bound to a cancelled
+// TestBoundEvaluatorStopsOnCancel: a worker's searcher bound to a cancelled
 // request stops instead of finishing the search, and is free again after
 // release.
-func TestBoundSearcherStopsOnCancel(t *testing.T) {
-	s, err := gammonnet.NewBatchSearcher(2, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	get := &workerEngine{searchers: map[[2]int]*gammonnet.Searcher{{2, 0}: s}}
-	pos, err := domain.DecodeXGID("XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10")
-	if err != nil {
-		t.Fatal(err)
-	}
-	pos.Dice = [2]int{0, 0}
+func TestBoundEvaluatorStopsOnCancel(t *testing.T) {
+	get := &workerEngine{}
+	pos := openingCube(t)
+	smart := analyst.Settings{Engine: "Grebe", Level: "Smart"}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	searcher, release := boundSearcher(ctx, get, 2, 0)
-	_, err = gammonnet.EvaluatePositionWithMET(searcher, pos, nil, 2, 0, 0)
+	ev, release := boundEvaluator(ctx, get, smart)
+	_, err := ev.Evaluate(pos, nil, smart)
 	release()
 	if !cores.IsCanceled(err) {
 		t.Fatalf("err = %v, want a cancelled search", err)
 	}
 
-	searcher, release = boundSearcher(context.Background(), get, 2, 0)
-	_, err = gammonnet.EvaluatePositionWithMET(searcher, pos, nil, 2, 0, 0)
+	ev, release = boundEvaluator(context.Background(), get, smart)
+	_, err = ev.Evaluate(pos, nil, smart)
 	release()
 	if err != nil {
 		t.Fatalf("after release: %v", err)
 	}
 
-	if s, release := boundSearcher(ctx, &workerEngine{searchers: map[[2]int]*gammonnet.Searcher{{2, 0}: nil}}, 2, 0); s != nil {
-		t.Fatal("no searcher built, yet one returned")
-	} else {
-		release()
+	ev, release = boundEvaluator(ctx, get, analyst.Settings{Engine: "Grebe", Level: "9-ply"})
+	release()
+	if ev != nil {
+		t.Fatal("no evaluator built, yet one returned")
 	}
+}
+
+func openingCube(t *testing.T) domain.Position {
+	t.Helper()
+	pos, err := domain.DecodeXGID("XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pos.Dice = [2]int{}
+	return pos
 }
 
 // TestUnitCostCountsLentTime holds a unit's price to the engine time it used:
@@ -237,25 +240,20 @@ func TestUnitCostCountsLentTime(t *testing.T) {
 	if testing.Short() {
 		t.Skip("a 2-ply search")
 	}
-	pos, err := domain.DecodeXGID("XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10")
-	if err != nil {
-		t.Fatal(err)
-	}
-	pos.Dice = [2]int{0, 0}
-
-	e := &workerEngine{cores: cores.New(4), searchers: map[[2]int]*gammonnet.Searcher{}}
+	e := &workerEngine{cores: cores.New(4)}
+	smart := analyst.Settings{Engine: "Grebe", Level: "Smart"}
 	cost := e.clock()
 	start := time.Now()
-	searcher, release := boundSearcher(context.Background(), e, 2, 0)
-	if _, err := gammonnet.EvaluatePositionWithMET(searcher, pos, nil, 2, 0, 0); err != nil {
+	ev, release := boundEvaluator(context.Background(), e, smart)
+	if _, err := ev.Evaluate(openingCube(t), nil, smart); err != nil {
 		t.Fatal(err)
 	}
 	release()
 	wall, c := time.Since(start), cost()
-	if searcher.LentTime() == 0 {
+	if ev.LentTime() == 0 {
 		t.Fatal("the 2-ply search lent nothing to helpers with three tokens free")
 	}
-	if c < wall+searcher.LentTime() {
-		t.Fatalf("unit priced %v, wall %v + lent %v", c, wall, searcher.LentTime())
+	if c < wall+ev.LentTime() {
+		t.Fatalf("unit priced %v, wall %v + lent %v", c, wall, ev.LentTime())
 	}
 }

@@ -17,7 +17,7 @@
       <li>Import matches from eXtreme Gammon (.xg/.xgp), GnuBG (.sgf), BGBlitz (.bgf) and Jellyfish (.mat)</li>
       <li>Search positions by checker structure, pip count, equity, error threshold, dice and contact</li>
       <li>Spaced-repetition (FSRS/Anki-style) flash cards for position review</li>
-      <li>Embedded evaluator (gammonNet) for offline cube and checker-play analysis, plus a bearoff/race panel with an embedded GNUbg two-sided database</li>
+      <li>Embedded evaluator (Grebe) for offline cube and checker-play analysis, plus a bearoff/race panel with an embedded GNUbg two-sided database</li>
       <li>Collections, tournaments and Match Equity Tables</li>
     </ul>
   </description>
@@ -37,7 +37,7 @@
       <image>https://raw.githubusercontent.com/kevung/blunderDB/main/doc/source/img/panel_analysis.png</image>
     </screenshot>
     <screenshot>
-      <caption>Eval panel: the embedded gammonNet evaluator, offline</caption>
+      <caption>Eval panel: the embedded Grebe evaluator, offline</caption>
       <image>https://raw.githubusercontent.com/kevung/blunderDB/main/doc/source/img/panel_eval.png</image>
     </screenshot>
     <screenshot>

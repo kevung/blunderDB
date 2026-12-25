@@ -11,7 +11,9 @@
 //
 // The maps over scores never read an exact bear-off table
 // (analyst.Settings.Searched): the engine holds one a score, tens of megabytes
-// each, and a map asks up to 225 of them. In a short bear-off their cells
-// therefore differ slightly from the panel, whose one score may fill its table.
+// each, and a map asks up to 225 of them. In a short bear-off a cell may
+// therefore answer another verdict than the panel, whose one score fills its
+// table: 2 % of the cube decisions compared, at a cost of up to 0.18. Such a
+// cell says so (CubeMatrixCell.Searched).
 // A roll map has one score, and reads it.
 package evalmap

@@ -131,14 +131,12 @@
         "enginePrior": "エンジンの事前評価",
         "enginePriorTitle": "転記アシスタント",
         "gammonnetAnalysisPlyNote": "インポート後のバッチ解析がポジションの解析として書き込む深度です。",
-        "gammonnetPly": "{n}-ply",
-        "gammonnetPruneK": "枝刈り（gammonNet、k）",
         "gammonnetCandidates": "表示する候補手の数",
         "gammonnetAutoAnalyze": "インポート後に自動解析する",
         "gammonnetAutoAnalyzeNote": "解析のないマッチをインポートした後、解析がまだないポジションについて、範囲が定まった中断可能なバックグラウンド解析を実行します。",
         "metCurrent": "データベースのマッチエクイティテーブル（MET）",
         "metImport": ".xml の MET を読み込む…",
-        "metNote": "gammonNet はマッチスコアをこのテーブルで評価し、計算した各解析にそれを記録します。別のテーブルで計算されたマッチスコアの解析は「異なる MET」と表示され、統計から除外されます。テーブルを変えても解析は書き換えられません。読み込めるのは明示的な gnubg テーブルのみです。",
+        "metNote": "Grebe はすべてのマッチスコアを内蔵テーブル Kazaross-XG2 で評価します。別のテーブルで計算されたマッチスコアの解析は「異なる MET」と表示され、統計から除外されます。テーブルを変えても解析は書き換えられません。読み込めるのは明示的な gnubg テーブルのみです。",
         "metImported": "テーブルを読み込みました：{name}",
         "metAlreadyHeld": "テーブルはすでにあります：{name}",
         "metBuiltInImported": "このファイルは内蔵テーブル Kazaross-XG2 です。何も追加されていません。",
@@ -195,7 +193,8 @@
         "boardLabels_both": "両方",
         "arkidOpenSheet": "解説を開く",
         "srsTitle": "間隔反復",
-        "srsDefaultsHint": "全デッキの既定値。デッキごとに各設定を上書きできます。"
+        "srsDefaultsHint": "全デッキの既定値。デッキごとに各設定を上書きできます。",
+        "engineNotice": "Grebe が gammonNet に代わりました。表示: {display}。解析: {analysis}。"
     },
     "toolbar": {
         "importDocument": "文書を読み込む…",
@@ -1011,9 +1010,7 @@
         },
         "noDecision": "判断なし",
         "refused": "このスコアでは評価できません",
-        "refusedBeaver": "{engine} はビーバーを評価しません:gammonNet を選択",
-        "refusedMet": "{engine}：Kazaross-XG2 のみ。gammonNet を選択",
-        "refusedRange": "{engine}：スコアまたはキューブが範囲外です。gammonNet を選択",
+        "refusedRange": "{engine}：マッチはほぼ決着しています",
         "cubeOpponent": "相手がキューブを保有",
         "crawford": "キューブ無効（クロフォード）",
         "jacoby": "ジャコビー",
@@ -1135,7 +1132,6 @@
             "evaluated": "評価",
             "exactTooltip": "two-sidedデータベースから読み取り:プレイヤーごとに{n}枚まで正確。",
             "estimatedTooltip": "one-sided分布の畳み込み+較正済み補正による推定。p99 = {p99} %。",
-            "evaluatedTooltip": "gammonNetの探索(Janowskiキューブモデル)による実戦計算であり、テーブル参照ではありません。正確なテーブルとの判定一致率:93.4%。",
             "downloadHint": "プレイヤーごとに11枚まで正確なキューブ判定には、ダウンロード可能なデータベース(1.2 GB)が必要です。",
             "openConfig": "設定を表示",
             "exactAndEvaluated": "正確(勝率)・評価(キューブ)",
@@ -1169,15 +1165,15 @@
         "inactive": "評価パネルは無効です。局面を評価するには盤面を編集してください。",
         "batchDone": "{engine}: {evaluated} 件解析、{refused} 件却下、{failed} 件失敗",
         "batchDoneBuiltInMet": "{engine}: {evaluated} 件解析、{refused} 件却下、{failed} 件失敗。{builtInMet} 局面を内蔵エクイティ表で評価したため、そのマッチごと統計から除外されます。内蔵テーブルに戻し、「他のソースで解析済みのものも」を選んで再解析してください。",
-        "batchDoneRefused": "{engine}: {evaluated} 件解析、{refused} 件却下、{failed} 件失敗。gammonNet で評価可能: ビーバー {refusedBeaver}、エクイティ表 {refusedTable}、スコアまたはキューブ {refusedRange}",
-        "batchDoneRecourse": "{engine}: {evaluated} 件解析(うち {recourse} 件は gammonNet)、{refused} 件却下、{failed} 件失敗",
         "batchFailed": "{engine}：解析を実行できません — {error}",
         "baseline": "ロール前",
         "depthSelect": "このポジションのエンジンとレベル",
         "rerun": "この深さで局面を再評価",
         "rerunPlays": "選択した{n}手をこの深さで再評価",
         "rerunStop": "停止 (Esc)",
-        "baselineTooltip": "ロール前の数値。リストと同じ軸で表示される基準値であり、候補手ではありません。この行との差はロールの運であり、指し手の巧拙ではありません。"
+        "baselineTooltip": "ロール前の数値。リストと同じ軸で表示される基準値であり、候補手ではありません。この行との差はロールの運であり、指し手の巧拙ではありません。",
+        "builtInMet": "内蔵テーブル",
+        "builtInMetHint": "スコアはライブラリのテーブルではなく Kazaross-XG2 で評価"
     },
     "searchHistory": {
         "enterFilterName": "フィルター名を入力してください",
@@ -4085,7 +4081,8 @@
             },
             "crawford": "クロフォード",
             "postCrawford": "ポスト・クロフォード",
-            "error": "エラー"
+            "error": "エラー",
+            "searched": "正確なベアオフテーブルではなく探索による値"
         },
         "verdict": {
             "short": {
@@ -4123,7 +4120,9 @@
         "others": "他のソースで解析済みのものも",
         "missing": "解析なし",
         "go": "解析",
-        "failed": "解析できません: {error}"
+        "failed": "解析できません: {error}",
+        "unrolled": "このロールアウトなし",
+        "rolloutConfirm": "{total} 局面をロールアウトしますか?1 局面あたり最大 {depth} ゲームです。数時間かかることがあります。キャンセルしても完了分は残ります。"
     },
     "calculs": {
         "chipLast": "最後の解析",
@@ -4136,12 +4135,9 @@
         "chipInterrupted": "再開できる解析: {n}",
         "restart": "再実行",
         "evaluated": "解析済み",
-        "recourse": "gammonNet による",
         "errors": "エラー",
         "refused": "拒否",
-        "refusedBeaver": "ビーバー",
-        "refusedTable": "エクイティ表",
-        "refusedRange": "スコアまたはキューブ",
+        "refusedRange": "ほぼ決着したマッチ",
         "builtInMet": "内蔵テーブルで評価",
         "builtInMetNotice": "マッチごと統計から除外されます。内蔵テーブルに戻し、「他のソースで解析済みのものも」を選んで再解析してください。",
         "refusedMixed": "混在する解析元",

@@ -26,7 +26,7 @@ type rollsReq struct {
 	XGID     string           `json:"xgid,omitempty"`
 	// Ply is 0 to 2 (default 2).
 	Ply *int `json:"ply,omitempty"`
-	// PruneK is refused: no engine prunes.
+	// PruneK is refused unless 0: no engine prunes.
 	PruneK *int `json:"pruneK,omitempty"`
 	// Dice and Move, when Dice is set, play the position first: the answer is
 	// then the opponent's replies to that play. Move is any legal play's

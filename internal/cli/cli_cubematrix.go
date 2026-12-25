@@ -36,6 +36,8 @@ func (cli *CLI) runCubeMatrix(args []string) error {
 		fmt.Fprintln(cli.stdout(), "Every cell is its own search: the engine is match-aware, so a single")
 		fmt.Fprintln(cli.stdout(), "search read through different match equities would be wrong exactly")
 		fmt.Fprintln(cli.stdout(), "where the score matters. The grid is post-Crawford throughout.")
+		fmt.Fprintln(cli.stdout(), "A cell marked * (\"searched\": true in JSON) is the value of a search")
+		fmt.Fprintln(cli.stdout(), "where evaluate reads an exact bearoff table: the two can differ.")
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Options:")
 		cmd.PrintDefaults()
@@ -123,6 +125,7 @@ func (cli *CLI) printCubeMatrix(m evalmap.CubeMatrix) {
 	}
 	fmt.Fprintln(cli.stdout(), header.String())
 
+	searched := false
 	for i := 1; i <= m.MatchLength; i++ {
 		var row strings.Builder
 		fmt.Fprintf(&row, "%4d ", i)
@@ -130,7 +133,8 @@ func (cli *CLI) printCubeMatrix(m evalmap.CubeMatrix) {
 			cell := byScore[[2]int{i, j}]
 			glyph := "  ?"
 			if !cell.Refused {
-				glyph = " " + cubeMatrixGlyphs[cell.Verdict]
+				glyph = " " + cubeMatrixGlyphs[cell.Verdict] + searchedMark(cell.Searched)
+				searched = searched || cell.Searched
 			}
 			fmt.Fprintf(&row, "%4s", glyph)
 		}
@@ -139,9 +143,25 @@ func (cli *CLI) printCubeMatrix(m evalmap.CubeMatrix) {
 
 	fmt.Fprintln(cli.stdout())
 	fmt.Fprintln(cli.stdout(), "ND no double   DT double, take   DP double, pass   TG too good   DMP double match point, no cube   ? not evaluable")
+	cli.printSearchedLegend(searched)
 	for _, c := range m.Cells {
 		if c.Refused {
 			fmt.Fprintf(cli.stdout(), "  %d-away/%d-away: %s\n", c.AwayOnRoll, c.AwayOpponent, c.Reason)
 		}
+	}
+}
+
+// searchedMark follows a cell whose value is a search's where an exact bearoff
+// table holds the position (evalmap.CubeMatrixCell.Searched).
+func searchedMark(searched bool) string {
+	if searched {
+		return "*"
+	}
+	return ""
+}
+
+func (cli *CLI) printSearchedLegend(any bool) {
+	if any {
+		fmt.Fprintln(cli.stdout(), "* a search, not the exact bearoff table")
 	}
 }

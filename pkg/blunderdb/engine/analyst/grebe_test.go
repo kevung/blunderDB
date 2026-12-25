@@ -675,6 +675,9 @@ func TestSearchedSettingsLeaveTheExactTable(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if cube.TableSkipped != s.Searched || plays.TableSkipped != s.Searched {
+			t.Errorf("Searched %v: cube says %v, plays %v", s.Searched, cube.TableSkipped, plays.TableSkipped)
+		}
 		named, err := ev.EvaluatePlays(rolled, nil, s, []string{plays.Moves[0].Move})
 		if err != nil {
 			t.Fatal(err)

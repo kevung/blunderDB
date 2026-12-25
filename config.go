@@ -16,7 +16,6 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/reach"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
@@ -167,28 +166,16 @@ const (
 	DefaultPanelWidth = 420
 )
 
-// gammonNet settings (ADR-0011, ADR-0013). Display and analysis depths stay
-// separate so a comfort setting never degrades what the batch persists.
+// The live evaluation's settings (ADR-0013), under the names they were first
+// saved by.
 const (
-	MinGammonNetPly = 0
-	// MaxTranscriptionPly bounds the transcription depth: the ranking has no
-	// pruning, so deeper than 2-ply is no longer instant.
+	// MaxTranscriptionPly bounds the transcription depth: ranking a whole roll
+	// deeper is no longer instant.
 	MaxTranscriptionPly = 2
-	MaxGammonNetPly     = gammonnet.MaxPly
-
-	MinGammonNetPruneK = 1
-	MaxGammonNetPruneK = 64
 
 	MinGammonNetCandidates     = 1
 	MaxGammonNetCandidates     = 50
 	DefaultGammonNetCandidates = 10
-)
-
-// DefaultGammonNetPly and DefaultGammonNetPruneK are vars: they come from
-// gammonnet's embedded canonical export (gammonnet.DefaultPly/DefaultPruneK).
-var (
-	DefaultGammonNetPly    = gammonnet.DefaultPly
-	DefaultGammonNetPruneK = gammonnet.DefaultPruneK
 )
 
 type Config struct {
@@ -268,20 +255,23 @@ type Config struct {
 	// it is a habit of the user, not a property of the file.
 	TrainingSeedSources map[string]string `json:"training_seed_sources,omitempty"`
 	// The engine that displays and the one that analyses, and their level.
-	// Empty with a gammonNet depth below: gammonNet, chosen at that depth.
+	// Empty with a gammonNet depth below: a depth chosen by an earlier version.
 	// Empty without one: never chosen, the default engine (engineSettings).
 	DisplayEngine       string `json:"display_engine,omitempty"`
 	DisplayEngineLevel  string `json:"display_engine_level,omitempty"`
 	AnalysisEngine      string `json:"analysis_engine,omitempty"`
 	AnalysisEngineLevel string `json:"analysis_engine_level,omitempty"`
-	// The depths are pointers because 0-ply is a valid choice: nil means
-	// unset (canonical default), a non-nil zero means 0-ply chosen.
+	// What earlier versions saved of gammonNet: read as a choice of depth
+	// (engineSettings) and written back untouched, for a version that has it. A
+	// nil depth was never chosen, a zero one is 0-ply.
 	GammonNetDisplayPly  *int `json:"gammonnet_display_ply,omitempty"`
 	GammonNetAnalysisPly *int `json:"gammonnet_analysis_ply,omitempty"`
+	GammonNetPruneK      int  `json:"gammonnet_prune_k,omitempty"`
+	// EngineNoticeShown: the user was told what a choice of gammonNet became.
+	EngineNoticeShown bool `json:"engine_notice_shown,omitempty"`
 	// GammonNetTranscriptionPly is the depth of the plays ranked while
 	// typing a match: 0-ply when unset, never above MaxTranscriptionPly.
 	GammonNetTranscriptionPly *int `json:"gammonnet_transcription_ply,omitempty"`
-	GammonNetPruneK           int  `json:"gammonnet_prune_k,omitempty"`
 	GammonNetCandidates       int  `json:"gammonnet_candidates,omitempty"`
 	GammonNetAutoAnalyze      bool `json:"gammonnet_auto_analyze,omitempty"`
 	// MapMatchLength is the match length the score map and the cube matrix
@@ -440,31 +430,6 @@ func clampPanelWidth(width int) int {
 	return width
 }
 
-// clampGammonNetPly clamps an explicit depth; 0 is a valid depth, not unset.
-func clampGammonNetPly(ply int) int {
-	if ply < MinGammonNetPly {
-		return MinGammonNetPly
-	}
-	if ply > MaxGammonNetPly {
-		return MaxGammonNetPly
-	}
-	return ply
-}
-
-// clampGammonNetPruneK clamps k, 0 meaning the canonical default.
-func clampGammonNetPruneK(k int) int {
-	if k == 0 {
-		return DefaultGammonNetPruneK
-	}
-	if k < MinGammonNetPruneK {
-		return MinGammonNetPruneK
-	}
-	if k > MaxGammonNetPruneK {
-		return MaxGammonNetPruneK
-	}
-	return k
-}
-
 // clampMapMatchLength keeps n among the lengths the maps offer
 // (evalmap.MatchLengths); anything else is the default.
 func clampMapMatchLength(n int) int {
@@ -491,18 +456,15 @@ func clampGammonNetCandidates(n int) int {
 func NewConfig() *Config {
 	initialWidth, initialHeight := calculateInitialDimensions()
 	return &Config{
-		ConfigVersion: currentConfigVersion,
-		WindowWidth:   initialWidth,
-		WindowHeight:  initialHeight,
-		Language:      "en",
-		BoardColors:   DefaultBoardColors(),
-		UIScale:       DefaultUIScale,
-		PanelPosition: DefaultPanelPosition,
-		PanelWidth:    DefaultPanelWidth,
-		PageStep:      DefaultPageStep,
-		// GammonNetDisplayPly/GammonNetAnalysisPly stay nil: the Get
-		// accessors report DefaultGammonNetPly for a nil pointer.
-		GammonNetPruneK:     DefaultGammonNetPruneK,
+		ConfigVersion:       currentConfigVersion,
+		WindowWidth:         initialWidth,
+		WindowHeight:        initialHeight,
+		Language:            "en",
+		BoardColors:         DefaultBoardColors(),
+		UIScale:             DefaultUIScale,
+		PanelPosition:       DefaultPanelPosition,
+		PanelWidth:          DefaultPanelWidth,
+		PageStep:            DefaultPageStep,
 		GammonNetCandidates: DefaultGammonNetCandidates,
 		MapMatchLength:      evalmap.DefaultMatchLength,
 	}
@@ -613,8 +575,8 @@ func (c *Config) LoadConfig() (*Config, error) {
 	c.GammonNetDisplayPly = config.GammonNetDisplayPly
 	c.GammonNetAnalysisPly = config.GammonNetAnalysisPly
 	c.GammonNetTranscriptionPly = config.GammonNetTranscriptionPly
-	c.GammonNetPruneK = clampGammonNetPruneK(config.GammonNetPruneK)
-	config.GammonNetPruneK = c.GammonNetPruneK
+	c.GammonNetPruneK = config.GammonNetPruneK
+	c.EngineNoticeShown = config.EngineNoticeShown
 	c.GammonNetCandidates = clampGammonNetCandidates(config.GammonNetCandidates)
 	config.GammonNetCandidates = c.GammonNetCandidates
 	c.GammonNetAutoAnalyze = config.GammonNetAutoAnalyze
@@ -1117,18 +1079,29 @@ func (c *Config) GetAnalysisSettings() analyst.Settings {
 }
 
 // engineNotChosen is the engine name saved beside a depth of gammonNet's that
-// chose none: earlier versions gave the maps that depth. A version without it reads an
-// engine it does not have.
+// chose none: earlier versions gave the maps that depth.
 const engineNotChosen = "default"
 
-// engineSettings reads a saved choice. ply is gammonNet's saved depth, nil when
-// none was: without an engine name it is a choice of depth, the only form
-// earlier versions wrote; beside one, it was the depth of their maps and
-// chooses nothing. An engine or a level this build does not have counts as not chosen: a
-// config is shared by several versions.
+// retiredEngine is the engine earlier versions chose by name or by depth alone.
+const retiredEngine = "gammonNet"
+
+// engineSettings reads a saved choice. ply is the depth earlier versions saved,
+// nil when they saved none: without an engine name it is a choice of depth, the
+// only form they first wrote; beside one, it was the depth of their maps and
+// chooses nothing. A depth of the retired engine is the nearest there is. An
+// engine or a level this build does not have counts as not chosen: a config is
+// shared by several versions.
 func (c *Config) engineSettings(engine, level string, ply *int, batch bool) analyst.Settings {
 	n := c.GetGammonNetCandidates()
-	if engine != "" && engine != engineNotChosen {
+	depth := -1
+	switch {
+	case engine == "" && ply != nil:
+		depth = *ply
+	case engine == retiredEngine:
+		if _, err := fmt.Sscanf(level, "%d-ply", &depth); err != nil {
+			depth = -1
+		}
+	case engine != "" && engine != engineNotChosen:
 		s, err := analyst.Choice{Engine: engine, Level: level, Candidates: n, Batch: batch}.Choose()
 		if err == nil {
 			return s
@@ -1136,9 +1109,8 @@ func (c *Config) engineSettings(engine, level string, ply *int, batch bool) anal
 		slog.Warn("saved analysis engine unavailable", "engine", engine, "level", level, "error", err)
 	}
 	choice := analyst.Choice{Candidates: n, Batch: batch}
-	if engine == "" && ply != nil {
-		// The nearest depth there is, 1 or 2.
-		near := min(max(*ply, 1), 2)
+	if depth >= 0 {
+		near := min(max(depth, 1), 2)
 		choice.Ply = &near
 	}
 	s, err := choice.Choose()
@@ -1147,6 +1119,23 @@ func (c *Config) engineSettings(engine, level string, ply *int, batch bool) anal
 		slog.Error("the default analysis engine is unavailable", "error", err)
 	}
 	return s
+}
+
+// TakeEngineNotice says once whether the saved choices named gammonNet, by name
+// or by a depth of its own, which now read as Grebe's: it answers false from
+// then on.
+func (c *Config) TakeEngineNotice() (bool, error) {
+	named := func(engine string, ply *int) bool {
+		return engine == retiredEngine || (engine == "" && ply != nil)
+	}
+	r := c.RolloutChoice
+	converted := named(c.DisplayEngine, c.GammonNetDisplayPly) || named(c.AnalysisEngine, c.GammonNetAnalysisPly) ||
+		r.Engine == retiredEngine || (r.Engine == "" && r.Preset != "")
+	if c.EngineNoticeShown || !converted {
+		return false, nil
+	}
+	c.EngineNoticeShown = true
+	return true, c.SaveConfig(c)
 }
 
 // SaveDisplayEngine persists the engine and level of the live evaluation.
@@ -1169,74 +1158,20 @@ func (c *Config) SaveAnalysisEngine(engine, level string) error {
 	return c.SaveConfig(c)
 }
 
-// GetGammonNetDisplayPly returns gammonNet's persisted display depth (clamped;
-// defaults to 2-ply when unset): a choice of level when no engine
-// was chosen (engineSettings), nothing beside one.
-func (c *Config) GetGammonNetDisplayPly() int {
-	if c.GammonNetDisplayPly == nil {
-		return DefaultGammonNetPly
-	}
-	return clampGammonNetPly(*c.GammonNetDisplayPly)
-}
-
-// SaveGammonNetDisplayPly persists gammonNet's display depth without changing
-// the engine that displays: a depth saved beside no engine name would read as a
-// choice of gammonNet, so the absence of a choice is then written down.
-func (c *Config) SaveGammonNetDisplayPly(ply int) error {
-	if c.DisplayEngine == "" && c.GammonNetDisplayPly == nil {
-		c.DisplayEngine = engineNotChosen
-	}
-	v := clampGammonNetPly(ply)
-	c.GammonNetDisplayPly = &v
-	return c.SaveConfig(c)
-}
-
-// GetGammonNetAnalysisPly returns gammonNet's persisted batch depth (clamped;
-// defaults to 2-ply when unset), what a batch writes when gammonNet analyses.
-func (c *Config) GetGammonNetAnalysisPly() int {
-	if c.GammonNetAnalysisPly == nil {
-		return DefaultGammonNetPly
-	}
-	return clampGammonNetPly(*c.GammonNetAnalysisPly)
-}
-
-// SaveGammonNetAnalysisPly persists gammonNet's batch depth without changing
-// the engine that analyses, as SaveGammonNetDisplayPly.
-func (c *Config) SaveGammonNetAnalysisPly(ply int) error {
-	if c.AnalysisEngine == "" && c.GammonNetAnalysisPly == nil {
-		c.AnalysisEngine = engineNotChosen
-	}
-	v := clampGammonNetPly(ply)
-	c.GammonNetAnalysisPly = &v
-	return c.SaveConfig(c)
-}
-
 // GetGammonNetTranscriptionPly returns the search depth of the plays ranked
 // while transcribing (0 to 2; defaults to 0-ply so typing stays instant).
-// Independent of the display and analysis depths.
+// Independent of the display and analysis levels.
 func (c *Config) GetGammonNetTranscriptionPly() int {
 	if c.GammonNetTranscriptionPly == nil {
 		return 0
 	}
-	return min(clampGammonNetPly(*c.GammonNetTranscriptionPly), MaxTranscriptionPly)
+	return min(max(*c.GammonNetTranscriptionPly, 0), MaxTranscriptionPly)
 }
 
 // SaveGammonNetTranscriptionPly persists the transcription search depth.
 func (c *Config) SaveGammonNetTranscriptionPly(ply int) error {
-	v := min(clampGammonNetPly(ply), MaxTranscriptionPly)
+	v := min(max(ply, 0), MaxTranscriptionPly)
 	c.GammonNetTranscriptionPly = &v
-	return c.SaveConfig(c)
-}
-
-// GetGammonNetPruneK returns the persisted pruning width (clamped; defaults
-// to 12, the canonical value).
-func (c *Config) GetGammonNetPruneK() int {
-	return clampGammonNetPruneK(c.GammonNetPruneK)
-}
-
-// SaveGammonNetPruneK persists the pruning width.
-func (c *Config) SaveGammonNetPruneK(k int) error {
-	c.GammonNetPruneK = clampGammonNetPruneK(k)
 	return c.SaveConfig(c)
 }
 
@@ -1389,7 +1324,7 @@ func (c *Config) SaveStatsFilter(filter StatsFilterPersisted) error {
 type RolloutChoice struct {
 	Preset string `json:"preset"`
 	// Engine is rollout.Settings.Engine, whatever the preset; a choice saved
-	// without one is gammonNet's.
+	// without one was gammonNet's.
 	Engine string            `json:"engine,omitempty"`
 	Custom *rollout.Settings `json:"custom,omitempty"`
 }

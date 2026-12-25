@@ -13,13 +13,15 @@ import { activeCollectionStore } from '../stores/collectionStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
 import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
+import { confirmAction } from './confirmService.js';
+import { loadRolloutPresets } from './rolloutService.js';
 import { failureText } from '../utils/busyMessage.js';
 import { formatNumber } from '../utils/format.js';
 import { logger } from '../utils/logger.js';
 
 /** @typedef {{ matches?: number[], tournaments?: number[], positions?: number[], query?: string }} Reach */
 /** @typedef {{ reach: Reach, label: string }} AnalysisOffer */
-/** @typedef {{ engine: string, level: string, cover: string, reach: string, reachCount: number, perSecond: number, secondsLeft: number, noMove: number, evaluated: number, recourse: number, builtInMet?: number, errors: number, refused: number, refusedBeaver: number, refusedTable: number, refusedRange: number, refusedMixed: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
+/** @typedef {{ engine: string, level: string, rollout?: string, cover: string, reach: string, reachCount: number, perSecond: number, secondsLeft: number, noMove: number, evaluated: number, builtInMet?: number, errors: number, refused: number, refusedRange: number, refusedMixed: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
 
 /** What the dialog is open on, null while it is closed. @type {import('svelte/store').Writable<AnalysisOffer | null>} */
 export const analysisOfferStore = writable(null);
@@ -85,11 +87,12 @@ export async function offerBrowsed() {
 }
 
 /**
- * The engine asked for, as the backend reads it: the user's choice once they made one.
+ * The engine asked for, as the backend reads it: the user's choice once they made one. A rollout
+ * leaves the engine and the level of the analyses as they were.
  * @param {any} settings
- * @param {{ engine: string, level: string }} choice
+ * @param {{ engine: string, level: string, rollout?: string }} choice
  */
-export const choose = (settings, choice) => ({ ...settings, ...choice, unchosen: false });
+export const choose = (settings, choice) => (choice.rollout ? { ...settings, rollout: choice.rollout } : { ...settings, ...choice, rollout: '', unchosen: false });
 
 /**
  * @param {Reach} reach
@@ -97,11 +100,13 @@ export const choose = (settings, choice) => ({ ...settings, ...choice, unchosen:
  * @param {any} settings
  * @param {string} label
  */
-const request = (reach, others, settings, label) => /** @type {any} */ ({ group: get(activeGroupId) || 0, scope: { ...reach, cover: others ? 'other' : 'missing' }, settings, label });
+function request(reach, others, { rollout = '', ...settings }, label) {
+    return /** @type {any} */ ({ group: get(activeGroupId) || 0, scope: { ...reach, cover: others ? 'other' : 'missing' }, settings, rollout, label });
+}
 
 /**
  * The positions no engine has evaluated, or, with others, those and the ones the engine chosen has
- * not. A later call for the same answer stops this one, which then rejects.
+ * not; for a rollout, those without it. A later call for the same answer stops this one, which then rejects.
  * @param {Reach} reach @param {boolean} others @param {any} settings @returns {Promise<number[]>}
  */
 export const positionsToAnalyze = async (reach, others, settings) => (await AnalysisScopeIDs(request(reach, others, settings, ''))) ?? [];
@@ -117,10 +122,20 @@ export const isLibrary = (reach) => Object.keys(reach).length === 0;
  * @param {AnalysisOffer} offered @param {boolean} others @param {any} settings
  */
 export async function launchAnalysis(offered, others, settings) {
-    if (settings.unchosen === false) {
+    if (settings.unchosen === false && !settings.rollout) {
         await SaveAnalysisEngine(settings.engine, settings.level).catch((error) => logger.error('Error saving the analysis engine:', error));
     }
     return StartAnalysis(request(offered.reach, others, settings, offered.label));
+}
+
+/**
+ * Asks before a rollout, which can take hours whatever is known of its speed.
+ * @param {number} total @param {string} preset
+ */
+export async function confirmRollout(total, preset) {
+    const presets = /** @type {Record<string, { max_games: number }> | null} */ (/** @type {unknown} */ (await loadRolloutPresets()));
+    const depth = formatNumber(presets?.[preset]?.max_games ?? 0);
+    return confirmAction(translate('analyze.rolloutConfirm', { total: formatNumber(total), depth }), { confirmLabel: translate('rollout.start'), tone: 'primary' });
 }
 
 /** Keeps the speed a run has shown. @param {{ engine: string, level: string, perSecond: Record<string, number> } | null} rate */
@@ -135,10 +150,10 @@ const NATURE_SAMPLE = 500;
 /**
  * Seconds the positions take here, from the speed measured for each nature (contact, race, play,
  * cube). Null when most of them are of a nature never measured.
- * @param {number[]} ids @param {{ engine: string, level: string }} at
+ * @param {number[]} ids @param {{ engine: string, level: string, rollout?: string }} at
  */
 export async function secondsFor(ids, at) {
-    const rates = (await GetAnalysisRates(at.engine, at.level)) ?? {};
+    const rates = (await GetAnalysisRates(at.engine, at.rollout ? `rollout-${at.rollout}` : at.level)) ?? {};
     if (Object.keys(rates).length === 0) return null;
     const step = Math.max(1, ids.length / NATURE_SAMPLE);
     const sample = Array.from({ length: Math.min(ids.length, NATURE_SAMPLE) }, (_, i) => ids[Math.floor(i * step)]);

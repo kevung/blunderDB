@@ -344,7 +344,6 @@ export async function installMonkeyEngine(page, opts) {
 
             db.TranscriptionCandidates = () => slow(() => clone(candidatesOf(plays, moves)));
             app.LegalMoves = () => slow(() => clone(plays));
-            app.EvaluatePositionImmediate = () => slow(() => ({ moves: clone(moves), refused: false }));
         },
         {
             drafts: DRAFTS,

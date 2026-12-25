@@ -352,3 +352,29 @@ func TestRefusedCell(t *testing.T) {
 		}
 	}
 }
+
+// A cell the panel would read off an exact table says it was searched instead;
+// one whose cube the tables do not hold, or a longer race, is the panel's own.
+func TestScoreMap_MarksTheCellsAnExactTableWouldAnswer(t *testing.T) {
+	short := decode(t, "XGID=-BBAA---------------aabb--:0:0:1:00:0:0:0:5:10")
+	long := decode(t, "XGID=-CCCCB-------------bbbccc-:0:0:1:00:0:0:0:5:10")
+	for name, tc := range map[string]struct {
+		pos  domain.Position
+		ply  int
+		want bool
+	}{
+		"cube":               {short, 1, true},
+		"plays":              {withDice(t, "XGID=-BBAA---------------aabb--:0:0:1:00:0:0:0:5:10", 2, 1), 1, true},
+		"no search at 0 ply": {short, 0, false},
+		"longer race":        {long, 1, false},
+	} {
+		for _, c := range scoreMap(t, tc.pos, 3, tc.ply).Cells {
+			if c.Refused || c.Verdict == VerdictDMP {
+				continue
+			}
+			if c.Searched != tc.want {
+				t.Errorf("%s: %d/%d searched %v", name, c.AwayOnRoll, c.AwayOpponent, c.Searched)
+			}
+		}
+	}
+}

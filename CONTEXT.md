@@ -995,7 +995,7 @@ errors". Matches, Tournaments, Analysis, Comments, Collections, Search, Stats.
 
 **Trainee**:
 The player who trains: short sessions, hands on the keyboard, eyes on the board. Typical
-task: "today's cards, then a duel against gammonNet". Anki, Training, Duel, Eval.
+task: "today's cards, then a duel against the Bot". Anki, Training, Duel, Eval.
 
 **Coach**:
 The coach or club organiser: transcribes filmed matches, runs tournaments, prepares series of

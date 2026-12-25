@@ -22,15 +22,16 @@ vi.mock('../../wailsjs/go/gui/App.js', async (original) => ({
     CancelAnalysisScope: mocks.CancelAnalysisScope,
     StartAnalysis: mocks.StartAnalysis,
     AnalysisNatures: mocks.AnalysisNatures,
+    RolloutPresets: () => Promise.resolve(['fast', 'standard'].map((name) => ({ name, settings: { max_games: name === 'fast' ? 324 : 1296 } }))),
     AnalysisEngines: () =>
         Promise.resolve([
             { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] },
-            { name: 'gammonNet', levels: [{ name: '2-ply' }] }
+            { name: 'Other', levels: [{ name: 'Quick' }] }
         ])
 }));
 vi.mock('../../wailsjs/go/main/Config.js', async (original) => ({
     .../** @type {object} */ (await original()),
-    GetAnalysisSettings: () => Promise.resolve({ engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 5, unchosen: true }),
+    GetAnalysisSettings: () => Promise.resolve({ engine: 'Grebe', level: 'Smart', candidates: 5, unchosen: true }),
     SaveAnalysisEngine: mocks.SaveAnalysisEngine,
     GetAnalysisRates: mocks.GetAnalysisRates
 }));
@@ -39,6 +40,8 @@ vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: mocks.openPos
 
 import AnalyzeModal from '../components/AnalyzeModal.svelte';
 import { analysisOfferStore, offerMatches, offerBrowsed, offerPositions, roughDuration, secondsFor } from '../services/analysisLauncher.js';
+import { confirmModalStore } from '../services/confirmService.js';
+import { answerConfirm } from './confirmHelper.js';
 import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
 import { matchContextStore } from '../stores/positionStore.js';
@@ -68,7 +71,7 @@ describe('AnalyzeModal', () => {
         await fireEvent.click(getByTestId('analyze-go'));
         await waitFor(() => expect(get(analysisOfferStore)).toBeNull());
         expect(mocks.StartAnalysis).toHaveBeenCalledWith(
-            expect.objectContaining({ scope: { matches: [4], cover: 'missing' }, label: 'Ann – Bob', settings: { engine: 'Grebe', level: 'Smart', pruneK: 0, candidates: 0, unchosen: true } })
+            expect.objectContaining({ scope: { matches: [4], cover: 'missing' }, label: 'Ann – Bob', settings: { engine: 'Grebe', level: 'Smart', candidates: 0, unchosen: true } })
         );
         expect(mocks.SaveAnalysisEngine).not.toHaveBeenCalled();
     });
@@ -78,14 +81,36 @@ describe('AnalyzeModal', () => {
         const { getByTestId } = render(AnalyzeModal);
         offerPositions([3, 5, 8, 9], 's E>100');
         await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('3'));
-        await fireEvent.change(getByTestId('analyze-engine'), { target: { value: 'gammonNet|2-ply' } });
+        await fireEvent.change(getByTestId('analyze-engine'), { target: { value: 'Other|Quick' } });
         await fireEvent.click(getByTestId('analyze-others'));
         await waitFor(() => expect(mocks.AnalysisScopeIDs).toHaveBeenLastCalledWith(expect.objectContaining({ scope: { positions: [3, 5, 8, 9], cover: 'other' } })));
         await waitFor(() => expect(getByTestId('analyze-time').textContent).toContain('1'));
         await fireEvent.click(getByTestId('analyze-go'));
         await waitFor(() => expect(mocks.StartAnalysis).toHaveBeenCalled());
-        expect(mocks.SaveAnalysisEngine).toHaveBeenCalledWith('gammonNet', '2-ply');
-        expect(mocks.StartAnalysis).toHaveBeenCalledWith(expect.objectContaining({ settings: expect.objectContaining({ engine: 'gammonNet', level: '2-ply', unchosen: false }) }));
+        expect(mocks.SaveAnalysisEngine).toHaveBeenCalledWith('Other', 'Quick');
+        expect(mocks.StartAnalysis).toHaveBeenCalledWith(expect.objectContaining({ settings: expect.objectContaining({ engine: 'Other', level: 'Quick', unchosen: false }) }));
+    });
+
+    test('un rollout compte celles qui ne le portent pas, et ne devient pas le moteur des analyses', async () => {
+        const { getByTestId, queryByTestId } = render(AnalyzeModal);
+        offerMatches([4], 'Ann – Bob');
+        await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('3'));
+        mocks.AnalysisScopeIDs.mockImplementation((r) => Promise.resolve(r.rollout === 'fast' ? [3, 5, 8, 9] : []));
+        await fireEvent.change(getByTestId('analyze-engine'), { target: { value: '||fast' } });
+        await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('4'));
+        expect(queryByTestId('analyze-others')).toBeNull();
+        expect(mocks.GetAnalysisRates).toHaveBeenLastCalledWith('Grebe', 'rollout-fast');
+        // Asked first, its duration unknown or not; a no leaves the dialog as it was.
+        await fireEvent.click(getByTestId('analyze-go'));
+        await waitFor(() => expect(get(confirmModalStore)?.message).toBe('Roll out 4 positions, at most 324 games each? This can take hours; cancelling keeps what is done.'));
+        await answerConfirm(false);
+        await waitFor(() => expect(/** @type {HTMLButtonElement} */ (getByTestId('analyze-go')).disabled).toBe(false));
+        expect(mocks.StartAnalysis).not.toHaveBeenCalled();
+        await fireEvent.click(getByTestId('analyze-go'));
+        await waitFor(() => expect(get(confirmModalStore)).not.toBeNull());
+        await answerConfirm(true);
+        await waitFor(() => expect(mocks.StartAnalysis).toHaveBeenCalledWith(expect.objectContaining({ rollout: 'fast', settings: expect.objectContaining({ engine: 'Grebe', level: 'Smart' }) })));
+        expect(mocks.SaveAnalysisEngine).not.toHaveBeenCalled();
     });
 
     test('le compte ouvre les positions', async () => {
@@ -147,7 +172,7 @@ describe('AnalyzeModal', () => {
         await fireEvent.change(getByTestId('analyze-engine'), { target: { value: 'Grebe|Quick' } });
         await fireEvent.click(getByTestId('analyze-others'));
         expect(mocks.AnalysisScopeIDs).toHaveBeenCalledTimes(reads);
-        await fireEvent.change(getByTestId('analyze-engine'), { target: { value: 'gammonNet|2-ply' } });
+        await fireEvent.change(getByTestId('analyze-engine'), { target: { value: 'Other|Quick' } });
         await waitFor(() => expect(mocks.AnalysisScopeIDs).toHaveBeenCalledTimes(reads + 1));
         mocks.CancelAnalysisScope.mockClear();
         analysisOfferStore.set(null);

@@ -18,17 +18,16 @@ import { get } from 'svelte/store';
 
 vi.mock('../../wailsjs/go/gui/App.js', async (importOriginal) => ({
     ...(await importOriginal()),
-    EvaluatePositionImmediate: vi.fn().mockResolvedValue({ moves: [], cube: null }),
+    EvaluateInstantly: vi.fn().mockResolvedValue({ moves: [], cube: null }),
     AnalysisEngines: vi.fn().mockResolvedValue(null),
-    StartEngineEvaluation: vi.fn().mockResolvedValue(undefined),
+    StartRefinedEvaluation: vi.fn().mockResolvedValue(undefined),
     CancelEvaluationAtRest: vi.fn().mockResolvedValue(undefined)
 }));
 vi.mock('../../wailsjs/go/main/Config.js', async (importOriginal) => ({
     ...(await importOriginal()),
     GetEpcChallenge: vi.fn().mockResolvedValue(false),
     SaveEpcChallenge: vi.fn().mockResolvedValue(undefined),
-    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
-    GetGammonNetPruneK: vi.fn().mockResolvedValue(12),
+    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'Grebe', level: 'Smart', candidates: 10 }),
     GetGammonNetCandidates: vi.fn().mockResolvedValue(10)
 }));
 vi.mock('../../wailsjs/runtime/runtime.js', async (importOriginal) => ({
@@ -46,7 +45,7 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { epcDataStore } from '../stores/epcStore.js';
 import { enterEvalMode, exitEvalMode } from '../services/modeMachine.js';
 import EvalPanel from '../components/EvalPanel.svelte';
-import { EvaluatePositionImmediate } from '../../wailsjs/go/gui/App.js';
+import { EvaluateInstantly } from '../../wailsjs/go/gui/App.js';
 
 function validBoard() {
     const points = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
@@ -172,7 +171,7 @@ describe('the Eval panel’s add-to-database button', () => {
 
 describe('the Eval panel before the engine has said anything', () => {
     test('one line says so, instead of a grid of dashes', async () => {
-        vi.mocked(EvaluatePositionImmediate).mockReturnValueOnce(new Promise(() => {}));
+        vi.mocked(EvaluateInstantly).mockReturnValueOnce(new Promise(() => {}));
         positionStore.set(validBoard());
         const { container } = render(EvalPanel);
         await tick();
@@ -192,13 +191,13 @@ describe('the Eval panel before the engine has said anything', () => {
     test('an empty answer settles: its table shows, never an evaluation without end', async () => {
         positionStore.set(validBoard());
         const { container } = render(EvalPanel);
-        await vi.waitFor(() => expect(EvaluatePositionImmediate).toHaveBeenCalled());
+        await vi.waitFor(() => expect(EvaluateInstantly).toHaveBeenCalled());
         await vi.waitFor(() => expect(container.querySelector('[data-testid="empty-state"]')).toBeNull());
         expect(container.querySelector('.cube-table')).not.toBeNull();
     });
 
     test('the race facts do not wait for the engine', async () => {
-        vi.mocked(EvaluatePositionImmediate).mockReturnValueOnce(new Promise(() => {}));
+        vi.mocked(EvaluateInstantly).mockReturnValueOnce(new Promise(() => {}));
         positionStore.set(validBoard());
         const epc = { epc: 20.5, pipCount: 15, wastage: 5.5, meanRolls: 3.2, stdDev: 0.8 };
         epcDataStore.set({ bottomEPC: epc, topEPC: epc, race: null, error: null, bottomPoints: 5, topPoints: 5 });

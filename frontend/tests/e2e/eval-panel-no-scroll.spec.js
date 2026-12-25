@@ -10,11 +10,11 @@ import { installWailsMock } from './helpers/wailsMock.js';
 import { epcResultA } from './helpers/fixtures.js';
 
 // A cube decision as the live evaluation delivers it (no dice on the board, so
-// gammonNet answers with a cube rather than a move list).
+// the engine answers with a cube rather than a move list).
 const cubeEval = {
     cube: {
         analysisDepth: '2-ply',
-        analysisEngine: 'gammonNet v1.2.1',
+        analysisEngine: 'Grebe 483a344b',
         playerWinChances: 0.5432,
         playerGammonChances: 0.1321,
         playerBackgammonChances: 0.0071,
@@ -73,7 +73,7 @@ async function openEval(page, { epc, evalResult }) {
             get: () => () => Promise.resolve(window.__epcFixture ?? null),
             configurable: true
         });
-        Object.defineProperty(window.go.gui.App, 'EvaluatePositionImmediate', {
+        Object.defineProperty(window.go.gui.App, 'EvaluateInstantly', {
             get: () => () => Promise.resolve(window.__evalFixture ?? null),
             configurable: true
         });

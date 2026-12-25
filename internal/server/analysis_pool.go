@@ -9,7 +9,6 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // analysisPool is the daemon's one set of engine workers, shared by every
@@ -51,13 +50,10 @@ type analysisPool struct {
 // workerEngine is what a worker lends the unit it runs: its own evaluator per
 // engine, level and pruning width, made on first use and kept (nil when one
 // cannot be made, which the evaluation functions take as "make one per
-// position"), and the clock that prices the unit. searchers are the gammonNet
-// searchers under those evaluators, for the units that need gammonNet's own
-// search: a worker never holds two for the same settings.
+// position"), and the clock that prices the unit.
 type workerEngine struct {
 	cores      *cores.Cores
 	evaluators map[analyst.Settings]analyst.Evaluator
-	searchers  map[[2]int]*gammonnet.Searcher
 }
 
 // searcherFor is the name a unit knows its worker's engine by.
@@ -79,16 +75,6 @@ func (e *workerEngine) evaluator(settings analyst.Settings) analyst.Evaluator {
 	}
 	e.evaluators[settings] = ev
 	return ev
-}
-
-func (e *workerEngine) searcher(ply, pruneK int) *gammonnet.Searcher {
-	k := [2]int{ply, pruneK}
-	if s, ok := e.searchers[k]; ok {
-		return s
-	}
-	s := analyst.GammonNetSearcher(e.evaluator(analyst.AtPly(ply, pruneK, 0)))
-	e.searchers[k] = s
-	return s
 }
 
 // lent is the helper time the worker's evaluators have spent so far.
@@ -116,19 +102,10 @@ func (e *workerEngine) clock() (cost func() time.Duration) {
 	return func() time.Duration { return time.Since(start) + e.lent() - lent }
 }
 
-// boundSearcher takes the worker's searcher for ply/pruneK and ties it to ctx,
+// boundEvaluator takes the worker's evaluator of settings and ties it to ctx,
 // so a cancelled sweep or a client gone mid-search frees the worker at the
 // next roll instead of at the end of the search. Call release before the
 // worker's next unit.
-func boundSearcher(ctx context.Context, get searcherFor, ply, pruneK int) (*gammonnet.Searcher, func()) {
-	s := get.searcher(ply, pruneK)
-	if s == nil {
-		return nil, func() {}
-	}
-	return s, s.BindContext(ctx)
-}
-
-// boundEvaluator is boundSearcher for the evaluator of settings.
 func boundEvaluator(ctx context.Context, get searcherFor, settings analyst.Settings) (analyst.Evaluator, func()) {
 	ev := get.evaluator(settings)
 	if ev == nil {
@@ -330,7 +307,7 @@ func (p *analysisPool) takeLocked() (*poolJob, func(searcherFor), bool) {
 }
 
 func (p *analysisPool) work() {
-	get := &workerEngine{cores: p.cores, searchers: map[[2]int]*gammonnet.Searcher{}}
+	get := &workerEngine{cores: p.cores}
 	for {
 		p.mu.Lock()
 		var (

@@ -125,9 +125,19 @@ func (g *grebeEvaluator) Evaluate(pos domain.Position, _ *engine.MET, s Settings
 		if s.Candidates > 0 && len(moves) > s.Candidates {
 			moves = moves[:s.Candidates]
 		}
-		return Verdict{Moves: moves}, err
+		return Verdict{Moves: moves, TableSkipped: skipsTable(&pos, tier, s, false)}, err
 	}
 	return g.cube(pos, tier, s.Searched)
+}
+
+// skipsTable reports whether s.Searched kept the exact table from answering
+// pos; an instant level reads none anyway.
+func skipsTable(pos *domain.Position, tier grebe.Tier, s Settings, cube bool) bool {
+	if !s.Searched || tier == grebe.Instant {
+		return false
+	}
+	p, err := grebePosition(pos, true)
+	return err == nil && p.SkipsTable(cube)
 }
 
 func (g *grebeEvaluator) EvaluatePlays(pos domain.Position, _ *engine.MET, s Settings, plays []string) ([]domain.CheckerMove, error) {
@@ -305,7 +315,7 @@ func (g *grebeEvaluator) cube(pos domain.Position, tier grebe.Tier, searched boo
 	facts.CubelessEquity = cubelessNoDouble
 	best := max(noDouble, math.Min(take, pass))
 
-	v := Verdict{PreRoll: &facts, Cube: &domain.DoublingCubeAnalysis{
+	v := Verdict{TableSkipped: tier != grebe.Instant && p.SkipsTable(true), PreRoll: &facts, Cube: &domain.DoublingCubeAnalysis{
 		AnalysisEngine:            GrebeIdentity.Version,
 		AnalysisDepth:             tier.Name(),
 		PlayerWinChances:          100 * facts.PlayerWinChance,

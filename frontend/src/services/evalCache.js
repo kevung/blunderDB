@@ -3,13 +3,11 @@
 // derived results only: in memory, never written, never exported (ADR-0007).
 //
 // An entry is keyed by everything that changes the answer — the position (every field but its
-// provenance: id, flagged, individually_imported), the engine, its pruning width and the candidate
-// count — and is valid only under the match equity table that produced it (metId, which every answer
+// provenance: id, flagged, individually_imported), the engine and the candidate count — and is valid only under the match equity table that produced it (metId, which every answer
 // names). For a position it keeps the deepest evaluation computed: a shallower answer never
 // replaces a deeper one, and each play keeps its own deepest row, so a play re-run alone at a
 // greater depth keeps that depth beside the others.
 
-import { GAMMONNET } from './analysisEngines.js';
 import { plyOf } from '../utils/depthLabel.js';
 
 export const EVAL_CACHE_LIMIT = 256;
@@ -18,13 +16,13 @@ const PROVENANCE = ['id', 'flagged', 'individually_imported'];
 
 /**
  * @param {any} pos the position as positionStore holds it
- * @param {{ engine?: string, pruneK: number, candidates: number }} settings gammonNet when it names no engine
+ * @param {{ engine: string, candidates?: number }} settings
  * @returns {string}
  */
-export function evalCacheKey(pos, { engine = GAMMONNET, pruneK, candidates }) {
+export function evalCacheKey(pos, { engine, candidates = 0 }) {
     const game = { ...(pos ?? {}) };
     for (const field of PROVENANCE) delete game[field];
-    return `${JSON.stringify(game)}|${engine}|${pruneK}|${candidates}`;
+    return `${JSON.stringify(game)}|${engine}|${candidates}`;
 }
 
 /**

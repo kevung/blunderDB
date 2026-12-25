@@ -51,10 +51,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
     OpenExportMatDialog: vi.fn(),
     StartEngineMatchesBatch: vi.fn()
 }));
-vi.mock('../../wailsjs/go/main/Config.js', () => ({
-    GetGammonNetAnalysisPly: vi.fn().mockResolvedValue(0),
-    GetGammonNetPruneK: vi.fn().mockResolvedValue(0)
-}));
+vi.mock('../../wailsjs/go/main/Config.js', () => ({}));
 
 import { ApplyTranscriptionGesture, FinishTranscription, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';

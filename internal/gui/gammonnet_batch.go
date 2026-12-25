@@ -187,7 +187,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		// The status bar follows the batch running: one the user launched
 		// behind it waits in the task list alone.
 		if spec.replaces {
-			a.emitBatch("gammonnet-batch:waiting", map[string]any{"job": job, "ply": ply, "engine": settings.Engine, "level": settings.Level, "group": group})
+			a.emitBatch("gammonnet-batch:waiting", map[string]any{"job": job, "ply": ply, "engine": settings.Engine, "level": settings.Level, "rollout": spec.rollout, "group": group})
 		}
 	}
 	ctx = database.WaitForDatabase(ctx, waiting)
@@ -241,7 +241,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 				yield := a.batchYield(runCtx)
 				work = func(ctx context.Context, db *database.Database, progress func(done, total int)) (database.GammonNetBatchSummary, error) {
 					return database.Analyze(ctx, db, database.AnalysisRun{
-						Scope: spec.scope, Resumed: spec.resumed, Settings: settings, Jobs: goruntime.NumCPU(), Record: &run.record,
+						Scope: spec.scope, Resumed: spec.resumed, Settings: settings, Rollout: spec.rolling(), Jobs: goruntime.NumCPU(), Record: &run.record,
 						Yield: func() { run.pace.Held(yield) }, Progress: progress, Pace: &run.pace,
 					})
 				}
@@ -253,11 +253,11 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 				d, t = before+d, before+t
 				done, total = d, t
 				task.Describe(d, t, run.detail())
-				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": d, "total": t, "ply": ply, "engine": settings.Engine, "level": settings.Level, "group": group, "matches": matches})
+				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": d, "total": t, "ply": ply, "engine": settings.Engine, "level": settings.Level, "rollout": spec.rollout, "group": group, "matches": matches})
 			})
 			stopRun()
 			if rate := run.pace.Speeds(); rate != nil {
-				a.emitBatch(analysisRateEvent, AnalysisRate{Engine: settings.Engine, Level: settings.Level, PerSecond: rate})
+				a.emitBatch(analysisRateEvent, AnalysisRate{Engine: settings.Engine, Level: spec.rateLevel(), PerSecond: rate})
 			}
 			summary.Add(part)
 			if !bt.preempted.Load() || ctx.Err() != nil {
@@ -306,6 +306,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 			"noMove":  tally.NoMove,
 			"errors":  tally.Errors,
 			"engine":  settings.Engine,
+			"rollout": spec.rollout,
 			"group":   group,
 			"matches": matches,
 		})

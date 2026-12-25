@@ -28,9 +28,9 @@ const rolloutStatus = vi.fn(() => Promise.resolve({ running: false }));
 const evaluate = vi.fn(() => Promise.resolve({ moves: MOVES, preRoll: null }));
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    EvaluatePositionImmediate: (/** @type {any[]} */ ...a) => evaluate(...a),
+    EvaluateInstantly: (/** @type {any[]} */ ...a) => evaluate(...a),
     AnalysisEngines: vi.fn().mockResolvedValue(null),
-    StartEngineEvaluation: vi.fn().mockResolvedValue(undefined),
+    StartRefinedEvaluation: vi.fn().mockResolvedValue(undefined),
     CancelEvaluationAtRest: vi.fn().mockResolvedValue(undefined),
     StartRollout: (/** @type {any[]} */ ...a) => startRollout(...a),
     StartRolloutIDs: vi.fn(),
@@ -46,8 +46,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetEpcChallenge: vi.fn().mockResolvedValue(false),
     SaveEpcChallenge: vi.fn().mockResolvedValue(undefined),
-    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
-    GetGammonNetPruneK: vi.fn().mockResolvedValue(12),
+    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'Grebe', level: 'Smart', candidates: 10 }),
     GetGammonNetCandidates: vi.fn().mockResolvedValue(10),
     GetRolloutChoice: vi.fn().mockResolvedValue(null),
     SaveRolloutChoice: vi.fn().mockResolvedValue(undefined)

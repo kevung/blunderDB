@@ -8,9 +8,9 @@ const KEY = 'k';
 describe('evalCache', () => {
     test('the key ignores provenance and follows what changes the answer', () => {
         const pos = { id: 4, flagged: true, individually_imported: true, dice: [3, 1] };
-        expect(evalCacheKey(pos, { pruneK: 12, candidates: 10 })).toBe(evalCacheKey({ ...pos, id: 9, flagged: false }, { pruneK: 12, candidates: 10 }));
-        expect(evalCacheKey(pos, { pruneK: 12, candidates: 10 })).not.toBe(evalCacheKey({ ...pos, dice: [6, 5] }, { pruneK: 12, candidates: 10 }));
-        expect(evalCacheKey(pos, { pruneK: 12, candidates: 10 })).not.toBe(evalCacheKey(pos, { pruneK: 0, candidates: 10 }));
+        expect(evalCacheKey(pos, { engine: 'Grebe', candidates: 10 })).toBe(evalCacheKey({ ...pos, id: 9, flagged: false }, { engine: 'Grebe', candidates: 10 }));
+        expect(evalCacheKey(pos, { engine: 'Grebe', candidates: 10 })).not.toBe(evalCacheKey({ ...pos, dice: [6, 5] }, { engine: 'Grebe', candidates: 10 }));
+        expect(evalCacheKey(pos, { engine: 'Grebe', candidates: 10 })).not.toBe(evalCacheKey(pos, { engine: 'Other', candidates: 10 }));
     });
 
     test('a shallower whole answer never replaces a deeper one', () => {

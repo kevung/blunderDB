@@ -90,7 +90,6 @@ var boundAppMethods = []string{
 	"BearoffPlan",
 	"DeleteBearoffTable",
 	"EvaluateInstantly",
-	"EvaluatePositionImmediate",
 	"AnalysisEngines",
 	"AnalysisIDs",
 	"AnalysisNatures",

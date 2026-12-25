@@ -12,6 +12,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
 
@@ -26,6 +27,9 @@ type analysisSpec struct {
 	scope    batch.Scope
 	settings analyst.Settings
 	kind     jobs.Kind
+	// rollout is the preset (rollout.Preset) that rolls the positions out in the
+	// place of evaluating them, "" for an evaluation.
+	rollout string
 	// label is what the user launched it on: the players, the tournament.
 	label    string
 	priority jobs.Priority
@@ -43,6 +47,22 @@ type analysisSpec struct {
 	resumed bool
 	// work is what a test runs in place of database.Analyze.
 	work batchRun
+}
+
+// rolling is the rollout spec asks for, nil when it evaluates.
+func (s analysisSpec) rolling() *rollout.Settings {
+	if r, ok := rollout.Preset(s.rollout); ok {
+		return &r
+	}
+	return nil
+}
+
+// rateLevel is what the speed of spec is kept under.
+func (s analysisSpec) rateLevel() string {
+	if s.rollout != "" {
+		return "rollout-" + s.rollout
+	}
+	return s.settings.Level
 }
 
 // matches is what the batch's events name.
@@ -70,7 +90,9 @@ const (
 type AnalysisDetail struct {
 	Engine string `json:"engine"`
 	Level  string `json:"level"`
-	Cover  string `json:"cover"`
+	// Rollout is the preset of a task that rolls out, in the place of Level.
+	Rollout string `json:"rollout,omitempty"`
+	Cover   string `json:"cover"`
 	// Reach is what the scope names (library, matches, tournaments, positions,
 	// query), and ReachCount how many of them: what a task without a label is
 	// called by.
@@ -106,7 +128,7 @@ func (r *analysisRun) detail() AnalysisDetail {
 	reach, n := reachOf(r.spec.scope)
 	perSecond, left := r.pace.Left()
 	return AnalysisDetail{
-		Engine: r.spec.settings.Engine, Level: r.spec.settings.Level, Cover: string(cover),
+		Engine: r.spec.settings.Engine, Level: r.spec.settings.Level, Rollout: r.spec.rollout, Cover: string(cover),
 		Reach: reach, ReachCount: n, PerSecond: perSecond, SecondsLeft: left.Seconds(), Tally: r.record.Tally(),
 	}
 }
@@ -200,6 +222,31 @@ type AnalysisRequest struct {
 	Scope    batch.Scope      `json:"scope"`
 	Settings analyst.Settings `json:"settings"`
 	Label    string           `json:"label"`
+	// Rollout is a preset, "fast" or "standard", that rolls the positions out in
+	// the place of evaluating them; Settings and the cover are then unread.
+	Rollout string `json:"rollout,omitempty"`
+}
+
+// spec reads req, its engine and level or its rollout.
+func (req AnalysisRequest) spec() (analysisSpec, error) {
+	s := analysisSpec{group: req.Group, scope: req.Scope, kind: jobs.Analysis, label: req.Label}
+	if req.Rollout == "" {
+		var err error
+		s.settings, err = chosenSettings(req.Settings, true)
+		return s, err
+	}
+	return s.rollingOut(req.Rollout)
+}
+
+// rollingOut is s rolling out at preset.
+func (s analysisSpec) rollingOut(preset string) (analysisSpec, error) {
+	settings, ok := rollout.Preset(preset)
+	if !ok {
+		return s, fmt.Errorf("unknown rollout %q", preset)
+	}
+	s.rollout, s.kind, s.scope.Cover = preset, jobs.RolloutBatch, ""
+	s.settings = analyst.Settings{Engine: settings.Engine}
+	return s, nil
 }
 
 // AnalysisScopeIDs lists the positions the analysis req describes would
@@ -207,7 +254,7 @@ type AnalysisRequest struct {
 // the one before ends with an error, its answer being for a choice no longer
 // on screen.
 func (a *App) AnalysisScopeIDs(req AnalysisRequest) ([]int64, error) {
-	settings, err := chosenSettings(req.Settings, true)
+	spec, err := req.spec()
 	if err != nil {
 		return nil, err
 	}
@@ -220,7 +267,10 @@ func (a *App) AnalysisScopeIDs(req AnalysisRequest) ([]int64, error) {
 	defer db.Close()
 	ctx, done := a.counts.begin(a.batchCtx(), req.Scope.Cover)
 	defer done()
-	return database.GatherAnalysis(ctx, db, req.Scope, settings)
+	if r := spec.rolling(); r != nil {
+		return database.GatherRollouts(ctx, db, spec.scope, *r)
+	}
+	return database.GatherAnalysis(ctx, db, spec.scope, spec.settings)
 }
 
 // CancelAnalysisScope stops the lists AnalysisScopeIDs is reading.
@@ -266,14 +316,14 @@ func (r *scopeReads) cancel() {
 // its task's id. It takes its turn in its library's queue, ahead of the
 // automatic batches, and cancels none.
 func (a *App) StartAnalysis(req AnalysisRequest) (int64, error) {
-	settings, err := chosenSettings(req.Settings, true)
+	spec, err := req.spec()
 	if err != nil {
 		return 0, err
 	}
-	if err := req.Scope.Validate(); err != nil {
+	if err := spec.scope.Validate(); err != nil {
 		return 0, err
 	}
-	return a.launch(analysisSpec{group: req.Group, scope: req.Scope, settings: settings, kind: jobs.Analysis, label: req.Label})
+	return a.launch(spec)
 }
 
 func (a *App) launch(spec analysisSpec) (int64, error) {

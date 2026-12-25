@@ -14,12 +14,11 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
-// The Eval panel's live evaluation (ADR-0013) computes, never writes. Two
-// tiers: a synchronous 0-ply call at each gesture (~376µs, not worth a
-// goroutine), and at rest (debounced frontend-side) the display ply in the
-// background, one search at a time, a new gesture cancelling the old: the
-// superseded search stops at its next roll (analyst.Evaluator.Bind) and frees
-// the shared searcher for the new one.
+// The live evaluation (ADR-0013, ADR-0132) computes, never writes. It answers at
+// the instant level, then at the one displayed, in the background, one search at
+// a time, a new gesture cancelling the old: the superseded search stops at its
+// next roll (analyst.Evaluator.Bind) and frees the shared evaluator for the new
+// one.
 
 // GammonNetEvalResult is what the Eval panel receives: Moves when dice are
 // set, Cube otherwise, never both. Race carries the "evaluated" regime
@@ -67,12 +66,6 @@ type PositionFacts struct {
 	OpponentGammonChance     float64 `json:"opponentGammonChance"`
 	OpponentBackgammonChance float64 `json:"opponentBackgammonChance"`
 	CubelessEquity           float64 `json:"cubelessEquity"`
-}
-
-// EvaluatePositionImmediate is the synchronous 0-ply tier, called on every
-// edit. The frontend passes pruneK/candidates: gui cannot import main's Config.
-func (a *App) EvaluatePositionImmediate(pos domain.Position, pruneK, candidates int) (GammonNetEvalResult, error) {
-	return a.evaluateGammonNet(pos, 0, pruneK, candidates)
 }
 
 // evalLivePool shares ONE evaluator and its helpers across the up to three
@@ -364,16 +357,6 @@ func (a *App) CancelEvaluationAtRest() {
 	a.cancelInteractiveSearch(&a.gnRestSeq)
 }
 
-// evaluateGammonNet is evaluateGammonNetCtx, uninterrupted.
-func (a *App) evaluateGammonNet(pos domain.Position, ply, pruneK, candidates int) (GammonNetEvalResult, error) {
-	return a.evaluateGammonNetCtx(context.Background(), pos, ply, pruneK, candidates)
-}
-
-// evaluateGammonNetCtx is evaluateLive at a number of plies.
-func (a *App) evaluateGammonNetCtx(ctx context.Context, pos domain.Position, ply, pruneK, candidates int) (GammonNetEvalResult, error) {
-	return a.evaluateLive(ctx, pos, analyst.AtPly(ply, pruneK, candidates))
-}
-
 // evaluateLive serves both tiers, interrupted when ctx is done. The decision
 // is the evaluator's, shared with the batch; only the pre-roll facts and the
 // race regime are specific to the panel, and an engine may have none.
@@ -408,24 +391,16 @@ func livePanel(ev analyst.Evaluator, pos domain.Position, met *engine.MET, metID
 	case len(v.Moves) > 0:
 		out.METID = tableOf(v.Moves[0].AnalysisEngine, metID)
 	}
-	facts := v.PreRoll
-	if panel, ok := ev.(analyst.PanelEvaluator); ok {
-		out.Race = panel.RaceRegime(&pos, met, s)
-		if facts == nil {
-			facts = panel.PreRollFacts(&pos, met, s)
+	facts, before := v.PreRoll, v
+	if p, ok := ev.(analyst.PreRoller); ok && facts == nil {
+		before, err = p.PreRoll(pos, met, s)
+		if err != nil && !errors.Is(err, analyst.ErrNotEvaluable) {
+			return GammonNetEvalResult{}, err
 		}
-	} else {
-		before := v
-		if p, ok := ev.(analyst.PreRoller); ok && v.PreRoll == nil {
-			before, err = p.PreRoll(pos, met, s)
-			if err != nil && !errors.Is(err, analyst.ErrNotEvaluable) {
-				return GammonNetEvalResult{}, err
-			}
-			facts = before.PreRoll
-		}
-		if before.Cube != nil {
-			out.Race = analyst.RaceOf(&pos, before, before.Cube.AnalysisDepth)
-		}
+		facts = before.PreRoll
+	}
+	if before.Cube != nil {
+		out.Race = analyst.RaceOf(&pos, before, before.Cube.AnalysisDepth)
 	}
 	if facts != nil {
 		preRoll := PositionFacts(*facts)

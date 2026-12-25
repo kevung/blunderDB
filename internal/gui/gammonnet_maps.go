@@ -24,6 +24,8 @@ type RollMapRowEvent struct {
 	Tag   int                `json:"tag"`
 	Index int                `json:"index"`
 	Row   evalmap.RollMapRow `json:"row"`
+	// BuiltInMET is evalmap.RollMap.BuiltInMET, known from the first row.
+	BuiltInMET bool `json:"builtInMet,omitempty"`
 }
 
 // RollMapDoneEvent is the payload of "gammonnet-rolls:done".
@@ -52,7 +54,7 @@ func (a *App) StartRollMap(pos domain.Position, settings analyst.Settings, tag i
 		if err == nil {
 			m, err = evalmap.Process().RollMap(ctx, "", pos, met, s, evalmap.LocalExec(0, s),
 				func(i int, row evalmap.RollMapRow) {
-					a.emitBatch("gammonnet-rolls:row", RollMapRowEvent{Tag: tag, Index: i, Row: row})
+					a.emitBatch("gammonnet-rolls:row", RollMapRowEvent{Tag: tag, Index: i, Row: row, BuiltInMET: evalmap.OnBuiltInMET(s, met) && !pos.IsMoney()})
 				})
 		}
 		a.finishMap("gammonnet-rolls", tag, end, err, func() any { return RollMapDoneEvent{Tag: tag, Map: m} })
@@ -136,6 +138,8 @@ type ScoreMapCellEvent struct {
 	Tag   int                  `json:"tag"`
 	Index int                  `json:"index"`
 	Cell  evalmap.ScoreMapCell `json:"cell"`
+	// BuiltInMET is evalmap.ScoreMap.BuiltInMET, known from the first cell.
+	BuiltInMET bool `json:"builtInMet,omitempty"`
 }
 
 // ScoreMapDoneEvent is the payload of "gammonnet-scoremap:done".
@@ -169,7 +173,7 @@ func (a *App) StartScoreMap(pos domain.Position, matchLength int, settings analy
 		if err == nil {
 			m, err = evalmap.Process().ScoreMap(ctx, "", pos, met, matchLength, s, evalmap.LocalExec(0, s),
 				func(i int, cell evalmap.ScoreMapCell) {
-					a.emitBatch("gammonnet-scoremap:cell", ScoreMapCellEvent{Tag: tag, Index: i, Cell: cell})
+					a.emitBatch("gammonnet-scoremap:cell", ScoreMapCellEvent{Tag: tag, Index: i, Cell: cell, BuiltInMET: evalmap.OnBuiltInMET(s, met)})
 				})
 		}
 		a.finishMap("gammonnet-scoremap", tag, end, err, func() any { return ScoreMapDoneEvent{Tag: tag, Map: m} })

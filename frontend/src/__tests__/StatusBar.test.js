@@ -130,17 +130,13 @@ describe('StatusBar — réactivité', () => {
         expect(get(libraryRereadStore)).toBe(before + 1);
     });
 
-    test('a batch says apart the beavers its engine refused', () => {
+    test('a batch names its engine, with its rollout, and says the built-in table first', () => {
         render(StatusBar);
         const done = must(vi.mocked(EventsOn).mock.calls.findLast(([name]) => name === 'gammonnet-batch:done'))[1];
-        done({ evaluated: 2, refused: 1, refusedBeaver: 0, failed: 0, engine: 'Grebe' });
-        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDone', i18nParams: { engine: 'Grebe' } });
-        done({ evaluated: 2, refused: 2, refusedBeaver: 1, failed: 0, engine: 'Grebe' });
-        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRefused', i18nParams: { engine: 'Grebe', refusedBeaver: 1, refusedTable: 0 } });
-        done({ evaluated: 2, refused: 2, refusedTable: 1, failed: 0, engine: 'Grebe' });
-        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRefused', i18nParams: { refusedTable: 1 } });
-        done({ evaluated: 2, recourse: 1, refused: 0, failed: 0, engine: 'Grebe' });
-        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneRecourse', i18nParams: { engine: 'Grebe', recourse: 1 } });
+        done({ evaluated: 2, refused: 1, failed: 0, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDone', i18nParams: { engine: 'Grebe', refused: 1 } });
+        done({ evaluated: 2, refused: 0, failed: 0, engine: 'Grebe', rollout: 'fast' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDone', i18nParams: { engine: 'Grebe Rollout (Fast)' } });
         done({ evaluated: 2, builtInMet: 2, refused: 1, refusedRange: 1, failed: 0, engine: 'Grebe' });
         expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneBuiltInMet', i18nParams: { builtInMet: 2, refused: 1 } });
     });

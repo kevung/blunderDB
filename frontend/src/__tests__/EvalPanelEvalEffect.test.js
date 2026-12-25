@@ -12,22 +12,21 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render } from '@testing-library/svelte';
 
-const evaluatePositionImmediate = vi.fn().mockResolvedValue({ moves: [], cube: null });
+const evaluateInstantly = vi.fn().mockResolvedValue({ moves: [], cube: null });
 const startEvaluationAtRest = vi.fn().mockResolvedValue(undefined);
 const cancelEvaluationAtRest = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
-    EvaluatePositionImmediate: (/** @type {any[]} */ ...args) => evaluatePositionImmediate(...args),
+    EvaluateInstantly: (/** @type {any[]} */ ...args) => evaluateInstantly(...args),
     AnalysisEngines: vi.fn().mockResolvedValue(null),
-    StartEngineEvaluation: (/** @type {any[]} */ ...args) => startEvaluationAtRest(...args),
+    StartRefinedEvaluation: (/** @type {any[]} */ ...args) => startEvaluationAtRest(...args),
     CancelEvaluationAtRest: (/** @type {any[]} */ ...args) => cancelEvaluationAtRest(...args)
 }));
 
 vi.mock('../../wailsjs/go/main/Config.js', () => ({
     GetEpcChallenge: vi.fn().mockResolvedValue(false),
     SaveEpcChallenge: vi.fn().mockResolvedValue(undefined),
-    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'gammonNet', level: '2-ply', pruneK: 12, candidates: 10 }),
-    GetGammonNetPruneK: vi.fn().mockResolvedValue(12),
+    GetDisplaySettings: vi.fn().mockResolvedValue({ engine: 'Grebe', level: 'Smart', candidates: 10 }),
     GetGammonNetCandidates: vi.fn().mockResolvedValue(10)
 }));
 
@@ -48,7 +47,7 @@ describe('EvalPanel eval-escalation effect', () => {
 
     beforeEach(() => {
         vi.useFakeTimers();
-        evaluatePositionImmediate.mockClear();
+        evaluateInstantly.mockClear();
         startEvaluationAtRest.mockClear();
         cancelEvaluationAtRest.mockClear();
         statusBarModeStore.set('EVAL');
@@ -74,7 +73,7 @@ describe('EvalPanel eval-escalation effect', () => {
         await vi.advanceTimersByTimeAsync(0);
 
         expect(svelteErrors.join('\n')).not.toMatch(/effect_update_depth_exceeded/);
-        expect(evaluatePositionImmediate).toHaveBeenCalledTimes(1);
+        expect(evaluateInstantly).toHaveBeenCalledTimes(1);
     });
 
     test('rapid position edits re-run 0-ply each time without looping, and debounce the 2-ply search', async () => {
@@ -89,7 +88,7 @@ describe('EvalPanel eval-escalation effect', () => {
         expect(svelteErrors.join('\n')).not.toMatch(/effect_update_depth_exceeded/);
         // Six distinct positions (initial + 5 edits) → six 0-ply calls, but the
         // 2-ply search never got 500ms of rest, so it never started.
-        expect(evaluatePositionImmediate).toHaveBeenCalledTimes(6);
+        expect(evaluateInstantly).toHaveBeenCalledTimes(6);
         expect(startEvaluationAtRest).not.toHaveBeenCalled();
         // Every edit after the first cancels whatever was in flight.
         expect(cancelEvaluationAtRest).toHaveBeenCalledTimes(6);
@@ -98,7 +97,7 @@ describe('EvalPanel eval-escalation effect', () => {
     test('500ms of rest starts exactly one 2-ply search at the configured depth', async () => {
         render(EvalPanel);
         await vi.advanceTimersByTimeAsync(0);
-        evaluatePositionImmediate.mockClear();
+        evaluateInstantly.mockClear();
         cancelEvaluationAtRest.mockClear();
 
         positionStore.update((p) => ({ ...p, dice: [6, 5] }));
@@ -106,6 +105,6 @@ describe('EvalPanel eval-escalation effect', () => {
 
         expect(svelteErrors.join('\n')).not.toMatch(/effect_update_depth_exceeded/);
         expect(startEvaluationAtRest).toHaveBeenCalledTimes(1);
-        expect(startEvaluationAtRest.mock.calls[0][1].level).toBe('2-ply');
+        expect(startEvaluationAtRest.mock.calls[0][1].level).toBe('Smart');
     });
 });

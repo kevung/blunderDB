@@ -40,9 +40,9 @@ type gammonnetAnalyzeReq struct {
 	Engine string `json:"engine,omitempty"`
 	// Level is a level of the engine, "1-ply" (Quick) or "2-ply" (Smart, the default), in place of Ply.
 	Level string `json:"level,omitempty"`
-	// Ply is the level's depth, 1 or 2. PruneK is refused: no engine prunes.
+	// Ply is the level's depth, 1 or 2. PruneK is refused unless 0: no engine prunes.
 	Ply        *int `json:"ply,omitempty"`
-	PruneK     int  `json:"pruneK"`
+	PruneK     *int `json:"pruneK,omitempty"`
 	Candidates int  `json:"candidates"`
 	// Library asks for the tenant's whole library. A body that names no reach
 	// without it is refused: a list null, misspelt or lost on the way would
@@ -92,18 +92,12 @@ func (s *Server) runGammonNetSweep(w http.ResponseWriter, r *http.Request, cover
 			return
 		}
 	}
-	// Canonical parameters (ADR-0013) when unset — the engine already clamps
-	// ply, but pruneK/candidates of 0 would mean "no limit" to the
-	// searcher/renderer rather than "use the canonical default", so pin them here.
-	var pruneK *int
-	if req.PruneK > 0 {
-		pruneK = &req.PruneK
-	}
+	// 0 would keep every play.
 	if req.Candidates <= 0 {
 		req.Candidates = 10
 	}
 	settings, err := analyst.Choice{
-		Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: pruneK, Candidates: req.Candidates, Batch: true,
+		Engine: req.Engine, Level: req.Level, Ply: req.Ply, PruneK: req.PruneK, Candidates: req.Candidates, Batch: true,
 	}.Choose()
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())

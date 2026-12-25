@@ -69,6 +69,7 @@
     import { followSourceOrientation } from './services/sourceOrientation.js';
     import { initArkIDDisplay } from './services/arkidSettings.js';
     import { initDuelBoardSettings } from './services/duelBoardSettings.js';
+    import { sayEngineConverted } from './services/engineNotice.js';
     import { initRolloutChoice } from './services/rolloutService.js';
     import { resizable, clampPanelSize } from './utils/resizeHandle.js';
     import { initTabHeights, panelHeightValue, rememberPanelHeight } from './utils/tabHeights.js';
@@ -473,6 +474,7 @@
                 await openDatabaseByPath(startupPath);
                 markSplitRestored();
                 startupDone();
+                sayEngineConverted();
                 return;
             }
         } catch (error) {
@@ -506,6 +508,8 @@
         // After the reopening above: until then the handle holds an empty in-memory library.
         initSync();
         startupDone();
+        // Once the library is open: a question on screen while another one comes is dropped.
+        sayEngineConverted();
     });
 
     onDestroy(() => {
