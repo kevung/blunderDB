@@ -28,6 +28,10 @@ func simulateReq(players string) service.SimulateRequest {
 // TestSimulate_SameSeedSameAnswer: a simulation is a function of its request, and its figures
 // hold together.
 func TestSimulate_SameSeedSameAnswer(t *testing.T) {
+	// The budget is wall-clock time: a slow machine would cut the two answers at different runs.
+	budget := service.SimulateBudget
+	service.SimulateBudget = time.Minute
+	t.Cleanup(func() { service.SimulateBudget = budget })
 	a, err := service.Simulate(context.Background(), simulateReq("32"))
 	if err != nil {
 		t.Fatal(err)
