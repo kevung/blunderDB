@@ -81,12 +81,15 @@ func Relayed(pos *domain.Position, a, held *domain.PositionAnalysis, src Source)
 	}
 	raw := clone(a)
 	changed := relayed(pos, a, src)
-	if held == nil || src.Version != "" && !Before(src.Version, cubelessRight) {
+	if held == nil || !Upgrades(src.Version) {
 		return changed
 	}
 	echo(pos, a, raw, held)
 	return !reflect.DeepEqual(a, raw)
 }
+
+// Upgrades reports whether Relayed may change an analysis stamped version.
+func Upgrades(version string) bool { return version == "" || Before(version, cubelessRight) }
 
 func relayed(pos *domain.Position, a *domain.PositionAnalysis, src Source) bool {
 	if src.Version != "" {

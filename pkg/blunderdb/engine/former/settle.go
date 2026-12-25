@@ -23,7 +23,10 @@ const (
 
 // levelChains order the names one XG level was given, the right one last. An
 // XG Roller was once "Book" and an XG Roller+ "XG Roller": the figures of an
-// evaluation being equal, the later name is the one read right.
+// evaluation being equal, the later name is the one read right. Two levels may
+// also give a trivial play the same figures, so a name is settled on a whole
+// evaluation, every play of a source, and not at all where one copy holds it
+// under two names: both are then right.
 var levelChains = [][]string{{"Book", "XG Roller", "XG Roller+"}, {"100", "Rollout"}, {"12", "3-ply"}}
 
 // Settle gives a the better values held, another analysis of pos, has of the
@@ -38,10 +41,10 @@ func Settle(pos *domain.Position, a, held *domain.PositionAnalysis) bool {
 	if a == nil || held == nil {
 		return false
 	}
-	changed := false
+	changed, before := false, clone(a)
 	for _, d := range cubesOf(a) {
 		for _, h := range cubesOf(held) {
-			if !sameCube(d, h) {
+			if !sameCube(d, h) || d.AnalysisDepth != h.AnalysisDepth && (twoNames(d, before) || twoNames(d, held)) {
 				continue
 			}
 			if later(d.AnalysisDepth, h.AnalysisDepth) {
@@ -53,17 +56,24 @@ func Settle(pos *domain.Position, a, held *domain.PositionAnalysis) bool {
 			}
 		}
 	}
-	plays := movesOf(held)
-	renamed := renameMoves(a, func(m domain.CheckerMove) string {
-		name := m.AnalysisDepth
-		for _, h := range plays {
-			if later(name, h.AnalysisDepth) && sameMove(m, h) {
-				name = h.AnalysisDepth
+	changed = renameEvaluations(a, func(u []domain.CheckerMove) []string {
+		if manyNames(u, a) || manyNames(u, held) {
+			return nil
+		}
+		for _, h := range evaluationsOf(held) {
+			if twins := twinsOf(u, h.Moves); twins != nil {
+				names := make([]string, len(u))
+				for i, m := range u {
+					names[i] = m.AnalysisDepth
+					if later(names[i], twins[i].AnalysisDepth) {
+						names[i] = twins[i].AnalysisDepth
+					}
+				}
+				return names
 			}
 		}
-		return name
-	})
-	changed = renamed || changed
+		return nil
+	}) || changed
 	// A play may cost a millipoint more in the merged view than in its source:
 	// each list is settled with its counterpart, the other kind standing in only
 	// where that one ranks another play first.
@@ -98,7 +108,7 @@ func echo(pos *domain.Position, a, raw, held *domain.PositionAnalysis) {
 	for i, d := range cubesOf(a) {
 		was := sent[i]
 		for _, h := range twins {
-			if !sameCube(d, h) {
+			if !sameCube(d, h) || was.AnalysisDepth != h.AnalysisDepth && (twoNames(d, raw) || twoNames(d, held)) {
 				continue
 			}
 			if was.AnalysisDepth == h.AnalysisDepth && was.AnalysisDepth == "XG Roller" {
@@ -110,13 +120,31 @@ func echo(pos *domain.Position, a, raw, held *domain.PositionAnalysis) {
 			}
 		}
 	}
-	plays, former := movesOf(held), movesOf(raw)
-	renameMoves(a, func(m domain.CheckerMove) string {
-		roller := func(o domain.CheckerMove) bool { return o.AnalysisDepth == "XG Roller" && sameMove(m, o) }
-		if m.AnalysisDepth == "XG Roller+" && slices.ContainsFunc(plays, roller) && slices.ContainsFunc(former, roller) {
-			return "XG Roller"
+	renameEvaluations(a, func(u []domain.CheckerMove) []string {
+		for _, r := range evaluationsOf(raw) {
+			sent := twinsOf(u, r.Moves)
+			if sent == nil {
+				continue
+			}
+			for _, h := range evaluationsOf(held) {
+				twins := twinsOf(u, h.Moves)
+				if twins == nil {
+					continue
+				}
+				names, same := make([]string, len(u)), true
+				for i, m := range u {
+					names[i] = m.AnalysisDepth
+					same = same && sent[i].AnalysisDepth == twins[i].AnalysisDepth
+					if sent[i].AnalysisDepth == "XG Roller" {
+						names[i] = "XG Roller"
+					}
+				}
+				if same {
+					return names
+				}
+			}
 		}
-		return m.AnalysisDepth
+		return nil
 	})
 }
 
@@ -237,37 +265,96 @@ func movesOf(a *domain.PositionAnalysis) []domain.CheckerMove {
 	return slices.Concat(append(merged, sources...)...)
 }
 
-// renameMoves gives every play of a the level name says. A source is then
-// labelled again by its deepest play, and kept once per label.
-func renameMoves(a *domain.PositionAnalysis, name func(domain.CheckerMove) string) bool {
-	rename := func(moves []domain.CheckerMove) bool {
-		changed := false
-		for i := range moves {
-			if n := name(moves[i]); n != moves[i].AnalysisDepth {
-				moves[i].AnalysisDepth, changed = n, true
-			}
-		}
-		return changed
-	}
-	changed := a.CheckerAnalysis != nil && rename(a.CheckerAnalysis.Moves)
-	sources := false
-	for i := range a.AllCheckerAnalyses {
-		s := &a.AllCheckerAnalyses[i]
-		if !rename(s.Moves) {
+// twoNames reports whether a holds the evaluation d under two level names.
+func twoNames(d *domain.DoublingCubeAnalysis, a *domain.PositionAnalysis) bool {
+	name := ""
+	for _, o := range cubesOf(a) {
+		if !sameCube(d, o) {
 			continue
 		}
-		sources = true
-		s.AnalysisDepth = s.Moves[0].AnalysisDepth
-		for _, m := range s.Moves {
-			if domain.AnalysisDepthRank(m.AnalysisDepth) > domain.AnalysisDepthRank(s.AnalysisDepth) {
-				s.AnalysisDepth = m.AnalysisDepth
+		if name != "" && name != o.AnalysisDepth {
+			return true
+		}
+		name = o.AnalysisDepth
+	}
+	return false
+}
+
+// manyNames is twoNames for the plays of one source.
+func manyNames(u []domain.CheckerMove, a *domain.PositionAnalysis) bool {
+	var first []domain.CheckerMove
+	for _, o := range evaluationsOf(a) {
+		twins := twinsOf(u, o.Moves)
+		if twins == nil {
+			continue
+		}
+		for i := range first {
+			if first[i].AnalysisDepth != twins[i].AnalysisDepth {
+				return true
 			}
 		}
+		first = twins
 	}
-	if sources {
-		a.AllCheckerAnalyses = engine.OnePerSource(a.AllCheckerAnalyses)
+	return false
+}
+
+// evaluationsOf gives the sources of a, or its merged view when that is its only
+// one.
+func evaluationsOf(a *domain.PositionAnalysis) []domain.CheckerSourceAnalysis {
+	if len(a.AllCheckerAnalyses) == 0 && a.CheckerAnalysis != nil {
+		return []domain.CheckerSourceAnalysis{{Moves: a.CheckerAnalysis.Moves}}
 	}
-	return changed || sources
+	return a.AllCheckerAnalyses
+}
+
+// twinsOf gives, for each play of u, the one of h that is the same evaluation,
+// nil unless the two hold the same plays and no other.
+func twinsOf(u, h []domain.CheckerMove) []domain.CheckerMove {
+	if len(u) == 0 || len(u) != len(h) {
+		return nil
+	}
+	out := make([]domain.CheckerMove, len(u))
+	taken := make([]bool, len(h))
+	for i, m := range u {
+		at := -1
+		for j, o := range h {
+			if !taken[j] && sameMove(m, o) {
+				at = j
+				break
+			}
+		}
+		if at < 0 {
+			return nil
+		}
+		out[i], taken[at] = h[at], true
+	}
+	return out
+}
+
+// renameEvaluations gives the plays of each evaluation of a the level names
+// name returns for them, nil for none to change.
+func renameEvaluations(a *domain.PositionAnalysis, name func([]domain.CheckerMove) []string) bool {
+	as := func(s domain.CheckerSourceAnalysis) domain.CheckerSourceAnalysis {
+		if names := name(s.Moves); names != nil {
+			return engine.RenameSource(s, names)
+		}
+		return s
+	}
+	if len(a.AllCheckerAnalyses) == 0 {
+		if a.CheckerAnalysis == nil || len(a.CheckerAnalysis.Moves) == 0 {
+			return false
+		}
+		before := a.CheckerAnalysis.Moves
+		a.CheckerAnalysis.Moves = as(domain.CheckerSourceAnalysis{Moves: before}).Moves
+		return !slices.EqualFunc(before, a.CheckerAnalysis.Moves, func(x, y domain.CheckerMove) bool {
+			return x.Move == y.Move && x.AnalysisDepth == y.AnalysisDepth
+		})
+	}
+	next := make([]domain.CheckerSourceAnalysis, len(a.AllCheckerAnalyses))
+	for i, s := range a.AllCheckerAnalyses {
+		next[i] = as(s)
+	}
+	return engine.RenameSources(a, next, func(m domain.CheckerMove) string { return m.AnalysisDepth })
 }
 
 // settleList gives moves the order of held, the same plays at the same levels,

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -386,6 +387,7 @@ func CheckChangeSetFormerAnalysis(t *testing.T, pair func(t *testing.T) *ChangeS
 		t.Errorf("stamped, sent again: %+v, %v; want nothing applied", rep, err)
 	}
 	scenarioRightValuesStay(p)
+	scenarioTwoLevelsStay(p)
 	scenarioOldPeerThroughANewOne(p)
 }
 
@@ -506,6 +508,89 @@ func scenarioRightValuesStay(p *csPair) {
 			t.Errorf("%s: a second pass applied %d and %d", tc.name, toB.Applied, toA.Applied)
 		}
 	}
+}
+
+// scenarioTwoLevelsStay: XG evaluated a position at two levels, which agree on a
+// trivial play and on the cube. Two libraries up to date send it back and forth,
+// a flag raised on either side between: every source and cube stays on both.
+func scenarioTwoLevelsStay(p *csPair) {
+	t := p.t
+	t.Helper()
+	at := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
+	a := lateAnalysis(at, "XG Roller+", 1.431)
+	loss, more := 0.085, 0.106
+	source := func(level string, equity float64, loss *float64) domain.CheckerSourceAnalysis {
+		return domain.CheckerSourceAnalysis{AnalysisEngine: "XG", AnalysisDepth: level, Moves: []domain.CheckerMove{
+			{Move: "8/5 6/5", AnalysisEngine: "XG", AnalysisDepth: level, Equity: 1, PlayerWinChance: 100},
+			{Move: "24/20", AnalysisEngine: "XG", AnalysisDepth: level, Equity: equity, EquityError: loss, PlayerWinChance: 95, Index: 1}}}
+	}
+	a.AllCheckerAnalyses = []domain.CheckerSourceAnalysis{source("XG Roller+", 0.915, &loss), source("XG Roller", 0.894, &more)}
+	a.CheckerAnalysis.Moves = source("XG Roller+", 0.915, &loss).Moves
+	other := *a.DoublingCubeAnalysis
+	other.AnalysisDepth = "XG Roller"
+	a.AllCubeAnalyses = []domain.DoublingCubeAnalysis{*a.DoublingCubeAnalysis, other}
+	pos := formerPos(720)
+	id, err := p.a.Positions().Save(p.ca, p.sa, &pos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.a.Analyses().Save(p.ca, p.sa, id, a); err != nil {
+		t.Fatal(err)
+	}
+	want := evaluations(loadFormer(t, p.ca, p.a, p.sa, id))
+	check := func(what string) {
+		t.Helper()
+		onB := p.onB(id)
+		for side, got := range map[string]string{"a": evaluations(loadFormer(t, p.ca, p.a, p.sa, id)), "b": evaluations(loadFormer(t, p.cb, p.b, p.sb, onB))} {
+			if got != want {
+				t.Errorf("%s, on %s:\n%swant\n%s", what, side, got, want)
+			}
+		}
+	}
+	handOn := func(from, to storage.Storage, cf, ct context.Context, sf, st string) {
+		t.Helper()
+		set, err := changeset.Export(cf, from, sf, storage.Cursor{}, 1000)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := changeset.Import(ct, to, st, set); err != nil {
+			t.Fatal(err)
+		}
+	}
+	round := func() {
+		t.Helper()
+		handOn(p.a, p.b, p.ca, p.cb, p.sa, p.sb)
+		handOn(p.b, p.a, p.cb, p.ca, p.sb, p.sa)
+	}
+	round()
+	check("sent")
+	for _, raise := range []func() error{
+		func() error { pos := formerPos(720); _, err := p.b.Positions().RaiseFlag(p.cb, p.sb, &pos); return err },
+		func() error { return p.a.Positions().SetIndividuallyImported(p.ca, p.sa, id, true) },
+	} {
+		tick()
+		if err := raise(); err != nil {
+			t.Fatal(err)
+		}
+		round()
+		check("sent again with an edit")
+	}
+}
+
+// evaluations lists the figures of every source and cube of a.
+func evaluations(a *domain.PositionAnalysis) string {
+	var out strings.Builder
+	for _, s := range a.AllCheckerAnalyses {
+		fmt.Fprintf(&out, "%s:", s.AnalysisDepth)
+		for _, m := range s.Moves {
+			fmt.Fprintf(&out, " %s %s %.3f", m.AnalysisDepth, m.Move, m.Equity)
+		}
+		out.WriteByte('\n')
+	}
+	for _, d := range a.AllCubeAnalyses {
+		fmt.Fprintf(&out, "cube %s %.3f %.3f\n", d.AnalysisDepth, d.CubefulNoDoubleEquity, d.CubelessDoubleEquity)
+	}
+	return out.String()
 }
 
 // scenarioOldPeerThroughANewOne: a peer still at an earlier release writes wrong

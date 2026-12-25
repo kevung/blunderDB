@@ -75,7 +75,7 @@ func upgradePosition(ctx context.Context, s storage.Stores, scope string, id int
 		return raw, nil
 	}
 	var held *domain.PositionAnalysis
-	if id != 0 && p.Analysis != nil {
+	if id != 0 && p.Analysis != nil && former.Upgrades(p.SchemaVersion) {
 		var err error
 		if held, err = heldAnalysis(ctx, s, scope, id); err != nil {
 			return nil, err

@@ -88,6 +88,51 @@ func TestSettleComparesLikeWithLike(t *testing.T) {
 	}
 }
 
+// Two levels of XG give a trivial play the same figures: neither takes the
+// other's name, and no source nor cube goes.
+func TestSettleKeepsTwoLevels(t *testing.T) {
+	two := func() *domain.PositionAnalysis {
+		deep := plays("XG Roller+", []float64{1, 0.915}, []float64{0, 0.085}, "a", "b")
+		shallow := plays("XG Roller", []float64{1, 0.894}, []float64{0, 0.106}, "a", "b")
+		d, e := cube("XG", "XG Roller+", 1, 1.5), cube("XG", "XG Roller", 1, 1.5)
+		deep.DoublingCubeAnalysis, deep.AllCubeAnalyses = d, []domain.DoublingCubeAnalysis{*d, *e}
+		deep.AllCheckerAnalyses = []domain.CheckerSourceAnalysis{
+			{AnalysisEngine: "XG", AnalysisDepth: "XG Roller+", Moves: clone(deep).CheckerAnalysis.Moves},
+			{AnalysisEngine: "XG", AnalysisDepth: "XG Roller", Moves: shallow.CheckerAnalysis.Moves}}
+		return deep
+	}
+	want := text(t, two())
+	one := two()
+	one.AllCheckerAnalyses, one.AllCubeAnalyses = nil, nil
+	for name, held := range map[string]*domain.PositionAnalysis{"itself": two(), "one of them": one} {
+		if a := two(); Settle(position(), a, held) || text(t, a) != want {
+			t.Errorf("with %s: %s", name, text(t, a))
+		}
+	}
+	// The upgrade of an earlier one drops neither.
+	a := two()
+	Analysis(position(), a, Source{Version: unstamped})
+	if len(a.AllCheckerAnalyses) != 2 || len(a.AllCubeAnalyses) != 2 || a.AllCubeAnalyses[1].AnalysisDepth != "XG Roller" ||
+		a.AllCheckerAnalyses[1].AnalysisDepth != "XG Roller" || a.AllCheckerAnalyses[1].Moves[0].AnalysisDepth != "XG Roller" {
+		t.Errorf("upgraded into %s", text(t, a))
+	}
+}
+
+// A source comes under its later name when its every play does.
+func TestSettleNamesAWholeSource(t *testing.T) {
+	two := func(deep, shallow string) *domain.PositionAnalysis {
+		a := plays(deep, []float64{0.5, 0.436}, []float64{0, 0.064}, "a", "b")
+		a.AllCheckerAnalyses = []domain.CheckerSourceAnalysis{
+			{AnalysisEngine: "XG", AnalysisDepth: deep, Moves: clone(a).CheckerAnalysis.Moves},
+			{AnalysisEngine: "XG", AnalysisDepth: shallow, Moves: plays(shallow, []float64{0.48, 0.41}, []float64{0, 0.07}, "a", "b").CheckerAnalysis.Moves}}
+		return a
+	}
+	a, want := two("XG Roller", "Book"), two("XG Roller+", "XG Roller")
+	if !Settle(position(), a, want) || text(t, a) != text(t, want) {
+		t.Errorf("settled into %s, want %s", text(t, a), text(t, want))
+	}
+}
+
 // A different evaluation follows the ordinary rule: the later change stands.
 func TestSettleLeavesAnotherEvaluation(t *testing.T) {
 	other := withDouble("Book", 0.680)
