@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
 )
 
 const rollsXGID = "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10"
@@ -12,16 +12,16 @@ const rollsXGID = "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10"
 func TestGammonNetRolls(t *testing.T) {
 	ts := newTestServer(t)
 	zero := 0
-	var m gammonnet.RollMap
+	var m evalmap.RollMap
 	postDecode(t, ts, "/v1/gammonnet.rolls", rollsReq{XGID: rollsXGID, Ply: &zero}, &m)
-	if len(m.Rows) != gammonnet.NumRolls || m.Ply != 0 || !m.CubeAccess {
+	if len(m.Rows) != evalmap.NumRolls || m.Ply != 0 || !m.CubeAccess {
 		t.Fatalf("rolls = %+v", m)
 	}
 
 	// The replies to a play: the opponent rolls, with the cube still centred.
-	var replies gammonnet.RollMap
+	var replies evalmap.RollMap
 	postDecode(t, ts, "/v1/gammonnet.rolls", rollsReq{XGID: rollsXGID, Ply: &zero, Dice: &[2]int{3, 1}, Move: "8/5 6/5"}, &replies)
-	if len(replies.Rows) != gammonnet.NumRolls {
+	if len(replies.Rows) != evalmap.NumRolls {
 		t.Fatalf("replies = %+v", replies)
 	}
 
@@ -30,6 +30,7 @@ func TestGammonNetRolls(t *testing.T) {
 		"too deep":     {XGID: rollsXGID, Ply: &deep},
 		"illegal play": {XGID: rollsXGID, Ply: &zero, Dice: &[2]int{3, 1}, Move: "24/18"},
 		"move no dice": {XGID: rollsXGID, Ply: &zero, Move: "8/5 6/5"},
+		"pruned":       {XGID: rollsXGID, Ply: &zero, PruneK: &deep},
 		"no position":  {},
 	} {
 		r := post(t, ts, "/v1/gammonnet.rolls", req)
@@ -46,11 +47,11 @@ func TestGammonNetRolls(t *testing.T) {
 func TestGammonNetMaps_CachePerTenant(t *testing.T) {
 	zero := 0
 	for path, req := range map[string]any{
-		"/v1/gammonnet.rolls":    rollsReq{XGID: rollsXGID, Ply: &zero, PruneK: 5},
+		"/v1/gammonnet.rolls":    rollsReq{XGID: rollsXGID, Ply: &zero},
 		"/v1/gammonnet.scoreMap": scoreMapReq{XGID: "XGID=-b----E-C---eE---c-e----B-:0:0:1:31:6:4:0:9:10", MatchLength: 3, Ply: &zero},
 	} {
 		ts, srv := newTestServerAndHandler(t)
-		srv.maps = gammonnet.NewMapCache(gammonnet.DefaultMapCacheBytes)
+		srv.maps = evalmap.NewCache(evalmap.DefaultCacheBytes)
 		ask := func(tenant string) int {
 			t.Helper()
 			r := postAs(t, ts, tenant, path, req)

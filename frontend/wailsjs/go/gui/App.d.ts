@@ -8,7 +8,7 @@ import {race} from '../models';
 import {training} from '../models';
 import {jobs} from '../models';
 import {openingbook} from '../models';
-import {gammonnet} from '../models';
+import {evalmap} from '../models';
 import {analyst} from '../models';
 import {printsheet} from '../models';
 import {database} from '../models';
@@ -100,6 +100,8 @@ export function ElsewhereInGroups(arg1:domain.Position,arg2:number):Promise<gui.
 export function ElsewhereObjectInGroups(arg1:string,arg2:number):Promise<Array<gui.ElsewhereObjectGroup>>;
 
 export function EnsureBearoffTables():Promise<void>;
+
+export function EvaluateInstantly(arg1:domain.Position,arg2:number):Promise<gui.GammonNetEvalResult>;
 
 export function EvaluatePositionImmediate(arg1:domain.Position,arg2:number,arg3:number):Promise<gui.GammonNetEvalResult>;
 
@@ -215,7 +217,7 @@ export function PickTranscriptionVideo():Promise<string>;
 
 export function PlanTransferToGroup(arg1:number,arg2:Array<gui.TransferBatch>):Promise<gui.TransferPlan>;
 
-export function PrefetchRollMaps(arg1:domain.Position,arg2:Array<gammonnet.RollMapRow>,arg3:number,arg4:number,arg5:number,arg6:number):Promise<void>;
+export function PrefetchRollMaps(arg1:domain.Position,arg2:Array<evalmap.RollMapRow>,arg3:analyst.Settings,arg4:number,arg5:number):Promise<void>;
 
 export function QueueEngineBatchIn(arg1:number,arg2:analyst.Settings):Promise<void>;
 
@@ -271,8 +273,6 @@ export function StartEnginePlaysEvaluation(arg1:domain.Position,arg2:analyst.Set
 
 export function StartEngineStaleBatch(arg1:analyst.Settings):Promise<void>;
 
-export function StartEvaluationAtRest(arg1:domain.Position,arg2:number,arg3:number,arg4:number,arg5:number):Promise<void>;
-
 export function StartExportDatabase(arg1:domain.ExportOptions):Promise<number>;
 
 export function StartFolderWatch(arg1:string,arg2:number):Promise<gui.WatchStatus>;
@@ -289,7 +289,7 @@ export function StartPositionSheet(arg1:printsheet.PositionSource,arg2:printshee
 
 export function StartRefinedEvaluation(arg1:domain.Position,arg2:analyst.Settings,arg3:number):Promise<void>;
 
-export function StartRollMap(arg1:domain.Position,arg2:number,arg3:number,arg4:number):Promise<void>;
+export function StartRollMap(arg1:domain.Position,arg2:analyst.Settings,arg3:number):Promise<void>;
 
 export function StartRollout(arg1:gui.RolloutRequest):Promise<number>;
 
@@ -297,7 +297,7 @@ export function StartRolloutFiltered(arg1:string,arg2:rollout.Settings):Promise<
 
 export function StartRolloutIDs(arg1:Array<number>,arg2:rollout.Settings,arg3:number):Promise<number>;
 
-export function StartScoreMap(arg1:domain.Position,arg2:number,arg3:number,arg4:number,arg5:number):Promise<void>;
+export function StartScoreMap(arg1:domain.Position,arg2:number,arg3:analyst.Settings,arg4:number):Promise<void>;
 
 export function StartTournamentDisplay(arg1:gui.TournamentDisplayConfig):Promise<gui.TournamentDisplayStatus>;
 

@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 )
 
@@ -15,15 +15,16 @@ import (
 // analysis workers.
 
 type scoreMapReq struct {
-	// Engine may only be "gammonNet", which this route runs on.
-	Engine   gammonNetOnly    `json:"engine,omitempty"`
+	// Engine is an engine of this build, "Grebe", also the one of an absent name.
+	Engine   string           `json:"engine,omitempty"`
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
 	// MatchLength is odd, 3 to 15 (default 9).
 	MatchLength int `json:"matchLength"`
 	// Ply is 0 to 2 (default 2).
-	Ply    *int `json:"ply,omitempty"`
-	PruneK int  `json:"pruneK"`
+	Ply *int `json:"ply,omitempty"`
+	// PruneK is refused: no engine prunes.
+	PruneK *int `json:"pruneK,omitempty"`
 }
 
 func (s *Server) handleGammonNetScoreMap(w http.ResponseWriter, r *http.Request) {
@@ -38,9 +39,9 @@ func (s *Server) handleGammonNetScoreMap(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if req.MatchLength == 0 {
-		req.MatchLength = gammonnet.DefaultMapMatchLength
+		req.MatchLength = evalmap.DefaultMatchLength
 	}
-	if err := gammonnet.ValidateMapMatchLength(req.MatchLength); err != nil {
+	if err := evalmap.ValidateMatchLength(req.MatchLength); err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
 	}
@@ -48,12 +49,10 @@ func (s *Server) handleGammonNetScoreMap(w http.ResponseWriter, r *http.Request)
 	if req.Ply != nil {
 		ply = *req.Ply
 	}
-	if err := gammonnet.ValidateMapPly(ply); err != nil {
+	settings, err := evalmap.Request{Engine: req.Engine, Ply: ply, PruneK: req.PruneK}.Settings()
+	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
-	}
-	if req.PruneK <= 0 {
-		req.PruneK = 12
 	}
 
 	scope := scopeOf(r)
@@ -65,6 +64,6 @@ func (s *Server) handleGammonNetScoreMap(w http.ResponseWriter, r *http.Request)
 		writeStorageError(w, err)
 		return
 	}
-	m, err := s.maps.ScoreMap(r.Context(), scope, pos, met, req.MatchLength, ply, req.PruneK, s.analysisExec(r, scope, ply, req.PruneK), nil)
+	m, err := s.maps.ScoreMap(r.Context(), scope, pos, met, req.MatchLength, settings, s.analysisExec(r, scope, settings), nil)
 	writeMapResult(w, m, err)
 }

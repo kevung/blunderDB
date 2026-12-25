@@ -311,9 +311,9 @@ export namespace assistant {
 export namespace batch {
 	
 	export class Scope {
-	    matches?: number[];
-	    tournaments?: number[];
-	    positions?: number[];
+	    matches: number[];
+	    tournaments: number[];
+	    positions: number[];
 	    query?: string;
 	    cover?: string;
 	
@@ -373,6 +373,113 @@ export namespace capture {
 	        this.board = this.convertValues(source["board"], image.Rectangle);
 	        this.unread = source["unread"];
 	        this.doubts = this.convertValues(source["doubts"], Doubt);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
+export namespace compare {
+	
+	export class Bucket {
+	    compared: number;
+	    sameBest: number;
+	    costMean: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Bucket(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.compared = source["compared"];
+	        this.sameBest = source["sameBest"];
+	        this.costMean = source["costMean"];
+	    }
+	}
+	export class Disagreement {
+	    positionId: number;
+	    kind: string;
+	    phase: string;
+	    stored: string;
+	    computed: string;
+	    engine: string;
+	    cost: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Disagreement(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.positionId = source["positionId"];
+	        this.kind = source["kind"];
+	        this.phase = source["phase"];
+	        this.stored = source["stored"];
+	        this.computed = source["computed"];
+	        this.engine = source["engine"];
+	        this.cost = source["cost"];
+	    }
+	}
+	export class Report {
+	    engine: string;
+	    level: string;
+	    compared: number;
+	    refused: number;
+	    failed: number;
+	    sameBest: number;
+	    checkerCompared: number;
+	    checkerSameBest: number;
+	    cubeCompared: number;
+	    cubeSameBest: number;
+	    costMean: number;
+	    costP50: number;
+	    costP95: number;
+	    costMax: number;
+	    overThreshold: number;
+	    byPhase: Record<string, Bucket>;
+	    worst?: Disagreement[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Report(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.engine = source["engine"];
+	        this.level = source["level"];
+	        this.compared = source["compared"];
+	        this.refused = source["refused"];
+	        this.failed = source["failed"];
+	        this.sameBest = source["sameBest"];
+	        this.checkerCompared = source["checkerCompared"];
+	        this.checkerSameBest = source["checkerSameBest"];
+	        this.cubeCompared = source["cubeCompared"];
+	        this.cubeSameBest = source["cubeSameBest"];
+	        this.costMean = source["costMean"];
+	        this.costP50 = source["costP50"];
+	        this.costP95 = source["costP95"];
+	        this.costMax = source["costMax"];
+	        this.overThreshold = source["overThreshold"];
+	        this.byPhase = this.convertValues(source["byPhase"], Bucket, true);
+	        this.worst = this.convertValues(source["worst"], Disagreement);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -5084,107 +5191,7 @@ export namespace engine {
 
 }
 
-export namespace gammonnet {
-	
-	export class ComparisonDisagreement {
-	    positionId: number;
-	    kind: string;
-	    phase: string;
-	    stored: string;
-	    gammonNet: string;
-	    engine: string;
-	    cost: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new ComparisonDisagreement(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.positionId = source["positionId"];
-	        this.kind = source["kind"];
-	        this.phase = source["phase"];
-	        this.stored = source["stored"];
-	        this.gammonNet = source["gammonNet"];
-	        this.engine = source["engine"];
-	        this.cost = source["cost"];
-	    }
-	}
-	export class ComparisonBucket {
-	    compared: number;
-	    sameBest: number;
-	    costMean: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new ComparisonBucket(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.compared = source["compared"];
-	        this.sameBest = source["sameBest"];
-	        this.costMean = source["costMean"];
-	    }
-	}
-	export class AnalysisComparison {
-	    compared: number;
-	    refused: number;
-	    failed: number;
-	    sameBest: number;
-	    checkerCompared: number;
-	    checkerSameBest: number;
-	    cubeCompared: number;
-	    cubeSameBest: number;
-	    costMean: number;
-	    costP50: number;
-	    costP95: number;
-	    costMax: number;
-	    overThreshold: number;
-	    byPhase: Record<string, ComparisonBucket>;
-	    worst?: ComparisonDisagreement[];
-	
-	    static createFrom(source: any = {}) {
-	        return new AnalysisComparison(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.compared = source["compared"];
-	        this.refused = source["refused"];
-	        this.failed = source["failed"];
-	        this.sameBest = source["sameBest"];
-	        this.checkerCompared = source["checkerCompared"];
-	        this.checkerSameBest = source["checkerSameBest"];
-	        this.cubeCompared = source["cubeCompared"];
-	        this.cubeSameBest = source["cubeSameBest"];
-	        this.costMean = source["costMean"];
-	        this.costP50 = source["costP50"];
-	        this.costP95 = source["costP95"];
-	        this.costMax = source["costMax"];
-	        this.overThreshold = source["overThreshold"];
-	        this.byPhase = this.convertValues(source["byPhase"], ComparisonBucket, true);
-	        this.worst = this.convertValues(source["worst"], ComparisonDisagreement);
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
-	}
-	
+export namespace evalmap {
 	
 	export class RollMapRow {
 	    die1: number;

@@ -2,18 +2,17 @@ package database
 
 import (
 	"context"
-	"log/slog"
 	"runtime"
 	"sync"
 	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/compare"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // The desktop/CLI half of the comparison sweep; what a comparison IS lives in
-// engine/gammonnet/compare.go so every mode counts alike. It writes nothing:
+// engine/compare so every mode counts alike. It writes nothing:
 // ADR-0013 protects an imported analysis unconditionally.
 
 // positionIDsWithForeignAnalysis lists the positions carrying an analysis
@@ -51,34 +50,37 @@ func (d *Database) CountPositionsWithForeignAnalysis() (int, error) {
 	return len(ids), nil
 }
 
-// CompareWithGammonNet runs gammonNet over every position carrying an analysis
-// somebody else wrote, and reports where the two disagree and what the
-// disagreement costs on the stored analysis's own scale.
-//
-// limit caps how many positions are looked at (0 = all): a comparison is a
-// sample question. Same parallelism and cancellation contract as the analysis
-// batch; a cancelled run reports what it compared.
 // compareTokenTaken, when set by a test, runs once a comparison worker holds
 // the token for its i-th position and before it searches: the instant a
 // claim must land to catch the search itself.
 var compareTokenTaken func(i int64)
 
-func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candidates, jobs, limit int, onProgress func(done, total int)) (gammonnet.AnalysisComparison, error) {
+// CompareWithImported runs the engine of settings over every position carrying an
+// analysis somebody else wrote, and reports where the two disagree and what the
+// disagreement costs on the stored analysis's own scale.
+//
+// limit caps how many positions are looked at (0 = all): a comparison is a
+// sample question. Same parallelism and cancellation contract as the analysis
+// batch; a cancelled run reports what it compared.
+func (d *Database) CompareWithImported(ctx context.Context, settings analyst.Settings, jobs, limit int, onProgress func(done, total int)) (compare.Report, error) {
+	if _, _, err := settings.Resolve(); err != nil {
+		return compare.Report{}, err
+	}
 	ids, err := d.positionIDsWithForeignAnalysis()
 	if err != nil {
-		return gammonnet.AnalysisComparison{}, err
+		return compare.Report{}, err
 	}
 	if limit > 0 && limit < len(ids) {
 		ids = ids[:limit]
 	}
 	total := len(ids)
 	if total == 0 {
-		return gammonnet.Aggregate(nil), ctx.Err()
+		return compare.Aggregate(settings, nil), ctx.Err()
 	}
 
 	loaded, err := d.LoadPositionsByIDs(ids)
 	if err != nil {
-		return gammonnet.AnalysisComparison{}, err
+		return compare.Report{}, err
 	}
 	positionsByID := make(map[int64]*Position, len(loaded))
 	for i := range loaded {
@@ -99,22 +101,23 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 	}
 
 	var next atomic.Int64
-	results := make(chan gammonnet.ComparisonSample, jobs)
+	var failed atomic.Pointer[error]
+	results := make(chan compare.Sample, jobs)
 	var wg sync.WaitGroup
 	wg.Add(jobs)
 	for w := 0; w < jobs; w++ {
 		go func() {
 			defer wg.Done()
 			// A comparison is background work like the analysis batch: its
-			// searcher parks behind a visible computation's claim and its
+			// evaluator parks behind a visible computation's claim and its
 			// positions take background tokens, so the claim gets its cores
 			// and the parked batch resumes without waiting for a comparison.
-			searcher, unbind, err := newYieldingBatchSearcher(ctx, ply, pruneK)
+			ev, err := settings.NewEvaluator(analyst.Budget{Yields: true})
 			if err != nil {
-				slog.Warn("gammonnet comparison: building the shared searcher failed; this worker falls back to one per position", "error", err)
-			} else {
-				defer unbind()
+				failed.CompareAndSwap(nil, &err)
+				return
 			}
+			defer ev.Bind(ctx)()
 			for {
 				if ctx.Err() != nil {
 					return
@@ -131,14 +134,7 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 				if compareTokenTaken != nil {
 					compareTokenTaken(i)
 				}
-				own, ownUnbind := searcher, func() {}
-				if own == nil {
-					if s, u, err := newYieldingBatchSearcher(ctx, ply, pruneK); err == nil {
-						own, ownUnbind = s, u
-					}
-				}
-				sample := gammonnet.CompareOne(positionsByID[id], storedByID[id], id, own, ply, pruneK, candidates)
-				ownUnbind()
+				sample := compare.One(ev, settings, positionsByID[id], storedByID[id], id)
 				release()
 				if sample.Canceled() {
 					return
@@ -152,25 +148,16 @@ func (d *Database) CompareWithGammonNet(ctx context.Context, ply, pruneK, candid
 		close(results)
 	}()
 
-	samples := make([]gammonnet.ComparisonSample, 0, total)
+	samples := make([]compare.Sample, 0, total)
 	for res := range results {
 		samples = append(samples, res)
 		if onProgress != nil {
 			onProgress(len(samples), total)
 		}
 	}
-	return gammonnet.Aggregate(samples), ctx.Err()
-}
-
-// newYieldingBatchSearcher is a batch searcher bound to ctx that parks behind
-// a visible computation's claim on the process budget (Cores.Claim); unbind
-// releases the binding.
-func newYieldingBatchSearcher(ctx context.Context, ply, pruneK int) (searcher *gammonnet.Searcher, unbind func(), err error) {
-	searcher, err = gammonnet.NewBatchSearcher(ply, pruneK)
-	if err != nil {
-		return nil, nil, err
+	err = ctx.Err()
+	if f := failed.Load(); f != nil {
+		err = *f
 	}
-	unbind = searcher.BindContext(ctx)
-	searcher.YieldsTo(cores.Process())
-	return searcher, unbind, nil
+	return compare.Aggregate(settings, samples), err
 }

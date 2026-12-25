@@ -166,9 +166,8 @@ func (d *Database) ApplyTranscriptionGesture(id int64, g transcript.Gesture) (*T
 // transcription depth, 0 to 2) without pruning, as the daemon's
 // transcriptions.candidates ranks them. It never waits for a core a batch holds (rankTranscribedPlays). Writes nothing.
 //
-// The library is held only while the draft is read: beyond 0 ply a bear-off can
-// fill an exact table for seconds, which a gesture waiting for the write lock would
-// sit through. The next gesture, or the next call, ends the ranking instead, and
+// The library is held only while the draft is read: a gesture waiting for the
+// write lock would sit through a deep ranking. The next gesture, or the next call, ends the ranking instead, and
 // the overtaken call returns an error analyst.IsCanceled recognises.
 func (d *Database) TranscriptionCandidates(id int64, ply int) (*transcription.Candidates, error) {
 	return d.transcriptionCandidates(id, ply, rankTranscribedPlays)

@@ -15,6 +15,7 @@ import (
 	"github.com/adrg/xdg"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/reach"
@@ -465,12 +466,12 @@ func clampGammonNetPruneK(k int) int {
 }
 
 // clampMapMatchLength keeps n among the lengths the maps offer
-// (gammonnet.CubeMatrixLengths); anything else is the default.
+// (evalmap.MatchLengths); anything else is the default.
 func clampMapMatchLength(n int) int {
-	if slices.Contains(gammonnet.CubeMatrixLengths, n) {
+	if slices.Contains(evalmap.MatchLengths, n) {
 		return n
 	}
-	return gammonnet.DefaultMapMatchLength
+	return evalmap.DefaultMatchLength
 }
 
 // clampGammonNetCandidates clamps n, 0 meaning the default.
@@ -503,7 +504,7 @@ func NewConfig() *Config {
 		// accessors report DefaultGammonNetPly for a nil pointer.
 		GammonNetPruneK:     DefaultGammonNetPruneK,
 		GammonNetCandidates: DefaultGammonNetCandidates,
-		MapMatchLength:      gammonnet.DefaultMapMatchLength,
+		MapMatchLength:      evalmap.DefaultMatchLength,
 	}
 }
 
@@ -1116,14 +1117,14 @@ func (c *Config) GetAnalysisSettings() analyst.Settings {
 }
 
 // engineNotChosen is the engine name saved beside a depth of gammonNet's that
-// serves the maps alone: no engine was chosen. A version without it reads an
+// chose none: earlier versions gave the maps that depth. A version without it reads an
 // engine it does not have.
 const engineNotChosen = "default"
 
 // engineSettings reads a saved choice. ply is gammonNet's saved depth, nil when
 // none was: without an engine name it is a choice of depth, the only form
-// earlier versions wrote; beside one, it is the depth of the maps and chooses
-// nothing. An engine or a level this build does not have counts as not chosen: a
+// earlier versions wrote; beside one, it was the depth of their maps and
+// chooses nothing. An engine or a level this build does not have counts as not chosen: a
 // config is shared by several versions.
 func (c *Config) engineSettings(engine, level string, ply *int, batch bool) analyst.Settings {
 	n := c.GetGammonNetCandidates()
@@ -1169,9 +1170,8 @@ func (c *Config) SaveAnalysisEngine(engine, level string) error {
 }
 
 // GetGammonNetDisplayPly returns gammonNet's persisted display depth (clamped;
-// defaults to 2-ply when unset): the maps' whatever engine displays, and the
-// live evaluation's when gammonNet does. Never written to a Position's
-// Analysis row.
+// defaults to 2-ply when unset): a choice of level when no engine
+// was chosen (engineSettings), nothing beside one.
 func (c *Config) GetGammonNetDisplayPly() int {
 	if c.GammonNetDisplayPly == nil {
 		return DefaultGammonNetPly

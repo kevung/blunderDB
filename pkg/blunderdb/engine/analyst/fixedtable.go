@@ -26,6 +26,24 @@ type PlayRanker interface {
 	RankPlays(pos domain.Position, met *engine.MET, s Settings) ([]domain.CheckerMove, error)
 }
 
+// RollValuer is an evaluator that values one roll, for a map of the 21.
+type RollValuer interface {
+	// ValueRoll is the best play of pos, whose dice are set, as Evaluate ranks
+	// it, or the dance that Evaluate leaves out.
+	ValueRoll(pos domain.Position, met *engine.MET, s Settings) (Roll, error)
+}
+
+// Roll is what a roll is worth to the player who makes it.
+type Roll struct {
+	// Move is the best play, "" when the roll dances.
+	Move   string
+	Dance  bool
+	Equity float64
+	// MarketLost: after it, the opponent would pass a double. nil when the
+	// player has no cube to turn.
+	MarketLost *bool
+}
+
 // UsesLibraryTable reports whether an engine of this build values a match score
 // with the library's table: without one, choosing another than the built-in
 // table would change no number.
@@ -64,4 +82,12 @@ func (f fixedTable) RankPlays(pos domain.Position, _ *engine.MET, s Settings) ([
 func (f fixedTable) PreRoll(pos domain.Position, met *engine.MET, s Settings) (Verdict, error) {
 	pos.Dice = [2]int{}
 	return f.Evaluate(pos, met, s)
+}
+
+func (f fixedTable) ValueRoll(pos domain.Position, _ *engine.MET, s Settings) (Roll, error) {
+	r, ok := f.Evaluator.(RollValuer)
+	if !ok {
+		return Roll{}, fmt.Errorf("%s values no roll on its own", s.Engine)
+	}
+	return r.ValueRoll(pos, nil, s)
 }

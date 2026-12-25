@@ -22,9 +22,14 @@ const MaxCandidatePly = 2
 
 // CandidateSettings is the ranking at ply, a depth out of range brought back into
 // it. 0 ply is the engine's instant level: one evaluation a play, no search.
+//
+// No exact bear-off table answers: a session meets a new score, and so a new table,
+// at every game, and one takes seconds to fill between two keystrokes.
 func CandidateSettings(ply int) (analyst.Settings, error) {
 	ply = min(max(ply, 0), MaxCandidatePly)
-	return analyst.Choice{Ply: &ply}.Choose()
+	s, err := analyst.Choice{Ply: &ply}.Choose()
+	s.Searched = true
+	return s, err
 }
 
 // RankPlays ranks every legal play of pos on ev, an evaluator made for s. Beyond

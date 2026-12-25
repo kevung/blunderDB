@@ -146,20 +146,3 @@ func TestTranscriptionCandidates_HoldNoGestureUp(t *testing.T) {
 		}
 	}
 }
-
-// The engine itself lets go while it fills an exact bear-off table.
-func TestRankTranscribedPlays_EndsInsideATable(t *testing.T) {
-	pos := domain.InitializePosition()
-	pos.Board = domain.Board{Bearoff: [2]int{9, 9}}
-	for p := 4; p <= 6; p++ {
-		pos.Board.Points[p] = domain.Point{Checkers: 2, Color: domain.Black}
-		pos.Board.Points[25-p] = domain.Point{Checkers: 2, Color: domain.White}
-	}
-	pos.PlayerOnRoll, pos.Dice, pos.Score = domain.Black, [2]int{2, 1}, [2]int{7, 6}
-	// The whole ranking takes seconds.
-	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
-	defer cancel()
-	if _, err := rankTranscribedPlays(ctx, pos, nil, 1); !analyst.IsCanceled(err) {
-		t.Errorf("a ranking canceled inside a table returned %v", err)
-	}
-}

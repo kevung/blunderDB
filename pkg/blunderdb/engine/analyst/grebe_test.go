@@ -648,3 +648,47 @@ func TestRaceOfGrebe(t *testing.T) {
 		}
 	}
 }
+
+// Settings.Searched reaches every question a caller may ask: the exact table no
+// longer answers, neither the plays nor the cube nor one roll.
+func TestSearchedSettingsLeaveTheExactTable(t *testing.T) {
+	pos, err := domain.DecodeXGID("XGID=-BBAA---------------aabb--:0:0:1:00:2:3:0:7:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rolled := pos
+	rolled.Dice = [2]int{2, 1}
+	exact := analyst.Settings{Engine: "Grebe", Level: "Smart"}
+	searched := exact
+	searched.Searched = true
+	ev, err := exact.NewEvaluator(analyst.Budget{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ask := func(s analyst.Settings) (out [4]float64) {
+		t.Helper()
+		cube, err := ev.Evaluate(pos, nil, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plays, err := ev.Evaluate(rolled, nil, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		named, err := ev.EvaluatePlays(rolled, nil, s, []string{plays.Moves[0].Move})
+		if err != nil {
+			t.Fatal(err)
+		}
+		roll, err := ev.(analyst.RollValuer).ValueRoll(rolled, nil, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return [4]float64{cube.Cube.CubefulNoDoubleEquity, plays.Moves[0].Equity, named[0].Equity, roll.Equity}
+	}
+	from, by := ask(exact), ask(searched)
+	for i, what := range []string{"cube", "plays", "named plays", "roll"} {
+		if from[i] == by[i] {
+			t.Errorf("%s: %v from the table and by the search alike", what, from[i])
+		}
+	}
+}

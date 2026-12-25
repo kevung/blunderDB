@@ -50,7 +50,7 @@ type GammonNetEvalResult struct {
 	// says that a deeper one follows (StartRefinedEvaluation).
 	Level       string `json:"level,omitempty"`
 	Provisional bool   `json:"provisional,omitempty"`
-	// Tag echoes StartEvaluationAtRest's tag, so the panel drops the answer
+	// Tag echoes StartEngineEvaluation's tag, so the panel drops the answer
 	// of a search a newer gesture superseded.
 	Tag int `json:"tag,omitempty"`
 	// Partial: Moves holds only the plays StartEnginePlaysEvaluation was
@@ -136,34 +136,31 @@ func tableOf(label string, metID int64) int64 {
 	return id
 }
 
-// StartEvaluationAtRest runs the display-depth search in the background,
-// cancelling any in flight. Emits "gammonnet-eval:done" (GammonNetEvalResult),
-// "gammonnet-eval:cancelled" when superseded, or "gammonnet-eval:error",
-// each carrying tag: a "done" can land after the gesture that superseded it.
-func (a *App) StartEvaluationAtRest(pos domain.Position, ply, pruneK, candidates, tag int) {
-	// gammonNet's own depths, no choice of the user: chosenSettings refuses a
-	// retired engine.
-	a.startEvaluation(pos, analyst.AtPly(ply, pruneK, candidates), nil, tag)
+// EvaluateInstantly is the default engine's instant answer on pos, synchronous:
+// it takes no slot, so a map refining on screen goes on.
+func (a *App) EvaluateInstantly(pos domain.Position, candidates int) (GammonNetEvalResult, error) {
+	instant := 0
+	s, err := analyst.Choice{Ply: &instant, Candidates: candidates}.Choose()
+	if err != nil {
+		return GammonNetEvalResult{}, err
+	}
+	return a.evaluateLive(context.Background(), pos, s)
 }
 
-// StartEngineEvaluation is StartEvaluationAtRest on a chosen engine: same slot,
-// same events. An engine or a level this build does not have ends in
+// StartEngineEvaluation evaluates pos at the level of settings in the background,
+// cancelling any search in flight. Emits "gammonnet-eval:done"
+// (GammonNetEvalResult), "gammonnet-eval:cancelled" when superseded, or
+// "gammonnet-eval:error", each carrying tag: a "done" can land after the gesture
+// that superseded it. An engine or a level this build does not have ends in
 // "gammonnet-eval:error".
 func (a *App) StartEngineEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
-	s, err := chosenSettings(settings, false)
-	a.startEvaluation(pos, s, err, tag)
-}
-
-// startEvaluation evaluates pos with s as it stands, or ends in invalid, what
-// refused the settings.
-func (a *App) startEvaluation(pos domain.Position, s analyst.Settings, invalid error, tag int) {
 	ctx, end := a.beginEvaluationAtRest()
 
 	go func() {
 		defer recoverBackground(a.ctx, "evaluation at rest")
 		defer end()
 		var result GammonNetEvalResult
-		err := invalid
+		s, err := chosenSettings(settings, false)
 		if err == nil {
 			result, err = a.evaluateLive(ctx, pos, s)
 		}

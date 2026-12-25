@@ -8,7 +8,8 @@ import {database} from '../models';
 import {document} from '../models';
 import {transcript} from '../models';
 import {sqlite} from '../models';
-import {gammonnet} from '../models';
+import {analyst} from '../models';
+import {compare} from '../models';
 import {storage} from '../models';
 import {domain} from '../models';
 import {race} from '../models';
@@ -132,7 +133,7 @@ export function CommitImportDatabase(arg1:string):Promise<Record<string, any>>;
 
 export function CommitImportDatabaseCapped(arg1:string,arg2:number):Promise<Record<string, any>>;
 
-export function CompareWithGammonNet(arg1:context.Context,arg2:number,arg3:number,arg4:number,arg5:number,arg6:number,arg7:any):Promise<gammonnet.AnalysisComparison>;
+export function CompareWithImported(arg1:context.Context,arg2:analyst.Settings,arg3:number,arg4:number,arg5:any):Promise<compare.Report>;
 
 export function ComputeCategoryStats(arg1:database.StatsFilter,arg2:string):Promise<storage.CategoryStats>;
 

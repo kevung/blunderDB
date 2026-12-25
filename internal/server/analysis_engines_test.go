@@ -108,11 +108,16 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + pos + `,"engine":"Grebe","pruneK":12}`, 400, "no pruning width"},
 		{"evaluate", `{` + pos + `,"level":"-2-ply"}`, 400, "no level"},
 		{"sweepStale", `{"library":true,"engine":"Grebe","ply":3}`, 400, "1-ply (Quick), 2-ply (Smart)"},
-		{"compare", `{"engine":"Grebe"}`, 400, "gammonNet only"},
-		{"compare", `{"engine":"gammonnet"}`, 200, ""},
-		{"cubeMatrix", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
-		{"rolls", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
-		{"scoreMap", `{` + pos + `,"engine":"Grebe"}`, 400, "gammonNet only"},
+		{"compare", `{"engine":"Grebe"}`, 200, `"engine":"Grebe","level":"Smart"`},
+		{"compare", `{"level":"0-ply"}`, 200, `"level":"Instant"`},
+		{"compare", `{"engine":"gammonNet"}`, 400, "Grebe makes the new ones"},
+		{"compare", `{"pruneK":12}`, 400, "no pruning width"},
+		{"cubeMatrix", `{` + pos + `,"engine":"Grebe","ply":0}`, 200, `"level":"0-ply (Instant)"`},
+		{"cubeMatrix", `{` + pos + `,"engine":"gammonNet"}`, 400, "Grebe makes the new ones"},
+		{"rolls", `{` + pos + `,"engine":"Grebe","ply":0}`, 200, `"level":"0-ply (Instant)"`},
+		{"rolls", `{` + pos + `,"engine":"gammonNet"}`, 400, "Grebe makes the new ones"},
+		{"scoreMap", `{` + pos + `,"engine":"Grebe","ply":0}`, 200, `"level":"0-ply (Instant)"`},
+		{"scoreMap", `{` + pos + `,"engine":"gammonNet"}`, 400, "Grebe makes the new ones"},
 	} {
 		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || !strings.Contains(out, tc.want) {
 			t.Errorf("%s %s: %d %s; want %d with %q", tc.path, tc.body, code, out, tc.code, tc.want)

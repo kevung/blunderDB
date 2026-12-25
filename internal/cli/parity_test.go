@@ -639,7 +639,7 @@ var databaseParity = map[string]parityEntry{
 	"PendingImportFiles":                {CLI: "import", Server: "/v1/imports.batch", Why: whyBatchIsTheImport},
 	"ImportJournal":                     {CLI: "import", Server: "/v1/imports.files"},
 	"ImportReport":                      {CLI: "list", Server: "/v1/imports.report"},
-	"CompareWithGammonNet":              {CLI: "analyze", Server: "/v1/gammonnet.compare"},
+	"CompareWithImported":               {CLI: "analyze", Server: "/v1/gammonnet.compare"},
 	"CountPositionsWithForeignAnalysis": {CLI: "analyze", Server: "/v1/gammonnet.compare"},
 	"ListImportBatches":                 {CLI: "list", Server: "/v1/imports.list"},
 	"SetAnkiCardSuspended":              {CLI: "anki card", Server: "/v1/anki.suspendCard"},

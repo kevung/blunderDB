@@ -159,3 +159,35 @@ func gameOver(b *domain.Board) bool {
 	}
 	return left[0] == 0 || left[1] == 0
 }
+
+// The typing aid never fills an exact bear-off table, which takes seconds at each
+// new score: beyond 0 ply its plays are searched, where another ranking reads one.
+func TestCandidateSettingsFillNoTable(t *testing.T) {
+	pos, err := domain.DecodeXGID("XGID=-BBAA---------------aabb--:0:0:1:21:2:3:0:7:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for ply := 1; ply <= MaxCandidatePly; ply++ {
+		s, err := CandidateSettings(ply)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ev, err := s.NewEvaluator(analyst.Budget{Cores: cores.New(1)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		best := func(s analyst.Settings) float64 {
+			t.Helper()
+			moves, err := RankPlays(t.Context(), ev, pos, nil, s)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return moves[0].Equity
+		}
+		exact := s
+		exact.Searched = false
+		if got := best(s); got == best(exact) {
+			t.Errorf("%d-ply: %v is the exact table's", ply, got)
+		}
+	}
+}

@@ -8,13 +8,11 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
-	"strings"
 	"sync/atomic"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -55,23 +53,6 @@ type gammonnetAnalyzeReq struct {
 	// "cover" is "missing" (the default) or "other" on analyzeMissing, and is
 	// always "stale" on sweepStale.
 	batch.Scope
-}
-
-// gammonNetOnly is the "engine" a request may name on a route that runs on
-// gammonNet alone: any other name is an invalid body, never ignored.
-type gammonNetOnly string
-
-// UnmarshalJSON implements json.Unmarshaler.
-func (e *gammonNetOnly) UnmarshalJSON(b []byte) error {
-	var name string
-	if err := json.Unmarshal(b, &name); err != nil {
-		return err
-	}
-	if name != "" && !strings.EqualFold(name, gammonnet.Identity.Name) {
-		return fmt.Errorf("this route runs on %s only, not on %q", gammonnet.Identity.Name, name)
-	}
-	*e = gammonNetOnly(name)
-	return nil
 }
 
 func (s *Server) gammonnetRoutes() []route {

@@ -1472,13 +1472,13 @@ beside it.
 ```
 
 **Options:**
-- `--engine` - `Grebe` (default) or `gammonNet`; without it, what only gammonNet
-  has chooses gammonNet: `--ply`, `--prune-k`, a `--level` of `0-ply`, `3-ply` or
-  `4-ply`, `--compare` and `--rollout`
+- `--engine` - `Grebe`, the default, for the analysis, `--compare` and
+  `--rollout`
 - `--level` - Level of the engine: `1-ply` (Quick) or `2-ply` (Smart, the default)
   for Grebe
-- `--ply` - gammonNet's search depth (default: 2, the canonical parameter)
-- `--prune-k` - gammonNet's pruning width (default: 12, the canonical parameter)
+- `--ply` - The level as a depth, in place of `--level`: 1 or 2, and 0 with
+  `--compare`
+- `--prune-k` - Refused: no engine prunes
 - `--candidates` - Candidate moves kept per checker decision (default: 10)
 - `--jobs` - Positions analysed in parallel (default: the number of CPUs)
 - `--stale` - Re-analyse positions whose analysis by the engine is outdated,
@@ -2475,7 +2475,6 @@ Kazaross-XG2, whatever table is current, and says how many positions
 that concerns; it declines a match all but decided. gammonNet makes no
 analysis any more: those it wrote stay, and Grebe takes the first place
 over them when --others analyses their positions.
---compare stays on gammonNet, alone in reading --prune-k.
 
 --match, --tournament, --position or --query, one of them, restricts
 the sweep, --stale included, to the positions of matches, of the
@@ -2503,7 +2502,7 @@ whatever --jobs says. Use --jobs 1 to leave the machine free.
 
 --compare answers a different question and WRITES NOTHING: on the
 positions carrying an analysis somebody else wrote (XG, GNUbg,
-BGBlitz), how often does gammonNet name the same best move or the
+BGBlitz), how often does the engine name the same best move or the
 same cube action, and what would following it have cost on the
 imported analysis's own scale? The answer is broken down by game
 phase, which is what says where the disagreements sit. Use --limit
@@ -2531,17 +2530,17 @@ Options:
   -candidates int
     	Candidate moves kept per checker decision (default 10)
   -compare
-    	Compare gammonNet against the imported analyses instead of writing anything
+    	Compare the engine with the imported analyses instead of writing anything
   -db string
     	Path to the database file (required)
   -engine string
-    	Analysis engine: Grebe (default Grebe; --compare runs on gammonNet)
+    	Analysis engine: Grebe (default Grebe)
   -format string
     	Output format: text or json (default "text")
   -jobs int
     	Positions analysed in parallel (one CPU each) (default: the number of CPUs)
   -level string
-    	Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default); with --compare, gammonNet's depth
+    	Level of the engine: 1-ply (Quick) or 2-ply (Smart, the default)
   -limit int
     	With --compare: stop after this many positions (0 = all)
   -match string
@@ -2549,11 +2548,11 @@ Options:
   -others
     	Also analyse the positions another source analysed and the engine did not; its analysis stays
   -ply int
-    	Depth of the level, in place of --level; with --compare, gammonNet's search depth (default 2)
+    	Depth of the level, in place of --level (default 2)
   -position string
     	Restrict the sweep to these positions, comma-separated ids
   -prune-k int
-    	With --compare only: gammonNet's pruning width (default 12)
+    	Refused: no engine prunes (default 12)
   -query string
     	Restrict the sweep, or --rollout, to the positions this search finds, in the search query language (see search --query-help); absent, every position
   -rollout string
@@ -3385,13 +3384,13 @@ Options:
   -format string
     	Output format: text, json (default "text")
   -jobs int
-    	Parallel searches (0 = one per core)
+    	Decisions searched at once (0 = automatic)
   -match-length int
     	Match length the grid spans (1-25) (default 7)
   -ply int
-    	Search depth for every cell (0 or 2) (default 2)
+    	Search depth for every cell (0-2) (default 2)
   -prune-k int
-    	Candidate moves kept by the prune network (default 12)
+    	Refused: no engine prunes
 
 Examples:
   blunderdb cubematrix 'XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:7:10'
@@ -5394,23 +5393,22 @@ best play, the equity after it, and whether it loses the market (after
 it, a double would be passed). The market is shown only when the player
 may double. The dice of the position are ignored.
 
-The roll-weighted average, cube not turned, is a search one ply deeper
-with the same settings: the position's 1- or 2-ply equity at --ply 0
-or 1; at --ply 2, a 3-ply search with the 2-ply filters, which is not
-the engine's published 3-ply. With --roll and --move, the position is
-first played and the table lists the opponent's replies.
+The roll-weighted average is what the position is worth before the roll,
+cube not turned: close to the no double of its cube decision, which is
+searched on its own. With --roll and --move, the position is first
+played and the table lists the opponent's replies.
 
 Options:
   -format string
     	Output format: text, json (default "text")
   -jobs int
-    	Parallel searches (0 = one per core)
+    	Decisions searched at once (0 = automatic)
   -move string
     	With --roll: the play made (any legal one; empty for a dance)
   -ply int
     	Search depth for every roll (0-2) (default 2)
   -prune-k int
-    	Candidate moves kept by the prune network (default 12)
+    	Refused: no engine prunes
   -roll string
     	Play this roll first (e.g. 31) and show the opponent's replies
 
@@ -5437,13 +5435,13 @@ Options:
   -format string
     	Output format: text, json (default "text")
   -jobs int
-    	Parallel searches (0 = one per core)
+    	Decisions searched at once (0 = automatic)
   -match-length int
     	Match length the grid spans (odd, 3-15) (default 9)
   -ply int
     	Search depth for every cell (0-2) (default 2)
   -prune-k int
-    	Candidate moves kept by the prune network (default 12)
+    	Refused: no engine prunes
 
 Examples:
   blunderdb scoremap 'XGID=-b----E-C---eE---c-e----B-:0:0:1:31:6:4:0:9:10'

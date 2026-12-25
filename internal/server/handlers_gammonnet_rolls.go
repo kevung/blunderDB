@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"sync/atomic"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/evalmap"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 )
 
@@ -18,13 +20,14 @@ import (
 // in line. Each roll is a unit of the shared analysis workers.
 
 type rollsReq struct {
-	// Engine may only be "gammonNet", which this route runs on.
-	Engine   gammonNetOnly    `json:"engine,omitempty"`
+	// Engine is an engine of this build, "Grebe", also the one of an absent name.
+	Engine   string           `json:"engine,omitempty"`
 	Position *domain.Position `json:"position,omitempty"`
 	XGID     string           `json:"xgid,omitempty"`
 	// Ply is 0 to 2 (default 2).
-	Ply    *int `json:"ply,omitempty"`
-	PruneK int  `json:"pruneK"`
+	Ply *int `json:"ply,omitempty"`
+	// PruneK is refused: no engine prunes.
+	PruneK *int `json:"pruneK,omitempty"`
 	// Dice and Move, when Dice is set, play the position first: the answer is
 	// then the opponent's replies to that play. Move is any legal play's
 	// notation, empty for a roll that dances.
@@ -47,15 +50,13 @@ func (s *Server) handleGammonNetRolls(w http.ResponseWriter, r *http.Request) {
 	if req.Ply != nil {
 		ply = *req.Ply
 	}
-	if err := gammonnet.ValidateMapPly(ply); err != nil {
+	settings, err := evalmap.Request{Engine: req.Engine, Ply: ply, PruneK: req.PruneK}.Settings()
+	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
 	}
-	if req.PruneK <= 0 {
-		req.PruneK = 12
-	}
 	if req.Dice != nil {
-		if pos, err = gammonnet.PositionAfterPlay(pos, req.Dice[0], req.Dice[1], req.Move); err != nil {
+		if pos, err = evalmap.PositionAfterPlay(pos, req.Dice[0], req.Dice[1], req.Move); err != nil {
 			writeErrorCode(w, CodeInvalid, err.Error())
 			return
 		}
@@ -73,22 +74,35 @@ func (s *Server) handleGammonNetRolls(w http.ResponseWriter, r *http.Request) {
 		writeStorageError(w, err)
 		return
 	}
-	m, err := s.maps.RollMap(r.Context(), scope, pos, met, ply, req.PruneK, s.analysisExec(r, scope, ply, req.PruneK), nil)
+	m, err := s.maps.RollMap(r.Context(), scope, pos, met, settings, s.analysisExec(r, scope, settings), nil)
 	writeMapResult(w, m, err)
 }
 
 // analysisExec runs a map's cells as units of the shared analysis workers,
 // charged to the tenant. A map is one answer: it is finished and charged even
 // if the tenant's time runs out midway.
-func (s *Server) analysisExec(r *http.Request, scope string, ply, pruneK int) gammonnet.CellExec {
+func (s *Server) analysisExec(r *http.Request, scope string, settings analyst.Settings) evalmap.CellExec {
 	charge := s.quota.spender(scope)
-	return func(n int, cell func(int, *gammonnet.Searcher)) error {
-		return s.analysis.each(r.Context(), scope, n, func(d time.Duration) bool {
+	return func(n int, cell func(int, analyst.Evaluator)) error {
+		var failed atomic.Pointer[error]
+		err := s.analysis.each(r.Context(), scope, n, func(d time.Duration) bool {
 			charge(d)
 			return true
 		}, func(i int, get searcherFor) {
-			cell(i, get.searcher(ply, pruneK))
+			ev := get.evaluator(settings)
+			if ev == nil {
+				// The worker could not build one: this says why.
+				if _, err := settings.NewEvaluator(analyst.Budget{}); err != nil {
+					failed.CompareAndSwap(nil, &err)
+				}
+				return
+			}
+			cell(i, ev)
 		})
+		if f := failed.Load(); err == nil && f != nil {
+			return *f
+		}
+		return err
 	}
 }
 
