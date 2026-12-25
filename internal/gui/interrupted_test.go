@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -132,6 +133,21 @@ func importInto(t *testing.T, db *database.Database, file string) {
 	}
 }
 
+// importShort imports a match of a few decisions that starts with dice: a whole
+// match takes the race detector a minute.
+func importShort(t *testing.T, db *database.Database, dice int) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "short.mat")
+	text := fmt.Sprintf(" 3 point match\n\n Game 1\n Ann : 0                  Bob : 0\n"+
+		"  1) %d: 24/20 24/22          42: 8/4 6/4\n  2) 65: 13/7 13/8          61: 13/7 8/7\n      Wins 1 point\n", dice)
+	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ImportGnuBGMatch(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func allIDs(t *testing.T, db *database.Database) []int64 {
 	t.Helper()
 	ids, err := db.ListPositionIDs(0, 0)
@@ -146,14 +162,14 @@ func allIDs(t *testing.T, db *database.Database) []int64 {
 // not it has grown since. The library itself, grown, still is.
 func TestInterruptedAnalysisStaysWithItsLibrary(t *testing.T) {
 	analysttest.Register(t, &analysttest.Fake{})
-	const first, second, other = "gnubg_roll_then_resign_1p.mat", "test.xg", "charlot1-charlot2_7p_2025-11-08-2305.xg"
+	const first, second, other = 42, 31, 64
 	for name, tc := range map[string]struct {
 		change func(t *testing.T, path string, copied []byte)
 		same   bool
 	}{
 		"grown": {func(t *testing.T, path string, _ []byte) {
 			db := libraryAt(t, path)
-			importInto(t, db, other)
+			importShort(t, db, other)
 			db.Close()
 		}, true},
 		"older copy": {func(t *testing.T, path string, copied []byte) {
@@ -166,7 +182,7 @@ func TestInterruptedAnalysisStaysWithItsLibrary(t *testing.T) {
 				t.Fatal(err)
 			}
 			db := libraryAt(t, path)
-			importInto(t, db, other)
+			importShort(t, db, other)
 			db.Close()
 		}, false},
 		"made anew": {func(t *testing.T, path string, _ []byte) {
@@ -174,27 +190,27 @@ func TestInterruptedAnalysisStaysWithItsLibrary(t *testing.T) {
 				t.Fatal(err)
 			}
 			db := libraryAt(t, path)
-			importInto(t, db, first)
-			importInto(t, db, other)
+			importShort(t, db, first)
+			importShort(t, db, other)
 			db.Close()
 		}, false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "lib.db")
 			db := libraryAt(t, path)
-			importInto(t, db, first)
+			importShort(t, db, first)
 			db.Close()
 			copied, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
 			}
 			db = libraryAt(t, path)
-			importInto(t, db, second)
+			importShort(t, db, second)
 			a := NewApp(db)
 			dir := t.TempDir()
 			a.interrupted.dir = dir
 			ids := allIDs(t, db)
-			a.logStart(context.Background(), &analysisRun{spec: analysisSpec{scope: batch.Scope{Positions: ids[len(ids)-6:]}, settings: fakeQuick, kind: jobs.Analysis}}, db)
+			a.logStart(context.Background(), &analysisRun{spec: analysisSpec{scope: batch.Scope{Positions: ids[len(ids)-3:]}, settings: fakeQuick, kind: jobs.Analysis}}, db)
 			db.Close()
 			tc.change(t, path, copied)
 
@@ -293,15 +309,7 @@ func TestInterruptedAnalysisOfDeletedMatches(t *testing.T) {
 	for _, deleted := range []int64{1, 2} {
 		db := libraryAt(t, filepath.Join(t.TempDir(), "lib.db"))
 		importInto(t, db, "gnubg_roll_then_resign_1p.mat")
-		// Short, for the race detector: a whole match takes it a minute.
-		second := filepath.Join(t.TempDir(), "second.mat")
-		if err := os.WriteFile(second, []byte(" 3 point match\n\n Game 1\n Ann : 0                  Bob : 0\n"+
-			"  1) 31: 8/5 6/5            42: 8/4 6/4\n  2) 65: 24/13              61: 13/7 8/7\n      Wins 1 point\n"), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		if _, err := db.ImportGnuBGMatch(second); err != nil {
-			t.Fatal(err)
-		}
+		importShort(t, db, 42)
 		a := NewApp(db)
 		a.interrupted.dir = t.TempDir()
 		scope := batch.Scope{Matches: []int64{1, 2}, Cover: batch.Other}
@@ -440,7 +448,7 @@ func TestFingerprintOfManyMatches(t *testing.T) {
 	print, err := database.FingerprintOf(context.Background(), db, scope)
 	took := time.Since(start)
 	t.Logf("%d matches: %v", matches, took)
-	if err != nil || took > time.Second {
+	if err != nil || took > 5*time.Second { // far above the race detector's, below a scan per match
 		t.Errorf("%v, %v", took, err)
 	}
 	if same, err := database.SameWork(context.Background(), db, scope, print); err != nil || !same {

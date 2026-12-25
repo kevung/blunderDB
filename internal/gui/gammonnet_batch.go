@@ -241,7 +241,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 				yield := a.batchYield(runCtx)
 				work = func(ctx context.Context, db *database.Database, progress func(done, total int)) (database.GammonNetBatchSummary, error) {
 					return database.Analyze(ctx, db, database.AnalysisRun{
-						Scope: spec.scope, Settings: settings, Jobs: goruntime.NumCPU(), Record: &run.record,
+						Scope: spec.scope, Resumed: spec.resumed, Settings: settings, Jobs: goruntime.NumCPU(), Record: &run.record,
 						Yield: func() { run.pace.Held(yield) }, Progress: progress, Pace: &run.pace,
 					})
 				}

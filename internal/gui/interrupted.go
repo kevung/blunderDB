@@ -310,7 +310,7 @@ func (a *App) resume(e interruptedAnalysis) (int64, error) {
 	if !same {
 		return 0, ErrAnotherLibrary
 	}
-	return a.launch(analysisSpec{group: group, scope: e.Scope, settings: settings, kind: e.Kind, opening: &opening, logged: e.ID})
+	return a.launch(analysisSpec{group: group, scope: e.Scope, settings: settings, kind: e.Kind, opening: &opening, logged: e.ID, resumed: true})
 }
 
 // ForgetAnalysis strikes an interrupted analysis out of the list.

@@ -193,14 +193,14 @@ func TestAnalyzeRefusesAnEmptyReach(t *testing.T) {
 	if err := db.SetupDatabase(path); err != nil {
 		t.Fatal(err)
 	}
-	p := domain.InitializePosition()
-	if _, err := db.SavePosition(&p); err != nil {
+	if _, err := db.ImportGnuBGMatch("testdata/gnubg_roll_then_resign_1p.mat"); err != nil {
 		t.Fatal(err)
 	}
 	db.Close()
 	for _, tc := range [][3]string{
 		{"--match", "", "names no id"}, {"--tournament", ",", "names no id"}, {"--position", "", "names no id"},
-		{"--query", "", "is empty"}, {"--match", "999", "match 999"}, {"--position", "999", "none of the positions"},
+		{"--query", "", "is empty"}, {"--match", "999", "match 999"},
+		{"--match", "1,998,999", "matches 998, 999"}, {"--tournament", "998,999", "tournaments 998, 999"}, {"--position", "1,999", "position 999"},
 	} {
 		c := &CLI{db: NewDatabase()}
 		var err error

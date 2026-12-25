@@ -33,8 +33,10 @@ la bibliothèque et bloquait celles qui attendaient.
    proposition et toute écriture ; un seul qui désigne autre chose fait refuser. Tout se lit par
    clé primaire, sans décoder une position : 4000 matchs coûtent une vingtaine de millisecondes, et
    la fermeture interrompt la lecture.
-5. **Une portée se lance et se reprend sur ce qui en existe encore** (`batch.Gather`, pour les trois
-   modes). Une liste dont plus rien n'existe est refusée, et ne se propose plus.
+5. **Une reprise travaille sur ce qui existe encore de sa portée** (`AnalysisRun.Resumed`), et ne
+   se propose plus quand il n'en reste rien. Partout ailleurs, à l'écran, à la ligne de commande et
+   au démon, un identifiant absent fait tout refuser et tous les absents sont nommés : une faute de
+   frappe ne se lit pas comme une position déjà analysée.
 6. **Une tâche préemptible en pause rend la bibliothèque** à qui attend, puis reprend sa place dans
    la file. Un lot de rollouts, qui ne se rend pas entre deux positions, la garde : la rendre
    perdrait les parties de la position en cours.
@@ -50,7 +52,5 @@ la bibliothèque et bloquait celles qui attendaient.
   pas notée.
 - Une copie faite après le dernier import, puis remise en place, garde l'offre : les identifiants y
   désignent les mêmes objets, et ce qui manque se rassemble de nouveau.
-- Un identifiant inconnu au milieu d'une liste est passé sous silence, à la ligne de commande et au
-  démon aussi.
 - Compter les positions sans analyse les décode : c'est le prix du point 8. Le démon
   (`analyses.queueStatus`), interrogé en boucle, garde le compte SQL, qui comprend ces jets.

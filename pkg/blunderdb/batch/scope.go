@@ -175,29 +175,64 @@ func (s Scope) reach(ctx context.Context, st storage.Storage, tenant string) (ma
 	return setOf(ids), err
 }
 
-// exists refuses a list of matches, tournaments or positions of which the library
-// holds none: gathered in silence, it would read as analysed already. What is left
-// of a list some of which was deleted is worked on.
+// exists refuses a scope naming what the library does not hold, and names all of
+// it: gathered in silence, it would read as analysed already.
 func (s Scope) exists(ctx context.Context, st storage.Storage, tenant string) error {
-	var err error
-	for _, id := range s.Matches {
-		if _, err = st.Matches().Get(ctx, tenant, id); !errors.Is(err, storage.ErrNotFound) {
-			return err
-		}
-	}
-	for _, id := range s.Tournaments {
-		if _, err = st.Tournaments().Get(ctx, tenant, id); !errors.Is(err, storage.ErrNotFound) {
-			return err
-		}
-	}
-	if err != nil || s.Positions == nil {
+	held, err := s.Left(ctx, st, tenant)
+	if err != nil {
 		return err
 	}
-	held, err := Held(ctx, st, tenant, s.Positions)
-	if err == nil && len(held) == 0 {
-		err = fmt.Errorf("none of the positions is in the library: %w", storage.ErrNotFound)
+	for _, list := range []struct {
+		one, many string
+		ids, held []int64
+	}{
+		{"match", "matches", s.Matches, held.Matches},
+		{"tournament", "tournaments", s.Tournaments, held.Tournaments},
+		{"position", "positions", s.Positions, held.Positions},
+	} {
+		there := setOf(list.held)
+		absent := slices.DeleteFunc(slices.Clone(list.ids), func(id int64) bool { _, ok := there[id]; return ok })
+		if len(absent) == 0 {
+			continue
+		}
+		name := list.one
+		if len(absent) > 1 {
+			name = list.many
+		}
+		return fmt.Errorf("%s %s: %w", name, strings.ReplaceAll(idList(absent), ";", ", "), storage.ErrNotFound)
 	}
-	return err
+	return nil
+}
+
+// Left is s without the ids the library holds no more, for a caller that chose to
+// go on with the rest. A list of which nothing is left comes out empty, which
+// Validate refuses.
+func (s Scope) Left(ctx context.Context, st storage.Storage, tenant string) (Scope, error) {
+	var err error
+	held := func(ids []int64, get func(id int64) error) []int64 {
+		if ids == nil {
+			return nil
+		}
+		out := []int64{}
+		for _, id := range ids {
+			if err != nil {
+				break
+			}
+			switch e := get(id); {
+			case e == nil:
+				out = append(out, id)
+			case !errors.Is(e, storage.ErrNotFound):
+				err = e
+			}
+		}
+		return out
+	}
+	s.Matches = held(s.Matches, func(id int64) error { _, err := st.Matches().Get(ctx, tenant, id); return err })
+	s.Tournaments = held(s.Tournaments, func(id int64) error { _, err := st.Tournaments().Get(ctx, tenant, id); return err })
+	if err == nil && s.Positions != nil {
+		s.Positions, err = Held(ctx, st, tenant, s.Positions)
+	}
+	return s, err
 }
 
 // Held is the ids, in their order, whose position the library still has.

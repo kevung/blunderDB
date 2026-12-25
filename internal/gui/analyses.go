@@ -38,6 +38,9 @@ type analysisSpec struct {
 	// logged is its entry among the interrupted analyses (interrupted.go), 0
 	// for none.
 	logged int64
+	// resumed: taken up after an interruption, over what is still there of its
+	// scope (database.AnalysisRun.Resumed).
+	resumed bool
 	// work is what a test runs in place of database.Analyze.
 	work batchRun
 }

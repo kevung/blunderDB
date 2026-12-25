@@ -42,6 +42,9 @@ func (d *Database) CountPositionsWithoutAnalysis() (int, error) {
 type AnalysisRun struct {
 	Scope    batch.Scope
 	Settings analyst.Settings
+	// Resumed goes on with what the library still holds of Scope; without it an
+	// absent id refuses the run.
+	Resumed bool
 	// Jobs is the number of goroutines, NumCPU when 0 or less.
 	Jobs int
 	// Yield is called by each goroutine before each position; it blocks while
@@ -70,6 +73,11 @@ func Analyze(ctx context.Context, d *Database, r AnalysisRun) (GammonNetBatchSum
 	st, err := d.openStore("analysis batch")
 	if err != nil {
 		return GammonNetBatchSummary{}, err
+	}
+	if r.Resumed {
+		if r.Scope, err = r.Scope.Left(ctx, st, ""); err != nil {
+			return GammonNetBatchSummary{}, err
+		}
 	}
 	work, err := batch.Gather(ctx, st, "", r.Scope, r.Settings)
 	if err != nil {
