@@ -98,7 +98,8 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
   sans double au lieu de son prix au score (3 % des analyses
   de videau d'XG, jusqu'à 1,26 d'écart).
   Une équité du double donnée par XG et valant par hasard le double de l'autre, à un score, ne se
-  distingue pas de cette faute : par un pair intermédiaire, elle cède à celle que font les chances.
+  distingue pas de cette faute : par un pair intermédiaire, elle cède à celle que font les chances
+  (0,5 % des analyses de videau, 0,017 d'écart au plus sur 30 matchs).
   Le fichier réimporté les corrige ; mettre le pair à jour en arrête la source.
 - Une analyse de gammonNet synchronisée par un pair ancien est valuée par la table intégrée, sous
   laquelle le receveur la range : le changement ne nomme pas sa table.
