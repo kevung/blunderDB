@@ -11,6 +11,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
+	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite"
 )
 
 // analyze runs the engine named, whatever it is, over the library and over one
@@ -186,6 +187,55 @@ func TestAnalyzeWithoutAnEngine(t *testing.T) {
 	}
 	if out := run("--level", "1-ply", "--stale"); !strings.Contains(out, "Nothing to do") {
 		t.Errorf("a second stale pass: %s", out)
+	}
+}
+
+// Under another table than the built-in one, the sweep says which positions it
+// valued without it, what follows and what to do, in text and in JSON.
+func TestAnalyzeSaysTheBuiltInTable(t *testing.T) {
+	path := t.TempDir() + "/table.db"
+	db := NewDatabase()
+	if err := db.SetupDatabase(path); err != nil {
+		t.Fatal(err)
+	}
+	table, err := db.ImportMET("pkg/blunderdb/engine/testdata/met/Rockwell-Kazaross.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := domain.DecodeXGID("-a----E-C----E---bbbbbbbB-:0:0:1:00:2:4:0:7:10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.SavePosition(&p); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	// Chosen by an earlier version: no command makes another table current now.
+	st, err := sqlite.Open(context.Background(), path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.MatchEquityTables().SetCurrent(context.Background(), "", table.ID); err != nil {
+		t.Fatal(err)
+	}
+	st.Close()
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{nil, "1 position(s) valued with Kazaross-XG2, not with the current match equity table"},
+		{[]string{"--stale", "--level", "1-ply", "--format", "json"}, `"built_in_met": 1`},
+	} {
+		c := &CLI{db: NewDatabase()}
+		out := captureOut(t, c, func() {
+			if err := c.Run(append([]string{"analyze", "--db", path, "--jobs", "1"}, tc.args...)); err != nil {
+				t.Error(err)
+			}
+		})
+		c.db.Close()
+		if !strings.Contains(out, tc.want) || !strings.Contains(out, "met --use 0") {
+			t.Errorf("%v: %s", tc.args, out)
+		}
 	}
 }
 

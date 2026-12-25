@@ -359,9 +359,9 @@ func TestBatchUnderAnotherTable(t *testing.T) {
 		name string
 		run  func(context.Context, *Database, analyst.Settings, int, func(), func(int, int)) (GammonNetBatchSummary, error)
 		s    analyst.Settings
-		want int
+		want int // of them, one at a match score
 	}{{"missing", AnalyzeMissing, quick, 4}, {"missing again", AnalyzeMissing, quick, 0}, {"stale", AnalyzeStale, smart, 4}, {"stale again", AnalyzeStale, smart, 0}} {
-		if got, err := pass.run(ctx, d, pass.s, 2, nil, nil); err != nil || got != (GammonNetBatchSummary{Evaluated: pass.want}) {
+		if got, err := pass.run(ctx, d, pass.s, 2, nil, nil); err != nil || got != (GammonNetBatchSummary{Evaluated: pass.want, BuiltInMET: min(pass.want, 1)}) {
 			t.Errorf("%s: %+v, %v; want %d evaluated", pass.name, got, err, pass.want)
 		}
 	}
@@ -460,7 +460,11 @@ func TestRelaunchOverGammonNet(t *testing.T) {
 
 			run := AnalysisRun{Scope: batch.Scope{Positions: ids, Cover: batch.Other}, Settings: quick, Jobs: 1}
 			for pass, want := range []int{2, 0} {
-				if got, err := Analyze(ctx, d, run); err != nil || got != (GammonNetBatchSummary{Evaluated: want}) {
+				sum := GammonNetBatchSummary{Evaluated: want}
+				if other {
+					sum.BuiltInMET = want
+				}
+				if got, err := Analyze(ctx, d, run); err != nil || got != sum {
 					t.Errorf("relaunched, pass %d: %+v, %v", pass, got, err)
 				}
 			}
@@ -618,6 +622,97 @@ func TestBatchScoresEveryPlayedMove(t *testing.T) {
 			if b, n, q := moves(); b != 40 || n != 0 || q != 3 {
 				t.Errorf("%d bear-offs as n/0, %d readable plays without an error, %d unrecorded; want 40, 0, 3", b, n, q)
 			}
+		}
+	}
+}
+
+// A gap filled under another table takes its match out of the statistics, and
+// the batch counts it; the remedy it names, the built-in table and a pass beside
+// the other sources, brings the match back.
+func TestBuiltInTableIsCountedAndMended(t *testing.T) {
+	d := newBatchTestDB(t)
+	ctx := context.Background()
+	if _, err := d.ImportGnuBGMatch("testdata/gnubg_selfplay_drops_7p.mat"); err != nil {
+		t.Fatal(err)
+	}
+	setLibraryTable(t, d)
+	players := func() int {
+		t.Helper()
+		rows, err := d.GetPlayerTable(StatsFilter{DecisionType: -1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(rows)
+	}
+	if _, err := AnalyzeMissing(ctx, d, analyst.AtPly(0, 0, 0), 0, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if players() != 2 {
+		t.Fatalf("%d players analysed under the library's table, want 2", players())
+	}
+	var gap int64
+	if err := d.db.QueryRow(`SELECT MIN(position_id) FROM analysis WHERE met_id IS NOT NULL`).Scan(&gap); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.store.Analyses().Delete(ctx, "", gap); err != nil {
+		t.Fatal(err)
+	}
+
+	quick := analyst.Settings{Engine: "Grebe", Level: "Quick"}
+	var record batch.Record
+	sum, err := Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Cover: batch.Missing}, Settings: quick, Record: &record})
+	if err != nil || sum.Evaluated != 1 || sum.BuiltInMET != 1 {
+		t.Fatalf("the gap: %+v, %v", sum, err)
+	}
+	if got := record.IDs(batch.PartBuiltInMET); !slices.Equal(got, []int64{gap}) || record.Tally().BuiltInMET != 1 {
+		t.Errorf("recorded %v, %+v; want position %d", got, record.Tally(), gap)
+	}
+	if players() != 0 {
+		t.Errorf("%d players over two tables", players())
+	}
+
+	if err := d.SetCurrentMET(0); err != nil {
+		t.Fatal(err)
+	}
+	sum, err = Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Cover: batch.Other}, Settings: quick})
+	if err != nil || sum.Evaluated == 0 || sum.BuiltInMET != 0 {
+		t.Errorf("beside the other sources: %+v, %v", sum, err)
+	}
+	if players() != 2 {
+		t.Errorf("%d players once mended, want 2", players())
+	}
+}
+
+// What a pass refused, the next one finds without an analysis still: it neither
+// searches it nor gives the reason as news, on a borrowed handle too, and
+// another level asks again.
+func TestRefusalIsSaidOnce(t *testing.T) {
+	d := newBatchTestDB(t)
+	ctx := context.Background()
+	p := racePosition(6, 19, domain.White)
+	p.Score = [2]int{1, 60}
+	if _, err := d.SavePosition(&p); err != nil {
+		t.Fatal(err)
+	}
+	lent, err := Borrow(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	quick := analyst.Settings{Engine: "Grebe", Level: "Quick"}
+	news := GammonNetBatchSummary{Refused: 1, Refusals: analyst.Refusals{RefusedRange: 1}}
+	for _, pass := range []struct {
+		name string
+		on   *Database
+		s    analyst.Settings
+		want GammonNetBatchSummary
+	}{
+		{"first", d, quick, news},
+		{"again", d, quick, GammonNetBatchSummary{Refused: 1}},
+		{"on a borrowed handle", lent, quick, GammonNetBatchSummary{Refused: 1}},
+		{"at another level", lent, analyst.Settings{Engine: "Grebe", Level: "Smart"}, news},
+	} {
+		if got, err := AnalyzeMissing(ctx, pass.on, pass.s, 1, nil, nil); err != nil || got != pass.want {
+			t.Errorf("%s: %+v, %v; want %+v", pass.name, got, err, pass.want)
 		}
 	}
 }

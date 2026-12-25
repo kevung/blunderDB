@@ -2463,24 +2463,20 @@ Usage: blunderdb analyze [options]
 Write an engine's analysis for every position that has none —
 catching up a library built before this feature existed. A
 Position already carrying any analysis (XG, GNUbg, BGBlitz, or a
-prior run of either engine) is left untouched: this only ever fills a
+prior run of an embedded engine) is left untouched: this only ever fills a
 gap (ADR-0013). Interrupted with Ctrl-C, the run is cancelled
 cleanly — nothing is lost, and re-running picks up exactly where
 it left off, with no journal needed.
 
---engine chooses who analyses: Grebe (the default), at --level 1-ply
-(Quick), or 2-ply (Smart), deeper, slower and the default; or
-gammonNet, at --ply plies. Without --engine, --ply, --prune-k or a
-level only gammonNet has (0-ply, 3-ply, 4-ply) choose gammonNet. Both
-Grebe levels go to 2 plies in a race and for the cube. Their analyses
-are two sources: neither replaces the other's. Grebe takes no --ply and
-has no pruning width, values a match score with
-Kazaross-XG2 only, and declines a money cube the opponent would
-beaver, a cube beyond 64 and a match all but decided. Without
---engine, gammonNet evaluates what Grebe declines, under its own name;
-with --engine Grebe those positions are refused and counted by reason.
---compare stays on gammonNet, and so does --rollout unless --engine
-names Grebe.
+Grebe analyses, at --level 1-ply (Quick) or 2-ply (Smart), deeper,
+slower and the default; --ply 1 or 2 says the same. Both levels go to 2
+plies in a race and for the cube. It values a match score with
+Kazaross-XG2, whatever table is current, and says how many positions
+that concerns; it declines a match all but decided. gammonNet makes no
+analysis any more: those it wrote stay, and Grebe takes the first place
+over them when --others analyses their positions.
+--compare stays on gammonNet, alone in reading --prune-k, and so does
+--rollout unless --engine names Grebe.
 
 --match, --tournament, --position or --query, one of them, restricts
 the sweep, --stale included, to the positions of matches, of the
@@ -2493,13 +2489,13 @@ the correction created.
 
 --others adds the positions another source analysed and the engine
 did not. The engine's analysis is stored beside the other, which stays
-and keeps scoring the plays when it comes from XG or GNUbg.
+and keeps scoring the plays unless it is gammonNet's.
 
 --stale switches to the other sweep: every position whose stored
 analysis by the chosen engine (never an XG/GNUbg/BGBlitz one —
 ADR-0013 protects those unconditionally) was written at an older
 engine version or a different depth than --ply or --level now asks
-for. Use it after an engine upgrade, or after raising --ply for a
+for. Use it after an engine upgrade, or with a deeper --level for a
 library already analysed at a shallower depth.
 
 Positions are analysed --jobs at a time, on that many cores: the
@@ -2524,8 +2520,8 @@ comma-separated. A position already carrying a rollout with the
 same settings is skipped, so an interrupted run resumes; the
 position in hand when Ctrl-C arrives is dropped whole.
 
-A position the engine declines to evaluate (a match score beyond
-its MET, a cube state it refuses) is reported separately at the
+A position the engine declines to evaluate (a match
+all but decided) is reported separately at the
 end, as "refused": not a failure, and not retried to no effect.
 
 "errors played" counts, among the positions just evaluated, those where
@@ -2575,7 +2571,7 @@ Examples:
   blunderdb analyze --db database.db --match 12
   blunderdb analyze --db database.db --tournament 3 --others
   blunderdb analyze --db database.db --query '#prime'
-  blunderdb analyze --db database.db --stale --ply 3
+  blunderdb analyze --db database.db --stale --level 2-ply
   blunderdb analyze --db database.db --format json
   blunderdb analyze --db database.db --compare --limit 500
   blunderdb analyze --db database.db --rollout fast --query 'E>80'

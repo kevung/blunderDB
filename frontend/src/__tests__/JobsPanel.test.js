@@ -321,6 +321,13 @@ describe("le résultat d'une analyse", () => {
         else expect(queryByTestId('job-failed-reason')).toBeNull();
     });
 
+    test("ce que la table intégrée a évalué s'ouvre, avec le remède", () => {
+        jobsStore.set([analysis({ detail: { ...detail, builtInMet: 3 } })]);
+        const { getByTestId } = render(JobsPanel, {});
+        expect(getByTestId('job-part-built-in-met').textContent).toBe('3');
+        expect(getByTestId('job-built-in-met').textContent).toContain('restore the built-in table');
+    });
+
     test('ce que gammonNet a suppléé porte son nom et ouvre ses positions', async () => {
         jobsStore.set([job({ id: 5, kind: 'analysis', label: 'Ann – Bob', state: 'done', done: 123, total: 123, detail: { ...detail, recourse: 7 } })]);
         const { getByTestId, queryByTestId } = render(JobsPanel, {});

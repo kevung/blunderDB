@@ -159,6 +159,22 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	if _, out := call("/v1/gammonnet.evaluate", `{`+scored+`}`); strings.Replace(out, `,"builtInMet":true`, "", 1) != builtIn || out == builtIn {
 		t.Errorf("a score under another table: %s, with the built-in one %s", out, builtIn)
 	}
+	// Without the memory of the refusals, the second sweep would give the reason
+	// again.
+	decided := bearoffRacePosition()
+	decided.Score = [2]int{1, 60}
+	decidedID, err := s.Positions().Save(ctx, "1", &decided)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"refusedRange":1`, `"refusedRange":0`} {
+		if code, out := call("/v1/gammonnet.analyzeMissing", fmt.Sprintf(`{"positions":[%d]}`, decidedID)); code != 200 || !strings.Contains(out, want) || !strings.Contains(out, `"refused":1`) {
+			t.Errorf("a match all but decided: %d %s; want %s", code, out, want)
+		}
+	}
+	if err := s.Positions().Delete(ctx, "1", decidedID); err != nil {
+		t.Fatal(err)
+	}
 	matchPos := bearoffRacePosition()
 	matchPos.Score = [2]int{3, 5}
 	matchID, err := s.Positions().Save(ctx, "1", &matchPos)
@@ -173,7 +189,7 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 		{"evaluate", `{` + scored + `,"engine":"Grebe"}`, 200, `"builtInMet":true`},
 		{"evaluate", `{` + scored + `,"moves":["8/5 6/5"]}`, 200, `"builtInMet":true`},
 		{"evaluate", `{` + pos + `}`, 200, analyst.GrebeIdentity.Version},
-		{"analyzeMissing", `{"library":true}`, 200, `"evaluated":1`},
+		{"analyzeMissing", `{"library":true}`, 200, `"builtInMet":1,"builtInMetNotice":"valued with Kazaross-XG2`},
 		{"analyzeMissing", `{"library":true}`, 200, `"total":0`},
 		{"sweepStale", `{"library":true}`, 200, `"total":0`},
 	} {

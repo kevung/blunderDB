@@ -20,8 +20,7 @@ type Identity struct {
 	Version string
 }
 
-// GammonNet names the engine that wrote the entries stored before a label told
-// engines apart.
+// GammonNet names the engine this build once analysed with.
 const GammonNet = "gammonNet"
 
 // retired names the engines no analysis is made with any more. Their entries
@@ -29,7 +28,9 @@ const GammonNet = "gammonNet"
 // (Relaunch).
 var retired = []string{GammonNet}
 
-// IsRetired reports whether label is a retired engine's, at any version.
+// IsRetired reports whether label is a retired engine's, at any version. An
+// entry without a label is not: it may be XG's, pasted without its version line
+// or imported by an early build, and keeps its place.
 func IsRetired(label string) bool {
 	return slices.ContainsFunc(retired, func(name string) bool { return Identity{Name: name}.Owns(label) })
 }

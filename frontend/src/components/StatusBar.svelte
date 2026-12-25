@@ -179,8 +179,15 @@
         // failed positions are retried on the next run.
         EventsOn('gammonnet-batch:done', (summary) => {
             gammonNetBatchStore.set(null);
+            // The table that valued match scores comes first: it empties the statistics of their matches.
             // What gammonNet evaluated in the default engine's place, or would in the chosen one's, is said apart.
-            const key = summary?.recourse ? 'eval.batchDoneRecourse' : summary?.refusedBeaver || summary?.refusedTable || summary?.refusedRange ? 'eval.batchDoneRefused' : 'eval.batchDone';
+            const key = summary?.builtInMet
+                ? 'eval.batchDoneBuiltInMet'
+                : summary?.recourse
+                  ? 'eval.batchDoneRecourse'
+                  : summary?.refusedBeaver || summary?.refusedTable || summary?.refusedRange
+                    ? 'eval.batchDoneRefused'
+                    : 'eval.batchDone';
             const message = tMsg(key, { engine: '', evaluated: 0, refused: 0, refusedBeaver: 0, refusedTable: 0, refusedRange: 0, failed: 0, ...summary });
             if (noteGroupJob(summary?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
             // The analyses written move the errors, the PR and the statistics of the library.

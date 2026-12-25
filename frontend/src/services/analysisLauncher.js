@@ -19,7 +19,7 @@ import { logger } from '../utils/logger.js';
 
 /** @typedef {{ matches?: number[], tournaments?: number[], positions?: number[], query?: string }} Reach */
 /** @typedef {{ reach: Reach, label: string }} AnalysisOffer */
-/** @typedef {{ engine: string, level: string, cover: string, reach: string, reachCount: number, perSecond: number, secondsLeft: number, noMove: number, evaluated: number, recourse: number, errors: number, refused: number, refusedBeaver: number, refusedTable: number, refusedRange: number, refusedMixed: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
+/** @typedef {{ engine: string, level: string, cover: string, reach: string, reachCount: number, perSecond: number, secondsLeft: number, noMove: number, evaluated: number, recourse: number, builtInMet?: number, errors: number, refused: number, refusedBeaver: number, refusedTable: number, refusedRange: number, refusedMixed: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
 
 /** What the dialog is open on, null while it is closed. @type {import('svelte/store').Writable<AnalysisOffer | null>} */
 export const analysisOfferStore = writable(null);

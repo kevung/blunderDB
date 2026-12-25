@@ -141,37 +141,42 @@ func tableOf(label string, metID int64) int64 {
 // "gammonnet-eval:cancelled" when superseded, or "gammonnet-eval:error",
 // each carrying tag: a "done" can land after the gesture that superseded it.
 func (a *App) StartEvaluationAtRest(pos domain.Position, ply, pruneK, candidates, tag int) {
-	a.startEvaluation(pos, analyst.AtPly(ply, pruneK, candidates), tag)
+	// gammonNet's own depths, no choice of the user: chosenSettings refuses a
+	// retired engine.
+	a.startEvaluation(pos, analyst.AtPly(ply, pruneK, candidates), nil, tag)
 }
 
 // StartEngineEvaluation is StartEvaluationAtRest on a chosen engine: same slot,
 // same events. An engine or a level this build does not have ends in
 // "gammonnet-eval:error".
 func (a *App) StartEngineEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
-	a.startEvaluation(pos, settings, tag)
+	s, err := chosenSettings(settings, false)
+	a.startEvaluation(pos, s, err, tag)
 }
 
-func (a *App) startEvaluation(pos domain.Position, settings analyst.Settings, tag int) {
+// startEvaluation evaluates pos with s as it stands, or ends in invalid, what
+// refused the settings.
+func (a *App) startEvaluation(pos domain.Position, s analyst.Settings, invalid error, tag int) {
 	ctx, end := a.beginEvaluationAtRest()
 
 	go func() {
 		defer recoverBackground(a.ctx, "evaluation at rest")
 		defer end()
 		var result GammonNetEvalResult
-		s, err := chosenSettings(settings, false)
+		err := invalid
 		if err == nil {
 			result, err = a.evaluateLive(ctx, pos, s)
 		}
 		if end() {
-			runtime.EventsEmit(a.ctx, "gammonnet-eval:cancelled", map[string]int{"tag": tag})
+			a.emitBatch("gammonnet-eval:cancelled", map[string]int{"tag": tag})
 			return
 		}
 		if err != nil {
-			runtime.EventsEmit(a.ctx, "gammonnet-eval:error", map[string]any{"message": err.Error(), "tag": tag})
+			a.emitBatch("gammonnet-eval:error", map[string]any{"message": err.Error(), "tag": tag})
 			return
 		}
 		result.Tag = tag
-		runtime.EventsEmit(a.ctx, "gammonnet-eval:done", result)
+		a.emitBatch("gammonnet-eval:done", result)
 	}()
 }
 

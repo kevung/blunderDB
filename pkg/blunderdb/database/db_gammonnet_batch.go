@@ -185,6 +185,9 @@ type GammonNetBatchSummary struct {
 	Failed    int
 	// NoMove is the rolls without a legal play: nothing to evaluate.
 	NoMove int
+	// BuiltInMET is the part of Evaluated valued with the built-in match equity
+	// table while the library's current one is another (batch.PartBuiltInMET).
+	BuiltInMET int `json:"builtInMet,omitempty"`
 	// Refusals is the part of Refused with a reason, by what the engine lacks:
 	// what this pass found, not what an earlier one reported.
 	analyst.Refusals
@@ -196,6 +199,7 @@ func (s *GammonNetBatchSummary) Add(o GammonNetBatchSummary) {
 	s.Refused += o.Refused
 	s.Failed += o.Failed
 	s.NoMove += o.NoMove
+	s.BuiltInMET += o.BuiltInMET
 	s.Refusals.Add(o.Refusals)
 }
 
@@ -406,9 +410,13 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 			}
 		}
 
+		onBuiltIn := outcome == batch.Evaluated && analyst.OnBuiltInMET(eng, positionsByID[res.id], met)
 		switch outcome {
 		case batch.Evaluated:
 			summary.Evaluated++
+			if onBuiltIn {
+				summary.BuiltInMET++
+			}
 		case batch.Refused:
 			if res.reason == analyst.ReasonNoMove {
 				summary.NoMove++
@@ -428,6 +436,9 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 				r.Record.NoteFailure(res.id, failure)
 			default:
 				r.Record.Note(res.id, outcome, res.reason)
+			}
+			if onBuiltIn {
+				r.Record.NoteBuiltInMET(res.id)
 			}
 		}
 

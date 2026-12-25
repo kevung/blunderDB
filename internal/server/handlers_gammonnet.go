@@ -350,6 +350,9 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		} else {
 			record.Note(res.pos.ID, oc, res.reason)
 		}
+		if oc == batch.Evaluated && analyst.OnBuiltInMET(eng, &res.pos, met) {
+			record.NoteBuiltInMET(res.pos.ID)
+		}
 		// Monotone over positions PROCESSED, refused and failed included: a
 		// sweep with unevaluable positions must still visibly reach total.
 		done++
@@ -360,7 +363,8 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 
 	// The final event, however the sweep ends: what was done, the refusals by
 	// reason, and the positions evaluated where a decision played is an Error.
-	// "recourse" is always 0, no engine standing in for another.
+	// "recourse" is always 0, no engine standing in for another. "builtInMet"
+	// counts batch.PartBuiltInMET, and "builtInMetNotice" says what follows.
 	tally := func(event string) map[string]any {
 		// Of a sweep cancelled too: what it wrote is there to be read.
 		found, err := batch.ErrorsAmong(context.WithoutCancel(ctx), s.opts.Storage, scope, record.IDs(batch.PartEvaluated))
@@ -371,13 +375,17 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 			found = []int64{}
 		}
 		counts := record.Tally()
-		return map[string]any{
+		out := map[string]any{
 			"errors": len(found), "errorIds": found,
-			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": 0,
+			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": 0, "builtInMet": counts.BuiltInMET,
 			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
 			"refusedRange": refusals.RefusedRange, "refusedMixed": counts.RefusedMixed,
 			"failed": failed, "failedReason": counts.FailedReason, "noMove": noMove,
 		}
+		if counts.BuiltInMET > 0 {
+			out["builtInMetNotice"] = batch.BuiltInMETNotice + ` Make the built-in table current (met.setCurrent, id 0), then run analyzeMissing with "cover": "other".`
+		}
+		return out
 	}
 	if ctx.Err() != nil {
 		end("cancelled")

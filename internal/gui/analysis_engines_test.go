@@ -142,6 +142,32 @@ func TestRefinedEvaluation(t *testing.T) {
 	}
 }
 
+// The search at rest runs at the depth asked, on gammonNet: the detail of a map
+// cell waits for its "done". A retired engine sent as a choice ends in an error.
+func TestEvaluationAtRestAnswers(t *testing.T) {
+	a := &App{}
+	type event struct {
+		name    string
+		payload any
+	}
+	events := make(chan event, 4)
+	hook := func(name string, payload ...any) { events <- event{name, payload[0]} }
+	a.emitHook.Store(&hook)
+	pos := domain.InitializePosition()
+	pos.Dice, pos.Score = [2]int{3, 1}, [2]int{3, 5}
+
+	a.StartEvaluationAtRest(pos, 1, 12, 3, 7)
+	e := <-events
+	got, ok := e.payload.(GammonNetEvalResult)
+	if e.name != "gammonnet-eval:done" || !ok || got.Tag != 7 || len(got.Moves) != 3 || got.Moves[0].AnalysisDepth != "1-ply" || got.Moves[0].AnalysisEngine != gammonNetEngineVersion {
+		t.Errorf("%s: %+v", e.name, e.payload)
+	}
+	a.StartEngineEvaluation(pos, analyst.Settings{Engine: "gammonNet", Level: "1-ply"}, 8)
+	if e := <-events; e.name != "gammonnet-eval:error" || e.payload.(map[string]any)["tag"] != 8 {
+		t.Errorf("%s: %+v", e.name, e.payload)
+	}
+}
+
 // A batch of an engine this build does not have ends in the batch's error.
 func TestBatchOfAnUnknownEngine(t *testing.T) {
 	a := &App{}

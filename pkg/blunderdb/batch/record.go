@@ -1,6 +1,7 @@
 package batch
 
 import (
+	"maps"
 	"slices"
 	"sync"
 
@@ -43,7 +44,14 @@ const (
 	// PartNoMove is the rolls without a legal play: nothing to evaluate, and no
 	// refusal.
 	PartNoMove Part = "no-move"
+	// PartBuiltInMET is the part of the evaluated positions valued with the
+	// built-in match equity table while the library's current one is another.
+	PartBuiltInMET Part = "built-in-met"
 )
+
+// BuiltInMETNotice is what a count of PartBuiltInMET means for the user; the
+// remedy is in each mode's own words.
+const BuiltInMETNotice = "valued with Kazaross-XG2, not with the current match equity table: the statistics leave their matches out."
 
 // partOfReason is the part a refusal belongs to.
 func partOfReason(r analyst.Reason) Part {
@@ -68,6 +76,8 @@ type Tally struct {
 	// Recourse is the part of Evaluated another engine answered for in the place
 	// of the one asked: none, since no engine stands in for another.
 	Recourse int `json:"recourse"`
+	// BuiltInMET is the part of Evaluated in PartBuiltInMET.
+	BuiltInMET int `json:"builtInMet"`
 	// Errors is the part of Evaluated where a decision played is an Error
 	// (ErrorsAmong), known once the batch has ended.
 	Errors        int `json:"errors"`
@@ -91,6 +101,7 @@ type Record struct {
 	mu      sync.Mutex
 	outcome map[int64]Part
 	errors  []int64
+	builtIn map[int64]struct{}
 	failure string
 	// counts holds the length of each part, kept as the notes come: a caller
 	// reads the tally after every position.
@@ -110,6 +121,17 @@ func (r *Record) Note(id int64, o Outcome, why analyst.Reason) {
 	default:
 		r.fileLocked(id, PartFailed)
 	}
+}
+
+// NoteBuiltInMET adds that id, noted as evaluated, was valued with the built-in
+// table in the place of the current one.
+func (r *Record) NoteBuiltInMET(id int64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.builtIn == nil {
+		r.builtIn = map[int64]struct{}{}
+	}
+	r.builtIn[id] = struct{}{}
 }
 
 // NoteFailure records that id failed, and why.
@@ -135,6 +157,7 @@ func (r *Record) dropLocked(id int64) {
 	if was, ok := r.outcome[id]; ok {
 		r.counts[was]--
 		delete(r.outcome, id)
+		delete(r.builtIn, id)
 	}
 }
 
@@ -161,7 +184,7 @@ func (r *Record) Tally() Tally {
 	defer r.mu.Unlock()
 	c := r.counts
 	t := Tally{
-		Evaluated: c[PartEvaluated], Errors: len(r.errors), Failed: c[PartFailed], NoMove: c[PartNoMove],
+		Evaluated: c[PartEvaluated], BuiltInMET: len(r.builtIn), Errors: len(r.errors), Failed: c[PartFailed], NoMove: c[PartNoMove],
 		Refused:       c[PartRefusedBeaver] + c[PartRefusedTable] + c[PartRefusedRange] + c[PartRefusedMixed] + c[PartRefusedOther],
 		RefusedBeaver: c[PartRefusedBeaver], RefusedTable: c[PartRefusedTable],
 		RefusedRange: c[PartRefusedRange], RefusedMixed: c[PartRefusedMixed], RefusedOther: c[PartRefusedOther],
@@ -180,6 +203,8 @@ func (r *Record) IDs(part Part) []int64 {
 	switch part {
 	case PartErrors:
 		ids = append(ids, r.errors...)
+	case PartBuiltInMET:
+		ids = slices.AppendSeq(ids, maps.Keys(r.builtIn))
 	default:
 		for id, p := range r.outcome {
 			if p == part || (part == PartRefused && p != PartFailed && p != PartEvaluated && p != PartNoMove) {

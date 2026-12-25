@@ -53,6 +53,10 @@ le beaver et a sa propre table d'équité de match.
 9. **gammonNet est retiré, pas oublié.** Il sort d'`Engines()` et reste une identité : ses
    analyses, et celles dont l'étiquette est absente ou inconnue, lui restent attribuées (`Author`),
    lisibles, et jamais périmées par un autre moteur.
+   - Une analyse sans étiquette garde la première place, même quand l'analyse est relancée. gammonNet
+     a toujours étiqueté les siennes ; un texte d'XG collé sans sa ligne de version, ou un fichier XG
+     importé par une ancienne version, n'en a pas. Céder la place effacerait des erreurs mesurées par
+     XG (ADR-0013). L'attribution à gammonNet (`Author`) ne vaut que pour l'affichage et la table.
    - Quand l'utilisateur relance l'analyse d'une position dont gammonNet est la source principale,
      Grebe prend cette place et gammonNet reste à côté (`Relaunch`). Rien d'autre ne le fait, ni
      combler les trous, ni enregistrer un plateau : les erreurs affichées en dépendent.

@@ -752,7 +752,7 @@ export namespace database {
 	    Refused: number;
 	    Failed: number;
 	    NoMove: number;
-	    Recourse: number;
+	    builtInMet?: number;
 	    refusedBeaver?: number;
 	    refusedTable?: number;
 	    refusedRange?: number;
@@ -767,7 +767,7 @@ export namespace database {
 	        this.Refused = source["Refused"];
 	        this.Failed = source["Failed"];
 	        this.NoMove = source["NoMove"];
-	        this.Recourse = source["Recourse"];
+	        this.builtInMet = source["builtInMet"];
 	        this.refusedBeaver = source["refusedBeaver"];
 	        this.refusedTable = source["refusedTable"];
 	        this.refusedRange = source["refusedRange"];
@@ -5227,6 +5227,7 @@ export namespace gui {
 	    secondsLeft: number;
 	    evaluated: number;
 	    recourse: number;
+	    builtInMet: number;
 	    errors: number;
 	    refused: number;
 	    refusedBeaver: number;
@@ -5253,6 +5254,7 @@ export namespace gui {
 	        this.secondsLeft = source["secondsLeft"];
 	        this.evaluated = source["evaluated"];
 	        this.recourse = source["recourse"];
+	        this.builtInMet = source["builtInMet"];
 	        this.errors = source["errors"];
 	        this.refused = source["refused"];
 	        this.refusedBeaver = source["refusedBeaver"];

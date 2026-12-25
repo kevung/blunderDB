@@ -27,6 +27,7 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({
 vi.mock('../services/modeMachine.js', () => ({ sendPositionToEval: vi.fn(), toggleEvalMode: vi.fn() }));
 
 import ScoreMapView from '../components/ScoreMapView.svelte';
+import ScoreCellDetail from '../components/ScoreCellDetail.svelte';
 import { positionStore, emptyPosition } from '../stores/positionStore.js';
 import { evalViewStore, mapMatchLengthStore } from '../stores/mapStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
@@ -118,6 +119,20 @@ describe('ScoreMapView', () => {
         expect(ply).toBe(2);
         handlers['gammonnet-eval:done']({ tag: deepTag, moves: [candidate('13/7', 0.2)] });
         await vi.waitFor(() => expect(getByText('13/7')).toBeTruthy());
+    });
+
+    test('a search that fails says so and lets the grid go on', async () => {
+        app.EvaluatePositionImmediate.mockResolvedValue({ moves: [candidate('8/4 8/5', 0.1)] });
+        const onSettled = vi.fn();
+        app.StartEvaluationAtRest.mockClear();
+        const { container } = render(ScoreCellDetail, { cell: cells(3)[2], position: get(positionStore), onSettled });
+        await vi.waitFor(() => expect(app.StartEvaluationAtRest).toHaveBeenCalled());
+        const tag = app.StartEvaluationAtRest.mock.calls.at(-1)[4];
+        handlers['gammonnet-eval:error']({ tag: tag - 1, message: 'late' });
+        expect(onSettled).not.toHaveBeenCalled();
+        handlers['gammonnet-eval:error']({ tag, message: 'no such level' });
+        expect(onSettled).toHaveBeenCalledTimes(1);
+        await vi.waitFor(() => expect(container.querySelector('[role="alert"]').textContent).toContain('no such level'));
     });
 
     test('another cell cancels the first evaluation, whose late answer is dropped, and a cell seen again answers from memory', async () => {

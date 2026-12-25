@@ -56,12 +56,18 @@
         generation += 1;
     });
 
-    const off = EventsOn('gammonnet-eval:done', (result) => {
-        if (!tag || result?.tag !== tag) return;
-        apply(result);
-        settle();
-    });
-    onDestroy(() => off && off());
+    const offs = [
+        EventsOn('gammonnet-eval:done', (result) => {
+            if (!tag || result?.tag !== tag) return;
+            apply(result);
+            settle();
+        }),
+        EventsOn('gammonnet-eval:error', (e) => {
+            if (!tag || e?.tag !== tag) return;
+            fail(e?.message ?? '');
+        })
+    ];
+    onDestroy(() => offs.forEach((off) => off && off()));
 
     /** @param {any} result */
     function apply(result) {
@@ -76,6 +82,14 @@
     function settle() {
         settled = true;
         remember(memoryKey, { moves, preRoll });
+        onSettled();
+    }
+
+    /** The search ended without an answer: the grid waiting for it goes on. @param {any} error */
+    function fail(error) {
+        logger.error('score cell evaluation failed:', error);
+        failed = String(error);
+        settled = true;
         onSettled();
     }
 
@@ -110,8 +124,7 @@
             tag = TAG_BASE + nextMapTag();
             await StartEvaluationAtRest(pos, ply, pruneK, candidates, tag);
         } catch (e) {
-            logger.error('score cell evaluation failed:', e);
-            if (mine === generation) failed = String(e);
+            if (mine === generation) fail(e);
         }
     }
 
