@@ -1105,7 +1105,7 @@
                     <label for="config-gn-transcription-ply">{$t('config.gammonnetTranscriptionPly')}</label>
                     <select id="config-gn-transcription-ply" class="setting-select" value={gnTranscriptionPly} onchange={onGnTranscriptionPlyChange}>
                         {#each TRANSCRIPTION_PLY_OPTIONS as ply (ply)}
-                            <option value={ply}>gammonNet {$t('config.gammonnetPly', { n: ply })}</option>
+                            <option value={ply}>{$t('config.gammonnetPly', { n: ply })}</option>
                         {/each}
                     </select>
                 </div>

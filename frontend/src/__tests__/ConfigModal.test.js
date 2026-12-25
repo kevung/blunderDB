@@ -307,6 +307,7 @@ describe('a', () => {
             const { doc } = await mount({}, 'config.gammonnetTitle');
             const select = input(doc, 'config-gn-transcription-ply');
             expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual(['0', '1', '2']);
+            expect(select.textContent).not.toMatch(/gammonnet /i);
             await fireEvent.change(select, { target: { value: '2' } });
             await flush();
             expect(spy('main.Config', 'SaveGammonNetTranscriptionPly')).toHaveBeenCalledWith(2);

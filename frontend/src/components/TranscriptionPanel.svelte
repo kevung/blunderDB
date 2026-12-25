@@ -1504,6 +1504,25 @@
     }
 
     /**
+     * computeCandidates, asked again when a gesture ended the ranking and this reading is still
+     * the one awaited: not every gesture types another roll.
+     *
+     * @param {() => boolean} current
+     */
+    async function askCandidates(current) {
+        for (;;) {
+            try {
+                return await computeCandidates();
+            } catch (err) {
+                if (!/search canceled/.test(String(err))) throw err;
+                await pending;
+                await tick();
+                if (!current()) throw err;
+            }
+        }
+    }
+
+    /**
      * Answers the awaited roll: no legal play is a dance, else the first is
      * preselected. A stale answer is dropped, never applied to a newer roll.
      *
@@ -1517,7 +1536,7 @@
         const current = newestReading();
         let answer;
         try {
-            answer = await computeCandidates();
+            answer = await askCandidates(current);
         } catch (err) {
             if (!current()) return;
             logger.error('The legal plays of a transcription roll failed:', err);
@@ -1589,7 +1608,7 @@
 
         let answer;
         try {
-            answer = await computeCandidates();
+            answer = await askCandidates(current);
         } catch (err) {
             if (!current()) return;
             logger.error('The legal plays of the Action under the cursor failed:', err);

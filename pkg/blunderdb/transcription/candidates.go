@@ -69,16 +69,26 @@ type Candidates struct {
 // (sessionID "" opens one) but nothing is written: the ranking runs outside
 // the session's lock, so a slow engine never holds the draft's gestures.
 func (s *Service) Candidates(ctx context.Context, scope string, id int64, sessionID string, ply int, rank Ranker) (*Candidates, error) {
-	ss, err := s.acquire(ctx, scope, id, sessionID)
+	pos, err := s.CandidatePosition(ctx, scope, id, sessionID)
 	if err != nil {
 		return nil, err
+	}
+	return RankCandidates(ctx, pos, ply, rank), nil
+}
+
+// CandidatePosition is the position Candidates ranks the plays of, for a caller
+// that ranks them once it has let the library go.
+func (s *Service) CandidatePosition(ctx context.Context, scope string, id int64, sessionID string) (domain.Position, error) {
+	ss, err := s.acquire(ctx, scope, id, sessionID)
+	if err != nil {
+		return domain.Position{}, err
 	}
 	pos := transcript.CandidatePosition(ss.ed.Doc)
 	ss.mu.Unlock()
 	if pos.Dice[0] == 0 || pos.Dice[1] == 0 {
-		return nil, fmt.Errorf("%w: %w", storage.ErrInvalid, transcript.ErrNoDice)
+		return domain.Position{}, fmt.Errorf("%w: %w", storage.ErrInvalid, transcript.ErrNoDice)
 	}
-	return RankCandidates(ctx, pos, ply, rank), nil
+	return pos, nil
 }
 
 // RankCandidates lists the legal plays of pos and ranks them by rank. The

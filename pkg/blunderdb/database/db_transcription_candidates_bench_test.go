@@ -3,7 +3,6 @@ package database
 import (
 	"context"
 	"fmt"
-	"path/filepath"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -12,9 +11,8 @@ import (
 
 // BenchmarkRankTranscribedPlays is what a typed roll costs before its plays show.
 func BenchmarkRankTranscribedPlays(b *testing.B) {
-	db := NewDatabase()
-	if err := db.SetupDatabase(filepath.Join(b.TempDir(), "rank.db")); err != nil {
-		b.Fatal(err)
+	rank := func(ctx context.Context, pos domain.Position, ply int) ([]domain.CheckerMove, error) {
+		return rankTranscribedPlays(ctx, pos, nil, ply)
 	}
 	for _, xgid := range []string{
 		"XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:7:10",
@@ -27,7 +25,7 @@ func BenchmarkRankTranscribedPlays(b *testing.B) {
 		}
 		b.Run(fmt.Sprintf("%d plays", len(domain.LegalMoves(&pos))), func(b *testing.B) {
 			for b.Loop() {
-				if got := transcription.RankCandidates(context.Background(), pos, 0, db.rankTranscribedPlays); got.Unranked {
+				if got := transcription.RankCandidates(context.Background(), pos, 0, rank); got.Unranked {
 					b.Fatal("unranked")
 				}
 			}
