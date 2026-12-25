@@ -431,8 +431,8 @@ type Position struct {
 // IsMoney reports whether the position is played for money rather than at a
 // match score: both away scores sit at the -1 sentinel CONTEXT.md describes.
 //
-// This is the one spelling of the question: gammonnet.IsMoneyPosition
-// delegates to it, so a malformed score cannot get two answers.
+// This is the one spelling of the question, so a malformed score cannot get
+// two answers.
 func (p *Position) IsMoney() bool {
 	return p.Score[0] < 0 && p.Score[1] < 0
 }

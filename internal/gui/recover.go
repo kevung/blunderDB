@@ -24,7 +24,7 @@ func recoverBackground(ctx context.Context, label string) {
 }
 
 // reportPanic is recoverBackground's report of r, for a goroutine whose
-// recover happens elsewhere (gammonnet.NewPrefetcher's onPanic).
+// recover happens elsewhere (evalmap.NewPrefetcher's onPanic).
 func reportPanic(ctx context.Context, label string, r any) {
 	slog.Error("panic recovered in background job",
 		"job", label,

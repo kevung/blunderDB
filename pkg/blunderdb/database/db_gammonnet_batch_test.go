@@ -462,6 +462,11 @@ func TestAnalyzeMissingCancelInterruptsDeepSearch(t *testing.T) {
 		t.Fatalf("SavePosition: %v", err)
 	}
 
+	// Loading the engine's tables would use up the deadline before the search begins.
+	if _, err := analyst.Analyze(nil, dp, nil, grebeQuick); err != nil {
+		t.Fatalf("Analyze: %v", err)
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer cancel()
 	start := time.Now()

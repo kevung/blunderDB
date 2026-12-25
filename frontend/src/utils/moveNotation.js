@@ -339,7 +339,7 @@ export function resolveBoard(position, notation, marks) {
 
 /**
  * The position position reaches once played with d1-d2 and move, the other side on roll before
- * their dice: gammonnet.PositionAfterPlay in Go. An empty move is a dance. Null when the
+ * their dice: evalmap.PositionAfterPlay in Go. An empty move is a dance. Null when the
  * notation names no play, or may leave several boards. marks says whether the notation's dialect
  * writes its hits (engineMarksHits): true, as Go reads it, for blunderDB's and the engine's own
  * notations; false only for an imported one that leaves them out.

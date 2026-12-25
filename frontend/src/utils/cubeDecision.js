@@ -22,7 +22,7 @@ export const DECISION_STATE = {
     CRAWFORD: 'crawford' // the Crawford game: no cube in play, by rule
 };
 
-// isMoneyPosition is THE money/match predicate on the frontend (twin of gammonnet.IsMoneyPosition);
+// isMoneyPosition is THE money/match predicate on the frontend (twin of domain.Position.IsMoney);
 // callers must not re-derive it: `score[0] < 0 && score[1] < 0` and `score[0] !== -1 || …`
 // diverge when only one side carries the money sentinel.
 export function isMoneyPosition(/** @type {{ score?: number[], player_on_roll?: number, cube?: { owner?: number } } | null | undefined} */ position) {

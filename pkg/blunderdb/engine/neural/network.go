@@ -354,14 +354,3 @@ func postprocess(p *[NumOutputs]float32) {
 		p[board.PLoseBackgammon] = p[board.PLoseGammon] // P(lbg) ≤ P(lg)
 	}
 }
-
-// EvaluatePosition encodes p and evaluates it in one step. It is the cold-path
-// entry point; the search calls Encode and Evaluate separately so it can reuse
-// its own feature buffer.
-func (e *Evaluator) EvaluatePosition(p *board.Position, probs *[NumOutputs]float32) error {
-	var features [NumFeatures]float32
-	if !Encode(p, &features) {
-		return fmt.Errorf("neural: position is not structurally valid")
-	}
-	return e.Evaluate(features[:], probs)
-}

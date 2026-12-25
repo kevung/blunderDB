@@ -148,7 +148,12 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	// Left open by a failure, the claim would hang every later test.
 	t.Cleanup(func() { endVisible() })
 	deadline := time.After(time.Minute)
-	for cores.InUse() != 0 {
+	for {
+		// Parked inside a search, where the goroutine waiting for its helpers keeps
+		// its token, or barred between two positions, holding none.
+		if held, parked, _ := cores.Counts(); parked > 0 || held == 0 {
+			break
+		}
 		select {
 		case <-cores.Changed():
 		case <-deadline:

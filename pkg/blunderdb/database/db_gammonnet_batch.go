@@ -25,8 +25,7 @@ import (
 //
 // Analyze runs it on any engine and any batch.Scope; AnalyzeMissing, AnalyzeStale
 // and AnalyzeMatch name the usual ones. They are functions, not methods, because
-// every method of *Database is bound to the frontend. The GammonNet methods are
-// the same batch at a number of plies.
+// every method of *Database is bound to the frontend.
 
 // CountPositionsWithoutAnalysis reports how many positions lack an analysis
 // (batch.Unanalysed) — the batch's known-in-advance total.
