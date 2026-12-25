@@ -28,12 +28,12 @@ import (
 // "games=648,ply=1", …); empty means fast. Store writes the finished rollout
 // beside the position's analysis; without it nothing is written.
 type rolloutPositionReq struct {
-	// Engine may only be "gammonNet", which this route runs on.
-	Engine     gammonNetOnly `json:"engine,omitempty"`
-	PositionID int64         `json:"positionId"`
-	Rollout    string        `json:"rollout"`
-	Moves      []string      `json:"moves,omitempty"`
-	Store      bool          `json:"store,omitempty"`
+	// Engine plays the games: "gammonNet", the default, or "Grebe".
+	Engine     string   `json:"engine,omitempty"`
+	PositionID int64    `json:"positionId"`
+	Rollout    string   `json:"rollout"`
+	Moves      []string `json:"moves,omitempty"`
+	Store      bool     `json:"store,omitempty"`
 }
 
 // rolloutPositionResp is the finished rollout; Stored says it was written.
@@ -44,10 +44,10 @@ type rolloutPositionResp struct {
 
 // rolloutFilterReq selects positions with the search query language.
 type rolloutFilterReq struct {
-	// Engine may only be "gammonNet", which this route runs on.
-	Engine  gammonNetOnly `json:"engine,omitempty"`
-	Query   string        `json:"query"`
-	Rollout string        `json:"rollout"`
+	// Engine plays the games: "gammonNet", the default, or "Grebe".
+	Engine  string `json:"engine,omitempty"`
+	Query   string `json:"query"`
+	Rollout string `json:"rollout"`
 }
 
 type rolloutListResp struct {
@@ -66,6 +66,15 @@ func (s *Server) rolloutRoutes() []route {
 	}
 }
 
+// rolloutSettings reads spec, played by engine when the body names one.
+func rolloutSettings(engine, spec string) (rollout.Settings, error) {
+	s, err := rollout.ParseSpec(spec)
+	if err != nil {
+		return s, err
+	}
+	return s.PlayedBy(engine)
+}
+
 // handleRolloutPosition rolls one position out and answers when it is done;
 // a client that goes away cancels it, and nothing is stored then.
 func (s *Server) handleRolloutPosition(w http.ResponseWriter, r *http.Request) {
@@ -74,7 +83,7 @@ func (s *Server) handleRolloutPosition(w http.ResponseWriter, r *http.Request) {
 		writeDecodeError(w, "invalid JSON body", err)
 		return
 	}
-	settings, err := rollout.ParseSpec(req.Rollout)
+	settings, err := rolloutSettings(req.Engine, req.Rollout)
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return
@@ -131,7 +140,7 @@ func (s *Server) handleRolloutFilter(w http.ResponseWriter, r *http.Request) {
 		writeDecodeError(w, "invalid JSON body", err)
 		return
 	}
-	settings, err := rollout.ParseSpec(req.Rollout)
+	settings, err := rolloutSettings(req.Engine, req.Rollout)
 	if err != nil {
 		writeErrorCode(w, CodeInvalid, err.Error())
 		return

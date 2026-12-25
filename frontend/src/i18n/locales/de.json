@@ -932,6 +932,8 @@
     },
     "rollout": {
         "title": "Rollout",
+        "engine": "Engine",
+        "engineHint": "Engine, die die Partien spielt. Die Rollouts jeder Engine werden getrennt gespeichert.",
         "setting": "Einstellung",
         "fast": "Schnell",
         "standard": "Standard",

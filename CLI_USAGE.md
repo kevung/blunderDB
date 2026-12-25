@@ -2479,7 +2479,8 @@ Kazaross-XG2 only, and declines a money cube the opponent would
 beaver, a cube beyond 64 and a match all but decided. Without
 --engine, gammonNet evaluates what Grebe declines, under its own name;
 with --engine Grebe those positions are refused and counted by reason.
---compare and --rollout stay on gammonNet.
+--compare stays on gammonNet, and so does --rollout unless --engine
+names Grebe.
 
 --match, --tournament, --position or --query, one of them, restricts
 the sweep, --stale included, to the positions of matches, of the
@@ -2518,7 +2519,7 @@ rolled out, one after the other on every core, and the rollout is
 written beside its analysis — never in its place. The value is a
 preset (fast: 216 games truncated at 7; standard: 1296 games
 truncated at 11) or custom settings: an optional preset first, then
-games=, min-games=, truncation=, jsd=, ply=, candidates=, seed=,
+engine=, games=, min-games=, truncation=, jsd=, ply=, candidates=, seed=,
 comma-separated. A position already carrying a rollout with the
 same settings is skipped, so an interrupted run resumes; the
 position in hand when Ctrl-C arrives is dropped whole.
@@ -2579,6 +2580,7 @@ Examples:
   blunderdb analyze --db database.db --compare --limit 500
   blunderdb analyze --db database.db --rollout fast --query 'E>80'
   blunderdb analyze --db database.db --rollout 'standard,ply=1' --query 'c'
+  blunderdb analyze --db database.db --rollout standard --engine Grebe --query 'c'
 ```
 
 ### `blunderdb anki card`
@@ -5330,7 +5332,7 @@ Examples:
 Usage: blunderdb rollout [options] <XGID|OGID|ArkID>
        blunderdb rollout --db <file> --id <position> [--store] [options]
 
-Roll a position out with gammonNet: its plays when the position has dice,
+Roll a position out with gammonNet or Grebe: its plays when it has dice,
 its cube decision otherwise. Each candidate plays the same dice; the luck
 of every roll is taken out of each game (variance reduction); the first two
 rolls are stratified; a game stops where the two-sided bearoff table
@@ -5349,6 +5351,8 @@ Options:
     	Plays rolled out when no --move is given, best first at max(--ply, 2) (0 = the preset's)
   -db string
     	Database to read the position from (with --id)
+  -engine string
+    	Engine that plays the games: gammonNet (default) or Grebe
   -format string
     	Output format: text, json (default "text")
   -games int
@@ -5366,7 +5370,7 @@ Options:
   -move value
     	A play to roll out, in blunderDB notation (repeatable)
   -ply int
-    	gammonNet depth of the plays, cube actions and leaves inside the games (-1 = the preset's) (default -1)
+    	Depth of the plays, cube actions and leaves inside the games, 0 to 4 with gammonNet, 0 to 2 with Grebe, whose cube actions and leaves take at least 1 (-1 = the preset's) (default -1)
   -preset string
     	Starting settings, both at 0 ply: fast (216 games, truncated at 7) or standard (1296 games, truncated at 11); the flags below override it, --ply plays deeper (default "fast")
   -seed uint
@@ -5380,6 +5384,7 @@ Examples:
   blunderdb rollout 'XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10'
   blunderdb rollout --move '8/5 6/5' --move '24/23 13/10' '<XGID>'
   blunderdb rollout --preset standard --format json '<XGID>'
+  blunderdb rollout --engine Grebe --preset standard '<XGID>'
   blunderdb rollout --games 648 --truncation 0 --ply 1 '<XGID>'
   blunderdb rollout --db library.db --id 42 --preset standard --store
   blunderdb rollout --db library.db --id 42 --list

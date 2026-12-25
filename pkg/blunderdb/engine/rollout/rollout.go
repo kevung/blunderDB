@@ -13,7 +13,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
 // batchGames is how many games run between two looks at the stopping rule:
@@ -150,6 +149,8 @@ type Options struct {
 	// withoutLuck turns the variance reduction off, for the test that
 	// shows it leaves the mean where it was.
 	withoutLuck bool
+	// noDecision lets a test set a table up where nobody may double.
+	noDecision bool
 }
 
 // accumulator is a running mean and variance (Welford), fed in game order
@@ -183,9 +184,40 @@ func (a *accumulator) stdErr() float64 {
 // otherwise. A cancelled ctx returns what the completed batches concluded,
 // with ctx's error.
 func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Result, error) {
+	p, err := prepare(ctx, pos, s, opt)
+	if err != nil {
+		return nil, err
+	}
+	t, res := p.t, p.res
+	accs, stop, runErr := t.rollAll(ctx, p.branches, res.Kind, opt.Progress, p.names, p.scale)
+	res.Stop = stop
+	res.Candidates = t.candidates(p.names, accs, p.scale)
+	for _, a := range accs {
+		res.Games = max(res.Games, a.n)
+	}
+	if res.Kind == KindCube {
+		res.Cube = cubeResult(res.Candidates)
+	} else {
+		markMoveJSD(res.Candidates)
+	}
+	return res, runErr
+}
+
+// plan is a rollout before its first game.
+type plan struct {
+	t        *table
+	names    []string
+	branches []branch
+	scale    gammonnet.EquityScale
+	res      *Result // all but what the games say
+}
+
+// prepare reads the position and the settings into the branches to play.
+func prepare(ctx context.Context, pos domain.Position, s Settings, opt Options) (*plan, error) {
 	if err := s.Validate(); err != nil {
 		return nil, err
 	}
+	eng, _ := engineNamed(s.Engine) // validated
 	// A take/pass position is the second half of the doubler's cube
 	// decision: it is rolled out from the doubler's side before the double,
 	// as gammonNet evaluates it and every importer stores it.
@@ -197,7 +229,10 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 	if err != nil {
 		return nil, err
 	}
-	_, state, err := gammonnet.ConfigForPosition(&pos, s.Ply, 0)
+	if err := eng.accepts(&pos); err != nil {
+		return nil, err
+	}
+	_, state, err := gammonnet.ConfigForPosition(&pos, 0, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -213,6 +248,7 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 		jacoby:   state == nil && pos.HasJacoby != 0,
 		answer:   answer,
 	}
+	t.moneyCap = eng.moneyCap(t.rootCube)
 	if state != nil {
 		t.match = true
 		t.away[t.root] = state.AwayOnRoll
@@ -221,9 +257,9 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 	}
 	t.withoutLuck = opt.withoutLuck
 	t.exec = opt.Exec
-	if !opt.NoBearoffTable {
-		t.bearoff = race.Resolve()
-	}
+	t.done = ctx.Done()
+	t.engine = eng
+	t.exact = !opt.NoBearoffTable && eng.hasTable()
 	rootCube := cubeState{value: t.rootCube, owner: noOwner}
 	switch gammonnet.CubeOwnerOf(&pos) {
 	case gammonnet.CubeOwned:
@@ -233,10 +269,10 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 	}
 
 	res := &Result{
-		EngineVersion: EngineVersion,
+		EngineVersion: s.EngineVersion(),
 		Settings:      s,
 		Signature:     s.Signature(),
-		ExactBearoff:  t.bearoff != nil,
+		ExactBearoff:  t.exact,
 		CubefulBias:   s.Truncation > 0 || !t.crawford,
 	}
 
@@ -244,7 +280,7 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 	var names []string
 	if hasDice(&pos) {
 		res.Kind = KindMoves
-		names, branches, err = moveBranches(&pos, s, opt.Moves, opt.From, rootCube)
+		names, branches, err = moveBranches(ctx, eng, &pos, s, opt.Moves, opt.From, rootCube)
 		if err != nil {
 			return nil, err
 		}
@@ -255,7 +291,7 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 	} else {
 		res.Kind = KindCube
 		res.Signature = s.CubeSignature()
-		if !t.canDouble(rootCube, t.root) {
+		if !opt.noDecision && !t.canDouble(rootCube, t.root) {
 			return nil, fmt.Errorf("rollout: the player on roll cannot double here")
 		}
 		names = []string{NoDouble, DoubleTake}
@@ -265,18 +301,7 @@ func Run(ctx context.Context, pos domain.Position, s Settings, opt Options) (*Re
 		}
 	}
 
-	accs, stop, runErr := t.rollAll(ctx, branches, res.Kind, opt.Progress, names, scale)
-	res.Stop = stop
-	res.Candidates = t.candidates(names, accs, scale)
-	for _, a := range accs {
-		res.Games = max(res.Games, a.n)
-	}
-	if res.Kind == KindCube {
-		res.Cube = cubeResult(res.Candidates)
-	} else {
-		markMoveJSD(res.Candidates)
-	}
-	return res, runErr
+	return &plan{t: t, names: names, branches: branches, scale: scale, res: res}, nil
 }
 
 // moveBranches is one branch per candidate play: the position after it, the
@@ -305,7 +330,7 @@ func nameMarksHits(name string, from []domain.CheckerMove) bool {
 	return false
 }
 
-func moveBranches(pos *domain.Position, s Settings, named []string, from []domain.CheckerMove, cube cubeState) ([]string, []branch, error) {
+func moveBranches(ctx context.Context, eng *gameEngine, pos *domain.Position, s Settings, named []string, from []domain.CheckerMove, cube cubeState) ([]string, []branch, error) {
 	legal := domain.LegalMoves(pos)
 	if len(legal) == 0 {
 		return nil, nil, fmt.Errorf("rollout: no legal play for %d-%d", pos.Dice[0], pos.Dice[1])
@@ -318,12 +343,9 @@ func moveBranches(pos *domain.Position, s Settings, named []string, from []domai
 		}
 		// Chosen at 2 ply at least: a 0-ply preset must not leave out the
 		// play a deeper search ranks first.
-		eval, err := gammonnet.EvaluatePosition(*pos, max(s.Ply, preselectPly), 0, k)
-		if err != nil {
+		var err error
+		if named, err = eng.best(ctx, pos, max(s.Ply, preselectPly), k); err != nil {
 			return nil, nil, err
-		}
-		for _, m := range eval.Moves {
-			named = append(named, m.Move)
 		}
 	}
 
@@ -388,7 +410,7 @@ func (t *table) rollAll(ctx context.Context, branches []branch, kind Kind, progr
 		// Made up front, so that an engine that cannot load fails before a
 		// game is played.
 		for range nWorkers {
-			w, err := newWorker(t)
+			w, err := t.engine.newPlayer(t)
 			if err != nil {
 				return nil, StopMaxGames, err
 			}
@@ -428,7 +450,7 @@ func (t *table) rollAll(ctx context.Context, branches []branch, kind Kind, progr
 					fail(err)
 					return
 				}
-				o, err := w.play(&branches[b], newGameDice(s.Seed, done+g))
+				o, err := t.play(w, &branches[b], newGameDice(s.Seed, done+g))
 				crew.give(w)
 				if err != nil {
 					fail(err)
@@ -438,11 +460,11 @@ func (t *table) rollAll(ctx context.Context, branches []branch, kind Kind, progr
 			}
 			played.Add(1)
 		})
-		if firstErr != nil {
-			return accs, StopMaxGames, firstErr
-		}
 		if err := ctx.Err(); err != nil {
 			return accs, StopCancelled, err
+		}
+		if firstErr != nil {
+			return accs, StopMaxGames, firstErr
 		}
 		if execErr != nil {
 			return accs, StopMaxGames, execErr
@@ -476,10 +498,10 @@ func (t *table) rollAll(ctx context.Context, branches []branch, kind Kind, progr
 // whoever runs them.
 type crew struct {
 	mu   sync.Mutex
-	free []*worker
+	free []player
 }
 
-func (c *crew) take(t *table) (*worker, error) {
+func (c *crew) take(t *table) (player, error) {
 	c.mu.Lock()
 	if n := len(c.free); n > 0 {
 		w := c.free[n-1]
@@ -488,10 +510,10 @@ func (c *crew) take(t *table) (*worker, error) {
 		return w, nil
 	}
 	c.mu.Unlock()
-	return newWorker(t)
+	return t.engine.newPlayer(t)
 }
 
-func (c *crew) give(w *worker) {
+func (c *crew) give(w player) {
 	c.mu.Lock()
 	c.free = append(c.free, w)
 	c.mu.Unlock()

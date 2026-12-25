@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:20+0100\n"
+"POT-Creation-Date: 2026-12-25 03:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -2220,19 +2220,21 @@ msgstr ""
 #: ../../source/manuel_interface.rst:1104
 msgid ""
 "Le même onglet porte le **réglage des rollouts** lancés depuis le panneau"
-" Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : "
-"**Rapide** (216 parties, tronquées à 7 demi-coups), **Standard** (1296 "
-"parties, tronquées à 11 demi-coups) ou **Libre**, où tous les paramètres "
-"s'éditent — troncature, parties minimum et maximum (multiples de 36), "
-"limite de JSD, profondeur (ply), nombre de candidats, graine et nombre de"
-" processus."
+" Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : le "
+"**moteur** qui joue les parties, Grebe ou gammonNet, puis **Rapide** (216"
+" parties, tronquées à 7 demi-coups), **Standard** (1296 parties, "
+"tronquées à 11 demi-coups) ou **Libre**, où tous les paramètres s'éditent"
+" — troncature, parties minimum et maximum (multiples de 36), limite de "
+"JSD, profondeur (ply), nombre de candidats, graine et nombre de "
+"processus."
 msgstr ""
 "同じタブには、解析パネルから開始する\\ **ロールアウトの設定**\\ があり(:ref:`rollouts` "
-"を参照)、セッションをまたいで保持されます。\\ **高速**\\ (216 ゲーム、7 ハーフムーブで打ち切り)、\\ **標準**\\ "
-"(1296 ゲーム、11 ハーフムーブで打ち切り)、または\\ **自由**\\ です。自由では、打ち切り、最小・最大ゲーム数(36 "
-"の倍数)、JSD の上限、深さ(ply)、候補数、シード、プロセス数のすべてを編集できます。"
+"を参照)、セッションをまたいで保持されます。ゲームをプレイする\\ **エンジン**\\ (Grebe または gammonNet)に続けて、\\"
+" **高速**\\ (216 ゲーム、7 ハーフムーブで打ち切り)、\\ **標準**\\ (1296 ゲーム、11 "
+"ハーフムーブで打ち切り)、または\\ **自由**\\ です。自由では、打ち切り、最小・最大ゲーム数(36 の倍数)、JSD "
+"の上限、深さ(ply)、候補数、シード、プロセス数のすべてを編集できます。"
 
-#: ../../source/manuel_interface.rst:1111
+#: ../../source/manuel_interface.rst:1112
 msgid ""
 "**Table d'équité de match de la base.** Au bas de l'onglet, la liste "
 "**Table d'équité de match (MET) de la base** choisit la table avec "
@@ -2264,7 +2266,7 @@ msgstr ""
 "で計算されたものとみなされます。現在のテーブルと異なるテーブルで計算されたマッチスコアの解析は、解析パネルで\\ **異なる MET**\\ "
 "と表示され、統計（エラー平均、PR、ランキング、直接対決）から除外されます。マネーゲームの解析が除外されることはありません。テーブルを変更しても解析は書き換えられず、比較が対象とするものだけが変わります。"
 
-#: ../../source/manuel_interface.rst:1130
+#: ../../source/manuel_interface.rst:1131
 msgid ""
 "L'évaluation en direct du panneau et la grille de videau sont valorisées "
 "avec la table de la base, comme les analyses qu'elle enregistre. Une "
@@ -2277,7 +2279,7 @@ msgstr ""
 "パネルのライブ評価とキューブマトリクスは、データベースが保存する解析と同じく、データベースのテーブルで評価されます。テーブルはそれを参照する解析とともに移動します。データベースのエクスポートはテーブルを含め、データベースのインポートは受け取り側のデータベースにテーブルを追加します。重複はせず（既にあるテーブルは値で識別されます）、現在のテーブルにもしません。別のエンジン（XG、GNUbg）の解析で置き換えられた"
 " gammonNet の解析は、再び Kazaross-XG2 で計算されたものとみなされます。"
 
-#: ../../source/manuel_interface.rst:1138
+#: ../../source/manuel_interface.rst:1139
 msgid ""
 "**Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un "
 "match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a"
@@ -2295,7 +2297,7 @@ msgstr ""
 "の順位づけと比較され、その差が PR、エラー率、最悪の判断、そのほかすべての指標に、XG "
 "が解析したマッチとまったく同じように反映されます。この比較は何も作り出しません。指された手はマッチの手のテーブル、すなわち取り込み時に書かれたものから来ます。ファイルが解析を持っていたかどうかは関係ありません。"
 
-#: ../../source/manuel_interface.rst:1148
+#: ../../source/manuel_interface.rst:1149
 msgid ""
 "Une base analysée avec une version antérieure à celle-ci n'a pas besoin "
 "d'être réévaluée : ``blunderdb repair`` recalcule les colonnes à partir "
@@ -2305,7 +2307,7 @@ msgstr ""
 "本バージョンより前に解析したデータベースを評価し直す必要はありません。``blunderdb repair`` "
 "が既存の解析と手から列を計算し直し、それらのマッチに PR を取り戻します（:ref:`repair <cli_repair>` を参照）。"
 
-#: ../../source/manuel_interface.rst:1153
+#: ../../source/manuel_interface.rst:1154
 msgid ""
 "Une réserve honnête : une position est identifiée par sa structure, donc "
 "une position rencontrée deux fois — bien jouée une fois, mal l'autre — ne"
@@ -2316,11 +2318,11 @@ msgstr ""
 "正直な留保をひとつ。局面はその構造で識別されるため、二度現れた局面は——一方はうまく、他方はまずく指されていても——最初に記録された出現の差だけを持ちます。これはこの計算に固有のことではありません。XG"
 " のライブラリもまったく同じ形をしています。"
 
-#: ../../source/manuel_interface.rst:1161
+#: ../../source/manuel_interface.rst:1162
 msgid "Dossier surveillé"
 msgstr "監視フォルダ"
 
-#: ../../source/manuel_interface.rst:1163
+#: ../../source/manuel_interface.rst:1164
 msgid ""
 "L'onglet **Dossier surveillé** demande à blunderDB de regarder un dossier"
 " pendant qu'il tourne et d'importer chaque fichier de match qui y "
@@ -2331,7 +2333,7 @@ msgstr ""
 "マッチファイルを取り込むよう指示します。eXtreme Gammon でセッションを打ち、blunderDB "
 "に戻ると、マッチがすでにそこにあります。"
 
-#: ../../source/manuel_interface.rst:1168
+#: ../../source/manuel_interface.rst:1169
 msgid ""
 "Rien n'est deviné. Tant qu'aucun dossier n'est désigné, il n'y a pas de "
 "surveillance : blunderDB ne se met pas à lire un répertoire parce qu'il a"
@@ -2344,11 +2346,11 @@ msgstr ""
 "があなたのマッチの置き場所を推測してディレクトリを読み始めることはありません。\\ **候補を出す**\\ "
 "ボタンはこのマシンのよくある場所を探し、実際に存在する場合にのみ候補を示します。見つからなければそう伝え、フォルダの指定はあなたに委ねられます。"
 
-#: ../../source/manuel_interface.rst:1174
+#: ../../source/manuel_interface.rst:1175
 msgid "Trois points méritent d'être connus avant d'activer la case :"
 msgstr "チェックを入れる前に知っておく価値のあることが三つあります。"
 
-#: ../../source/manuel_interface.rst:1176
+#: ../../source/manuel_interface.rst:1177
 msgid ""
 "**Seuls les fichiers qui apparaissent sont importés.** Ce que le dossier "
 "contient déjà au moment où la surveillance démarre est enregistré comme "
@@ -2360,7 +2362,7 @@ msgstr ""
 "**取り込まれるのは現れたファイルだけです。**\\ "
 "監視を始めた時点でフォルダにあるものは既知として記録され、そのまま残されます。四年分のマッチに監視を向けたからといって、それらをすべて取り込んではいけません。すでにあるものを取り込むには、そのためにあるフォルダの取り込みを使ってください。二つはとてもよく噛み合います。先に取り込み、次に監視です。"
 
-#: ../../source/manuel_interface.rst:1182
+#: ../../source/manuel_interface.rst:1183
 msgid ""
 "**Un fichier n'est importé qu'une fois sa taille stable.** Un match qu'un"
 " autre programme est en train d'écrire grossit d'un coup d'œil à l'autre "
@@ -2372,7 +2374,7 @@ msgstr ""
 "他のプログラムが書いている途中のマッチは、見るたびに大きくなります。書きかけで取り込めば、誰にも手の打ちようがない構文解析エラーになります。そこで"
 " blunderDB は、同じファイルを二度、変化なしと確認するまで待ちます。"
 
-#: ../../source/manuel_interface.rst:1187
+#: ../../source/manuel_interface.rst:1188
 msgid ""
 "**L'import est silencieux.** Vous étiez en train d'étudier une position "
 "quand vos matchs sont arrivés : vous reprendre l'écran serait le pire "
@@ -2388,7 +2390,7 @@ msgstr ""
 "**取り込みは静かに行われます。**\\ "
 "マッチが届いたとき、あなたは局面を検討している最中でした。そこで画面を奪うのは最悪のタイミングです。モード、有効な検索、タブ、表示中の局面は動きません。局面の一覧は再読み込みされず、新しいマッチは次の再読み込みで表示されます。取り込みはウィンドウを出さずに行われ、ステータスバーに、取り込んだ数・（重複として）飛ばした数・失敗した数を示す帯が出ます。望めば完全な報告を開くボタンもあります。ほかはすべて手動の取り込みと同じです。重複の検出も、取り込みのロットも、有効なら自動解析も同じです。"
 
-#: ../../source/manuel_interface.rst:1198
+#: ../../source/manuel_interface.rst:1199
 msgid ""
 "L'intervalle par défaut est de dix secondes ; le plancher est de deux. Le"
 " dossier n'est pas parcouru récursivement : un dossier surveillé est "
@@ -2399,7 +2401,7 @@ msgstr ""
 "既定の間隔は 10 秒、下限は 2 "
 "秒です。フォルダは再帰的にはたどりません。監視フォルダは道具がマッチを置く場所であって、探索すべき木ではないからです。アンマウントされたネットワーク共有は監視を止めず、復帰したときにその中身を新規と見せることもありません。"
 
-#: ../../source/manuel_interface.rst:1204
+#: ../../source/manuel_interface.rst:1205
 msgid ""
 "La même surveillance existe en ligne de commande, avec ``blunderdb import"
 " --type batch --dir <dossier> --watch`` (voir :ref:`cli`) : c'est la "
@@ -2408,11 +2410,11 @@ msgstr ""
 "同じ監視はコマンドラインにもあり、``blunderdb import --type batch --dir <フォルダ> --watch`` "
 "で使えます（:ref:`cli` を参照）。サーバや定期実行、スクリプトが使えるのはこの形です。"
 
-#: ../../source/manuel_interface.rst:1212
+#: ../../source/manuel_interface.rst:1213
 msgid "Synchroniser deux machines"
 msgstr "2台のマシンを同期する"
 
-#: ../../source/manuel_interface.rst:1214
+#: ../../source/manuel_interface.rst:1215
 msgid ""
 "Copier sa base ``.db`` d'une machine à l'autre, ou la ranger dans un "
 "dossier synchronisé (Syncthing, Dropbox…), finit par l'abîmer : SQLite "
@@ -2428,7 +2430,7 @@ msgstr ""
 "は代わりに、もう一方のマシンが\\ **監視**\\ するフォルダーに置かれる\\ **増分エクスポート**\\ "
 "で二つのライブラリを同期します。転送手段は自由です（Syncthing、USB メモリ、メールなど）。サーバーもアカウントも不要です。"
 
-#: ../../source/manuel_interface.rst:1222
+#: ../../source/manuel_interface.rst:1223
 msgid ""
 "Sur la machine A, dans la fenêtre d'export, choisissez *Toute la "
 "bibliothèque*, cochez *Seulement ce qui est nouveau depuis le dernier "
@@ -2442,7 +2444,7 @@ msgstr ""
 "``sync-<machine>-<date>.db``\\ "
 "ファイルが書き込まれます。これには同じフォルダーへの前回のエクスポート以降にライブラリへ入ったものだけが含まれ、最初のファイルにはすべてが含まれます。"
 
-#: ../../source/manuel_interface.rst:1228
+#: ../../source/manuel_interface.rst:1229
 msgid ""
 "Sur la machine B, faites de ce dossier le :ref:`dossier surveillé "
 "<dossier_surveille>`. Chaque fichier ``.db`` qui y apparaît est fusionné "
@@ -2454,15 +2456,15 @@ msgstr ""
 "``.db``\\ "
 "ファイルはすべて、データベースのインポートと同じようにプレビューなしでマージされます。既知のポジションは重複せず、既知のマッチは認識され、コレクションとレッスンは名前でマージされます。"
 
-#: ../../source/manuel_interface.rst:1233
+#: ../../source/manuel_interface.rst:1234
 msgid "Faites de même dans l'autre sens, avec un second dossier."
 msgstr "反対方向も、二つ目のフォルダーで同じようにします。"
 
-#: ../../source/manuel_interface.rst:1235
+#: ../../source/manuel_interface.rst:1236
 msgid "Ce qu'il faut savoir :"
 msgstr "知っておくべきこと："
 
-#: ../../source/manuel_interface.rst:1237
+#: ../../source/manuel_interface.rst:1238
 msgid ""
 "**Le repère « dernière synchronisation » est chez celui qui exporte**, un"
 " par dossier de destination, et n'avance que lorsque le fichier est "
@@ -2470,7 +2472,7 @@ msgid ""
 "laisse le repère en place : le suivant emporte les mêmes lignes."
 msgstr "**「最後の同期」の目印はエクスポートする側にあり**、書き出し先フォルダーごとに一つで、ファイルが完成したときだけ進みます。受け取る側のマシンは何も記録しません。エクスポートが失敗すると目印はそのままで、次のエクスポートが同じ行を運びます。"
 
-#: ../../source/manuel_interface.rst:1241
+#: ../../source/manuel_interface.rst:1242
 msgid ""
 "**La synchronisation se fait par ajout seul.** Une suppression ne se "
 "propage pas : supprimer un match sur A ne le supprime pas sur B. Une "
@@ -2489,7 +2491,7 @@ msgstr ""
 "では削除されません。その場での変更も同様です。書き直したコメント、名前を変えたマッチ、送信済みのポジションでやり直した解析などです。送られるのは、前回のエクスポート以降に入ったポジション、マッチ、トーナメント、コレクション、レッスン、コメントです。コレクションはポジションが追加されたときにも、ポジションはコメントが追加されたときにも再び送られます。書き直したコメントは再び送られません。受け取る側のマシンは既に持っているテキストを置き換えないためです。訂正を伝えるには、新しいコメントとして追加してください。保存済みフィルターと"
 " Anki デッキは対象外です。チェックボックスなしの\\ *ライブラリ全体*\\ のエクスポートにはこれらが含まれます。"
 
-#: ../../source/manuel_interface.rst:1252
+#: ../../source/manuel_interface.rst:1253
 msgid ""
 "**Ce qu'une machine a reçu repart une fois vers l'autre**, puisque c'est "
 "nouveau dans sa bibliothèque ; l'autre le reconnaît sans rien ajouter, et"
@@ -2498,7 +2500,7 @@ msgstr ""
 "**マシンが受け取ったものは、一度だけ相手へ戻ります。**\\ "
 "そのマシンのライブラリでは新しいものだからです。相手は何も追加せずにそれを認識し、次の交換は空になります。"
 
-#: ../../source/manuel_interface.rst:1255
+#: ../../source/manuel_interface.rst:1256
 msgid ""
 "**Un fichier arrivé pendant que blunderDB était fermé n'est pas perdu** :"
 " au démarrage de la surveillance, chaque ``.db`` déjà présent dans le "
@@ -2512,7 +2514,7 @@ msgstr ""
 "がマージされます（マッチファイルとは異なります）。受け取る側のマシンは読み込んだものを記録しないため、起動のたびにフォルダーにまだ残っているすべてのファイルを再びマージします。何も追加されませんが、読み直す時間がかかります。この起動を速く保つため、受信済みの\\"
 " ``sync-…``\\ ファイルは時々削除してください。"
 
-#: ../../source/manuel_interface.rst:1262
+#: ../../source/manuel_interface.rst:1263
 msgid ""
 "**Un export incrémental n'écrase jamais un fichier.** Le fichier "
 "précédent porte peut-être des lignes que l'autre machine n'a pas encore "
@@ -2522,20 +2524,20 @@ msgstr ""
 "**増分エクスポートはファイルを上書きしません。**\\ "
 "前のファイルには、相手のマシンがまだ受け取っていない行が入っているかもしれません。既に存在するファイル名へのエクスポートは拒否されます。フォルダーを指定すれば、エクスポートのたびに新しい名前が付きます。"
 
-#: ../../source/manuel_interface.rst:1266
+#: ../../source/manuel_interface.rst:1267
 msgid ""
 "**Un fichier réécrit sous un nom déjà vu est fusionné de nouveau** : la "
 "surveillance reconnaît un fichier à son nom, sa taille et sa date de "
 "modification."
 msgstr "**既に見た名前で書き直されたファイルは再び統合されます**\\ 。監視はファイルを名前、サイズ、更新日時で識別します。"
 
-#: ../../source/manuel_interface.rst:1269
+#: ../../source/manuel_interface.rst:1270
 msgid ""
 "**La bibliothèque ouverte n'est jamais fusionnée dans elle-même** : si "
 "elle se trouve dans le dossier surveillé, la surveillance la passe."
 msgstr "**開いているライブラリが自分自身に統合されることはありません**\\ ：監視フォルダーの中にあっても、監視はそれを飛ばします。"
 
-#: ../../source/manuel_interface.rst:1271
+#: ../../source/manuel_interface.rst:1272
 msgid ""
 "**Un export qui a dû écarter des lignes** (signalées dans le journal) ne "
 "fait pas avancer le repère : le suivant les retente, avec tout ce qui les"
@@ -2544,7 +2546,7 @@ msgstr ""
 "**行を除外せざるを得なかったエクスポート**\\ "
 "（ログに記録されます）は、目印を進めません。次のエクスポートが、それらとその後に続くすべてを再試行します。"
 
-#: ../../source/manuel_interface.rst:1273
+#: ../../source/manuel_interface.rst:1274
 msgid ""
 "**Un export n'est jamais vu à moitié écrit** : il est écrit sous un nom "
 "caché puis renommé d'un coup. Un fichier protégé par mot de passe "
@@ -2555,7 +2557,7 @@ msgstr ""
 "隠し名で書き込まれ、その後一度に名前が変更されます。パスワード保護されたファイル（\\ ``.dbx``\\ "
 "）は、パスワードを尋ねられない監視では取り込まれません。"
 
-#: ../../source/manuel_interface.rst:1277
+#: ../../source/manuel_interface.rst:1278
 msgid ""
 "En ligne de commande, ``blunderdb export --type database --incremental "
 "--file <dossier>`` d'un côté et ``blunderdb import --type batch --dir "
@@ -2568,17 +2570,17 @@ msgstr ""
 "--watch``\\ を実行します（\\ :ref:`cli`\\ を参照）。サーバーは\\ ``/v1/exports.sqlite``\\ "
 "で\\ ``\"incremental\": true``\\ を受け付けます（\\ :ref:`headless`\\ を参照）。"
 
-#: ../../source/manuel_interface.rst:1285
+#: ../../source/manuel_interface.rst:1286
 msgid "Assistant et MCP"
 msgstr "アシスタントと MCP"
 
-#: ../../source/manuel_interface.rst:1287
+#: ../../source/manuel_interface.rst:1288
 msgid ""
 "L'onglet **Assistant et MCP** règle deux choses, toutes deux désactivées "
 "par défaut."
 msgstr "**アシスタントと MCP** タブでは二つの項目を設定します。どちらも初期状態では無効です。"
 
-#: ../../source/manuel_interface.rst:1290
+#: ../../source/manuel_interface.rst:1291
 msgid ""
 "Le **serveur MCP local** offre les outils de blunderDB (recherche, "
 "lecture d'une position et de son analyse, statistiques d'un joueur, "
@@ -2602,7 +2604,7 @@ msgstr ""
 "カードの評価、ポジションの分析の隣へのロールアウトの保存ができるようになります。何も消去されません。ウィンドウが開いていないときは、\\ "
 "``blunderdb mcp`` が同じツールを提供します（\\ :ref:`cli` を参照）。"
 
-#: ../../source/manuel_interface.rst:1302
+#: ../../source/manuel_interface.rst:1303
 msgid ""
 "L'**assistant interne** est un client de ces mêmes outils. Aucun modèle "
 "n'est embarqué : il s'adresse à un fournisseur compatible OpenAI — Ollama"
@@ -2623,7 +2625,7 @@ msgstr ""
 " キーはシステムのキーリングに保存され、データベースにも設定ファイルにも保存されません。Ollama の既定のモデル ``qwen2.5:7b``"
 " は出発点であって、推奨ではありません。ソースコードに同梱の計測用ベンチのスコアがない限り、モデルの推奨は行われません。"
 
-#: ../../source/manuel_interface.rst:1314
+#: ../../source/manuel_interface.rst:1315
 msgid ""
 "Une fois activé, l'assistant est un sous-onglet **Assistant** du panneau "
 "Recherche. Une phrase — « mes erreurs de plus de 50 millipoints dans la "
@@ -2643,11 +2645,11 @@ msgstr ""
 "**アシスタントに変更の提案を許可する（それぞれ確認あり）**\\ にチェックを入れた場合だけです。これはローカル MCP "
 "サーバーの書き込みとは別の設定です。アシスタントが準備した変更はそれぞれ表示され、\\ **確定**\\ の後にのみ実行されます。"
 
-#: ../../source/manuel_interface.rst:1327
+#: ../../source/manuel_interface.rst:1328
 msgid "Synchronisation"
 msgstr "同期"
 
-#: ../../source/manuel_interface.rst:1329
+#: ../../source/manuel_interface.rst:1330
 msgid ""
 "L'onglet **Synchronisation** tient la bibliothèque ouverte au même état "
 "qu'une bibliothèque distante. Collez l'**adresse du serveur** "
@@ -2661,7 +2663,7 @@ msgstr ""
 "(``https://``、このマシン上に限り ``http://``)と、サーバーから受け取った\\ **個人トークン**\\ "
 "を貼り付けてください。トークンはシステムのキーリングに保存され、データベース、設定ファイル、ログには一切保存されず、エクスポートにも含まれません。トークンを削除するには、空のフィールドを保存します。"
 
-#: ../../source/manuel_interface.rst:1336
+#: ../../source/manuel_interface.rst:1337
 msgid ""
 "**Synchroniser maintenant** envoie ce qui a changé ici, puis reçoit ce "
 "qui a changé là-bas, une page à la fois ; **Synchroniser au démarrage** "
@@ -2677,7 +2679,7 @@ msgstr ""
 "は、ウィンドウを開いたときに同じ処理を行います。前回以降の変更のみが転送されます。同じオブジェクトが両側で変更された場合は、最も新しい変更が優先されます。タブには、最後に成功した同期と、送受信した内容が表示されます。障害は原因とともに通知されます(トークンの拒否、サーバーの無応答、上限到達など)。ライブラリは引き続き使用でき、同期は中断した箇所から再開します。プロトコルは"
 " :ref:`headless` の章で説明しています。"
 
-#: ../../source/manuel_interface.rst:1346
+#: ../../source/manuel_interface.rst:1347
 msgid ""
 "La fenêtre de configuration regroupe également des réglages d'affichage "
 "de l'interface. Un curseur d'**échelle de l'interface** permet d'agrandir"
@@ -2696,15 +2698,15 @@ msgstr ""
 "メニューでは、パネル（検索、マッチ、分析）をボードに対してどこに配置するかを決定します： *下*\\ 、\\ *横* または *自動*\\ "
 "（自動の場合、横長の画面では利用可能なスペースをより有効に活用するため横が選択されます）。他の設定と同様に、これらの選択はセッションをまたいで保持されます。"
 
-#: ../../source/manuel_interface.rst:1359
+#: ../../source/manuel_interface.rst:1360
 msgid "Navigation dans les positions"
 msgstr "ポジションのナビゲーション"
 
-#: ../../source/manuel_interface.rst:1361
+#: ../../source/manuel_interface.rst:1362
 msgid "Par défaut, blunderDB permet de:"
 msgstr "既定では、blunderDB では次のことができます："
 
-#: ../../source/manuel_interface.rst:1363
+#: ../../source/manuel_interface.rst:1364
 msgid ""
 "faire défiler les différentes positions de la bibliothèque courante — qui"
 " n'est jamais chargée d'un bloc : blunderDB n'en tient que la liste des "
@@ -2716,15 +2718,15 @@ msgstr ""
 "は識別子のリストだけを保持し、表示中のポジションの前後 50 "
 "件ずつの窓でポジションを読み込みます。そのため、数万件のポジションを含むデータベースでも小さなものと同じ速さで開きます。"
 
-#: ../../source/manuel_interface.rst:1369
+#: ../../source/manuel_interface.rst:1370
 msgid "afficher les informations d'analyse associées à une position,"
 msgstr "ポジションに関連する分析情報を表示する、"
 
-#: ../../source/manuel_interface.rst:1371
+#: ../../source/manuel_interface.rst:1372
 msgid "afficher, ajouter et modifier les commentaires d'une position."
 msgstr "ポジションのコメントを表示、追加、編集する。"
 
-#: ../../source/manuel_interface.rst:1373
+#: ../../source/manuel_interface.rst:1374
 msgid ""
 "Le bouton **Aller à la position** de la barre d'outils ouvre une fenêtre "
 "où saisir directement l'indice d'une position pour y sauter, sans avoir à"
@@ -2735,16 +2737,16 @@ msgstr ""
 "ボタンを押すと、局面の番号を直接入力してそこへ跳べるウィンドウが開きます。スクロールは不要です。コマンドラインの ``[number]`` "
 "コマンドに相当します（:ref:`cmd_positions` を参照）。"
 
-#: ../../source/manuel_interface.rst:1378
-#: ../../source/manuel_interface.rst:1397
+#: ../../source/manuel_interface.rst:1379
+#: ../../source/manuel_interface.rst:1398
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "利用可能なショートカットについては :ref:`raccourcis` を参照してください。"
 
-#: ../../source/manuel_interface.rst:1383
+#: ../../source/manuel_interface.rst:1384
 msgid "Édition de positions"
 msgstr "ポジションの編集"
 
-#: ../../source/manuel_interface.rst:1385
+#: ../../source/manuel_interface.rst:1386
 msgid ""
 "L'appui sur la touche *TAB* ouvre le panneau de recherche et permet "
 "d'éditer une position sur le plateau pour l'ajouter à la base de données "
@@ -2756,7 +2758,7 @@ msgstr ""
 "キーを押すと検索パネルが開き、ボード上のポジションを編集して、データベースに追加したり、検索するポジションの構造を定義したりできます。チェッカーの配置、キューブ、スコア、手番はマウスで変更できます（:ref:`guide_edit_position`"
 " を参照）。"
 
-#: ../../source/manuel_interface.rst:1391
+#: ../../source/manuel_interface.rst:1392
 msgid ""
 "La mise à jour d'une position (``write!``) ne change pas le score d'une "
 "position jouée dans un match : ce score est celui de la partie, et les "
@@ -2770,11 +2772,11 @@ msgstr ""
 "はそこから読み取ります。許されるのは二つのスコアの入れ替えと、クロフォードゲームからその後のゲームへの移行だけです。同じ局面を別のスコアで扱うには、新しい局面として保存します（\\"
 " *CTRL-S*\\ ）。"
 
-#: ../../source/manuel_interface.rst:1402
+#: ../../source/manuel_interface.rst:1403
 msgid "La ligne de commande"
 msgstr "コマンドライン"
 
-#: ../../source/manuel_interface.rst:1404
+#: ../../source/manuel_interface.rst:1405
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -2789,14 +2791,14 @@ msgstr ""
 "のすべての機能を実行できます。データベースに対する一般的な操作、ポジションのナビゲーション、分析やコメントの表示、フィルターに基づくポジションの検索などです。インターフェースにある程度慣れたら、特にポジション検索機能において"
 " blunderDB を強力かつ快適に使用できるコマンドラインを徐々に使うことをお勧めします。"
 
-#: ../../source/manuel_interface.rst:1413
+#: ../../source/manuel_interface.rst:1414
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
 " *ENTREE*."
 msgstr "コマンドラインを開くには、\\ *スペース* キーを押します。リクエストを送信してコマンドラインを閉じるには、\\ *Enter* キーを押します。"
 
-#: ../../source/manuel_interface.rst:1417
+#: ../../source/manuel_interface.rst:1418
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -2806,17 +2808,17 @@ msgstr ""
 "blunderDB "
 "は、ユーザーが送信したリクエストが有効である限りそれを実行し、必要に応じてデータベースの状態を即座に変更します。ユーザーによる明示的な保存操作はありません。"
 
-#: ../../source/manuel_interface.rst:1422
+#: ../../source/manuel_interface.rst:1423
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
 msgstr "コマンドラインで利用可能なコマンドの一覧については :ref:`コマンド一覧 <cmd_mode>` を参照してください。"
 
-#: ../../source/manuel_interface.rst:1428
+#: ../../source/manuel_interface.rst:1429
 msgid "La palette de commandes"
 msgstr "コマンドパレット"
 
-#: ../../source/manuel_interface.rst:1430
+#: ../../source/manuel_interface.rst:1431
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -2828,7 +2830,7 @@ msgstr ""
 "コマンドパレット（\\ *CTRL-SHIFT-P*\\ "
 "）は、どこを探せばよいか分からなくなったものを、おおよその名前で見つけます。コマンドラインのコマンド、タブ、ライブラリのフィルター、マッチなどです。入力した文字は順番どおりに現れればよく、隣り合っている必要はなく、大文字小文字やアクセントは区別されません。「スマ」はスコアマップを、「lyon」はリヨンのトーナメントのマッチを見つけます。"
 
-#: ../../source/manuel_interface.rst:1437
+#: ../../source/manuel_interface.rst:1438
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -2840,7 +2842,7 @@ msgstr ""
 " ``ss`` "
 "はフィルターを書き込めるようにコマンドラインを開きます。フィルターはライブラリでダブルクリックしたときと同じように実行され、マッチはマッチパネルでダブルクリックしたときと同じように開きます。"
 
-#: ../../source/manuel_interface.rst:1442
+#: ../../source/manuel_interface.rst:1443
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

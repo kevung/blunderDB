@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:20+0100\n"
+"POT-Creation-Date: 2026-12-25 03:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2666,22 +2666,23 @@ msgstr ""
 #: ../../source/manuel_interface.rst:1104
 msgid ""
 "Le même onglet porte le **réglage des rollouts** lancés depuis le panneau"
-" Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : "
-"**Rapide** (216 parties, tronquées à 7 demi-coups), **Standard** (1296 "
-"parties, tronquées à 11 demi-coups) ou **Libre**, où tous les paramètres "
-"s'éditent — troncature, parties minimum et maximum (multiples de 36), "
-"limite de JSD, profondeur (ply), nombre de candidats, graine et nombre de"
-" processus."
+" Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : le "
+"**moteur** qui joue les parties, Grebe ou gammonNet, puis **Rapide** (216"
+" parties, tronquées à 7 demi-coups), **Standard** (1296 parties, "
+"tronquées à 11 demi-coups) ou **Libre**, où tous les paramètres s'éditent"
+" — troncature, parties minimum et maximum (multiples de 36), limite de "
+"JSD, profondeur (ply), nombre de candidats, graine et nombre de "
+"processus."
 msgstr ""
 "Samalla välilehdellä on Analyysi-paneelista käynnistettävien **rolloutien"
-" asetus** (ks. :ref:`rollouts`), joka säilyy istunnosta toiseen: "
-"**Nopea** (216 peliä, katkaistu 7 puolisiirtoon), **Vakio** (1296 peliä, "
-"katkaistu 11 puolisiirtoon) tai **Vapaa**, jossa kaikkia parametreja voi "
-"muokata — katkaisu, pelien vähimmäis- ja enimmäismäärä (36:n "
-"monikertoja), JSD-raja, syvyys (ply), ehdokkaiden määrä, siemenluku ja "
-"prosessien määrä."
+" asetus** (ks. :ref:`rollouts`), joka säilyy istunnosta toiseen: pelejä "
+"pelaava **moottori**, Grebe tai gammonNet, sitten **Nopea** (216 peliä, "
+"katkaistu 7 puolisiirtoon), **Vakio** (1296 peliä, katkaistu 11 "
+"puolisiirtoon) tai **Vapaa**, jossa kaikkia parametreja voi muokata — "
+"katkaisu, pelien vähimmäis- ja enimmäismäärä (36:n monikertoja), JSD-"
+"raja, syvyys (ply), ehdokkaiden määrä, siemenluku ja prosessien määrä."
 
-#: ../../source/manuel_interface.rst:1111
+#: ../../source/manuel_interface.rst:1112
 msgid ""
 "**Table d'équité de match de la base.** Au bas de l'onglet, la liste "
 "**Table d'équité de match (MET) de la base** choisit la table avec "
@@ -2721,7 +2722,7 @@ msgstr ""
 "Taulukon vaihtaminen ei kirjoita mitään analyysia uudelleen: vain se "
 "muuttuu, mitä vertailut ottavat huomioon."
 
-#: ../../source/manuel_interface.rst:1130
+#: ../../source/manuel_interface.rst:1131
 msgid ""
 "L'évaluation en direct du panneau et la grille de videau sont valorisées "
 "avec la table de la base, comme les analyses qu'elle enregistre. Une "
@@ -2740,7 +2741,7 @@ msgstr ""
 " toisen moottorin (XG, GNUbg) analyysilla, katsotaan jälleen lasketuksi "
 "Kazaross-XG2:lla."
 
-#: ../../source/manuel_interface.rst:1138
+#: ../../source/manuel_interface.rst:1139
 msgid ""
 "**Un match importé sans analyse obtient ainsi un PR.** C'est le cas d'un "
 "match joué en ligne, ou d'un fichier Jellyfish ``.mat``, que personne n'a"
@@ -2762,7 +2763,7 @@ msgstr ""
 "pelattu siirto tulee ottelun omasta siirtotaulusta, joka kirjoitetaan "
 "tuonnissa riippumatta siitä kantoiko tiedosto analyysin."
 
-#: ../../source/manuel_interface.rst:1148
+#: ../../source/manuel_interface.rst:1149
 msgid ""
 "Une base analysée avec une version antérieure à celle-ci n'a pas besoin "
 "d'être réévaluée : ``blunderdb repair`` recalcule les colonnes à partir "
@@ -2774,7 +2775,7 @@ msgstr ""
 "tallennetuista analyyseistä ja siirroista ja palauttaa noille otteluille "
 "niiden PR:n (katso :ref:`repair <cli_repair>`)."
 
-#: ../../source/manuel_interface.rst:1153
+#: ../../source/manuel_interface.rst:1154
 msgid ""
 "Une réserve honnête : une position est identifiée par sa structure, donc "
 "une position rencontrée deux fois — bien jouée une fois, mal l'autre — ne"
@@ -2787,11 +2788,11 @@ msgstr ""
 "yhden eron, ensimmäisen kirjatun esiintymänsä eron. Tämä ei ole tälle "
 "laskennalle ominaista: XG-kirjastolla on täsmälleen sama muoto."
 
-#: ../../source/manuel_interface.rst:1161
+#: ../../source/manuel_interface.rst:1162
 msgid "Dossier surveillé"
 msgstr "Valvottu kansio"
 
-#: ../../source/manuel_interface.rst:1163
+#: ../../source/manuel_interface.rst:1164
 msgid ""
 "L'onglet **Dossier surveillé** demande à blunderDB de regarder un dossier"
 " pendant qu'il tourne et d'importer chaque fichier de match qui y "
@@ -2803,7 +2804,7 @@ msgstr ""
 " Pelaat istunnon eXtreme Gammonissa, palaat blunderDB:hen, ja ottelut "
 "ovat jo siellä."
 
-#: ../../source/manuel_interface.rst:1168
+#: ../../source/manuel_interface.rst:1169
 msgid ""
 "Rien n'est deviné. Tant qu'aucun dossier n'est désigné, il n'y a pas de "
 "surveillance : blunderDB ne se met pas à lire un répertoire parce qu'il a"
@@ -2818,11 +2819,11 @@ msgstr ""
 "paikkoja ja tarjoaa jonkin vain jos se todella on olemassa; muuten se "
 "sanoo niin, ja kansion nimeäminen jää sinulle."
 
-#: ../../source/manuel_interface.rst:1174
+#: ../../source/manuel_interface.rst:1175
 msgid "Trois points méritent d'être connus avant d'activer la case :"
 msgstr "Kolme asiaa kannattaa tietää ennen ruudun rastittamista:"
 
-#: ../../source/manuel_interface.rst:1176
+#: ../../source/manuel_interface.rst:1177
 msgid ""
 "**Seuls les fichiers qui apparaissent sont importés.** Ce que le dossier "
 "contient déjà au moment où la surveillance démarre est enregistré comme "
@@ -2837,7 +2838,7 @@ msgstr ""
 "tuomiseen on kansion tuonti, joka on sitä varten — ja nämä kaksi sopivat "
 "hyvin yhteen: ensin tuonti, sitten valvonta."
 
-#: ../../source/manuel_interface.rst:1182
+#: ../../source/manuel_interface.rst:1183
 msgid ""
 "**Un fichier n'est importé qu'une fois sa taille stable.** Un match qu'un"
 " autre programme est en train d'écrire grossit d'un coup d'œil à l'autre "
@@ -2851,7 +2852,7 @@ msgstr ""
 "mitään. blunderDB odottaa siis näkevänsä saman tiedoston kahdesti "
 "muuttumattomana."
 
-#: ../../source/manuel_interface.rst:1187
+#: ../../source/manuel_interface.rst:1188
 msgid ""
 "**L'import est silencieux.** Vous étiez en train d'étudier une position "
 "quand vos matchs sont arrivés : vous reprendre l'écran serait le pire "
@@ -2875,7 +2876,7 @@ msgstr ""
 "kaksoiskappaleet tunnistetaan, sama tuontierä, sama automaattinen "
 "analyysi, jos se on käytössä."
 
-#: ../../source/manuel_interface.rst:1198
+#: ../../source/manuel_interface.rst:1199
 msgid ""
 "L'intervalle par défaut est de dix secondes ; le plancher est de deux. Le"
 " dossier n'est pas parcouru récursivement : un dossier surveillé est "
@@ -2888,7 +2889,7 @@ msgstr ""
 "ottelunsa, ei tutkittava puu. Irrotettu verkkojako ei pysäytä valvontaa "
 "eikä saa sisältöään käymään uudesta palatessaan."
 
-#: ../../source/manuel_interface.rst:1204
+#: ../../source/manuel_interface.rst:1205
 msgid ""
 "La même surveillance existe en ligne de commande, avec ``blunderdb import"
 " --type batch --dir <dossier> --watch`` (voir :ref:`cli`) : c'est la "
@@ -2898,11 +2899,11 @@ msgstr ""
 "--type batch --dir <kansio> --watch`` (katso :ref:`cli`): se on muoto, "
 "jota palvelin, ajastettu tehtävä tai skripti voi käyttää."
 
-#: ../../source/manuel_interface.rst:1212
+#: ../../source/manuel_interface.rst:1213
 msgid "Synchroniser deux machines"
 msgstr "Kahden koneen synkronointi"
 
-#: ../../source/manuel_interface.rst:1214
+#: ../../source/manuel_interface.rst:1215
 msgid ""
 "Copier sa base ``.db`` d'une machine à l'autre, ou la ranger dans un "
 "dossier synchronisé (Syncthing, Dropbox…), finit par l'abîmer : SQLite "
@@ -2920,7 +2921,7 @@ msgstr ""
 "tallennetaan kansioon, jota toinen kone **valvoo**. Siirtotavan valitset "
 "itse — Syncthing, USB-tikku, sähköposti: palvelinta tai tiliä ei tarvita."
 
-#: ../../source/manuel_interface.rst:1222
+#: ../../source/manuel_interface.rst:1223
 msgid ""
 "Sur la machine A, dans la fenêtre d'export, choisissez *Toute la "
 "bibliothèque*, cochez *Seulement ce qui est nouveau depuis le dernier "
@@ -2936,7 +2937,7 @@ msgstr ""
 "tullut kirjastoon samaan kansioon tehdyn edellisen viennin jälkeen; "
 "ensimmäinen sisältää kaiken."
 
-#: ../../source/manuel_interface.rst:1228
+#: ../../source/manuel_interface.rst:1229
 msgid ""
 "Sur la machine B, faites de ce dossier le :ref:`dossier surveillé "
 "<dossier_surveille>`. Chaque fichier ``.db`` qui y apparaît est fusionné "
@@ -2950,15 +2951,15 @@ msgstr ""
 "tunnettua asemaa ei kahdenneta, jo tunnettu ottelu tunnistetaan, "
 "kokoelmat ja oppitunnit yhdistetään nimensä perusteella."
 
-#: ../../source/manuel_interface.rst:1233
+#: ../../source/manuel_interface.rst:1234
 msgid "Faites de même dans l'autre sens, avec un second dossier."
 msgstr "Toimi samoin toiseen suuntaan toisen kansion kanssa."
 
-#: ../../source/manuel_interface.rst:1235
+#: ../../source/manuel_interface.rst:1236
 msgid "Ce qu'il faut savoir :"
 msgstr "Hyvä tietää:"
 
-#: ../../source/manuel_interface.rst:1237
+#: ../../source/manuel_interface.rst:1238
 msgid ""
 "**Le repère « dernière synchronisation » est chez celui qui exporte**, un"
 " par dossier de destination, et n'avance que lorsque le fichier est "
@@ -2970,7 +2971,7 @@ msgstr ""
 "valmis. Vastaanottava kone ei tallenna mitään. Epäonnistunut vienti "
 "jättää merkin paikalleen: seuraava vienti sisältää samat rivit."
 
-#: ../../source/manuel_interface.rst:1241
+#: ../../source/manuel_interface.rst:1242
 msgid ""
 "**La synchronisation se fait par ajout seul.** Une suppression ne se "
 "propage pas : supprimer un match sur A ne le supprime pas sur B. Une "
@@ -2998,7 +2999,7 @@ msgstr ""
 "suodattimet ja Anki-pakat eivät kuulu mukaan: kohteen *Koko kirjasto* "
 "vienti ilman valintaruutua sisältää ne."
 
-#: ../../source/manuel_interface.rst:1252
+#: ../../source/manuel_interface.rst:1253
 msgid ""
 "**Ce qu'une machine a reçu repart une fois vers l'autre**, puisque c'est "
 "nouveau dans sa bibliothèque ; l'autre le reconnaît sans rien ajouter, et"
@@ -3008,7 +3009,7 @@ msgstr ""
 "se on uutta sen kirjastossa; toinen tunnistaa sen lisäämättä mitään, ja "
 "seuraava vaihto on tyhjä."
 
-#: ../../source/manuel_interface.rst:1255
+#: ../../source/manuel_interface.rst:1256
 msgid ""
 "**Un fichier arrivé pendant que blunderDB était fermé n'est pas perdu** :"
 " au démarrage de la surveillance, chaque ``.db`` déjà présent dans le "
@@ -3026,7 +3027,7 @@ msgstr ""
 "uudelleenlukemisen ajan hinnalla. Poista jo vastaanotetut "
 "``sync-…``-tiedostot aika ajoin, jotta tämä käynnistys pysyy nopeana."
 
-#: ../../source/manuel_interface.rst:1262
+#: ../../source/manuel_interface.rst:1263
 msgid ""
 "**Un export incrémental n'écrase jamais un fichier.** Le fichier "
 "précédent porte peut-être des lignes que l'autre machine n'a pas encore "
@@ -3038,7 +3039,7 @@ msgstr ""
 "vienti jo käytössä olevaan tiedostonimeen hylätään. Valitse kansio, niin "
 "jokainen vienti saa siellä uuden nimen."
 
-#: ../../source/manuel_interface.rst:1266
+#: ../../source/manuel_interface.rst:1267
 msgid ""
 "**Un fichier réécrit sous un nom déjà vu est fusionné de nouveau** : la "
 "surveillance reconnaît un fichier à son nom, sa taille et sa date de "
@@ -3048,7 +3049,7 @@ msgstr ""
 "uudelleen**: valvonta tunnistaa tiedoston nimen, koon ja muokkausajan "
 "perusteella."
 
-#: ../../source/manuel_interface.rst:1269
+#: ../../source/manuel_interface.rst:1270
 msgid ""
 "**La bibliothèque ouverte n'est jamais fusionnée dans elle-même** : si "
 "elle se trouve dans le dossier surveillé, la surveillance la passe."
@@ -3056,7 +3057,7 @@ msgstr ""
 "**Avointa kirjastoa ei koskaan yhdistetä itseensä**: jos se on valvotussa"
 " kansiossa, valvonta ohittaa sen."
 
-#: ../../source/manuel_interface.rst:1271
+#: ../../source/manuel_interface.rst:1272
 msgid ""
 "**Un export qui a dû écarter des lignes** (signalées dans le journal) ne "
 "fait pas avancer le repère : le suivant les retente, avec tout ce qui les"
@@ -3066,7 +3067,7 @@ msgstr ""
 "siirrä merkkiä eteenpäin: seuraava yrittää niitä uudelleen kaiken niiden "
 "jälkeen tulevan kanssa."
 
-#: ../../source/manuel_interface.rst:1273
+#: ../../source/manuel_interface.rst:1274
 msgid ""
 "**Un export n'est jamais vu à moitié écrit** : il est écrit sous un nom "
 "caché puis renommé d'un coup. Un fichier protégé par mot de passe "
@@ -3078,7 +3079,7 @@ msgstr ""
 "suojattua tiedostoa (``.dbx``) valvonta ei poimi, koska se ei voi kysyä "
 "salasanaa."
 
-#: ../../source/manuel_interface.rst:1277
+#: ../../source/manuel_interface.rst:1278
 msgid ""
 "En ligne de commande, ``blunderdb export --type database --incremental "
 "--file <dossier>`` d'un côté et ``blunderdb import --type batch --dir "
@@ -3092,11 +3093,11 @@ msgstr ""
 "``\"incremental\": true`` osoitteessa ``/v1/exports.sqlite`` (katso "
 ":ref:`headless`)."
 
-#: ../../source/manuel_interface.rst:1285
+#: ../../source/manuel_interface.rst:1286
 msgid "Assistant et MCP"
 msgstr "Avustaja ja MCP"
 
-#: ../../source/manuel_interface.rst:1287
+#: ../../source/manuel_interface.rst:1288
 msgid ""
 "L'onglet **Assistant et MCP** règle deux choses, toutes deux désactivées "
 "par défaut."
@@ -3104,7 +3105,7 @@ msgstr ""
 "Välilehti **Avustaja ja MCP** säätää kahta asiaa, jotka kumpikin ovat "
 "oletuksena pois päältä."
 
-#: ../../source/manuel_interface.rst:1290
+#: ../../source/manuel_interface.rst:1291
 msgid ""
 "Le **serveur MCP local** offre les outils de blunderDB (recherche, "
 "lecture d'une position et de son analyse, statistiques d'un joueur, "
@@ -3132,7 +3133,7 @@ msgstr ""
 "poisteta. Ilman avointa ikkunaa ``blunderdb mcp`` tarjoaa samat työkalut "
 "(katso :ref:`cli`)."
 
-#: ../../source/manuel_interface.rst:1302
+#: ../../source/manuel_interface.rst:1303
 msgid ""
 "L'**assistant interne** est un client de ces mêmes outils. Aucun modèle "
 "n'est embarqué : il s'adresse à un fournisseur compatible OpenAI — Ollama"
@@ -3159,7 +3160,7 @@ msgstr ""
 "``qwen2.5:7b``, on lähtökohta, ei suositus: mitään mallisuositusta ei "
 "anneta ilman lähdekoodin mukana toimitetun mittauskokeen tulosta."
 
-#: ../../source/manuel_interface.rst:1314
+#: ../../source/manuel_interface.rst:1315
 msgid ""
 "Une fois activé, l'assistant est un sous-onglet **Assistant** du panneau "
 "Recherche. Une phrase — « mes erreurs de plus de 50 millipoints dans la "
@@ -3183,11 +3184,11 @@ msgstr ""
 "palvelimen kirjoittamisesta — ja jokainen sen valmistelema muutos "
 "näytetään, ja se tehdään vasta painikkeella **Vahvista**."
 
-#: ../../source/manuel_interface.rst:1327
+#: ../../source/manuel_interface.rst:1328
 msgid "Synchronisation"
 msgstr "Synkronointi"
 
-#: ../../source/manuel_interface.rst:1329
+#: ../../source/manuel_interface.rst:1330
 msgid ""
 "L'onglet **Synchronisation** tient la bibliothèque ouverte au même état "
 "qu'une bibliothèque distante. Collez l'**adresse du serveur** "
@@ -3204,7 +3205,7 @@ msgstr ""
 "tietokantaan, asetustiedostoon tai lokiin, eikä vienti sisällytä sitä. "
 "Tunniste poistetaan tallentamalla tyhjä kenttä."
 
-#: ../../source/manuel_interface.rst:1336
+#: ../../source/manuel_interface.rst:1337
 msgid ""
 "**Synchroniser maintenant** envoie ce qui a changé ici, puis reçoit ce "
 "qui a changé là-bas, une page à la fois ; **Synchroniser au démarrage** "
@@ -3226,7 +3227,7 @@ msgstr ""
 "käytettävänä ja synkronointi jatkuu siitä, mihin se pysähtyi. Protokolla "
 "on kuvattu luvussa :ref:`headless`."
 
-#: ../../source/manuel_interface.rst:1346
+#: ../../source/manuel_interface.rst:1347
 msgid ""
 "La fenêtre de configuration regroupe également des réglages d'affichage "
 "de l'interface. Un curseur d'**échelle de l'interface** permet d'agrandir"
@@ -3250,15 +3251,15 @@ msgstr ""
 "parempaa hyödyntämistä varten). Muiden asetusten tavoin nämä valinnat "
 "säilyvät istunnosta toiseen."
 
-#: ../../source/manuel_interface.rst:1359
+#: ../../source/manuel_interface.rst:1360
 msgid "Navigation dans les positions"
 msgstr "Asemien selaaminen"
 
-#: ../../source/manuel_interface.rst:1361
+#: ../../source/manuel_interface.rst:1362
 msgid "Par défaut, blunderDB permet de:"
 msgstr "Oletuksena blunderDB mahdollistaa seuraavat:"
 
-#: ../../source/manuel_interface.rst:1363
+#: ../../source/manuel_interface.rst:1364
 msgid ""
 "faire défiler les différentes positions de la bibliothèque courante — qui"
 " n'est jamais chargée d'un bloc : blunderDB n'en tient que la liste des "
@@ -3271,15 +3272,15 @@ msgstr ""
 "asemat viidenkymmenen ikkunoissa näytettävän aseman ympäriltä, joten "
 "kymmenientuhansien asemien tietokanta aukeaa yhtä nopeasti kuin pienikin,"
 
-#: ../../source/manuel_interface.rst:1369
+#: ../../source/manuel_interface.rst:1370
 msgid "afficher les informations d'analyse associées à une position,"
 msgstr "näyttää asemaan liittyvät analyysitiedot,"
 
-#: ../../source/manuel_interface.rst:1371
+#: ../../source/manuel_interface.rst:1372
 msgid "afficher, ajouter et modifier les commentaires d'une position."
 msgstr "näyttää, lisätä ja muokata aseman kommentteja."
 
-#: ../../source/manuel_interface.rst:1373
+#: ../../source/manuel_interface.rst:1374
 msgid ""
 "Le bouton **Aller à la position** de la barre d'outils ouvre une fenêtre "
 "où saisir directement l'indice d'une position pour y sauter, sans avoir à"
@@ -3291,16 +3292,16 @@ msgstr ""
 "vierittämistä. Se on komentorivin ``[number]``-komennon graafinen vastine"
 " (katso :ref:`cmd_positions`)."
 
-#: ../../source/manuel_interface.rst:1378
-#: ../../source/manuel_interface.rst:1397
+#: ../../source/manuel_interface.rst:1379
+#: ../../source/manuel_interface.rst:1398
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Katso saatavilla olevat pikanäppäimet kohdasta :ref:`raccourcis`."
 
-#: ../../source/manuel_interface.rst:1383
+#: ../../source/manuel_interface.rst:1384
 msgid "Édition de positions"
 msgstr "Asemien muokkaus"
 
-#: ../../source/manuel_interface.rst:1385
+#: ../../source/manuel_interface.rst:1386
 msgid ""
 "L'appui sur la touche *TAB* ouvre le panneau de recherche et permet "
 "d'éditer une position sur le plateau pour l'ajouter à la base de données "
@@ -3314,7 +3315,7 @@ msgstr ""
 "ja vuoron jakaumaa voi muokata hiirellä (katso "
 ":ref:`guide_edit_position`)."
 
-#: ../../source/manuel_interface.rst:1391
+#: ../../source/manuel_interface.rst:1392
 msgid ""
 "La mise à jour d'une position (``write!``) ne change pas le score d'une "
 "position jouée dans un match : ce score est celui de la partie, et les "
@@ -3329,11 +3330,11 @@ msgstr ""
 "siirtyminen Crawford-pelistä sen jälkeisiin peleihin; saman aseman "
 "toisella tilanteella voi tallentaa uutena asemana (*CTRL-S*)."
 
-#: ../../source/manuel_interface.rst:1402
+#: ../../source/manuel_interface.rst:1403
 msgid "La ligne de commande"
 msgstr "Komentorivi"
 
-#: ../../source/manuel_interface.rst:1404
+#: ../../source/manuel_interface.rst:1405
 msgid ""
 "La ligne de commande, intégrée dans la barre d'état, permet de réaliser "
 "l'ensemble des fonctionalités de blunderDB disponibles à l'interface "
@@ -3352,7 +3353,7 @@ msgstr ""
 " komentorivin käyttöön, joka mahdollistaa blunderDB:n tehokkaan ja "
 "sujuvan käytön, erityisesti asemahakutoiminnoissa."
 
-#: ../../source/manuel_interface.rst:1413
+#: ../../source/manuel_interface.rst:1414
 msgid ""
 "Pour ouvrir la ligne de commande, appuyer sur la touche *ESPACE*. Pour "
 "envoyer une requête et fermer la ligne de commande, appuyer sur la touche"
@@ -3361,7 +3362,7 @@ msgstr ""
 "Avaa komentorivi painamalla *VÄLILYÖNTI*-näppäintä. Lähetä kysely ja "
 "sulje komentorivi painamalla *ENTER*-näppäintä."
 
-#: ../../source/manuel_interface.rst:1417
+#: ../../source/manuel_interface.rst:1418
 msgid ""
 "blunderDB exécute les requêtes envoyées par l'utilisateur sous réserve "
 "qu'elles soient valides et modifie immédiatement l'état de la base de "
@@ -3372,7 +3373,7 @@ msgstr ""
 "ovat kelvollisia, ja muuttaa tarvittaessa tietokannan tilaa välittömästi."
 " Käyttäjältä ei vaadita erillisiä tallennustoimia."
 
-#: ../../source/manuel_interface.rst:1422
+#: ../../source/manuel_interface.rst:1423
 msgid ""
 "Se référer à la :ref:`liste des commandes <cmd_mode>` pour la liste de "
 "commandes disponible en ligne de commande."
@@ -3380,11 +3381,11 @@ msgstr ""
 "Katso komentorivillä käytettävissä olevien komentojen luettelo kohdasta "
 ":ref:`komentoluettelo <cmd_mode>`."
 
-#: ../../source/manuel_interface.rst:1428
+#: ../../source/manuel_interface.rst:1429
 msgid "La palette de commandes"
 msgstr "Komentopaletti"
 
-#: ../../source/manuel_interface.rst:1430
+#: ../../source/manuel_interface.rst:1431
 msgid ""
 "La palette de commandes (*CTRL-MAJ-P*) retrouve par un nom approché ce "
 "que l'on ne sait plus où chercher : une commande de la ligne de commande,"
@@ -3400,7 +3401,7 @@ msgstr ""
 "aksenteista riippumatta: ”tlkt” löytää tilannekartan, ”lyon” Lyonin "
 "turnauksen ottelut."
 
-#: ../../source/manuel_interface.rst:1437
+#: ../../source/manuel_interface.rst:1438
 msgid ""
 "Les flèches choisissent, *ENTREE* lance, *ECHAP* referme. Une commande se"
 " lance comme si elle avait été tapée ; ``s`` et ``ss`` ouvrent la ligne "
@@ -3414,7 +3415,7 @@ msgstr ""
 "kuin kaksoisnapsautuksella kirjastossa; ottelu avautuu kuin "
 "kaksoisnapsautuksella Otteluiden paneelissa."
 
-#: ../../source/manuel_interface.rst:1442
+#: ../../source/manuel_interface.rst:1443
 msgid ""
 "Quand une Direction est ouverte, la palette y ajoute le tournoi : "
 "joueurs, tables, matchs en cours et épreuves (voir :ref:`la recherche "

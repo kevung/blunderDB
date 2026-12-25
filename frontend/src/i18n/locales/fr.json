@@ -932,6 +932,8 @@
     },
     "rollout": {
         "title": "Rollout",
+        "engine": "Moteur",
+        "engineHint": "Moteur qui joue les parties. Les rollouts de chaque moteur sont gardés séparément.",
         "setting": "Réglage",
         "fast": "Rapide",
         "standard": "Standard",

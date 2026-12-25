@@ -1102,7 +1102,8 @@ sans analyse propose *Analyser le match…* à la place du résultat.
 .. _rollout_reglage:
 
 Le même onglet porte le **réglage des rollouts** lancés depuis le panneau
-Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : **Rapide**
+Analyse (voir :ref:`rollouts`), conservé d'une session à l'autre : le
+**moteur** qui joue les parties, Grebe ou gammonNet, puis **Rapide**
 (216 parties, tronquées à 7 demi-coups), **Standard** (1296 parties, tronquées
 à 11 demi-coups) ou **Libre**, où tous les paramètres s'éditent — troncature,
 parties minimum et maximum (multiples de 36), limite de JSD, profondeur (ply),

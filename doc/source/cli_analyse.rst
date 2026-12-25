@@ -25,8 +25,8 @@ trois logiques distinctes (voir :ref:`headless`).
 * ``--db`` — Base de données (obligatoire).
 * ``--engine`` — Moteur d'analyse : ``Grebe`` (défaut) ou ``gammonNet``. Sans
   ``--engine``, une option que seul gammonNet possède le choisit : ``--ply``,
-  ``--prune-k``, un ``--level`` ``0-ply``, ``3-ply`` ou ``4-ply``, ``--compare``
-  et ``--rollout``.
+  ``--prune-k``, un ``--level`` ``0-ply``, ``3-ply`` ou ``4-ply`` et ``--compare``.
+  Avec ``--rollout``, le moteur qui joue les parties (défaut : ``gammonNet``).
 * ``--level`` — Niveau du moteur : ``1-ply`` (Quick) ou ``2-ply`` (Smart, défaut) pour
   Grebe ; pour
   gammonNet, une profondeur telle que ``2-ply``, à la place de ``--ply``.
@@ -64,7 +64,7 @@ trois logiques distinctes (voir :ref:`headless`).
 sont deux sources distinctes : sur une même position, chacune est périmée et
 remplacée seule, et ``--stale`` ne réanalyse que celles du moteur choisi.
 Grebe règle sa profondeur par ``--level`` et n'a pas de largeur d'élagage : ``--ply`` et ``--prune-k``
-sont refusés avec lui, comme ``--compare`` et ``--rollout``, qui restent sur
+sont refusés avec lui, comme ``--compare``, qui reste sur
 gammonNet. Il refuse un score de match quand la bibliothèque utilise une autre
 table que Kazaross-XG2, en partie d'argent avec beaver la décision de videau où
 l'adversaire répondrait par un beaver, et un videau au-delà de 64 ou un match
@@ -153,7 +153,7 @@ est jouée par un :ref:`rollout <cli_rollout>`, l'une après l'autre sur tous
 les cœurs, et le rollout est enregistré à côté de son analyse, jamais à sa
 place. La valeur est un préréglage — ``fast`` (216 parties tronquées à 7) ou
 ``standard`` (1296 parties tronquées à 11) — ou des réglages libres : un
-préréglage facultatif, puis ``games=``, ``min-games=``, ``truncation=``,
+préréglage facultatif, puis ``engine=``, ``games=``, ``min-games=``, ``truncation=``,
 ``jsd=``, ``ply=``, ``candidates=``, ``seed=``, séparés par des virgules. Une
 position qui porte déjà un rollout aux mêmes réglages est sautée : une
 exécution interrompue par Ctrl-C reprend là où elle s'est arrêtée, la position
@@ -165,6 +165,7 @@ les colonnes de son analyse.
 
    ./blunderdb analyze --db base.db --rollout fast --query 'E>80'
    ./blunderdb analyze --db base.db --rollout 'standard,ply=1' --query 'c'
+   ./blunderdb analyze --db base.db --rollout standard --engine Grebe --query 'c'
 
 .. _analyze_compare:
 
@@ -223,7 +224,7 @@ inventé.
 rollout — Rollout d'une position
 ---------------------------------
 
-Joue une position un grand nombre de fois avec gammonNet, pour trancher ce
+Joue une position un grand nombre de fois avec gammonNet ou Grebe, pour trancher ce
 qu'une recherche ne tranche pas : deux coups à quelques millièmes, ou une
 décision de videau où le modèle hésite. Avec des dés, ce sont ses coups qui
 sont joués (les meilleurs à la profondeur du rollout, au moins 2 ply, ou ceux nommés par
@@ -238,10 +239,15 @@ ou d'une base (``--db`` et ``--id``) ; sans ``--store``, rien n'est enregistré.
 
 **Options:**
 
+* ``--engine`` — Moteur qui joue les parties : ``gammonNet`` (défaut) ou
+  ``Grebe``. Les rollouts des deux moteurs s'enregistrent côte à côte. Grebe va
+  de 0 à 2 plis (``--ply``) et refuse un videau au-delà de 64 ou un match presque
+  joué. Les deux comptent un score de match avec la table Kazaross-XG2.
 * ``--preset`` — Réglage de départ : ``fast`` (défaut : 216 parties tronquées
   à 7 demi-coups, arrêt à JSD 3 après 108) ou ``standard`` (1296 parties
   tronquées à 11, arrêt à JSD 3 après 324). Les deux jouent à 0 ply — le
-  réseau seul, pour les coups, le videau et les feuilles ; ``--ply 1`` ou plus
+  réseau seul, pour les coups, le videau et les feuilles —, sauf que Grebe joue
+  toujours le videau et les feuilles à 1 ply au moins ; ``--ply 1`` ou plus
   joue plus profond, pour un temps plusieurs fois plus long. Les options
   suivantes remplacent le préréglage une à une.
 * ``--games``, ``--min-games``, ``--truncation``, ``--jsd``, ``--ply``,
@@ -278,6 +284,7 @@ sûr que l'équité absolue. Ctrl-C affiche ce que les parties terminées ont
 
    ./blunderdb rollout 'XGID=-b----E-C---eE---c-e----B-:0:0:1:31:0:0:0:0:10'
    ./blunderdb rollout --move '8/5 6/5' --move '24/23 13/10' '<XGID>'
+   ./blunderdb rollout --engine Grebe --preset standard '<XGID>'
    ./blunderdb rollout --db base.db --id 42 --preset standard --store
    ./blunderdb rollout --db base.db --id 42 --list
 

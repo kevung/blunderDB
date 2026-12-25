@@ -102,14 +102,15 @@ des coups candidats, *Ctrl+clic* ajoute ou retire un coup de la sélection et
 *Maj+clic* l'étend jusqu'au coup cliqué ; le clic simple sélectionne un seul
 coup, comme d'ordinaire. Un **clic droit** sur la sélection — ou sur un autre
 coup, qui devient la sélection — ouvre un menu dont l'entrée **Rollout
-(Standard)** lance aussitôt le rollout des coups sélectionnés avec le réglage
-choisi. Sur une décision de videau, le clic droit roule la décision entière. Le
+(gammonNet, Standard)** lance aussitôt le rollout des coups sélectionnés avec le moteur et le réglage
+choisis. Sur une décision de videau, le clic droit roule la décision entière. Le
 raccourci *Maj+R* du panneau fait de même (sans sélection, elle roule les meilleurs
 candidats de la position), comme la commande ``rollout`` (alias ``ro``).
 Pendant le rollout, une barre fine sous la table suit les parties jouées ;
 **Annuler**, l'entrée **Annuler le rollout** du menu, *Échap* ou *Maj+R* de nouveau
-l'arrêtent sans rien écrire. Le réglage — **Rapide**, **Standard** ou
-**Libre** — se choisit dans l'onglet **Moteurs** de la configuration
+l'arrêtent sans rien écrire. Le moteur qui joue les parties — **Grebe** ou
+**gammonNet** — et le réglage — **Rapide**, **Standard** ou
+**Libre** — se choisissent dans l'onglet **Moteurs** de la configuration
 (voir :ref:`configuration <rollout_reglage>`).
 
 Le même menu propose **Copier la position et l'analyse**, l'image que copie
@@ -144,6 +145,15 @@ collection — qui n'ont pas encore ce rollout ; une confirmation donne le total
 avant de commencer. Chaque position est écrite
 dès qu'elle est finie : annuler garde ce qui est fait, et relancer reprend où
 l'on s'est arrêté. L'avancement survit à la fermeture du panneau.
+
+**Quand préférer un rollout.** Grebe s'arrête à 2-ply (Smart) : il n'a ni
+3-ply ni 4-ply, et le cran au-dessus est un rollout dont il joue les parties. Comme
+gnubg, blunderDB compte les plis à partir de zéro, un de moins qu'XG : un 2-ply correspond au
+« 3-ply » d'XG. L'analyse directe suffit quand un coup domine ; un
+rollout **Rapide** départage deux choix qu'elle sépare de quelques centièmes, et
+**Standard** ceux que l'intervalle de confiance du premier laisse ensemble. Au
+videau, une différence de moins de 0,02 entre deux décisions reste indécise même
+après un rollout. Les rollouts des deux moteurs sont deux sources : aucun ne remplace l'autre.
 
 Une base ouverte **en lecture seule**, parce qu'une autre instance de
 blunderDB la tient, refuse d'emblée un rollout qui serait stocké : un message
