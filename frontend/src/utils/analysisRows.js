@@ -422,6 +422,26 @@ function chanceCells(vector) {
 }
 
 /**
+ * The engine's position facts, whose chances are fractions, as a move row writes them: in percent.
+ *
+ * @param {ChanceVector | null | undefined} facts
+ * @returns {ChanceVector | null}
+ */
+export function baselineFromFacts(facts) {
+    if (!facts) return null;
+    const percent = (/** @type {number | undefined} */ v) => (v == null ? undefined : 100 * v);
+    return {
+        cubelessEquity: facts.cubelessEquity,
+        playerWinChance: percent(facts.playerWinChance),
+        playerGammonChance: percent(facts.playerGammonChance),
+        playerBackgammonChance: percent(facts.playerBackgammonChance),
+        opponentWinChance: percent(facts.opponentWinChance),
+        opponentGammonChance: percent(facts.opponentGammonChance),
+        opponentBackgammonChance: percent(facts.opponentBackgammonChance)
+    };
+}
+
+/**
  * The plays without an error that are not the one the errors are measured from: for each engine
  * that one is its deepest play without an error, the best of them. The others were left out of
  * the search, and their equity does not compare with the best's.

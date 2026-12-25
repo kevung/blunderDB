@@ -10,6 +10,7 @@ import { must } from './helpers/must.js';
 import { partial } from './helpers/partial.js';
 import { describe, test, expect } from 'vitest';
 import {
+    baselineFromFacts,
     formatEquity,
     formatChance,
     cubeRows,
@@ -371,6 +372,20 @@ describe('checkerRows', () => {
         const row = checkerRows([checkerMove({ move: '18/14 24/18', index: 0 })], { t }).rows[0];
         expect(row.label).toBe('24/14');
         expect(row.move.move).toBe('18/14 24/18');
+    });
+
+    test("the engine's pre-roll facts, fractions, read in the percent of the move rows", () => {
+        const facts = {
+            cubelessEquity: 0.05,
+            playerWinChance: 0.5605,
+            playerGammonChance: 0.1649,
+            playerBackgammonChance: 0.01,
+            opponentWinChance: 0.4395,
+            opponentGammonChance: 0.12,
+            opponentBackgammonChance: 0
+        };
+        expect(must(checkerRows(moves, { t, baseline: baselineFromFacts(facts) }).baseline).cells.slice(0, 8)).toEqual(['+0.050', '', '56.05', '16.49', '1.00', '43.95', '12.00', '0.00']);
+        expect(baselineFromFacts(null)).toBeNull();
     });
 
     test('the baseline row: no error figure (ADR-0018 rule 3), a dash for a missing equity', () => {

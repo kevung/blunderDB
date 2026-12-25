@@ -6,6 +6,7 @@
     import { refinedEvaluation } from '../services/refinedEvaluation.js';
     import { selectedMoveStore } from '../stores/analysisStore';
     import { positionAtScore } from '../utils/scoreMap.js';
+    import { baselineFromFacts } from '../utils/analysisRows.js';
     import { logger } from '../utils/logger.js';
     import { t } from '../i18n';
     import CandidateMovesTable from './CandidateMovesTable.svelte';
@@ -63,7 +64,7 @@
         <div class="failed" role="alert">{$t('eval.failed', { error: failed })}</div>
     {:else}
         <div class="moves-scroll">
-            <CandidateMovesTable {moves} selectedMove={$selectedMoveStore} {position} onRowHover={hover} showProvenance={false} baseline={preRoll} isMoney={false} />
+            <CandidateMovesTable {moves} selectedMove={$selectedMoveStore} {position} onRowHover={hover} showProvenance={false} baseline={baselineFromFacts(preRoll)} isMoney={false} />
             {#if moves.length === 0}
                 <div class="pending">{settled ? $t('cube.refused') : $t('eval.pending')}</div>
             {/if}
