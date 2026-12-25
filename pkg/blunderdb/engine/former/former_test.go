@@ -87,13 +87,13 @@ func TestRelayedRenamesWhatItsAgeProves(t *testing.T) {
 			a.LastModifiedDate, a.DoublingCubeAnalysis = tc.at, tc.cube
 			pos := position()
 			pos.IndividuallyImported = tc.pasted
-			if changed := Relayed(pos, &a, Source{Version: tc.version}); changed != (tc.want != tc.level || tc.cube != nil && tc.cube.AnalysisEngine == "GNUbg") {
+			if changed := Relayed(pos, &a, nil, Source{Version: tc.version}); changed != (tc.want != tc.level || tc.cube != nil && tc.cube.AnalysisEngine == "GNUbg") {
 				t.Errorf("changed = %v", changed)
 			}
 			if got := a.CheckerAnalysis.Moves[0].AnalysisDepth; got != tc.want {
 				t.Errorf("%q, want %q", got, tc.want)
 			}
-			if Relayed(pos, &a, Source{Version: tc.version}) {
+			if Relayed(pos, &a, nil, Source{Version: tc.version}) {
 				t.Error("a second pass changed the analysis")
 			}
 		})
@@ -117,7 +117,7 @@ func TestRelayedBeforeAnyRightRelease(t *testing.T) {
 	RightSince = time.Time{}
 	a := &domain.PositionAnalysis{AnalysisEngineVersion: "XG", LastModifiedDate: time.Date(2027, time.March, 1, 0, 0, 0, 0, time.UTC),
 		DoublingCubeAnalysis: cube("XG", "XG Roller", 0.680, 1.360)}
-	Relayed(position(), a, Source{})
+	Relayed(position(), a, nil, Source{})
 	if d := a.DoublingCubeAnalysis; d.AnalysisDepth != "XG Roller+" || math.Abs(d.CubelessDoubleEquity-1.462) > 0.002 {
 		t.Errorf("left %s %v", d.AnalysisDepth, d.CubelessDoubleEquity)
 	}
@@ -160,7 +160,7 @@ func TestDoubtGivesWayToTheSameEvaluation(t *testing.T) {
 		t.Errorf("a right analysis leaves %q", got)
 	}
 	got := analysis("XG Roller", 1.360, 60)
-	if Relayed(position(), got, Source{}) || StampOf(position(), got) != Unknown {
+	if Relayed(position(), got, nil, Source{}) || StampOf(position(), got) != Unknown {
 		t.Errorf("unproven, it leaves %q: %+v", StampOf(position(), got), got.DoublingCubeAnalysis)
 	}
 	if !Settle(position(), got, right) || !reflect.DeepEqual(got, right) {

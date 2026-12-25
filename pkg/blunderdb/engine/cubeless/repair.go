@@ -132,6 +132,17 @@ func repaired(d *domain.DoublingCubeAnalysis, r Row, pasted bool) (nd, double fl
 	return 0, 0, false
 }
 
+// Double is the cubeless equity of the double the chances of d, the cube
+// analysis of pos, make: the one Repair writes. ok is false where they make none.
+func Double(d *domain.DoublingCubeAnalysis, pos *domain.Position) (double float64, ok bool) {
+	if xg := d.AnalysisEngine == "XG"; xg || d.AnalysisEngine == "GNUbg" {
+		_, double, _, ok = priced(d, pos, xg)
+	} else {
+		_, double, ok = Of(d, pos, nil)
+	}
+	return engine.RoundToMillipoint(double), ok
+}
+
 func repairedImport(d *domain.DoublingCubeAnalysis, r Row) (nd, double float64, ok bool) {
 	pos := r.Position
 	stored := d.CubelessNoDoubleEquity

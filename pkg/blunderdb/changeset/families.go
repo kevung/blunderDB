@@ -68,14 +68,21 @@ type positionPayload struct {
 // its library would have (former.Relayed), before it is compared or written:
 // the same change sent again then reads as the one already held. A payload that
 // does not read is left to the codec to refuse.
-func upgradePosition(raw json.RawMessage) (json.RawMessage, error) {
+func upgradePosition(ctx context.Context, s storage.Stores, scope string, id int64, raw json.RawMessage) (json.RawMessage, error) {
 	var p positionPayload
 	var fields map[string]json.RawMessage
 	if json.Unmarshal(raw, &p) != nil || json.Unmarshal(raw, &fields) != nil {
 		return raw, nil
 	}
+	var held *domain.PositionAnalysis
+	if id != 0 && p.Analysis != nil {
+		var err error
+		if held, err = heldAnalysis(ctx, s, scope, id); err != nil {
+			return nil, err
+		}
+	}
 	_, stamped := fields["schemaVersion"]
-	changed := former.Relayed(&p.Position, p.Analysis, former.Source{Version: p.SchemaVersion})
+	changed := former.Relayed(&p.Position, p.Analysis, held, former.Source{Version: p.SchemaVersion})
 	if !stamped && !changed {
 		return raw, nil
 	}
@@ -87,6 +94,19 @@ func upgradePosition(raw json.RawMessage) (json.RawMessage, error) {
 		}
 	}
 	return json.Marshal(fields)
+}
+
+// heldAnalysis is the analysis held of position id, nil for none. One that does
+// not read proves nothing, and counts as none.
+func heldAnalysis(ctx context.Context, s storage.Stores, scope string, id int64) (*domain.PositionAnalysis, error) {
+	a, err := s.Analyses().Load(ctx, scope, id)
+	switch {
+	case ctx.Err() != nil:
+		return nil, ctx.Err()
+	case err != nil:
+		return nil, nil
+	}
+	return a, nil
 }
 
 type derivationPayload struct {
@@ -181,18 +201,15 @@ var positionCodec = codec{
 		}
 		return json.Marshal(w)
 	},
+	upgrade: upgradePosition,
 	settle: func(ctx context.Context, s storage.Stores, scope string, id int64, raw json.RawMessage) (json.RawMessage, error) {
 		var p positionPayload
-		if json.Unmarshal(raw, &p) != nil || !former.Doubtful(&p.Position, p.Analysis) {
+		if json.Unmarshal(raw, &p) != nil || p.Analysis == nil {
 			return raw, nil
 		}
-		held, err := s.Analyses().Load(ctx, scope, id)
-		if ctx.Err() != nil {
-			return nil, err
-		}
-		// One that does not read proves nothing, and the record replaces it.
+		held, err := heldAnalysis(ctx, s, scope, id)
 		if err != nil || !former.Settle(&p.Position, p.Analysis, held) {
-			return raw, nil
+			return raw, err
 		}
 		return json.Marshal(p)
 	},

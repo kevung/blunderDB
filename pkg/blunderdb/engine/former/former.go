@@ -71,8 +71,23 @@ func Analysis(pos *domain.Position, a *domain.PositionAnalysis, src Source) bool
 // current importer writes, a bare level code or a wrong cubeless equity.
 // Another engine's entry proves nothing: the sender may have added it beside.
 // What stays unproven is Doubtful.
-func Relayed(pos *domain.Position, a *domain.PositionAnalysis, src Source) bool {
-	if a == nil || src.Version != "" {
+//
+// held is what the receiver holds of pos, nil for nothing: what the upgrade
+// guesses does not contradict it (echo).
+func Relayed(pos *domain.Position, a, held *domain.PositionAnalysis, src Source) bool {
+	if a == nil {
+		return false
+	}
+	raw := clone(a)
+	changed := relayed(pos, a, src)
+	if changed {
+		echo(pos, a, raw, held)
+	}
+	return changed
+}
+
+func relayed(pos *domain.Position, a *domain.PositionAnalysis, src Source) bool {
+	if src.Version != "" {
 		return Analysis(pos, a, src)
 	}
 	src.Version = unstamped

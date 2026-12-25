@@ -50,10 +50,26 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
   publiée n'écrit juste et tout ce qui n'a pas de marque est réparé. La CI refuse une version
   suivante sans elle.
 - **Un doute ne se transmet pas comme une certitude.** Il ne s'enregistre pas (ADR-0007), il se
-  relit : une analyse que la réparation ordinaire changerait encore part sous la marque `unknown`,
-  que personne ne répare ni ne tient pour juste. À la synchronisation, elle prend les valeurs de la
-  même évaluation tenue sans doute de l'autre côté, au lieu de les remplacer. Un « XG Roller » lu
-  juste dans son fichier porte aussi cette marque : elle ne lui retire rien.
+  relit : une analyse que la réparation ordinaire changerait encore, ou qu'un import de fichier XG
+  nomme « Book » (le livre, ou l'ancien nom d'un XG Roller), part sous la marque `unknown`, que
+  personne ne répare ni ne tient pour juste. Un « XG Roller » lu juste dans son fichier porte aussi
+  cette marque : elle ne lui retire rien.
+- **À la synchronisation, une même évaluation garde la meilleure de ses deux copies**, que l'âge de
+  celle qui arrive soit douteux ou prouvé. Même évaluation : mêmes moteur, chances et équités aux
+  arrondis près, sous un même niveau ou deux noms d'un même niveau. Le choix se fait valeur par
+  valeur, coup par coup, juste avant l'écriture (`former.Settle`) :
+  - niveau : « Book » < « XG Roller » < « XG Roller+ », « 100 » < « Rollout », « 12 » < « 3-ply » ;
+  - équité sans videau du double : trace d'une version antérieure < déduite des chances < donnée par
+    la source ;
+  - erreur d'un coup : déduite des équités arrondies < mesurée avant l'arrondi, depuis le même
+    meilleur coup ; à équités arrondies égales, l'ordre de la source prime sur celui des notations.
+
+  L'ordre ne dépend pas du côté : deux bibliothèques qui s'échangent une évaluation finissent
+  identiques, et un second passage ne change rien. Une évaluation différente suit la règle
+  ordinaire, la dernière écriture l'emporte.
+- **La réparation d'une valeur reçue ne contredit pas la même évaluation tenue ici.** Un « XG
+  Roller » juste, passé par un pair ancien et revenu sans marque, n'est pas renommé sur son seul
+  âge ; une équité du double refaite ici depuis les chances n'apprend rien à qui en tient déjà une.
 - **Sous PostgreSQL la passe est différée, pas la valeur** : tant qu'elle est due, une analyse plus
   ancienne que la migration est réparée à la lecture, donc avant toute fusion, et une analyse
   écrite est datée au plus tôt de la migration. La passe distingue ainsi ce qu'elle doit de ce qui
@@ -81,6 +97,8 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
   être un XG Roller+, « Book » un XG Roller, et l'équité sans videau du double le double de celle
   sans double au lieu de son prix au score (3 % des analyses
   de videau d'XG, jusqu'à 1,26 d'écart).
+  Une équité du double donnée par XG et valant par hasard le double de l'autre, à un score, ne se
+  distingue pas de cette faute : par un pair intermédiaire, elle cède à celle que font les chances.
   Le fichier réimporté les corrige ; mettre le pair à jour en arrête la source.
 - Une analyse de gammonNet synchronisée par un pair ancien est valuée par la table intégrée, sous
   laquelle le receveur la range : le changement ne nomme pas sa table.

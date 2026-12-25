@@ -210,7 +210,7 @@ func (im JSONImporter) Import(ctx context.Context, scope string, src Source, pro
 			if err != nil {
 				return sum, fmt.Errorf("ingest: position %d: %w", sum.SavedPositions+1, err)
 			}
-			former.Relayed(b.Position, b.Analysis, former.Source{Version: b.SchemaVersion, Tables: values, MET: b.MET})
+			former.Relayed(b.Position, b.Analysis, nil, former.Source{Version: b.SchemaVersion, Tables: values, MET: b.MET})
 			// An analysis held here that cannot be decoded is left and
 			// counted, as the database import leaves it (mergeRecordAnalysis).
 			if _, err := MergeDBAnalysis(ctx, tx, scope, id, b.Analysis, met); errors.Is(err, storage.ErrUndecodableAnalysis) {

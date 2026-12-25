@@ -90,7 +90,7 @@ func NameXGLevels(a *domain.PositionAnalysis, pasted bool) bool {
 		sources = renamed || sources
 	}
 	if sources {
-		a.AllCheckerAnalyses = onePerSource(a.AllCheckerAnalyses)
+		a.AllCheckerAnalyses = OnePerSource(a.AllCheckerAnalyses)
 	}
 	return changed || sources
 }
@@ -112,9 +112,9 @@ func rankRolloutsFirst(moves []domain.CheckerMove) {
 	}
 }
 
-// onePerSource keeps one entry per engine and depth, the one with the most
+// OnePerSource keeps one entry per engine and depth, the one with the most
 // candidates, and no set at all for a single source (MergeCheckerSources).
-func onePerSource(sources []domain.CheckerSourceAnalysis) []domain.CheckerSourceAnalysis {
+func OnePerSource(sources []domain.CheckerSourceAnalysis) []domain.CheckerSourceAnalysis {
 	var kept []domain.CheckerSourceAnalysis
 	for _, s := range sources {
 		at := slices.IndexFunc(kept, func(k domain.CheckerSourceAnalysis) bool {

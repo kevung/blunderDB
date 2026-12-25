@@ -385,7 +385,127 @@ func CheckChangeSetFormerAnalysis(t *testing.T, pair func(t *testing.T) *ChangeS
 	if rep, err := changeset.Import(p.cb, p.b, p.sb, set); err != nil || rep.Applied != 0 {
 		t.Errorf("stamped, sent again: %+v, %v; want nothing applied", rep, err)
 	}
+	scenarioRightValuesStay(p)
 	scenarioOldPeerThroughANewOne(p)
+}
+
+// rightFromFile is what a current import reads of an XG file: an XG Roller, a
+// double XG priced by itself, a play costing what its unrounded equities make.
+func rightFromFile(at time.Time) *domain.PositionAnalysis {
+	a := lateAnalysis(at, "XG Roller", 1.431)
+	loss := 0.065
+	a.CheckerAnalysis.Moves = []domain.CheckerMove{
+		{Move: "8/5 6/5", AnalysisEngine: "XG", AnalysisDepth: "XG Roller", Equity: 0.500, PlayerWinChance: 60},
+		{Move: "24/20", AnalysisEngine: "XG", AnalysisDepth: "XG Roller", Equity: 0.436, EquityError: &loss, PlayerWinChance: 58, Index: 1},
+	}
+	return a
+}
+
+// fromOldFile is the same file read by an earlier release.
+func fromOldFile(at time.Time) *domain.PositionAnalysis {
+	a := rightFromFile(at)
+	loss := 0.064
+	a.DoublingCubeAnalysis.AnalysisDepth, a.DoublingCubeAnalysis.CubelessDoubleEquity = "Book", 0.680
+	for i := range a.CheckerAnalysis.Moves {
+		a.CheckerAnalysis.Moves[i].AnalysisDepth = "Book"
+	}
+	a.CheckerAnalysis.Moves[1].EquityError = &loss
+	return a
+}
+
+// scenarioRightValuesStay: b holds an evaluation read right from its file. The
+// same one, as an earlier release wrote it, reaches b straight and through a,
+// before the first right release and after: b loses nothing, a and b end alike,
+// and a second pass applies nothing.
+func scenarioRightValuesStay(p *csPair) {
+	t := p.t
+	t.Helper()
+	was := former.RightSince
+	defer func() { former.RightSince = was }()
+	written := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
+	for i, tc := range []struct {
+		name  string
+		since time.Time
+		sent  *domain.PositionAnalysis
+	}{
+		{"before any right release", time.Time{}, fromOldFile(written)},
+		{"written after it", written.AddDate(0, -1, 0), fromOldFile(written)},
+		{"written before it", written.AddDate(0, 1, 0), fromOldFile(written)},
+		{"sent back as it is", time.Time{}, rightFromFile(written)},
+	} {
+		former.RightSince = tc.since
+		n := []int{700, 701, 710, 711}[i]
+		pos := formerPos(n)
+		onB, err := p.b.Positions().Save(p.cb, p.sb, &pos)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := p.b.Analyses().Save(p.cb, p.sb, onB, rightFromFile(written)); err != nil {
+			t.Fatal(err)
+		}
+		uuid, err := p.b.(storage.ObjectUUIDProvider).ObjectUUIDs().ObjectUUID(p.cb, p.sb, "position", onB)
+		if err != nil {
+			t.Fatal(err)
+		}
+		record := func() changeset.Set {
+			tick()
+			pos := formerPos(n)
+			payload, err := json.Marshal(map[string]any{"position": &pos, "analysis": tc.sent})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return changeset.Set{Records: []changeset.Record{{Payload: payload, Change: storage.Change{Family: "position", UUID: uuid,
+				Op: storage.ChangeUpdate, ChangedAt: time.Now().UTC().Format(storage.ChangedAtLayout)}}}}
+		}
+		right := func(what string, s storage.Storage, ctx context.Context, scope string) {
+			t.Helper()
+			pos := formerPos(n)
+			id, found, err := s.Positions().Exists(ctx, scope, storage.ZobristOf(&pos))
+			if err != nil || !found {
+				t.Fatalf("%s, %s: not there: %v", tc.name, what, err)
+			}
+			a := loadFormer(t, ctx, s, scope, id)
+			checkCube(t, tc.name+", "+what, a, "XG Roller", 1.431)
+			if m := a.CheckerAnalysis.Moves[1]; m.AnalysisDepth != "XG Roller" || m.EquityError == nil || math.Abs(*m.EquityError-0.065) > 1e-9 {
+				t.Errorf("%s, %s: second play %+v", tc.name, what, m)
+			}
+		}
+		apply := func(s storage.Storage, ctx context.Context, scope string, set changeset.Set) changeset.Report {
+			t.Helper()
+			rep, err := changeset.Import(ctx, s, scope, set)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return rep
+		}
+		export := func(s storage.Storage, ctx context.Context, scope string) changeset.Set {
+			t.Helper()
+			set, err := changeset.Export(ctx, s, scope, storage.Cursor{}, 1000)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return set
+		}
+		set := record()
+		apply(p.b, p.cb, p.sb, set)
+		right("straight", p.b, p.cb, p.sb)
+		if rep := apply(p.b, p.cb, p.sb, set); rep.Applied != 0 {
+			t.Errorf("%s: sent again, %d applied", tc.name, rep.Applied)
+		}
+		if tc.name == "sent back as it is" {
+			// Nothing tells a third library that this one was read right.
+			continue
+		}
+
+		apply(p.a, p.ca, p.sa, record())
+		apply(p.b, p.cb, p.sb, export(p.a, p.ca, p.sa))
+		right("through a new one", p.b, p.cb, p.sb)
+		apply(p.a, p.ca, p.sa, export(p.b, p.cb, p.sb))
+		right("back on it", p.a, p.ca, p.sa)
+		if toB, toA := apply(p.b, p.cb, p.sb, export(p.a, p.ca, p.sa)), apply(p.a, p.ca, p.sa, export(p.b, p.cb, p.sb)); toB.Applied+toA.Applied != 0 {
+			t.Errorf("%s: a second pass applied %d and %d", tc.name, toB.Applied, toA.Applied)
+		}
+	}
 }
 
 // scenarioOldPeerThroughANewOne: a peer still at an earlier release writes wrong
