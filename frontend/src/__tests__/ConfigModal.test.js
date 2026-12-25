@@ -292,17 +292,6 @@ describe('a', () => {
             expect(spy('main.Config', 'SaveAnalysisEngine')).toHaveBeenCalledWith('gammonNet', '1-ply');
         });
 
-        test('with another engine on display, the depth of the maps is a setting of its own', async () => {
-            const { doc } = await mount({}, 'config.gammonnetTitle');
-            expect(doc.querySelector('#config-gn-map-ply')).toBeNull();
-            await fireEvent.change(input(doc, 'config-gn-display-ply'), { target: { value: 'Grebe|Quick' } });
-            await flush();
-            expect(input(doc, 'config-gn-map-ply').value).toBe('1');
-            await fireEvent.change(input(doc, 'config-gn-map-ply'), { target: { value: '0' } });
-            await flush();
-            expect(spy('main.Config', 'SaveGammonNetDisplayPly')).toHaveBeenCalledWith(0);
-        });
-
         test('the transcription depth is offered at 0, 1 or 2 and saved apart from the others', async () => {
             const { doc } = await mount({}, 'config.gammonnetTitle');
             const select = input(doc, 'config-gn-transcription-ply');

@@ -11,7 +11,10 @@ import (
 // no one, the answerer on roll), is the doubler's cube decision seen from the
 // other side: same equities, chances turned to the answerer.
 func TestEvaluateResponseIsTheDoublersDecisionFromTheOtherSide(t *testing.T) {
-	doubler := cubeMatrixPosition(t)
+	doubler, err := domain.DecodeXGID("XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:7:10")
+	if err != nil {
+		t.Fatal(err)
+	}
 	doubler.DecisionType = domain.CubeAction
 	doubler.Dice = [2]int{}
 

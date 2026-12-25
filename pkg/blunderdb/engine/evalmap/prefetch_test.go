@@ -1,4 +1,4 @@
-package gammonnet
+package evalmap
 
 import (
 	"context"
@@ -8,17 +8,14 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
 // prefetchParent is the opening's 1-ply map: the rows a prefetch descends.
 func prefetchParent(t *testing.T) (domain.Position, []RollMapRow) {
 	t.Helper()
-	pos := decodeXGIDForTest(t, openingXGID)
-	m, err := ComputeRollMap(context.Background(), pos, nil, 1, 0, LocalExec(0, 1, 0), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pos := decode(t, openingXGID)
+	m := rollMap(t, pos, 1)
 	return pos, m.Rows
 }
 
@@ -42,14 +39,14 @@ func TestPrefetcher_DescentIsTheFreshMapBitForBit(t *testing.T) {
 	// The 2-ply children are the slow part; the 1-ply prefetch exercises the
 	// same paths.
 	ply := 2
-	if raceEnabled || testing.Short() {
+	if testing.Short() {
 		ply = 1
 	}
-	cache := NewMapCache(DefaultMapCacheBytes)
-	p := NewPrefetcher(cache, "", BackgroundExec(cores.Process(), 0), nil)
+	cache := NewCache(DefaultCacheBytes)
+	p := NewPrefetcher(cache, "", BackgroundExec, nil)
 	var mu sync.Mutex
 	held := map[[2]int]bool{}
-	<-p.Start(context.Background(), PrefetchRequest{Pos: pos, Rows: rows, Ply: ply, Focus: focus}, func(i, ply int) {
+	<-p.Start(context.Background(), PrefetchRequest{Pos: pos, Rows: rows, Settings: at(t, ply), Focus: focus}, func(i, ply int) {
 		mu.Lock()
 		held[[2]int{i, ply}] = true
 		mu.Unlock()
@@ -69,24 +66,17 @@ func TestPrefetcher_DescentIsTheFreshMapBitForBit(t *testing.T) {
 			plies = append(plies, 2)
 		}
 		for _, ply := range plies {
-			got, err := cache.RollMap(context.Background(), "", child, nil, ply, 0, refusingExec(t), nil)
+			got, err := cache.RollMap(context.Background(), "", child, nil, at(t, ply), refusingExec(t), nil)
 			if err != nil {
 				t.Fatal(err)
 			}
-			fresh, err := ComputeRollMap(context.Background(), child, nil, ply, 0, LocalExec(0, ply, 0), nil)
-			if err != nil {
-				t.Fatal(err)
-			}
+			fresh := rollMap(t, child, ply)
 			if !sameRollMap(got, fresh) {
 				t.Fatalf("row %d: the prefetched %d-ply map differs from the fresh one", i, ply)
 			}
 		}
 		if i != focus {
-			job, err := newRollMapJob(child, nil, 2, 0)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, ok := cache.rows(rollMapKey("", job.pos, "", job.cfg)); ok {
+			if _, ok := cache.rows(rollMapKey("", child, nil, rollMapPhases(at(t, 2))[2].settings)); ok {
 				t.Fatalf("row %d is not looked at, yet its 2-ply map was prefetched", i)
 			}
 		}
@@ -98,7 +88,7 @@ func TestPrefetcher_DescentIsTheFreshMapBitForBit(t *testing.T) {
 	other := childOf(t, pos, rows[(focus+1)%NumRolls])
 	var phases atomic.Int32
 	var plies []int
-	got, err := cache.RollMap(context.Background(), "", other, nil, 2, 0, countingExec(2, 0, &phases), func(_ int, r RollMapRow) {
+	got, err := cache.RollMap(context.Background(), "", other, nil, at(t, 2), countingExec(at(t, 2), &phases), func(_ int, r RollMapRow) {
 		plies = append(plies, r.Ply)
 	})
 	if err != nil {
@@ -110,10 +100,7 @@ func TestPrefetcher_DescentIsTheFreshMapBitForBit(t *testing.T) {
 	if len(plies) != 2*NumRolls || plies[0] != 1 || plies[NumRolls-1] != 1 || plies[NumRolls] != 2 {
 		t.Fatalf("rows arrived at plies %v, want the held 1-ply phase, then 2-ply", plies)
 	}
-	fresh, err := ComputeRollMap(context.Background(), other, nil, 2, 0, LocalExec(0, 2, 0), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	fresh := rollMap(t, other, 2)
 	if !sameRollMap(got, fresh) {
 		t.Fatal("a 2-ply descent on a prefetched child differs from the fresh map")
 	}
@@ -121,9 +108,9 @@ func TestPrefetcher_DescentIsTheFreshMapBitForBit(t *testing.T) {
 
 // gatedExec holds every phase until gate is closed, and counts them.
 func gatedExec(gate <-chan struct{}, phases *atomic.Int32) PrefetchExec {
-	return func(_ context.Context, ply, pruneK int) CellExec {
-		exec := LocalExec(0, ply, pruneK)
-		return func(n int, cell func(int, *Searcher)) error {
+	return func(_ context.Context, s analyst.Settings) CellExec {
+		exec := LocalExec(0, s)
+		return func(n int, cell func(int, analyst.Evaluator)) error {
 			<-gate
 			phases.Add(1)
 			return exec(n, cell)
@@ -136,8 +123,8 @@ func TestPrefetcher_IdenticalRequestsInFlightRunOnce(t *testing.T) {
 	pos, rows := prefetchParent(t)
 	gate := make(chan struct{})
 	var phases atomic.Int32
-	p := NewPrefetcher(NewMapCache(DefaultMapCacheBytes), "", gatedExec(gate, &phases), nil)
-	req := PrefetchRequest{Pos: pos, Rows: rows, Ply: 1, Focus: -1}
+	p := NewPrefetcher(NewCache(DefaultCacheBytes), "", gatedExec(gate, &phases), nil)
+	req := PrefetchRequest{Pos: pos, Rows: rows, Settings: at(t, 1), Focus: -1}
 	first := p.Start(context.Background(), req, nil)
 	again := req
 	again.Pos.Dice = [2]int{3, 1} // the dice on the board are not the map's
@@ -158,18 +145,15 @@ func TestPrefetcher_NewBranchCancelsTheRunningOne(t *testing.T) {
 	pos, rows := prefetchParent(t)
 	gate := make(chan struct{})
 	var phases atomic.Int32
-	cache := NewMapCache(DefaultMapCacheBytes)
+	cache := NewCache(DefaultCacheBytes)
 	p := NewPrefetcher(cache, "", gatedExec(gate, &phases), nil)
 	var old atomic.Int32
-	first := p.Start(context.Background(), PrefetchRequest{Pos: pos, Rows: rows, Ply: 1, Focus: -1}, func(int, int) { old.Add(1) })
+	first := p.Start(context.Background(), PrefetchRequest{Pos: pos, Rows: rows, Settings: at(t, 1), Focus: -1}, func(int, int) { old.Add(1) })
 
 	child := childOf(t, pos, rows[0])
-	sub, err := ComputeRollMap(context.Background(), child, nil, 1, 0, LocalExec(0, 1, 0), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	sub := rollMap(t, child, 1)
 	var fresh atomic.Int32
-	second := p.Start(context.Background(), PrefetchRequest{Pos: child, Rows: sub.Rows, Ply: 1, Focus: -1}, func(int, int) { fresh.Add(1) })
+	second := p.Start(context.Background(), PrefetchRequest{Pos: child, Rows: sub.Rows, Settings: at(t, 1), Focus: -1}, func(int, int) { fresh.Add(1) })
 	close(gate)
 	<-first
 	<-second
@@ -188,38 +172,33 @@ func TestPrefetcher_NewBranchCancelsTheRunningOne(t *testing.T) {
 // waiting for its tokens, runs no cell; released, it runs them all. A phase
 // cancelled while it waits runs nothing and says so.
 func TestBackgroundExec_YieldsToAClaim(t *testing.T) {
-	cores := cores.New(2)
-	release := cores.Claim()
+	budget := analyst.ProcessCores()
+	release := budget.Claim()
+	_, _, before := budget.Counts()
+	const cells = 40
 	var ran atomic.Int32
 	done := make(chan error)
 	go func() {
-		done <- BackgroundExec(cores, 2)(context.Background(), 0, 0)(5, func(int, *Searcher) { ran.Add(1) })
+		done <- BackgroundExec(context.Background(), at(t, 0))(cells, func(int, analyst.Evaluator) { ran.Add(1) })
 	}()
-	// Both workers are running and queued behind the claim, free tokens
-	// notwithstanding.
-	for queued := 0; queued < 2; runtime.Gosched() {
-		_, _, queued = cores.Counts()
+	workers := min(max(budget.Cap(), 1), cells)
+	for queued := before; queued < before+workers; runtime.Gosched() {
+		_, _, queued = budget.Counts()
 	}
 	if ran.Load() != 0 {
 		t.Fatalf("%d cells ran under a claim", ran.Load())
 	}
 	release()
-	if err := <-done; err != nil {
-		t.Fatal(err)
-	}
-	if ran.Load() != 5 {
-		t.Fatalf("%d cells ran once the claim ended, want 5", ran.Load())
+	if err := <-done; err != nil || ran.Load() != cells {
+		t.Fatalf("%d cells ran once the claim ended, want %d (%v)", ran.Load(), cells, err)
 	}
 
-	release = cores.Claim()
+	release = budget.Claim()
 	defer release()
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := BackgroundExec(cores, 2)(ctx, 0, 0)(5, func(int, *Searcher) { ran.Add(1) }); err == nil {
-		t.Fatal("a phase cancelled while waiting for a token reported no error")
-	}
-	if ran.Load() != 5 {
-		t.Fatal("a cancelled phase ran cells")
+	if err := BackgroundExec(ctx, at(t, 0))(5, func(int, analyst.Evaluator) { ran.Add(1) }); err == nil || ran.Load() != cells {
+		t.Fatalf("a phase cancelled while waiting for a token: %v, %d cells", err, ran.Load()-cells)
 	}
 }
 
@@ -227,15 +206,15 @@ func TestBackgroundExec_YieldsToAClaim(t *testing.T) {
 // hands it to onPanic: the request ends, the process does not.
 func TestPrefetcher_PanicGoesToOnPanic(t *testing.T) {
 	pos, rows := prefetchParent(t)
-	boom := func(ctx context.Context, ply, pruneK int) CellExec {
-		exec := BackgroundExec(cores.New(2), 2)(ctx, ply, pruneK)
-		return func(n int, cell func(int, *Searcher)) error {
-			return exec(n, func(int, *Searcher) { panic("boom") })
+	boom := func(ctx context.Context, s analyst.Settings) CellExec {
+		exec := BackgroundExec(ctx, s)
+		return func(n int, cell func(int, analyst.Evaluator)) error {
+			return exec(n, func(int, analyst.Evaluator) { panic("boom") })
 		}
 	}
 	got := make(chan any, 1)
-	p := NewPrefetcher(NewMapCache(DefaultMapCacheBytes), "", boom, func(r any) { got <- r })
-	<-p.Start(context.Background(), PrefetchRequest{Pos: pos, Rows: rows, Ply: 1, Focus: -1}, nil)
+	p := NewPrefetcher(NewCache(DefaultCacheBytes), "", boom, func(r any) { got <- r })
+	<-p.Start(context.Background(), PrefetchRequest{Pos: pos, Rows: rows, Settings: at(t, 1), Focus: -1}, nil)
 	if r := <-got; r != "boom" {
 		t.Fatalf("onPanic got %v", r)
 	}

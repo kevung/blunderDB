@@ -214,8 +214,8 @@ export function CommitImportDatabaseCapped(arg1, arg2) {
   return window['go']['database']['Database']['CommitImportDatabaseCapped'](arg1, arg2);
 }
 
-export function CompareWithGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
-  return window['go']['database']['Database']['CompareWithGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+export function CompareWithImported(arg1, arg2, arg3, arg4, arg5) {
+  return window['go']['database']['Database']['CompareWithImported'](arg1, arg2, arg3, arg4, arg5);
 }
 
 export function ComputeCategoryStats(arg1, arg2) {

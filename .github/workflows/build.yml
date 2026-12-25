@@ -144,7 +144,7 @@ jobs:
           - shard: rest-engine
             run: |
               pkgs=$(go list ./pkg/blunderdb/engine/...) || exit 1
-              pkgs=$(printf '%s\n' "$pkgs" | grep '/pkg/blunderdb/engine/' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|neural|board|grebe|bearoffgen|rollout)$')
+              pkgs=$(printf '%s\n' "$pkgs" | grep '/pkg/blunderdb/engine/' | grep -v -E '/pkg/blunderdb/engine/(gammonnet|neural|board|grebe|evalmap|bearoffgen|rollout)$')
               test -n "$pkgs" || { echo "rest-engine shard: empty package list" >&2; exit 1; }
               go test -timeout 1200s -race -count=1 -coverpkg=./pkg/blunderdb/... -coverprofile=coverage.out -covermode=atomic \
                 $pkgs 2>&1 | tee test-output.txt
@@ -197,12 +197,15 @@ jobs:
           # test-os and nightly suites still run them.
           # assist decodes whole matches with gammonnet as its prior: same cause,
           # same shard. grebe replays its references without the detector, which
-          # only its shared tables and its forks concern.
+          # only its shared tables and its forks concern; evalmap, whose maps are
+          # Grebe searches, does as much.
           - shard: engine-race
             run: |
               go test -timeout 1200s -race -count=1 ./pkg/blunderdb/engine/bearoffgen/ ./pkg/blunderdb/engine/rollout/ ./pkg/blunderdb/assist/ 2>&1 | tee test-output.txt
               go test -timeout 600s -race -count=1 -run 'Share|Parked|Forked' ./pkg/blunderdb/engine/grebe/ 2>&1 | tee -a test-output.txt
               go test -timeout 600s -count=1 ./pkg/blunderdb/engine/grebe/ 2>&1 | tee -a test-output.txt
+              go test -timeout 600s -race -count=1 -run 'Cancel|InFlight|Evicts|Copies|Background' ./pkg/blunderdb/engine/evalmap/ 2>&1 | tee -a test-output.txt
+              go test -timeout 600s -count=1 ./pkg/blunderdb/engine/evalmap/ 2>&1 | tee -a test-output.txt
           # -short on pushes and pull requests (~30 s: the 2-ply searches behind
           # testing.Short() are skipped), the full suite on version tags. neural
           # and board, the kernels and the move generator under every engine, are

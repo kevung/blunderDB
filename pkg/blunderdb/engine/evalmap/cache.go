@@ -1,4 +1,4 @@
-package gammonnet
+package evalmap
 
 import (
 	"container/list"
@@ -7,9 +7,10 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
-// MapCache keeps the phases of roll and score maps already computed, so that
+// Cache keeps the phases of roll and score maps already computed, so that
 // the same question is answered without a search: a map asked again, or a map
 // at a depth an earlier, deeper map passed through.
 //
@@ -21,60 +22,56 @@ import (
 //   - the position, every field but those that only record where it came from
 //     (ID, IndividuallyImported, Flagged): a field added to domain.Position
 //     joins the key by itself;
-//   - the match equity table by its digest (nil is the built-in table);
-//   - the search configuration the phase ran with, whole (depth, filters,
-//     PruneK, root stage, cube and match state): a roll map's provisional
-//     phase runs with its target's filters at a shallower depth, and is shared
-//     with a shallower map only when that configuration is the same;
+//   - the match equity table by its digest (nil is the built-in table), where
+//     the engine values with it;
+//   - the settings the phase ran with, whole: engine, level, pruning width;
 //   - the kind of map and, for a score map, the match length.
 //
-// The network, the kernel and the published search levels are fixed for the
-// life of the process, which is the life of the cache. The workers and the
-// executor are not in the key: the map does not depend on them
-// (TestRollMap_FinalRowsAreTheRowsSearchedAlone).
+// The networks are fixed for the life of the process, which is the life of the
+// cache. The executor is not in the key: the map does not depend on it.
 //
 // Memory is bounded by an estimate of the entries' size; the least recently
-// used are dropped first. A MapCache is safe for concurrent use; two calls
+// used are dropped first. A Cache is safe for concurrent use; two calls
 // computing the same phase at once both search, and the later one is kept.
-type MapCache struct {
+type Cache struct {
 	mu      sync.Mutex
 	budget  int64
 	used    int64
 	order   *list.List // front: most recently used
-	entries map[mapKey]*list.Element
+	entries map[cacheKey]*list.Element
 }
 
-// DefaultMapCacheBytes is the budget of the process's MapCache: a few
+// DefaultCacheBytes is the budget of the process's Cache: a few
 // thousand roll maps, or a few hundred full 15-point score maps.
-const DefaultMapCacheBytes = 32 << 20
+const DefaultCacheBytes = 32 << 20
 
-// NewMapCache is an empty cache holding about budget bytes of maps.
-func NewMapCache(budget int64) *MapCache {
-	return &MapCache{budget: budget, order: list.New(), entries: map[mapKey]*list.Element{}}
+// NewCache is an empty cache holding about budget bytes of maps.
+func NewCache(budget int64) *Cache {
+	return &Cache{budget: budget, order: list.New(), entries: map[cacheKey]*list.Element{}}
 }
 
-var processMaps = sync.OnceValue(func() *MapCache { return NewMapCache(DefaultMapCacheBytes) })
+var processMaps = sync.OnceValue(func() *Cache { return NewCache(DefaultCacheBytes) })
 
-// Maps is the process's cache, the one the desktop app, the CLI and the
+// Process is the process's cache, the one the desktop app, the CLI and the
 // daemon compute their maps through.
-func Maps() *MapCache { return processMaps() }
+func Process() *Cache { return processMaps() }
 
 const (
 	rollMapKind = iota + 1
 	scoreMapKind
 )
 
-type mapKey struct {
+type cacheKey struct {
 	scope  string
 	kind   int
 	pos    domain.Position
 	met    string
-	cfg    SearchConfig
+	at     analyst.Settings
 	length int
 }
 
 type mapEntry struct {
-	key   mapKey
+	key   cacheKey
 	rows  []RollMapRow
 	cells []ScoreMapCell
 	cost  int64
@@ -89,35 +86,25 @@ func keyPosition(pos domain.Position) domain.Position {
 	return pos
 }
 
-// keyConfig is cfg without the table pointer, which the key holds by digest.
-func keyConfig(cfg SearchConfig) SearchConfig {
-	cfg.Match.MET = nil
-	return cfg
-}
-
-func rollMapKey(scope string, pos domain.Position, met string, cfg SearchConfig) mapKey {
-	return mapKey{scope: scope, kind: rollMapKind, pos: keyPosition(pos), met: met, cfg: keyConfig(cfg)}
-}
-
-// scoreMapKey: a score map's cells each run ConfigForPositionMET at their own
-// score, so the shared part of their configuration is the level at depth.
-func scoreMapKey(scope string, pos domain.Position, met string, length, depth, pruneK int) mapKey {
-	cfg := DefaultConfig(depth)
-	if pruneK > 0 {
-		cfg.PruneK = pruneK
-	}
-	return mapKey{scope: scope, kind: scoreMapKind, pos: keyPosition(pos), met: met, cfg: cfg, length: length}
-}
-
-// metDigest is met's digest, or nothing when c keeps nothing.
-func (c *MapCache) metDigest(met *engine.MET) string {
-	if c == nil {
+// keyMET is the digest of the table the engine of s values with: nothing for
+// one that has its own, whatever the library's is.
+func keyMET(met *engine.MET, s analyst.Settings) string {
+	e, _, err := s.Resolve()
+	if err != nil || !e.Capabilities().MET {
 		return ""
 	}
 	return met.Digest()
 }
 
-func (c *MapCache) rows(k mapKey) ([]RollMapRow, bool) {
+func rollMapKey(scope string, pos domain.Position, met *engine.MET, s analyst.Settings) cacheKey {
+	return cacheKey{scope: scope, kind: rollMapKind, pos: keyPosition(pos), met: keyMET(met, s), at: s}
+}
+
+func scoreMapKey(scope string, pos domain.Position, met *engine.MET, length int, s analyst.Settings) cacheKey {
+	return cacheKey{scope: scope, kind: scoreMapKind, pos: keyPosition(pos), met: keyMET(met, s), at: s, length: length}
+}
+
+func (c *Cache) rows(k cacheKey) ([]RollMapRow, bool) {
 	e, ok := c.get(k)
 	if !ok {
 		return nil, false
@@ -125,7 +112,7 @@ func (c *MapCache) rows(k mapKey) ([]RollMapRow, bool) {
 	return cloneRows(e.rows), true
 }
 
-func (c *MapCache) cells(k mapKey) ([]ScoreMapCell, bool) {
+func (c *Cache) cells(k cacheKey) ([]ScoreMapCell, bool) {
 	e, ok := c.get(k)
 	if !ok {
 		return nil, false
@@ -133,7 +120,7 @@ func (c *MapCache) cells(k mapKey) ([]ScoreMapCell, bool) {
 	return cloneCells(e.cells), true
 }
 
-func (c *MapCache) putRows(k mapKey, rows []RollMapRow) {
+func (c *Cache) putRows(k cacheKey, rows []RollMapRow) {
 	if c == nil {
 		return
 	}
@@ -144,7 +131,7 @@ func (c *MapCache) putRows(k mapKey, rows []RollMapRow) {
 	c.put(&mapEntry{key: k, rows: cloneRows(rows), cost: cost})
 }
 
-func (c *MapCache) putCells(k mapKey, cells []ScoreMapCell) {
+func (c *Cache) putCells(k cacheKey, cells []ScoreMapCell) {
 	if c == nil {
 		return
 	}
@@ -158,11 +145,11 @@ func (c *MapCache) putCells(k mapKey, cells []ScoreMapCell) {
 // entryOverhead is what an entry costs besides its rows or cells: the key,
 // held twice (in the index and in the entry), its scope, the list element and
 // the map slot.
-func entryOverhead(k mapKey) int64 {
+func entryOverhead(k cacheKey) int64 {
 	return 2*int64(unsafe.Sizeof(k)+uintptr(len(k.scope))) + 128
 }
 
-func (c *MapCache) get(k mapKey) (*mapEntry, bool) {
+func (c *Cache) get(k cacheKey) (*mapEntry, bool) {
 	if c == nil {
 		return nil, false
 	}
@@ -176,7 +163,7 @@ func (c *MapCache) get(k mapKey) (*mapEntry, bool) {
 	return el.Value.(*mapEntry), true
 }
 
-func (c *MapCache) put(e *mapEntry) {
+func (c *Cache) put(e *mapEntry) {
 	if e.cost > c.budget {
 		return
 	}
@@ -198,7 +185,7 @@ func (c *MapCache) put(e *mapEntry) {
 }
 
 // Len is the number of phases held.
-func (c *MapCache) Len() int {
+func (c *Cache) Len() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return len(c.entries)

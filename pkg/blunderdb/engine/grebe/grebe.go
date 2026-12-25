@@ -49,6 +49,16 @@ type stakes struct {
 type Position struct {
 	board  board
 	stakes stakes
+	// searched: no two-sided table answers it.
+	searched bool
+}
+
+// Searched is p for a decision that must not fill a two-sided table: the search
+// answers it whatever the bear-off. For whoever asks one position at many
+// scores, each of which has a table of its own.
+func (p Position) Searched() Position {
+	p.searched = true
+	return p
 }
 
 // FromDomain converts a blunderDB position. A score the match equity table
@@ -312,6 +322,25 @@ func (e *Evaluator) rank(p *Position, d1, d2, ply int, x float32, also [][]Move,
 	if len(plays) == 0 {
 		return nil, nil
 	}
+	return e.value(p, plays, asked, ply, x, exact)
+}
+
+// Dance is what CheckerAt would give for a roll without a legal play: the one
+// candidate that leaves the board as it is, without a hop.
+func (e *Evaluator) Dance(t Tier, p *Position) (Candidate, error) {
+	if t == Smart {
+		e.cache.grow(smartCacheBits)
+	}
+	e.failed.Store(nil)
+	c, err := e.value(p, []rootPlay{{board: p.board}}, nil, p.checkerPly(t), checkerEfficiency, false)
+	if err != nil {
+		return Candidate{}, err
+	}
+	return c[0], nil
+}
+
+// value values plays, best first, those of asked searched whatever their rank.
+func (e *Evaluator) value(p *Position, plays []rootPlay, asked [][26]int8, ply int, x float32, exact bool) ([]Candidate, error) {
 	out := make([]Candidate, len(plays))
 	boards := make([]board, len(plays))
 	for i := range plays {
@@ -319,7 +348,7 @@ func (e *Evaluator) rank(p *Position, d1, d2, ply int, x float32, also [][]Move,
 		boards[i] = plays[i].board
 	}
 	a, op, ok := 0, 0, false
-	if exact {
+	if exact && !p.searched {
 		a, op, ok = e.two.locate(&p.board)
 	}
 	if ok {
@@ -498,7 +527,11 @@ func (e *Evaluator) cube(p *Position, ply int, x float32, leafDecision bool) (Cu
 	e.failed.Store(nil)
 	d := CubeDecision{DoublePass: 1, Ply: ply}
 
-	if a, op, ok := e.two.locate(&p.board); ok && st.tabled() {
+	a, op, ok := 0, 0, false
+	if !p.searched && st.tabled() {
+		a, op, ok = e.two.locate(&p.board)
+	}
+	if ok {
 		t, err := e.two.aim(a, op, st, e.pause)
 		if err != nil {
 			return CubeDecision{}, false, err
@@ -556,6 +589,22 @@ func (e *Evaluator) InstantCube(p *Position) (CubeDecision, bool, error) {
 	}
 	d.decide()
 	return d, true, nil
+}
+
+// WouldPass reports whether the opponent, whom the play c leaves on roll at p,
+// would pass a double there: the market is then lost. The cube model answers on
+// the chances of c, without a search. ok is false where the player on roll has
+// no cube to turn.
+func (p *Position) WouldPass(c *Candidate) (pass, ok bool) {
+	st := &p.stakes
+	if !st.mayDouble() {
+		return false, false
+	}
+	x, _ := (&Position{board: c.board, stakes: *st}).cubeModel()
+	if !st.match {
+		return 2*moneyValue(&c.Probs, x, theirs, false) > 1, true
+	}
+	return matchValue(&c.Probs, x, st.score, 2*st.cube, theirs) > st.score.after(st.cube), true
 }
 
 // UnderBeaver is d, a money decision, where the opponent may beaver: turn the

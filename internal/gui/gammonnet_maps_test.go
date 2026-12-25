@@ -1,14 +1,21 @@
 package gui
 
 import (
+	"fmt"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
 const mapsOpeningXGID = "XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10"
+
+// mapLevel is the default engine at a number of plies.
+func mapLevel(ply int) analyst.Settings {
+	return analyst.Settings{Level: fmt.Sprintf("%d-ply", ply)}
+}
 
 // mapEvents captures what a map emits, without a window.
 func mapEvents(a *App) <-chan event {
@@ -52,7 +59,7 @@ func TestStartRollMap_EmitsRowsThenDone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a.StartRollMap(pos, 1, 0, 7)
+	a.StartRollMap(pos, mapLevel(1), 7)
 	last, seen := waitMapEnd(t, ch, "gammonnet-rolls:done", "gammonnet-rolls:error", "gammonnet-rolls:cancelled")
 	if last.name != "gammonnet-rolls:done" {
 		t.Fatalf("ended with %s %v", last.name, last.payload)
@@ -75,7 +82,7 @@ func TestStartRollMap_SupersededIsCancelled(t *testing.T) {
 	a := &App{}
 	ch := mapEvents(a)
 	pos, _ := domain.DecodeXGID(mapsOpeningXGID)
-	a.StartRollMap(pos, 2, 0, 1)
+	a.StartRollMap(pos, mapLevel(2), 1)
 	a.CancelRollMap()
 	last, _ := waitMapEnd(t, ch, "gammonnet-rolls:done", "gammonnet-rolls:error", "gammonnet-rolls:cancelled")
 	if last.name != "gammonnet-rolls:cancelled" {
@@ -90,7 +97,7 @@ func TestStartScoreMap_EmitsCellsThenDone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a.StartScoreMap(pos, 3, 1, 0, 5)
+	a.StartScoreMap(pos, 3, mapLevel(1), 5)
 	last, seen := waitMapEnd(t, ch, "gammonnet-scoremap:done", "gammonnet-scoremap:error", "gammonnet-scoremap:cancelled")
 	if last.name != "gammonnet-scoremap:done" {
 		t.Fatalf("ended with %s %v", last.name, last.payload)
@@ -107,7 +114,7 @@ func TestStartScoreMap_CancelLeavesThePanelAlone(t *testing.T) {
 	a := &App{}
 	ch := mapEvents(a)
 	pos, _ := domain.DecodeXGID(mapsOpeningXGID)
-	a.StartScoreMap(pos, 15, 2, 0, 2)
+	a.StartScoreMap(pos, 15, mapLevel(2), 2)
 	a.CancelScoreMap()
 	last, _ := waitMapEnd(t, ch, "gammonnet-scoremap:done", "gammonnet-scoremap:error", "gammonnet-scoremap:cancelled")
 	if last.name != "gammonnet-scoremap:cancelled" {
@@ -133,7 +140,7 @@ func TestStartRollMap_ConcurrentStartsThenCancel(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			a.StartRollMap(pos, 2, 0, tag)
+			a.StartRollMap(pos, mapLevel(2), tag)
 		}()
 	}
 	go a.CancelRollMap()
@@ -155,12 +162,12 @@ func TestStartMaps_RefuseTheBoundsTheCLIRefuses(t *testing.T) {
 	a := &App{}
 	ch := mapEvents(a)
 	pos, _ := domain.DecodeXGID(mapsOpeningXGID)
-	a.StartRollMap(pos, 3, 0, 1)
+	a.StartRollMap(pos, mapLevel(3), 1)
 	if e, _ := waitMapEnd(t, ch, "gammonnet-rolls:done", "gammonnet-rolls:error", "gammonnet-rolls:cancelled"); e.name != "gammonnet-rolls:error" {
 		t.Fatalf("roll map at 3 ply: %s", e.name)
 	}
 	for _, c := range []struct{ length, ply int }{{8, 0}, {17, 0}, {9, 3}} {
-		a.StartScoreMap(pos, c.length, c.ply, 0, 1)
+		a.StartScoreMap(pos, c.length, mapLevel(c.ply), 1)
 		if e, _ := waitMapEnd(t, ch, "gammonnet-scoremap:done", "gammonnet-scoremap:error", "gammonnet-scoremap:cancelled"); e.name != "gammonnet-scoremap:error" {
 			t.Fatalf("score map %+v: %s", c, e.name)
 		}

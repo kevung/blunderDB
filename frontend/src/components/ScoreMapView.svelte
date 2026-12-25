@@ -5,13 +5,14 @@
     import { onMount, onDestroy, untrack } from 'svelte';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
     import { StartScoreMap, CancelScoreMap } from '../../wailsjs/go/gui/App.js';
-    import { GetGammonNetDisplayPly, GetGammonNetPruneK, GetMapMatchLength } from '../../wailsjs/go/main/Config.js';
+    import { GetDisplaySettings, GetMapMatchLength } from '../../wailsjs/go/main/Config.js';
     import { positionStore } from '../stores/positionStore';
     import { selectedMoveStore } from '../stores/analysisStore';
     import { evalViewStore, mapMatchLengthStore, EVAL_VIEW } from '../stores/mapStore.js';
     import { sendPositionToEval } from '../services/modeMachine.js';
     import { gridCells, playGroups, cellKey, cellMargin, tint, positionCell, positionAtScore, VERDICTS, VERDICT_LABELS } from '../utils/scoreMap.js';
     import { signed } from '../utils/rollMap.js';
+    import { plyOf } from '../utils/depthLabel.js';
     import { logger } from '../utils/logger.js';
     import { nextMapTag } from '../utils/mapTag.js';
     import ScoreCellDetail from './ScoreCellDetail.svelte';
@@ -32,6 +33,8 @@
     const LENGTHS = [3, 5, 7, 9, 11, 13, 15];
 
     let configured = $state(9);
+    // The configured length is read before the first map, which would otherwise start at another one.
+    let lengthKnown = $state(false);
     let matchLength = $derived($mapMatchLengthStore ?? configured);
     let cells = $state(/** @type {Array<any>} */ ([]));
     let decision = $state(/** @type {string} */ (''));
@@ -46,7 +49,7 @@
     $effect(() => {
         const key = request;
         const on = active;
-        if (!on || !key) return;
+        if (!on || !key || !lengthKnown) return;
         untrack(start);
         return () => {
             tag = nextMapTag();
@@ -63,25 +66,28 @@
         focus = null;
         detail = null;
         let ply = MAX_PLY;
-        let pruneK = 0;
+        /** @type {any} */
+        let chosen = {};
         try {
-            ply = Math.min(MAX_PLY, Math.max(0, await GetGammonNetDisplayPly()));
-            pruneK = await GetGammonNetPruneK();
+            chosen = await GetDisplaySettings();
+            const asked = plyOf(chosen.level);
+            if (asked >= 0) ply = asked;
         } catch (e) {
             logger.error('score map settings:', e);
         }
         if (mine !== tag) return;
         targetPly = ply;
-        mapPruneK = pruneK;
-        await launch(mine, ply, pruneK);
+        settings = chosen;
+        await launch(mine);
     }
 
-    let mapPruneK = 0;
+    // The engine and the level of the panel, which the map is drawn with.
+    let settings = /** @type {any} */ ({});
 
-    /** @param {number} mine @param {number} ply @param {number} pruneK */
-    async function launch(mine, ply, pruneK) {
+    /** @param {number} mine */
+    async function launch(mine) {
         try {
-            await StartScoreMap(/** @type {any} */ ($positionStore), matchLength, ply, pruneK, mine);
+            await StartScoreMap(/** @type {any} */ ($positionStore), matchLength, settings, mine);
         } catch (e) {
             if (mine === tag) error = String(e);
         }
@@ -92,7 +98,7 @@
     function resume() {
         if (!active || error || cells.length === 0) return;
         const complete = cells.length === matchLength * matchLength && cells.every((c) => c && c.ply >= targetPly);
-        if (!complete) launch((tag = nextMapTag()), targetPly, mapPruneK);
+        if (!complete) launch((tag = nextMapTag()));
     }
 
     /** @type {Array<() => void>} */
@@ -100,7 +106,8 @@
     onMount(() => {
         GetMapMatchLength()
             .then((n) => (configured = n))
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => (lengthKnown = true));
         off = [
             EventsOn('gammonnet-scoremap:cell', (e) => {
                 if (e?.tag !== tag) return;

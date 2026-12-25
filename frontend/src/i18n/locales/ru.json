@@ -127,7 +127,6 @@
         "gammonnetDisplayPly": "Движок отображения",
         "gammonnetDisplayPlyNote": "Комфорт при интерактивном редактировании доски. Никогда не записывается в базу данных.",
         "gammonnetAnalysisPly": "Движок анализа",
-        "gammonnetMapPly": "Глубина карт",
         "gammonnetTranscriptionPly": "Глубина при транскрипции",
         "enginePrior": "Априори движка",
         "enginePriorTitle": "Помощник транскрипции",

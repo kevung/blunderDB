@@ -4,9 +4,8 @@
 // implements it, so a second engine is one more entry in the registry.
 //
 // What is built on gammonNet's own search stays on engine/gammonnet, though no
-// analysis is made with it any more: the Duel, the transcription and its assistant, the score, roll
-// and cube maps, the comparison with the imported analyses. A rollout has its
-// own seam, engine/rollout's player.
+// analysis is made with it any more: the Duel, the transcription and its
+// assistant. A rollout has its own seam, engine/rollout's player.
 package analyst
 
 import (
@@ -109,6 +108,10 @@ type Settings struct {
 	// Unchosen: no one chose Engine, it is the default. It says so on the screen
 	// and changes no answer.
 	Unchosen bool `json:"unchosen,omitempty"`
+	// Searched: no exact table answers, only the search. For a caller that asks
+	// one position at many scores: an engine may hold a table a score, tens of
+	// megabytes each (engine/grebe). No user chooses it.
+	Searched bool `json:"-"`
 }
 
 // Resolve finds the engine and the level s names.

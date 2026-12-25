@@ -178,6 +178,10 @@ export function EnsureBearoffTables() {
   return window['go']['gui']['App']['EnsureBearoffTables']();
 }
 
+export function EvaluateInstantly(arg1, arg2) {
+  return window['go']['gui']['App']['EvaluateInstantly'](arg1, arg2);
+}
+
 export function EvaluatePositionImmediate(arg1, arg2, arg3) {
   return window['go']['gui']['App']['EvaluatePositionImmediate'](arg1, arg2, arg3);
 }
@@ -406,8 +410,8 @@ export function PlanTransferToGroup(arg1, arg2) {
   return window['go']['gui']['App']['PlanTransferToGroup'](arg1, arg2);
 }
 
-export function PrefetchRollMaps(arg1, arg2, arg3, arg4, arg5, arg6) {
-  return window['go']['gui']['App']['PrefetchRollMaps'](arg1, arg2, arg3, arg4, arg5, arg6);
+export function PrefetchRollMaps(arg1, arg2, arg3, arg4, arg5) {
+  return window['go']['gui']['App']['PrefetchRollMaps'](arg1, arg2, arg3, arg4, arg5);
 }
 
 export function QueueEngineBatchIn(arg1, arg2) {
@@ -518,10 +522,6 @@ export function StartEngineStaleBatch(arg1) {
   return window['go']['gui']['App']['StartEngineStaleBatch'](arg1);
 }
 
-export function StartEvaluationAtRest(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['gui']['App']['StartEvaluationAtRest'](arg1, arg2, arg3, arg4, arg5);
-}
-
 export function StartExportDatabase(arg1) {
   return window['go']['gui']['App']['StartExportDatabase'](arg1);
 }
@@ -554,8 +554,8 @@ export function StartRefinedEvaluation(arg1, arg2, arg3) {
   return window['go']['gui']['App']['StartRefinedEvaluation'](arg1, arg2, arg3);
 }
 
-export function StartRollMap(arg1, arg2, arg3, arg4) {
-  return window['go']['gui']['App']['StartRollMap'](arg1, arg2, arg3, arg4);
+export function StartRollMap(arg1, arg2, arg3) {
+  return window['go']['gui']['App']['StartRollMap'](arg1, arg2, arg3);
 }
 
 export function StartRollout(arg1) {
@@ -570,8 +570,8 @@ export function StartRolloutIDs(arg1, arg2, arg3) {
   return window['go']['gui']['App']['StartRolloutIDs'](arg1, arg2, arg3);
 }
 
-export function StartScoreMap(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['gui']['App']['StartScoreMap'](arg1, arg2, arg3, arg4, arg5);
+export function StartScoreMap(arg1, arg2, arg3, arg4) {
+  return window['go']['gui']['App']['StartScoreMap'](arg1, arg2, arg3, arg4);
 }
 
 export function StartTournamentDisplay(arg1) {

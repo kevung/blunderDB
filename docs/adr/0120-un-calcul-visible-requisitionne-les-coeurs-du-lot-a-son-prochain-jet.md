@@ -33,7 +33,7 @@ lot en cours ou non.
    attendent leur reprise : ni position neuve (`Cores.HoldBackground`), ni auxiliaire d'une
    fourche du lot. Le fond seul ne tient donc jamais plus que le budget, et la reprise n'attend
    que les réquisitionnaires, qui n'attendent jamais le fond. La comparaison avec un autre
-   moteur (`CompareWithGammonNet`) est du fond au même titre que le lot : jeton par
+   moteur (`CompareWithImported`) est du fond au même titre que le lot : jeton par
    `HoldBackground` et chercheur qui cède, liés à son contexte.
 5. **L'annulation passe la réquisition** : un goroutine garé se réveille aussi à la fin du
    contexte lié par `BindContext`, et `HoldBackground` prend ce contexte ; le lot annulé se
@@ -66,6 +66,6 @@ Garde : `engine/gammonnet` `TestCoresClaimLendsTheBackgroundToken`,
 `TestCoresCancelReachesTheParkedBackground`,
 `TestCoresCancelledParkedUnwindsOnItsLentToken`, `TestCoresClaimParksABatchSearchWithoutChangingIt`,
 `TestCoresRepeatedClaimsMidForkLeaveTheAnswer` ; `database`
-`TestCompareWithGammonNetYieldsToAClaim` ; `internal/gui`
+`TestCompareWithImportedYieldsToAClaim` ; `internal/gui`
 `TestStopGroupJobs_StopsABatchParkedBehindAVisibleComputation` ; mesure :
 `TestProbeVisibleLatencyUnderBatch` (`BLUNDERDB_PROBE=1`).
