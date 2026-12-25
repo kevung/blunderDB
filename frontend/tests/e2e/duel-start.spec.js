@@ -12,8 +12,7 @@ const OFFER = {
         { name: 'standard', reservePerPoint: 120, delay: 12 },
         { name: 'speed', reservePerPoint: 24, delay: 10 }
     ],
-    botLevels: ['instant', 'normal', 'thorough'],
-    levels: []
+    botLevels: ['0-ply', '1-ply', '2-ply']
 };
 
 test.beforeEach(async ({ page }) => {

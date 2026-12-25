@@ -148,16 +148,19 @@ func (s *Service) Rebind(store Store) {
 // State is a Duel as a caller sees it. It never carries the seed: the
 // fingerprint stands for it until the Match reveals it.
 type State struct {
-	ID          int64                 `json:"id"`
-	Revision    int64                 `json:"revision"`
-	Header      transcript.Header     `json:"header"`
-	Start       *domain.Position      `json:"start,omitempty"`
-	SingleGame  bool                  `json:"singleGame,omitempty"`
-	Sides       [2]SideSpec           `json:"sides"`
-	Fingerprint string                `json:"fingerprint"`
-	Actions     []transcript.Action   `json:"actions"`
-	Games       []transcript.GameInfo `json:"games"`
-	Score       [2]int                `json:"score"`
+	ID          int64             `json:"id"`
+	Revision    int64             `json:"revision"`
+	Header      transcript.Header `json:"header"`
+	Start       *domain.Position  `json:"start,omitempty"`
+	SingleGame  bool              `json:"singleGame,omitempty"`
+	Sides       [2]SideSpec       `json:"sides"`
+	Fingerprint string            `json:"fingerprint"`
+	// BotEngine names the engine that plays the Bots, "" without one; after the
+	// one the Duel was begun with, when it changed.
+	BotEngine string                `json:"botEngine,omitempty"`
+	Actions   []transcript.Action   `json:"actions"`
+	Games     []transcript.GameInfo `json:"games"`
+	Score     [2]int                `json:"score"`
 	// Awaiting is the Decision a Side owes; nil once the Duel has ended.
 	Awaiting *Decision `json:"awaiting,omitempty"`
 	// Clock is the Cadence's clock, nil without one.
@@ -244,13 +247,14 @@ func (s *Service) Create(ctx context.Context, scope string, set Settings) (*Stat
 		case sp.Declared != nil && sp.Kind != SideExternal:
 			return nil, fmt.Errorf("player %d: only an external Side declares a Bot: %w", i+1, storage.ErrInvalid)
 		case sp.Kind == SideBot:
+			sp.Level = currentLevel(sp.Level)
 			sp.Name = BotName(sp.Level)
 		case sp.Declared != nil:
 			if err := sp.Declared.check(); err != nil {
 				return nil, fmt.Errorf("player %d: %w", i+1, err)
 			}
 			if sp.Name == "" {
-				sp.Name = BotName(sp.Declared.Configuration)
+				sp.Name = declaredName(*sp.Declared)
 			}
 		}
 	}
@@ -281,7 +285,6 @@ func (s *Service) Create(ctx context.Context, scope string, set Settings) (*Stat
 		Cadence:      set.Cadence,
 		CombinedSeed: set.CombinedSeed,
 	}
-	doc.FormatVersion = doc.version()
 	g, err := newGame(doc, seed)
 	if err != nil {
 		return nil, err
@@ -298,8 +301,8 @@ func (s *Service) Create(ctx context.Context, scope string, set Settings) (*Stat
 	if err := g.settle(ctx, sides); err != nil {
 		return nil, err
 	}
-	row := &storage.Duel{FormatVersion: strconv.Itoa(doc.FormatVersion), Label: label(g.doc.Header), DiceSeed: seed, Open: true}
-	if row.Document, err = encode(g.doc); err != nil {
+	row := &storage.Duel{Label: label(g.doc.Header), DiceSeed: seed, Open: true}
+	if err = write(row, g.doc); err != nil {
 		return nil, err
 	}
 	row.ID, err = s.store.Duels().Save(ctx, scope, row)
@@ -484,7 +487,7 @@ func (s *Service) Contribute(ctx context.Context, scope string, id, revision int
 // save rewrites the draft under the row's revision.
 func (s *Service) save(ctx context.Context, scope string, row *storage.Duel, g *game) error {
 	var err error
-	if row.Document, err = encode(g.doc); err != nil {
+	if err = write(row, g.doc); err != nil {
 		return err
 	}
 	_, err = s.store.Duels().Save(ctx, scope, row)
@@ -565,7 +568,7 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	header := *parts.Match
 	header.MatchHash, header.CanonicalHash = transcription.MatchHashes(parts)
 	origin := storage.MatchOrigin{DiceSeed: g.seed, OverTime: g.doc.Clock.OverTime}
-	origin.BotLevel, origin.BotEngine = botOrigin(g.doc.Sides)
+	origin.BotLevel, origin.BotEngine = g.doc.botOrigin()
 	origin.DeclaredBots = declaredOrigin(g.doc.Sides)
 	if g.doc.CombinedSeed {
 		origin.Contributions = g.doc.Contributions[:]
@@ -577,10 +580,6 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 		origin.Start = domain.EncodeXGID(g.doc.Start)
 	}
 
-	doc, err := encode(g.doc)
-	if err != nil {
-		return nil, err
-	}
 	tx, err := s.store.BeginTx(ctx)
 	if err != nil {
 		return nil, err
@@ -591,7 +590,9 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	}
 	// The draft is rewritten under the caller's revision first, so a writer
 	// that moved it on makes this whole transaction a conflict.
-	row.Document = doc
+	if err := write(row, g.doc); err != nil {
+		return fail(err)
+	}
 	if _, err := tx.Duels().Save(ctx, scope, row); err != nil {
 		return fail(err)
 	}
@@ -633,9 +634,6 @@ func (s *Service) load(ctx context.Context, scope string, id int64) (*storage.Du
 		return nil, nil, fmt.Errorf("duel %d: document format %d, this build reads %d: %w",
 			id, doc.FormatVersion, FormatVersion, storage.ErrInvalid)
 	}
-	// An older draft is a current one without what later versions added; it
-	// is rewritten at the oldest version holding it, never raised further.
-	doc.FormatVersion = doc.version()
 	g, err := loadGame(doc, row.DiceSeed)
 	if err != nil {
 		return nil, nil, fmt.Errorf("duel %d: %w", id, err)
@@ -656,12 +654,16 @@ func (s *Service) sides(specs [2]SideSpec) ([2]Side, error) {
 	return out, nil
 }
 
-func encode(doc document) (string, error) {
+// write puts doc in row at the oldest version that holds it: an older draft is a
+// current one without what later versions added.
+func write(row *storage.Duel, doc document) error {
+	doc.FormatVersion = doc.version()
 	b, err := json.Marshal(doc)
 	if err != nil {
-		return "", fmt.Errorf("encode duel draft: %w", err)
+		return fmt.Errorf("encode duel draft: %w", err)
 	}
-	return string(b), nil
+	row.Document, row.FormatVersion = string(b), strconv.Itoa(doc.FormatVersion)
+	return nil
 }
 
 func label(h transcript.Header) string {
@@ -692,6 +694,7 @@ func state(row *storage.Duel, g *game) *State {
 		SingleGame:  g.doc.SingleGame,
 		Sides:       g.doc.Sides,
 		Fingerprint: g.doc.Fingerprint,
+		BotEngine:   joinEngines(g.doc.playing()),
 		Actions:     append([]transcript.Action(nil), g.doc.Actions...),
 		Games:       g.m.Games(),
 		Score:       g.m.Score(),

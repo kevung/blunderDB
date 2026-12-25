@@ -23,7 +23,6 @@
         POST_CRAWFORD,
         humanSide,
         normalizeForm,
-        levelLabelParts,
         cadenceChoices,
         chooseCadence,
         editCadence,
@@ -75,8 +74,6 @@
     let mine = $derived(!!awaiting && awaiting.side === human && !$duelAnimatingStore);
     let series = $derived($duelSeriesStore);
     let players = $derived(duel ? [duel.header?.player1 || $t('duel.player1'), duel.header?.player2 || $t('duel.player2')] : null);
-    /** @type {import('../../wailsjs/go/models').duel.LevelInfo[]} */
-    let levels = $state([]);
     // The strip's prompt is short; what to click is the tooltip's.
     let botTurn = $derived($duelAnimatingStore || (!!awaiting && !mine));
     let hint = $derived.by(() => {
@@ -218,7 +215,6 @@
         loaded = true;
         const offer = await duelOffer();
         cadences = offer?.cadences ?? [];
-        levels = offer?.levels ?? [];
     });
 
     // Starting from the board, the board is edited as in Eval; starting from the opening, it is not.
@@ -297,6 +293,8 @@
         <PanelHeader title={players ? `${players[0]} – ${players[1]}` : $t('tabbedPanel.duel')}>
             <span class="match" data-testid="duel-match">{matchLine}</span>
             {#if series}<span class="match" data-testid="duel-series-score">{seriesScore}</span>{/if}
+            <!-- Two engines: the Duel was begun with a Bot this version no longer has. -->
+            {#if duel.botEngine?.includes('→')}<span class="match" data-testid="duel-bot-engine">{$t('duel.summaryBot', { level: duel.botEngine })}</span>{/if}
             <!-- Published before the first roll (ADR-0072 rule 8): the seed revealed with the Match must hash back to it; shown as a tooltip only. -->
             <!-- The strip may cut the hint short: its tooltip gives it whole, with the fingerprint. -->
             <span class="prompt" data-testid="duel-hint" title={hintTitle}>{hint}</span>
@@ -498,8 +496,7 @@
                         <input id="duel-player" type="text" bind:value={form.player} aria-label={$t('duel.playerName')} title={$t('duel.playerName')} placeholder={$t('duel.playerName')} />
                         <select id="duel-level" bind:value={form.level} aria-label={$t('duel.level')} title={`${$t('duel.level')} — ${$t('duel.levelTitle')}`}>
                             {#each BOT_LEVELS as level (level)}
-                                {@const label = levelLabelParts(level, levels)}
-                                <option value={level}>{label.key ? $t(label.key, label.params) : level}</option>
+                                <option value={level}>{level}</option>
                             {/each}
                         </select>
                     </fieldset>

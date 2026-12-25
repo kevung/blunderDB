@@ -19,12 +19,12 @@ func (a *App) GenerateBearoffQuestion(request race.BearoffRequest) race.BearoffQ
 }
 
 // GenerateEvaluationQuestion makes one Evaluation question (a seed plus k
-// gammonNet plies) with its truth in the same call. Failures come back as a
+// Grebe plies) with its truth in the same call. Failures come back as a
 // Refusal, never an error. The judge is serial: more workers gain nothing
 // here (training/cost_test.go) and would stack on a batch analysis.
 func (a *App) GenerateEvaluationQuestion(request training.EvaluationRequest) training.EvaluationQuestion {
 	a.trainingOnce.Do(func() {
-		a.trainingGen, a.trainingErr = training.NewGenerator(1)
+		a.trainingGen, a.trainingErr = training.NewGenerator()
 	})
 	if a.trainingErr != nil {
 		return training.EvaluationQuestion{Source: request.Source, Refusal: training.RefusalNotEvaluable}

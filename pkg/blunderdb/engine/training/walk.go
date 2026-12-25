@@ -2,11 +2,12 @@ package training
 
 import (
 	"math/rand/v2"
+	"slices"
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // side is one player's chequers in their OWN point numbering: side[p] is the
@@ -87,7 +88,7 @@ func poolSeed(rng *rand.Rand) board.Position {
 	return layOut(pool[pair[0]], pool[pair[1]], rng.IntN(2))
 }
 
-// layOut places two own-frame sides on gammonNet's board. gammonNet index i
+// layOut places two own-frame sides on the engine's board. Its index i
 // is White's (i+1)-point and Black's (24-i)-point (board.Position).
 func layOut(black, white side, onRoll int) board.Position {
 	var gp board.Position
@@ -108,10 +109,10 @@ func layOut(black, white side, onRoll int) board.Position {
 	return gp
 }
 
-// walk is one question's making: its dice, the searcher that chooses each
+// walk is one question's making: its dice, the evaluator that chooses each
 // play, and the clock its deadline is read on.
 type walk struct {
-	walker   *gammonnet.Searcher
+	walker   analyst.Evaluator
 	rng      *rand.Rand
 	now      func() time.Time
 	deadline time.Time
@@ -139,21 +140,32 @@ func (w walk) playOut(seed board.Position, plies int, source, refusal string) Ev
 	return framed(pos, played, source, refusal)
 }
 
-// onePly rolls once and plays gammonNet's best play for the side on roll. A
+// onePly rolls once and plays the walker's best play for the side on roll. A
 // dance passes the turn. It reports false — and changes nothing — when the
 // play would end the game.
 func (w walk) onePly(pos board.Position) (board.Position, bool) {
 	d1, d2 := w.rng.IntN(6)+1, w.rng.IntN(6)+1
-	best, ok, err := w.walker.BestPlay(&pos, d1, d2)
-	if err != nil {
-		return pos, false
-	}
-	if !ok {
+	p := framed(pos, 0, "", "").Position
+	p.Dice, p.DecisionType = [2]int{d1, d2}, domain.CheckerAction
+	legal := domain.LegalMoves(&p)
+	if len(legal) == 0 {
 		pos.Turn = 1 - pos.Turn
 		return pos, true
 	}
-	next := best.Play.Result
-	if next.Off[board.White] >= board.NumCheckers || next.Off[board.Black] >= board.NumCheckers {
+	v, err := w.walker.Evaluate(p, nil, WalkerSettings())
+	if err != nil || len(v.Moves) == 0 {
+		return pos, false
+	}
+	best := slices.IndexFunc(legal, func(l domain.LegalPlay) bool { return l.Notation == v.Moves[0].Move })
+	if best < 0 {
+		return pos, false
+	}
+	after := domain.Position{Board: legal[best].Result.Board, PlayerOnRoll: 1 - p.PlayerOnRoll}
+	if gameOver(&after.Board) {
+		return pos, false
+	}
+	next, err := board.FromDomain(&after)
+	if err != nil {
 		return pos, false
 	}
 	return next, true
@@ -185,7 +197,7 @@ func playerOf(turn uint8) int {
 }
 
 // toDomain is board.FromDomain's inverse — the board only. Nothing in
-// gammonnet needs to go back to a domain position, which is why the inverse is
+// the engines needs to go back to a domain position, which is why the inverse is
 // here, next to the one caller that does, and held to FromDomain by a
 // round-trip test.
 func toDomain(gp *board.Position) domain.Board {
@@ -195,7 +207,7 @@ func toDomain(gp *board.Position) domain.Board {
 	}
 	for i := 0; i < board.NumPoints; i++ {
 		n := int(gp.Points[i])
-		point := domain.NumPoints - i // gammonNet index i ↔ domain point 24-i
+		point := domain.NumPoints - i // board index i ↔ domain point 24-i
 		switch {
 		case n > 0:
 			b.Points[point] = domain.Point{Checkers: n, Color: domain.White}

@@ -2385,7 +2385,7 @@
             "noCategory": "Nessuna categoria presente nel libro è selezionata: questo esercizio non ha nulla da chiedere."
         },
         "truthExact": "Verità: la base di bearoff a due parti, esatta.",
-        "truthEvaluated": "Verità: gammonNet, {depth}.",
+        "truthEvaluated": "Verità: Grebe, {depth}.",
         "epcShown": "EPC — {p1}: {a} · {p2}: {b}",
         "scoresInstruction": "Per ogni casella stima il numero a mente, poi premi Rivelare. Poi premi ogni numero che hai sbagliato.",
         "opening": {
@@ -3529,9 +3529,7 @@
         "awayPlayer2": "Giocatore 2 away",
         "side": "Lato giocato",
         "level": "Livello del Bot",
-        "levelPly": "{name} ({ply}-ply)",
-        "levelPruned": "{name} ({ply}-ply, potato)",
-        "levelTitle": "Più profondo = più forte e più lento.",
+        "levelTitle": "Più profondo = più lento.",
         "cadence": "Cadenza",
         "noCadence": "Senza cadenza",
         "cadenceCustom": "Personalizzata",

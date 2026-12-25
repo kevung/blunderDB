@@ -154,16 +154,16 @@ func (cli *CLI) runDuelCreate(args []string) error {
 	fs, dbPath, format := cli.duelFlagSet("create", "Start a Duel and play on to the first Decision of an external Side.",
 		"blunderdb duel create --db database.db --length 5 --name1 Alice --name2 Bob",
 		"blunderdb duel create --db database.db --money --jacoby",
-		"blunderdb duel create --db database.db --length 7 --side2 bot:normal",
+		"blunderdb duel create --db database.db --length 7 --side2 bot:2-ply",
 		"blunderdb duel create --db database.db --length 5 --name1 Alice --side2 external:normal@v1.6.0",
-		"blunderdb duel create --db database.db --length 3 --side1 bot:instant --side2 bot:instant",
-		"blunderdb duel create --db database.db --length 7 --away 1,4 --single-game --side2 bot:normal",
-		"blunderdb duel create --db database.db --length 7 --start XGID=... --reroll --after-cube --side2 bot:normal")
+		"blunderdb duel create --db database.db --length 3 --side1 bot:0-ply --side2 bot:0-ply",
+		"blunderdb duel create --db database.db --length 7 --away 1,4 --single-game --side2 bot:2-ply",
+		"blunderdb duel create --db database.db --length 7 --start XGID=... --reroll --after-cube --side2 bot:2-ply")
 	length := fs.Int("length", 0, "Match length in points, 1 to 25")
 	money := fs.Bool("money", false, "A money session instead of a match")
 	jacoby := fs.Bool("jacoby", false, "With --money: play the Jacoby rule")
-	side1 := fs.String("side1", "external", "Player 1's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (instant, normal, thorough)")
-	side2 := fs.String("side2", "external", "Player 2's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (instant, normal, thorough); two Bots play the whole match in this call")
+	side1 := fs.String("side1", "external", "Player 1's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (0-ply, 1-ply, 2-ply)")
+	side2 := fs.String("side2", "external", "Player 2's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (0-ply, 1-ply, 2-ply); two Bots play the whole match in this call")
 	name1 := fs.String("name1", "", "Player 1's name")
 	name2 := fs.String("name2", "", "Player 2's name")
 	start := fs.String("start", "", "XGID of the Position the first game begins at (default: the opening position)")
@@ -470,6 +470,9 @@ func (cli *CLI) printDuel(st *duel.State, format string) error {
 		fmt.Fprintf(cli.stdout(), "Duel %d (revision %d): %s vs %s, to %d\n", st.ID, st.Revision, h.Player1, h.Player2, h.MatchLength)
 	}
 	fmt.Fprintf(cli.stdout(), "Score: %d-%d   Actions: %d   Fingerprint: %s\n", st.Score[0], st.Score[1], len(st.Actions), st.Fingerprint)
+	if strings.Contains(st.BotEngine, "→") {
+		fmt.Fprintln(cli.stdout(), "Bot played by:", st.BotEngine)
+	}
 	if e := st.Ended; e != nil {
 		if e.Winner >= 0 {
 			fmt.Fprintf(cli.stdout(), "Result: Side %d (%s) wins %d point(s), %s\n", e.Winner+1, st.Sides[e.Winner].Name, e.Points, e.Result)

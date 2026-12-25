@@ -14,16 +14,19 @@ import (
 // FormatVersion versions the draft's document, as transcript.FormatVersion
 // versions a Transcription's: a change to its shape is a version of the
 // document, never a DatabaseVersion migration. Version 2 adds the Cadence and
-// the clock, version 3 the single game; an older draft reads as one without
-// them. FormatVersion is the newest this build reads; a draft is written at
-// the oldest version that holds it (see document.version), so an older build
-// refuses only the single-game draft it would play past its game.
-const FormatVersion = 3
+// the clock, version 3 the single game, version 4 the engines of the Bots; an
+// older draft reads as one without them. FormatVersion is the newest this build
+// reads; a draft is written at the oldest version that holds it (see
+// document.version), so an older build refuses only the single-game draft it
+// would play past its game, and the one another engine has played in.
+const FormatVersion = 4
 
-// version is the oldest document format holding doc: 3 only for a single
-// game, 2 otherwise.
+// version is the oldest document format holding doc.
 func (doc document) version() int {
-	if doc.SingleGame {
+	switch {
+	case len(doc.BotEngines) > 0:
+		return 4
+	case doc.SingleGame:
 		return 3
 	}
 	return 2
@@ -83,6 +86,9 @@ type document struct {
 	// rolled before each external Side has contributed.
 	CombinedSeed  bool      `json:"combined_seed,omitempty"`
 	Contributions [2]string `json:"contributions,omitzero"`
+	// BotEngines are the engines that have answered for the Bots, in the order
+	// they took over (botEngines adds what an older draft does not say).
+	BotEngines []string `json:"bot_engines,omitempty"`
 }
 
 // game is a Duel in memory: its document, its seed, and the rule machine the
@@ -395,6 +401,7 @@ func (g *game) settle(ctx context.Context, sides [2]Side) error {
 		if err := g.receive(p); err != nil {
 			return fmt.Errorf("player %d's side: %w", d.Side+1, err)
 		}
+		g.doc.botPlayed(d.Side)
 	}
 	return nil
 }
@@ -457,6 +464,7 @@ func (g *game) resignUnasked(ctx context.Context, sides [2]Side) (bool, error) {
 	if err := g.apply(transcript.Action{Side: n.Side, Kind: transcript.KindResign, Level: level}); err != nil {
 		return false, err
 	}
+	g.doc.botPlayed(n.Side)
 	g.doc.Clock.Cube, g.doc.Clock.Turn = nil, 0
 	return true, nil
 }

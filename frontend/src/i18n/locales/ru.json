@@ -2385,7 +2385,7 @@
             "noCategory": "Не отмечена ни одна категория, которая есть в книге: этому упражнению нечего спросить."
         },
         "truthExact": "Истина: двусторонняя база bearoff, точная.",
-        "truthEvaluated": "Истина: gammonNet, {depth}.",
+        "truthEvaluated": "Истина: Grebe, {depth}.",
         "epcShown": "EPC — {p1}: {a} · {p2}: {b}",
         "scoresInstruction": "Оцените число в каждой клетке в уме и нажмите «Показать». Затем щёлкните каждое число, в котором ошиблись.",
         "opening": {
@@ -3529,9 +3529,7 @@
         "awayPlayer2": "Игрок 2 away",
         "side": "Ваша сторона",
         "level": "Уровень бота",
-        "levelPly": "{name} ({ply}-ply)",
-        "levelPruned": "{name} ({ply}-ply, с отсечением)",
-        "levelTitle": "Глубже = сильнее и медленнее.",
+        "levelTitle": "Глубже = медленнее.",
         "cadence": "Контроль времени",
         "noCadence": "Без контроля времени",
         "cadenceCustom": "Своя",

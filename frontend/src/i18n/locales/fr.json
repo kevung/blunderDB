@@ -2385,7 +2385,7 @@
             "noCategory": "Aucune catégorie tenue par le livre n'est cochée : cet exercice n'a rien à poser."
         },
         "truthExact": "Vérité : la base de bearoff à deux camps, exacte.",
-        "truthEvaluated": "Vérité : gammonNet, {depth}.",
+        "truthEvaluated": "Vérité : Grebe, {depth}.",
         "epcShown": "EPC — {p1} : {a} · {p2} : {b}",
         "scoresInstruction": "Pour chaque case, estimez le nombre de tête, puis cliquez Révéler. Ensuite, cliquez chaque nombre que vous aviez faux.",
         "opening": {
@@ -3529,9 +3529,7 @@
         "awayPlayer2": "Joueur 2 away",
         "side": "Côté joué",
         "level": "Niveau du Bot",
-        "levelPly": "{name} ({ply} coups)",
-        "levelPruned": "{name} ({ply} coups, élagué)",
-        "levelTitle": "Plus profond = plus fort et plus lent.",
+        "levelTitle": "Plus profond = plus lent.",
         "cadence": "Cadence",
         "noCadence": "Sans cadence",
         "cadenceCustom": "Personnalisée",

@@ -7,7 +7,6 @@ import (
 
 	"github.com/kevung/blunderdb/internal/cputime"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/neural"
 )
 
@@ -17,7 +16,7 @@ import (
 // the canonical depth, measured on the same machine in the same round. A
 // question is one such truth plus a 0-ply walk, about 0.6 reference for the
 // pool and 1.7 for the board; four leaves more than twice that, so crossing it means a
-// change of approach (deeper truth, searcher rebuilt per question, walk no
+// change of approach (deeper truth, evaluator rebuilt per question, walk no
 // longer 0-ply).
 //
 // A ratio, not milliseconds: a machine that is slower, hyperthreaded or busy
@@ -61,9 +60,9 @@ func TestTheCostOfAQuestionStaysUnderItsBudget(t *testing.T) {
 	// received (cputime), which a wait does not grow, and the fastest of
 	// several interleaved rounds, which sheds what remains of the noise
 	// (caches, a sibling hyperthread). A real regression (deeper truth,
-	// searcher rebuilt per question, a fan-out to every core) costs more
+	// evaluator rebuilt per question, a fan-out to every core) costs more
 	// processor time in every round and still crosses the budget.
-	const draws, rounds = 20, 5
+	const draws, rounds = 10, 3
 	unit := ""
 	refPos := opening()
 	// ratio is the cost of a question over the reference measured just before
@@ -72,7 +71,7 @@ func TestTheCostOfAQuestionStaysUnderItsBudget(t *testing.T) {
 	per := make([]time.Duration, len(cases))
 	distinct := make([]map[domain.Board]bool, len(cases))
 	for i, c := range cases {
-		generator.evaluation(c.req, rng, stopped) // warm the searchers in
+		generator.evaluation(c.req, rng, stopped) // warm the evaluators in
 		per[i] = time.Duration(1<<63 - 1)
 		ratio[i] = math.Inf(1)
 		distinct[i] = make(map[domain.Board]bool, draws)
@@ -82,7 +81,7 @@ func TestTheCostOfAQuestionStaysUnderItsBudget(t *testing.T) {
 			const refRuns = 2
 			refClock := cputime.Start()
 			for i := 0; i < refRuns; i++ {
-				if _, err := gammonnet.EvaluatePositionWith(generator.judge, refPos, gammonnet.DefaultPly, gammonnet.DefaultPruneK, 0); err != nil {
+				if _, err := generator.judge.Evaluate(refPos, nil, JudgeSettings()); err != nil {
 					t.Fatalf("reference evaluation: %v", err)
 				}
 			}

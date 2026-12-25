@@ -504,6 +504,7 @@ func lateContractCases() []contractCase {
 		{"Transcription/Revision", testTranscriptionRevision},
 		{"Transcription/Annotations", testTranscriptionAnnotations},
 		{"Duel/Draft", testDuelDraft},
+		{"Duel/BegunWithGammonNet", testDuelBegunWithGammonNet},
 		{"Duel/MatchOrigin", testMatchOrigin},
 		{"Tx/RollbackUndoes", testTxRollbackUndoes},
 		{"Tx/CommitPersists", testTxCommitPersists},

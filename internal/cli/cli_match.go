@@ -206,7 +206,7 @@ func writeOrigin(sb *strings.Builder, m *Match, o *duel.Origin) {
 	if o.BotLevel != "" {
 		fmt.Fprintf(sb, "  Bot: level %s", o.BotLevel)
 		if o.BotEngine != "" {
-			fmt.Fprintf(sb, ", policy of gammonNet %s", o.BotEngine)
+			fmt.Fprintf(sb, ", played by %s", ofGammonNet(o.BotEngine))
 		}
 		sb.WriteString("\n")
 	}
@@ -214,9 +214,18 @@ func writeOrigin(sb *strings.Builder, m *Match, o *duel.Origin) {
 		fmt.Fprintf(sb, "  Combined seed: contributions %q, %q; rolls from %s\n", o.Contributions[0], o.Contributions[1], o.RollSeed)
 	}
 	for _, b := range o.DeclaredBots {
-		fmt.Fprintf(sb, "  Bot declared by player %d (%s): configuration %s, gammonNet %s — not attested\n",
-			b.Player, [2]string{m.Player1Name, m.Player2Name}[b.Player-1], b.Configuration, b.Engine)
+		fmt.Fprintf(sb, "  Bot declared by player %d (%s): configuration %s, %s — not attested\n",
+			b.Player, [2]string{m.Player1Name, m.Player2Name}[b.Player-1], b.Configuration, ofGammonNet(b.Engine))
 	}
+}
+
+// ofGammonNet names the engine of an origin: a bare tag is gammonNet's, which
+// was the only one when origins held no more.
+func ofGammonNet(engine string) string {
+	if strings.HasPrefix(engine, "v") {
+		return "gammonNet " + engine
+	}
+	return engine
 }
 
 // describeCadence renders a Cadence as its name, then its reserve and delay.

@@ -2385,7 +2385,7 @@
             "noCategory": "ブックにあるカテゴリが選ばれていません。この演習には出題がありません。"
         },
         "truthExact": "正解: 両者のベアオフデータベース (厳密)。",
-        "truthEvaluated": "正解: gammonNet、{depth}。",
+        "truthEvaluated": "正解: Grebe、{depth}。",
         "epcShown": "EPC — {p1}: {a} · {p2}: {b}",
         "scoresInstruction": "各マスの数値を頭の中で見積もってから「公開」を押し、その後、間違えた数値をクリックしてください。",
         "opening": {
@@ -3529,9 +3529,7 @@
         "awayPlayer2": "プレイヤー2 away",
         "side": "担当する側",
         "level": "ボットのレベル",
-        "levelPly": "{name}({ply}手読み)",
-        "levelPruned": "{name}({ply}手読み、枝刈りあり)",
-        "levelTitle": "深いほど強く、遅くなります。",
+        "levelTitle": "深いほど遅くなります。",
         "cadence": "持ち時間",
         "noCadence": "持ち時間なし",
         "cadenceCustom": "カスタム",

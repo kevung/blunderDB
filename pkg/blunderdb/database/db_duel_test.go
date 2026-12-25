@@ -216,7 +216,7 @@ func noTempFile(t *testing.T) func() {
 func TestDuelFacade_WithoutLibrary(t *testing.T) {
 	check := noTempFile(t)
 	db := NewDatabase()
-	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "Kévin"}, {Kind: duel.SideBot, Level: "instant"}}
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "Kévin"}, {Kind: duel.SideBot, Level: "0-ply"}}
 
 	if _, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides}); !errors.Is(err, ErrDuelNeedsLibrary) {
 		t.Fatalf("CreateDuel recorded, no library: %v; want ErrDuelNeedsLibrary", err)
@@ -271,7 +271,7 @@ func TestDuelFacade_WithoutLibraryGoesWhenOneOpens(t *testing.T) {
 	check := noTempFile(t)
 	db := NewDatabase()
 	t.Cleanup(func() { _ = db.Close() })
-	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "0-ply"}}
 	if _, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true}); err != nil {
 		t.Fatalf("CreateDuel, no library: %v", err)
 	}
@@ -317,7 +317,7 @@ func TestDuelFacade_NoScratchWhileReplacing(t *testing.T) {
 	if err := db.beginReplace(); err != nil {
 		t.Fatalf("beginReplace: %v", err)
 	}
-	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "0-ply"}}
 	_, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true})
 	db.endReplace()
 	if !errors.Is(err, errLibrarySwitching) {
@@ -339,7 +339,7 @@ func TestDuelFacade_DroppedServiceLeavesTheBoard(t *testing.T) {
 	check := noTempFile(t)
 	db := NewDatabase()
 	t.Cleanup(func() { _ = db.Close() })
-	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "instant"}}
+	sides := [2]duel.SideSpec{{Kind: duel.SideExternal, Name: "A"}, {Kind: duel.SideBot, Level: "0-ply"}}
 	st, err := db.CreateDuel(duel.Settings{MatchLength: 1, Sides: sides, DiscardAtEnd: true})
 	if err != nil {
 		t.Fatalf("CreateDuel, no library: %v", err)

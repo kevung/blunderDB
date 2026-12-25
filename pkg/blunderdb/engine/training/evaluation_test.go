@@ -9,9 +9,9 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/bearoffgen/bearofftest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
@@ -36,10 +36,10 @@ func TestMain(m *testing.M) {
 
 func seededRNG() *rand.Rand { return rand.New(rand.NewPCG(0x5eed, 0xe7a1)) }
 
-// generator is one serial Generator for the whole package: a Searcher costs
+// generator is one serial Generator for the whole package: an evaluator costs
 // megabytes, and a serial one keeps every walk replayable.
 var generator = func() *Generator {
-	g, err := NewGenerator(1)
+	g, err := NewGenerator()
 	if err != nil {
 		panic("training tests: " + err.Error())
 	}
@@ -151,8 +151,8 @@ func TestAContactPositionIsAsked(t *testing.T) {
 	if !hasContact(&q.Position.Board) {
 		t.Error("four plies from the opening left no contact: the walk is not playing the seed")
 	}
-	if q.Regime != race.RegimeEvaluated || q.Depth != gammonnet.DepthLabel(gammonnet.DefaultPly) {
-		t.Errorf("regime %q depth %q, want evaluated at %s", q.Regime, q.Depth, gammonnet.DepthLabel(gammonnet.DefaultPly))
+	if q.Regime != race.RegimeEvaluated || q.Depth != "2-ply" {
+		t.Errorf("regime %q depth %q, want evaluated at 2-ply", q.Regime, q.Depth)
 	}
 	if q.EPC != nil {
 		t.Error("a contact position has no exact EPC, and none may be shown")
@@ -287,20 +287,25 @@ func TestAnUnknownSourceIsRefused(t *testing.T) {
 // ── The truth: the engine's, in the referential that leaves it ──────────────
 
 func TestTheTruthIsWhatTheEngineComputesForTheQuestion(t *testing.T) {
-	// The win chance and the cube answer are gammonNet's own for the very
-	// position asked, at the canonical depth — the same numbers
-	// EvaluatePosition gives the Eval panel. Nothing recomputes them.
+	// The win chance and the cube answer are Grebe's own for the very position
+	// asked, at 2 plies — the same numbers a fresh evaluator gives the Eval
+	// panel. Nothing recomputes them.
 	q := ask(EvaluationRequest{Source: SourceBoard, Seed: ptr(opening())})
 	assertAskable(t, q)
-	want, err := gammonnet.EvaluatePosition(q.Position, gammonnet.DefaultPly, gammonnet.DefaultPruneK, 0)
+	s := analyst.Settings{Engine: "Grebe", Level: "Smart"}
+	ev, err := s.NewEvaluator(analyst.Budget{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := ev.Evaluate(q.Position, nil, s)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got := 100 * want.PreRoll.PlayerWinChance; q.WinChance != got {
-		t.Errorf("win chance %v, gammonNet says %v", q.WinChance, got)
+		t.Errorf("win chance %v, Grebe says %v", q.WinChance, got)
 	}
-	if v := verdictOf(want.CubeAction); q.CubeVerdict != v || q.CubeAnswer != answerFor(v) {
-		t.Errorf("verdict %q answer %q, gammonNet says %q", q.CubeVerdict, q.CubeAnswer, v)
+	if v := want.CubeVerdict; q.CubeVerdict != v || q.CubeAnswer != answerFor(v) {
+		t.Errorf("verdict %q answer %q, Grebe says %q", q.CubeVerdict, q.CubeAnswer, v)
 	}
 }
 
@@ -343,14 +348,6 @@ func TestTooGoodIsANoDouble(t *testing.T) {
 	} {
 		if got := answerFor(verdict); got != want {
 			t.Errorf("answerFor(%q) = %q, want %q", verdict, got, want)
-		}
-	}
-	for action, want := range map[board.CubeAction]race.Verdict{
-		board.NoDouble: race.VerdictNoDouble, board.DoubleTake: race.VerdictDoubleTake,
-		board.DoublePass: race.VerdictDoublePass, board.TooGood: race.VerdictTooGood,
-	} {
-		if got := verdictOf(action); got != want {
-			t.Errorf("verdictOf(%v) = %q, want %q", action, got, want)
 		}
 	}
 }

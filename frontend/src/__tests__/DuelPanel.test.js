@@ -9,7 +9,7 @@ import { tick } from 'svelte';
 import { must } from './helpers/must.js';
 
 vi.mock('../services/duelService.js', () => ({
-    loadDuelForm: vi.fn(() => ({ money: false, matchLength: 7, jacoby: true, start: 'opening', away: [7, 7], side: 0, level: 'normal', cadence: '', timeOut: 'continue', player: '', record: true })),
+    loadDuelForm: vi.fn(() => ({ money: false, matchLength: 7, jacoby: true, start: 'opening', away: [7, 7], side: 0, level: '2-ply', cadence: '', timeOut: 'continue', player: '', record: true })),
     saveDuelForm: vi.fn(),
     duelOffer: vi.fn(() =>
         Promise.resolve({
@@ -17,7 +17,7 @@ vi.mock('../services/duelService.js', () => ({
                 { name: 'standard', reservePerPoint: 120, delay: 12 },
                 { name: 'speed', reservePerPoint: 24, delay: 10 }
             ],
-            botLevels: ['instant', 'normal', 'thorough']
+            botLevels: ['0-ply', '1-ply', '2-ply']
         })
     ),
     refreshDuels: vi.fn(() => Promise.resolve()),
@@ -76,10 +76,10 @@ function openDuel(awaiting) {
         state: {
             id: 3,
             revision: 2,
-            header: { match_length: 7, player1: 'Kévin', player2: 'gammonNet normal' },
+            header: { match_length: 7, player1: 'Kévin', player2: 'Grebe 2-ply' },
             sides: [
                 { kind: 'external', name: 'Kévin' },
-                { kind: 'bot', level: 'normal' }
+                { kind: 'bot', level: '2-ply' }
             ],
             score: [2, 1],
             fingerprint: 'ab12cd34',
@@ -103,6 +103,17 @@ afterEach(() => {
 });
 
 describe('DuelPanel', () => {
+    test('a Duel begun with another engine names both; any other names none', async () => {
+        openDuel(null);
+        const { queryByTestId } = render(DuelPanel);
+        duelStore.update((/** @type {any} */ d) => ({ ...d, state: { ...d.state, botEngine: 'Grebe c12dc4b5' } }));
+        await tick();
+        expect(queryByTestId('duel-bot-engine')).toBeNull();
+        duelStore.update((/** @type {any} */ d) => ({ ...d, state: { ...d.state, botEngine: 'gammonNet v1.9.0 → Grebe c12dc4b5' } }));
+        await tick();
+        expect(queryByTestId('duel-bot-engine')?.textContent).toContain('gammonNet v1.9.0 → Grebe c12dc4b5');
+    });
+
     test('without a Duel: the form plays with what it holds', async () => {
         const { getByText } = render(DuelPanel);
         await tick();
@@ -119,7 +130,7 @@ describe('DuelPanel', () => {
     });
 
     test('the suspended Duels resume', async () => {
-        duelListStore.set([{ id: 9, label: 'Kévin vs gammonNet normal, 7 points', createdAt: '', updatedAt: '', open: false }]);
+        duelListStore.set([{ id: 9, label: 'Kévin vs Grebe 2-ply, 7 points', createdAt: '', updatedAt: '', open: false }]);
         const { getByText } = render(DuelPanel);
         await tick();
         await fireEvent.click(getByText('Resume'));

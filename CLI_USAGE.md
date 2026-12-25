@@ -1715,7 +1715,7 @@ are unknown, never zero).
 - `create`: starts a Duel and plays up to the first decision of an external
   side. `--length` (1 to 25 points) or `--money`; `--start` (XGID);
   `--name1`, `--name2`; `--side1`, `--side2` (`external`, or `bot:<level>` with
-  `instant`, `normal` or `thorough`, or `external:<configuration>@<engine>`, an
+  `0-ply`, `1-ply` or `2-ply`, or `external:<configuration>@<engine>`, an
   external side declaring the Bot that plays behind it, recorded in the Match's
   origin as declared, not attested); `--discard-at-end` drops the draft
   instead of writing the Match; `--combined-seed` rolls nothing before each
@@ -3681,9 +3681,9 @@ Options:
   -reroll
     	Draw the roll again instead of playing the one --start carries
   -side1 string
-    	Player 1's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (instant, normal, thorough) (default "external")
+    	Player 1's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (0-ply, 1-ply, 2-ply) (default "external")
   -side2 string
-    	Player 2's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (instant, normal, thorough); two Bots play the whole match in this call (default "external")
+    	Player 2's Side: external, external:<configuration>@<engine> (an external Side declaring its Bot), or bot:<level> (0-ply, 1-ply, 2-ply); two Bots play the whole match in this call (default "external")
   -single-game
     	End the Duel with its first game
   -start string
@@ -3694,11 +3694,11 @@ Options:
 Examples:
   blunderdb duel create --db database.db --length 5 --name1 Alice --name2 Bob
   blunderdb duel create --db database.db --money --jacoby
-  blunderdb duel create --db database.db --length 7 --side2 bot:normal
+  blunderdb duel create --db database.db --length 7 --side2 bot:2-ply
   blunderdb duel create --db database.db --length 5 --name1 Alice --side2 external:normal@v1.6.0
-  blunderdb duel create --db database.db --length 3 --side1 bot:instant --side2 bot:instant
-  blunderdb duel create --db database.db --length 7 --away 1,4 --single-game --side2 bot:normal
-  blunderdb duel create --db database.db --length 7 --start XGID=... --reroll --after-cube --side2 bot:normal
+  blunderdb duel create --db database.db --length 3 --side1 bot:0-ply --side2 bot:0-ply
+  blunderdb duel create --db database.db --length 7 --away 1,4 --single-game --side2 bot:2-ply
+  blunderdb duel create --db database.db --length 7 --start XGID=... --reroll --after-cube --side2 bot:2-ply
 ```
 
 ### `blunderdb duel discard`

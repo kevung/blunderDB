@@ -2385,7 +2385,7 @@
             "noCategory": "No category the book holds is ticked: this exercise has nothing to ask."
         },
         "truthExact": "Truth: the two-sided bear-off database, exact.",
-        "truthEvaluated": "Truth: gammonNet, {depth}.",
+        "truthEvaluated": "Truth: Grebe, {depth}.",
         "epcShown": "EPC — {p1}: {a} · {p2}: {b}",
         "scoresInstruction": "For each box, work the number out in your head, then click Reveal. Afterwards, click every number you got wrong.",
         "opening": {
@@ -3529,9 +3529,7 @@
         "awayPlayer2": "Player 2 away",
         "side": "Side played",
         "level": "Bot level",
-        "levelPly": "{name} ({ply}-ply)",
-        "levelPruned": "{name} ({ply}-ply, pruned)",
-        "levelTitle": "Deeper search plays stronger and slower.",
+        "levelTitle": "Deeper is slower.",
         "cadence": "Time control",
         "noCadence": "No time control",
         "cadenceCustom": "Custom",

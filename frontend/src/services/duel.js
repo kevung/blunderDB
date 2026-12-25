@@ -3,8 +3,15 @@
 
 import { normalizeRepeat } from './duelSeries.js';
 
-/** The Bot's levels, the analysis's own (ADR-0072 rule 7). */
-export const BOT_LEVELS = ['instant', 'normal', 'thorough'];
+/** The Bot's levels, named by the depth its plays are searched at (ADR-0072 rule 7). */
+export const BOT_LEVELS = ['0-ply', '1-ply', '2-ply'];
+
+/** The levels a form remembered while gammonNet played the Bot, and those of the same depth. */
+const FORMER_LEVELS = new Map([
+    ['instant', '0-ply'],
+    ['normal', '2-ply'],
+    ['thorough', '2-ply']
+]);
 
 /** The longest match the equity table covers (ADR-0072 rule 12). */
 export const MAX_MATCH_LENGTH = 25;
@@ -40,7 +47,7 @@ export const DEFAULT_FORM = Object.freeze({
     singleGame: false,
     repeat: 1,
     side: 0,
-    level: 'normal',
+    level: '2-ply',
     cadence: '',
     minutesPerPoint: 2,
     delay: 12,
@@ -100,6 +107,7 @@ export function normalizeForm(saved) {
     f.singleGame = !!f.singleGame;
     f.repeat = normalizeRepeat(f.repeat);
     f.side = f.side === 1 ? 1 : 0;
+    f.level = FORMER_LEVELS.get(f.level) ?? f.level;
     if (!BOT_LEVELS.includes(f.level)) f.level = DEFAULT_FORM.level;
     f.cadences = (Array.isArray(f.cadences) ? f.cadences : []).map(savedCadence).filter(Boolean);
     f.cadence = typeof f.cadence === 'string' ? f.cadence : '';
@@ -351,18 +359,4 @@ export function scoreline(state) {
     const score = state?.score ?? [0, 0];
     const length = state?.header?.match_length ?? 0;
     return { score: [score[0] ?? 0, score[1] ?? 0], length };
-}
-
-/**
- * The key and values of a level's label in the selector: its depth comes from
- * the offer (the Go side reads gammonNet's table), never from a copy here. A
- * level the offer does not describe keeps its bare name.
- *
- * @param {string} name
- * @param {readonly { name: string, ply: number, pruneK: number }[] | null | undefined} levels
- */
-export function levelLabelParts(name, levels) {
-    const info = (levels ?? []).find((l) => l.name === name);
-    if (!info) return { key: null, params: { name } };
-    return { key: info.pruneK > 0 ? 'duel.levelPruned' : 'duel.levelPly', params: { name, ply: info.ply } };
 }

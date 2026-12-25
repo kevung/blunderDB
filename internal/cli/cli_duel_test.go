@@ -71,7 +71,7 @@ func TestCLI_DuelOfTwoBots(t *testing.T) {
 	cli, dbPath := setupCLIWithDB(t)
 	var st duel.State
 	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"duel", "create", "--db", dbPath, "--length", "1", "--side1", "bot:instant", "--side2", "bot:instant", "--format", "json"}); err != nil {
+		if err := cli.Run([]string{"duel", "create", "--db", dbPath, "--length", "1", "--side1", "bot:0-ply", "--side2", "bot:0-ply", "--format", "json"}); err != nil {
 			t.Fatalf("duel create: %v", err)
 		}
 	})
@@ -81,7 +81,7 @@ func TestCLI_DuelOfTwoBots(t *testing.T) {
 	if st.Ended == nil || st.Ended.MatchID == 0 || st.Ended.DiceSeed == "" {
 		t.Fatalf("a Duel of two Bots ends in the call that creates it: %+v", st.Ended)
 	}
-	err := cli.Run([]string{"duel", "create", "--db", dbPath, "--money", "--side1", "bot:instant", "--side2", "bot:instant"})
+	err := cli.Run([]string{"duel", "create", "--db", dbPath, "--money", "--side1", "bot:0-ply", "--side2", "bot:0-ply"})
 	if err == nil || !strings.Contains(err.Error(), "never ends") {
 		t.Errorf("a money session between two Bots: %v", err)
 	}
@@ -108,7 +108,7 @@ func TestCLI_MatchShowsItsOrigin(t *testing.T) {
 	cli, dbPath := setupCLIWithDB(t)
 	var st duel.State
 	out := captureOut(t, cli, func() {
-		if err := cli.Run([]string{"duel", "create", "--db", dbPath, "--length", "1", "--side1", "bot:instant", "--side2", "bot:instant", "--format", "json"}); err != nil {
+		if err := cli.Run([]string{"duel", "create", "--db", dbPath, "--length", "1", "--side1", "bot:0-ply", "--side2", "bot:0-ply", "--format", "json"}); err != nil {
 			t.Fatalf("duel create: %v", err)
 		}
 	})
@@ -138,7 +138,7 @@ func TestCLI_MatchShowsItsOrigin(t *testing.T) {
 				t.Fatalf("match %s: %v", format, err)
 			}
 		})
-		for _, want := range []string{"Origin: played here", "Dice seed: " + st.Ended.DiceSeed, "SHA-256 of the seed: " + st.Fingerprint, "Bot: level instant"} {
+		for _, want := range []string{"Origin: played here", "Dice seed: " + st.Ended.DiceSeed, "SHA-256 of the seed: " + st.Fingerprint, "Bot: level 0-ply"} {
 			if !strings.Contains(out, want) {
 				t.Errorf("match --format %s lacks %q:\n%s", format, want, out)
 			}
@@ -269,7 +269,7 @@ func TestCLI_DuelStartSettings(t *testing.T) {
 	var st duel.State
 	out := captureOut(t, cli, func() {
 		if err := cli.Run([]string{"duel", "create", "--db", dbPath, "--length", "7", "--away", "1,4", "--single-game",
-			"--side1", "bot:instant", "--side2", "bot:instant", "--format", "json"}); err != nil {
+			"--side1", "bot:0-ply", "--side2", "bot:0-ply", "--format", "json"}); err != nil {
 			t.Fatalf("duel create: %v", err)
 		}
 	})

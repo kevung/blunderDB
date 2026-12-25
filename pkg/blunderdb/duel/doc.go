@@ -35,9 +35,10 @@
 //     out is noted, and loses the match only if the Duel was set so. A Duel
 //     in suspense stops the clocks.
 //
-// A Bot (bot.go) is a delegated Side: gammonNet's stateless playing policy
-// (engine/gammonnet, policy.go) at a named level, the Configuration that will
-// analyse the match, whose name its player carries in the Match (rules 6, 7).
+// A Bot (bot.go) is a delegated Side: Grebe at one level, named by its depth,
+// whose name its player carries in the Match (rules 6, 7). A draft begun when
+// gammonNet played the Bots goes on with Grebe at the same depth, and both the
+// Duel and the Match's origin say so.
 // Resolve gives it like any Side; it answers at once, so two Bots play a
 // whole match in the call that creates the Duel — a match, never a money
 // session, which no call would end. Before a roll the Arbiter offers no

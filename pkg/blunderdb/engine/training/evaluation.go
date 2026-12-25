@@ -1,14 +1,13 @@
-// Package training makes the Training questions that need the neural
-// evaluator (ADR-0040, ADR-0041).
+// Package training makes the Training questions that need an analysis engine
+// (ADR-0040, ADR-0041).
 //
 // The Evaluation exercise's domain is ANY position (ADR-0041 rule 4), so it
-// needs gammonNet; race cannot import gammonnet (the reverse import exists),
+// needs the engine; race cannot import analyst (the reverse import exists),
 // hence a package above both.
 //
 // As in race/generate.go, a question is a SEED plus k PLIES thrown away with
-// it — not a play mode (ADR-0037). The plies are chosen by gammonNet at 0-ply
-// (« gammonNet at one ply », ADR-0041 rule 1: the 0-ply search values the
-// position after each play).
+// it — not a play mode (ADR-0037). The plies are chosen by Grebe at 0-ply
+// (ADR-0041 rule 1: the network values the position after each play).
 //
 // # Where the truth comes from
 //
@@ -17,11 +16,14 @@
 //
 //   - in the EXACT regime (a pure bear-off the two-sided table covers,
 //     ADR-0012), the table's own win probability and money verdict;
-//   - everywhere else, gammonNet at its canonical depth (the « normal » level,
-//     DefaultPly/DefaultPruneK) — the regime ADR-0012 calls EVALUATED. The
+//   - everywhere else, Grebe at 2 plies (JudgeSettings) — the regime ADR-0012
+//     calls EVALUATED. The
 //     convolution estimate is never used: a cube verdict is never estimated
 //     (ADR-0009), and a win chance graded against an estimate would grade the
 //     estimator.
+//
+// The truth is fixed with the question, before any answer, at that one level: it
+// is never refined afterwards, so a mark given does not move (ADR-0132 rule 6).
 //
 // The cube answer is decided here, not in the interface: the three buttons are
 // graded against CubeAnswer and the interface never compares equities itself.
@@ -37,8 +39,9 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 )
 
@@ -92,10 +95,9 @@ const (
 
 // questionDeadline bounds the WALK, as race's does: past it the generator
 // drops the walk and falls back to a pool seed at k = 0 (rule 5). A walk ply
-// costs about 1 ms on a cold searcher and microseconds once its cache is warm,
-// so ten plies never come near it on a machine that is not starved.
-// The truth that follows is not preempted — gammonNet has no checkpoint
-// inside a search — and its cost is held by the budget test in engine/race.
+// costs about 1 ms, so ten plies stay well under it on a machine that is not
+// starved. The truth that follows is not bound by it; its cost is held by a
+// budget test.
 const questionDeadline = 50 * time.Millisecond
 
 // EvaluationRequest asks for one question. Seed is required for the board and
@@ -138,38 +140,48 @@ type EvaluationQuestion struct {
 	EPC *race.EPC `json:"epc,omitempty"`
 }
 
-// Generator owns the two searchers a question needs: a serial 0-ply one that
-// chooses the plays of the walk, and one at the canonical depth that computes
-// the truth. A Searcher costs megabytes to build, so they are built once and
+// WalkerSettings is what chooses the plays of the walk, JudgeSettings what
+// computes the truth.
+func WalkerSettings() analyst.Settings {
+	return analyst.Settings{Engine: analyst.GrebeIdentity.Name, Level: analyst.InstantLevel}
+}
+
+func JudgeSettings() analyst.Settings {
+	return analyst.Settings{Engine: analyst.GrebeIdentity.Name, Level: "Smart"}
+}
+
+// Generator owns the two evaluators a question needs, one for the walk and one
+// for the truth. An evaluator costs megabytes, so they are built once and
 // reused; the mutex makes one question at a time, which is all a session
 // asks for (the current one is answered while the next one is prepared).
 type Generator struct {
 	mu     sync.Mutex
-	walker *gammonnet.Searcher
-	judge  *gammonnet.Searcher
+	walker analyst.Evaluator
+	judge  analyst.Evaluator
 }
 
-// NewGenerator builds the two searchers. workers ≤ 1 keeps the judge serial.
-func NewGenerator(workers int) (*Generator, error) {
-	walker, err := gammonnet.NewBatchSearcher(0, 0)
+// NewGenerator builds the two evaluators, both serial: a question made in the
+// background must not take the cores of a batch analysis.
+func NewGenerator() (*Generator, error) {
+	one := cores.New(1)
+	one.Hold() // for good: a search forks only into the tokens left free
+	budget := analyst.Budget{Cores: one}
+	walker, err := WalkerSettings().NewEvaluator(budget)
 	if err != nil {
 		return nil, err
 	}
-	judge, err := gammonnet.NewBatchSearcher(gammonnet.DefaultPly, gammonnet.DefaultPruneK)
+	judge, err := JudgeSettings().NewEvaluator(budget)
 	if err != nil {
 		return nil, err
 	}
-	if workers > 1 {
-		judge = judge.WithWorkers(workers)
-	}
-	return &Generator{walker: walker, judge: judge}, nil
+	return NewGeneratorFrom(walker, judge), nil
 }
 
-// NewGeneratorFrom builds a Generator on searchers the caller owns and sizes:
-// walker at 0-ply, judge at gammonnet.DefaultPly / DefaultPruneK. The daemon
-// lends its pool workers' searchers this way, so a question is charged to its
-// tenant and queued with the other analyses instead of owning engine memory.
-func NewGeneratorFrom(walker, judge *gammonnet.Searcher) *Generator {
+// NewGeneratorFrom builds a Generator on evaluators the caller owns and binds:
+// walker made for WalkerSettings, judge for JudgeSettings. The daemon lends its
+// pool workers' this way, so a question is charged to its tenant and queued with
+// the other analyses instead of owning engine memory.
+func NewGeneratorFrom(walker, judge analyst.Evaluator) *Generator {
 	return &Generator{walker: walker, judge: judge}
 }
 
@@ -260,18 +272,18 @@ func (g *Generator) ask(q EvaluationQuestion) EvaluationQuestion {
 		return q
 	}
 
-	// Everywhere else, gammonNet — a refusal (ErrNotEvaluable) and a breakage
+	// Everywhere else, the engine — a refusal (ErrNotEvaluable) and a breakage
 	// alike end in a NAMED refusal: neither is turned into an estimate, and
 	// a question without a truth is not sent.
-	result, err := gammonnet.EvaluatePositionWith(g.judge, pos, gammonnet.DefaultPly, gammonnet.DefaultPruneK, 0)
-	if err != nil || result.Cube == nil || result.PreRoll == nil {
+	v, err := g.judge.Evaluate(pos, nil, JudgeSettings())
+	if err != nil || v.Cube == nil || v.PreRoll == nil {
 		return EvaluationQuestion{Source: q.Source, Refusal: RefusalNotEvaluable}
 	}
-	q.WinChance = 100 * result.PreRoll.PlayerWinChance
-	q.CubeVerdict = verdictOf(result.CubeAction)
+	q.WinChance = 100 * v.PreRoll.PlayerWinChance
+	q.CubeVerdict = v.CubeVerdict
 	q.CubeAnswer = answerFor(q.CubeVerdict)
 	q.Regime = race.RegimeEvaluated
-	q.Depth = result.Cube.AnalysisDepth
+	q.Depth = domain.AnalysisDepthText(v.Cube.AnalysisDepth)
 	return q
 }
 
@@ -285,21 +297,6 @@ func answerFor(v race.Verdict) string {
 		return AnswerDoublePass
 	default:
 		return AnswerNoDouble
-	}
-}
-
-// verdictOf renames gammonNet's cube action into the verdict the rest of the
-// application reads — the same four values, one to one.
-func verdictOf(a board.CubeAction) race.Verdict {
-	switch a {
-	case board.DoubleTake:
-		return race.VerdictDoubleTake
-	case board.DoublePass:
-		return race.VerdictDoublePass
-	case board.TooGood:
-		return race.VerdictTooGood
-	default:
-		return race.VerdictNoDouble
 	}
 }
 
@@ -326,7 +323,7 @@ func gameOver(b *domain.Board) bool {
 }
 
 // seedOf reads a seed off a board the user brought: its geometry and its
-// roller, in gammonNet's representation, or false when it is not a game in
+// roller, in the board package's representation, or false when it is not a game in
 // progress. A seed that names no roller gets one drawn, as race.rollerOf does.
 func seedOf(p *domain.Position, rng *rand.Rand) (board.Position, bool) {
 	pos := *p
