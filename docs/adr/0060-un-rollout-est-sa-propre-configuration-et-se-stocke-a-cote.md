@@ -147,6 +147,32 @@ voisin du tableau — : écart moyen mesuré 0,0076, seuil 0,015 (entre le rollo
 l'ordre d'XG exigé dès qu'XG sépare les coups de 0,01 ou que la JSD atteint 3. L'écart n'est pas nul et ne doit pas l'être : deux
 réseaux, deux politiques de videau, deux troncatures.
 
+### Ce que valent les rollouts de Grebe
+
+Mesuré avec *Rapide* et *Standard* tels qu'ils sont livrés, sauf mention.
+
+| contrôle | échantillon | résultat |
+|---|---|---|
+| moyenne contre l'espérance exacte de sa politique | 14 fins de partie, 20 graines, 560 intervalles | intervalle à 95 % juste 559 fois |
+| arrêt sur la table two-sided contre un minimax indépendant | 32 cas, money et cinq scores | écart sous 10⁻⁴ |
+| sorties jouées jusqu'au bout contre l'optimum | 72 valeurs, money et quatre scores | 0,0020 en moyenne, 0,036 au plus |
+| couverture de l'intervalle à 95 % en plein jeu | 16 valeurs, 24 graines | 97,7 % |
+| moyenne de la chance retirée | 8 positions, 5 184 parties | nulle, z au plus 1,59 |
+| écart entre deux coups contre un rollout complet d'XG | 33 décisions | 0,0041 (*Rapide*), 0,0029 (*Standard*) |
+| écart doubler / ne pas doubler contre un rollout complet d'XG | 11 décisions | 0,019 (*Rapide*), 0,014 (*Standard*), même verdict 11 fois sur 11 |
+| écart doubler / ne pas doubler contre XG Roller++ | 120 décisions, *Rapide* | 0,018, même verdict à 91,7 % |
+| écart entre deux coups contre gnubg tronqué à 7 | 15 décisions | 0,0045 (XG contre gnubg : 0,0032) |
+| tronquer à 7 au lieu de finir | 15 coups, 16 videaux | 0,0042 pour un coup, 0,019 pour un videau |
+
+Le rollout n'a jamais séparé deux choix dans l'ordre contraire à XG, hors une partie perdue où XG les donne égaux. L'intervalle ne dit que le hasard
+des dés : la troncature déplace l'écart d'un videau de −0,013 en moyenne à 7 demi-coups, de −0,011 à 11,
+soit plus que l'erreur-type affichée. Un videau à moins de 0,02 du seuil reste donc une question ouverte,
+même « séparé ». La couverture en plein jeu a été mesurée avec le videau à 0-ply, sauf la position de
+videau en contact, refaite à 1-ply ; le reste du tableau est à 1-ply.
+
+Durée de deux candidats sur six fils, machine partagée (charge 35 à 70 pour 16 cœurs) : *Rapide* 6,5 s,
+*Standard* 27 s pour des coups ; 8,5 s et 45 s pour un videau. À vide, c'est moins ; non mesuré.
+
 ## Conséquences
 
 - Coût mesuré (16 cœurs, 0 ply) : *Rapide* sur l'ouverture 3-1, cinq coups, 11 s ; deux coups,
