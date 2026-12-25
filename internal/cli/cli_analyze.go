@@ -239,6 +239,12 @@ func (cli *CLI) runAnalyze(args []string) error {
 			RefusedTable:  summary.RefusedTable, RefusedRange: summary.RefusedRange, RefusedMixed: record.Tally().RefusedMixed, Jobs: *jobs,
 		}.with(settings, scope))
 	}
+	cli.printAnalyzeSummary(summary, &record, len(found), settings.Engine, cancelled)
+	return nil
+}
+
+// printAnalyzeSummary is the text output of an ended sweep.
+func (cli *CLI) printAnalyzeSummary(summary database.GammonNetBatchSummary, record *batch.Record, errorsPlayed int, engineName string, cancelled bool) {
 	if cancelled {
 		fmt.Fprintln(cli.stdout(), "Cancelled.")
 	} else {
@@ -251,8 +257,8 @@ func (cli *CLI) runAnalyze(args []string) error {
 	if why := record.Tally().FailedReason; why != "" {
 		fmt.Fprintf(cli.stdout(), "last failure: %s\n", why)
 	}
-	if n := len(found); n > 0 {
-		fmt.Fprintf(cli.stdout(), "errors played: %d\n", n)
+	if errorsPlayed > 0 {
+		fmt.Fprintf(cli.stdout(), "errors played: %d\n", errorsPlayed)
 	}
 	if n := summary.BuiltInMET; n > 0 {
 		fmt.Fprintf(cli.stdout(), "%d position(s) %s\n", n, builtInMETNotice(n))
@@ -270,11 +276,10 @@ func (cli *CLI) runAnalyze(args []string) error {
 			{summary.RefusedRange, "at a score where the match is all but decided"},
 		} {
 			if r.n > 0 {
-				fmt.Fprintf(cli.stdout(), "%s refused %d position(s) %s.\n", settings.Engine, r.n, r.why)
+				fmt.Fprintf(cli.stdout(), "%s refused %d position(s) %s.\n", engineName, r.n, r.why)
 			}
 		}
 	}
-	return nil
 }
 
 // builtInMETNotice says what n positions valued without the current table mean,
