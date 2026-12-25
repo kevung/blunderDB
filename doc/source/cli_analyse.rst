@@ -467,8 +467,6 @@ n'est ouverte.
 * ``--match-length`` — Longueur du match, toute valeur impaire de 3 à 15
   (défaut : 9).
 * ``--ply`` — Profondeur de recherche de chaque case, de 0 à 2 (défaut : 2).
-* ``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage
-  (défaut : 12).
 * ``--jobs`` — Recherches menées en parallèle (défaut : une par cœur).
 
 Le score de la position est remplacé par la grille ; son **videau** est
@@ -515,8 +513,6 @@ XGID ou son OGID. Les dés de la position sont ignorés.
 
 * ``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : ``text``).
 * ``--ply`` — Profondeur de recherche de chaque jet, de 0 à 2 (défaut : 2).
-* ``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage
-  (défaut : 12).
 * ``--jobs`` — Recherches menées en parallèle (défaut : une par cœur).
 * ``--roll`` — Joue d'abord ce jet (par exemple ``31``) : la carte est alors
   celle des réponses de l'adversaire.

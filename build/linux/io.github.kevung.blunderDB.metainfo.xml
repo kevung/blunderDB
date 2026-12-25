@@ -86,6 +86,16 @@
   </branding>
 
   <releases>
+    <release version="0.69.0" date="2026-12-25">
+      <description>
+        <ul>
+          <li>Grebe is the analysis engine: an instant 0-ply answer, then 1-ply on screen, 2-ply for batches, and rollouts beyond; gammonNet's analyses stay readable under its name</li>
+          <li>Analyses start from a match, a tournament, a collection, a selection or a search, and their results open from the Jobs panel, now beside the board</li>
+          <li>Jobs panel: time left, a paused analysis lets the next ones through, and one stopped by closing the application can be resumed</li>
+          <li>Databases move to schema 2.69.0 and repair their analyses on first opening; one that holds a cube analysis no longer opens in earlier versions</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.68.0" date="2026-12-21">
       <description>
         <ul>

@@ -1014,7 +1014,7 @@ elle seule s'y applique, et l'analyse du match enregistré garde le moteur
 d'analyse.
 
 **Analyses de gammonNet.** Les versions précédentes de blunderDB analysaient
-aussi avec gammonNet. Ses analyses et ses rollouts restent dans la bibliothèque,
+avec gammonNet. Ses analyses et ses rollouts restent dans la bibliothèque,
 sous son nom, lisibles et comptés dans les statistiques ; gammonNet n'en fait
 plus de nouveaux. Un réglage qui le choisissait devient Grebe : 0 et 1-ply
 donnent 1-ply, une profondeur plus grande 2-ply, ce qu'un message annonce une

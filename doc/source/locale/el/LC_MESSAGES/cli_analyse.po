@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:20+0100\n"
+"POT-Creation-Date: 2026-12-25 20:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -59,8 +59,8 @@ msgstr ""
 #: ../../source/cli_analyse.rst:23 ../../source/cli_analyse.rst:243
 #: ../../source/cli_analyse.rst:305 ../../source/cli_analyse.rst:346
 #: ../../source/cli_analyse.rst:376 ../../source/cli_analyse.rst:408
-#: ../../source/cli_analyse.rst:464 ../../source/cli_analyse.rst:514
-#: ../../source/cli_analyse.rst:571 ../../source/cli_analyse.rst:698
+#: ../../source/cli_analyse.rst:464 ../../source/cli_analyse.rst:512
+#: ../../source/cli_analyse.rst:567 ../../source/cli_analyse.rst:694
 msgid "**Options:**"
 msgstr "**Επιλογές:**"
 
@@ -619,7 +619,7 @@ msgstr ""
 "πυρήνα)· αλλάζει μόνο ο χρόνος."
 
 #: ../../source/cli_analyse.rst:264 ../../source/cli_analyse.rst:410
-#: ../../source/cli_analyse.rst:466 ../../source/cli_analyse.rst:516
+#: ../../source/cli_analyse.rst:466 ../../source/cli_analyse.rst:514
 msgid ""
 "``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : "
 "``text``)."
@@ -677,9 +677,9 @@ msgstr ""
 
 #: ../../source/cli_analyse.rst:284 ../../source/cli_analyse.rst:320
 #: ../../source/cli_analyse.rst:350 ../../source/cli_analyse.rst:382
-#: ../../source/cli_analyse.rst:434 ../../source/cli_analyse.rst:485
-#: ../../source/cli_analyse.rst:538 ../../source/cli_analyse.rst:586
-#: ../../source/cli_analyse.rst:655 ../../source/cli_analyse.rst:719
+#: ../../source/cli_analyse.rst:434 ../../source/cli_analyse.rst:483
+#: ../../source/cli_analyse.rst:534 ../../source/cli_analyse.rst:582
+#: ../../source/cli_analyse.rst:651 ../../source/cli_analyse.rst:715
 msgid "**Exemples:**"
 msgstr "**Παραδείγματα:**"
 
@@ -925,21 +925,13 @@ msgstr ""
 "``--match-length`` — Μήκος του αγώνα, οποιαδήποτε περιττή τιμή από 3 έως "
 "15 (προεπιλογή: 9)."
 
-#: ../../source/cli_analyse.rst:470 ../../source/cli_analyse.rst:518
-msgid ""
-"``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage"
-" (défaut : 12)."
-msgstr ""
-"``--prune-k`` — Πλήθος υποψήφιων κινήσεων που κρατά το δίκτυο κλαδέματος "
-"(προεπιλογή: 12)."
-
-#: ../../source/cli_analyse.rst:472 ../../source/cli_analyse.rst:520
+#: ../../source/cli_analyse.rst:470 ../../source/cli_analyse.rst:516
 msgid "``--jobs`` — Recherches menées en parallèle (défaut : une par cœur)."
 msgstr ""
 "``--jobs`` — Αναζητήσεις που τρέχουν παράλληλα (προεπιλογή: μία ανά "
 "πυρήνα)."
 
-#: ../../source/cli_analyse.rst:474
+#: ../../source/cli_analyse.rst:472
 msgid ""
 "Le score de la position est remplacé par la grille ; son **videau** est "
 "conservé. Une case où ce videau ne peut pas se trouver — il supposerait "
@@ -964,7 +956,7 @@ msgstr ""
 "παραμένει μετά το Crawford, όπως στο ``cubematrix``, αφού ο κύβος είναι "
 "νεκρός κατά την παρτίδα Crawford. Οι ισοδυναμίες είναι κανονικοποιημένες."
 
-#: ../../source/cli_analyse.rst:495
+#: ../../source/cli_analyse.rst:493
 msgid ""
 "Sortie ``text`` : avec dés, une ligne par case (score, équité, meilleur "
 "coup, écart, deuxième coup) ; sans dés, la grille de ``cubematrix``. Le "
@@ -974,11 +966,11 @@ msgstr ""
 "καλύτερη κίνηση, διαφορά, δεύτερη κίνηση)· χωρίς ζάρια, το πλέγμα του "
 "``cubematrix``. Το ``*`` έχει την ίδια σημασία όπως στο ``cubematrix``."
 
-#: ../../source/cli_analyse.rst:502
+#: ../../source/cli_analyse.rst:500
 msgid "rolls — Carte des jets"
 msgstr "rolls — Χάρτης ζαριών"
 
-#: ../../source/cli_analyse.rst:504
+#: ../../source/cli_analyse.rst:502
 msgid ""
 "Donne, pour une position où le joueur au trait n'a pas encore lancé, ce "
 "que fait **chacun des 21 jets** : le meilleur coup, l'équité du joueur "
@@ -994,11 +986,11 @@ msgstr ""
 "υπολογισμός: δεν ανοίγει καμία βάση δεδομένων, η θέση έρχεται με το XGID "
 "ή το OGID της. Τα ζάρια της θέσης αγνοούνται."
 
-#: ../../source/cli_analyse.rst:517
+#: ../../source/cli_analyse.rst:515
 msgid "``--ply`` — Profondeur de recherche de chaque jet, de 0 à 2 (défaut : 2)."
 msgstr "``--ply`` — Βάθος αναζήτησης κάθε ζαριάς, από 0 έως 2 (προεπιλογή: 2)."
 
-#: ../../source/cli_analyse.rst:521
+#: ../../source/cli_analyse.rst:517
 msgid ""
 "``--roll`` — Joue d'abord ce jet (par exemple ``31``) : la carte est "
 "alors celle des réponses de l'adversaire."
@@ -1006,7 +998,7 @@ msgstr ""
 "``--roll`` — Παίζει πρώτα αυτή τη ζαριά (για παράδειγμα ``31``): ο χάρτης"
 " είναι τότε αυτός των απαντήσεων του αντιπάλου."
 
-#: ../../source/cli_analyse.rst:523
+#: ../../source/cli_analyse.rst:519
 msgid ""
 "``--move`` — Avec ``--roll`` : le coup joué, n'importe quel coup légal, "
 "pas forcément le meilleur ; vide pour un jet qui danse."
@@ -1014,7 +1006,7 @@ msgstr ""
 "``--move`` — Με το ``--roll``: η κίνηση που παίζεται, οποιαδήποτε νόμιμη "
 "κίνηση, όχι αναγκαστικά η καλύτερη· κενό για ζαριά που χορεύει."
 
-#: ../../source/cli_analyse.rst:526
+#: ../../source/cli_analyse.rst:522
 msgid ""
 "L'équité suit l'échelle des autres évaluations : points de money en "
 "money, équité normalisée à un score de match. Le poids d'un jet est 1 sur"
@@ -1030,7 +1022,7 @@ msgstr ""
 " στροφή του κύβου: κοντά στην ισοδυναμία *όχι διπλασιασμός* της απόφασης "
 "κύβου της, που αναζητείται χωριστά, χωρίς να της είναι ίση."
 
-#: ../../source/cli_analyse.rst:532
+#: ../../source/cli_analyse.rst:528
 msgid ""
 "Un jet **perd le marché** quand, après ce jet et le meilleur coup, un "
 "double du joueur serait refusé : la décision de videau du joueur, lue sur"
@@ -1047,7 +1039,7 @@ msgstr ""
 " στήλη είναι κενή όταν ο παίκτης δεν έχει πρόσβαση στον κύβο (κύβος του "
 "αντιπάλου, παρτίδα Crawford)."
 
-#: ../../source/cli_analyse.rst:548
+#: ../../source/cli_analyse.rst:544
 msgid ""
 "Sortie ``text`` : une ligne par jet (jet, poids sur 36, équité, marché "
 "``kept`` / ``lost``, meilleur coup), puis la moyenne."
@@ -1055,7 +1047,7 @@ msgstr ""
 "Έξοδος ``text``: μία γραμμή ανά ζαριά (ζαριά, βάρος επί 36, ισοδυναμία, "
 "αγορά ``kept`` / ``lost``, καλύτερη κίνηση), και μετά ο μέσος όρος."
 
-#: ../../source/cli_analyse.rst:551
+#: ../../source/cli_analyse.rst:547
 msgid ""
 "La commande ne calcule que la carte demandée : le processus s'arrête avec"
 " sa réponse, et le précalcul en fond des réponses, propre à l'application"
@@ -1066,11 +1058,11 @@ msgstr ""
 "ιδιαίτερος της εφαρμογής επιφάνειας εργασίας, δεν θα είχε τίποτα να "
 "εξυπηρετήσει εκεί."
 
-#: ../../source/cli_analyse.rst:556
+#: ../../source/cli_analyse.rst:552
 msgid "capture — Position depuis une capture d'écran"
 msgstr "capture — Θέση από στιγμιότυπο οθόνης"
 
-#: ../../source/cli_analyse.rst:558
+#: ../../source/cli_analyse.rst:554
 msgid ""
 "Lit la position que montre une capture d'écran d'un plateau eXtreme "
 "Gammon (thème par défaut) : pions, barre, pions sortis (ce qui manque à "
@@ -1091,7 +1083,7 @@ msgstr ""
 " στοίβα ψηλότερη από τα πέντε πούλια που το XG ζωγραφίζει δίπλα-δίπλα, μη"
 " αναγνώσιμα ζάρια."
 
-#: ../../source/cli_analyse.rst:573
+#: ../../source/cli_analyse.rst:569
 msgid ""
 "``--format`` — Format de sortie : ``text``, ``json``, ``xgid`` ou "
 "``arkid`` (défaut : ``text``)."
@@ -1099,13 +1091,13 @@ msgstr ""
 "``--format`` — Μορφή εξόδου: ``text``, ``json``, ``xgid`` ή ``arkid`` "
 "(προεπιλογή: ``text``)."
 
-#: ../../source/cli_analyse.rst:574
+#: ../../source/cli_analyse.rst:570
 msgid ""
 "``--db`` et ``--save`` — Enregistre la position dans la base comme "
 "position individuelle."
 msgstr "``--db`` και ``--save`` — Αποθηκεύει τη θέση στη βάση ως μεμονωμένη θέση."
 
-#: ../../source/cli_analyse.rst:576
+#: ../../source/cli_analyse.rst:572
 msgid ""
 "``--score`` — Le score, que la capture ne montre pas : ``money``, ou les "
 "scores Away des deux joueurs, celui du joueur 1 (en bas) d'abord, par "
@@ -1115,7 +1107,7 @@ msgstr ""
 "σκορ Away των δύο παικτών, πρώτα του παίκτη 1 (κάτω), για παράδειγμα "
 "``2a/5a``."
 
-#: ../../source/cli_analyse.rst:579
+#: ../../source/cli_analyse.rst:575
 msgid ""
 "``--turn`` — Le camp au trait, ``1`` (en bas) ou ``2`` (en haut), quand "
 "aucun dé ne le montre."
@@ -1123,7 +1115,7 @@ msgstr ""
 "``--turn`` — Ο παίκτης που παίζει, ``1`` (κάτω) ή ``2`` (πάνω), όταν δεν "
 "τον δείχνουν ζάρια."
 
-#: ../../source/cli_analyse.rst:581
+#: ../../source/cli_analyse.rst:577
 msgid ""
 "``--force`` — Enregistre malgré les doutes de la lecture, une fois le "
 "plateau vérifié. Il ne remplace ni ``--score`` ni ``--turn`` : ``--save``"
@@ -1135,7 +1127,7 @@ msgstr ""
 "``--save`` αρνείται όσο δεν δίνεται το σκορ, ή η σειρά χωρίς ζάρια, και "
 "κατονομάζει την επιλογή που λείπει."
 
-#: ../../source/cli_analyse.rst:595
+#: ../../source/cli_analyse.rst:591
 #, no-python-brace-format
 msgid ""
 "Le daemon offre la même lecture : ``POST /v1/positions.fromImage`` avec "
@@ -1148,11 +1140,11 @@ msgstr ""
 "μεγαλύτερη από οθόνη 4K αντί να τη σμικρύνει, και διαβάζει μόνο δύο "
 "εικόνες ταυτόχρονα."
 
-#: ../../source/cli_analyse.rst:600
+#: ../../source/cli_analyse.rst:596
 msgid "bearoff — Bases de sortie"
 msgstr "bearoff — Βάσεις bearoff"
 
-#: ../../source/cli_analyse.rst:602
+#: ../../source/cli_analyse.rst:598
 msgid ""
 "Fabrique et gère les bases de bearoff. Rien n'est téléchargé et rien "
 "n'est embarqué : une table est calculée ici et vérifiée contre "
@@ -1168,7 +1160,7 @@ msgstr ""
 "αριθμητική για το παιχνίδι, όχι για τις θέσεις κάποιου — οπότε καμία δεν "
 "παίρνει ``--db``."
 
-#: ../../source/cli_analyse.rst:615
+#: ../../source/cli_analyse.rst:611
 msgid ""
 "Le domaine s'écrit comme sous ``makebearoff`` : ``6x9`` pour la table "
 "two-sided à neuf pions par joueur, ``os8`` pour la table une face à huit "
@@ -1178,7 +1170,7 @@ msgstr ""
 "πίνακα με εννέα πούλια ανά παίκτη, ``os8`` για τον μονόπλευρο πίνακα οκτώ"
 " σημείων (το σκέτο ``os`` ισοδυναμεί με ``os6``)."
 
-#: ../../source/cli_analyse.rst:619
+#: ../../source/cli_analyse.rst:615
 msgid ""
 "Les deux familles ne répondent pas à la même question. Une table **deux "
 "faces** élargit le domaine où la probabilité de gain et le verdict de "
@@ -1192,7 +1184,7 @@ msgstr ""
 "οποία μπορεί να βρίσκεται ένα πούλι χωρίς να σωπάσει το EPC (έως δέκα "
 "σημεία)."
 
-#: ../../source/cli_analyse.rst:624
+#: ../../source/cli_analyse.rst:620
 msgid ""
 "**generate.** Annonce la taille, la mémoire et le temps estimé avant de "
 "commencer, puis affiche le pourcentage et le temps restant mesuré."
@@ -1201,11 +1193,11 @@ msgstr ""
 "ξεκινήσει, και μετά δείχνει το ποσοστό και τον μετρημένο υπολειπόμενο "
 "χρόνο."
 
-#: ../../source/cli_analyse.rst:627
+#: ../../source/cli_analyse.rst:623
 msgid "``--ts`` — Domaine deux faces à calculer, par exemple ``6x9``."
 msgstr "``--ts`` — Αμφίπλευρος τομέας προς υπολογισμό, για παράδειγμα ``6x9``."
 
-#: ../../source/cli_analyse.rst:628
+#: ../../source/cli_analyse.rst:624
 msgid ""
 "``--os`` — Domaine une face à calculer, en nombre de points : 6 à 12. Un "
 "et un seul des deux est requis."
@@ -1213,11 +1205,11 @@ msgstr ""
 "``--os`` — Μονόπλευρος τομέας προς υπολογισμό, σε αριθμό σημείων: 6 έως "
 "12. Απαιτείται ακριβώς ένα από τα δύο."
 
-#: ../../source/cli_analyse.rst:630
+#: ../../source/cli_analyse.rst:626
 msgid "``--cores`` — Cœurs à utiliser (défaut : tous sauf un)."
 msgstr "``--cores`` — Πυρήνες προς χρήση (προεπιλογή: όλοι εκτός από έναν)."
 
-#: ../../source/cli_analyse.rst:631
+#: ../../source/cli_analyse.rst:627
 msgid ""
 "``--data-dir`` — Où écrire (défaut : le dossier de données de "
 "l'application)."
@@ -1225,11 +1217,11 @@ msgstr ""
 "``--data-dir`` — Πού γράφεται (προεπιλογή: ο φάκελος δεδομένων της "
 "εφαρμογής)."
 
-#: ../../source/cli_analyse.rst:632
+#: ../../source/cli_analyse.rst:628
 msgid "``--quiet`` — Pas de ligne de progression."
 msgstr "``--quiet`` — Χωρίς γραμμή προόδου."
 
-#: ../../source/cli_analyse.rst:634
+#: ../../source/cli_analyse.rst:630
 msgid ""
 "**CTRL-C met en pause.** Le signal est capté : l'état est écrit à côté de"
 " la table et la même commande relancée reprend là où elle s'était "
@@ -1245,7 +1237,7 @@ msgstr ""
 "αμφίπλευρη σάρωση κάνει παύση· η μονόπλευρη είναι σειριακή και το "
 "``--cores`` δεν της χρησιμεύει."
 
-#: ../../source/cli_analyse.rst:641
+#: ../../source/cli_analyse.rst:637
 msgid ""
 "**list.** Chiffre chaque domaine — taille, mémoire, temps sur cette "
 "machine — et dit lesquels sont déjà présents, avec leur verdict, et "
@@ -1257,7 +1249,7 @@ msgstr ""
 " έχουν υπολογισμό σε παύση. ``--format json`` για σενάριο, ``--cores`` "
 "για αλλαγή της υπόθεσης της εκτίμησης."
 
-#: ../../source/cli_analyse.rst:646
+#: ../../source/cli_analyse.rst:642
 msgid ""
 "**verify.** Répond ``verified`` (les mêmes octets que la référence), "
 "``unverified`` (bien formée, mais aucune empreinte n'est enregistrée pour"
@@ -1270,7 +1262,7 @@ msgstr ""
 " εαυτό του). Τερματίζει με σφάλμα στην τελευταία περίπτωση: αυτή η εντολή"
 " φτιάχτηκε για να μπει σε σενάριο."
 
-#: ../../source/cli_analyse.rst:651
+#: ../../source/cli_analyse.rst:647
 msgid ""
 "**delete.** Retire la table, la reprise en attente et les débris d'un "
 "calcul mort. Un domaine par défaut est recalculé au prochain lancement de"
@@ -1280,11 +1272,11 @@ msgstr ""
 "ενός νεκρού υπολογισμού. Ένας προεπιλεγμένος τομέας ξαναϋπολογίζεται στην"
 " επόμενη εκκίνηση της εφαρμογής· ένας ευρύτερος όχι."
 
-#: ../../source/cli_analyse.rst:675
+#: ../../source/cli_analyse.rst:671
 msgid "openingbook — Quel coup à ce score ?"
 msgstr "openingbook — Ποια κίνηση σε αυτό το σκορ;"
 
-#: ../../source/cli_analyse.rst:677
+#: ../../source/cli_analyse.rst:673
 msgid ""
 "L'exercice *Ouverture* du panneau Entraînement (voir "
 ":ref:`panneau_entrainement`) en ligne de commande : le coup d'ouverture "
@@ -1300,13 +1292,13 @@ msgstr ""
 " με την καλύτερη είναι σωστή (βλ. :ref:`metrique_livre_ouverture`). Καμία"
 " βάση δεν διαβάζεται ούτε γράφεται."
 
-#: ../../source/cli_analyse.rst:683
+#: ../../source/cli_analyse.rst:679
 msgid "**openingbook status** — Le nombre de lignes du livre et ses scores."
 msgstr ""
 "**openingbook status** — Ο αριθμός των γραμμών του βιβλίου και τα σκορ "
 "του."
 
-#: ../../source/cli_analyse.rst:689
+#: ../../source/cli_analyse.rst:685
 msgid ""
 "**openingbook question** — Tire une question : le jet d'ouverture et le "
 "score, avec le XGID de la position d'ouverture ; avec ``--roll second``, "
@@ -1320,7 +1312,7 @@ msgstr ""
 "καλύτερη σε αυτό το σκορ, με αυτή την κίνηση και το XGID της θέσης "
 "απάντησης."
 
-#: ../../source/cli_analyse.rst:700
+#: ../../source/cli_analyse.rst:696
 msgid ""
 "``--roll first|second`` — Le jet posé : ``first`` (l'ouverture, par "
 "défaut) ou ``second`` (la réponse)."
@@ -1328,7 +1320,7 @@ msgstr ""
 "``--roll first|second`` — Η ζαριά που παίζεται: ``first`` (το άνοιγμα, "
 "από προεπιλογή) ή ``second`` (η απάντηση)."
 
-#: ../../source/cli_analyse.rst:701
+#: ../../source/cli_analyse.rst:697
 msgid ""
 "``--score <liste>`` — Scores à tirer, séparés par des virgules : ``4-2`` "
 "(le répondeur à 4-away, l'ouvreur à 2-away), ``1-2`` (partie Crawford), "
@@ -1338,7 +1330,7 @@ msgstr ""
 " απαντών στο 4-away, ο ανοίγων στο 2-away), ``1-2`` (παιχνίδι Crawford), "
 "``1-1`` (το DMP, διπλός πόντος αγώνα), ``money``."
 
-#: ../../source/cli_analyse.rst:703
+#: ../../source/cli_analyse.rst:699
 msgid ""
 "``--opening <liste>``, ``--reply <liste>`` — Jets d'ouverture ou de "
 "réponse à tirer (``31,65``) ; ``--reply`` avec ``--roll second`` "
@@ -1348,11 +1340,11 @@ msgstr ""
 "απάντησης προς κλήρωση (``31,65``)· το ``--reply`` μόνο με ``--roll "
 "second``."
 
-#: ../../source/cli_analyse.rst:704
+#: ../../source/cli_analyse.rst:700
 msgid "``--seed <n>`` — Tirage reproductible (0 = au hasard)."
 msgstr "``--seed <n>`` — Αναπαραγώγιμη κλήρωση (0 = τυχαία)."
 
-#: ../../source/cli_analyse.rst:705
+#: ../../source/cli_analyse.rst:701
 msgid ""
 "``--book <fichier>`` — Un livre ``.jsonl`` ou ``.jsonl.gz`` à la place du"
 " livre embarqué."
@@ -1360,11 +1352,11 @@ msgstr ""
 "``--book <fichier>`` — Ένα βιβλίο ``.jsonl`` ή ``.jsonl.gz`` αντί για το "
 "ενσωματωμένο βιβλίο."
 
-#: ../../source/cli_analyse.rst:706
+#: ../../source/cli_analyse.rst:702
 msgid "``--format text|json`` — Format de sortie."
 msgstr "``--format text|json`` — Μορφή εξόδου."
 
-#: ../../source/cli_analyse.rst:708
+#: ../../source/cli_analyse.rst:704
 #, no-python-format
 msgid ""
 "**openingbook answer** — Juge un coup et affiche chaque candidat contre "
@@ -1526,3 +1518,13 @@ msgstr ""
 #~ msgstr ""
 #~ "``--ply`` — Βάθος αναζήτησης κάθε "
 #~ "κελιού, ``0`` ή ``2`` (προεπιλογή: 2)."
+
+#~ msgid ""
+#~ "``--prune-k`` — Nombre de coups "
+#~ "candidats retenus par le réseau "
+#~ "d'élagage (défaut : 12)."
+#~ msgstr ""
+#~ "``--prune-k`` — Πλήθος υποψήφιων κινήσεων "
+#~ "που κρατά το δίκτυο κλαδέματος "
+#~ "(προεπιλογή: 12)."
+
