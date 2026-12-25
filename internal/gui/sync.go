@@ -105,23 +105,7 @@ func (s *syncState) store(m map[string]syncEntry) error {
 	if err != nil {
 		return err
 	}
-	path := s.file()
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), "sync-state-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(raw); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), path)
+	return replaceFile(s.file(), raw)
 }
 
 // syncKey names one library's exchange with one server: the cursors are
@@ -350,4 +334,23 @@ func syncError(err error) *SyncError {
 		kind = "other"
 	}
 	return &SyncError{Kind: kind, Message: err.Error()}
+}
+
+// replaceFile writes raw at path in one move: a reader sees the file before or
+// after, never half of it.
+func replaceFile(path string, raw []byte) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(dir, filepath.Base(path)+"-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	_, err = tmp.Write(raw)
+	if err := errors.Join(err, tmp.Close()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }

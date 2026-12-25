@@ -14,6 +14,10 @@ export function AnalysisIDs(arg1, arg2) {
   return window['go']['gui']['App']['AnalysisIDs'](arg1, arg2);
 }
 
+export function AnalysisNatures(arg1) {
+  return window['go']['gui']['App']['AnalysisNatures'](arg1);
+}
+
 export function AnalysisScopeIDs(arg1) {
   return window['go']['gui']['App']['AnalysisScopeIDs'](arg1);
 }
@@ -186,6 +190,10 @@ export function FolderWatchStatus() {
   return window['go']['gui']['App']['FolderWatchStatus']();
 }
 
+export function ForgetAnalysis(arg1) {
+  return window['go']['gui']['App']['ForgetAnalysis'](arg1);
+}
+
 export function GammonNetBatchRunning() {
   return window['go']['gui']['App']['GammonNetBatchRunning']();
 }
@@ -232,6 +240,10 @@ export function ImportFilesIn(arg1, arg2, arg3) {
 
 export function ImportIssuerIdentity(arg1, arg2) {
   return window['go']['gui']['App']['ImportIssuerIdentity'](arg1, arg2);
+}
+
+export function InterruptedAnalyses() {
+  return window['go']['gui']['App']['InterruptedAnalyses']();
 }
 
 export function IsBlunderDBArchive(arg1) {
@@ -428,6 +440,10 @@ export function RepairVideoMux(arg1) {
 
 export function RestartAnalysis(arg1) {
   return window['go']['gui']['App']['RestartAnalysis'](arg1);
+}
+
+export function ResumeAnalysis(arg1) {
+  return window['go']['gui']['App']['ResumeAnalysis'](arg1);
 }
 
 export function ResumeJob(arg1) {

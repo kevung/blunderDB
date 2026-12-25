@@ -77,7 +77,9 @@ export const panels = lazyRegistry({
     transcription: () => import('./TranscriptionPanel.svelte'),
     metadata: () => import('./MetadataPanel.svelte'),
     elsewhere: () => import('./ElsewherePanel.svelte'),
-    reference: () => import('./ReferencePanel.svelte')
+    reference: () => import('./ReferencePanel.svelte'),
+    // No tab: the drawer beside the board (App.svelte).
+    jobs: () => import('./JobsPanel.svelte')
 });
 
 /** Keyed by the MODAL id that opens each one, plus the three opened by their own store. */
@@ -90,7 +92,6 @@ export const modals = lazyRegistry({
     config: () => import('./ConfigModal.svelte'),
     trash: () => import('./TrashModal.svelte'),
     resumeBatch: () => import('./ResumeBatchModal.svelte'),
-    jobs: () => import('./JobsModal.svelte'),
     log: () => import('./LogModal.svelte'),
     contactSheet: () => import('./ContactSheetModal.svelte'),
     documentImport: () => import('./DocumentImportModal.svelte'),

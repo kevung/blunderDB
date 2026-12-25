@@ -1,5 +1,6 @@
 <script>
-    import { depthText } from '../utils/depthLabel.js';
+    import { engineName } from '../utils/engineLabel.js';
+    import { depthText, levelText } from '../utils/depthLabel.js';
     import { cubeVerdictText } from '../utils/cubeDecision.js';
     import { canonicalMove } from '../utils/moveNotation.js';
     // La comparaison inter-moteurs d'une Analyse : une ligne par moteur, qui dit
@@ -55,7 +56,7 @@
         <span class="label">{disagree ? $t('engines.disagree') : $t('engines.agree')}</span>
         {#each rows as row (row.engine)}
             <span class="engine-row">
-                <span class="engine-name">{row.engine}{row.depth ? ` ${depthText(row.depth)}` : ''}</span>
+                <span class="engine-name" title={row.engine}>{engineName(row.engine)}{row.depth ? ` ${engineName(row.engine) === 'Grebe' ? levelText(row.depth) : depthText(row.depth)}` : ''}</span>
                 <span class="engine-answer">{kind === 'cube' ? row.verdict : row.move}</span>
             </span>
         {/each}

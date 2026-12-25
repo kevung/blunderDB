@@ -5,12 +5,17 @@
  * command line is already open and closes itself on blur, so the panel must not take its caret.
  */
 import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
 import { must } from './helpers/must.js';
 
-const db = vi.hoisted(() => ({ LoadAnalysis: vi.fn(() => Promise.resolve(null)), LoadRollouts: vi.fn(() => Promise.resolve([])), SaveAnalysis: vi.fn(), SavePosition: vi.fn() }));
+const db = vi.hoisted(() => ({
+    LoadAnalysis: vi.fn(() => Promise.resolve(null)),
+    LoadRollouts: vi.fn(() => Promise.resolve([])),
+    SaveAnalysis: vi.fn(),
+    SavePosition: vi.fn()
+}));
 vi.mock('../../wailsjs/go/database/Database.js', () => db);
 
 const roll = vi.hoisted(() => ({ toggleRollout: vi.fn() }));
@@ -21,6 +26,8 @@ import { positionStore, emptyPosition, matchContextStore } from '../stores/posit
 import { trainingSessionStore } from '../stores/trainingTabStore.js';
 import { analysisChallengeStore, analysisMaskStore, toggleAnalysisChallenge, revealAnalysis } from '../stores/analysisChallengeStore.js';
 import { matchMoveOf } from './helpers/fixtures.js';
+import { analysisOfferStore } from '../services/analysisLauncher.js';
+import { databasePathStore } from '../stores/databaseStore.js';
 import AnalysisPanel from '../components/AnalysisPanel.svelte';
 
 /** @param {number} d1 @param {number} d2 */
@@ -286,5 +293,38 @@ describe('AnalysisPanel — the cube decision before the play on screen', () => 
         } finally {
             vi.unstubAllGlobals();
         }
+    });
+});
+
+describe('AnalysisPanel — a position without analysis', () => {
+    const GetPositionMatchMoves = vi.fn();
+    beforeEach(() => {
+        // The panel imports the binding on demand, past the module mock: answer below it.
+        GetPositionMatchMoves.mockReset().mockResolvedValue([]);
+        vi.stubGlobal('go', { database: { Database: { GetPositionMatchMoves } } });
+        databasePathStore.set('/tmp/a.db');
+        analysisStore.set(/** @type {any} */ ({ checkerAnalysis: { moves: [] } }));
+        positionStore.set(withDice(3, 1));
+    });
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+        analysisOfferStore.set(null);
+        databasePathStore.set('');
+    });
+
+    test('offers to analyse the match that plays it', async () => {
+        GetPositionMatchMoves.mockResolvedValueOnce([{ match_id: 4 }]);
+        const { getByTestId } = render(AnalysisPanel);
+        await waitFor(() => getByTestId('empty-extra'));
+        await fireEvent.click(getByTestId('empty-extra'));
+        expect(get(analysisOfferStore)?.reach).toEqual({ matches: [4] });
+    });
+
+    test('offers no match when none plays it', async () => {
+        const { queryByTestId } = render(AnalysisPanel);
+        await waitFor(() => expect(GetPositionMatchMoves).toHaveBeenCalledWith(7));
+        await tick();
+        expect(queryByTestId('empty-extra')).toBeNull();
     });
 });

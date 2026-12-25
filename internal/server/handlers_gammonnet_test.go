@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -139,6 +140,34 @@ func TestGammonNetAnalyzeMissingFillsOnlyTheGap(t *testing.T) {
 	}
 	if untouched.AnalysisEngineVersion != "XG" {
 		t.Fatalf("the already-analysed position was overwritten: engine = %q, want XG (untouched)", untouched.AnalysisEngineVersion)
+	}
+}
+
+// An id the library does not hold refuses the whole sweep, whatever is beside it.
+func TestGammonNetAnalyzeMissingNamesWhatIsAbsent(t *testing.T) {
+	ctx := context.Background()
+	srv, s := newGammonNetTestServer(t)
+	p := bearoffRacePosition()
+	position, err := s.Positions().Save(ctx, "t", &p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	match, err := s.Matches().Save(ctx, "t", &domain.Match{Player1Name: "Ann", Player2Name: "Bob", MatchLength: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for body, want := range map[string]string{
+		fmt.Sprintf(`{"matches":[%d,998,999]}`, match):  "matches 998, 999",
+		fmt.Sprintf(`{"positions":[%d,999]}`, position): "position 999",
+	} {
+		events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", body)
+		last := events[len(events)-1]
+		if last["event"] != "error" || !strings.Contains(fmt.Sprint(last), want) {
+			t.Errorf("%s: %v, want an error naming %s", body, last, want)
+		}
+	}
+	if _, err := s.Analyses().Load(ctx, "t", position); err == nil {
+		t.Error("the position beside the absent one was analysed")
 	}
 }
 

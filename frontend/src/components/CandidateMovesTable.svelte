@@ -180,7 +180,7 @@
                 >
                     <td>{row.label}</td>
                     {#each row.cells as cell, i (i)}
-                        <td>{cell}</td>
+                        <td title={row.engineTitle && i === row.cells.length - 1 ? row.engineTitle : undefined}>{cell}</td>
                     {/each}
                     {#if depthCol}
                         <td data-testid="row-depth">{depthText(row.move.analysisDepth)}</td>

@@ -406,6 +406,12 @@ export function cancelSearch() {
     setStatusBarMessage(tMsg(search.shown > 0 ? 'status.searchPartial' : 'status.searchCancelled', { n: search.shown }));
 }
 
+/** The status line a search gives back: not what an earlier one said of finding nothing. */
+function statusToRestore() {
+    const status = /** @type {any} */ (get(statusBarTextStore));
+    return ['status.noMatchingPositions', 'similar.none'].includes(status?.i18nKey) ? '' : status;
+}
+
 /** @type {Set<{ cancelled: boolean }>} Settlings in flight: Escape or a new search ends them all. */
 const settlings = new Set();
 
@@ -429,7 +435,7 @@ export async function settleList({ source, count, positionId }) {
     const settling = { cancelled: false };
     settlings.add(settling);
     if (activeSearch) endSearchUI();
-    else statusBeforeSearch = get(statusBarTextStore);
+    else statusBeforeSearch = statusToRestore();
     const search = {
         generation: searchGeneration,
         shown: positionsStore.isSource(source) ? get(positionsStore).length : 0,
@@ -571,7 +577,7 @@ export async function loadPositionsByFilters({
         await CancelSearch()?.catch?.(() => {});
         if (replaced()) return;
     } else {
-        statusBeforeSearch = get(statusBarTextStore);
+        statusBeforeSearch = statusToRestore();
     }
     const startedAt = Date.now();
     const search = {

@@ -47,8 +47,8 @@ import { positionsStore, matchContextStore } from '../stores/positionStore.js';
 import { refreshLibraryCounts } from '../stores/libraryCountsStore.js';
 import { libraryRereadStore } from '../stores/groupActivityStore.js';
 import StatusBar from '../components/StatusBar.svelte';
-import { activeModal, MODAL, statusBarTextStore, currentPositionIndexStore, showCommandInputStore, commandTextStore } from '../stores/uiStore.js';
-import { jobsStore } from '../stores/jobsStore.js';
+import { statusBarTextStore, currentPositionIndexStore, showCommandInputStore, commandTextStore } from '../stores/uiStore.js';
+import { jobsStore, jobsPanelOpenStore } from '../stores/jobsStore.js';
 import { commandHistoryStore } from '../stores/commandHistoryStore.js';
 import { LoadCommandHistory } from '../../wailsjs/go/database/Database.js';
 
@@ -222,7 +222,7 @@ describe('StatusBar — réactivité', () => {
     });
 
     test('puce Calculs : une seule, avec les comptes, et un clic ouvre le panneau', async () => {
-        const job = { yielded: false, kind: 'rollout', label: 'x', library: 0, priority: 'requested', done: 1, total: 4, position: 0, pausable: true, cancelable: true };
+        const job = { ended: 0, yielded: false, kind: 'rollout', label: 'x', library: 0, priority: 'requested', done: 1, total: 4, position: 0, pausable: true, cancelable: true };
         jobsStore.set([
             { ...job, id: 1, state: 'running' },
             { ...job, id: 2, state: 'waiting', position: 1 }
@@ -239,7 +239,13 @@ describe('StatusBar — réactivité', () => {
         await tick();
         expect(screen.getByTestId('jobs-chip-yielded')).toBeTruthy();
         await fireEvent.click(chip);
-        expect(get(activeModal)).toBe(MODAL.JOBS);
+        expect(get(jobsPanelOpenStore)).toBe(true);
+        await fireEvent.click(chip);
+        expect(get(jobsPanelOpenStore)).toBe(false);
+        // An analysis already looked at leaves a way back to its result.
+        jobsStore.set([{ ...job, id: 3, kind: 'analysis', state: 'done', ended: 1 }]);
+        await tick();
+        expect(screen.getByTestId('jobs-chip-last')).toBeTruthy();
         jobsStore.set([]);
         await tick();
         expect(screen.queryByTestId('jobs-chip')).toBeNull();

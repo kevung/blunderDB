@@ -36,10 +36,13 @@ const (
 	// PartRefusedMixed is the positions whose analyses mix engines
 	// (analyst.ReasonMixed).
 	PartRefusedMixed Part = "refused-mixed"
-	// PartRefusedOther is what no engine of this build evaluates: nothing to
-	// decide, or a refusal without a reason of its own.
+	// PartRefusedOther is what no engine of this build evaluates, a refusal
+	// without a reason of its own.
 	PartRefusedOther Part = "refused-other"
 	PartFailed       Part = "failed"
+	// PartNoMove is the rolls without a legal play: nothing to evaluate, and no
+	// refusal.
+	PartNoMove Part = "no-move"
 )
 
 // partOfReason is the part a refusal belongs to.
@@ -53,11 +56,13 @@ func partOfReason(r analyst.Reason) Part {
 		return PartRefusedRange
 	case analyst.ReasonMixed:
 		return PartRefusedMixed
+	case analyst.ReasonNoMove:
+		return PartNoMove
 	}
 	return PartRefusedOther
 }
 
-// Tally counts what a batch did. Refused is the sum of its five parts.
+// Tally counts what a batch did. Refused is the sum of its five reasons.
 type Tally struct {
 	Evaluated int `json:"evaluated"`
 	// Recourse is the part of Evaluated gammonNet answered for in the place of
@@ -73,6 +78,8 @@ type Tally struct {
 	RefusedMixed  int `json:"refusedMixed"`
 	RefusedOther  int `json:"refusedOther"`
 	Failed        int `json:"failed"`
+	// NoMove counts the rolls without a legal play, in none of the others.
+	NoMove int `json:"noMove"`
 	// FailedReason is what the last failure said, empty when there is none.
 	FailedReason string `json:"failedReason,omitempty"`
 }
@@ -170,7 +177,7 @@ func (r *Record) Tally() Tally {
 	defer r.mu.Unlock()
 	c := r.counts
 	t := Tally{
-		Evaluated: c[PartEvaluated], Recourse: len(r.recourse), Errors: len(r.errors), Failed: c[PartFailed],
+		Evaluated: c[PartEvaluated], Recourse: len(r.recourse), Errors: len(r.errors), Failed: c[PartFailed], NoMove: c[PartNoMove],
 		Refused:       c[PartRefusedBeaver] + c[PartRefusedTable] + c[PartRefusedRange] + c[PartRefusedMixed] + c[PartRefusedOther],
 		RefusedBeaver: c[PartRefusedBeaver], RefusedTable: c[PartRefusedTable],
 		RefusedRange: c[PartRefusedRange], RefusedMixed: c[PartRefusedMixed], RefusedOther: c[PartRefusedOther],
@@ -195,7 +202,7 @@ func (r *Record) IDs(part Part) []int64 {
 		}
 	default:
 		for id, p := range r.outcome {
-			if p == part || (part == PartRefused && p != PartFailed && p != PartEvaluated) {
+			if p == part || (part == PartRefused && p != PartFailed && p != PartEvaluated && p != PartNoMove) {
 				ids = append(ids, id)
 			}
 		}

@@ -15,6 +15,8 @@ type sweepProgress struct {
 	Evaluated int    `json:"evaluated"`
 	Refused   int    `json:"refused"`
 	Failed    int    `json:"failed"`
+	// NoMove is the rolls without a legal play.
+	NoMove int `json:"noMove"`
 }
 
 // sweepBoard keeps the latest sweepProgress per tenant. It is the only state
@@ -44,8 +46,10 @@ func (b *sweepBoard) get(scope string) (sweepProgress, bool) {
 // analysisQueueResp answers analyses.queueStatus.
 type analysisQueueResp struct {
 	// Positions is every position of the tenant; Analysed those with an
-	// analysis from any engine; Pending those without one (the work an
-	// analyzeMissing sweep would take).
+	// analysis from any engine; Pending those without one. Pending counts the
+	// rolls without a legal play too, which an analyzeMissing sweep passes over:
+	// it may stay above zero with nothing left to do. Leaving them out would
+	// decode every position without analysis at each poll.
 	Positions int `json:"positions"`
 	Analysed  int `json:"analysed"`
 	Pending   int `json:"pending"`

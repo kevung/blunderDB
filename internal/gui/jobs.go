@@ -117,6 +117,7 @@ func jobCode(k jobs.Kind) string {
 // stopRegisteredJobs cancels the tasks of group (0: every library) and waits
 // for them, until deadline.
 func (a *App) stopRegisteredJobs(deadline context.Context, group int, grace time.Duration) {
+	a.analyses.closing(group)
 	for _, late := range a.jobs.Stop(deadline, group) {
 		slog.Warn("a job writing the database did not stop within the grace period; going ahead",
 			"job", string(late.Kind), "id", late.ID, "grace", grace)
