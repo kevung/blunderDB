@@ -57,8 +57,11 @@ de celle du double pour XG et gnubg, une chance de gagner le match pour BGBlitz.
 - **À la synchronisation, une même évaluation garde la meilleure de ses deux copies**, que l'âge de
   celle qui arrive soit douteux ou prouvé. Même évaluation : mêmes moteur, chances et équités aux
   arrondis près, sous un même niveau ou deux noms d'un même niveau. Le choix se fait valeur par
-  valeur, coup par coup, juste avant l'écriture (`former.Settle`) :
+  valeur, juste avant l'écriture (`former.Settle`) :
   - niveau : « Book » < « XG Roller » < « XG Roller+ », « 100 » < « Rollout », « 12 » < « 3-ply » ;
+    décidé sur une source entière, tous ses coups, et jamais quand une des deux copies porte
+    l'évaluation sous les deux noms : deux niveaux d'XG donnent les mêmes chiffres à un coup
+    trivial, et les deux restent ;
   - équité sans videau du double : trace d'une version antérieure < déduite des chances < donnée par
     la source ;
   - erreur d'un coup : déduite des équités arrondies < mesurée avant l'arrondi, depuis le même
