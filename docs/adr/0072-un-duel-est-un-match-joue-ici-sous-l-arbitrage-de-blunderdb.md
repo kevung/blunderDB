@@ -86,8 +86,9 @@ import ne fournit complètement : la durée de chaque décision.
     n'en suspend aucun autre. Un geste sur un Duel en suspens l'ouvre dans la même écriture.
     Ouvert, ses horloges courent jusqu'à ce qu'on le suspende, même si le processus qui
     le tenait s'arrête ou plante : ce temps compte (ADR-0073 règle 1).
-    Chaque Duel a son verrou, et le calcul d'un Bot ne retient que son propre Duel ; entre
-    deux processus, la révision du brouillon arbitre. « Un seul au plateau » est un choix de
+    Chaque Duel a son verrou, que le calcul d'un Bot ne retient pas : pendant qu'il
+    réfléchit, le Duel se suspend, s'arrête ou s'abandonne, ce qui l'interrompt sans rien
+    écrire. Dans un processus comme entre deux, la révision du brouillon arbitre. « Un seul au plateau » est un choix de
     l'interface du bureau, qui suspend le Duel qu'elle quitte, non une règle de l'Arbitre.
     Terminé, il devient un Match —
     c'est le défaut, réglé à la création ; sinon le brouillon est jeté. **Un match en points

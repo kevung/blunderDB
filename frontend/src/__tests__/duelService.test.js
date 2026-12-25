@@ -15,6 +15,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     FlagDuel: vi.fn(),
     StopDuel: vi.fn(() => Promise.resolve(null)),
     ForfeitDuel: vi.fn(() => Promise.resolve(null)),
+    InterruptDuel: vi.fn(() => Promise.resolve()),
     ListDuels: vi.fn(() => Promise.resolve([])),
     DuelOffer: vi.fn(),
     HoldLibrary: vi.fn(() => Promise.resolve(1)),
@@ -25,13 +26,14 @@ vi.mock('../../wailsjs/go/main/Config.js', () => ({ GetAnalysisSettings: vi.fn()
 vi.mock('../services/confirmService.js', async (importOriginal) => ({ ...(await importOriginal()), confirmAction: vi.fn() }));
 vi.mock('../services/modeMachine.js', () => ({ enterDuelMode: vi.fn(() => Promise.resolve()), exitDuelMode: vi.fn(() => Promise.resolve()) }));
 
-import { CreateDuel, OpenDuel, HoldLibrary, StopDuel, ForfeitDuel } from '../../wailsjs/go/database/Database.js';
+import { CreateDuel, OpenDuel, HoldLibrary, StopDuel, ForfeitDuel, PlayDuel, SuspendDuel, InterruptDuel } from '../../wailsjs/go/database/Database.js';
 import { confirmAction } from '../services/confirmService.js';
-import { duelStore } from '../stores/duelStore.js';
+import { holdingSwitch } from '../stores/groupActivityStore.js';
+import { duelStore, duelPendingStore } from '../stores/duelStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { statusBarTextStore, pipcountVisibleStore, showPipcountStore, duelPipcountHiddenStore } from '../stores/uiStore.js';
 import { togglePipcount } from '../services/tabToggles.js';
-import { startDuel, resumeDuel, suspendDuel, confirmForfeitDuel, confirmCancelDuel } from '../services/duelService.js';
+import { startDuel, resumeDuel, suspendDuel, decide, confirmForfeitDuel, confirmCancelDuel } from '../services/duelService.js';
 import { normalizeForm, DEFAULT_FORM } from '../services/duel.js';
 
 beforeEach(() => {
@@ -125,6 +127,58 @@ describe('ending a Duel', () => {
         vi.mocked(confirmAction).mockResolvedValue(true);
         await confirmCancelDuel();
         expect(StopDuel).toHaveBeenCalledWith(4, 7, false);
+    });
+});
+
+describe('while the Bot thinks', () => {
+    /** The player's decision, unanswered: the Bot has it. */
+    async function thinking() {
+        databasePathStore.set('/tmp/lib.db');
+        open(5, [{ kind: 'external' }, { kind: 'bot' }]);
+        /** @type {{answer: (v: any) => void, refuse: (e: any) => void}} */
+        const bot = { answer: () => {}, refuse: () => {} };
+        vi.mocked(PlayDuel).mockReturnValueOnce(/** @type {any} */ (new Promise((answer, refuse) => Object.assign(bot, { answer, refuse }))));
+        const played = decide('roll');
+        await vi.waitFor(() => expect(PlayDuel).toHaveBeenCalledTimes(1));
+        return { bot, played };
+    }
+
+    test('forfeiting goes through, and the decision given up says nothing', async () => {
+        const { bot, played } = await thinking();
+        vi.mocked(confirmAction).mockResolvedValue(true);
+        await confirmForfeitDuel();
+        expect(ForfeitDuel).toHaveBeenCalledWith(4, 7, 0);
+        bot.refuse('duel not found');
+        await played;
+        expect(said()).toBe('');
+        expect(get(duelPendingStore)).toBe(false);
+    });
+
+    test('suspending goes through, and a late answer does not bring the Duel back', async () => {
+        const { bot, played } = await thinking();
+        await suspendDuel();
+        expect(SuspendDuel).toHaveBeenCalledWith(4);
+        bot.answer({ state: { ...pipState, awaiting: null }, sheet: { actions: [] } });
+        await played;
+        expect(get(duelStore)).toBeNull();
+    });
+
+    test('another decision still waits', async () => {
+        const { bot, played } = await thinking();
+        await decide('roll');
+        expect(PlayDuel).toHaveBeenCalledTimes(1);
+        expect(said()?.i18nKey).toBe('duel.busy');
+        bot.answer(null);
+        await played;
+    });
+
+    test('a change of library interrupts the Bot instead of waiting for it', async () => {
+        const { bot, played } = await thinking();
+        vi.mocked(InterruptDuel).mockImplementationOnce(() => Promise.resolve(bot.answer(null)));
+        expect(await holdingSwitch(() => Promise.resolve('switched'))).toBe('switched');
+        await played;
+        await holdingSwitch(() => Promise.resolve(true));
+        expect(InterruptDuel).toHaveBeenCalledTimes(1);
     });
 });
 

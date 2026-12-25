@@ -37,6 +37,8 @@ var ErrDuelNeedsLibrary = errors.New("no database is open: a Duel is recorded on
 
 var errNoLibrary = errors.New("no database is currently open")
 
+var errDuelLibraryLeft = errors.New("the database was closed or replaced while the Bot was thinking: nothing was played")
+
 var errLibrarySwitching = errors.New("a database is being opened: play once it is")
 
 // duelService returns the Arbiter over store, made on first use. Caller holds
@@ -72,14 +74,15 @@ func (d *Database) duelScratchStore(create bool) duel.Store {
 }
 
 // withDuels runs fn under the READ lock: the Service has its own lock and the
-// store its own transactions, and a Play waits for the Bot's move — the
-// library must stay readable meanwhile. The read lock still keeps the library
-// from being closed or replaced, and excludes the legacy wrapper's writers.
+// store its own transactions. The read lock keeps the library from being closed
+// or replaced, and excludes the legacy wrapper's writers, while the store is
+// used; a gesture made under fn's ctx lets go of it while the Bot thinks, which
+// may last seconds, and is refused if the library changed meanwhile.
 //
 // With no library open, fn runs on the in-memory scratch store, made only by
 // a gesture that creates a Duel (create); scratch tells fn so, since nothing
 // played there is ever written.
-func (d *Database) withDuels(create bool, fn func(svc *duel.Service, scratch bool) error) error {
+func (d *Database) withDuels(create bool, fn func(ctx context.Context, svc *duel.Service, scratch bool) error) error {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 	// Between forgetDuels and the library coming in, d.db is still nil: a
@@ -105,15 +108,31 @@ func (d *Database) withDuels(create bool, fn func(svc *duel.Service, scratch boo
 	}
 	svc := d.duelService(store)
 	d.duelMu.Unlock()
-	return fn(svc, scratch)
+	gen := d.generation
+	ctx := duel.WithOutside(context.Background(), func(compute func() error) error {
+		if err := d.outsideLibrary(compute); err != nil {
+			return err
+		}
+		if d.generation != gen {
+			return errDuelLibraryLeft
+		}
+		return nil
+	})
+	return fn(ctx, svc, scratch)
+}
+
+// outsideLibrary runs compute without the read lock its caller holds.
+func (d *Database) outsideLibrary(compute func() error) error {
+	d.mu.RUnlock()
+	defer d.mu.RLock()
+	return compute()
 }
 
 // duelState runs a gesture that hands back a Duel. A gesture refused because
 // the draft moved is answered with the Duel as it stands, flagged.
 func (d *Database) duelState(id int64, create bool, fn func(context.Context, *duel.Service, bool) (*duel.State, error)) (*DuelState, error) {
 	var st *duel.State
-	ctx := context.Background()
-	err := d.withDuels(create, func(svc *duel.Service, scratch bool) (err error) {
+	err := d.withDuels(create, func(ctx context.Context, svc *duel.Service, scratch bool) (err error) {
 		st, err = fn(ctx, svc, scratch)
 		if errors.Is(err, storage.ErrConflict) {
 			if fresh, ferr := svc.Get(ctx, "", id); ferr == nil {
@@ -142,8 +161,8 @@ func (d *Database) DuelOffer() DuelOffer {
 // ListDuels returns the Duels in suspense, most recently played first.
 func (d *Database) ListDuels() ([]duel.Summary, error) {
 	var out []duel.Summary
-	err := d.withDuels(false, func(svc *duel.Service, _ bool) (err error) {
-		out, err = svc.List(context.Background(), "")
+	err := d.withDuels(false, func(ctx context.Context, svc *duel.Service, _ bool) (err error) {
+		out, err = svc.List(ctx, "")
 		return err
 	})
 	return out, err
@@ -182,6 +201,18 @@ func (d *Database) OpenDuel(id int64) (*DuelState, error) {
 	})
 }
 
+// InterruptDuel gives up the answer the Bot is computing, if any: the gesture
+// that waits for it is answered with the draft as it stood. The webview calls
+// it before a change of library, which its gestures hold off (HoldLibrary).
+func (d *Database) InterruptDuel() {
+	d.duelMu.Lock()
+	svc := d.duelSvc
+	d.duelMu.Unlock()
+	if svc != nil {
+		svc.Interrupt()
+	}
+}
+
 // takeBoard puts st at the board and the Duel it replaces in suspense. The
 // Arbiter lets several Duels be open at once; the desktop shows one, and the
 // clocks of the one it left stand still. A Duel ended meanwhile has nothing
@@ -212,13 +243,13 @@ func (d *Database) takeBoard(ctx context.Context, svc *duel.Service, st *duel.St
 
 // SuspendDuel puts the Duel in suspense, its clocks stopped.
 func (d *Database) SuspendDuel(id int64) error {
-	return d.withDuels(false, func(svc *duel.Service, _ bool) error {
+	return d.withDuels(false, func(ctx context.Context, svc *duel.Service, _ bool) error {
 		d.duelMu.Lock()
 		if d.duelBoard == id {
 			d.duelBoard = 0
 		}
 		d.duelMu.Unlock()
-		return svc.Suspend(context.Background(), "", id, 0)
+		return svc.Suspend(ctx, "", id, 0)
 	})
 }
 
@@ -290,7 +321,11 @@ func (d *Database) forgetDuels() {
 	d.duelBoard = 0
 	d.duelScratch = nil
 	d.duelMu.Unlock()
-	if svc == nil || board == 0 {
+	if svc == nil {
+		return
+	}
+	svc.Interrupt()
+	if board == 0 {
 		return
 	}
 	d.mu.RLock()

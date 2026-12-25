@@ -413,6 +413,53 @@ func TestBotsPlayWholeDuels(t *testing.T) {
 	}
 }
 
+// TestBotStopsWhileItFillsATable: the exact bear-off table of a score takes
+// seconds the first time it is met. Given up there, the Bot stops at once, and
+// what it left behind changes none of its answers.
+func TestBotStopsWhileItFillsATable(t *testing.T) {
+	if testing.Short() || raceEnabled {
+		t.Skip("fills an exact table")
+	}
+	pos := domain.Position{PlayerOnRoll: domain.Black, DecisionType: domain.CubeAction, Score: [2]int{11, 13}, Cube: domain.Cube{Owner: domain.None}}
+	for i := range pos.Board.Points {
+		pos.Board.Points[i].Color = domain.None
+	}
+	// The farthest six checkers a side reach the whole table.
+	pos.Board.Points[6] = domain.Point{Checkers: 6, Color: domain.Black}
+	pos.Board.Points[19] = domain.Point{Checkers: 6, Color: domain.White}
+	pos.Board.Bearoff = [2]int{9, 9}
+	d := Decision{Side: domain.Black, Kind: DecideCube, Position: pos}
+	bot, err := NewBot("2-ply")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var givenUp time.Time
+	time.AfterFunc(100*time.Millisecond, func() { givenUp = time.Now(); cancel() })
+	if p, ok, err := bot.Decide(ctx, d); ok || !(analyst.IsCanceled(err) || errors.Is(err, context.Canceled)) {
+		t.Fatalf("Decide = %+v, %v, %v; want a cancellation while the table is filled", p, ok, err)
+	}
+	if late := time.Since(givenUp); late > 2*time.Second {
+		t.Fatalf("the Bot stopped %v after it was given up", late)
+	} else {
+		t.Logf("stopped after %v", late)
+	}
+	start := time.Now()
+	after, ok, err := bot.Decide(t.Context(), d)
+	if err != nil || !ok {
+		t.Fatalf("after a cancellation: %+v, %v, %v", after, ok, err)
+	}
+	t.Logf("the whole answer took %v", time.Since(start))
+	fresh, err := NewBot("2-ply")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want, _, err := fresh.Decide(t.Context(), d); err != nil || after.Kind != want.Kind {
+		t.Fatalf("after a cancellation the Bot plays %s, a fresh one %s (%v)", after.Kind, want.Kind, err)
+	}
+}
+
 // TestBotAnswersAtEveryScore: no score a match the Arbiter accepts can reach is
 // refused by the engine, which would leave the Duel stuck.
 func TestBotAnswersAtEveryScore(t *testing.T) {
