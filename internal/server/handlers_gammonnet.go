@@ -325,7 +325,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		} else {
 			record.Note(res.pos.ID, oc, res.reason)
 		}
-		if oc == batch.Evaluated && analyst.OnBuiltInMET(eng, &res.pos, met) {
+		if oc == batch.Evaluated && analyst.OnBuiltInMET(eng.Identity(), &res.pos, met) {
 			record.NoteBuiltInMET(res.pos.ID)
 		}
 		// Monotone over positions PROCESSED, refused and failed included: a
@@ -338,7 +338,9 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 
 	// The final event, however the sweep ends: what was done, the refusals by
 	// reason, and the positions evaluated where a decision played is an Error.
-	// "recourse" is always 0, no engine standing in for another. "builtInMet"
+	// "recourse", "refusedBeaver" and "refusedTable" are 0, kept for the clients
+	// that read them: no engine stands in for another, nor refuses a beaver or a
+	// table. "builtInMet"
 	// counts batch.PartBuiltInMET, and "builtInMetNotice" says what follows.
 	tally := func(event string) map[string]any {
 		// Of a sweep cancelled too: what it wrote is there to be read.
@@ -353,7 +355,7 @@ func (s *Server) runAnalysisSweep(w http.ResponseWriter, r *http.Request, settin
 		out := map[string]any{
 			"errors": len(found), "errorIds": found,
 			"event": event, "done": done, "total": total, "evaluated": evaluated, "recourse": 0, "builtInMet": counts.BuiltInMET,
-			"refused": refused, "refusedBeaver": refusals.RefusedBeaver, "refusedTable": refusals.RefusedTable,
+			"refused": refused, "refusedBeaver": 0, "refusedTable": 0,
 			"refusedRange": refusals.RefusedRange, "refusedMixed": counts.RefusedMixed,
 			"failed": failed, "failedReason": counts.FailedReason, "noMove": noMove,
 		}

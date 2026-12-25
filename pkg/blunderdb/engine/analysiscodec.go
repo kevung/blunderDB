@@ -548,8 +548,8 @@ func ComputeIsCloseCube(dca *domain.DoublingCubeAnalysis, playedCubeAction strin
 const LegalPlaysUnknown = -1
 
 // legalPlayCounter is the move generator CountLegalPlays delegates to. It
-// lives in gammonnet, which imports this package, so it is registered from
-// there (gammonnet's init) rather than imported: every binary links gammonnet.
+// lives in board, which imports this package, so it is registered from there
+// (board's init) rather than imported: every binary links board.
 var legalPlayCounter atomic.Pointer[func(*domain.Position) int]
 
 // RegisterLegalPlayCounter installs the move generator behind CountLegalPlays.
@@ -560,7 +560,7 @@ func RegisterLegalPlayCounter(f func(*domain.Position) int) {
 // CountLegalPlays returns how many distinct legal checker plays the player on
 // roll has in p, LegalPlaysUnknown when it cannot be told: no dice, an
 // unreadable board, or no generator registered (a program not linking
-// gammonnet).
+// board).
 func CountLegalPlays(p *domain.Position) int {
 	f := legalPlayCounter.Load()
 	if f == nil || p == nil {

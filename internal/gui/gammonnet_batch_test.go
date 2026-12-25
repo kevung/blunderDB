@@ -13,7 +13,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/jobs"
 )
 
@@ -104,8 +103,8 @@ func TestStartEngineBatchNoopWithoutDatabase(t *testing.T) {
 }
 
 // parkedBatch starts, in the group on screen, a batch whose searches yield
-// like the real one's (a token held with HoldBackground, a searcher bound to
-// the batch's context that YieldsTo the process budget), opens a visible
+// like the real one's (a token held with HoldBackground, an evaluator bound to
+// the batch's context that yields to the process budget), opens a visible
 // computation once it searches, and returns when the batch is parked behind
 // it. ended closes once the batch's run has returned, its goroutine gone.
 func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func() bool) {
@@ -117,14 +116,14 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 	cores := cores.Process()
 	searching := make(chan struct{})
 	done := make(chan struct{})
-	runBatch(a, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	runBatch(a, analyst.Settings{Engine: "Grebe", Level: "Smart"}, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		defer close(done)
-		s, err := gammonnet.NewBatchSearcher(2, 0)
+		smart := analyst.Settings{Engine: "Grebe", Level: "Smart"}
+		ev, err := smart.NewEvaluator(analyst.Budget{Yields: true})
 		if err != nil {
 			return database.GammonNetBatchSummary{}, err
 		}
-		defer s.BindContext(ctx)()
-		s.YieldsTo(cores)
+		defer ev.Bind(ctx)()
 		var once sync.Once
 		for {
 			release, err := cores.HoldBackground(ctx)
@@ -132,7 +131,7 @@ func parkedBatch(t *testing.T, a *App) (ended <-chan struct{}, endVisible func()
 				return database.GammonNetBatchSummary{}, err
 			}
 			once.Do(func() { close(searching) })
-			_, err = gammonnet.EvaluatePositionWith(s, pos, 2, 0, 0)
+			_, err = ev.Evaluate(pos, nil, smart)
 			release()
 			if err != nil {
 				return database.GammonNetBatchSummary{}, err
@@ -192,7 +191,7 @@ func TestStopGroupJobs_StopsABatchParkedBehindAVisibleComputation(t *testing.T) 
 func TestGammonNetBatch_RunsFromTheReturnOfStart(t *testing.T) {
 	a := memoryApp(t)
 	release := make(chan struct{})
-	runBatch(a, analyst.AtPly(2, 0, 0), jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
+	runBatch(a, analyst.Settings{Engine: "Grebe", Level: "Smart"}, jobs.GammonNetMissing, func(ctx context.Context, _ *database.Database, _ func(int, int)) (database.GammonNetBatchSummary, error) {
 		<-release
 		return database.GammonNetBatchSummary{}, nil
 	})

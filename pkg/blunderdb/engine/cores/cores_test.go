@@ -168,3 +168,23 @@ func TestCoresCancelledParkedUnwindsOnItsLentToken(t *testing.T) {
 		t.Fatalf("held %d, parked %d once every token is back", heldNow(c), parkedNow(c))
 	}
 }
+
+// A background Hold waiting under a claim ends with its context, and takes no token.
+func TestCoresCancelledBackgroundHoldTakesNothing(t *testing.T) {
+	c := New(1)
+	end := c.Claim()
+	defer end()
+	ctx, cancel := context.WithCancel(context.Background())
+	waiting := make(chan error, 1)
+	go func() {
+		_, err := c.HoldBackground(ctx)
+		waiting <- err
+	}()
+	cancel()
+	if err := <-waiting; err == nil {
+		t.Fatal("a background Hold under the claim outlived its context")
+	}
+	if c.InUse() != 0 {
+		t.Fatalf("in use %d", c.InUse())
+	}
+}

@@ -1,11 +1,8 @@
 // Package analyst is the seam an analysis engine is chosen through. Whatever
 // values a position to show it or to store it — the live panel, the analysis
 // batch, the CLI, the daemon — holds an Engine and never the package that
-// implements it, so a second engine is one more entry in the registry.
-//
-// What is built on gammonNet's own search stays on engine/gammonnet, though no
-// analysis is made with it any more: the Duel, the transcription and its
-// assistant. A rollout has its own seam, engine/rollout's player.
+// implements it, so a second engine is one more entry in the registry. A rollout
+// has its own seam, engine/rollout's player.
 package analyst
 
 import (
@@ -117,9 +114,6 @@ type Settings struct {
 // Resolve finds the engine and the level s names.
 func (s Settings) Resolve() (Engine, Level, error) {
 	e, ok := ByName(s.Engine)
-	if !ok {
-		e, ok = retiredNamed(s.Engine)
-	}
 	if !ok {
 		return nil, Level{}, unknownEngine(s.Engine)
 	}

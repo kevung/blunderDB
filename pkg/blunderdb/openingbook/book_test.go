@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
 func TestPositions_OpeningsAndRepliesResolveAndDiffer(t *testing.T) {
@@ -101,11 +101,11 @@ func TestDMPEquityIsGammonless(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		r, err := gammonnet.EvaluatePosition(pos, 0, 0, 0)
-		if err != nil || len(r.Moves) == 0 {
-			t.Fatalf("%s: %v (%d moves)", s, err, len(r.Moves))
+		r, err := analyst.Analyze(nil, pos, nil, analyst.Settings{Level: "Quick"})
+		if err != nil || r == nil || r.CheckerAnalysis == nil {
+			t.Fatalf("%s: %v", s, err)
 		}
-		return r.Moves
+		return r.CheckerAnalysis.Moves
 	}
 	for _, m := range eval(DMP) {
 		if m.PlayerGammonChance <= 0 {

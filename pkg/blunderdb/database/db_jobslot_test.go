@@ -150,7 +150,7 @@ func TestAcquireJob_RefusalNamesTheHolder(t *testing.T) {
 	}
 }
 
-// startQueuedBatch runs AnalyzeMissingWithGammonNet under a queued ctx while
+// startQueuedBatch runs AnalyzeMissing under a queued ctx while
 // a stored rollout holds the library, and returns once the batch waits.
 func startQueuedBatch(t *testing.T, d *Database, ctx context.Context) (releaseRollout func(), result <-chan error, summary *GammonNetBatchSummary) {
 	t.Helper()
@@ -166,7 +166,7 @@ func startQueuedBatch(t *testing.T, d *Database, ctx context.Context) (releaseRo
 	done := make(chan error, 1)
 	summary = new(GammonNetBatchSummary)
 	go func() {
-		s, err := d.AnalyzeMissingWithGammonNet(WaitForDatabase(ctx, func(job string) { waiting <- job }), 0, 0, 0, 1, nil, nil)
+		s, err := AnalyzeMissing(WaitForDatabase(ctx, func(job string) { waiting <- job }), d, grebeQuick, 1, nil, nil)
 		*summary = s
 		done <- err
 	}()

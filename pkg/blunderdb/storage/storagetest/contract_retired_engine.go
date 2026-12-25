@@ -8,8 +8,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -26,7 +26,7 @@ func testRetiredEngine(t *testing.T, s storage.Storage) {
 		ids [2]int64
 	}
 	library := map[string]match{}
-	for i, label := range []string{"XG", "gammonNet v1.2.1", gammonnet.EngineVersion, "", grebe, "Grebe old"} {
+	for i, label := range []string{"XG", "gammonNet v1.2.1", engine.GammonNetVersion, "", grebe, "Grebe old"} {
 		id, ids := besideFixtureAt(t, s, label, 2*i)
 		library[label] = match{id, ids}
 		defer func() {
@@ -52,14 +52,14 @@ func testRetiredEngine(t *testing.T, s storage.Storage) {
 		}
 	}
 
-	owner := map[string]string{"gammonNet v1.2.1": "gammonNet", gammonnet.EngineVersion: "gammonNet", "": "gammonNet", grebe: "Grebe", "Grebe old": "Grebe"}
+	owner := map[string]string{"gammonNet v1.2.1": "gammonNet", engine.GammonNetVersion: "gammonNet", "": "gammonNet", grebe: "Grebe", "Grebe old": "Grebe"}
 	rows := map[int64]*domain.PositionAnalysis{}
 	for label, m := range library {
 		for i, id := range m.ids {
 			a := load(id)
 			rows[id] = a
-			if want, ours := owner[label]; ours && analyst.Author(a).Identity().Name != want {
-				t.Errorf("%q, decision %d: by %s, want %s", label, i, analyst.Author(a).Identity().Name, want)
+			if want, ours := owner[label]; ours && analyst.Author(a).Name != want {
+				t.Errorf("%q, decision %d: by %s, want %s", label, i, analyst.Author(a).Name, want)
 			}
 			if want := label == "XG" || label == ""; analyst.IsImported(a) != want {
 				t.Errorf("%q, decision %d: imported %v", label, i, !want)
@@ -94,7 +94,7 @@ func testRetiredEngine(t *testing.T, s storage.Storage) {
 	if got := gather(batch.Stale, "Smart"); len(got) != 0 {
 		t.Errorf("stale once refreshed: %v", got)
 	}
-	for _, label := range []string{"XG", "gammonNet v1.2.1", gammonnet.EngineVersion, ""} {
+	for _, label := range []string{"XG", "gammonNet v1.2.1", engine.GammonNetVersion, ""} {
 		for _, id := range library[label].ids {
 			if got := load(id); !reflect.DeepEqual(got, rows[id]) {
 				t.Errorf("%q: the row reads %+v, was %+v", label, got, rows[id])
@@ -102,7 +102,7 @@ func testRetiredEngine(t *testing.T, s storage.Storage) {
 		}
 	}
 
-	for _, label := range []string{"gammonNet v1.2.1", gammonnet.EngineVersion} {
+	for _, label := range []string{"gammonNet v1.2.1", engine.GammonNetVersion} {
 		m := library[label]
 		before := besideState(t, s, m.id, m.ids)
 		save(rollouts.SaveValuedAnalysis, m)

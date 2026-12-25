@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 var updateTwoEngines = flag.Bool("update-two-engines", false, "rewrite testdata/two_engine_analysis.json")
@@ -41,7 +41,7 @@ func TestTwoEngineAnalysisFixture(t *testing.T) {
 		return v
 	}
 	for _, v := range []PositionAnalysis{
-		verdict(gammonnet.EngineVersion, "2-ply", []string{"24/23 13/9", "13/9 6/5", "13/8"}, []float64{0.004, -0.01, -0.03}),
+		verdict(engine.GammonNetVersion, "2-ply", []string{"24/23 13/9", "13/9 6/5", "13/8"}, []float64{0.004, -0.01, -0.03}),
 		verdict(analyst.GrebeIdentity.Version, "2-ply", []string{"24/23 13/9", "13/9 6/5"}, []float64{0.006, -0.002}),
 	} {
 		if got, err := d.SaveDisplayedEvaluation(id, v, 0); err != nil || got != EvaluationWritten {
@@ -58,7 +58,7 @@ func TestTwoEngineAnalysisFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	// By name: a new version of either engine is no change of shape.
-	labels := strings.NewReplacer(gammonnet.EngineVersion, gammonnet.Identity.Name, analyst.GrebeIdentity.Version, analyst.GrebeIdentity.Name)
+	labels := strings.NewReplacer(engine.GammonNetVersion, engine.GammonNet, analyst.GrebeIdentity.Version, analyst.GrebeIdentity.Name)
 	got = []byte(labels.Replace(string(got)) + "\n")
 	path := filepath.Join("testdata", "two_engine_analysis.json")
 	if *updateTwoEngines {

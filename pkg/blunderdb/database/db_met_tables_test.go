@@ -10,14 +10,16 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst/analysttest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 )
 
-// A batch values a match score with the library's current table and records
+// A batch of an engine that takes one values a match score with the library's current table and records
 // it; changing the current table rewrites nothing and turns the analysis
 // "MET différente". The gnubg copy of Kazaross-XG2 is the built-in table.
-func TestGammonNetBatchRecordsTheCurrentMET(t *testing.T) {
-	t.Parallel()
+func TestBatchRecordsTheCurrentMET(t *testing.T) {
+	fake := analysttest.Register(t, &analysttest.Fake{MET: true})
 	d := newBatchTestDB(t)
 
 	builtin, err := d.ImportMET("pkg/blunderdb/engine/testdata/met/Kazaross-XG2.xml")
@@ -48,8 +50,11 @@ func TestGammonNetBatchRecordsTheCurrentMET(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := d.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, 1, nil, nil); err != nil {
+	if _, err := AnalyzeMissing(context.Background(), d, analyst.Settings{Engine: analysttest.Name, Level: "Quick"}, 1, nil, nil); err != nil {
 		t.Fatal(err)
+	}
+	if !fake.GivenMET.Load() {
+		t.Error("the engine was not handed the library's table")
 	}
 	st, err := d.AnalysisMETStatus(matchID)
 	if err != nil {
@@ -98,9 +103,7 @@ func TestImportDatabaseCarriesTheMET(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := src.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, 1, nil, nil); err != nil {
-		t.Fatal(err)
-	}
+	fillWithGammonNet(t, src, "0-ply")
 	if err := src.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -169,9 +172,7 @@ func TestImportDatabaseRecomputesAForgedMETDigest(t *testing.T) {
 	if _, err := src.SavePosition(&pos); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := src.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, 1, nil, nil); err != nil {
-		t.Fatal(err)
-	}
+	fillWithGammonNet(t, src, "0-ply")
 	if err := src.Close(); err != nil {
 		t.Fatal(err)
 	}

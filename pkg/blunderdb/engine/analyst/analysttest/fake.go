@@ -21,14 +21,17 @@ const Name = "Fake"
 // Equity is the equity of everything the fake values.
 const Equity = 0.125
 
-// Fake is an engine as unlike gammonNet as the seam allows: levels are names,
+// Fake is an engine as unlike Grebe as the seam allows: levels are names,
 // stored under depth labels that are not those names, it has no pruning, no
-// beaver rule and a fixed match equity table, and it adds nothing for the live panel.
+// beaver rule and a fixed match equity table unless MET is set, and it adds
+// nothing for the live panel.
 type Fake struct {
 	// Version is the engine's version, "1" when empty.
 	Version string
 	// Refuse makes it decline every position.
 	Refuse bool
+	// MET makes it one that values a score with the library's table.
+	MET bool
 	// OnSearch, when set, runs at the start of every search.
 	OnSearch func()
 	// GivenMET is set when an evaluation is handed a match equity table,
@@ -54,7 +57,7 @@ func (f *Fake) Identity() engine.Identity {
 }
 
 // Capabilities implements analyst.Engine.
-func (f *Fake) Capabilities() analyst.Capabilities { return analyst.Capabilities{} }
+func (f *Fake) Capabilities() analyst.Capabilities { return analyst.Capabilities{MET: f.MET} }
 
 // Levels implements analyst.Engine.
 func (f *Fake) Levels() []analyst.Level {

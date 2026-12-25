@@ -8,7 +8,6 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cores"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // contactDecisions are the contact positions of Grebe's published answers, at
@@ -35,8 +34,7 @@ func onCores(b *testing.B, name string, f func(b *testing.B, cores *cores.Cores)
 }
 
 // BenchmarkDecision prices one decision, each on a cold cache, on one core and
-// on all of them, beside gammonNet's depths on the same positions with the
-// pruning the application sets.
+// on all of them.
 func BenchmarkDecision(b *testing.B) {
 	for _, kind := range []struct {
 		name string
@@ -47,7 +45,7 @@ func BenchmarkDecision(b *testing.B) {
 			if kind.cube && tier == Smart {
 				continue // Quick's decision
 			}
-			onCores(b, kind.name+"/grebe-"+tier.Name(), func(b *testing.B, cores *cores.Cores) {
+			onCores(b, kind.name+"/"+tier.Name(), func(b *testing.B, cores *cores.Cores) {
 				e := newTestEvaluator(b)
 				e.SetCores(cores, false)
 				for range b.N {
@@ -73,22 +71,6 @@ func BenchmarkDecision(b *testing.B) {
 				perDecision(b, len(positions))
 				b.ReportMetric(float64(len(positions)), "positions")
 				b.ReportMetric(float64(e.computed)/float64(b.N*len(positions)), "leaves/decision")
-			})
-		}
-		for ply := 0; ply <= 3; ply++ {
-			onCores(b, kind.name+"/gammonnet-"+gammonnet.DepthLabel(ply), func(b *testing.B, cores *cores.Cores) {
-				for range b.N {
-					for i := range positions {
-						s, err := gammonnet.NewBatchSearcher(ply, gammonnet.DefaultPruneK)
-						if err != nil {
-							b.Fatal(err)
-						}
-						if _, err := gammonnet.EvaluatePositionWith(s.WithCores(cores), positions[i], ply, gammonnet.DefaultPruneK, 0); err != nil {
-							b.Fatal(err)
-						}
-					}
-				}
-				perDecision(b, len(positions))
 			})
 		}
 	}

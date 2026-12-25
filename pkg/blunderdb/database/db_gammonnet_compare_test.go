@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
 
 // The comparison sweep looks at a position when ANY entry of its analysis was
@@ -14,7 +14,7 @@ import (
 func TestPositionsWithForeignAnalysis(t *testing.T) {
 	t.Parallel()
 	d := newTestDB(t)
-	ours := gammonnet.EngineLabelPrefix + "v1.0.0"
+	ours := engine.GammonNet + " v1.0.0"
 	checker := func(engines ...string) domain.PositionAnalysis {
 		a := domain.PositionAnalysis{AnalysisType: "CheckerMove", CheckerAnalysis: &domain.CheckerAnalysis{}}
 		for i, e := range engines {

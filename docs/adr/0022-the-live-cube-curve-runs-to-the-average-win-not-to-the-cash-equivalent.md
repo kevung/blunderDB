@@ -1,6 +1,6 @@
 # The live cube curve runs to the average win, not to the cash equivalent
 
-Status: accepted.
+Status: superseded by ADR-0133 (the engine is removed).
 See also: ADR-0011, ADR-0019
 
 ## Context

@@ -16,14 +16,13 @@ const grebeDigest = "94976a903173e2a90bf8432e5d09d14895d83f9827152b85c463bd10fbe
 // A stored rollout is reproduced from its Signature, so a rollout must print the
 // same bits as long as EngineVersion does.
 func TestGrebeRolloutsKeepTheirBits(t *testing.T) {
-	if got := rolloutDigest(t, Grebe, nil); got != grebeDigest {
+	if got := rolloutDigest(t); got != grebeDigest {
 		t.Fatalf("digest %s, want %s", got, grebeDigest)
 	}
 }
 
-// rolloutDigest is the digest of the rollouts below under settings naming engine,
-// played by it, or by former when it is given.
-func rolloutDigest(t *testing.T, engine string, former *gameEngine) string {
+// rolloutDigest is the digest of the rollouts below.
+func rolloutDigest(t *testing.T) string {
 	t.Helper()
 	s := Settings{Truncation: 4, MinGames: 36, MaxGames: 36, Ply: 0, Candidates: 2, Seed: DefaultSeed}
 	stop := Settings{Truncation: 3, MinGames: 36, MaxGames: 108, JSDLimit: 1, Ply: 0, Candidates: 3, Seed: 7}
@@ -45,8 +44,8 @@ func rolloutDigest(t *testing.T, engine string, former *gameEngine) string {
 		{"XGID=-B--A---------------a--b--:0:0:1:00:0:0:0:0:10", whole},
 		{"XGID=-B--A---------------a--b--:0:0:1:00:2:3:0:7:10", whole},
 	} {
-		c.s.Engine = engine
-		r, err := Run(context.Background(), decode(t, c.xgid), c.s, Options{NoBearoffTable: true, engine: former})
+		c.s.Engine = Grebe
+		r, err := Run(context.Background(), decode(t, c.xgid), c.s, Options{NoBearoffTable: true})
 		if err != nil {
 			t.Fatalf("%s: %v", c.xgid, err)
 		}

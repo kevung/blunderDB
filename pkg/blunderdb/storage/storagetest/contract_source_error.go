@@ -8,7 +8,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
@@ -37,7 +36,7 @@ func unevenAnalysis(label, depth, shallow string, shift float64) domain.Position
 // whichever path, and so do the statistics read from it.
 func testErrorOfAPlayIsTheFirstWrites(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
-	grebe, gammonNet := analyst.GrebeIdentity.Version, gammonnet.EngineVersion
+	grebe, gammonNet := analyst.GrebeIdentity.Version, engine.GammonNetVersion
 
 	type step func(t *testing.T, posID int64)
 	verdict := func(label, depth string, shift float64) step {

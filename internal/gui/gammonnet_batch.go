@@ -18,17 +18,17 @@ import (
 // The gammonNet batch (ADR-0013): the loops live on *database.Database, shared
 // with the CLI and daemon; this file is the GUI shell and its events:
 //
-//	gammonnet-batch:waiting   {job, ply, engine, level, group}
-//	gammonnet-batch:progress  {done, total, ply, engine, level, group, matches}
-//	gammonnet-batch:done      {evaluated, recourse, builtInMet, refused, refusedBeaver, refusedTable,
-//	                          refusedRange, failed, noMove, errors, engine, group, matches}
+//	gammonnet-batch:waiting   {job, engine, level, group}
+//	gammonnet-batch:progress  {done, total, engine, level, group, matches}
+//	gammonnet-batch:done      {evaluated, builtInMet, refused, refusedRange, failed,
+//	                          noMove, errors, engine, group, matches}
 //	gammonnet-batch:cancelled {group, matches}
 //	gammonnet-batch:error     {message, engine, group, matches}
 //
 //	analysis:rate             AnalysisRate, the speed a run has shown
 //
-// The events keep the name of the default engine whichever one runs: engine
-// and level say which, ply being 0 for an engine that has none.
+// The events keep gammonNet's name whichever engine runs: engine and level say
+// which.
 //
 // group is the library group the batch analyses: it runs on a handle borrowed
 // from that library (libraries.go), so it keeps analysing it when another
@@ -159,7 +159,6 @@ func (a *App) GammonNetBatchRunning() bool {
 // It returns the group and the task's id.
 func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 	settings := spec.settings
-	ply, _ := settings.Ply()
 	// libs.mu until the batch is registered: a group closed meanwhile finds
 	// it to stop.
 	a.libs.mu.Lock()
@@ -187,7 +186,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		// The status bar follows the batch running: one the user launched
 		// behind it waits in the task list alone.
 		if spec.replaces {
-			a.emitBatch("gammonnet-batch:waiting", map[string]any{"job": job, "ply": ply, "engine": settings.Engine, "level": settings.Level, "rollout": spec.rollout, "group": group})
+			a.emitBatch("gammonnet-batch:waiting", map[string]any{"job": job, "engine": settings.Engine, "level": settings.Level, "rollout": spec.rollout, "group": group})
 		}
 	}
 	ctx = database.WaitForDatabase(ctx, waiting)
@@ -253,7 +252,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 				d, t = before+d, before+t
 				done, total = d, t
 				task.Describe(d, t, run.detail())
-				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": d, "total": t, "ply": ply, "engine": settings.Engine, "level": settings.Level, "rollout": spec.rollout, "group": group, "matches": matches})
+				a.emitBatch("gammonnet-batch:progress", map[string]any{"done": d, "total": t, "engine": settings.Engine, "level": settings.Level, "rollout": spec.rollout, "group": group, "matches": matches})
 			})
 			stopRun()
 			if rate := run.pace.Speeds(); rate != nil {
@@ -298,10 +297,9 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		// away met them twice.
 		tally := run.record.Tally()
 		a.emitBatch("gammonnet-batch:done", map[string]any{
-			"evaluated": summary.Evaluated,
-			"recourse":  0, "builtInMet": tally.BuiltInMET,
-			"refused": tally.Refused, "refusedBeaver": summary.RefusedBeaver,
-			"refusedTable": summary.RefusedTable, "refusedRange": summary.RefusedRange,
+			"evaluated":  summary.Evaluated,
+			"builtInMet": tally.BuiltInMET,
+			"refused":    tally.Refused, "refusedRange": summary.RefusedRange,
 			"failed":  tally.Failed,
 			"noMove":  tally.NoMove,
 			"errors":  tally.Errors,

@@ -141,3 +141,58 @@ func TestTilesAreGammonnets(t *testing.T) {
 		n = 0
 	}
 }
+
+// Claims opened and closed through a forked background search park it again and
+// again, and move no bit of its answer.
+func TestRepeatedClaimsKeepEveryBit(t *testing.T) {
+	xgid := parallelPositions[1]
+	want, err := decided(newTestEvaluator(t), xgid, t)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := cores.New(3)
+	release, err := c.HoldBackground(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := newTestEvaluator(t)
+	e.SetCores(c, true)
+	e.SetCheckpoint(func() error { return c.Yield(nil) })
+	type answer struct {
+		got string
+		err error
+	}
+	done := make(chan answer, 1)
+	go func() {
+		got, err := decided(e, xgid, t)
+		release()
+		done <- answer{got, err}
+	}()
+	parks := 0
+	for {
+		end := c.Claim()
+		// Parked, or finished before it met the claim.
+		for {
+			if _, parked, _ := c.Counts(); parked > 0 {
+				parks++
+				break
+			}
+			select {
+			case a := <-done:
+				end()
+				if a.err != nil || a.got != want {
+					t.Errorf("%s (%v), want %s", a.got, a.err, want)
+				}
+				if parks < 2 {
+					t.Errorf("parked %d times: the claims reached nothing", parks)
+				}
+				if c.InUse() != 0 {
+					t.Errorf("%d tokens kept", c.InUse())
+				}
+				return
+			case <-c.Changed():
+			}
+		}
+		end()
+	}
+}

@@ -131,38 +131,9 @@ func ErrorsAmong(ctx context.Context, d *Database, ids []int64) ([]int64, error)
 	return batch.ErrorsAmong(ctx, st, "", ids)
 }
 
-// AnalyzeMissing writes the analysis settings asks for on every position that
-// has none, over jobs goroutines (<= 0 means NumCPU). Each goroutine holds a
-// token of the process budget while it searches, and its evaluator forks only
-// into tokens left free: a batch as wide as the machine runs serial searches,
-// its tail and a short match spread over the idle cores, and nothing stacked
-// oversubscribes them.
-//
-// ctx is checked before each position and interrupts the search in flight
-// (analyst.Evaluator.Bind), so cancelling a deep batch returns at once; the
-// interrupted positions are left unwritten. Each goroutine calls yield before
-// each position, which blocks while the caller gives priority elsewhere; the
-// batch thus yields within at most jobs positions.
-func AnalyzeMissing(ctx context.Context, d *Database, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	return Analyze(ctx, d, AnalysisRun{Settings: settings, Jobs: jobs, Yield: yield, Progress: onProgress})
-}
-
-// AnalyzeMissingWithGammonNet is AnalyzeMissing by gammonNet at ply plies, which
-// no mode offers: gammonNet's own tests run it.
-func (d *Database) AnalyzeMissingWithGammonNet(ctx context.Context, ply, pruneK, candidates, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	return AnalyzeMissing(ctx, d, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
-}
-
 // StaleAnalysisIDs is batch.StaleAnalysisIDs on the open library.
 func StaleAnalysisIDs(d *Database, settings analyst.Settings) ([]int64, error) {
 	return GatherAnalysis(context.Background(), d, batch.Scope{Cover: batch.Stale}, settings)
-}
-
-// CountPositionsWithStaleGammonNet is how many positions
-// AnalyzeStaleGammonNet would re-run at ply.
-func (d *Database) CountPositionsWithStaleGammonNet(ply int) (int, error) {
-	ids, err := StaleAnalysisIDs(d, analyst.AtPly(ply, 0, 0))
-	return len(ids), err
 }
 
 // StaleEngineIDs lists the positions whose analysis by an engine is outdated at
@@ -175,21 +146,6 @@ func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
 		return nil, err
 	}
 	return StaleAnalysisIDs(d, settings)
-}
-
-// AnalyzeStale re-runs the engine of settings on every position it wrote at
-// another version or another depth than the level writes: an older engine can
-// be silently wrong at a match score (ADR-0016). A row an imported analysis
-// stands on is never touched, and another engine's entries stay. Same contract as
-// AnalyzeMissing; a separate pass so ADR-0013 is never read as licensing a
-// general re-analysis switch.
-func AnalyzeStale(ctx context.Context, d *Database, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	return Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Cover: batch.Stale}, Settings: settings, Jobs: jobs, Yield: yield, Progress: onProgress})
-}
-
-// AnalyzeStaleGammonNet is AnalyzeStale at ply plies.
-func (d *Database) AnalyzeStaleGammonNet(ctx context.Context, ply, pruneK, candidates, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	return AnalyzeStale(ctx, d, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
 }
 
 // GammonNetBatchSummary is a batch's outcome: Evaluated got a new analysis,
@@ -426,7 +382,7 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 			}
 		}
 
-		onBuiltIn := outcome == batch.Evaluated && analyst.OnBuiltInMET(eng, positionsByID[res.id], met)
+		onBuiltIn := outcome == batch.Evaluated && analyst.OnBuiltInMET(eng.Identity(), positionsByID[res.id], met)
 		switch outcome {
 		case batch.Evaluated:
 			summary.Evaluated++
@@ -497,17 +453,4 @@ func (d *Database) CountMatchPositionsToAnalyze(matchID int64) (int, error) {
 	defer d.mu.RUnlock()
 	ids, err := batch.UnanalysedInMatch(context.Background(), d.store, "", matchID)
 	return len(ids), err
-}
-
-// AnalyzeMatch is AnalyzeMissing scoped to one match (ADR-0045 §8), same
-// contract, so a corrected transcription analyses only what changed. A position
-// shared with another match is analysed all the same. A match id of 0 is an
-// error (batch.Scope.Validate), never the whole library.
-func AnalyzeMatch(ctx context.Context, d *Database, matchID int64, settings analyst.Settings, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	return Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Matches: []int64{matchID}}, Settings: settings, Jobs: jobs, Yield: yield, Progress: onProgress})
-}
-
-// AnalyzeMatchWithGammonNet is AnalyzeMatch at ply plies.
-func (d *Database) AnalyzeMatchWithGammonNet(ctx context.Context, matchID int64, ply, pruneK, candidates, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
-	return AnalyzeMatch(ctx, d, matchID, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
 }

@@ -371,7 +371,7 @@ func unheard(ctx context.Context, st storage.Storage, tenant string, eng analyst
 	if err != nil {
 		return nil, nil, err
 	}
-	metID, _ := analyst.Table(eng, current, nil)
+	metID, _ := analyst.Table(eng.Identity(), current, nil)
 	ids, err = sameTable(ctx, st, tenant, ids, led, metID)
 	return ids, mixed, err
 }

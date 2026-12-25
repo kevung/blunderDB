@@ -9,8 +9,8 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
@@ -19,7 +19,7 @@ import (
 // answerer on roll: evaluated as it stands, that is the answerer's redouble.
 // The batch must score it as the reply to the doubler's cube decision — the
 // same error, and the same MWC loss, as a direct analysis of that decision.
-func TestAnalyzeMissingWithGammonNetScoresTakesAndPassesAsReplies(t *testing.T) {
+func TestAnalyzeMissingScoresTakesAndPassesAsReplies(t *testing.T) {
 	t.Parallel()
 	d := newBatchTestDB(t)
 
@@ -35,8 +35,8 @@ func TestAnalyzeMissingWithGammonNetScoresTakesAndPassesAsReplies(t *testing.T) 
 	if err != nil {
 		t.Fatalf("MaterializeTranscription: %v", err)
 	}
-	if _, err := d.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, 0, nil, nil); err != nil {
-		t.Fatalf("AnalyzeMissingWithGammonNet: %v", err)
+	if _, err := AnalyzeMissing(context.Background(), d, grebeQuick, 0, nil, nil); err != nil {
+		t.Fatalf("AnalyzeMissing: %v", err)
 	}
 
 	type moveRow struct {
@@ -84,7 +84,7 @@ func TestAnalyzeMissingWithGammonNetScoresTakesAndPassesAsReplies(t *testing.T) 
 		if doubler.ID != moves[i-1].positionID {
 			doubler, answer = answer, doubler
 		}
-		if !gammonnet.IsResponsePosition(&answer) {
+		if !domain.IsResponsePosition(&answer) {
 			t.Fatalf("move %d (%s): stored with cube %+v, want the turned cube held by no one", i, mv.action, answer.Cube)
 		}
 		// Positions are stored with the player on roll as 0.
@@ -94,11 +94,11 @@ func TestAnalyzeMissingWithGammonNetScoresTakesAndPassesAsReplies(t *testing.T) 
 			t.Fatalf("move %d: the rebuilt doubler position differs from the double's", i)
 		}
 
-		direct, err := gammonnet.EvaluatePositionWithMET(nil, doubler, nil, 0, 0, 0)
-		if err != nil || direct.Cube == nil {
+		direct, err := analyst.Analyze(nil, doubler, nil, grebeQuick)
+		if err != nil || direct == nil || direct.DoublingCubeAnalysis == nil {
 			t.Fatalf("direct evaluation of the double: %v", err)
 		}
-		want, ok := engine.CubeActionError(direct.Cube, mv.action)
+		want, ok := engine.CubeActionError(direct.DoublingCubeAnalysis, mv.action)
 		if !ok {
 			t.Fatalf("CubeActionError(%q) not ok", mv.action)
 		}

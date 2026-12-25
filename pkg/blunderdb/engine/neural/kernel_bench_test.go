@@ -26,7 +26,7 @@ func BenchmarkEvaluateBatchKernelPartial(b *testing.B) {
 }
 
 func benchmarkBatchKernel(b *testing.B, n int) {
-	ev := NewEvaluator(loadShipped(b, shippedWeights[0]))
+	ev := NewEvaluator(shipped(b))
 
 	// EvalBatchWidth positions that differ, so no two share an encoding, and
 	// the sparse first layer sees a realistic union of non-zero features.
@@ -63,7 +63,7 @@ func benchmarkBatchKernel(b *testing.B, n int) {
 // Siblings union to ~32 non-zero features of 196, unrelated boards to 64, so
 // the first-layer shortcut is worth about twice as much here.
 func BenchmarkEvaluateBatchKernelSiblings(b *testing.B) {
-	ev := NewEvaluator(loadShipped(b, shippedWeights[0]))
+	ev := NewEvaluator(shipped(b))
 	feats := siblingBatch(b)
 
 	var probs [EvalBatchWidth][NumOutputs]float32

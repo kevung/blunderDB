@@ -858,8 +858,6 @@ export namespace database {
 	    Failed: number;
 	    NoMove: number;
 	    builtInMet?: number;
-	    refusedBeaver?: number;
-	    refusedTable?: number;
 	    refusedRange?: number;
 	
 	    static createFrom(source: any = {}) {
@@ -873,8 +871,6 @@ export namespace database {
 	        this.Failed = source["Failed"];
 	        this.NoMove = source["NoMove"];
 	        this.builtInMet = source["builtInMet"];
-	        this.refusedBeaver = source["refusedBeaver"];
-	        this.refusedTable = source["refusedTable"];
 	        this.refusedRange = source["refusedRange"];
 	    }
 	}
@@ -5218,12 +5214,9 @@ export namespace gui {
 	    perSecond: number;
 	    secondsLeft: number;
 	    evaluated: number;
-	    recourse: number;
 	    builtInMet: number;
 	    errors: number;
 	    refused: number;
-	    refusedBeaver: number;
-	    refusedTable: number;
 	    refusedRange: number;
 	    refusedMixed: number;
 	    refusedOther: number;
@@ -5246,12 +5239,9 @@ export namespace gui {
 	        this.perSecond = source["perSecond"];
 	        this.secondsLeft = source["secondsLeft"];
 	        this.evaluated = source["evaluated"];
-	        this.recourse = source["recourse"];
 	        this.builtInMet = source["builtInMet"];
 	        this.errors = source["errors"];
 	        this.refused = source["refused"];
-	        this.refusedBeaver = source["refusedBeaver"];
-	        this.refusedTable = source["refusedTable"];
 	        this.refusedRange = source["refusedRange"];
 	        this.refusedMixed = source["refusedMixed"];
 	        this.refusedOther = source["refusedOther"];

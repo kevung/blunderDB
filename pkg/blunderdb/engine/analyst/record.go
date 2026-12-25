@@ -2,7 +2,6 @@ package analyst
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -50,7 +49,7 @@ func Analyze(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, pla
 	default:
 		return nil, nil
 	}
-	a.AnalysisEngineVersion = Author(a).Identity().Version
+	a.AnalysisEngineVersion = Author(a).Version
 	return a, nil
 }
 
@@ -99,30 +98,37 @@ func keepPlayed(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, 
 	return moves, nil
 }
 
-// Table is the match equity table e values a verdict with, given the library's
-// current one, and the id the verdict is stored under: e is the engine that gave
+// Table is the match equity table by values a verdict with, given the library's
+// current one, and the id the verdict is stored under: by is the engine that gave
 // it (Author), not the one that was asked. An engine
 // without the MET capability gets none and stores 0, which reads as the
 // built-in Kazaross-XG2 (ADR-0068): its fixed table must be that one, or its
 // verdicts would claim a table that did not value them.
-func Table(e Engine, id int64, met *engine.MET) (int64, *engine.MET) {
-	if !e.Capabilities().MET {
+func Table(by engine.Identity, id int64, met *engine.MET) (int64, *engine.MET) {
+	if !takesLibraryTable(by) {
 		return 0, nil
 	}
 	return id, met
+}
+
+// takesLibraryTable reports whether by values a match score with the library's
+// table. A retired engine did.
+func takesLibraryTable(by engine.Identity) bool {
+	e, ok := ByName(by.Name)
+	return !ok || e.Capabilities().MET
 }
 
 // Supersede is what verdict leaves on a row holding existing (nil: none), by
 // its author's rule: only that engine's earlier entries go
 // (engine.Identity.Supersede).
 func Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
-	return Author(&verdict).Identity().Supersede(existing, verdict)
+	return Author(&verdict).Supersede(existing, verdict)
 }
 
 // Relaunch is Supersede for a verdict of an analysis the user started, a batch's:
 // it takes the first place from a retired engine (engine.Identity.Relaunch).
 func Relaunch(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
-	return Author(&verdict).Identity().Relaunch(existing, verdict)
+	return Author(&verdict).Relaunch(existing, verdict)
 }
 
 // TagsRow reports whether a row holding merged, what verdict left there,
@@ -130,7 +136,7 @@ func Relaunch(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis
 // the entry the row's columns are read from: when that one is another engine's
 // of this build, or the verdict left nothing there, the row's own tag stays.
 func TagsRow(merged, verdict *domain.PositionAnalysis) bool {
-	return Author(verdict).Identity().Holds(merged) && Author(merged).Identity().Name == Author(verdict).Identity().Name
+	return Author(verdict).Holds(merged) && Author(merged).Name == Author(verdict).Name
 }
 
 // IsStale is engine.Identity.IsStale for e at level depth among the engines of
@@ -168,8 +174,8 @@ func LabelPrefixes() []string {
 
 func identities() []engine.Identity {
 	var ids []engine.Identity
-	for _, e := range slices.Concat(Engines(), retired()) {
+	for _, e := range Engines() {
 		ids = append(ids, e.Identity())
 	}
-	return ids
+	return append(ids, engine.Retired()...)
 }

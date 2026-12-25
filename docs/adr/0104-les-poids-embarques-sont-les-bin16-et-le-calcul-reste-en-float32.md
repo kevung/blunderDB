@@ -1,6 +1,6 @@
 # Les poids embarqués sont les `.bin16` de gammonNet v1.8.1, le calcul reste en float32
 
-Status: accepted. Replaces ADR-0011 decisions 5 and 6, and ADR-0093 decision 7.
+Status: superseded by ADR-0133 (the engine is removed). Replaces ADR-0011 decisions 5 and 6, and ADR-0093 decision 7.
 See also: ADR-0011, `tasks/mesure-float16-score-2026-10-22.md`
 
 ## Context

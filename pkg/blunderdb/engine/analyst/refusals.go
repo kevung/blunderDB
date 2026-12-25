@@ -10,34 +10,24 @@ import (
 // Refusals counts the positions an engine declined, by what it lacks. A refusal
 // without a Reason is in none.
 type Refusals struct {
-	// RefusedBeaver, RefusedTable and RefusedRange count ReasonBeaver,
-	// ReasonTable and ReasonRange.
-	RefusedBeaver int `json:"refusedBeaver,omitempty"`
-	RefusedTable  int `json:"refusedTable,omitempty"`
-	RefusedRange  int `json:"refusedRange,omitempty"`
+	// RefusedRange counts ReasonRange.
+	RefusedRange int `json:"refusedRange,omitempty"`
 }
 
 // Count adds one refusal.
 func (r *Refusals) Count(reason Reason) {
-	switch reason {
-	case ReasonBeaver:
-		r.RefusedBeaver++
-	case ReasonTable:
-		r.RefusedTable++
-	case ReasonRange:
+	if reason == ReasonRange {
 		r.RefusedRange++
 	}
 }
 
 // Add adds o's refusals.
 func (r *Refusals) Add(o Refusals) {
-	r.RefusedBeaver += o.RefusedBeaver
-	r.RefusedTable += o.RefusedTable
 	r.RefusedRange += o.RefusedRange
 }
 
 // Total is how many positions it counts.
-func (r Refusals) Total() int { return r.RefusedBeaver + r.RefusedTable + r.RefusedRange }
+func (r Refusals) Total() int { return r.RefusedRange }
 
 // RefusalMemo remembers the positions a pass declined for as long as the
 // process lives, so that the next one, which finds them still without an

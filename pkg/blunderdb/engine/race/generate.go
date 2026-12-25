@@ -21,7 +21,7 @@ import (
 //
 // It lives in engine/race because a bear-off has no contact and ADR-0041 rule
 // 1 says the exact table is enough to choose between its plays; race cannot
-// import gammonnet anyway.
+// import an engine anyway.
 //
 // Parity: bound on *gui.App (GenerateBearoffQuestion) and served by the daemon
 // as training.generateBearoff. A generated question is never kept: it exists

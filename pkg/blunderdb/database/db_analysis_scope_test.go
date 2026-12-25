@@ -43,9 +43,7 @@ func scopeLibrary(t *testing.T) (d *Database, quick analyst.Settings, ids map[st
 		}
 	}
 	save("ours", 6)
-	if _, err := d.AnalyzeMissingWithGammonNet(context.Background(), 0, 0, 0, 1, nil, nil); err != nil {
-		t.Fatal(err)
-	}
+	fillWithGammonNet(t, d, "0-ply")
 	save("both", 7)
 	xg("both")
 	if _, err := Analyze(context.Background(), d, AnalysisRun{Scope: batch.Scope{Positions: []int64{ids["both"]}, Cover: batch.Other}, Settings: quick}); err != nil {

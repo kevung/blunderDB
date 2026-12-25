@@ -8,12 +8,12 @@
 # tarball build).
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
-# engine/gammonnet runs 2-ply searches in its tests, engine/neural and
-# engine/board sweep whole kernels and move lists: fine natively, but the race
-# detector's slowdown pushes them past any sane timeout, so they run on their
-# own without -race — the same split as the CI `test` job.
-GAMMONNET := ./pkg/blunderdb/engine/gammonnet/ ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/
-GO_PKGS_RACE = $(shell go list ./... | grep -v -E '/pkg/blunderdb/engine/(gammonnet|neural|board)$$' | grep -v node_modules)
+# engine/neural and engine/board sweep whole kernels and move lists in their
+# tests: fine natively, but the race detector's slowdown pushes them past any
+# sane timeout, so they run on their own without -race — the same split as the
+# CI `test` job.
+KERNELS := ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/
+GO_PKGS_RACE = $(shell go list ./... | grep -v -E '/pkg/blunderdb/engine/(neural|board)$$' | grep -v node_modules)
 
 # Tracked Go files gofmt itself has an opinion on (skip the generated
 # frontend/wailsjs and the frontend/dist stub — neither is Go anyway, but
@@ -78,7 +78,7 @@ gofmt:
 
 test-go: frontend/dist
 	go test -race -count=1 $(GO_PKGS_RACE)
-	go test -count=1 $(GAMMONNET)
+	go test -count=1 $(KERNELS)
 
 # test-pg replays the storage contract and the migrate package against a real
 # PostgreSQL via testcontainers (pkg/blunderdb/storage/postgres/postgres_test.go)

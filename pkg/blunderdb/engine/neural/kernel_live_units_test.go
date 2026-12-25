@@ -4,19 +4,18 @@ package neural
 
 import (
 	"fmt"
-	"path/filepath"
 	"testing"
 )
 
 // TestBatchDropsDeadHiddenUnitsBitForBit holds the hidden-unit skip
-// (compactLiveUnits) to the scalar path on both evaluation networks, and checks
+// (compactLiveUnits) to the scalar path on every network, and checks
 // it actually fires: a skip that never drops a unit would pass the identity
 // suite while costing nothing and saving nothing.
 func TestBatchDropsDeadHiddenUnitsBitForBit(t *testing.T) {
-	ref := loadReference(t)
-	for _, file := range shippedWeights[:2] {
-		net := loadShipped(t, file)
-		t.Run(filepath.Base(file), func(t *testing.T) {
+	ref := loadVectors(t)
+	for _, named := range networks(t) {
+		net := named.Network
+		t.Run(named.name, func(t *testing.T) {
 			kernels := batchKernels(t)
 			evs := make([]*Evaluator, len(kernels))
 			for i, k := range kernels {
@@ -31,7 +30,7 @@ func TestBatchDropsDeadHiddenUnitsBitForBit(t *testing.T) {
 					copy(feats[lane][:], ref.features[(base+lane)*NumFeatures:(base+lane+1)*NumFeatures])
 				}
 				compareBatch(t, kernels, evs, scalar, &feats, EvalBatchWidth,
-					fmt.Sprintf("%s reference16.bin[%d:%d]", file, base, base+EvalBatchWidth))
+					fmt.Sprintf("%s, reference vectors[%d:%d]", named.name, base, base+EvalBatchWidth))
 				dropped += lastHidden - len(evs[0].liveUnits)
 				batches++
 			}

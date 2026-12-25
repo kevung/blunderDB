@@ -14,15 +14,12 @@ import (
 // (dice, variance reduction, cube policy, leaf valuation) bumps it.
 const procedure = "blunderDB rollout v1 / "
 
-// formerVersion is the last engine that played under Settings naming none.
-const formerVersion = engine.GammonNet + " v1.9.0"
-
 // EngineVersion names a rollout of these settings as a Configuration
 // (CONTEXT.md): the procedure on top of the engine that plays with it, so that
 // rollouts two engines played are never one series.
 func (s Settings) EngineVersion() string {
 	if s.Engine == "" {
-		return procedure + formerVersion
+		return procedure + engine.GammonNetVersion
 	}
 	if e, ok := engineNamed(s.Engine); ok {
 		return procedure + e.version
@@ -105,10 +102,6 @@ func (s Settings) Validate() error {
 	case !ok:
 		return fmt.Errorf("rollout: no engine %q", s.Engine)
 	}
-	return s.validFor(e)
-}
-
-func (s Settings) validFor(e *gameEngine) error {
 	switch {
 	case s.MaxGames < 1 || s.MaxGames > maxGames:
 		return fmt.Errorf("rollout: max games %d outside 1..%d", s.MaxGames, maxGames)

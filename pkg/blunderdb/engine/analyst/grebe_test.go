@@ -300,7 +300,7 @@ func TestGrebeValuesAScoreWithItsOwnTable(t *testing.T) {
 			t.Fatalf("%s: %v, table replaced %v", tc.xgid, err, want.BuiltInMET)
 		}
 		got, err := ev.Evaluate(pos, other, quick)
-		if err != nil || got.BuiltInMET != tc.want || analyst.OnBuiltInMET(analyst.Default(), &pos, other) != tc.want {
+		if err != nil || got.BuiltInMET != tc.want || analyst.OnBuiltInMET(analyst.Default().Identity(), &pos, other) != tc.want {
 			t.Errorf("%s: %v, table replaced %v, want %v", tc.xgid, err, got.BuiltInMET, tc.want)
 		}
 		got.BuiltInMET = false
@@ -308,7 +308,7 @@ func TestGrebeValuesAScoreWithItsOwnTable(t *testing.T) {
 			t.Errorf("%s: %+v, want %+v", tc.xgid, got, want)
 		}
 	}
-	if id, met := analyst.Table(analyst.Default(), 7, other); id != 0 || met != nil {
+	if id, met := analyst.Table(analyst.Default().Identity(), 7, other); id != 0 || met != nil {
 		t.Errorf("stored under table %d", id)
 	}
 }
@@ -455,22 +455,25 @@ func beforeTheRoll(t *testing.T, ev analyst.Evaluator, pos domain.Position, s an
 // worth: its own mean over the 21 rolls, close to gammonNet, and no decision.
 func TestGrebeValuesWithoutACubeDecision(t *testing.T) {
 	ev := grebeEvaluator(t, analyst.Budget{})
-	g := analyst.AtPly(2, 0, 0)
-	for name, xgid := range map[string]string{
-		"their cube, money":         "-b----E-C---eE---c-e----B-:1:-1:1:00:0:0:0:0:10",
-		"their cube, a score":       "-b----E-C---eE---c-e----B-:1:-1:1:00:2:3:0:9:10",
-		"their cube, White on roll": "-b----E-C---eE---c-e----B-:1:1:-1:00:2:3:0:9:10",
-		"their cube, behind":        "-b-B--D-C---eD---d-d---AA-:2:-1:1:00:0:0:0:0:10",
-		"Crawford, trailing":        "-b----E-C---eE---c-e----B-:0:0:1:00:2:6:1:7:10",
-		"Crawford, leading":         "-b----E-C---eE---c-e----B-:0:0:1:00:6:2:1:7:10",
-		"their cube, race":          "-BBBBBB------------bbbbbb-:1:-1:1:00:0:0:0:0:10",
-		"their cube, exact race":    "-ABBA---------------a-bb--:1:-1:1:00:0:0:0:0:10",
-		"their cube, exact, score":  "-ABBA---------------a-bb--:1:-1:1:00:1:3:0:7:10",
-		"Crawford, exact":           "-ABBA---------------a-bb--:0:0:1:00:6:2:1:7:10",
-		"a dead cube":               "-b----E-C---eE---c-e----B-:1:1:1:00:5:3:0:7:10",
-		"30 points":                 "-b----E-C---eE---c-e----B-:1:-1:1:00:0:3:0:30:10",
+	for name, tc := range map[string]struct {
+		xgid string
+		// What gammonNet at 2-ply said: the equity, and the winning chances in percent.
+		equity, wins float64
+	}{
+		"their cube, money":         {"-b----E-C---eE---c-e----B-:1:-1:1:00:0:0:0:0:10", -0.0844, 52.63},
+		"their cube, a score":       {"-b----E-C---eE---c-e----B-:1:-1:1:00:2:3:0:9:10", -0.0320, 52.62},
+		"their cube, White on roll": {"-b----E-C---eE---c-e----B-:1:1:-1:00:2:3:0:9:10", -0.1428, 52.64},
+		"their cube, behind":        {"-b-B--D-C---eD---d-d---AA-:2:-1:1:00:0:0:0:0:10", 0.1514, 59.20},
+		"Crawford, trailing":        {"-b----E-C---eE---c-e----B-:0:0:1:00:2:6:1:7:10", 0.0729, 52.62},
+		"Crawford, leading":         {"-b----E-C---eE---c-e----B-:0:0:1:00:6:2:1:7:10", 0.0353, 52.61},
+		"their cube, race":          {"-BBBBBB------------bbbbbb-:1:-1:1:00:0:0:0:0:10", 0.1968, 65.73},
+		"their cube, exact race":    {"-ABBA---------------a-bb--:1:-1:1:00:0:0:0:0:10", 0.3065, 70.41},
+		"their cube, exact, score":  {"-ABBA---------------a-bb--:1:-1:1:00:1:3:0:7:10", 0.3061, 70.41},
+		"Crawford, exact":           {"-ABBA---------------a-bb--:0:0:1:00:6:2:1:7:10", 0.4082, 70.41},
+		"a dead cube":               {"-b----E-C---eE---c-e----B-:1:1:1:00:5:3:0:7:10", -0.2119, 52.71},
+		"30 points":                 {"-b----E-C---eE---c-e----B-:1:-1:1:00:0:3:0:30:10", -0.0561, 52.59},
 	} {
-		pos := decode(t, xgid)
+		pos := decode(t, tc.xgid)
 		v, err := ev.Evaluate(pos, nil, smart)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
@@ -483,18 +486,13 @@ func TestGrebeValuesWithoutACubeDecision(t *testing.T) {
 		if want := beforeTheRoll(t, ev, pos, quick); math.Abs(c.CubefulNoDoubleEquity-want) > 0.01 {
 			t.Errorf("%s: %.4f, the 21 rolls give %.4f", name, c.CubefulNoDoubleEquity, want)
 		}
-		theirs, err := analyst.Analyze(nil, pos, nil, g)
-		if err != nil {
-			t.Fatal(err)
+		if d := c.CubefulNoDoubleEquity - tc.equity; math.Abs(d) > 0.12 {
+			t.Errorf("%s: %.4f, gammonNet %.4f", name, c.CubefulNoDoubleEquity, tc.equity)
 		}
-		gv := theirs.DoublingCubeAnalysis
-		if d := c.CubefulNoDoubleEquity - gv.CubefulNoDoubleEquity; math.Abs(d) > 0.12 {
-			t.Errorf("%s: %.4f, gammonNet %.4f", name, c.CubefulNoDoubleEquity, gv.CubefulNoDoubleEquity)
+		if d := c.PlayerWinChances - tc.wins; math.Abs(d) > 4 {
+			t.Errorf("%s: %.1f %% to win, gammonNet %.1f", name, c.PlayerWinChances, tc.wins)
 		}
-		if d := c.PlayerWinChances - gv.PlayerWinChances; math.Abs(d) > 4 {
-			t.Errorf("%s: %.1f %% to win, gammonNet %.1f", name, c.PlayerWinChances, gv.PlayerWinChances)
-		}
-		t.Logf("%s: %.4f, 21 rolls %.4f, gammonNet %.4f; cubeless %.4f", name, c.CubefulNoDoubleEquity, beforeTheRoll(t, ev, pos, quick), gv.CubefulNoDoubleEquity, v.PreRoll.CubelessEquity)
+		t.Logf("%s: %.4f, 21 rolls %.4f, gammonNet %.4f; cubeless %.4f", name, c.CubefulNoDoubleEquity, beforeTheRoll(t, ev, pos, quick), tc.equity, v.PreRoll.CubelessEquity)
 	}
 }
 
@@ -548,7 +546,7 @@ func TestUnlabelledEntriesAreGammonNets(t *testing.T) {
 		a := &domain.PositionAnalysis{AnalysisEngineVersion: label, CheckerAnalysis: &domain.CheckerAnalysis{
 			Moves: []domain.CheckerMove{{Move: "6/5", AnalysisEngine: label, AnalysisDepth: "2-ply"}},
 		}}
-		if got := analyst.Author(a).Identity().Name; got != "gammonNet" {
+		if got := analyst.Author(a).Name; got != "gammonNet" {
 			t.Errorf("%q: by %s", label, got)
 		}
 	}

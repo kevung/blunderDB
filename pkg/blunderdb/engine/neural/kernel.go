@@ -110,15 +110,6 @@ func kernelError() error {
 	return err
 }
 
-// BatchSlots is how many lanes a batch of n positions occupies — n rounded up
-// to a whole number of batches.
-func BatchSlots(n int) int {
-	if n <= 0 {
-		return 0
-	}
-	return ((n + EvalBatchWidth - 1) / EvalBatchWidth) * EvalBatchWidth
-}
-
 // EvaluateBatch runs the forward pass over EvalBatchWidth positions at once and
 // writes each one's five post-processed probabilities into probs.
 //

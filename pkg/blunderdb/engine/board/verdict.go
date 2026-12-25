@@ -17,19 +17,6 @@ const (
 	CubeOpponent                  // the opponent owns it; the player on roll cannot double
 )
 
-// Mirror returns the same cube seen from the other side of the table. The
-// search and any rollout must mirror ownership at every turn swap.
-func (o CubeOwner) Mirror() CubeOwner {
-	switch o {
-	case CubeOwned:
-		return CubeOpponent
-	case CubeOpponent:
-		return CubeOwned
-	default:
-		return CubeCentred
-	}
-}
-
 // CubeOwnerOf is pos's cube as the player on roll sees it — the one
 // translation from domain.Cube.Owner to CubeOwner.
 func CubeOwnerOf(pos *domain.Position) CubeOwner {
@@ -56,7 +43,7 @@ const (
 
 // Verdict applies the verdict table to (eND, eDT, eDP) on any one scale.
 // The comparison lives in race.VerdictFromEquities (ADR-0020: one shape for a
-// cube decision) because race must never import gammonnet. eps is 0: these
+// cube decision) because race must never import board. eps is 0: these
 // inputs are exact floats, with no uint16 quantisation to absorb.
 func Verdict(eND, eDT, eDP float64) CubeAction {
 	return cubeActionFromVerdict(race.VerdictFromEquities(eND, eDT, eDP, 0))

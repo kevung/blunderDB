@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 import { installWailsMock } from './helpers/wailsMock.js';
 import { openLibraryMock } from './helpers/fixtures.js';
 
-const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 3, errors: 1, refused: 0, refusedBeaver: 0, refusedTable: 0, refusedRange: 0, refusedOther: 0, failed: 0 };
+const detail = { engine: 'Grebe', level: 'Smart', cover: 'missing', evaluated: 3, errors: 1, refused: 0, refusedRange: 0, refusedOther: 0, failed: 0 };
 const ended = {
     id: 4,
     kind: 'analysis',

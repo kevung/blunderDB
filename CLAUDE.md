@@ -3,7 +3,7 @@
 Working rules and invariants for this repository — not an architecture tour. This file is
 re-read at every turn of every agent: anything added here is paid everywhere, so a rule that
 concerns one subsystem goes in a `CLAUDE.md` of that directory (`frontend/`, `doc/`,
-`pkg/blunderdb/engine/gammonnet/`), loaded only when working there.
+`pkg/blunderdb/engine/neural/`), loaded only when working there.
 
 The architecture lives where it is documented: `ARCHITECTURE.md` (mode dispatch, layering, an
 import's path), the package doc of `pkg/blunderdb/storage/storage.go` (persistence contract),
@@ -108,7 +108,7 @@ A violation is a bug even when every test passes.
   metadata through the `issuance.CarriedMetadataKeys` allow-list, never by exclusion.
 - **One equity scale leaves the engine**: money points at money play, normalised equity (±1 =
   the current cube) at a match score. The engine's internal scales never reach storage or
-  display (ADR-0019; the engine's own invariants: `engine/gammonnet/CLAUDE.md`).
+  display (ADR-0019; the engine's own invariants: `engine/neural/CLAUDE.md`).
 
 ## Gotchas
 

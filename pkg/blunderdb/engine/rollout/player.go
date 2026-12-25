@@ -48,11 +48,6 @@ type gameEngine struct {
 	maxPly  int
 	// cubePly is the least depth of its cube decisions and leaves.
 	cubePly int
-	// moneyCap is the value a money cube stops turning at in the games of a
-	// position whose cube is root.
-	moneyCap func(root int) int
-	// hasTable says whether exact ever answers on this machine.
-	hasTable func() bool
 	// accepts refuses a position the engine cannot play from.
 	accepts func(pos *domain.Position) error
 	// best names the k best plays of pos.

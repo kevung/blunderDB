@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/rollout"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -17,7 +17,7 @@ import (
 // and nothing else — the moves and cube actions played there, the creation
 // date and the rollouts stay, and so does the denormalised error column the
 // move-error search reads. It is the rule the CLI and the GUI write by
-// (gammonnet.SupersedeEntries).
+// (engine.Identity.Supersede).
 func testGammonNetVerdictKeepsTheRow(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
 	p := statsDecisionPos(t, 0)
@@ -28,10 +28,10 @@ func testGammonNetVerdictKeepsTheRow(t *testing.T, s storage.Storage) {
 
 	verdict := func(depth string, played, best float64) *domain.PositionAnalysis {
 		return &domain.PositionAnalysis{
-			AnalysisType: "CheckerMove", AnalysisEngineVersion: gammonnet.EngineVersion,
+			AnalysisType: "CheckerMove", AnalysisEngineVersion: engine.GammonNetVersion,
 			CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
-				{Move: "8/6 6/4", Equity: best, AnalysisEngine: gammonnet.EngineVersion, AnalysisDepth: depth},
-				{Move: "13/11 6/4", Equity: played, AnalysisEngine: gammonnet.EngineVersion, AnalysisDepth: depth},
+				{Move: "8/6 6/4", Equity: best, AnalysisEngine: engine.GammonNetVersion, AnalysisDepth: depth},
+				{Move: "13/11 6/4", Equity: played, AnalysisEngine: engine.GammonNetVersion, AnalysisDepth: depth},
 			}},
 		}
 	}

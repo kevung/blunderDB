@@ -83,7 +83,7 @@ func (d *Database) SaveDisplayedEvaluation(positionID int64, verdict PositionAna
 		return EvaluationMETChanged, nil
 	}
 
-	out := PositionAnalysis{AnalysisEngineVersion: author.Identity().Version}
+	out := PositionAnalysis{AnalysisEngineVersion: author.Version}
 	if hasMoves {
 		out.AnalysisType = "CheckerMove"
 		out.CheckerAnalysis = &CheckerAnalysis{Moves: verdict.CheckerAnalysis.Moves}
@@ -118,8 +118,8 @@ func provisional(verdict *PositionAnalysis) bool {
 // source: stored holds entries of other engines of this build only, none of
 // author's, no imported one and no rollout, all valued with the table metID.
 // Two tables in one merged view would rank equities that do not compare.
-func (d *Database) roomBeside(ctx context.Context, positionID int64, stored *PositionAnalysis, author analyst.Engine, metID int64) (bool, error) {
-	if len(stored.Rollouts) > 0 || analyst.IsImported(stored) || author.Identity().Holds(stored) {
+func (d *Database) roomBeside(ctx context.Context, positionID int64, stored *PositionAnalysis, author engine.Identity, metID int64) (bool, error) {
+	if len(stored.Rollouts) > 0 || analyst.IsImported(stored) || author.Holds(stored) {
 		return false, nil
 	}
 	table, err := d.store.MatchEquityTables().OfAnalysis(ctx, "", positionID)

@@ -37,38 +37,3 @@ PASS
 ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/nomigrator	0.006s
 PASS
 ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared	0.006s
-goos: linux
-goarch: amd64
-pkg: github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet
-cpu: AMD Ryzen 7 PRO 6850U with Radeon Graphics     
-BenchmarkLevelSolveBisection-16            	 5734056	       209.5 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLevelSolveClosed-16               	175122428	         6.698 ns/op	       0 B/op	       0 allocs/op
-BenchmarkBuildLevels-16                    	 2726743	       436.1 ns/op	       0 B/op	       0 allocs/op
-BenchmarkBuildLevelAnchors-16              	 3047308	       393.8 ns/op	       0 B/op	       0 allocs/op
-BenchmarkCubeDecisionAtScore-16            	 2284934	       527.8 ns/op	       0 B/op	       0 allocs/op
-BenchmarkCubeDecisionMoney-16              	23881588	        50.20 ns/op	       0 B/op	       0 allocs/op
-BenchmarkAnalysisBatchThroughput/0-ply-16  	     614	   1965923 ns/op	     16277 pos/s	 8777754 B/op	   43424 allocs/op
-BenchmarkNotationPhase/index-16            	  106183	     10862 ns/op	    6616 B/op	       4 allocs/op
-BenchmarkNotationPhase/balayage-16         	    5244	    225032 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/complet-16                 	19688592	        61.26 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/legal-16                   	35815603	        32.52 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/valid-seul-16              	37113727	        30.43 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEncode/clear-seul-16              	97187569	        11.37 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatchKernel-16            	    4327	    261507 ns/op	     32688 ns/position	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatchKernelPartial-16     	   10000	    112757 ns/op	    112757 ns/position	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatchKernelSiblings-16    	    8632	    137484 ns/op	     17186 ns/position	       0 B/op	       0 allocs/op
-BenchmarkEvaluate-16                       	    1572	    701349 ns/op	       0 B/op	       0 allocs/op
-BenchmarkEvaluateBatch-16                  	     213	   5594704 ns/op	    699338 ns/position	       0 B/op	       0 allocs/op
-BenchmarkSortByEquity/n=12-16              	 7244270	       166.0 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSortByEquity/n=30-16              	 1000000	      1183 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSortByEquity/n=240-16             	   40255	     30645 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/3-1/n=16-16    	  488390	      2275 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/6-5/n=7-16     	 1541611	       766.5 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/6-6/n=11-16    	  648495	      1727 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/opening/3-3/n=73-16    	   96730	     12525 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/3-1/n=22-16       	  308016	      3777 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/6-5/n=17-16       	  488808	      2371 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/6-6/n=9-16        	  744436	      1545 ns/op	       0 B/op	       0 allocs/op
-BenchmarkLegalPlays/busy/3-3/n=27-16       	  182658	      6304 ns/op	       0 B/op	       0 allocs/op
-PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet	40.239s

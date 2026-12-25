@@ -66,20 +66,8 @@ export function AnalyzeImportDatabase(arg1) {
   return window['go']['database']['Database']['AnalyzeImportDatabase'](arg1);
 }
 
-export function AnalyzeMatchWithGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) {
-  return window['go']['database']['Database']['AnalyzeMatchWithGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
-}
-
 export function AnalyzeMergeFile(arg1, arg2) {
   return window['go']['database']['Database']['AnalyzeMergeFile'](arg1, arg2);
-}
-
-export function AnalyzeMissingWithGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
-  return window['go']['database']['Database']['AnalyzeMissingWithGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
-}
-
-export function AnalyzeStaleGammonNet(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
-  return window['go']['database']['Database']['AnalyzeStaleGammonNet'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
 export function ApplyDocumentReplay(arg1, arg2, arg3) {
@@ -348,10 +336,6 @@ export function CountPositionsByFilters(arg1) {
 
 export function CountPositionsWithForeignAnalysis() {
   return window['go']['database']['Database']['CountPositionsWithForeignAnalysis']();
-}
-
-export function CountPositionsWithStaleGammonNet(arg1) {
-  return window['go']['database']['Database']['CountPositionsWithStaleGammonNet'](arg1);
 }
 
 export function CountPositionsWithoutAnalysis() {

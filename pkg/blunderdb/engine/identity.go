@@ -7,7 +7,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
 
-// Identity names an analysis engine this build runs, and holds the rules that
+// Identity names an analysis engine this build runs or once ran, and holds the rules that
 // tell its stored entries from everybody else's. Staleness and replacement
 // reason per engine: no rule here lets one engine's verdict outdate, or
 // overwrite, an entry another engine wrote (ADR-0013).
@@ -20,19 +20,26 @@ type Identity struct {
 	Version string
 }
 
-// GammonNet names the engine this build once analysed with.
-const GammonNet = "gammonNet"
+// GammonNet names the engine this build once analysed with, GammonNetVersion the
+// last label it wrote.
+const (
+	GammonNet        = "gammonNet"
+	GammonNetVersion = GammonNet + " v1.9.0"
+)
 
-// retired names the engines no analysis is made with any more. Their entries
+// retired are the engines no analysis is made with any more. Their entries
 // stay attributed and readable, and never stand in the way of a new analysis
 // (Relaunch).
-var retired = []string{GammonNet}
+var retired = []Identity{{Name: GammonNet, Version: GammonNetVersion}}
+
+// Retired lists the retired engines.
+func Retired() []Identity { return slices.Clone(retired) }
 
 // IsRetired reports whether label is a retired engine's, at any version. An
 // entry without a label is not: it may be XG's, pasted without its version line
 // or imported by an early build, and keeps its place.
 func IsRetired(label string) bool {
-	return slices.ContainsFunc(retired, func(name string) bool { return Identity{Name: name}.Owns(label) })
+	return ownsAny(retired, label)
 }
 
 // LabelPrefix opens every label the engine writes, whatever the version: what

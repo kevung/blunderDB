@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -117,9 +117,9 @@ func testVerdictBesideAnotherSource(t *testing.T, s storage.Storage) {
 	grebe := analyst.GrebeIdentity.Version
 	for _, tc := range []struct{ name, inPlace, verdict string }{
 		{"XG", "XG", grebe},
-		{"GNUbg", "GNUbg", gammonnet.EngineVersion},
-		{"gammonNet", gammonnet.EngineVersion, grebe},
-		{"Grebe", grebe, gammonnet.EngineVersion},
+		{"GNUbg", "GNUbg", engine.GammonNetVersion},
+		{"gammonNet", engine.GammonNetVersion, grebe},
+		{"Grebe", grebe, engine.GammonNetVersion},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			matchID, ids := besideFixture(t, s, tc.inPlace)

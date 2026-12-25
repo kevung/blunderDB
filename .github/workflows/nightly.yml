@@ -8,9 +8,9 @@ name: Nightly
 # that already runs regularly, just to have them all "in one file", is churn
 # with no reader benefit and risks losing the comment that explains why it
 # runs where it does. Concretely, NOT duplicated here:
-#   - the search-parity gold file and the arm64 kernel-identity sweep already
-#     live in fuzz.yml (gammonnet-gold, gammonnet-kernel-identity-arm64),
-#     weekly (Mondays) since C.2; so do the fuzz targets themselves. That
+#   - the arm64 kernel-identity sweep already lives in fuzz.yml
+#     (kernel-identity-arm64), weekly (Mondays); so do the fuzz targets
+#     themselves. That
 #     file's own header explains why it doesn't need a nightly.yml of its
 #     own — read it before adding a third schedule for the same package.
 #     The go-against-neon benchstat stays there too, not in the `benchstat`
@@ -25,10 +25,10 @@ name: Nightly
 #
 # What IS new here: the full (non -short) Go suite on the two desktop
 # platforms build.yml only runs with -short on every push (E.1, #217 — the
-# 2-ply gammonnet searches and the schema benchmarks skip themselves under
-# -short), a full-package gammonnet run under -race with -short — a
-# nightly complement to build.yml's race-gammonnet job, which is deliberately
-# narrow (only Parallel/Concurrent/Batch/SharedBudget tests) so it can afford -race on
+# longest searches and the schema benchmarks skip themselves under
+# -short), the engine's whole packages under -race with -short — a
+# nightly complement to build.yml's race-kernels job and engine-race shard,
+# deliberately narrow so they can afford -race on
 # every push without becoming the bottleneck shard — and the `benchstat` job
 # below (E.9, #225): build.yml used to carry a `benchmark` job that ran on
 # every push to main and was never compared against anything (115s/push,
@@ -105,16 +105,16 @@ jobs:
         run: mkdir -p frontend/dist && touch frontend/dist/.gitkeep
         shell: bash
 
-      # No -short: the 2-ply gammonnet searches and schema benchmarks that
+      # No -short: the longest searches and schema benchmarks that
       # build.yml's test-os job skips every push run here in full, on real
       # Windows/macOS runners rather than only on Linux (the `test` job's
-      # `gammonnet` shard already runs the full suite, but only on tag
+      # `kernels` shard already runs its full suite, but only on tag
       # pushes and only on ubuntu-latest).
       - name: Run Go tests (full, no -short, no -race)
         run: go test -count=1 -timeout 1800s ./...
         shell: bash
 
-  gammonnet-race-full:
+  engine-race-full:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -128,17 +128,15 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           cache: true
 
-      # Full package, not just Parallel/Concurrent/Batch/SharedBudget (build.yml's
-      # race-gammonnet): -short keeps the 2-ply searches inside this job's
-      # timeout even under the race detector's slowdown. The roll/score map
-      # tests are not shortened (their cache and prefetcher are concurrent, so
-      # they belong under -race) and take ~11 min of the package's ~18.
-      - name: go test -race -short (gammonnet and the packages under it)
-        run: go test -race -short -count=1 -timeout 1800s -v ./pkg/blunderdb/engine/gammonnet/ ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/ ./pkg/blunderdb/engine/cores/
+      # Whole packages, where build.yml's race-kernels and engine-race filter by
+      # name: -short keeps them inside this job's timeout even under the race
+      # detector's slowdown.
+      - name: go test -race -short (grebe and the packages under it)
+        run: go test -race -short -count=1 -timeout 1800s -v ./pkg/blunderdb/engine/grebe/ ./pkg/blunderdb/engine/neural/ ./pkg/blunderdb/engine/board/ ./pkg/blunderdb/engine/cores/
         shell: bash
 
   # Benchmark trend gate (E.9, #225). Runs the stable subset (storage/sqlite,
-  # storage/sqlshared, engine/{gammonnet,neural} -short — the packages the plan names
+  # storage/sqlshared, engine/{grebe,neural} -short — the packages the plan names
   # as already carrying real benchmarks; B.10/B.11 and C.7-C.10's own gold),
   # then benchstats the fresh run against the versioned tasks/bench/baseline.txt
   # (scripts/bench-compare.sh), failing on a sec/op regression past ±10%.
@@ -146,9 +144,7 @@ jobs:
   # Both sides are -count=1 (a single sample per benchmark, same as the
   # baseline's own generation command below) — see bench-compare.sh's own
   # comment for why the gate reads geomean, not individual per-benchmark
-  # significance, at that sample size. -short matches build.yml's push-time
-  # gammonnet shard (skips the 2-ply searches) so the baseline stays
-  # comparable across both.
+  # significance, at that sample size. -short matches the baseline's own command.
   #
   # benchstat is pinned to an exact pseudo-version rather than @latest:
   # golang.org/x/perf carries no tagged releases, so @latest always resolves
@@ -185,7 +181,7 @@ jobs:
           go test -bench=. -benchmem -run '^$' -short -count=1 -timeout=5m \
             ./pkg/blunderdb/storage/sqlite/... \
             ./pkg/blunderdb/storage/sqlshared/... \
-            ./pkg/blunderdb/engine/gammonnet/... \
+            ./pkg/blunderdb/engine/grebe/... \
             ./pkg/blunderdb/engine/neural/... \
             > new-bench.txt
         shell: bash
@@ -628,7 +624,7 @@ jobs:
         shell: bash
 
   notify-on-failure:
-    needs: [test-os-full, gammonnet-race-full, benchstat, scale-bench, anki-apkg, loadtest, notebook]
+    needs: [test-os-full, engine-race-full, benchstat, scale-bench, anki-apkg, loadtest, notebook]
     if: >-
       always() && contains(needs.*.result, 'failure') &&
       !(github.event_name == 'workflow_dispatch' && inputs.pr_number != '')

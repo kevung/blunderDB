@@ -86,8 +86,8 @@ func compareBatch(t *testing.T, kernels []denseKernel, evs []*Evaluator, scalar 
 // build produced through every kernel, in full batches, and demands the exact
 // bits the scalar path returns.
 func TestKernelIdentityOnReferenceVectors(t *testing.T) {
-	ref := loadReference(t)
-	net := loadShipped(t, shippedWeights[0])
+	ref := loadVectors(t)
+	net := shipped(t)
 	kernels := batchKernels(t)
 	evs := make([]*Evaluator, len(kernels))
 	for i, k := range kernels {
@@ -102,7 +102,7 @@ func TestKernelIdentityOnReferenceVectors(t *testing.T) {
 			copy(feats[lane][:], ref.features[(base+lane)*NumFeatures:(base+lane+1)*NumFeatures])
 		}
 		compareBatch(t, kernels, evs, scalar, &feats, EvalBatchWidth,
-			fmt.Sprintf("reference16.bin[%d:%d]", base, base+EvalBatchWidth))
+			fmt.Sprintf("reference vectors[%d:%d]", base, base+EvalBatchWidth))
 		full++
 	}
 	t.Logf("%d reference vectors, %d full batches, bit-identical", ref.count, full)
@@ -112,8 +112,8 @@ func TestKernelIdentityOnReferenceVectors(t *testing.T) {
 // EvalBatchWidth-1 real positions, the rest duplicated): real lanes match the
 // scalar path, and a duplicated lane returns exactly its twin's result.
 func TestKernelIdentityOnPartialBatches(t *testing.T) {
-	ref := loadReference(t)
-	net := loadShipped(t, shippedWeights[0])
+	ref := loadVectors(t)
+	net := shipped(t)
 	kernels := batchKernels(t)
 	evs := make([]*Evaluator, len(kernels))
 	for i, k := range kernels {
@@ -142,7 +142,7 @@ func TestKernelIdentityOnPartialBatches(t *testing.T) {
 				copy(feats[lane][:], ref.features[((base+lane)%ref.count)*NumFeatures:])
 			}
 			compareBatch(t, kernels, evs, scalar, &feats, n,
-				fmt.Sprintf("reference16.bin[%d:+%d]", base, n))
+				fmt.Sprintf("reference vectors[%d:+%d]", base, n))
 
 			for ki := range kernels {
 				if err := evs[ki].EvaluateBatch(&feats, n, &got); err != nil {
@@ -166,8 +166,8 @@ func TestKernelIdentityOnSearchPositions(t *testing.T) {
 	positions := oneplyCorpus(t, 2000)
 	t.Logf("%d distinct positions from a 1-ply expansion of the opening", len(positions))
 
-	for _, file := range shippedWeights {
-		n := loadShipped(t, file)
+	for _, net := range networks(t) {
+		n := net.Network
 		kernels := batchKernels(t)
 		evs := make([]*Evaluator, len(kernels))
 		for i, k := range kernels {
@@ -181,7 +181,7 @@ func TestKernelIdentityOnSearchPositions(t *testing.T) {
 				feats[lane] = positions[base+lane]
 			}
 			compareBatch(t, kernels, evs, scalar, &feats, EvalBatchWidth,
-				fmt.Sprintf("search corpus[%d:%d]", base, base+EvalBatchWidth))
+				fmt.Sprintf("%s, search corpus[%d:%d]", net.name, base, base+EvalBatchWidth))
 		}
 	}
 }

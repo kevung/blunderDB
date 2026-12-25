@@ -95,7 +95,7 @@ func TestPace(t *testing.T) {
 func TestNoMoveIsNoRefusal(t *testing.T) {
 	var r Record
 	r.Note(1, Refused, analyst.ReasonNoMove)
-	r.Note(2, Refused, analyst.ReasonBeaver)
+	r.Note(2, Refused, analyst.ReasonRange)
 	if tally := r.Tally(); tally.NoMove != 1 || tally.Refused != 1 || tally.RefusedOther != 0 {
 		t.Errorf("%+v", tally)
 	}

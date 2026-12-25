@@ -46,7 +46,7 @@ func StaleAnalysisIDs(ctx context.Context, s storage.Storage, scope string, sett
 	if err != nil {
 		return nil, err
 	}
-	metID, _ := analyst.Table(eng, current, nil)
+	metID, _ := analyst.Table(eng.Identity(), current, nil)
 	return sameTable(ctx, s, scope, stale, shared, metID)
 }
 

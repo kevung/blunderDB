@@ -14,7 +14,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/former"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/rollouts"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -264,7 +263,7 @@ func testFormerAnalysisKeepsItsErrors(t *testing.T, s storage.Storage) {
 	ctx := context.Background()
 	verdict := func(posID int64) {
 		t.Helper()
-		a := unevenAnalysis(gammonnet.EngineVersion, "2-ply", "2-ply", 0.12)
+		a := unevenAnalysis(engine.GammonNetVersion, "2-ply", "2-ply", 0.12)
 		if err := rollouts.SaveValuedAnalysis(ctx, s, "", posID, &a, 0); err != nil {
 			t.Fatal(err)
 		}

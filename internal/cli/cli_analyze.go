@@ -228,8 +228,7 @@ func (cli *CLI) runAnalyze(args []string) error {
 			BuiltInMET: summary.BuiltInMET, BuiltInMETNotice: builtInMETNotice(summary.BuiltInMET),
 			Total: total, Analyzed: analyzed, Cancelled: cancelled, Errors: len(found), ErrorPositionIDs: found,
 			Evaluated: summary.Evaluated, Refused: summary.Refused, Failed: summary.Failed, NoMove: summary.NoMove, FailedReason: record.Tally().FailedReason,
-			RefusedBeaver: summary.RefusedBeaver,
-			RefusedTable:  summary.RefusedTable, RefusedRange: summary.RefusedRange, RefusedMixed: record.Tally().RefusedMixed, Jobs: *jobs,
+			RefusedRange: summary.RefusedRange, RefusedMixed: record.Tally().RefusedMixed, Jobs: *jobs,
 		}.with(settings, scope))
 	}
 	cli.printAnalyzeSummary(summary, &record, len(found), settings.Engine, cancelled)
@@ -259,19 +258,8 @@ func (cli *CLI) printAnalyzeSummary(summary database.GammonNetBatchSummary, reco
 	if n := record.Tally().RefusedMixed; n > 0 {
 		fmt.Fprintf(cli.stdout(), "%d position(s) left as they are: their analyses mix several engines without saying which said what.\n", n)
 	}
-	if summary.Total() > 0 {
-		for _, r := range []struct {
-			n   int
-			why string
-		}{
-			{summary.RefusedBeaver, "where the opponent would beaver a double"},
-			{summary.RefusedTable, "at a match score, which it cannot value with this library's match equity table"},
-			{summary.RefusedRange, "at a score where the match is all but decided"},
-		} {
-			if r.n > 0 {
-				fmt.Fprintf(cli.stdout(), "%s refused %d position(s) %s.\n", engineName, r.n, r.why)
-			}
-		}
+	if n := summary.RefusedRange; n > 0 {
+		fmt.Fprintf(cli.stdout(), "%s refused %d position(s) at a score where the match is all but decided.\n", engineName, n)
 	}
 }
 
@@ -314,11 +302,8 @@ type analyzeResult struct {
 	// the library's Error threshold; ErrorPositionIDs lists them.
 	Errors           int     `json:"errors"`
 	ErrorPositionIDs []int64 `json:"error_position_ids,omitempty"`
-	// RefusedBeaver, RefusedTable and RefusedRange are the part of Refused with
-	// a reason.
-	RefusedBeaver int `json:"refused_beaver,omitempty"`
-	RefusedTable  int `json:"refused_table,omitempty"`
-	RefusedRange  int `json:"refused_range,omitempty"`
+	// RefusedRange is the part of Refused where the match is all but decided.
+	RefusedRange int `json:"refused_range,omitempty"`
 	// RefusedMixed is the part of Refused whose analyses mix engines, their
 	// sources not kept: no engine's verdict joins them.
 	RefusedMixed int    `json:"refused_mixed,omitempty"`

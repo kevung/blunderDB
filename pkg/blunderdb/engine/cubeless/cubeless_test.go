@@ -10,7 +10,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/board"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/cubeless"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 func at(own, other, cube, owner int) *domain.Position {
@@ -247,7 +246,7 @@ func TestTablesRow(t *testing.T) {
 
 // The labels Repair looks for are those the engines sign with today.
 func TestRepairKnowsTheEnginesLabels(t *testing.T) {
-	for _, id := range []engine.Identity{gammonnet.Identity, analyst.GrebeIdentity} {
+	for _, id := range []engine.Identity{engine.Retired()[0], analyst.GrebeIdentity} {
 		a := domain.PositionAnalysis{DoublingCubeAnalysis: &domain.DoublingCubeAnalysis{AnalysisEngine: id.Version, PlayerWinChances: 60, OpponentWinChances: 40}}
 		if !cubeless.Repair(&a, cubeless.Row{Position: at(7, 5, 0, domain.None)}) {
 			t.Errorf("%s is not known", id.Version)
@@ -263,8 +262,8 @@ func TestRepairKeepsTheMainSource(t *testing.T) {
 	xg.AnalysisEngine, xg.AnalysisDepth, xg.CubelessNoDoubleEquity, xg.CubelessDoubleEquity = "XG", "3-ply", 0.680, 0.680
 	stored := domain.PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: "XG", DoublingCubeAnalysis: &xg}
 	own := chances(66, 41, 1.8, 8.7, 0.6)
-	own.AnalysisEngine, own.AnalysisDepth = gammonnet.EngineVersion, "2-ply"
-	a := gammonnet.Identity.Supersede(&stored, domain.PositionAnalysis{AnalysisType: "DoublingCube", DoublingCubeAnalysis: &own})
+	own.AnalysisEngine, own.AnalysisDepth = engine.GammonNetVersion, "2-ply"
+	a := engine.Retired()[0].Supersede(&stored, domain.PositionAnalysis{AnalysisType: "DoublingCube", DoublingCubeAnalysis: &own})
 
 	if !cubeless.Repair(&a, cubeless.Row{Position: pos}) {
 		t.Fatal("nothing repaired")
@@ -281,7 +280,7 @@ func TestRepairKeepsTheMainSource(t *testing.T) {
 			t.Errorf("%s: %v %v, want %v %v", d.AnalysisEngine, d.CubelessNoDoubleEquity, d.CubelessDoubleEquity, nd, double)
 		}
 	}
-	if !seen["XG"] || !seen[gammonnet.EngineVersion] {
+	if !seen["XG"] || !seen[engine.GammonNetVersion] {
 		t.Errorf("sources %v", seen)
 	}
 }

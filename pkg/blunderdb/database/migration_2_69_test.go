@@ -9,11 +9,10 @@ import (
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // cubelessFixture is a library whose cube analyses come from an XG file, a
-// gnubg one and gammonNet, as this version writes them.
+// gnubg one and gammonNet, as its last version wrote them.
 func cubelessFixture(t *testing.T, dbPath string) *Database {
 	t.Helper()
 	d := NewDatabase()
@@ -35,11 +34,7 @@ func cubelessFixture(t *testing.T, dbPath string) *Database {
 		if p.DecisionType != domain.CubeAction || evaluated == 20 {
 			continue
 		}
-		res, err := gammonnet.EvaluatePosition(p, 0, 0, 0)
-		if err != nil || res.Cube == nil {
-			continue
-		}
-		if err := d.SaveAnalysis(p.ID, PositionAnalysis{AnalysisType: "DoublingCube", DoublingCubeAnalysis: res.Cube}); err != nil {
+		if err := d.SaveAnalysis(p.ID, signedByGammonNet(t, p, "0-ply")); err != nil {
 			t.Fatal(err)
 		}
 		evaluated++

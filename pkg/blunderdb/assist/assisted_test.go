@@ -211,6 +211,9 @@ func TestWholeMatches_AssistedAsWithPython(t *testing.T) {
 				name, want = "on", m.On
 			}
 			t.Run(name, func(t *testing.T) {
+				if prior {
+					t.Skip(noPythonPrior)
+				}
 				a := &assisted{match: m}
 				a.run(t, m.decoder(prior, sideBySide))
 				all = append(all, a.waits...)

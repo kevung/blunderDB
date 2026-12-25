@@ -455,7 +455,8 @@ entry (a housekeeping step, not feature-gated):
 go test -bench=. -benchmem -run '^$' -short -count=1 -timeout=5m \
   ./pkg/blunderdb/storage/sqlite/... \
   ./pkg/blunderdb/storage/sqlshared/... \
-  ./pkg/blunderdb/engine/gammonnet/... \
+  ./pkg/blunderdb/engine/grebe/... \
+  ./pkg/blunderdb/engine/neural/... \
   > tasks/bench/baseline.txt
 ```
 
