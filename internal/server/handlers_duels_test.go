@@ -173,7 +173,7 @@ func TestDuelCreateOfTwoBotsEnds(t *testing.T) {
 	}
 	t.Cleanup(func() { st.Close() })
 	ts := duelServerOn(t, st, true)
-	bot := map[string]any{"kind": "bot", "level": "instant"}
+	bot := map[string]any{"kind": "bot", "level": "0-ply"}
 	status, body := gesture(t, ts, testTenant, "/v1/duels.create", 0, map[string]any{"matchLength": 1, "sides": []any{bot, bot}})
 	if s := duelState(t, status, body); s.Ended == nil || s.Ended.MatchID == 0 {
 		t.Errorf("ended %+v", s.Ended)
@@ -192,7 +192,7 @@ func TestMatchOriginIsServed(t *testing.T) {
 	}
 	t.Cleanup(func() { st.Close() })
 	ts := duelServerOn(t, st, true)
-	bot := map[string]any{"kind": "bot", "level": "instant"}
+	bot := map[string]any{"kind": "bot", "level": "0-ply"}
 	status, body := gesture(t, ts, testTenant, "/v1/duels.create", 0, map[string]any{"matchLength": 1, "sides": []any{bot, bot}})
 	s := duelState(t, status, body)
 	if s.Ended == nil || s.Ended.MatchID == 0 {
@@ -207,8 +207,8 @@ func TestMatchOriginIsServed(t *testing.T) {
 	if fp, _ := duel.Fingerprint(o.DiceSeed); fp != s.Fingerprint || o.Fingerprint != s.Fingerprint {
 		t.Errorf("seed read back gives %q, origin says %q, published %q", fp, o.Fingerprint, s.Fingerprint)
 	}
-	if o.BotLevel != "instant" {
-		t.Errorf("bot level %q, want instant", o.BotLevel)
+	if o.BotLevel != "0-ply" {
+		t.Errorf("bot level %q, want 0-ply", o.BotLevel)
 	}
 
 	// A read: served without --duel too, null for a match not played here,

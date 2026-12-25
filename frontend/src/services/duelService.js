@@ -2,7 +2,20 @@
 // duel.Service the CLI and the daemon drive (Database bindings). The panel derives nothing the
 // Arbiter decides: every state comes back from it, the board included.
 import { get } from 'svelte/store';
-import { CreateDuel, OpenDuel, SuspendDuel, PlayDuel, FlagDuel, StopDuel, ForfeitDuel, ListDuels, DuelOffer, GetMatchMoveGrades, GetMatchDecisionLosses } from '../../wailsjs/go/database/Database.js';
+import {
+    CreateDuel,
+    OpenDuel,
+    SuspendDuel,
+    PlayDuel,
+    FlagDuel,
+    StopDuel,
+    ForfeitDuel,
+    InterruptDuel,
+    ListDuels,
+    DuelOffer,
+    GetMatchMoveGrades,
+    GetMatchDecisionLosses
+} from '../../wailsjs/go/database/Database.js';
 import { GammonNetBatchRunning, LegalMoves, StartEngineMatchesBatch } from '../../wailsjs/go/gui/App.js';
 import { batchSettings } from './analysisEngines.js';
 import { GetDuelForm, SaveDuelForm } from '../../wailsjs/go/main/Config.js';
@@ -34,7 +47,7 @@ import { enterDuelMode, exitDuelMode } from './modeMachine.js';
 import { isLetter, isBareLetter, isShiftLetter } from '../utils/keys.js';
 import { logger } from '../utils/logger.js';
 import { tMsg, translate } from '../i18n';
-import { readOfLibrary, isLibraryLeft, libraryMark, writingOnLibrary } from '../stores/groupActivityStore.js';
+import { readOfLibrary, isLibraryLeft, libraryMark, writingOnLibrary, onSwitchStart } from '../stores/groupActivityStore.js';
 
 /**
  * How long the Bot's play stays on the board, its dice shown, when nothing flies: long enough
@@ -51,6 +64,10 @@ let ticker = null;
 let flaggedAt = -1;
 /** A gesture is on its way to the Arbiter: a second one would play twice. */
 let busy = false;
+/** The latest gesture: the answer to an older one, given up meanwhile, is not drawn. */
+let latest = 0;
+/** The Arbiter has not answered: the Bot may be thinking, and the Duel can be left all the same. */
+let unanswered = false;
 /** The pipcount hidden for the Duel being opened: the form's choice when it was started or resumed. */
 let hidePipcount = false;
 /** The player asked for the Bot's replay to end now: every wait left in it is skipped. */
@@ -89,7 +106,7 @@ export async function duelOffer() {
         return await DuelOffer();
     } catch (error) {
         logger.error('could not read the Duel offer:', error);
-        return { cadences: [], botLevels: [], levels: [] };
+        return { cadences: [], botLevels: [] };
     }
 }
 
@@ -178,7 +195,7 @@ export async function confirmStopSeries() {
     const duel = get(duelStore);
     if (duel?.state && !duel.state.ended) {
         seriesStopping = true;
-        await gesture(() => StopDuel(duel.state.id, duel.state.revision, false));
+        await gesture(() => StopDuel(duel.state.id, duel.state.revision, false), { leaving: true });
         seriesStopping = false;
     }
     duelSeriesStore.update((s) => (s ? { ...s, countdown: 0, done: true } : s));
@@ -381,6 +398,7 @@ export async function suspendDuel() {
     const duel = get(duelStore);
     if (!duel?.state) return;
     let suspended = false;
+    dropUnanswered();
     try {
         await SuspendDuel(duel.state.id);
         suspended = true;
@@ -401,7 +419,7 @@ export async function suspendDuel() {
 export async function cancelDuel() {
     const duel = get(duelStore);
     if (!duel?.state) return;
-    await gesture(() => StopDuel(duel.state.id, duel.state.revision, false));
+    await gesture(() => StopDuel(duel.state.id, duel.state.revision, false), { leaving: true });
 }
 
 /**
@@ -411,7 +429,7 @@ export async function cancelDuel() {
 export async function forfeitDuel() {
     const duel = get(duelStore);
     if (!duel?.state) return;
-    await gesture(() => ForfeitDuel(duel.state.id, duel.state.revision, humanSide(duel.state)));
+    await gesture(() => ForfeitDuel(duel.state.id, duel.state.revision, humanSide(duel.state)), { leaving: true });
 }
 
 // ── The player's decisions ───────────────────────────────────────────────────
@@ -551,14 +569,17 @@ export async function confirmForfeitDuel() {
 /**
  * Sends one gesture and draws what comes back.
  * @param {() => Promise<any>} call
- * @param {{fresh?: boolean}} [options] `fresh`: a Duel newly opened, nothing to animate
+ * @param {{fresh?: boolean, leaving?: boolean}} [options] `fresh`: a Duel newly opened, nothing to
+ * animate; `leaving`: it ends the Duel, and does not wait for the Bot to have answered
  */
-async function gesture(call, { fresh = false } = {}) {
-    if (busy) {
+async function gesture(call, { fresh = false, leaving = false } = {}) {
+    if (busy && !(leaving && unanswered)) {
         statusBarTextStore.set(tMsg('duel.busy'));
         return;
     }
+    const mine = ++latest;
     busy = true;
+    unanswered = true;
     duelPendingStore.set(true);
     // A Duel is a row of the library on screen: a gesture never reaches another one. Without a
     // library it is a row of the backend's scratch library, which no switch can put another under.
@@ -566,14 +587,31 @@ async function gesture(call, { fresh = false } = {}) {
     try {
         const before = get(duelStore);
         const result = mark.path ? await writingOnLibrary(mark, call) : await call();
+        if (mine !== latest) return;
+        unanswered = false;
         if (result?.conflict) statusBarTextStore.set(tMsg('duel.conflict'));
         await draw(fresh ? null : before, result);
     } catch (error) {
-        refused(error);
+        if (mine === latest) refused(error);
     } finally {
-        busy = false;
-        duelPendingStore.set(false);
+        if (mine === latest) idle();
     }
+}
+
+// A gesture holds the library on screen: a switch would wait for the Bot to have answered.
+onSwitchStart(() => (unanswered ? InterruptDuel() : undefined));
+
+function idle() {
+    busy = false;
+    unanswered = false;
+    duelPendingStore.set(false);
+}
+
+/** Gives up the gesture still waiting for the Arbiter, if any: what it brings back is not drawn. */
+function dropUnanswered() {
+    if (!unanswered) return;
+    latest++;
+    idle();
 }
 
 /** @param {unknown} error */
@@ -747,6 +785,7 @@ async function leave(options) {
 
 /** Forgets the Duel without a word to the Arbiter: the library closed under it, suspending it. */
 export function forgetDuel() {
+    dropUnanswered();
     stopTicker();
     stopCountdown();
     duelSeriesStore.set(null);

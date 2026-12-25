@@ -11,7 +11,6 @@ import {
     formatClock,
     framesBetween,
     humanSide,
-    levelLabelParts,
     DEFAULT_FORM,
     START,
     CRAWFORD,
@@ -57,9 +56,9 @@ describe('normalizeForm', () => {
 
 describe('settingsFromForm', () => {
     test('the player and the Bot on the chosen Sides', () => {
-        const set = settingsFromForm({ ...DEFAULT_FORM, side: 1, player: ' Kévin ', level: 'thorough' }, CADENCES);
+        const set = settingsFromForm({ ...DEFAULT_FORM, side: 1, player: ' Kévin ', level: '1-ply' }, CADENCES);
         expect(set.sides).toEqual([
-            { kind: 'bot', level: 'thorough' },
+            { kind: 'bot', level: '1-ply' },
             { kind: 'external', name: 'Kévin' }
         ]);
         expect(set.matchLength).toBe(7);
@@ -231,17 +230,8 @@ describe('framesBetween and humanSide', () => {
     });
 });
 
-describe('levelLabelParts', () => {
-    const levels = [
-        { name: 'instant', ply: 0, pruneK: 0 },
-        { name: 'normal', ply: 2, pruneK: 12 }
-    ];
-    test('takes the depth from the offer and says when the search is pruned', () => {
-        expect(levelLabelParts('instant', levels)).toEqual({ key: 'duel.levelPly', params: { name: 'instant', ply: 0 } });
-        expect(levelLabelParts('normal', levels)).toEqual({ key: 'duel.levelPruned', params: { name: 'normal', ply: 2 } });
-    });
-    test('keeps the bare name when the offer does not describe the level', () => {
-        expect(levelLabelParts('thorough', levels).key).toBeNull();
-        expect(levelLabelParts('thorough', undefined).key).toBeNull();
+describe('the level remembered by a form', () => {
+    test('a level gammonNet played at becomes the one of the same depth', () => {
+        expect(['instant', 'normal', 'thorough', '1-ply', 'expert', undefined].map((level) => normalizeForm({ level }).level)).toEqual(['0-ply', '2-ply', '2-ply', '1-ply', '2-ply', '2-ply']);
     });
 });

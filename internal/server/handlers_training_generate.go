@@ -6,7 +6,6 @@ import (
 	"net/http"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/race"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/training"
 )
@@ -207,8 +206,8 @@ func (s *Server) handleTrainingGenerateEvaluation(w http.ResponseWriter, r *http
 		// workers and is charged what it cost, as an evaluation is.
 		ran := s.analysis.run(r.Context(), scope, func(get searcherFor) {
 			cost := get.clock()
-			walker, relWalker := boundSearcher(r.Context(), get, 0, 0)
-			judge, relJudge := boundSearcher(r.Context(), get, gammonnet.DefaultPly, gammonnet.DefaultPruneK)
+			walker, relWalker := boundEvaluator(r.Context(), get, training.WalkerSettings())
+			judge, relJudge := boundEvaluator(r.Context(), get, training.JudgeSettings())
 			defer func() { relWalker(); relJudge() }()
 			defer func() { s.quota.charge(scope, cost()) }()
 			if walker == nil || judge == nil {

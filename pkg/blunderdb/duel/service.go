@@ -71,14 +71,17 @@ type Options struct {
 // processes on one library see the same Duels open. Any number of a scope's
 // Duels may be open at once (ADR-0072 rule 10).
 //
-// Each Duel has its own lock, so a Bot computing its move holds up its own
-// Duel only. Between processes, the draft's revision arbitrates: a gesture
-// that read a draft another one has since moved is refused with
-// storage.ErrConflict, and nothing of it is written.
+// Each Duel has its own lock, held while its draft is read or written and never
+// while a Bot computes its move: the Duel can be left or given up meanwhile,
+// which interrupts the Bot (ErrInterrupted). The draft's revision arbitrates, in
+// one process as between several: a gesture that read a draft another one has
+// since moved is refused with storage.ErrConflict, and nothing of it is written.
 type Service struct {
 	store Store
 	opts  Options
 	locks duelLocks
+
+	thinkers thinkers
 }
 
 // duelLocks hands out one mutex per Duel, dropped once nobody holds or
@@ -98,28 +101,44 @@ type duelLock struct {
 	refs int
 }
 
-// lock takes the Duel's mutex and returns its release.
-func (l *duelLocks) lock(scope string, id int64) func() {
-	k := duelKey{scope, id}
+// heldDuel is one Duel's mutex, which its holder may release and take again.
+type heldDuel struct {
+	l   *duelLocks
+	key duelKey
+	e   *duelLock
+}
+
+// lock takes the Duel's mutex; the caller releases it.
+func (l *duelLocks) lock(scope string, id int64) *heldDuel {
+	h := &heldDuel{l: l, key: duelKey{scope, id}}
+	h.take()
+	return h
+}
+
+func (h *heldDuel) take() {
+	l := h.l
 	l.mu.Lock()
 	if l.m == nil {
 		l.m = map[duelKey]*duelLock{}
 	}
-	e := l.m[k]
+	e := l.m[h.key]
 	if e == nil {
 		e = &duelLock{}
-		l.m[k] = e
+		l.m[h.key] = e
 	}
 	e.refs++
 	l.mu.Unlock()
 	e.Lock()
-	return func() {
-		e.Unlock()
-		l.mu.Lock()
-		if e.refs--; e.refs == 0 {
-			delete(l.m, k)
-		}
-		l.mu.Unlock()
+	h.e = e
+}
+
+func (h *heldDuel) release() {
+	h.e.Unlock()
+	l := h.l
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if h.e.refs--; h.e.refs == 0 {
+		delete(l.m, h.key)
 	}
 }
 
@@ -148,16 +167,19 @@ func (s *Service) Rebind(store Store) {
 // State is a Duel as a caller sees it. It never carries the seed: the
 // fingerprint stands for it until the Match reveals it.
 type State struct {
-	ID          int64                 `json:"id"`
-	Revision    int64                 `json:"revision"`
-	Header      transcript.Header     `json:"header"`
-	Start       *domain.Position      `json:"start,omitempty"`
-	SingleGame  bool                  `json:"singleGame,omitempty"`
-	Sides       [2]SideSpec           `json:"sides"`
-	Fingerprint string                `json:"fingerprint"`
-	Actions     []transcript.Action   `json:"actions"`
-	Games       []transcript.GameInfo `json:"games"`
-	Score       [2]int                `json:"score"`
+	ID          int64             `json:"id"`
+	Revision    int64             `json:"revision"`
+	Header      transcript.Header `json:"header"`
+	Start       *domain.Position  `json:"start,omitempty"`
+	SingleGame  bool              `json:"singleGame,omitempty"`
+	Sides       [2]SideSpec       `json:"sides"`
+	Fingerprint string            `json:"fingerprint"`
+	// BotEngine names the engine that plays the Bots, "" without one; after the
+	// one the Duel was begun with, when it changed.
+	BotEngine string                `json:"botEngine,omitempty"`
+	Actions   []transcript.Action   `json:"actions"`
+	Games     []transcript.GameInfo `json:"games"`
+	Score     [2]int                `json:"score"`
 	// Awaiting is the Decision a Side owes; nil once the Duel has ended.
 	Awaiting *Decision `json:"awaiting,omitempty"`
 	// Clock is the Cadence's clock, nil without one.
@@ -244,13 +266,14 @@ func (s *Service) Create(ctx context.Context, scope string, set Settings) (*Stat
 		case sp.Declared != nil && sp.Kind != SideExternal:
 			return nil, fmt.Errorf("player %d: only an external Side declares a Bot: %w", i+1, storage.ErrInvalid)
 		case sp.Kind == SideBot:
+			sp.Level = currentLevel(sp.Level)
 			sp.Name = BotName(sp.Level)
 		case sp.Declared != nil:
 			if err := sp.Declared.check(); err != nil {
 				return nil, fmt.Errorf("player %d: %w", i+1, err)
 			}
 			if sp.Name == "" {
-				sp.Name = BotName(sp.Declared.Configuration)
+				sp.Name = declaredName(*sp.Declared)
 			}
 		}
 	}
@@ -281,7 +304,6 @@ func (s *Service) Create(ctx context.Context, scope string, set Settings) (*Stat
 		Cadence:      set.Cadence,
 		CombinedSeed: set.CombinedSeed,
 	}
-	doc.FormatVersion = doc.version()
 	g, err := newGame(doc, seed)
 	if err != nil {
 		return nil, err
@@ -291,15 +313,13 @@ func (s *Service) Create(ctx context.Context, scope string, set Settings) (*Stat
 		return nil, err
 	}
 	g.setReserves()
-	sides, err := s.sides(g.doc.Sides)
-	if err != nil {
+	thinkCtx, t := s.thinkers.begin(ctx, duelKey{scope: scope}, 0, s.opts.Now())
+	defer s.thinkers.end(t)
+	if err := s.think(thinkCtx, t, g); err != nil {
 		return nil, err
 	}
-	if err := g.settle(ctx, sides); err != nil {
-		return nil, err
-	}
-	row := &storage.Duel{FormatVersion: strconv.Itoa(doc.FormatVersion), Label: label(g.doc.Header), DiceSeed: seed, Open: true}
-	if row.Document, err = encode(g.doc); err != nil {
+	row := &storage.Duel{Label: label(g.doc.Header), DiceSeed: seed, Open: true}
+	if err = write(row, g.doc); err != nil {
 		return nil, err
 	}
 	row.ID, err = s.store.Duels().Save(ctx, scope, row)
@@ -338,8 +358,8 @@ func (s *Service) Open(ctx context.Context, scope string, id int64) (*State, err
 // at the revision the caller saw (0: none), the check and the opening being
 // one step.
 func (s *Service) OpenAt(ctx context.Context, scope string, id, revision int64) (*State, error) {
-	unlock := s.locks.lock(scope, id)
-	defer unlock()
+	held := s.locks.lock(scope, id)
+	defer held.release()
 	row, g, opened, err := s.loadOpen(ctx, scope, id, revision)
 	if err != nil {
 		return nil, err
@@ -376,8 +396,9 @@ func (s *Service) loadOpen(ctx context.Context, scope string, id, revision int64
 // the caller saw (0: none); Open resumes it. A Duel already in suspense is
 // left as it is.
 func (s *Service) Suspend(ctx context.Context, scope string, id, revision int64) error {
-	unlock := s.locks.lock(scope, id)
-	defer unlock()
+	interrupted := s.thinkers.interrupt(duelKey{scope, id}, revision)
+	held := s.locks.lock(scope, id)
+	defer held.release()
 	row, g, err := s.load(ctx, scope, id)
 	if err != nil {
 		return err
@@ -388,7 +409,12 @@ func (s *Service) Suspend(ctx context.Context, scope string, id, revision int64)
 	if !row.Open {
 		return nil
 	}
-	g.suspend(s.opts.Now())
+	now := s.opts.Now()
+	if interrupted != nil && interrupted.revision == row.Revision {
+		// The player had decided: the Bot's time is not charged to his clock.
+		now = interrupted.since
+	}
+	g.suspend(now)
 	row.Open = false
 	return s.save(ctx, scope, row, g)
 }
@@ -399,8 +425,16 @@ func (s *Service) Suspend(ctx context.Context, scope string, id, revision int64)
 // Cadence, or with time left, nothing changes but the opening of a Duel in
 // suspense, as every gesture opens it.
 func (s *Service) Flag(ctx context.Context, scope string, id int64) (*State, error) {
-	unlock := s.locks.lock(scope, id)
-	defer unlock()
+	held := s.locks.lock(scope, id)
+	defer held.release()
+	if s.thinkers.on(held.key) {
+		// The draft still awaits the decision the Bot is answering.
+		row, g, err := s.load(ctx, scope, id)
+		if err != nil {
+			return nil, err
+		}
+		return state(row, g), nil
+	}
 	row, g, opened, err := s.loadOpen(ctx, scope, id, 0)
 	if err != nil {
 		return nil, err
@@ -424,8 +458,8 @@ func (s *Service) Flag(ctx context.Context, scope string, id int64) (*State, err
 // Duel ends: its Match is written, or the draft thrown away if it was created
 // so (State.Ended).
 func (s *Service) Play(ctx context.Context, scope string, id, revision int64, p Play) (*State, error) {
-	unlock := s.locks.lock(scope, id)
-	defer unlock()
+	held := s.locks.lock(scope, id)
+	defer held.release()
 	row, g, _, err := s.loadOpen(ctx, scope, id, revision)
 	if err != nil {
 		return nil, err
@@ -434,20 +468,7 @@ func (s *Service) Play(ctx context.Context, scope string, id, revision int64, p 
 	if err := g.receive(p); err != nil {
 		return nil, err
 	}
-	sides, err := s.sides(g.doc.Sides)
-	if err != nil {
-		return nil, err
-	}
-	if err := g.settle(ctx, sides); err != nil {
-		return nil, err
-	}
-	if g.finished() || g.timeLost() {
-		return s.end(ctx, scope, row, g, !g.doc.DiscardAtEnd)
-	}
-	if err := s.save(ctx, scope, row, g); err != nil {
-		return nil, err
-	}
-	return state(row, g), nil
+	return s.playOn(ctx, scope, row, g, held)
 }
 
 // Contribute records side's contribution to the Duel's combined seed
@@ -456,8 +477,8 @@ func (s *Service) Play(ctx context.Context, scope string, id, revision int64, p 
 // contribution the Duel does not await is refused with its
 // *transcript.Refusal (RefusedContribution) and nothing is written.
 func (s *Service) Contribute(ctx context.Context, scope string, id, revision int64, side int, contribution string) (*State, error) {
-	unlock := s.locks.lock(scope, id)
-	defer unlock()
+	held := s.locks.lock(scope, id)
+	defer held.release()
 	row, g, _, err := s.loadOpen(ctx, scope, id, revision)
 	if err != nil {
 		return nil, err
@@ -465,26 +486,13 @@ func (s *Service) Contribute(ctx context.Context, scope string, id, revision int
 	if err := g.contribute(side, contribution); err != nil {
 		return nil, err
 	}
-	sides, err := s.sides(g.doc.Sides)
-	if err != nil {
-		return nil, err
-	}
-	if err := g.settle(ctx, sides); err != nil {
-		return nil, err
-	}
-	if g.finished() || g.timeLost() {
-		return s.end(ctx, scope, row, g, !g.doc.DiscardAtEnd)
-	}
-	if err := s.save(ctx, scope, row, g); err != nil {
-		return nil, err
-	}
-	return state(row, g), nil
+	return s.playOn(ctx, scope, row, g, held)
 }
 
 // save rewrites the draft under the row's revision.
 func (s *Service) save(ctx context.Context, scope string, row *storage.Duel, g *game) error {
 	var err error
-	if row.Document, err = encode(g.doc); err != nil {
+	if err = write(row, g.doc); err != nil {
 		return err
 	}
 	_, err = s.store.Duels().Save(ctx, scope, row)
@@ -498,8 +506,9 @@ func (s *Service) save(ctx context.Context, scope string, row *storage.Duel, g *
 // not at all (ADR-0072 rule 10): it is suspended, forfeited or thrown away.
 // Stopping is never resigning: that is a Play.
 func (s *Service) Stop(ctx context.Context, scope string, id, revision int64, keep bool) (*State, error) {
-	unlock := s.locks.lock(scope, id)
-	defer unlock()
+	s.thinkers.interrupt(duelKey{scope, id}, revision)
+	held := s.locks.lock(scope, id)
+	defer held.release()
 	row, g, _, err := s.loadOpen(ctx, scope, id, revision)
 	if err != nil {
 		return nil, err
@@ -516,8 +525,9 @@ func (s *Service) Stop(ctx context.Context, scope string, id, revision int64, ke
 // Duel then ends as a match won does: its Match is written, or the draft
 // thrown away if it was created so. Unlike Stop, the Match has a winner.
 func (s *Service) Forfeit(ctx context.Context, scope string, id, revision int64, side int) (*State, error) {
-	unlock := s.locks.lock(scope, id)
-	defer unlock()
+	s.thinkers.interrupt(duelKey{scope, id}, revision)
+	held := s.locks.lock(scope, id)
+	defer held.release()
 	row, g, _, err := s.loadOpen(ctx, scope, id, revision)
 	if err != nil {
 		return nil, err
@@ -565,7 +575,7 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	header := *parts.Match
 	header.MatchHash, header.CanonicalHash = transcription.MatchHashes(parts)
 	origin := storage.MatchOrigin{DiceSeed: g.seed, OverTime: g.doc.Clock.OverTime}
-	origin.BotLevel, origin.BotEngine = botOrigin(g.doc.Sides)
+	origin.BotLevel, origin.BotEngine = g.doc.botOrigin()
 	origin.DeclaredBots = declaredOrigin(g.doc.Sides)
 	if g.doc.CombinedSeed {
 		origin.Contributions = g.doc.Contributions[:]
@@ -577,10 +587,6 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 		origin.Start = domain.EncodeXGID(g.doc.Start)
 	}
 
-	doc, err := encode(g.doc)
-	if err != nil {
-		return nil, err
-	}
 	tx, err := s.store.BeginTx(ctx)
 	if err != nil {
 		return nil, err
@@ -591,7 +597,9 @@ func (s *Service) end(ctx context.Context, scope string, row *storage.Duel, g *g
 	}
 	// The draft is rewritten under the caller's revision first, so a writer
 	// that moved it on makes this whole transaction a conflict.
-	row.Document = doc
+	if err := write(row, g.doc); err != nil {
+		return fail(err)
+	}
 	if _, err := tx.Duels().Save(ctx, scope, row); err != nil {
 		return fail(err)
 	}
@@ -633,9 +641,6 @@ func (s *Service) load(ctx context.Context, scope string, id int64) (*storage.Du
 		return nil, nil, fmt.Errorf("duel %d: document format %d, this build reads %d: %w",
 			id, doc.FormatVersion, FormatVersion, storage.ErrInvalid)
 	}
-	// An older draft is a current one without what later versions added; it
-	// is rewritten at the oldest version holding it, never raised further.
-	doc.FormatVersion = doc.version()
 	g, err := loadGame(doc, row.DiceSeed)
 	if err != nil {
 		return nil, nil, fmt.Errorf("duel %d: %w", id, err)
@@ -656,12 +661,16 @@ func (s *Service) sides(specs [2]SideSpec) ([2]Side, error) {
 	return out, nil
 }
 
-func encode(doc document) (string, error) {
+// write puts doc in row at the oldest version that holds it: an older draft is a
+// current one without what later versions added.
+func write(row *storage.Duel, doc document) error {
+	doc.FormatVersion = doc.version()
 	b, err := json.Marshal(doc)
 	if err != nil {
-		return "", fmt.Errorf("encode duel draft: %w", err)
+		return fmt.Errorf("encode duel draft: %w", err)
 	}
-	return string(b), nil
+	row.Document, row.FormatVersion = string(b), strconv.Itoa(doc.FormatVersion)
+	return nil
 }
 
 func label(h transcript.Header) string {
@@ -692,6 +701,7 @@ func state(row *storage.Duel, g *game) *State {
 		SingleGame:  g.doc.SingleGame,
 		Sides:       g.doc.Sides,
 		Fingerprint: g.doc.Fingerprint,
+		BotEngine:   joinEngines(g.doc.playing()),
 		Actions:     append([]transcript.Action(nil), g.doc.Actions...),
 		Games:       g.m.Games(),
 		Score:       g.m.Score(),

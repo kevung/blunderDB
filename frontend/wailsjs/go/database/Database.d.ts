@@ -515,6 +515,8 @@ export function IndexOfPosition(arg1:number):Promise<number>;
 
 export function IndexOfPositionByFilters(arg1:domain.SearchFilters,arg2:number):Promise<number>;
 
+export function InterruptDuel():Promise<void>;
+
 export function IsOpenDatabase(arg1:string):Promise<boolean>;
 
 export function IsPositionOnPile(arg1:domain.Position):Promise<boolean>;

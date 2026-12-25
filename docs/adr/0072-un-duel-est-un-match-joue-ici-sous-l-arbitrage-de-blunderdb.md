@@ -1,6 +1,6 @@
 # ADR-0072 — Un Duel est un match joué ici, sous l'arbitrage de blunderDB
 
-Statut : acceptée. Remplace ADR-0037. Règle 12 révisée par ADR-0089 (score, dés, videau, une partie au Départ).
+Statut : acceptée. Remplace ADR-0037. Règle 12 révisée par ADR-0089 (score, dés, videau, une partie au Départ). Règles 6 et 7 révisées quand Grebe est devenu le seul moteur.
 Voir aussi : ADR-0073 (la Cadence et la durée de décision), ADR-0044 (transcrire n'est pas jouer), ADR-0045 (le brouillon), ADR-0057 (l'API
 offerte à un client externe), ADR-0015 (`serve` opère sur une bibliothèque), ADR-0060 (le
 rollout, qui joue déjà des parties).
@@ -41,19 +41,20 @@ import ne fournit complètement : la durée de chaque décision.
 5. **Un Duel terminé ne se rouvre pas en Transcription.** Ses Actions ont été arbitrées ; le
    Match qu'il a produit se commente et se supprime comme un autre.
 
-6. **La politique de jeu du Bot s'écrit dans gammonNet d'abord.** Elle est une fonction sans
-   état — la décision à prendre entre, une Action sort — donc elle tient dans le périmètre de
-   gammonNet, qui ne connaît toujours ni partie ni appelant ; la partie reste chez l'Arbitre.
-   Elle est écrite en C en amont, avec sa spécification et sa mesure, puis portée ici sous le
-   contrat de l'ADR-0011, avec un corpus de référence qui tient le port. Le Bot existe ainsi en
-   WebAssembly dès le départ : un client peut le faire jouer dans le navigateur, où il est
+6. **Le Bot est sans état : la décision à prendre entre, une Action sort.** La partie reste chez
+   l'Arbitre. Le moteur donne la valeur des coups et du videau ; la politique (`duel/bot.go`) y
+   ajoute ce que les règles et la prudence demandent : jamais de double sur un videau mort, et
+   l'abandon seulement quand la perte et son prix sont certains, lus exactement, jamais
+   estimés. Un client peut faire jouer son propre Bot, dans le navigateur ou ailleurs : il est
    pour l'Arbitre un Côté externe comme un autre.
 
-7. **Un Bot joue à un niveau nommé de gammonNet, à pleine force.** Les niveaux sont ceux de
-   l'analyse (`instant`, `normal`, `thorough`) : le Bot joue avec la Configuration qui
-   analysera son match, sans quoi la revue lui compterait comme erreurs ce qu'il a joué
-   exprès. Un niveau affaibli — défini par le PR qu'il joue, tiré sur la perte d'équité — est
-   une piste dont l'utilité reste à vérifier, tenue en amont (gammonNet #27) et absente d'ici.
+7. **Un Bot joue à un niveau nommé par sa profondeur : `0-ply`, `1-ply`, `2-ply`.** Il joue avec
+   le moteur qui analysera son match, à un seul niveau du premier au dernier coup : sa réponse
+   n'est jamais affinée. Aucune force n'est annoncée, faute d'une mesure. Un Duel commencé quand
+   gammonNet jouait le Bot (`instant`, `normal`, `thorough`) se poursuit avec Grebe à la même
+   profondeur ; son niveau et son moteur d'origine restent écrits, suivis du moteur qui l'a
+   repris (« gammonNet v1.9.0 → Grebe … »), dans l'état du Duel et dans l'origine du Match.
+   Refusé : jeter ces Duels, ou les réécrire comme si Grebe les avait joués dès le début.
 8. **Les dés sortent d'un germe scellé avant le match et révélé après.** Un germe par Duel,
    tiré du système à la création ; chaque lancer est une fonction du germe et de son rang,
    donc ni une reprise après plantage ni une reprise de coup ne relance. L'Arbitre publie
@@ -85,8 +86,9 @@ import ne fournit complètement : la durée de chaque décision.
     n'en suspend aucun autre. Un geste sur un Duel en suspens l'ouvre dans la même écriture.
     Ouvert, ses horloges courent jusqu'à ce qu'on le suspende, même si le processus qui
     le tenait s'arrête ou plante : ce temps compte (ADR-0073 règle 1).
-    Chaque Duel a son verrou, et le calcul d'un Bot ne retient que son propre Duel ; entre
-    deux processus, la révision du brouillon arbitre. « Un seul au plateau » est un choix de
+    Chaque Duel a son verrou, que le calcul d'un Bot ne retient pas : pendant qu'il
+    réfléchit, le Duel se suspend, s'arrête ou s'abandonne, ce qui l'interrompt sans rien
+    écrire. Dans un processus comme entre deux, la révision du brouillon arbitre. « Un seul au plateau » est un choix de
     l'interface du bureau, qui suspend le Duel qu'elle quitte, non une règle de l'Arbitre.
     Terminé, il devient un Match —
     c'est le défaut, réglé à la création ; sinon le brouillon est jeté. **Un match en points

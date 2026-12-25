@@ -978,6 +978,10 @@ export function IndexOfPositionByFilters(arg1, arg2) {
   return window['go']['database']['Database']['IndexOfPositionByFilters'](arg1, arg2);
 }
 
+export function InterruptDuel() {
+  return window['go']['database']['Database']['InterruptDuel']();
+}
+
 export function IsOpenDatabase(arg1) {
   return window['go']['database']['Database']['IsOpenDatabase'](arg1);
 }

@@ -2382,7 +2382,7 @@
             "noCategory": "Keine im Buch vorhandene Kategorie ist angehakt: Diese Übung hat nichts zu fragen."
         },
         "truthExact": "Wahrheit: die zweiseitige Bearoff-Datenbank, exakt.",
-        "truthEvaluated": "Wahrheit: gammonNet, {depth}.",
+        "truthEvaluated": "Wahrheit: Grebe, {depth}.",
         "epcShown": "EPC — {p1}: {a} · {p2}: {b}",
         "scoresInstruction": "Schätzen Sie jede Zahl im Kopf und klicken Sie dann auf Aufdecken. Klicken Sie danach jede Zahl an, die Sie falsch hatten.",
         "opening": {
@@ -3526,9 +3526,7 @@
         "awayPlayer2": "Spieler 2 away",
         "side": "Gespielte Seite",
         "level": "Bot-Stufe",
-        "levelPly": "{name} ({ply}-Ply)",
-        "levelPruned": "{name} ({ply}-Ply, beschnitten)",
-        "levelTitle": "Tiefer = stärker und langsamer.",
+        "levelTitle": "Tiefer = langsamer.",
         "cadence": "Bedenkzeit",
         "noCadence": "Ohne Bedenkzeit",
         "cadenceCustom": "Benutzerdefiniert",

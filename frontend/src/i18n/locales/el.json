@@ -2382,7 +2382,7 @@
             "noCategory": "Δεν έχει επιλεγεί καμία κατηγορία που να περιέχει το βιβλίο: αυτή η άσκηση δεν έχει τίποτα να ρωτήσει."
         },
         "truthExact": "Αλήθεια: η βάση bearoff δύο πλευρών, ακριβής.",
-        "truthEvaluated": "Αλήθεια: gammonNet, {depth}.",
+        "truthEvaluated": "Αλήθεια: Grebe, {depth}.",
         "epcShown": "EPC — {p1}: {a} · {p2}: {b}",
         "scoresInstruction": "Για κάθε κελί υπολογίστε τον αριθμό με το μυαλό και πατήστε Αποκάλυψη. Έπειτα πατήστε κάθε αριθμό που κάνατε λάθος.",
         "opening": {
@@ -3526,9 +3526,7 @@
         "awayPlayer2": "Παίκτης 2 away",
         "side": "Πλευρά",
         "level": "Επίπεδο Bot",
-        "levelPly": "{name} ({ply}-ply)",
-        "levelPruned": "{name} ({ply}-ply, με κλάδεμα)",
-        "levelTitle": "Βαθύτερα = ισχυρότερο και πιο αργό.",
+        "levelTitle": "Βαθύτερα = πιο αργό.",
         "cadence": "Ρυθμός χρόνου",
         "noCadence": "Χωρίς ρυθμό χρόνου",
         "cadenceCustom": "Προσαρμοσμένη",

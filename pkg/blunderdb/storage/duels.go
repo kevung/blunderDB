@@ -75,9 +75,9 @@ type MatchOrigin struct {
 	OverTime int    `json:"over_time"`
 	BotLevel string `json:"bot_level"`
 	Cadence  string `json:"cadence"`
-	// BotEngine names the gammonNet tag whose policy the Bot played
-	// (gammonnet.PolicyEngineVersion), empty when no Bot played. It is not
-	// the analysis's engine: a policy and a network are published apart.
+	// BotEngine names the engine that played the Bot and its version, empty
+	// when no Bot played: "gammonNet v1.9.0", or a bare tag from the first
+	// builds; two, "A → B", when the Duel was begun with A and finished with B.
 	BotEngine string `json:"bot_engine"`
 	// DeclaredBots are the Bots external Sides declared playing behind them,
 	// in player order: what a client said, which the Arbiter neither saw nor

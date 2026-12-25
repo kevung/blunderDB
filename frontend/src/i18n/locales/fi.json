@@ -2382,7 +2382,7 @@
             "noCategory": "Mitään kirjan sisältämää kategoriaa ei ole valittu: tällä harjoituksella ei ole kysyttävää."
         },
         "truthExact": "Totuus: kaksipuolinen bearoff-tietokanta, tarkka.",
-        "truthEvaluated": "Totuus: gammonNet, {depth}.",
+        "truthEvaluated": "Totuus: Grebe, {depth}.",
         "epcShown": "EPC — {p1}: {a} · {p2}: {b}",
         "scoresInstruction": "Arvioi jokainen luku päässäsi ja napsauta sitten Paljasta. Napsauta sen jälkeen jokaista lukua, jonka arvasit väärin.",
         "opening": {
@@ -3526,9 +3526,7 @@
         "awayPlayer2": "Pelaaja 2 away",
         "side": "Pelattava puoli",
         "level": "Botin taso",
-        "levelPly": "{name} ({ply}-ply)",
-        "levelPruned": "{name} ({ply}-ply, karsittu)",
-        "levelTitle": "Syvempi = vahvempi ja hitaampi.",
+        "levelTitle": "Syvempi = hitaampi.",
         "cadence": "Ajankäyttö",
         "noCadence": "Ei ajankäyttöä",
         "cadenceCustom": "Oma",

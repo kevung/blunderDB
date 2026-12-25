@@ -95,7 +95,8 @@ const (
 )
 
 // SideSpec is a Side as the draft records it: its kind, and the name the
-// Match gives its player. A Bot's Level is a named level of gammonNet; its
+// Match gives its player. A Bot's Level is one of BotLevels, or a former one
+// in a draft begun with gammonNet; its
 // name is its Configuration's (BotName), whatever was asked. An external Side
 // may declare the Bot that plays behind it (Declared); without a name of its
 // own, it is then named as a delegated Side would be.
@@ -107,13 +108,14 @@ type SideSpec struct {
 }
 
 // DeclaredBot is a Bot an external Side says plays behind it: a client that
-// runs gammonNet itself — in a webview, a script, an agent. The Arbiter
+// runs the engine itself — in a webview, a script, an agent. The Arbiter
 // records it in the Match's origin as declared, never attested: it sees
 // nothing of what plays behind an external Side and authenticates no one
 // (ADR-0005), and it treats the Side as any external one.
 type DeclaredBot struct {
 	// Configuration is the Bot's Configuration, a level name such as
-	// "normal"; Engine the gammonNet tag it was built from.
+	// "2-ply"; Engine the engine and version it was built from, a bare version
+	// being gammonNet's.
 	Configuration string `json:"configuration"`
 	Engine        string `json:"engine"`
 }

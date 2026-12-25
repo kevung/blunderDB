@@ -735,7 +735,6 @@ export namespace database {
 	export class DuelOffer {
 	    cadences: duel.Cadence[];
 	    botLevels: string[];
-	    levels: duel.LevelInfo[];
 	
 	    static createFrom(source: any = {}) {
 	        return new DuelOffer(source);
@@ -745,7 +744,6 @@ export namespace database {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.cadences = this.convertValues(source["cadences"], duel.Cadence);
 	        this.botLevels = source["botLevels"];
-	        this.levels = this.convertValues(source["levels"], duel.LevelInfo);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -4826,22 +4824,6 @@ export namespace duel {
 	        this.points = source["points"];
 	    }
 	}
-	export class LevelInfo {
-	    name: string;
-	    ply: number;
-	    pruneK: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new LevelInfo(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.name = source["name"];
-	        this.ply = source["ply"];
-	        this.pruneK = source["pruneK"];
-	    }
-	}
 	export class MatchClock {
 	    start: number[];
 	    remaining: number[];
@@ -5045,6 +5027,7 @@ export namespace duel {
 	    singleGame?: boolean;
 	    sides: SideSpec[];
 	    fingerprint: string;
+	    botEngine?: string;
 	    actions: transcript.Action[];
 	    games: transcript.GameInfo[];
 	    score: number[];
@@ -5068,6 +5051,7 @@ export namespace duel {
 	        this.singleGame = source["singleGame"];
 	        this.sides = this.convertValues(source["sides"], SideSpec);
 	        this.fingerprint = source["fingerprint"];
+	        this.botEngine = source["botEngine"];
 	        this.actions = this.convertValues(source["actions"], transcript.Action);
 	        this.games = this.convertValues(source["games"], transcript.GameInfo);
 	        this.score = source["score"];

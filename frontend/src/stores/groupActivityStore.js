@@ -97,6 +97,17 @@ function dropWrite(key) {
     return undefined;
 }
 
+/** What a switch asks to end first: work that would hold its writes for seconds. */
+const interrupters = new Set();
+
+/**
+ * Registers fn, run at the start of every switch.
+ * @param {() => Promise<unknown> | void} fn
+ */
+export function onSwitchStart(fn) {
+    interrupters.add(fn);
+}
+
 /**
  * Runs fn holding the switch lock; undefined, without running it, when a switch holds it already.
  * @template T
@@ -109,6 +120,8 @@ export async function holdingSwitch(fn) {
     try {
         // Each Wails call runs in its own goroutine: a write sent before the switch could
         // otherwise reach the backend after it, and land in the library coming.
+        const interrupted = [...interrupters].map((interrupt) => interrupt()).filter(Boolean);
+        if (interrupted.length) await Promise.allSettled(interrupted);
         await Promise.allSettled([...writesInFlight]);
         return await fn();
     } finally {
