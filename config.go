@@ -1121,56 +1121,48 @@ func (c *Config) GetAnalysisSettings() analyst.Settings {
 const engineNotChosen = "default"
 
 // engineSettings reads a saved choice. ply is gammonNet's saved depth, nil when
-// none was: without an engine name it is a choice of gammonNet, the only form
+// none was: without an engine name it is a choice of depth, the only form
 // earlier versions wrote; beside one, it is the depth of the maps and chooses
 // nothing. An engine or a level this build does not have counts as not chosen: a
 // config is shared by several versions.
 func (c *Config) engineSettings(engine, level string, ply *int, batch bool) analyst.Settings {
 	n := c.GetGammonNetCandidates()
 	if engine != "" && engine != engineNotChosen {
-		s, err := analyst.Choice{Engine: engine, Level: level, Candidates: n, Batch: batch}.Choose(DefaultGammonNetPly, c.GetGammonNetPruneK())
+		s, err := analyst.Choice{Engine: engine, Level: level, Candidates: n, Batch: batch}.Choose()
 		if err == nil {
 			return s
 		}
 		slog.Warn("saved analysis engine unavailable", "engine", engine, "level", level, "error", err)
 	}
+	choice := analyst.Choice{Candidates: n, Batch: batch}
 	if engine == "" && ply != nil {
-		return analyst.AtPly(clampGammonNetPly(*ply), c.GetGammonNetPruneK(), n)
+		// The nearest depth there is, 1 or 2.
+		near := min(max(*ply, 1), 2)
+		choice.Ply = &near
 	}
-	s, err := analyst.Choice{Candidates: n, Batch: batch}.Choose(DefaultGammonNetPly, c.GetGammonNetPruneK())
+	s, err := choice.Choose()
+	s.Unchosen = s.Unchosen && choice.Ply == nil
 	if err != nil {
 		slog.Error("the default analysis engine is unavailable", "error", err)
 	}
 	return s
 }
 
-// SaveDisplayEngine persists the engine and level of the live evaluation. A
-// gammonNet level is saved as its display depth.
+// SaveDisplayEngine persists the engine and level of the live evaluation.
 func (c *Config) SaveDisplayEngine(engine, level string) error {
-	s, err := analyst.Choice{Engine: engine, Level: level}.Choose(c.GetGammonNetDisplayPly(), 0)
+	s, err := analyst.Choice{Engine: engine, Level: level}.Choose()
 	if err != nil {
 		return err
-	}
-	if ply, ok := s.Ply(); ok {
-		c.DisplayEngine, c.DisplayEngineLevel = "", ""
-		c.GammonNetDisplayPly = &ply
-		return c.SaveConfig(c)
 	}
 	c.DisplayEngine, c.DisplayEngineLevel = s.Engine, s.Level
 	return c.SaveConfig(c)
 }
 
-// SaveAnalysisEngine persists the engine and level of the batches. A gammonNet
-// level is saved as its analysis depth.
+// SaveAnalysisEngine persists the engine and level of the batches.
 func (c *Config) SaveAnalysisEngine(engine, level string) error {
-	s, err := analyst.Choice{Engine: engine, Level: level, Batch: true}.Choose(c.GetGammonNetAnalysisPly(), 0)
+	s, err := analyst.Choice{Engine: engine, Level: level, Batch: true}.Choose()
 	if err != nil {
 		return err
-	}
-	if ply, ok := s.Ply(); ok {
-		c.AnalysisEngine, c.AnalysisEngineLevel = "", ""
-		c.GammonNetAnalysisPly = &ply
-		return c.SaveConfig(c)
 	}
 	c.AnalysisEngine, c.AnalysisEngineLevel = s.Engine, s.Level
 	return c.SaveConfig(c)

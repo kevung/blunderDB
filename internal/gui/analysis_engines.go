@@ -2,7 +2,6 @@ package gui
 
 import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 )
 
 // AnalysisEngine is an engine of this build as the screen offers it.
@@ -51,6 +50,5 @@ func chosenSettings(settings analyst.Settings, batch bool) (analyst.Settings, er
 	if settings.Unchosen {
 		settings.Engine = ""
 	}
-	return analyst.Choice{Engine: settings.Engine, Level: settings.Level, Candidates: settings.Candidates, Batch: batch}.
-		Choose(gammonnet.DefaultPly, settings.PruneK)
+	return analyst.Choice{Engine: settings.Engine, Level: settings.Level, Candidates: settings.Candidates, Batch: batch}.Choose()
 }

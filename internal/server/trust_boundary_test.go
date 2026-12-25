@@ -232,7 +232,7 @@ func TestInternalErrorMasked_NDJSONStreams(t *testing.T) {
 		{"positions.list", "/v1/positions.list", func() (io.Reader, string) { return strings.NewReader(`{}`), "application/json" }, "", false},
 		{"exports.json", "/v1/exports.json", func() (io.Reader, string) { return nil, "application/json" }, "", false},
 		{"gammonnet.analyzeMissing", "/v1/gammonnet.analyzeMissing", func() (io.Reader, string) {
-			return strings.NewReader(`{"library":true,"engine":"gammonNet"}`), "application/json"
+			return strings.NewReader(`{"library":true}`), "application/json"
 		}, "error", true},
 	}
 	for _, tc := range cases {

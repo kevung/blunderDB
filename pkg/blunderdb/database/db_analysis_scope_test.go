@@ -180,23 +180,37 @@ func TestAnalysisLeavesMixedEnginesAlone(t *testing.T) {
 	}
 }
 
-// Where another source answers, an engine that declines leaves the position to
-// it, even when no one chose the engine: the recourse fills gaps only.
-func TestRecourseLeavesAnalysedPositionsAlone(t *testing.T) {
-	w := batch.Work{}
-	s := analyst.Settings{Unchosen: true}
-	if !w.SettingsFor(1, s).Unchosen {
-		t.Error("a position no source evaluated keeps the recourse")
+// Asked beside every source, a refusal leaves an analysed position as it was
+// and a bare one bare: nothing answers in the engine's place.
+func TestRefusalWritesNothing(t *testing.T) {
+	d := newBatchTestDB(t)
+	ctx := context.Background()
+	var ids []int64
+	for _, pip := range []int{6, 5} {
+		p := racePosition(pip, 19, domain.White)
+		p.Score = [2]int{1, 60}
+		id, err := d.SavePosition(&p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
 	}
-	d, quick, ids := scopeLibrary(t)
-	quick.Unchosen = true
-	work, err := batch.Gather(context.Background(), d.store, "", batch.Scope{Cover: batch.Other}, quick)
+	if err := d.SaveAnalysis(ids[0], PositionAnalysis{AnalysisType: "DoublingCube", AnalysisEngineVersion: "XG", DoublingCubeAnalysis: &DoublingCubeAnalysis{AnalysisEngine: "XG", AnalysisDepth: "4-ply", BestCubeAction: "No Double"}}); err != nil {
+		t.Fatal(err)
+	}
+	before, err := d.LoadAnalysis(ids[0])
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, unchosen := range map[string]bool{"bare": true, "xg": false, "ours": false} {
-		if got := work.SettingsFor(ids[name], quick).Unchosen; got != unchosen {
-			t.Errorf("%s: unchosen = %v, want %v", name, got, unchosen)
-		}
+	quick := analyst.Settings{Engine: "Grebe", Level: "Quick", Unchosen: true}
+	sum, err := Analyze(ctx, d, AnalysisRun{Scope: batch.Scope{Positions: ids, Cover: batch.Other}, Settings: quick, Jobs: 1})
+	if err != nil || sum.Refused != 2 || sum.Evaluated != 0 {
+		t.Errorf("%+v, %v", sum, err)
+	}
+	if after, err := d.LoadAnalysis(ids[0]); err != nil || !reflect.DeepEqual(after, before) {
+		t.Errorf("%+v, %v; was %+v", after, err, before)
+	}
+	if a, err := d.LoadAnalysis(ids[1]); err == nil {
+		t.Errorf("a refused position received %+v", a)
 	}
 }

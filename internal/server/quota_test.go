@@ -243,7 +243,7 @@ func TestQuotaStopsSweepMidway(t *testing.T) {
 	}
 	srv.quota.charge(testTenant, time.Second-time.Nanosecond)
 
-	resp := post(t, ts, "/v1/gammonnet.analyzeMissing", gammonnetAnalyzeReq{Library: true, Ply: new(0)})
+	resp := post(t, ts, "/v1/gammonnet.analyzeMissing", gammonnetAnalyzeReq{Library: true, Ply: new(1)})
 	defer resp.Body.Close()
 	var last map[string]any
 	dec := json.NewDecoder(resp.Body)

@@ -88,27 +88,83 @@ func TestEngineChosenFromTheScreen(t *testing.T) {
 		t.Errorf("the opponent's cube: %+v, %v", got, err)
 	}
 
-	// Chosen, Grebe refuses a cube beyond 64; the default engine leaves it to
-	// gammonNet, dice or not, and says so by the label.
+	// A cube beyond 64 is valued like any other, dice or not.
 	for _, p := range []domain.Position{pos, bare} {
 		p.Cube = domain.Cube{Owner: p.PlayerOnRoll, Value: 7}
-		if got, err := a.evaluateLive(context.Background(), p, s); err != nil || !got.Refused || got.RefusalReason != "range" {
+		if got, err := a.evaluateLive(context.Background(), p, s); err != nil || got.Refused || got.PreRoll == nil {
 			t.Errorf("a cube at 128: %+v, %v", got, err)
 		}
-		unchosen, err := chosenSettings(analyst.Settings{Engine: "Grebe", Level: "Quick", Candidates: 5, Unchosen: true}, false)
-		if err != nil {
-			t.Fatal(err)
+	}
+	decided := bare
+	decided.Score = [2]int{1, 60}
+	if got, err := a.evaluateLive(context.Background(), decided, s); err != nil || !got.Refused || got.RefusalReason != "range" {
+		t.Errorf("a match all but decided: %+v, %v", got, err)
+	}
+	if _, err := chosenSettings(analyst.Settings{Engine: "gammonNet", Level: "2-ply"}, true); err == nil {
+		t.Error("a retired engine was chosen")
+	}
+}
+
+// A refined evaluation answers at once, under its level and as provisional, then
+// at the level asked; the position left, or the slot taken, ends it.
+func TestRefinedEvaluation(t *testing.T) {
+	a := &App{}
+	pos := domain.InitializePosition()
+	pos.Dice = [2]int{4, 1}
+	s := analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: 4}
+	ctx, end := a.beginEvaluationAtRest()
+	var got []GammonNetEvalResult
+	if err := a.refineLive(ctx, pos, s, func(r GammonNetEvalResult) { got = append(got, r) }); err != nil {
+		t.Fatal(err)
+	}
+	if end() {
+		t.Error("cancelled")
+	}
+	if len(got) != 2 || !got[0].Provisional || got[0].Level != "0-ply (Instant)" || got[1].Provisional || got[1].Level != "2-ply (Smart)" {
+		t.Fatalf("%+v", got)
+	}
+	for _, r := range got {
+		if len(r.Moves) != 4 || r.PreRoll == nil {
+			t.Errorf("%s: %d plays, facts %v", r.Level, len(r.Moves), r.PreRoll)
 		}
-		got, err := a.evaluateLive(context.Background(), p, unchosen)
-		label := ""
-		if got.Cube != nil {
-			label = got.Cube.AnalysisEngine
-		} else if len(got.Moves) > 0 {
-			label = got.Moves[0].AnalysisEngine
-		}
-		if err != nil || got.Refused || got.PreRoll == nil || label != gammonNetEngineVersion {
-			t.Errorf("a cube at 128, no engine chosen: %+v, %v", got, err)
-		}
+	}
+	direct, err := a.evaluateLive(context.Background(), pos, s)
+	if err != nil || direct.Moves[0].Equity != got[1].Moves[0].Equity || *direct.PreRoll != *got[1].PreRoll {
+		t.Errorf("the last answer is not the level's own: %+v, %+v, %v", got[1], direct, err)
+	}
+
+	ctx, end = a.beginEvaluationAtRest()
+	defer end()
+	got = nil
+	err = a.refineLive(ctx, pos, s, func(r GammonNetEvalResult) { got = append(got, r); a.CancelEvaluationAtRest() })
+	if !analyst.IsCanceled(err) || len(got) != 1 {
+		t.Errorf("the position left after the first answer: %v, %d answers", err, len(got))
+	}
+}
+
+// The search at rest runs at the depth asked, on gammonNet: the detail of a map
+// cell waits for its "done". A retired engine sent as a choice ends in an error.
+func TestEvaluationAtRestAnswers(t *testing.T) {
+	a := &App{}
+	type event struct {
+		name    string
+		payload any
+	}
+	events := make(chan event, 4)
+	hook := func(name string, payload ...any) { events <- event{name, payload[0]} }
+	a.emitHook.Store(&hook)
+	pos := domain.InitializePosition()
+	pos.Dice, pos.Score = [2]int{3, 1}, [2]int{3, 5}
+
+	a.StartEvaluationAtRest(pos, 1, 12, 3, 7)
+	e := <-events
+	got, ok := e.payload.(GammonNetEvalResult)
+	if e.name != "gammonnet-eval:done" || !ok || got.Tag != 7 || len(got.Moves) != 3 || got.Moves[0].AnalysisDepth != "1-ply" || got.Moves[0].AnalysisEngine != gammonNetEngineVersion {
+		t.Errorf("%s: %+v", e.name, e.payload)
+	}
+	a.StartEngineEvaluation(pos, analyst.Settings{Engine: "gammonNet", Level: "1-ply"}, 8)
+	if e := <-events; e.name != "gammonnet-eval:error" || e.payload.(map[string]any)["tag"] != 8 {
+		t.Errorf("%s: %+v", e.name, e.payload)
 	}
 }
 

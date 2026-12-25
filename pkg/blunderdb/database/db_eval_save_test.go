@@ -9,7 +9,7 @@ import (
 
 func displayedVerdict(t *testing.T, pos Position) PositionAnalysis {
 	t.Helper()
-	res, err := gammonnet.EvaluatePosition(pos, 0, 0, 0)
+	res, err := gammonnet.EvaluatePosition(pos, 1, 0, 0)
 	if err != nil {
 		t.Fatalf("EvaluatePosition: %v", err)
 	}
@@ -44,10 +44,10 @@ func TestSaveDisplayedEvaluationFillsAScratchBoardOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadAnalysis: %v", err)
 	}
-	if got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisEngine != gammonnet.EngineVersion || got.DoublingCubeAnalysis.AnalysisDepth != "0-ply" {
-		t.Fatalf("stored cube = %+v, want gammonNet 0-ply", got.DoublingCubeAnalysis)
+	if got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisEngine != gammonnet.EngineVersion || got.DoublingCubeAnalysis.AnalysisDepth != "1-ply" {
+		t.Fatalf("stored cube = %+v, want gammonNet 1-ply", got.DoublingCubeAnalysis)
 	}
-	facts, err := gammonnet.EvaluatePosition(pos, 0, 0, 0)
+	facts, err := gammonnet.EvaluatePosition(pos, 1, 0, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

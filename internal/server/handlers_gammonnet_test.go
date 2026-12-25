@@ -261,8 +261,8 @@ func TestGammonNetSweepStaleRerunsDepthOnlyChange(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Fill the gap at 0-ply first.
-	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"ply":0}`)
+	// Fill the gap at 1-ply first.
+	events := postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"ply":1}`)
 	if last := events[len(events)-1]; int(last["evaluated"].(float64)) != 1 {
 		t.Fatalf("initial fill: evaluated = %v, want 1", last["evaluated"])
 	}
@@ -270,18 +270,18 @@ func TestGammonNetSweepStaleRerunsDepthOnlyChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filled.DoublingCubeAnalysis == nil || filled.DoublingCubeAnalysis.AnalysisDepth != "0-ply" {
-		t.Fatalf("expected a 0-ply cube analysis, got %+v", filled.DoublingCubeAnalysis)
+	if filled.DoublingCubeAnalysis == nil || filled.DoublingCubeAnalysis.AnalysisDepth != "Quick" {
+		t.Fatalf("expected a 1-ply cube analysis, got %+v", filled.DoublingCubeAnalysis)
 	}
 
-	// sweepStale at the SAME depth (0): nothing to do.
-	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":0}`)
+	// sweepStale at the SAME depth: nothing to do.
+	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":1}`)
 	if last := events[len(events)-1]; int(last["total"].(float64)) != 0 {
 		t.Fatalf("sweepStale at the same depth: total = %v, want 0", last["total"])
 	}
 
 	// sweepStale at a different depth: the mismatch alone makes it stale.
-	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":1}`)
+	events = postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":2}`)
 	last := events[len(events)-1]
 	if last["event"] != "done" {
 		t.Fatalf("last event = %v, want done", last)
@@ -294,8 +294,8 @@ func TestGammonNetSweepStaleRerunsDepthOnlyChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reAnalysed.DoublingCubeAnalysis == nil || reAnalysed.DoublingCubeAnalysis.AnalysisDepth != "1-ply" {
-		t.Errorf("expected the position re-analysed at 1-ply, got %+v", reAnalysed.DoublingCubeAnalysis)
+	if reAnalysed.DoublingCubeAnalysis == nil || reAnalysed.DoublingCubeAnalysis.AnalysisDepth != "Smart" {
+		t.Errorf("expected the position re-analysed at 2-ply, got %+v", reAnalysed.DoublingCubeAnalysis)
 	}
 
 	untouched, err := s.Analyses().Load(ctx, "t", xgID)
@@ -307,7 +307,7 @@ func TestGammonNetSweepStaleRerunsDepthOnlyChange(t *testing.T) {
 	}
 }
 
-// A sweep rewrites a stale gammonNet analysis and keeps the rollouts beside
+// A sweep rewrites a stale analysis and keeps the rollouts beside
 // it, as the GUI and CLI batch do through SaveAnalysis (ADR-0060).
 func TestGammonNetSweepStaleKeepsRollouts(t *testing.T) {
 	ctx := context.Background()
@@ -317,7 +317,7 @@ func TestGammonNetSweepStaleKeepsRollouts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"ply":0}`)
+	postNDJSON(t, srv, "/v1/gammonnet.analyzeMissing", `{"library":true,"ply":1}`)
 	a, err := s.Analyses().Load(ctx, "t", id)
 	if err != nil {
 		t.Fatal(err)
@@ -327,7 +327,7 @@ func TestGammonNetSweepStaleKeepsRollouts(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	events := postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":1}`)
+	events := postNDJSON(t, srv, "/v1/gammonnet.sweepStale", `{"library":true,"ply":2}`)
 	if got := int(events[len(events)-1]["evaluated"].(float64)); got != 1 {
 		t.Fatalf("evaluated = %d, want 1", got)
 	}
@@ -335,8 +335,8 @@ func TestGammonNetSweepStaleKeepsRollouts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !got.HasRollout("kept") || got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisDepth != "1-ply" {
-		t.Errorf("rollouts %+v, cube %+v — want the 1-ply analysis beside the kept rollout", got.Rollouts, got.DoublingCubeAnalysis)
+	if !got.HasRollout("kept") || got.DoublingCubeAnalysis == nil || got.DoublingCubeAnalysis.AnalysisDepth != "Smart" {
+		t.Errorf("rollouts %+v, cube %+v — want the 2-ply analysis beside the kept rollout", got.Rollouts, got.DoublingCubeAnalysis)
 	}
 }
 

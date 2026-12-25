@@ -28,13 +28,13 @@ func registerClub(tb *Toolbox) {
 func registerEvaluate(tb *Toolbox) {
 	type evalIn struct {
 		Text       string `json:"text" jsonschema:"the position as text: XGID, OGID, ArkID or GNU ID"`
-		Engine     string `json:"engine,omitempty" jsonschema:"Grebe (the default) or gammonNet"`
-		Ply        *int   `json:"ply,omitempty" jsonschema:"gammonNet's search depth, 0 to 2 (default 2); given alone it chooses gammonNet"`
+		Engine     string `json:"engine,omitempty" jsonschema:"Grebe, the only one and the default"`
+		Ply        *int   `json:"ply,omitempty" jsonschema:"search depth: 0 (the bare network, at once), 1 (the default) or 2"`
 		Candidates int    `json:"candidates,omitempty" jsonschema:"checker plays kept, 1 to 20 (default 5)"`
 	}
 	Add(tb, Reads, &sdk.Tool{Name: "evaluate", Title: "Evaluate a position",
 		Description: "Evaluate a position given as text, without storing it: with dice, the best plays and their equity; without dice, the cube decision. The answer names the engine. " +
-			"Grebe values a match score with Kazaross-XG2 only and declines a money cube the opponent would beaver: gammonNet evaluates both. " +
+			"A match score is valued with Kazaross-XG2; builtInMet says that the current table is another. " +
 			"Equities are money points in a money game, normalised equity (±1 = the current cube) at a match score."},
 		func(ctx context.Context, req *sdk.CallToolRequest, a evalIn) (any, error) {
 			if strings.TrimSpace(a.Text) == "" {

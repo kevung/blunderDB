@@ -794,16 +794,19 @@ func TestPasteOrientationSurvivesReload(t *testing.T) {
 	}
 }
 
-// The engine chosen survives a reload; gammonNet's level is its own depth
-// setting, and an engine another version saved counts as not chosen.
+// The engine chosen survives a reload, a retired one is refused, and an engine
+// another version saved counts as not chosen.
 func TestAnalysisEngineSettings(t *testing.T) {
 	isolateXDGConfig(t)
 	c := NewConfig()
 	if err := c.SaveAnalysisEngine("grebe", ""); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.SaveDisplayEngine("gammonNet", "1-ply"); err != nil {
+	if err := c.SaveDisplayEngine("Grebe", "1-ply"); err != nil {
 		t.Fatal(err)
+	}
+	if err := c.SaveDisplayEngine("gammonNet", "1-ply"); err == nil {
+		t.Error("a retired engine was saved")
 	}
 	if err := c.SaveDisplayEngine("Grebe", "3-ply"); err == nil {
 		t.Error("a level Grebe does not have was saved")
@@ -815,7 +818,7 @@ func TestAnalysisEngineSettings(t *testing.T) {
 	if got := loaded.GetAnalysisSettings(); got != (analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: DefaultGammonNetCandidates}) {
 		t.Errorf("the analysis engine: %+v", got)
 	}
-	if got := loaded.GetDisplaySettings(); got.Engine != "gammonNet" || got.Level != "1-ply" || loaded.GetGammonNetDisplayPly() != 1 {
+	if got := loaded.GetDisplaySettings(); got.Engine != "Grebe" || got.Level != "Quick" || got.Unchosen {
 		t.Errorf("the display engine: %+v", got)
 	}
 	loaded.AnalysisEngine = "Later"
@@ -850,23 +853,23 @@ func TestAnalysisRates(t *testing.T) {
 	}
 }
 
-// A choice saved in any form earlier versions wrote is kept; what never was
+// A choice saved in any form earlier versions wrote is kept, a depth as the
+// nearest there is; what never was
 // chosen follows the default engine, fast on screen and strong for a batch.
 func TestDefaultEngineLeavesAChoiceAlone(t *testing.T) {
 	chosen := analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: DefaultGammonNetCandidates}
 	quick := analyst.Settings{Engine: "Grebe", Level: "Quick", Candidates: DefaultGammonNetCandidates, Unchosen: true}
 	smart := analyst.Settings{Engine: "Grebe", Level: "Smart", Candidates: DefaultGammonNetCandidates, Unchosen: true}
-	at := func(ply int) analyst.Settings {
-		return analyst.AtPly(ply, DefaultGammonNetPruneK, DefaultGammonNetCandidates)
-	}
+	quickChosen := quick
+	quickChosen.Unchosen = false
 	for _, tc := range []struct {
 		name, file       string
 		display, analyse analyst.Settings
 	}{
 		{"fresh", ``, quick, smart},
 		{"never chosen", `{"config_version":1,"gammonnet_prune_k":12,"gammonnet_candidates":10}`, quick, smart},
-		{"depths chosen", `{"config_version":1,"gammonnet_display_ply":0,"gammonnet_analysis_ply":2}`, at(0), at(2)},
-		{"one depth chosen", `{"gammonnet_analysis_ply":3}`, quick, at(3)},
+		{"depths chosen", `{"config_version":1,"gammonnet_display_ply":0,"gammonnet_analysis_ply":2}`, quickChosen, chosen},
+		{"one depth chosen", `{"gammonnet_analysis_ply":3}`, quick, chosen},
 		{"engine chosen", `{"display_engine":"Grebe","display_engine_level":"Smart","gammonnet_display_ply":1}`, chosen, smart},
 		{"an engine of another version", `{"display_engine":"Later","display_engine_level":"9","analysis_engine":"Later"}`, quick, smart},
 		{"that engine and a depth", `{"display_engine":"Later","gammonnet_display_ply":0}`, quick, smart},
@@ -905,11 +908,14 @@ func TestDefaultEngineLeavesAChoiceAlone(t *testing.T) {
 					t.Errorf("the maps' depth %d moved the engine: %+v", ply, got)
 				}
 			}
-			if err := c.SaveDisplayEngine("gammonNet", "2-ply"); err != nil {
+			if err := c.SaveDisplayEngine("gammonNet", "2-ply"); err == nil {
+				t.Error("a retired engine was chosen")
+			}
+			if err := c.SaveDisplayEngine("Grebe", "2-ply"); err != nil {
 				t.Fatal(err)
 			}
-			if got := c.GetDisplaySettings(); got != at(2) {
-				t.Errorf("gammonNet chosen: %+v", got)
+			if got := c.GetDisplaySettings(); got != chosen {
+				t.Errorf("Grebe chosen: %+v", got)
 			}
 		})
 	}

@@ -20,7 +20,7 @@ import (
 //
 //	gammonnet-batch:waiting   {job, ply, engine, level, group}
 //	gammonnet-batch:progress  {done, total, ply, engine, level, group, matches}
-//	gammonnet-batch:done      {evaluated, recourse, refused, refusedBeaver, refusedTable,
+//	gammonnet-batch:done      {evaluated, recourse, builtInMet, refused, refusedBeaver, refusedTable,
 //	                          refusedRange, failed, noMove, errors, engine, group, matches}
 //	gammonnet-batch:cancelled {group, matches}
 //	gammonnet-batch:error     {message, engine, group, matches}
@@ -299,8 +299,8 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		tally := run.record.Tally()
 		a.emitBatch("gammonnet-batch:done", map[string]any{
 			"evaluated": summary.Evaluated,
-			"recourse":  summary.Recourse,
-			"refused":   tally.Refused, "refusedBeaver": summary.RefusedBeaver,
+			"recourse":  0, "builtInMet": tally.BuiltInMET,
+			"refused": tally.Refused, "refusedBeaver": summary.RefusedBeaver,
 			"refusedTable": summary.RefusedTable, "refusedRange": summary.RefusedRange,
 			"failed":  tally.Failed,
 			"noMove":  tally.NoMove,

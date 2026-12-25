@@ -20,11 +20,9 @@ func TestRecordCountsWhatItLists(t *testing.T) {
 	r.Note(2, Evaluated, "")
 	r.Note(1, Evaluated, "")
 	r.Note(1, Evaluated, "")
-	r.NoteRecourse(1)
-	r.NoteRecourse(7)
 	r.Note(7, Evaluated, "")
 	r.NoteFailure(6, errors.New("disk"))
-	r.NoteRecourse(8)
+	r.Note(8, Evaluated, "")
 	r.Note(9, Refused, analyst.ReasonMixed)
 	r.SetErrors([]int64{1, 8})
 	r.Forget([]int64{8, 99})
@@ -35,7 +33,7 @@ func TestRecordCountsWhatItLists(t *testing.T) {
 		want []int64
 	}{
 		{PartEvaluated, tally.Evaluated, []int64{1, 2, 7}},
-		{PartRecourse, tally.Recourse, []int64{1}},
+		{PartRecourse, tally.Recourse, []int64{}},
 		{PartErrors, tally.Errors, []int64{1}},
 		{PartRefused, tally.Refused, []int64{3, 4, 5, 9}},
 		{PartRefusedBeaver, tally.RefusedBeaver, []int64{5}},

@@ -1,6 +1,9 @@
 package analyst
 
 import (
+	"fmt"
+	"slices"
+
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
@@ -15,7 +18,13 @@ import (
 // is kept past s.Candidates and searched when the engine's own filter drops it:
 // a played move without an equity is a decision no statistic counts.
 func Analyze(ev Evaluator, pos domain.Position, met *engine.MET, s Settings, played ...string) (*domain.PositionAnalysis, error) {
-	var err error
+	_, level, err := s.Resolve()
+	if err != nil {
+		return nil, err
+	}
+	if level.Name == InstantLevel {
+		return nil, fmt.Errorf("the %s level is a first answer for the screen, never stored: choose %s", level.Name, levelNames(Default()))
+	}
 	if ev == nil {
 		if ev, err = s.NewEvaluator(Budget{}); err != nil {
 			return nil, err
@@ -105,17 +114,15 @@ func Table(e Engine, id int64, met *engine.MET) (int64, *engine.MET) {
 
 // Supersede is what verdict leaves on a row holding existing (nil: none), by
 // its author's rule: only that engine's earlier entries go
-// (engine.Identity.Supersede). insteadOf are the engines asked for a verdict the
-// recourse gave: their earlier entries go too, or a stale sweep would find the
-// same row outdated for ever.
-func Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis, insteadOf ...Engine) domain.PositionAnalysis {
-	for _, e := range insteadOf {
-		if existing != nil && e.Identity().Name != Author(&verdict).Identity().Name {
-			kept := e.Identity().Without(existing)
-			existing = &kept
-		}
-	}
+// (engine.Identity.Supersede).
+func Supersede(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
 	return Author(&verdict).Identity().Supersede(existing, verdict)
+}
+
+// Relaunch is Supersede for a verdict of an analysis the user started, a batch's:
+// it takes the first place from a retired engine (engine.Identity.Relaunch).
+func Relaunch(existing *domain.PositionAnalysis, verdict domain.PositionAnalysis) domain.PositionAnalysis {
+	return Author(&verdict).Identity().Relaunch(existing, verdict)
 }
 
 // TagsRow reports whether a row holding merged, what verdict left there,
@@ -133,23 +140,24 @@ func IsStale(e Engine, a *domain.PositionAnalysis, depth string) bool {
 }
 
 // SharesRow reports whether a holds entries of another engine of this build
-// than e.
+// than e, beside which e's would stay. Beside a retired engine's alone, a
+// relaunched verdict of e leads and the row speaks for it.
 func SharesRow(e Engine, a *domain.PositionAnalysis) bool {
-	for _, id := range identities() {
-		if id.Name != e.Identity().Name && id.Holds(a) {
+	for _, other := range Engines() {
+		if id := other.Identity(); id.Name != e.Identity().Name && id.Holds(a) {
 			return true
 		}
 	}
 	return false
 }
 
-// IsImported reports whether a's primary view holds an entry no engine of this
-// build wrote.
+// IsImported reports whether a's primary view holds an entry neither an engine
+// of this build nor a retired one wrote.
 func IsImported(a *domain.PositionAnalysis) bool { return !engine.OwnedBy(a, identities()...) }
 
 // LabelPrefixes is what the rows IsStale may answer true for carry in their
-// provenance column: the label of any engine of this build, since a row two of
-// them analysed is labelled by one only.
+// provenance column: the label of any engine of this build or retired, since a
+// row two of them analysed is labelled by one only.
 func LabelPrefixes() []string {
 	var out []string
 	for _, id := range identities() {
@@ -160,7 +168,7 @@ func LabelPrefixes() []string {
 
 func identities() []engine.Identity {
 	var ids []engine.Identity
-	for _, e := range Engines() {
+	for _, e := range slices.Concat(Engines(), retired()) {
 		ids = append(ids, e.Identity())
 	}
 	return ids

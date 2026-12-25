@@ -55,11 +55,21 @@ func Store(ctx context.Context, st storage.Storage, scope string, positionID int
 // the rest of the row stays. The analysis and the table it names are one write: a
 // verdict stored without its table would be read as valued with
 // Kazaross-XG2 (ADR-0068).
-func SaveValuedAnalysis(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis, metID int64, insteadOf ...analyst.Engine) error {
+func SaveValuedAnalysis(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis, metID int64) error {
+	return saveVerdict(ctx, st, scope, positionID, a, metID, analyst.Supersede)
+}
+
+// SaveRelaunchedAnalysis is SaveValuedAnalysis for a verdict of an analysis the
+// user started, by analyst.Relaunch.
+func SaveRelaunchedAnalysis(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis, metID int64) error {
+	return saveVerdict(ctx, st, scope, positionID, a, metID, analyst.Relaunch)
+}
+
+func saveVerdict(ctx context.Context, st storage.Storage, scope string, positionID int64, a *domain.PositionAnalysis, metID int64, over func(*domain.PositionAnalysis, domain.PositionAnalysis) domain.PositionAnalysis) error {
 	now := time.Now()
 	tag := true
 	return update(ctx, st, scope, positionID, func(existing *domain.PositionAnalysis) {
-		*existing = analyst.Supersede(existing, *a, insteadOf...)
+		*existing = over(existing, *a)
 		tag = analyst.TagsRow(existing, a)
 		existing.PositionID = int(positionID)
 		if existing.CreationDate.IsZero() {

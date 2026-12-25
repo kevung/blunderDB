@@ -159,6 +159,7 @@ var boundAppMethods = []string{
 	"StartScoreMap",
 	"GammonNetBatchRunning",
 	"StartEngineEvaluation",
+	"StartRefinedEvaluation",
 	"StartEnginePlaysEvaluation",
 	"StartEngineBatch",
 	"QueueEngineBatchIn",

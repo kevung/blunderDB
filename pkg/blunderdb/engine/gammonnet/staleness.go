@@ -6,7 +6,7 @@ import (
 )
 
 // Identity is what tells gammonNet's stored entries from another engine's.
-var Identity = engine.Identity{Name: "gammonNet", Version: EngineVersion}
+var Identity = engine.Identity{Name: engine.GammonNet, Version: EngineVersion}
 
 // EngineLabelPrefix opens every label gammonNet writes, whatever the tag.
 const EngineLabelPrefix = "gammonNet "

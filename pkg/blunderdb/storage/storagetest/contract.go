@@ -78,6 +78,7 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Analysis/VerdictBesideAnotherSource", testVerdictBesideAnotherSource},
 		{"Analysis/ErrorOfAPlayIsTheFirstWrites", testErrorOfAPlayIsTheFirstWrites},
 		{"Analysis/VerdictOnMixedEngines", testVerdictOnMixedEngines},
+		{"Analysis/RetiredEngine", testRetiredEngine},
 		{"Analysis/RepairCrawfordMergeKeepsRollouts", testRepairCrawfordMergeKeepsRollouts},
 		{"Analysis/ConcurrentRolloutsAllKept", testConcurrentRolloutsAllKept},
 		{"Analysis/ImportMergeAndRolloutsAllKept", testImportMergeAndRolloutsAllKept},

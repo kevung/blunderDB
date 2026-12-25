@@ -550,6 +550,10 @@ export function StartPositionSheet(arg1, arg2, arg3) {
   return window['go']['gui']['App']['StartPositionSheet'](arg1, arg2, arg3);
 }
 
+export function StartRefinedEvaluation(arg1, arg2, arg3) {
+  return window['go']['gui']['App']['StartRefinedEvaluation'](arg1, arg2, arg3);
+}
+
 export function StartRollMap(arg1, arg2, arg3, arg4) {
   return window['go']['gui']['App']['StartRollMap'](arg1, arg2, arg3, arg4);
 }

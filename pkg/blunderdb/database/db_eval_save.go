@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -21,6 +22,9 @@ const (
 	// the verdict was computed; it would be labelled with a table that did
 	// not value it (ADR-0068), so nothing is written.
 	EvaluationMETChanged = "metChanged"
+	// EvaluationProvisional: the verdict is the first answer of a progressive
+	// evaluation, never stored.
+	EvaluationProvisional = "provisional"
 )
 
 // SaveDisplayedEvaluation writes a verdict the Eval panel computed
@@ -36,7 +40,8 @@ const (
 // whole: a 0-ply verdict on screen must never replace an imported XG
 // analysis or a deeper one of ours. Only a position another engine of this
 // build alone has analysed also receives the verdict, beside that one, as a
-// second source (roomBeside). A row holding only an XGID (a scratch
+// second source (roomBeside), and never in its place: saving a board is no
+// analysis the user asked for. A row holding only an XGID (a scratch
 // board saved before) counts as unevaluated and receives the verdict.
 func (d *Database) SaveDisplayedEvaluation(positionID int64, verdict PositionAnalysis, metID int64) (string, error) {
 	hasMoves := verdict.CheckerAnalysis != nil && len(verdict.CheckerAnalysis.Moves) > 0
@@ -44,12 +49,16 @@ func (d *Database) SaveDisplayedEvaluation(positionID int64, verdict PositionAna
 		return "", errors.New("save displayed evaluation: the verdict holds neither moves nor a cube analysis")
 	}
 
+	author := analyst.Author(&verdict)
+	if provisional(&verdict) {
+		return EvaluationProvisional, nil
+	}
+
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	ctx := context.Background()
 
 	stored, err := d.store.Analyses().Load(ctx, "", positionID)
-	author := analyst.Author(&verdict)
 	switch {
 	case err == nil:
 		if analysisHasEvaluation(stored) {
@@ -82,10 +91,17 @@ func (d *Database) SaveDisplayedEvaluation(positionID int64, verdict PositionAna
 		cube := *verdict.DoublingCubeAnalysis
 		out.DoublingCubeAnalysis = &cube
 	}
-	if err := d.saveAnalysisLocked(positionID, out, &metID); err != nil {
+	if err := d.saveAnalysisLocked(positionID, out, &metID, analyst.Supersede); err != nil {
 		return "", err
 	}
 	return EvaluationWritten, nil
+}
+
+// provisional reports a verdict of an instant level, the first answer of a
+// progressive evaluation: shown, never stored (ADR-0132).
+func provisional(verdict *PositionAnalysis) bool {
+	_, depth, _ := engine.AnalysisProvenance(verdict)
+	return depth == 0
 }
 
 // roomBeside reports whether author's verdict may join stored as a second

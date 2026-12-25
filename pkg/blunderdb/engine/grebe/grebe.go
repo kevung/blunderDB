@@ -24,13 +24,15 @@ const (
 // cubePly is the depth of every cube decision.
 const cubePly = 2
 
-const maxCubeExponent = 6 // of maxCube
+// maxCubeExponent bounds what is read as a cube at all: far past any game, and
+// far below where a stake overflows.
+const maxCubeExponent = 30
 
 // ErrNotEvaluable marks a position the engine cannot value.
 var ErrNotEvaluable = errors.New("grebe: position not evaluable")
 
 // ErrOutOfRange is the ErrNotEvaluable of a sound position the engine's numbers
-// do not reach: a cube beyond 64, or a match all but decided.
+// do not reach: a match all but decided.
 var ErrOutOfRange = fmt.Errorf("%w: out of range", ErrNotEvaluable)
 
 // stakes is what the game is played for, seen by the player on roll.
@@ -94,14 +96,16 @@ func FromDomain(p *domain.Position) (Position, error) {
 	case 1 - me:
 		s.owner = foe
 	}
-	if p.Cube.Value > maxCubeExponent {
-		return out, fmt.Errorf("%w: cube exponent %d", ErrOutOfRange, p.Cube.Value)
-	}
-	if p.Cube.Value < 0 {
+	if p.Cube.Value < 0 || p.Cube.Value > maxCubeExponent {
 		return out, fmt.Errorf("%w: cube exponent %d", ErrNotEvaluable, p.Cube.Value)
 	}
-	s.cube = 1 << p.Cube.Value
+	// 64 decides every match maxAway allows.
+	s.cube = min(1<<p.Cube.Value, maxCube)
 	if p.IsMoney() {
+		// Money equities are per unit of the cube, whatever it shows, and the
+		// search stops doubling at maxCube: from there up, and one or two
+		// doubles below, it would answer that a double changes nothing.
+		s.cube = min(s.cube, 2)
 		s.jacoby = p.HasJacoby != 0
 		return out, nil
 	}
@@ -122,8 +126,13 @@ func FromDomain(p *domain.Position) (Position, error) {
 }
 
 // Tier is how deep the plays are searched. The cube decision is the same at
-// both.
+// Quick and at Smart.
 type Tier int
+
+// Instant is the bare network, on plays and on the cube: one evaluation of each
+// position at stake, no search and no two-sided table, which may take seconds
+// to fill. For a first answer, never for one to keep: Tiers does not list it.
+const Instant Tier = -1
 
 const (
 	// Quick searches a play 1 ply in contact and in the bear-off, 2 in a race.
@@ -137,14 +146,20 @@ func Tiers() []Tier { return []Tier{Quick, Smart} }
 
 // Name is the tier's name.
 func (t Tier) Name() string {
-	if t == Smart {
+	switch t {
+	case Instant:
+		return "Instant"
+	case Smart:
 		return "Smart"
 	}
 	return "Quick"
 }
 
 func (p *Position) checkerPly(t Tier) int {
-	if t == Smart {
+	switch t {
+	case Instant:
+		return 0
+	case Smart:
 		return 2
 	}
 	if p.board.contact() || p.board.home(root) || p.board.home(foe) {
@@ -259,7 +274,8 @@ func (e *Evaluator) Checker(p *Position, d1, d2 int, also ...[]Move) ([]Candidat
 	return e.CheckerAt(Quick, p, d1, d2, also...)
 }
 
-// CheckerAt ranks the legal plays of a roll, best first. The plays the filter
+// CheckerAt ranks the legal plays of a roll, best first. At Instant every play
+// has its 0-ply value, and all of them compare. Otherwise the plays the filter
 // keeps come first, searched at the tier's depth; the others follow in the
 // order of their 0-ply values. A play of `also`, given by its hops in the
 // mover's numbering, is searched too when the filter drops it, and ranks with
@@ -270,10 +286,16 @@ func (e *Evaluator) CheckerAt(t Tier, p *Position, d1, d2 int, also ...[]Move) (
 	if t == Smart {
 		e.cache.grow(smartCacheBits)
 	}
-	return e.checker(p, d1, d2, p.checkerPly(t), checkerEfficiency, also)
+	return e.rank(p, d1, d2, p.checkerPly(t), checkerEfficiency, also, t != Instant)
 }
 
 func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Move) ([]Candidate, error) {
+	return e.rank(p, d1, d2, ply, x, also, true)
+}
+
+// rank is CheckerAt at a depth. exact lets the two-sided table answer the
+// bear-offs it holds, whatever the depth.
+func (e *Evaluator) rank(p *Position, d1, d2, ply int, x float32, also [][]Move, exact bool) ([]Candidate, error) {
 	if d1 < 1 || d1 > 6 || d2 < 1 || d2 > 6 {
 		return nil, fmt.Errorf("grebe: dice %d-%d", d1, d2)
 	}
@@ -296,7 +318,11 @@ func (e *Evaluator) checker(p *Position, d1, d2, ply int, x float32, also [][]Mo
 		out[i] = Candidate{Moves: plays[i].moves[:plays[i].n:plays[i].n], board: plays[i].board}
 		boards[i] = plays[i].board
 	}
-	if a, op, ok := e.two.locate(&p.board); ok {
+	a, op, ok := 0, 0, false
+	if exact {
+		a, op, ok = e.two.locate(&p.board)
+	}
+	if ok {
 		t, err := e.two.aim(a, op, &p.stakes, e.pause)
 		if err != nil {
 			return nil, err
@@ -493,11 +519,16 @@ func (e *Evaluator) cube(p *Position, ply int, x float32, leafDecision bool) (Cu
 		d.DoubleTake, d.Verdict = d.NoDouble, NoDouble
 		return d, false, nil
 	}
-	taken := d.DoubleTake <= d.DoublePass
+	d.decide()
+	return d, true, nil
+}
+
+// decide reads the verdict off the equities.
+func (d *CubeDecision) decide() {
 	switch {
 	case min(d.DoubleTake, d.DoublePass) > d.NoDouble:
 		d.Verdict = DoublePass
-		if taken {
+		if d.DoubleTake <= d.DoublePass {
 			d.Verdict = DoubleTake
 		}
 	case d.DoubleTake > d.NoDouble:
@@ -505,5 +536,37 @@ func (e *Evaluator) cube(p *Position, ply int, x float32, leafDecision bool) (Cu
 	default:
 		d.Verdict = NoDouble
 	}
+}
+
+// InstantCube is Cube at the Instant tier. The cube model alone doubles more
+// freely than a search does.
+func (e *Evaluator) InstantCube(p *Position) (CubeDecision, bool, error) {
+	w, err := e.Worth(p, 0)
+	if err != nil {
+		return CubeDecision{}, false, err
+	}
+	st := &p.stakes
+	d := CubeDecision{
+		Probs: w.Probs, NoDouble: st.scaled(float32(w.NoDouble)), DoubleTake: st.scaled(float32(w.DoubleTake)),
+		DoublePass: 1, Verdict: NoDouble,
+	}
+	if !st.mayDouble() {
+		d.DoubleTake = d.NoDouble
+		return d, false, nil
+	}
+	d.decide()
 	return d, true, nil
+}
+
+// UnderBeaver is d, a money decision, where the opponent may beaver: turn the
+// doubled cube once more and keep it. He does exactly when the double is worth
+// less than nothing to the doubler, and that worth then doubles: DoubleTake
+// becomes his best answer other than a pass, and the verdict follows. A raccoon
+// would only double the loss again.
+func (d CubeDecision) UnderBeaver() CubeDecision {
+	if d.DoubleTake < 0 {
+		d.DoubleTake *= 2
+		d.decide()
+	}
+	return d
 }

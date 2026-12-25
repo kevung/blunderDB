@@ -192,8 +192,8 @@ func TestStopBackgroundJobsGraceCoversEveryJob(t *testing.T) {
 	}
 }
 
-// TestShutdownStopsADeepBatchAtOnce: a 4-ply batch mid-search is interrupted
-// inside the search, and the database's Close does not wait a second time.
+// TestShutdownStopsADeepBatchAtOnce: a batch filling a bear-off table, seconds of
+// work for one decision, is interrupted inside it, and the database's Close does not wait a second time.
 func TestShutdownStopsADeepBatchAtOnce(t *testing.T) {
 	if testing.Short() {
 		t.Skip("deep search")
@@ -202,7 +202,7 @@ func TestShutdownStopsADeepBatchAtOnce(t *testing.T) {
 	if err := d.SetupDatabase(":memory:"); err != nil {
 		t.Fatalf("SetupDatabase: %v", err)
 	}
-	dp, err := domain.DecodeXGID("XGID=-b----E-C---eE---c-e----B-:0:0:1:00:0:0:0:0:10")
+	dp, err := domain.DecodeXGID("XGID=-BBBCCC------------cccbbb-:0:0:1:00:0:0:0:0:10")
 	if err != nil {
 		t.Fatalf("DecodeXGID: %v", err)
 	}
@@ -212,15 +212,15 @@ func TestShutdownStopsADeepBatchAtOnce(t *testing.T) {
 	}
 
 	a := NewApp(d)
-	a.StartEngineBatch(analyst.AtPly(4, 0, 0))
-	<-time.After(200 * time.Millisecond) // let the search get deep
+	a.StartEngineBatch(analyst.Settings{Engine: "Grebe", Level: "Smart"})
+	<-time.After(200 * time.Millisecond) // let the fill get going
 
 	start := time.Now()
 	shutdown(a, []interface{}{d})(context.Background())
 	elapsed := time.Since(start)
-	t.Logf("shutdown with a 4-ply batch in flight: %v", elapsed)
+	t.Logf("shutdown with a deep batch in flight: %v", elapsed)
 	if elapsed > time.Second {
-		t.Fatalf("shutdown took %v with a 4-ply batch in flight", elapsed)
+		t.Fatalf("shutdown took %v with a deep batch in flight", elapsed)
 	}
 }
 

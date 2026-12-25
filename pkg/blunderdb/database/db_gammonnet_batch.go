@@ -13,7 +13,6 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
-	"github.com/kevung/blunderdb/pkg/blunderdb/engine/gammonnet"
 	"github.com/kevung/blunderdb/pkg/blunderdb/mets"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -132,7 +131,8 @@ func AnalyzeMissing(ctx context.Context, d *Database, settings analyst.Settings,
 	return Analyze(ctx, d, AnalysisRun{Settings: settings, Jobs: jobs, Yield: yield, Progress: onProgress})
 }
 
-// AnalyzeMissingWithGammonNet is AnalyzeMissing at ply plies.
+// AnalyzeMissingWithGammonNet is AnalyzeMissing by gammonNet at ply plies, which
+// no mode offers: gammonNet's own tests run it.
 func (d *Database) AnalyzeMissingWithGammonNet(ctx context.Context, ply, pruneK, candidates, jobs int, yield func(), onProgress func(done, total int)) (GammonNetBatchSummary, error) {
 	return AnalyzeMissing(ctx, d, analyst.AtPly(ply, pruneK, candidates), jobs, yield, onProgress)
 }
@@ -154,7 +154,7 @@ func (d *Database) CountPositionsWithStaleGammonNet(ply int) (int, error) {
 // level): one scan gives the Maintenance tab both the count and the list its
 // click opens.
 func (d *Database) StaleEngineIDs(engineName, level string) ([]int64, error) {
-	settings, err := analyst.Choice{Engine: engineName, Level: level, Batch: true}.Choose(gammonnet.DefaultPly, 0)
+	settings, err := analyst.Choice{Engine: engineName, Level: level, Batch: true}.Choose()
 	if err != nil {
 		return nil, err
 	}
@@ -185,11 +185,11 @@ type GammonNetBatchSummary struct {
 	Failed    int
 	// NoMove is the rolls without a legal play: nothing to evaluate.
 	NoMove int
-	// Recourse is how many of Evaluated gammonNet evaluated because the default
-	// engine, which no one chose, declined them.
-	Recourse int
-	// Refusals is the part of Refused gammonNet would evaluate, by what the
-	// engine lacks: what this pass found, not what an earlier one reported.
+	// BuiltInMET is the part of Evaluated valued with the built-in match equity
+	// table while the library's current one is another (batch.PartBuiltInMET).
+	BuiltInMET int `json:"builtInMet,omitempty"`
+	// Refusals is the part of Refused with a reason, by what the engine lacks:
+	// what this pass found, not what an earlier one reported.
 	analyst.Refusals
 }
 
@@ -199,7 +199,7 @@ func (s *GammonNetBatchSummary) Add(o GammonNetBatchSummary) {
 	s.Refused += o.Refused
 	s.Failed += o.Failed
 	s.NoMove += o.NoMove
-	s.Recourse += o.Recourse
+	s.BuiltInMET += o.BuiltInMET
 	s.Refusals.Add(o.Refusals)
 }
 
@@ -343,7 +343,7 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 						own, ownUnbind = s, u
 					}
 				}
-				pos, mine := positionsByID[id], work.SettingsFor(id, settings)
+				pos := positionsByID[id]
 				var analysis *PositionAnalysis
 				var why analyst.Reason
 				known := false
@@ -352,10 +352,10 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 					why, known = work.Refuses(id)
 				}
 				if pos != nil && !known {
-					why, known = refused.Known(library, *pos, mine, metID)
+					why, known = refused.Known(library, *pos, settings, metID)
 				}
 				if !known {
-					analysis, err = analyzeOne(pos, own, met, mine, played[id])
+					analysis, err = analyzeOne(pos, own, met, settings, played[id])
 					why = analyst.RefusalReason(err)
 				}
 				ownUnbind()
@@ -384,7 +384,7 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 					}
 				}
 				if outcome == batch.Refused && !known {
-					refused.Note(library, *pos, mine, metID, why)
+					refused.Note(library, *pos, settings, metID, why)
 				}
 				results <- gammonNetBatchResult{id: id, analysis: analysis, outcome: outcome, reason: why, known: known, err: err}
 			}
@@ -404,17 +404,18 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
 			// A write failure is a skip like an evaluation failure: the
 			// position is picked up again on the next run.
-			if err := d.saveAnalysisAt(gen, res.id, *res.analysis, by, eng); err != nil {
+			if err := d.saveAnalysisAt(gen, res.id, *res.analysis, by); err != nil {
 				outcome, failure = batch.Failed, err
 				slog.Warn("analysis batch: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.id, "error", err)
 			}
 		}
 
+		onBuiltIn := outcome == batch.Evaluated && analyst.OnBuiltInMET(eng, positionsByID[res.id], met)
 		switch outcome {
 		case batch.Evaluated:
 			summary.Evaluated++
-			if analyst.ByRecourse(settings, res.analysis) {
-				summary.Recourse++
+			if onBuiltIn {
+				summary.BuiltInMET++
 			}
 		case batch.Refused:
 			if res.reason == analyst.ReasonNoMove {
@@ -433,10 +434,11 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 			switch {
 			case outcome == batch.Failed:
 				r.Record.NoteFailure(res.id, failure)
-			case outcome == batch.Evaluated && analyst.ByRecourse(settings, res.analysis):
-				r.Record.NoteRecourse(res.id)
 			default:
 				r.Record.Note(res.id, outcome, res.reason)
+			}
+			if onBuiltIn {
+				r.Record.NoteBuiltInMET(res.id)
 			}
 		}
 

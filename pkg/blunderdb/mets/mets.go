@@ -126,6 +126,22 @@ func Current(ctx context.Context, s storage.Storage, scope string) (int64, *engi
 	return cur.ID, m, nil
 }
 
+// ErrFixedTable refuses to make a table current that no engine of this build
+// values a match score with.
+var ErrFixedTable = fmt.Errorf("%w: match scores are valued with "+BuiltInName+" only", storage.ErrInvalid)
+
+// SetCurrent makes the table id current in scope, 0 for the built-in one: what
+// a user asks for. Any other table is refused when no engine of this build can
+// use it (usable, analyst.UsesLibraryTable), rather than named beside numbers it
+// did not give. A library whose current table is another one already keeps it,
+// and its analyses stay readable.
+func SetCurrent(ctx context.Context, s storage.Storage, scope string, id int64, usable bool) error {
+	if id != 0 && !usable {
+		return fmt.Errorf("%w: another table can be imported and read, not made current", ErrFixedTable)
+	}
+	return s.MatchEquityTables().SetCurrent(ctx, scope, id)
+}
+
 // Overview is the tables a library holds, the built-in one first, with the
 // current one marked.
 func Overview(ctx context.Context, s storage.Storage, scope string) ([]*domain.MatchEquityTable, error) {
