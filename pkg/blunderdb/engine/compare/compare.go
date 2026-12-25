@@ -294,8 +294,8 @@ func (s Sample) Canceled() bool { return s.canceled }
 // Outcome codes for a comparison sample, mirroring the analysis batch's
 // split: a legitimately declined position is REFUSED, not failed.
 const (
-	// compared: both engines answered, and the sample carries the comparison.
-	compared = iota
+	// The zero value: both engines answered, and the sample carries the comparison.
+	_ = iota
 	// refused: nothing to compare — the engine declined the position, or the
 	// two answered different kinds of decision.
 	refused
