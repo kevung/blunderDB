@@ -1,5 +1,5 @@
 // The one shape a cube Decision takes, whatever regime produced its equities (ADR-0020): race.Money
-// (race regimes) and domain.DoublingCubeAnalysis (live gammonNet or a stored record) become one
+// (race regimes) and domain.DoublingCubeAnalysis (a live evaluation or a stored record) become one
 // object here. It lives in the frontend because the exact/evaluated merge already does (displayRace):
 // folding race.Money, with its regime and money-referential exact case (ADR-0017 rule 4), into
 // DoublingCubeAnalysis would push a display distinction into storage. Pure, testable without a DOM.
@@ -155,7 +155,7 @@ export function cubeDecision({ race = null, isRace = false, cubeAnalysis = null,
     if (isRace) {
         if (race?.money) source = fromRaceMoney(race.money);
         // A race regime not entitled to a verdict (ADR-0009): never pending — but only once an
-        // evaluation has come back. The synchronous race path lands before gammonNet's answer
+        // evaluation has come back. The synchronous race path lands before the engine's answer
         // (ADR-0012's evaluated regime); "no decision" in that window would flash a false state.
         else if (race) return { state: settled ? DECISION_STATE.NO_DECISION : DECISION_STATE.PENDING, options: empty, verdict: null, best: null };
     } else if (cubeAnalysis) {

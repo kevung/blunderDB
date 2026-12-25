@@ -606,7 +606,7 @@ function defaultEvalPosition() {
  *
  * The copy is detached and its id cleared, so a later Ctrl-U cannot write the
  * edited board over the source record. player_on_roll travels as-is: the Eval
- * facts and gammonNet both read it.
+ * facts and the engine both read it.
  *
  * @param {any} position
  */

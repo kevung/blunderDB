@@ -65,12 +65,12 @@ export const analysisStore = writable(emptyAnalysis());
 /** @type {import('svelte/store').Writable<string | null>} */
 export const selectedMoveStore = writable(null);
 
-// The Eval panel's live gammonNet result, in analysisStore's shape plus the panel's
+// The Eval panel's live result, in analysisStore's shape plus the panel's
 // own cube `decision`, for the image copy: in EVAL mode analysisStore describes
 // another position. Null when the panel shows nothing to copy.
 export const evalAnalysisStore = writable(/** @type {any} */ (null));
 
-// The Eval panel's gammonNet verdict, as the engine returned it and the batch
+// The Eval panel's verdict, as the engine returned it and the batch
 // stores it (the moves with dice set, the cube otherwise), with the signature
 // of the board it was computed for and the id of the match equity table that
 // valued it: CTRL-S writes it only onto that very board, under that table.

@@ -9,7 +9,7 @@
  *  - A position already stored receives only its provenance flag: an empty
  *    analysis would blank its players and engine and promote an empty cube
  *    block.
- *  - In EVAL, the gammonNet verdict the panel shows for this very board
+ *  - In EVAL, the verdict the panel shows for this very board
  *    (evalVerdictStore) is written after the position, by
  *    SaveDisplayedEvaluation: only where no evaluation stands yet. An
  *    existing analysis (imported, deeper, a rollout) is kept whole, and the
