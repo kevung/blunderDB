@@ -25,7 +25,7 @@ type cubeMatrixReq struct {
 	// (default 0).
 	MatchLength int `json:"matchLength"`
 	Ply         int `json:"ply"`
-	// PruneK is refused: no engine prunes.
+	// PruneK is refused unless 0: no engine prunes.
 	PruneK *int `json:"pruneK,omitempty"`
 }
 

@@ -1010,7 +1010,7 @@
         },
         "noDecision": "No decision",
         "refused": "Not evaluable at this score",
-        "refusedRange": "{engine}: score or cube out of range",
+        "refusedRange": "{engine}: match all but decided",
         "cubeOpponent": "Opponent owns the cube",
         "crawford": "Cube dead (Crawford)",
         "jacoby": "Jacoby",
@@ -4121,7 +4121,8 @@
         "missing": "Not analyzed",
         "go": "Analyze",
         "failed": "Cannot analyze: {error}",
-        "unrolled": "Without this rollout"
+        "unrolled": "Without this rollout",
+        "rolloutConfirm": "Roll out {total} positions, at most {depth} games each? This can take hours; cancelling keeps what is done."
     },
     "calculs": {
         "chipLast": "Last analysis",
@@ -4136,7 +4137,7 @@
         "evaluated": "Analyzed",
         "errors": "Errors",
         "refused": "Refused",
-        "refusedRange": "Score or cube",
+        "refusedRange": "Match all but decided",
         "builtInMet": "With the built-in table",
         "builtInMetNotice": "Left out of the statistics with their match: restore the built-in table, then analyze again with “Also those of another source”.",
         "refusedMixed": "Mixed sources",

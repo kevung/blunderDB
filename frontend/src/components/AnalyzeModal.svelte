@@ -7,7 +7,7 @@
     import CountLink from './panels/CountLink.svelte';
     import EngineLevelSelect from './EngineLevelSelect.svelte';
     import { batchSettings, loadEngines } from '../services/analysisEngines.js';
-    import { analysisOfferStore, choose, isLibrary, launchAnalysis, positionsToAnalyze, roughDuration, say, secondsFor, stopCounting } from '../services/analysisLauncher.js';
+    import { analysisOfferStore, choose, confirmRollout, isLibrary, launchAnalysis, positionsToAnalyze, roughDuration, say, secondsFor, stopCounting } from '../services/analysisLauncher.js';
     import { openPositionIDs } from '../services/positionLoader.js';
     import { formatNumber } from '../utils/format.js';
     import { IsReadOnly } from '../../wailsjs/go/database/Database.js';
@@ -131,9 +131,11 @@
 
     async function launch() {
         if (!offered) return;
+        const [offer, asked] = [offered, settings];
         busy = true;
         try {
-            await launchAnalysis(offered, others, settings);
+            if (rollout && !(await confirmRollout(ids?.length ?? 0, rollout))) return;
+            await launchAnalysis(offer, others, asked);
             close();
         } catch (error) {
             say(error);

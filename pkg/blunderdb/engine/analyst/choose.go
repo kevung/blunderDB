@@ -46,7 +46,7 @@ func (c Choice) Choose() (Settings, error) {
 		}
 		asked = fmt.Sprintf("%d-ply", *c.Ply)
 	}
-	if c.PruneK != nil && !e.Capabilities().Pruning {
+	if c.PruneK != nil && *c.PruneK != 0 && !e.Capabilities().Pruning {
 		return Settings{}, fmt.Errorf("%s has no pruning width; its levels: %s", name, levelNames(e))
 	}
 	levels := e.Levels()

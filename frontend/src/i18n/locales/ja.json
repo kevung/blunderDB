@@ -1010,7 +1010,7 @@
         },
         "noDecision": "判断なし",
         "refused": "このスコアでは評価できません",
-        "refusedRange": "{engine}：スコアまたはキューブが範囲外です",
+        "refusedRange": "{engine}：マッチはほぼ決着しています",
         "cubeOpponent": "相手がキューブを保有",
         "crawford": "キューブ無効（クロフォード）",
         "jacoby": "ジャコビー",
@@ -4121,7 +4121,8 @@
         "missing": "解析なし",
         "go": "解析",
         "failed": "解析できません: {error}",
-        "unrolled": "このロールアウトなし"
+        "unrolled": "このロールアウトなし",
+        "rolloutConfirm": "{total} 局面をロールアウトしますか?1 局面あたり最大 {depth} ゲームです。数時間かかることがあります。キャンセルしても完了分は残ります。"
     },
     "calculs": {
         "chipLast": "最後の解析",
@@ -4136,7 +4137,7 @@
         "evaluated": "解析済み",
         "errors": "エラー",
         "refused": "拒否",
-        "refusedRange": "スコアまたはキューブ",
+        "refusedRange": "ほぼ決着したマッチ",
         "builtInMet": "内蔵テーブルで評価",
         "builtInMetNotice": "マッチごと統計から除外されます。内蔵テーブルに戻し、「他のソースで解析済みのものも」を選んで再解析してください。",
         "refusedMixed": "混在する解析元",

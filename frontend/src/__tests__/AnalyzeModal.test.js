@@ -22,6 +22,7 @@ vi.mock('../../wailsjs/go/gui/App.js', async (original) => ({
     CancelAnalysisScope: mocks.CancelAnalysisScope,
     StartAnalysis: mocks.StartAnalysis,
     AnalysisNatures: mocks.AnalysisNatures,
+    RolloutPresets: () => Promise.resolve(['fast', 'standard'].map((name) => ({ name, settings: { max_games: name === 'fast' ? 324 : 1296 } }))),
     AnalysisEngines: () =>
         Promise.resolve([
             { name: 'Grebe', levels: [{ name: 'Quick' }, { name: 'Smart' }] },
@@ -39,6 +40,8 @@ vi.mock('../services/positionLoader.js', () => ({ openPositionIDs: mocks.openPos
 
 import AnalyzeModal from '../components/AnalyzeModal.svelte';
 import { analysisOfferStore, offerMatches, offerBrowsed, offerPositions, roughDuration, secondsFor } from '../services/analysisLauncher.js';
+import { confirmModalStore } from '../services/confirmService.js';
+import { answerConfirm } from './confirmHelper.js';
 import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
 import { matchContextStore } from '../stores/positionStore.js';
@@ -97,7 +100,15 @@ describe('AnalyzeModal', () => {
         await waitFor(() => expect(getByTestId('analyze-count').textContent).toBe('4'));
         expect(queryByTestId('analyze-others')).toBeNull();
         expect(mocks.GetAnalysisRates).toHaveBeenLastCalledWith('Grebe', 'rollout-fast');
+        // Asked first, its duration unknown or not; a no leaves the dialog as it was.
         await fireEvent.click(getByTestId('analyze-go'));
+        await waitFor(() => expect(get(confirmModalStore)?.message).toBe('Roll out 4 positions, at most 324 games each? This can take hours; cancelling keeps what is done.'));
+        await answerConfirm(false);
+        await waitFor(() => expect(/** @type {HTMLButtonElement} */ (getByTestId('analyze-go')).disabled).toBe(false));
+        expect(mocks.StartAnalysis).not.toHaveBeenCalled();
+        await fireEvent.click(getByTestId('analyze-go'));
+        await waitFor(() => expect(get(confirmModalStore)).not.toBeNull());
+        await answerConfirm(true);
         await waitFor(() => expect(mocks.StartAnalysis).toHaveBeenCalledWith(expect.objectContaining({ rollout: 'fast', settings: expect.objectContaining({ engine: 'Grebe', level: 'Smart' }) })));
         expect(mocks.SaveAnalysisEngine).not.toHaveBeenCalled();
     });

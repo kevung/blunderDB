@@ -142,10 +142,10 @@
                 : answer;
             applyEvalResult(over, { provisional, engine });
         },
-        onEnd: () => (rerunning = false),
+        onEnd: () => (rerunning = searching = false),
         onError: (message) => {
             logger.error('evaluation failed:', message);
-            rerunning = false;
+            rerunning = searching = false;
             evalFailed = true;
             evalFailedMessage = message;
         }
@@ -159,6 +159,8 @@
     let localChoice = $state.raw(/** @type {import('../services/analysisEngines.js').EngineChoice | null} */ (null));
     let panelChoice = $derived(localChoice ?? globalChoice);
     let rerunning = $state(false);
+    // A search is at work: what a provisional answer waits for.
+    let searching = $state(false);
     // The equity change of each play the last re-run touched (the Δ column), null before one.
     let evalDeltas = $state(/** @type {Map<string, number> | null} */ (null));
 
@@ -174,7 +176,10 @@
         if (!signature || !active) return;
         untrack(() => {
             if (view === EVAL_VIEW.DECISION) runEvaluationEscalation();
-            else evaluation.stop();
+            else {
+                evaluation.stop();
+                searching = false;
+            }
         });
     });
 
@@ -227,14 +232,16 @@
 
         rerunOver = null;
         evaluatedSignature = positionSignature;
+        searching = true;
         evaluation.start(pos, { delay: REST_DELAY_MS });
     }
 
     // The plays a re-run by engine is narrowed to: none when the rows on screen are another
-    // engine's, whose equities do not compare with its own.
+    // engine's, whose equities do not compare with its own, or provisional, which the merged
+    // answer would pass off as final.
     /** @param {string} engine */
     function playsFor(engine) {
-        const plays = rolloutSelection();
+        const plays = evalProvisional ? [] : rolloutSelection();
         return evalMoves.every((m) => engineOf(m.analysisEngine) === engine) ? plays : [];
     }
 
@@ -250,7 +257,7 @@
         const signature = positionSignature;
         const plays = playsFor(choice.engine);
         evaluation.stop();
-        rerunning = true;
+        rerunning = searching = true;
         evalFailed = false;
         const candidates = await GetGammonNetCandidates().catch(() => 0);
         if (signature !== positionSignature || localChoice !== choice || !rerunning) return;
@@ -262,7 +269,7 @@
     /** Drops the re-run in flight: the rows on screen stay as they are. */
     function stopRerun() {
         evaluation.stop();
-        rerunning = false;
+        rerunning = searching = false;
     }
 
     // The depth label names what actually produced the result; a cancelled
@@ -603,8 +610,8 @@
         return `${shownEngine} ${span}`;
     });
     // The level still to come, on the badge of a provisional answer.
-    let refining = $derived(evalProvisional ? `→ ${panelChoice.engine} ${levelText(panelChoice.level)}` : undefined);
-    let rerunPlays = $derived(hasDiceSet && engineOf(evalMoves[0]?.analysisEngine) === panelChoice.engine ? selectedPlays({ picked: pickedMoves, anchor, selected: $selectedMoveStore }).length : 0);
+    let refining = $derived(evalProvisional && searching ? `→ ${panelChoice.engine} ${levelText(panelChoice.level)}` : undefined);
+    let rerunPlays = $derived(playsFor(panelChoice.engine).length);
     let rerunLabel = $derived(rerunning ? $t('eval.rerunStop') : rerunPlays ? $t('eval.rerunPlays', { n: rerunPlays }) : $t('eval.rerun'));
 </script>
 
@@ -639,7 +646,7 @@
                         {$t('epc.race.exact')}
                     </span>
                 {:else if displayRace?.regime === 'evaluated'}
-                    <span class="badge badge-evaluated" class:provisional={evalProvisional} title={refining}>
+                    <span class="badge badge-evaluated" class:provisional={!!refining} title={refining}>
                         {$t('epc.race.evaluated')} · {shownEngine}
                         {levelText(displayRace.depth)}
                     </span>
@@ -657,7 +664,7 @@
             {#if $evalViewStore !== EVAL_VIEW.DECISION}
                 <span class="badge badge-evaluated">{globalChoice.engine} {levelText(globalChoice.level)}</span>
             {:else if genericDepthLabel}
-                <span class="badge badge-evaluated" class:provisional={evalProvisional} title={refining ?? $t('analysis.analysisDepth')}>{genericDepthLabel}</span>
+                <span class="badge badge-evaluated" class:provisional={!!refining} title={refining ?? $t('analysis.analysisDepth')}>{genericDepthLabel}</span>
             {/if}
             {#if $evalViewStore === EVAL_VIEW.DECISION && evalBuiltInMet}<BuiltInTableBadge />{/if}
             {#if $evalViewStore === EVAL_VIEW.DECISION}

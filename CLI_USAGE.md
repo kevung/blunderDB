@@ -1529,7 +1529,8 @@ use is left out.
 where a decision played costs at least the library's error threshold. The JSON
 lists them in `error_position_ids`, after an interruption too.
 
-**What Grebe declines.** A cube beyond 64 and a match all but decided. Where the
+**What Grebe declines.** A match all but decided, whatever the
+cube. Where the
 library uses another match equity table than Kazaross-XG2, Grebe values the
 match score with Kazaross-XG2: the summary counts those positions apart, which
 the statistics leave out with their match.

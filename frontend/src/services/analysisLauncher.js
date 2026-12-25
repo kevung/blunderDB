@@ -13,6 +13,8 @@ import { activeCollectionStore } from '../stores/collectionStore.js';
 import { lastSearchStore } from '../stores/searchHistoryStore.js';
 import { searchEmptyStore } from '../stores/searchParamsStore.js';
 import { statusBarModeStore, statusBarTextStore } from '../stores/uiStore.js';
+import { confirmAction } from './confirmService.js';
+import { loadRolloutPresets } from './rolloutService.js';
 import { failureText } from '../utils/busyMessage.js';
 import { formatNumber } from '../utils/format.js';
 import { logger } from '../utils/logger.js';
@@ -124,6 +126,16 @@ export async function launchAnalysis(offered, others, settings) {
         await SaveAnalysisEngine(settings.engine, settings.level).catch((error) => logger.error('Error saving the analysis engine:', error));
     }
     return StartAnalysis(request(offered.reach, others, settings, offered.label));
+}
+
+/**
+ * Asks before a rollout, which can take hours whatever is known of its speed.
+ * @param {number} total @param {string} preset
+ */
+export async function confirmRollout(total, preset) {
+    const presets = /** @type {Record<string, { max_games: number }> | null} */ (/** @type {unknown} */ (await loadRolloutPresets()));
+    const depth = formatNumber(presets?.[preset]?.max_games ?? 0);
+    return confirmAction(translate('analyze.rolloutConfirm', { total: formatNumber(total), depth }), { confirmLabel: translate('rollout.start'), tone: 'primary' });
 }
 
 /** Keeps the speed a run has shown. @param {{ engine: string, level: string, perSecond: Record<string, number> } | null} rate */

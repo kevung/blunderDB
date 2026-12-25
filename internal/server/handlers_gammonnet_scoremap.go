@@ -23,7 +23,7 @@ type scoreMapReq struct {
 	MatchLength int `json:"matchLength"`
 	// Ply is 0 to 2 (default 2).
 	Ply *int `json:"ply,omitempty"`
-	// PruneK is refused: no engine prunes.
+	// PruneK is refused unless 0: no engine prunes.
 	PruneK *int `json:"pruneK,omitempty"`
 }
 

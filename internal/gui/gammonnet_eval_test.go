@@ -4,7 +4,9 @@ import (
 	"context"
 	"math"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
@@ -255,19 +257,32 @@ func TestEvaluationAtRestEndClearsOnlyItsOwn(t *testing.T) {
 	}
 }
 
+// cancelledUnderWay is cancelled a moment after a search has taken it up, which
+// it does by asking for Done: never before the work begins.
+type cancelledUnderWay struct {
+	context.Context
+	cancel context.CancelFunc
+	once   sync.Once
+}
+
+func (c *cancelledUnderWay) Done() <-chan struct{} {
+	c.once.Do(func() { time.AfterFunc(5*time.Millisecond, c.cancel) })
+	return c.Context.Done()
+}
+
 // A superseded display search stops inside the search instead of holding the
 // shared evaluator to its end.
 func TestLiveEvaluationStopsWithItsContext(t *testing.T) {
 	pos := domain.InitializePosition()
-	pos.Dice = [2]int{}
+	pos.Dice = [2]int{2, 1}
 	a := &App{}
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+	defer cancel()
 	smart := analyst.Settings{Engine: "Grebe", Level: "Smart"}
-	if _, err := a.evaluateLive(ctx, pos, smart); !cores.IsCanceled(err) {
+	if _, err := a.evaluateLive(&cancelledUnderWay{Context: ctx, cancel: cancel}, pos, smart); !cores.IsCanceled(err) {
 		t.Fatalf("err = %v, want a cancelled search", err)
 	}
-	if got, err := a.evaluateLive(context.Background(), pos, smart); err != nil || got.Cube == nil {
+	if got, err := a.evaluateLive(context.Background(), pos, smart); err != nil || len(got.Moves) == 0 {
 		t.Fatalf("the evaluator after a cancelled search: %+v, %v", got, err)
 	}
 }
