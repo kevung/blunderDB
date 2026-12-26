@@ -29,7 +29,7 @@ import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionStore, clearTranscription, setAssistAvailable } from '../stores/transcriptionStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
@@ -90,6 +90,7 @@ let at = ACTIONS.length;
 beforeEach(() => {
     vi.clearAllMocks();
     unregisterGlobal = registerKeys('global', globalKeys);
+    setAssistAvailable(true);
     fakeVideo.reset();
     resetVisionEvents();
     fakeVideo.now = 65000;

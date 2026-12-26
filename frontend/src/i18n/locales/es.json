@@ -128,6 +128,7 @@
         "gammonnetDisplayPlyNote": "Comodidad interactiva al editar el tablero. Nunca se escribe en la base de datos.",
         "gammonnetAnalysisPly": "Motor de análisis",
         "gammonnetTranscriptionPly": "Profundidad en transcripción",
+        "transcriptionAssistant": "Asistente de transcripción (experimental)",
         "enginePrior": "A priori del motor",
         "enginePriorTitle": "Asistente de transcripción",
         "gammonnetAnalysisPlyNote": "Lo que el lote de análisis tras la importación escribe en el Análisis de una posición.",
@@ -194,7 +195,7 @@
         "arkidOpenSheet": "Abrir la ficha",
         "srsTitle": "Repaso espaciado",
         "srsDefaultsHint": "Valores por defecto de todos los mazos; un mazo puede sobrescribir cada ajuste.",
-        "engineNotice": "Grebe sustituye a gammonNet. Visualización: {display}. Análisis: {analysis}."
+        "engineNotice": "Grebe es ahora el motor de análisis. Visualización: {display}. Análisis: {analysis}."
     },
     "toolbar": {
         "importDocument": "Importar un documento…",
@@ -3674,6 +3675,7 @@
         "calibrate": "Calibrar el tablero",
         "calibration": "Calibración",
         "calibName": "Nombre de la calibración",
+        "calibCorner": "Esquina del punto {point}",
         "calibChecker": "Ficha del jugador 1",
         "calibGhosts": "Fichas fantasma",
         "calibDelete": "Eliminar la calibración",

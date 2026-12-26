@@ -397,7 +397,7 @@ sa fiche, sous le titre **Provenance**, sur une ligne, même s'il n'a aucun coup
 s'il y a lieu, « Perdu au temps » avec le joueur dont la réserve s'est épuisée
 sous une cadence qui fait perdre le match, ou « Arrêté avant la fin » pour un
 Match qu'un Duel arrêté a laissé inachevé, la cadence, le joueur dont la réserve s'est épuisée en premier et
-le niveau du Bot avec la version du moteur qui l'a joué, ou les deux moteurs, « gammonNet … → Grebe … », quand le Duel a changé de moteur en route (voir :ref:`panneau_duel`). Un
+le niveau du Bot avec la version du moteur qui l'a joué, ou les deux moteurs, l'ancien puis Grebe, quand le Duel a changé de moteur en route (voir :ref:`panneau_duel`). Un
 clic déplie le départ (la position initiale ou le XGID choisi), le germe des
 dés révélé et son SHA-256, à comparer avec l'empreinte publiée à la création
 du Duel : s'ils concordent, le germe permet de recalculer chaque lancer sans
@@ -1063,6 +1063,63 @@ arrière n'a pas de repère.
 
 *FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document et
 remet la vidéo où elle était avant la relecture, à défaut au dernier repère.
+
+.. _transcription_assistant:
+
+**L'assistant de transcription (expérimental).** Il lit la vidéo et propose les jets et les coups
+d'un match, que l'utilisateur vérifie. Il est absent tant que la case **Assistant de transcription
+(expérimental)** des paramètres, onglet *Interface*, n'est pas cochée ; elle est décochée au départ,
+retenue sur ce poste, et la cocher ou la décocher prend effet aussitôt. Il demande une vidéo
+**locale**, non une vidéo YouTube, filmée par une caméra **fixe** qui montre les deux tables en
+entier ou presque, et une calibration de neuf clics. Il se trompe : **tout ce qu'il propose est à
+vérifier**, et aucune proposition n'est annoncée sûre. Rien ne quitte le poste.
+
+.. _transcription_vision:
+
+**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la vidéo, met la lecture en
+pause et demande neuf clics dans l'image : les coins des deux tables, en faisant le tour du plateau
+dans la numérotation du joueur du bas (points 1, 6, 7, 12, 13, 18, 19 puis 24), puis un pion du
+joueur 1 posé sur une flèche. Une marge entoure alors l'image : un coin hors du cadre s'y clique.
+Les calibrations sont nommées et retenues pour ce brouillon, et le bouton ◌ dessine des pions
+fantômes pour vérifier le calage.
+
+**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau l'allume ou l'éteint à tout
+moment ; éteint, il ne propose rien. Allumé sur une vidéo calibrée, il lit la vidéo une fois en
+entier, sans gêner la saisie : le pourcentage des dés puis des plateaux s'affiche à côté du bouton,
+puis *Calcul…* et *Propositions…*. Les dés sont lus d'abord, et les propositions n'arrivent qu'à la
+fin, après un temps proche de la durée de la vidéo. Elles couvrent la suite du match après la dernière
+action de l'utilisateur. Ce qui a été lu reste sur le poste : rallumer l'assistant ne relit pas la
+vidéo. L'éteindre, changer de brouillon ou décocher la case arrête la lecture ; les actions saisies
+et les propositions déjà posées restent dans le brouillon.
+
+**Vérifier les propositions.** Une proposition est une action en italique, marquée d'un losange (à
+vérifier) ou d'un triangle (incertaine : le coup n'a pas été vu, ou la fin de partie est supposée) ;
+son info-bulle en donne la raison. Une ligne au-dessus de la transcription les compte : cliquer le
+nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à l'autre. Une proposition s'accepte par
+*ENTREE* ou *Accepter*, une à une, et se retire par *Retirer celle-ci* ; la corriger la remplace par
+la saisie de l'utilisateur, que l'assistant ne modifie jamais. Relire dans l'ordre est le parcours
+prévu : une erreur laissée en place fausse ce qui la suit. Un double du videau peut manquer : le
+score de chaque partie se vérifie aussi. *Retirer les propositions* les retire
+toutes, et *CTRL-Z* défait les lots un à un. *Terminer* annonce combien n'ont pas été relues,
+sans l'interdire : elles passent dans le match telles quelles.
+
+**Corriger en cours de route.** Corriger ou insérer une action avant des propositions décode de
+nouveau la suite : les anciennes se grisent jusqu'aux nouvelles. Accepter une proposition ne relance
+rien ; en retirer une arrête le décodage jusqu'à la prochaine saisie. *Double sans réponse* attend
+que la prise ou le refus soit saisi. *Jet sans repère* désigne un jet saisi hors de la vidéo : le
+curseur sur ce jet, *MAJ-V* lui donne son instant.
+
+**Le coup lu pendant la saisie.** Quand un jet est saisi à la main pendant la lecture, l'assistant
+cherche son coup dans l'image, parmi les seuls coups légaux, et l'affiche à côté de son bouton. Un
+coup lu nettement est choisi dans la liste : le jet suivant l'enregistre comme proposition à
+vérifier. Sinon, le cliquer le choisit. *ENTREE* et tout choix d'une ligne sont une saisie de
+l'utilisateur et l'emportent toujours. Le dernier coup d'une partie se valide par *ENTREE*.
+
+**L'a priori du moteur.** En décodant, l'assistant favorise légèrement les bons coups. La case *A
+priori du moteur*, sous celle de l'assistant, est cochée au départ ; décochée, les images et les
+règles décident seules. Un coup que les images seules n'auraient pas donné le dit dans son
+info-bulle, avec le coup choisi et le coup vu ; cliquer le nombre *a priori* restreint *u* et
+*MAJ-U* à ces coups.
 
 L'application ne décode pas la vidéo elle-même : les formats lus sont ceux du
 webview. Un format qu'il ne lit pas, ou un fichier dont le webview ne

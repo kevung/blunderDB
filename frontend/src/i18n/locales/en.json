@@ -128,6 +128,7 @@
         "gammonnetDisplayPlyNote": "Interactive comfort while editing the board. Never written to the database.",
         "gammonnetAnalysisPly": "Analysis engine",
         "gammonnetTranscriptionPly": "Transcription depth",
+        "transcriptionAssistant": "Transcription assistant (experimental)",
         "enginePrior": "Engine prior",
         "enginePriorTitle": "Transcription assistant",
         "gammonnetAnalysisPlyNote": "What the post-import analysis batch writes into a position's Analysis.",
@@ -194,7 +195,7 @@
         "arkidOpenSheet": "Open the sheet",
         "srsTitle": "Spaced repetition",
         "srsDefaultsHint": "Defaults of every deck; a deck can override each setting.",
-        "engineNotice": "Grebe replaces gammonNet. Display: {display}. Analysis: {analysis}."
+        "engineNotice": "Grebe is now the analysis engine. Display: {display}. Analysis: {analysis}."
     },
     "toolbar": {
         "importDocument": "Import a document…",
@@ -3674,6 +3675,7 @@
         "calibrate": "Calibrate the board",
         "calibration": "Calibration",
         "calibName": "Calibration name",
+        "calibCorner": "Corner at point {point}",
         "calibChecker": "Player 1's checker",
         "calibGhosts": "Ghost checkers",
         "calibDelete": "Delete the calibration",

@@ -208,8 +208,8 @@ traverse le pont une fois (le précédent est `ReadCaptureData`), et la parité 
 
 ## 4. Interrupteur de dev et publication
 
-L'interrupteur est `VISION_AVAILABLE = import.meta.env.DEV` (`frontend/src/vision/available.js:3`),
-frontend seulement. Une méthode `Database` exportée est liée par Wails et contrôlée par le test de
+L'assistant vidéo a son réglage expérimental (`assistAvailableStore`), frontend seulement ; la photo
+aurait le sien, réservé au développement au départ. Une méthode `Database` exportée est liée par Wails et contrôlée par le test de
 parité, sans interrupteur côté Go.
 - Restent derrière l'interrupteur : l'assistant vidéo (#870, #858, #846), les dés et le videau en
   photo, et la strate oblique tant qu'elle n'est pas mesurée.

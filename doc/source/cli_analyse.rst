@@ -60,9 +60,9 @@ trois logiques distinctes (voir :ref:`headless`).
 **Le moteur et ses niveaux.** Grebe est le seul moteur d'analyse. Son 1-ply
 (Quick) va à 2 plis en course et pour le videau ; son 2-ply (Smart) y va partout.
 Un 0-ply est une réponse instantanée, que le lot n'enregistre pas et refuse.
-gammonNet, le moteur des versions précédentes, ne fait plus d'analyse : les siennes restent dans la
-bibliothèque, et ``--engine gammonNet`` est refusé, comme ``--prune-k``, l'élagage
-qui lui était propre. Grebe refuse un match presque joué ; ces positions sont
+Le moteur des versions précédentes ne fait plus d'analyse : les siennes restent dans la
+bibliothèque. ``--engine`` n'accepte plus que ``Grebe``, et ``--prune-k``, l'élagage
+propre à l'ancien moteur, est refusé. Grebe refuse un match presque joué ; ces positions sont
 comptées refusées.
 
 **La table d'équité.** Grebe valorise tout score de match avec Kazaross-XG2,
@@ -101,11 +101,11 @@ Quand elle n'avait pas listé le coup joué, l'analyse ajoutée le note, et la d
 entre dans le PR. Une position dont l'analyse mêle plusieurs moteurs sans dire ce que
 chacun a dit, comme les anciennes versions l'écrivaient, reste telle quelle : le bilan la
 compte refusée, à part (``refused_mixed``).
-Une position qu'une autre source que gammonNet a évaluée sous une autre table
+Une position que XG, GNUbg ou BGBlitz a évaluée sous une autre table
 d'équité que celle du moteur est laissée de côté.
 
-Devant gammonNet, Grebe passe en premier : les statistiques lisent alors son analyse,
-et celle de gammonNet reste à côté. Ce changement ne se fait qu'avec ``--others``,
+Devant une analyse du moteur des versions précédentes, Grebe passe en premier : les
+statistiques lisent alors la sienne, et l'ancienne reste à côté. Ce changement ne se fait qu'avec ``--others``,
 jamais par le lot ordinaire ni par ``--stale``.
 
 **Les erreurs jouées.** Le bilan compte, parmi les positions évaluées, celles où
@@ -124,7 +124,8 @@ chose. L'annulation n'est pas affectée : Ctrl-C arrête le lot avant toute
 nouvelle position, et tout ce qui était déjà calculé est écrit.
 
 **La règle du trou** (`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__). Une position portant déjà une analyse —
-XG, GNUbg, BGBlitz, gammonNet ou un précédent passage de Grebe — n'est jamais
+XG, GNUbg, BGBlitz, un précédent passage de Grebe ou le moteur des versions
+précédentes — n'est jamais
 touchée, quel que soit le moteur manquant, sauf si ``--others`` le demande. Seule une position **sans aucune**
 analyse est écrite. La commande peut donc être relancée à tout moment sans
 risque, et interrompue proprement : Ctrl-C annule sans rien perdre de ce qui
@@ -244,7 +245,7 @@ ou d'une base (``--db`` et ``--id``) ; sans ``--store``, rien n'est enregistré.
 
 * ``--engine`` — Moteur qui joue les parties : ``Grebe``, le seul. Il va
   de 0 à 2 plis (``--ply``), refuse un match presque joué et compte un score de
-  match avec la table Kazaross-XG2. Un rollout que gammonNet a joué dans une
+  match avec la table Kazaross-XG2. Un rollout joué par le moteur d'une
   version précédente se lit encore (``--list``), sans être prolongé.
 * ``--preset`` — Réglage de départ : ``fast`` (défaut : 216 parties tronquées
   à 7 demi-coups, arrêt à JSD 3 après 108) ou ``standard`` (1296 parties
@@ -467,8 +468,6 @@ n'est ouverte.
 * ``--match-length`` — Longueur du match, toute valeur impaire de 3 à 15
   (défaut : 9).
 * ``--ply`` — Profondeur de recherche de chaque case, de 0 à 2 (défaut : 2).
-* ``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage
-  (défaut : 12).
 * ``--jobs`` — Recherches menées en parallèle (défaut : une par cœur).
 
 Le score de la position est remplacé par la grille ; son **videau** est
@@ -515,8 +514,6 @@ XGID ou son OGID. Les dés de la position sont ignorés.
 
 * ``--format`` — Format de sortie : ``text`` ou ``json`` (défaut : ``text``).
 * ``--ply`` — Profondeur de recherche de chaque jet, de 0 à 2 (défaut : 2).
-* ``--prune-k`` — Nombre de coups candidats retenus par le réseau d'élagage
-  (défaut : 12).
 * ``--jobs`` — Recherches menées en parallèle (défaut : une par cœur).
 * ``--roll`` — Joue d'abord ce jet (par exemple ``31``) : la carte est alors
   celle des réponses de l'adversaire.

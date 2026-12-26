@@ -1,6 +1,6 @@
 /**
  * TranscriptionPanel.moveReading.test.js — le coup d'un jet saisi, lu sur la vidéo (ADR-0126) : le
- * jet suivant ne prend que le coup sûr, et l'écrit comme Proposition ; une frappe l'emporte toujours
+ * jet suivant ne prend que le coup lu nettement, et l'écrit comme Proposition à vérifier ; une frappe l'emporte toujours
  * sur la lecture, qui ne s'attache qu'à son jet.
  */
 
@@ -27,7 +27,7 @@ vi.mock('../services/moveAssistant.js', () => ({
 
 import { ApplyTranscriptionGesture, TranscriptionCandidates } from '../../wailsjs/go/database/Database.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, transcriptionKeyStore, transcriptionHistoryActionStore, setTranscription, clearTranscription, setAssistOn } from '../stores/transcriptionStore.js';
+import { transcriptionStore, transcriptionKeyStore, transcriptionHistoryActionStore, setTranscription, clearTranscription, setAssistOn, setAssistAvailable } from '../stores/transcriptionStore.js';
 import { applyStep, newPlay } from '../services/quizPlay.js';
 import { quizPlayStore } from '../stores/quizPlayStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -110,6 +110,7 @@ beforeEach(() => {
     fakeVideo.reset();
     fakeVideo.now = 65000;
     /** @type {any} */ (fakeVideo).currentSrc = 'http://127.0.0.1/video';
+    setAssistAvailable(true);
     setAssistOn(true);
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
@@ -138,7 +139,7 @@ describe('the play read on the video', () => {
         );
         await rolled();
         await tell({ index: 1 });
-        expect(gestures().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 2, Steps: PLAYS[1].steps, Assist: { state: 'sure' } });
+        expect(gestures().at(-1)).toMatchObject({ Kind: 'select_candidate', Candidate: 2, Steps: PLAYS[1].steps, Assist: { state: 'check' } });
     });
 
     test('a play the list does not have is not picked', async () => {
@@ -146,7 +147,7 @@ describe('the play read on the video', () => {
         const n = gestures().length;
         await tell({ index: 1 }, { verdict: { steps: [step(6, 4)], state: 'sure', ms: 0, answered: false } });
         expect(since(n)).toEqual([]);
-        expect(status()?.getAttribute('data-state')).not.toBe('sure');
+        expect(status()?.getAttribute('data-written')).toBeFalsy();
     });
 
     test.each([
@@ -161,7 +162,7 @@ describe('the play read on the video', () => {
         expect(assistant.rolls).toHaveLength(1);
         expect(assistant.rolls[0]).toMatchObject({ rollMs: 65000, position: { dice: [2, 1] } });
         await tell({ index: 2 });
-        expect(status()?.getAttribute('data-state')).toBe('sure');
+        expect(status()?.getAttribute('data-written')).toBe('true');
     });
 
     test('a sure play goes under the next roll, which writes it as a Proposition', async () => {
@@ -170,26 +171,26 @@ describe('the play read on the video', () => {
         expect(assistant.rolls[0]).toMatchObject({ rollMs: 65000, position: { dice: [2, 1] } });
         const n = gestures().length;
         await tell({ index: 2 });
-        expect(since(n)).toEqual(['select_candidate 2 sure']);
+        expect(since(n)).toEqual(['select_candidate 2 check']);
         expect(get(transcriptionKeyStore).selected).toBe(2);
-        expect(status()?.getAttribute('data-state')).toBe('sure');
+        expect(status()?.getAttribute('data-written')).toBe('true');
         await press('4');
         expect(since(n + 1)).toEqual(['validate', 'enter_die']);
-        expect(engine.written).toEqual([['13/10 6/5', 'sure']]);
+        expect(engine.written).toEqual([['13/10 6/5', 'check']]);
     });
 
     test('the first line read sure is the assistant’s too', async () => {
         await rolled();
         await tell({ index: 1 });
         await press('4');
-        expect(engine.written).toEqual([['8/5 6/5', 'sure']]);
+        expect(engine.written).toEqual([['8/5 6/5', 'check']]);
     });
 
     test('a double ends the turn as the next roll does', async () => {
         await rolled();
         await tell({ index: 2 });
         await press('d');
-        expect(engine.written).toEqual([['13/10 6/5', 'sure']]);
+        expect(engine.written).toEqual([['13/10 6/5', 'check']]);
     });
 
     test('Enter is the user’s own validation', async () => {
@@ -202,6 +203,7 @@ describe('the play read on the video', () => {
 
     test.each([
         ['the assistant turned off', async () => setAssistOn(false)],
+        ['the assistant unticked in the settings', async () => setAssistAvailable(false)],
         ['another calibration', async () => fakeVideo.oncalibration?.({ ...CALIBRATION, name: 'other' })]
     ])('%s after a sure play: it is still written as a Proposition', async (_name, act) => {
         await rolled();
@@ -209,16 +211,15 @@ describe('the play read on the video', () => {
         await act();
         await settle();
         await press('4');
-        expect(engine.written).toEqual([['13/10 6/5', 'sure']]);
+        expect(engine.written).toEqual([['13/10 6/5', 'check']]);
     });
 
     test('behind the playback, the status says what the next roll will write', async () => {
         await rolled();
         await tell({ index: 2 });
-        expect(status()?.textContent).toContain('○');
+        expect(status()?.getAttribute('data-written')).toBe('true');
         await tell({ index: 2 }, { readToMs: -10000 });
-        expect(status()?.getAttribute('data-state')).toBe('check');
-        expect(status()?.textContent).not.toContain('○');
+        expect(status()?.getAttribute('data-written')).toBeNull();
         await press('4');
         expect(engine.written).toEqual([['8/5 6/5', 'user']]);
     });
@@ -227,7 +228,7 @@ describe('the play read on the video', () => {
         await rolled();
         engine.refuse = (/** @type {any} */ g) => g.Assist;
         await tell({ index: 2 });
-        expect(status()?.getAttribute('data-state')).not.toBe('sure');
+        expect(status()?.getAttribute('data-written')).toBeFalsy();
         expect(get(transcriptionKeyStore).selected).toBe(0);
         await press('4');
         expect(engine.written).toEqual([['8/5 6/5', 'user']]);

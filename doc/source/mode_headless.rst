@@ -652,15 +652,15 @@ réponse rend l'état du Duel au prochain point où un Côté externe décide, a
 les Actions survenues entre-temps (lancers, coups forcés, Actions d'un Bot).
 Une Action que les règles refusent est un **400** et n'écrit rien.
 
-Un Duel commencé contre gammonNet se poursuit avec Grebe à la même profondeur, et
+Un Duel commencé contre l'ancien moteur se poursuit avec Grebe à la même profondeur, et
 l'origine du Match nomme les deux moteurs ; une fois que Grebe y a joué, une
 version antérieure du démon ne l'ouvre plus.
 
 Un Côté externe peut déclarer le Bot qui joue derrière lui, un Bot
 que le client fait jouer chez lui : ``{"kind": "external", "declared":
 {"configuration": "2-ply", "engine": "Grebe 483a344b"}}``, deux textes d'au plus 64
-octets. Sans nom donné, le joueur prend celui du Bot (``Grebe 2-ply`` ; ``gammonNet``
-et la configuration quand ``engine`` n'est qu'un numéro de version).
+octets. Sans nom donné, le joueur prend celui du Bot (``Grebe 2-ply`` ; l'ancien
+moteur et la configuration quand ``engine`` n'est qu'un numéro de version).
 L'Arbitre traite ce Côté comme tout Côté externe. L'origine du Match
 (``matches.origin``) porte la déclaration à part, dans ``declared_bots``, comme
 déclarée par le client et non attestée : ``bot_level`` et ``bot_engine`` ne
@@ -1944,7 +1944,7 @@ d'identifiants), ou ``query``, une recherche. Tout le tenant se demande par
 recherche vide, un champ inconnu répondent ``invalid``, un match ou un tournoi absent ``not_found``.
 ``"cover": "other"`` ajoute à ``analyzeMissing`` les positions qu'une autre source a
 analysées et que le moteur n'a pas : son analyse s'ajoute à la leur, qui garde la première
-place, sauf devant gammonNet, où Grebe passe en premier. Une position dont
+place, sauf devant le moteur des versions précédentes, où Grebe passe en premier. Une position dont
 l'analyse mêle plusieurs moteurs sans dire ce que chacun a dit reste telle quelle,
 comptée dans ``refused`` et ``refusedMixed``. L'évènement
 final compte dans ``errors`` et liste dans ``errorIds`` les positions évaluées où
@@ -1952,13 +1952,13 @@ une décision jouée coûte au moins le seuil *Erreur* du tenant. ``failedReason
 raison du dernier échec.
 
 Les routes ``gammonnet.*`` gardent leur nom et sont jouées par Grebe, le seul moteur.
-Elles acceptent ``engine`` (``Grebe``) ; ``gammonNet`` répond 400, comme un
-``pruneK`` non nul, l'élagage qui lui était propre ; absent ou à 0, ``pruneK`` est sans effet. Le niveau se donne par ``level`` (``1-ply``, Quick ;
+Elles acceptent ``engine`` (``Grebe``) ; un autre moteur répond 400, comme un
+``pruneK`` non nul, l'élagage propre à l'ancien moteur ; absent ou à 0, ``pruneK`` est sans effet. Le niveau se donne par ``level`` (``1-ply``, Quick ;
 ``2-ply``, Smart) ou par ``ply``, seul reconnu par les cartes. ``analyzeMissing`` et ``sweepStale`` acceptent
 1 et 2 (2 par défaut) et refusent en 400 le 0-ply, réponse instantanée qui n'est jamais
 enregistrée ; ``evaluate``, ``compare`` et les cartes acceptent 0, 1 et 2. Un niveau que
 Grebe n'a pas répond 400. ``sweepStale`` ne réanalyse que les entrées de Grebe ;
-celles de gammonNet, écrites par une version précédente, restent telles quelles.
+celles du moteur des versions précédentes restent telles quelles.
 ``evaluate`` répond 400 à une position que Grebe refuse (un match presque joué, un
 score à plus de 64 points).
 

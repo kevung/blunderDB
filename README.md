@@ -98,7 +98,7 @@ In the desktop app, open or create a `.db` file, then import match files via the
 | Layer | Technology |
 |---|---|
 | Backend | Go · pure-Go SQLite ([modernc.org/sqlite](https://pkg.go.dev/modernc.org/sqlite)) · PostgreSQL (server mode) |
-| Evaluator | [Grebe](https://github.com/chalkstreamdev/grebe) (BackgammonDB contributors, MIT) ported to Go, building on Eran Lambooij's [HedgeHog](https://gitlab.com/eranlambooij/hedgehog-public) and Alexander Strehl's [PureTD](https://github.com/alexstrehl/puretd) · GnuBG bearoff tables (one-sided and two-sided) |
+| Evaluator | [Grebe](https://github.com/chalkstreamdev/grebe) (BackgammonDB contributors, MIT) ported to Go · GnuBG bearoff tables (one-sided and two-sided) |
 | Frontend | Svelte 5 · Vite · two.js (board rendering) |
 | Framework | [Wails v2](https://wails.io/) (Go ↔ WebView bridge) |
 | Docs | Sphinx, 9 languages (French source + 8 gettext translations) |

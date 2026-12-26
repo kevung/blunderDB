@@ -23,8 +23,8 @@ const CALIBRATION = {
     player1: { at: at(225, 498), ms: 1000 }
 };
 
-/** @param {import('@playwright/test').Page} page @param {any} calibration */
-async function open(page, calibration) {
+/** @param {import('@playwright/test').Page} page @param {any} calibration @param {boolean} [available] */
+async function open(page, calibration, available = true) {
     // Ranges, as the media server answers them: without, the browser cannot seek.
     await page.route('**/__e2e/video', (route) => {
         const [, from, to] = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? '') ?? [null, '0', ''];
@@ -38,6 +38,7 @@ async function open(page, calibration) {
     });
     await installWailsMock(page, openLibraryMock({ config: { GetPanelPosition: 'bottom' } }));
     await installTranscriptionEngine(page, { video: '/videos/board.mp4' });
+    if (available) await page.addInitScript(() => localStorage.setItem('blunderdb.transcription.assistantAvailable', 'on'));
     await page.addInitScript((c) => {
         localStorage.setItem('blunderdb.transcription.assistant', 'on');
         localStorage.setItem('blunderdb.transcription.videoCalibrations.42', JSON.stringify({ items: [c], active: c.name }));
@@ -83,14 +84,15 @@ test('le coup joué dans la vidéo passe sous le jet suivant, qui l’écrit en 
     await open(page, CALIBRATION);
     await roll31(page);
     const status = page.locator('[data-testid="assist-status"]');
-    await expect(status).toHaveAttribute('data-state', 'sure', { timeout: 90000 });
+    await expect(status).toHaveAttribute('data-written', 'true', { timeout: 90000 });
+    await expect(status).toHaveAttribute('data-state', 'check');
     await expect(status).toContainText('13/10 6/5');
     const requests = await page.evaluate(() => /** @type {any} */ (window).__requests);
     expect(requests[0].known.points).toHaveLength(24 * 48);
     expect(requests[0].view).toMatchObject({ homeRight: true, player1Light: true });
     await expect(page.locator('[data-testid="transcription-mode"]')).toContainText('13/10 6/5');
 
-    expect((await sentGestures(page)).at(-1)).toMatchObject({ Kind: 'select_candidate', Assist: { state: 'sure' } });
+    expect((await sentGestures(page)).at(-1)).toMatchObject({ Kind: 'select_candidate', Assist: { state: 'check' } });
     await resetGestures(page);
     await page.keyboard.press('6');
     await expect.poll(async () => (await sentGestures(page)).map((g) => [g.Kind, g.Confirmed && 'confirmed'].filter(Boolean).join(' '))).toEqual(['validate', 'enter_die']);
@@ -102,4 +104,39 @@ test('une calibration d’avant l’assistant mène aux neuf clics', async ({ pa
     await expect(status).toHaveAttribute('data-state', 'calibrate');
     await status.click();
     await expect(page.locator('[data-testid="calibration-capture"]')).toBeVisible();
+});
+
+test('case décochée, rien de la vision ne se voit ni ne se charge ; cochée, tout vient sans redémarrer', async ({ page }) => {
+    test.setTimeout(120000);
+    /** @type {string[]} */
+    const loaded = [];
+    page.on('request', (r) => /\.safetensors$/.test(r.url()) && loaded.push(r.url()));
+    page.on('worker', (w) => loaded.push(w.url()));
+    const set = async (/** @type {boolean} */ on) => {
+        await page.locator('button[aria-label="Settings"]').click();
+        await page.locator('[data-testid="config-transcription-assistant"]').setChecked(on);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.modal-box')).toHaveCount(0);
+    };
+    const toggle = page.locator('[data-testid="transcription-assist-toggle"]');
+    const calibration = page.locator('[data-testid="video-calibration"]');
+
+    await open(page, CALIBRATION, false);
+    await roll31(page);
+    await expect(page.locator('[data-testid="transcription-mode"]')).toContainText(/\d/);
+    await expect(toggle).toHaveCount(0);
+    await expect(calibration).toHaveCount(0);
+    expect(loaded).toEqual([]);
+
+    await set(true);
+    await expect(toggle).toBeVisible();
+    await expect(calibration).toHaveCount(1);
+    await expect(page.locator('[data-testid="assist-status"]')).toHaveAttribute('data-written', 'true', { timeout: 90000 });
+    expect(loaded.some((u) => /checkers\.v0/.test(u))).toBe(true);
+
+    await set(false);
+    await expect(toggle).toHaveCount(0);
+    await expect(calibration).toHaveCount(0);
+    // Chromium leaves a terminated Worker the time to end the picture it was computing.
+    await expect.poll(() => page.workers().length, { timeout: 30000 }).toBe(0);
 });

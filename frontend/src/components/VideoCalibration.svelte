@@ -54,7 +54,7 @@
     /** The picture of the instant asked for is not on screen yet: no click is taken on the one before. */
     let waiting = $state(false);
     let overlayTooSmall = $state(false);
-    let ghosts = $state(true);
+    let ghosts = $state(false);
     /** @type {HTMLDivElement | null} */
     let box = $state(null);
     /** @type {HTMLCanvasElement | null} */
@@ -312,7 +312,7 @@
                     {#each tracing ?? [] as c, i (i)}
                         <circle class="dot" data-testid="calibration-overlay-click" cx={c[0] * pic.w} cy={c[1] * pic.h} r="4" />
                     {/each}
-                    {#if active?.overlay && !capturing}
+                    {#if import.meta.env.DEV && active?.overlay && !capturing}
                         <rect
                             class="overlay-zone"
                             data-testid="calibration-overlay-zone"
@@ -346,7 +346,9 @@
             <button class="calib-btn" data-testid="calibration-cancel" onmousedown={(e) => e.preventDefault()} onclick={cancelCapture}>✕</button>
         {:else if capture}
             <span class="calib-step" data-testid="calibration-step">
-                {waiting && capture.length === 0 ? '⏳ ' : ''}{capture.length + 1}/{TABLE_CORNERS.length + 1} · {TABLE_CORNERS[capture.length] ?? $t('video.calibChecker')}
+                {waiting && capture.length === 0 ? '⏳ ' : ''}{capture.length + 1}/{TABLE_CORNERS.length + 1} · {capture.length < TABLE_CORNERS.length
+                    ? $t('video.calibCorner', { point: TABLE_CORNERS[capture.length] })
+                    : $t('video.calibChecker')}
             </span>
             <button class="calib-btn" data-testid="calibration-undo" disabled={capture.length === 0} onmousedown={(e) => e.preventDefault()} onclick={() => (capture = capture?.slice(0, -1) ?? null)}>
                 ↶
@@ -372,21 +374,23 @@
                     >
                         ◌
                     </button>
-                    <button
-                        class="calib-btn"
-                        data-testid="calibration-overlay"
-                        aria-pressed={!!active.overlay}
-                        title={$t('video.calibOverlay')}
-                        aria-label={$t('video.calibOverlay')}
-                        onmousedown={(e) => e.preventDefault()}
-                        onclick={startTracing}
-                    >
-                        ▭
-                    </button>
-                    {#if active.overlay}
-                        <button class="calib-btn" data-testid="calibration-overlay-clear" title={$t('video.calibOverlayClear')} onmousedown={(e) => e.preventDefault()} onclick={clearOverlay}>
-                            ▭✕
+                    {#if import.meta.env.DEV}
+                        <button
+                            class="calib-btn"
+                            data-testid="calibration-overlay"
+                            aria-pressed={!!active.overlay}
+                            title={$t('video.calibOverlay')}
+                            aria-label={$t('video.calibOverlay')}
+                            onmousedown={(e) => e.preventDefault()}
+                            onclick={startTracing}
+                        >
+                            ▭
                         </button>
+                        {#if active.overlay}
+                            <button class="calib-btn" data-testid="calibration-overlay-clear" title={$t('video.calibOverlayClear')} onmousedown={(e) => e.preventDefault()} onclick={clearOverlay}>
+                                ▭✕
+                            </button>
+                        {/if}
                     {/if}
                     <button class="calib-btn" data-testid="calibration-delete" title={$t('video.calibDelete')} onmousedown={(e) => e.preventDefault()} onclick={remove}>🗑</button>
                 {/if}

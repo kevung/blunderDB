@@ -205,6 +205,8 @@ export const transcriptionArrowsStore = writable(null);
  */
 export const transcriptionModeStore = writable(null);
 
+const AVAILABLE_KEY = 'blunderdb.transcription.assistantAvailable';
+
 const ASSIST_KEY = 'blunderdb.transcription.assistant';
 
 const PRIOR_KEY = 'blunderdb.transcription.enginePrior';
@@ -229,8 +231,20 @@ function keepSwitch(key, on) {
 }
 
 /**
+ * Le réglage « Assistant de transcription (expérimental) » : décoché par défaut, retenu sur ce poste.
+ * Il rend la fonction disponible ; décoché, rien d'elle ne se voit, ne prend de touche ni ne se charge.
+ */
+export const assistAvailableStore = writable(readSwitch(AVAILABLE_KEY, false));
+
+/** @param {boolean} on */
+export function setAssistAvailable(on) {
+    assistAvailableStore.set(on);
+    keepSwitch(AVAILABLE_KEY, on);
+}
+
+/**
  * L'interrupteur « Assistant » du panneau : éteint par défaut, retenu sur ce poste. Il n'est offert
- * que si `VISION_AVAILABLE` ; éteint, l'assistant ne propose rien (ADR-0126 règle 8).
+ * que si le réglage ci-dessus est coché ; éteint, l'assistant ne propose rien (ADR-0126 règle 8).
  */
 export const transcriptionAssistStore = writable(readSwitch(ASSIST_KEY, false));
 

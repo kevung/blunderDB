@@ -1,17 +1,10 @@
 /**
- * vision.available.pane.test.js — the vision switch seen from the real player and the shortcut
- * table. Cut, the player offers no calibration and a saved one stays unread; on, both are there.
+ * vision.available.pane.test.js — the setting seen from the real player. Unticked, the player offers no calibration and a saved one stays unread; ticked, both are there.
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/svelte';
 
-const visionSwitch = vi.hoisted(() => ({ on: false }));
-vi.mock('../vision/available.js', () => ({
-    get VISION_AVAILABLE() {
-        return visionSwitch.on;
-    }
-}));
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     MediaURL: vi.fn(() => Promise.resolve('http://127.0.0.1:1/media/one')),
     ReleaseMedia: vi.fn(() => Promise.resolve()),
@@ -24,6 +17,7 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({ ClipboardSetText: vi.fn(() 
 
 import { calibrateBoard } from '../vision/geometry/index.js';
 import { saveCalibrations } from '../services/videoCalibration.js';
+import { setAssistAvailable } from '../stores/transcriptionStore.js';
 import VideoPane from '../components/VideoPane.svelte';
 
 const KEY = 21;
@@ -55,7 +49,7 @@ afterEach(cleanup);
 
 describe('the player', () => {
     test('the switch cut: no calibration bar, a saved calibration reports nothing', async () => {
-        visionSwitch.on = false;
+        setAssistAvailable(false);
         saveOne();
         const seen = vi.fn();
         const container = await readyPane(seen);
@@ -66,23 +60,11 @@ describe('the player', () => {
     });
 
     test('the switch on: the bar shows, the saved calibration is reported', async () => {
-        visionSwitch.on = true;
+        setAssistAvailable(true);
         saveOne();
         const seen = vi.fn();
         await readyPane(seen);
         await vi.waitFor(() => expect(screen.queryByTestId('video-calibration')).not.toBeNull());
         await vi.waitFor(() => expect(seen).toHaveBeenCalledWith(expect.objectContaining({ name: 'a' })));
-    });
-});
-
-describe('the shortcut table', () => {
-    test.each([
-        [false, []],
-        [true, ['g', 'Shift+G']]
-    ])('with the switch at %s, the transcription scope declares %j among g and Shift+G', async (on, expected) => {
-        visionSwitch.on = on;
-        vi.resetModules();
-        const { SHORTCUTS } = await import('../services/shortcutMap.js');
-        expect(SHORTCUTS.transcription.keys.filter((/** @type {string} */ k) => k === 'g' || k === 'Shift+G')).toEqual(expected);
     });
 });

@@ -17,11 +17,19 @@ retour** : une base migrée n'est plus lisible par une version antérieure de
 blunderDB, d'où la sauvegarde préalable (:ref:`annexe_db_migration`). Le reste
 ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 
-- **Réanalyser les positions périmées** (0.38.0, 0.40.0, 0.46.0, 0.52.0). Une
-  analyse gammonNet écrite par une version antérieure du moteur (gammonNet
-  v1.9.0 aujourd'hui, réseau ``strehl-prob5-768-768-256-256-256``) est périmée :
-  ``blunderdb analyze --stale``, ou la ligne *Analyses gammonNet périmées* de
-  l'onglet *Maintenance*, la récrit. Une analyse importée n'est jamais touchée.
+- **Reprendre avec Grebe les analyses du moteur précédent** (0.69.0, facultatif).
+  Il n'analyse plus rien et ses analyses ne sont jamais périmées :
+  ``blunderdb analyze --others --query 'ad:gammonnet'``, ou *Analyser…* avec
+  *Aussi celles d'une autre source*, ajoute celles de Grebe, qui passent devant.
+- **Revenir à la table d'équité Kazaross-XG2** (0.69.0). Sous une autre table,
+  les analyses de Grebe à un score de match sont hors des statistiques :
+  ``blunderdb met --use 0``, puis ``blunderdb analyze --others``.
+- **Réimporter les fichiers XG et BGBlitz pour leurs équités de videau**
+  (0.69.0). Le fichier ``.xg`` rend l'équité sans videau du double telle qu'XG
+  l'a évaluée, le fichier ``.bgf`` d'un match toutes ses équités de videau.
+- **Recalculer les erreurs après un second moteur** (0.69.0). Dans un match
+  analysé par deux moteurs, une erreur pouvait s'écarter d'un millième :
+  ``blunderdb repair``, puis ``blunderdb repair --stats``.
 - **Réimporter les fichiers source pour obtenir la chance** (0.33.0). Les matchs
   importés avant portent un tiret dans la colonne *Chance*, et un tiret n'est
   pas un zéro. Les formats qui ne transportent pas la chance (BGF, Jellyfish
@@ -29,10 +37,10 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 - **Réimporter les fichiers XG pour obtenir les marques** (0.30.0). Les
   marques posées dans eXtreme Gammon rejoignent la base au réimport, sans
   toucher aux commentaires ni aux analyses existants.
-- **Lancer le rattrapage d'analyse gammonNet** (0.34.0), depuis l'interface, par
+- **Analyser les positions sans analyse** (0.34.0), depuis l'interface, par
   ``blunderdb analyze`` ou en mode serveur : il comble les positions qui n'ont
   aucune analyse, sans jamais écraser une analyse importée.
-- **Relancer le rattrapage d'analyse gammonNet** (0.39.0). La migration efface
+- **Relancer ce rattrapage** (0.39.0). La migration efface
   les verdicts gammonNet d'une prise ou d'un refus, calculés comme une décision
   du receveur ; le rattrapage les récrit comme la décision du doubleur avant le
   double.
@@ -50,6 +58,23 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
   antérieure numérote l'adversaire depuis la sortie du joueur au trait et se
   relit comme une autre position ; le recopier depuis la position dans
   blunderDB. Les codes des feuilles imprimées ne sont pas concernés.
+
+0.69.0 (2026-12-26)
+-------------------
+
+- **Grebe est le moteur d'analyse** : `Grebe <https://github.com/chalkstreamdev/grebe>`__, de BackgammonDB, porté en Go, fait toutes les analyses, les rollouts, les cartes des scores, des jets et du videau, le Duel, l'entraînement et le classement des coups pendant la transcription, au score du match avec la table Kazaross-XG2.
+- **Trois niveaux** : le 0-ply répond aussitôt, puis le panneau Eval affine en 1-ply (Quick) ; les analyses par lot se font en 2-ply (Smart). Une réponse 0-ply n'est jamais enregistrée. Au-delà de 2-ply, un rollout prend le relais.
+- **Grebe remplace gammonNet** : les analyses, les rollouts et les Duels de l'ancien moteur restent lisibles sous ce nom et comptent dans les statistiques. Ses niveaux 3-ply et 4-ply et le réglage d'élagage disparaissent ; un réglage 0 ou 1-ply devient 1-ply, un réglage plus profond 2-ply.
+- **Analyser depuis ce que l'on regarde** : *Analyser…* se trouve sur un match, un tournoi, une collection, une sélection de positions et le résultat d'une recherche, comme la commande ``analyze`` (``an``). La fenêtre donne le nombre de positions, la durée quand ce poste l'a déjà mesurée, et le choix entre 1-ply, 2-ply et un rollout Rapide ou Standard ; *Aussi celles d'une autre source* ajoute l'avis de Grebe à côté d'une analyse importée. En ligne de commande : ``analyze --match``, ``--tournament``, ``--position``, ``--query`` et ``--others``.
+- **Le résultat d'une analyse se retrouve** : la tâche compte les positions analysées, les erreurs jouées, les refus avec leur motif et les échecs avec leur raison ; chaque compte ouvre ses positions, et *Relancer* reprend ce qui a manqué.
+- **Le panneau Calculs à côté du plateau** : il ne recouvre plus l'écran et range les analyses à part des tâches de service, avec la vitesse et le temps restant. Une analyse en pause laisse passer les suivantes ; une analyse arrêtée par la fermeture de l'application se reprend à la réouverture de sa bibliothèque.
+- **Assistant de transcription, expérimental** : décoché par défaut, il se coche dans les paramètres, onglet *Interface*. Sur une vidéo locale filmée par une caméra fixe, calibrée en neuf clics, il propose les jets et les coups du match ; tout ce qu'il propose est à vérifier (voir :ref:`détail <transcription_assistant>`).
+- **À savoir avant la mise à jour** : le schéma passe à 2.69.0 et la première ouverture répare les analyses de la base, de l'ordre de six minutes par million d'analyses. Une base qui contient une analyse de videau ne s'ouvre plus ensuite avec une version antérieure, pas plus qu'un Duel en cours que Grebe a repris : en garder une copie.
+- **Ce qui ne se répare pas sur place** : réimporter les fichiers ``.xg`` rend l'équité sans videau du double telle qu'XG l'a évaluée, réimporter les ``.bgf`` d'un match rend ses équités de videau. Après l'analyse d'un match par un second moteur, ``blunderdb repair``, puis ``blunderdb repair --stats``, rétablit des erreurs décalées d'un millième.
+- **Une seule table d'équité courante** : une table importée se lit encore, mais seule Kazaross-XG2 peut devenir la courante. Une base qui en utilise une autre la garde, et les analyses de Grebe à un score de match n'y comptent pas dans les statistiques : ``blunderdb met --use 0``, puis ``blunderdb analyze --others``, les y ramènent.
+- **Scripts et mode serveur** : demander l'ancien moteur ou un élagage est une erreur, en ligne de commande (``--engine``, ``--prune-k``) comme sur les routes ``gammonnet.*``, qui gardent leur nom et répondent 400 à un autre moteur que Grebe et à un ``pruneK`` non nul. ``gammonnet.analyzeMissing`` et ``gammonnet.sweepStale`` demandent une portée, ``"library": true`` pour tout le tenant. Dans le JSON de ``analyze --compare``, le champ ``gammonNet`` devient ``computed``, et ``engine`` et ``level`` nomment le moteur comparé et son niveau.
+- **Corrections notables** : les équités sans videau sont celles du joueur au trait, y compris après un double, et ne restent plus à zéro ; un rollout d'XG ne s'affiche plus « 100 », ni XG Roller+ « XG Roller », ni XG Roller « Book » ; une sortie écrite « 2/0 » dans un ``.mat`` retrouve son erreur et compte au PR ; les équités de videau d'un match BGBlitz ne sont plus des chances de gagner le match ; un second moteur ne décale plus l'erreur donnée par le premier ; le bilan d'import affiche de nouveau les positions nouvelles et *Analyser maintenant* ; *Échap* ferme la fenêtre après un clic sur l'un de ses boutons.
+- Voir :ref:`Lancer une analyse <lancer_analyse>`, :ref:`manuel_interface`, :ref:`manuel_eval`, :ref:`cli_analyse_chapitre`, :ref:`cli_met` et :ref:`headless`.
 
 0.68.0 (2026-12-21)
 -------------------
@@ -256,7 +281,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 0.52.0 (2026-11-09)
 -------------------
 
-- **gammonNet v1.9.0 analyse avec un réseau plus grand** : le réseau par défaut est ``strehl-prob5-768-768-256-256-256``, à cinq couches ; ``strehl-prob5-512-512-256-256`` reste embarqué à côté, sans servir aucune analyse. Une analyse gammonNet écrite par la version précédente est périmée : ``blunderdb analyze --stale``, ou la ligne *Analyses gammonNet périmées* de l'onglet *Maintenance*, la récrit.
+- **gammonNet v1.9.0 analyse avec un réseau plus grand** : le réseau par défaut est ``strehl-prob5-768-768-256-256-256``, à cinq couches ; ``strehl-prob5-512-512-256-256`` reste embarqué à côté, sans servir aucune analyse. Une analyse gammonNet écrite par la version précédente est périmée : ``blunderdb analyze --stale``, ou la ligne *Analyses gammonNet périmées* de l'onglet *Maintenance*, la récrit. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **Le livre d'ouverture est calculé au réglage standard** : ses 32 scores (13 836 lignes) sont des rollouts de 1296 parties tronquées à 11 demi-coups, et non plus au réglage rapide. L'exercice Ouverture, ``train opening`` et les routes ``openingbook.*`` jugent contre ce livre ; sur les vingt scores de la grille, 28 meilleurs coups d'ouverture sur 480 changent, chaque fois pour un coup voisin.
 - **Une vidéo mal multiplexée se répare d'elle-même** : quand le volet vidéo trouve des sauts fautifs dans un fichier .webm ou .mkv et que ``ffmpeg`` est installé, il en écrit une copie réparée sans réencodage, à côté de l'original ou dans le cache de blunderDB, puis la lit au même instant ; l'original n'est ni modifié ni supprimé.
 - **Abandonner le match en transcription** : « Le match » rejoint les options d'abandon (*r* puis *4*, aussi dans le mode théâtre). L'adversaire gagne la partie en cours pour les points qui le mènent à la longueur du match, aucune action ne peut suivre, et le match s'enregistre et s'exporte gagné par lui.
@@ -325,8 +350,8 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 0.46.0 (2026-10-23)
 -------------------
 
-- **gammonNet v1.8.1, en demi-précision** : le réseau embarqué est stocké en float16 (format BGN6) et l'application pèse 1,1 Mo de moins. Le moteur change de version : toute analyse gammonNet enregistrée auparavant est périmée, et ``blunderdb analyze --stale`` ou la ligne *Analyses gammonNet périmées* de l'onglet *Maintenance* la récrit.
-- **Les mêmes évaluations sur toutes les machines** : une analyse gammonNet donne le même résultat au bit près sur un processeur x86-64 ou ARM (arm64).
+- **gammonNet v1.8.1, en demi-précision** : le réseau embarqué est stocké en float16 (format BGN6) et l'application pèse 1,1 Mo de moins. Le moteur change de version : toute analyse gammonNet enregistrée auparavant est périmée, et ``blunderdb analyze --stale`` ou la ligne *Analyses gammonNet périmées* de l'onglet *Maintenance* la récrit. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
+- **Les mêmes évaluations sur toutes les machines** : une analyse gammonNet donne le même résultat au bit près sur un processeur x86-64 ou ARM (arm64). *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **Le panneau Autres bases** (*CTRL-MAJ-A*, qui remplace l'onglet Ailleurs) est le poste d'échange entre les bases ouvertes : pour chacune, il dit si la position y est *présente*, *absente* ou *présente avec une autre analyse*, et la copie dans un sens ou dans l'autre (*Copier vers …*, *Récupérer depuis …*) sans écraser l'analyse que la base d'arrivée tient déjà. Le lot, en bas du panneau, remplace le panier : *MAJ-B* et le groupe *Envoyer* du menu contextuel y mettent positions, matchs et tournois, copiés en une fois vers la base d'arrivée choisie.
 - **Le panneau Autres bases suit la sélection** : pour le match, le tournoi, la collection ou la leçon sélectionné dans son panneau, il dit si chaque autre base le contient déjà, avec ce qu'il y contient, et propose de le copier. ``blunderdb elsewhere --match``, ``--tournament``, ``--collection`` ou ``--lesson`` et la route ``across.objectElsewhere`` répondent de même.
 - **Annuler une copie** : chaque copie de la session entre deux bases — position, match, tournoi, collection ou lot — s'annule depuis la barre d'état (*Annuler la copie (n)*), la plus récente d'abord. L'annulation ne retire que ce que la copie a créé, et se refuse si ce qu'elle a créé a changé depuis.
@@ -390,7 +415,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 - **Importer une base reprend aussi les matchs** : avec leurs parties, coups, analyses et origine, les tournois (avec leur Direction et leur Rencontre), les brouillons de transcription et les alias de joueurs, sans doublon et sans rien changer au réimport du même fichier ; une collection vivante ou un filtre enregistré qui désigne des lignes par leur numéro est renuméroté pour la base qui reçoit. ``blunderdb import --type database`` et le serveur font de même.
 - **Un aperçu avant d'exporter** : la fenêtre d'export compte, famille par famille, ce que le fichier contiendra, avant de l'écrire ; ``blunderdb export --plan`` et la route ``exports.plan`` en donnent le même compte. Un tournoi choisi emporte toujours ses matchs, et la Direction et la Rencontre d'un tournoi partent avec lui.
 - **Annuler la dernière révision Anki** : le bouton **Annuler** de la révision, ou la touche *u*, reprend la dernière note de la séance et remontre la carte ; ``blunderdb anki card --action undo`` et la route ``anki.undoReview`` du serveur font le même geste.
-- **La recherche gammonNet s'étale sur les cœurs libres** : gammonNet v1.8.0 découpe une recherche à 2 plis et plus sur plusieurs cœurs, avec les mêmes chiffres que sur un seul ; tous les calculs d'un processus (analyse, lot, panneaux, serveur) puisent dans un seul budget de cœurs, et le serveur compte à une unité le temps de chaque cœur qu'elle occupe.
+- **La recherche gammonNet s'étale sur les cœurs libres** : gammonNet v1.8.0 découpe une recherche à 2 plis et plus sur plusieurs cœurs, avec les mêmes chiffres que sur un seul ; tous les calculs d'un processus (analyse, lot, panneaux, serveur) puisent dans un seul budget de cœurs, et le serveur compte à une unité le temps de chaque cœur qu'elle occupe. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **Cocher les joueurs dans la légende des graphes d'un match** : décocher un joueur masque ses marques dans les trois graphes, et le survol, le clic et les flèches ne visent plus que l'autre ; le réglage est retenu par match.
 - **Les comptes des statistiques ouvrent leurs positions** : les panneaux Biais, Avant/après et Temps ajoutent à chaque compte de décisions une colonne *Positions* qui ouvre les positions distinctes concernées.
 - **Une transcription plus lisible** : la touche chiffrée dit son effet par un indicateur de mode (Saisie ou Édition) et l'effet d'*Entrée* ; les flèches du plateau suivent le coup écrit dans la décision sous le curseur, en gris, et un pas illégal est dessiné en rouge pointillé ; choisir la première ligne de l'analyse remplace la décision.
@@ -401,7 +426,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 0.40.0 (2026-10-12)
 -------------------
 
-- **La recherche gammonNet à 3 et 4 plis va plusieurs fois plus vite** : une seule réplique par nœud intérieur, et une racine étagée qui ne pousse à la pleine profondeur que les meilleurs candidats d'un classement à 2 plis ; le moteur passe à gammonNet v1.7.0. Toute analyse gammonNet écrite avant est périmée et se récrit par la ligne *Analyses gammonNet périmées* de l'onglet *Maintenance* ; un rollout dont la politique joue à 3 plis ne donne plus les mêmes chiffres.
+- **La recherche gammonNet à 3 et 4 plis va plusieurs fois plus vite** : une seule réplique par nœud intérieur, et une racine étagée qui ne pousse à la pleine profondeur que les meilleurs candidats d'un classement à 2 plis ; le moteur passe à gammonNet v1.7.0. Toute analyse gammonNet écrite avant est périmée et se récrit par la ligne *Analyses gammonNet périmées* de l'onglet *Maintenance* ; un rollout dont la politique joue à 3 plis ne donne plus les mêmes chiffres. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **Une analyse gammonNet s'annule en cours de recherche** : la barre d'état affiche sa profondeur et sa progression, et son bouton d'annulation interrompt aussi une recherche profonde déjà commencée, dans l'interface, la ligne de commande et le serveur.
 - **L'onglet Maintenance** de la configuration montre l'état de santé de la base, une ligne par opération (positions sans analyse, analyses gammonNet périmées, matchs sans statistiques, espace récupérable…) avec son compte, sa dernière exécution et son action ; rien n'y est lancé tout seul, et ``blunderdb maintenance`` et les routes ``maintenance.*`` du serveur en sont les autres formes. Ouvrir une base n'y écrit plus rien : les statistiques d'un match se calculent à leur première lecture ou depuis cet onglet.
 - **Une seule opération longue écrit dans la base à la fois** : pendant une opération de maintenance, une analyse gammonNet ou un rollout, une autre action est refusée avec le nom de celle qui occupe la base, et une analyse automatique (après un import, une transcription ou un Duel) attend son tour.
@@ -462,7 +487,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 0.38.0 (2026-10-06)
 -------------------
 
-- **Le Duel** : un match entier se joue contre le Bot, qui joue la politique de gammonNet, sous l'arbitrage de blunderDB — dés tirés d'un germe dont l'empreinte SHA-256 est publiée à la création, règles, score et horloges tenus par l'application. Un onglet Duel, le bouton « Jouer » de la barre d'outils et le mode DUEL ; match de 1 à 25 points ou session en argent, départ de la position initiale, de la position au plateau ou d'un score choisi, Duel suspendu puis repris. ``blunderdb duel`` et les routes ``duels.*`` du serveur en sont les deux autres formes.
+- **Le Duel** : un match entier se joue contre le Bot, qui joue la politique de gammonNet, sous l'arbitrage de blunderDB — dés tirés d'un germe dont l'empreinte SHA-256 est publiée à la création, règles, score et horloges tenus par l'application. Un onglet Duel, le bouton « Jouer » de la barre d'outils et le mode DUEL ; match de 1 à 25 points ou session en argent, départ de la position initiale, de la position au plateau ou d'un score choisi, Duel suspendu puis repris. ``blunderdb duel`` et les routes ``duels.*`` du serveur en sont les deux autres formes. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **Le Duel se joue au plateau** : avant le lancer, un clic sur le plateau ou sur les dés les lance et un clic sur le videau propose de doubler ; un clic sur un pion le joue, un clic sur les dés intervertit leur ordre ou valide le coup, comme *ENTRÉE* ou *ESPACE*, et le clic droit reprend le coup en cours ou ouvre le menu du Duel (Pile, abandon, suspension, arrêt).
 - **La Cadence et la durée de décision** : une réserve par joueur et un délai gratuit à chaque tour, le temps écoulé étant noté ou faisant perdre le match. Chaque décision d'un Duel porte sa durée, que la revue affiche (colonne *Durée*, résumé par joueur, graphique), que la recherche filtre avec ``tm>x``, combinable avec ``E>x``, et que l'onglet Statistiques croise avec l'erreur.
 - **L'origine d'un Match joué ici** se relit en tête de sa transcription : départ, cadence, perte au temps ou arrêt, niveau du Bot et version de gammonNet dont il a joué la politique, germe révélé et son SHA-256, de quoi recalculer chaque lancer sans faire confiance à blunderDB.
@@ -472,12 +497,12 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 - **Le clic droit hors du plateau** propose *Effacer la position* et *Position de départ* en édition et en Eval ; sur un coup joué au plateau (quiz, Transcription), son menu commence par *Recommencer*.
 - **Les invites du Duel** se posent au milieu de la moitié droite du plateau, à l'échelle typographique de l'application ; le joueur 1 reste en bas quel que soit le joueur au trait, et l'empreinte du germe se lit en infobulle de la ligne d'invite.
 - **Abandonner, suspendre, annuler** : le menu du Duel abandonne le match, le met en pause ou l'annule ; en argent, l'abandon perd la partie en simple à la valeur du videau. Un match en points ne s'enregistre qu'entier, et le germe d'un Duel en suspens ne sort par aucun export.
-- **Le sélecteur de niveau du Bot dit la profondeur** de chaque niveau, lue dans la table de gammonNet.
+- **Le sélecteur de niveau du Bot dit la profondeur** de chaque niveau, lue dans la table de gammonNet. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **Le Duel se joue contre un Côté externe** : un Côté externe déclare le Bot qui joue derrière lui (``--side external:<configuration>@<engine>``, ``sides[i].declared``), l'origine du Match le relit comme déclaré par le client et non attesté ; avec le **germe combiné** (``--combined-seed``, ``duel contribute``, ``duels.contribute``), l'apport de chaque Côté externe s'ajoute au germe scellé et les lancers en sortent, formule publiée.
 - **Plusieurs Duels ouverts à la fois** : ouvrir un Duel n'en suspend aucun autre, et un Duel ouvert fait courir ses horloges jusqu'à ce qu'on le suspende, arrêt ou plantage du processus compris ; le bureau garde un seul Duel au plateau et suspend celui qu'il quitte, sans toucher à ceux qu'un serveur ou la ligne de commande tient ouverts sur la même base.
 - **La transcription d'un match** gagne les colonnes *Videau*, *Jeu* et *Horloge* ; la cadence et la banque de temps figurent dans les informations du match, et une case de temps sans durée porte un tiret.
 - **La barre d'état** : le lien des blunders lance la recherche, et ses deux chiffres sont des liens distincts, les blunders de la liste à l'écran et ceux de la bibliothèque entière.
-- **Le moteur passe à gammonNet v1.6.0** (réseau strehl-prob5-512-512-256-256) ; les coups légaux sortent dans l'ordre de l'amont, petit dé d'abord.
+- **Le moteur passe à gammonNet v1.6.0** (réseau strehl-prob5-512-512-256-256) ; les coups légaux sortent dans l'ordre de l'amont, petit dé d'abord. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **Matérialiser une transcription** d'un seul appel, en mode strict : ``blunderdb transcribe --materialize`` et la route ``transcriptions.materialize`` écrivent le Match, ou refusent la première Action fautive en donnant son rang et son motif, sans rien écrire.
 - **Schéma 2.36.0** : les tables du Duel, la durée de chaque décision, le Bot déclaré, les apports des Côtés externes et l'état ouvert de chaque Duel. La migration depuis 2.31.0 est automatique à l'ouverture et sans retour possible (:ref:`annexe_db_migration`).
 - Corrections notables : un fichier d'import illisible est refusé avec le code ``invalid``, ``internal`` restant réservé aux pannes ; sous Windows, un compactage rétrécit bien le fichier, ou dit pourquoi il n'a pas pu ; *CTRL-C* n'est plus disputé par la copie du navigateur intégré, et *CTRL-X CTRL-X* copie l'évaluation gammonNet en mode EVAL.
@@ -492,7 +517,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 - **Les Leçons** : un parcours rédigé au bureau, lu depuis l'application, la ligne de commande (``blunderdb lesson``) ou le serveur, exporté avec la base ; la progression ne s'écrit que sur un geste explicite de l'élève.
 - **La recherche interroge un corpus** : jetons de joueur, d'adversaire, de tournoi, de ronde, de longueur, de date et de PR, ``like`` qui classe les positions semblables, plan de jeu ``gt:``, vocabulaire de tags, phrase en toutes lettres traduite en jetons, filtres favoris épinglés, palette de commandes floue (CTRL-MAJ-P), planche-contact en mini-plateaux et collections vivantes.
 - **Le panneau Stats** gagne l'onglet Corpus (face-à-face, PR par fenêtre, classement, alias de joueurs et d'événements, doublons probables), deux joueurs côte à côte, les erreurs récurrentes par plan de jeu, le découpage par phase, étiquette et score, un objectif de progression, un rapport HTML autonome et l'export CSV ; un match importé sans analyse obtient un PR.
-- **L'évaluateur passe à gammonNet v1.4.0** — filtre de coups en triplet, *beaver* et *raccoon* en money game seulement — et gagne des **rollouts** tronqués, cubeful et reproductibles, stockés comme seconde analyse, les moteurs côte à côte, la matrice du videau à tous les scores d'un match, et une table d'équité de match importée d'un ``.xml`` gnubg, propre à chaque base.
+- **L'évaluateur passe à gammonNet v1.4.0** — filtre de coups en triplet, *beaver* et *raccoon* en money game seulement — et gagne des **rollouts** tronqués, cubeful et reproductibles, stockés comme seconde analyse, les moteurs côte à côte, la matrice du videau à tous les scores d'un match, et une table d'équité de match importée d'un ``.xml`` gnubg, propre à chaque base. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - **L'import** devient parallèle, avec un mode masse pour les gros lots, un journal et la reprise d'un lot interrompu, un dossier surveillé, les matchs HedgeHog ``.ogxm``, l'OGID d'OpenGammon et les métadonnées d'en-tête XG (Elo, transcripteur, commentaires) ; un doublon exact apporte ses analyses plus profondes.
 - **Les commentaires sont signés** : le réglage « Votre nom » (``--author`` en ligne de commande) nomme leur auteur, qui voyage à l'export.
 - Dans l'interface : un écran d'accueil, quatre thèmes nommés, l'image du plateau en SVG, une aide où l'on cherche, une suppression annulable, des seuils d'erreur réglables par bibliothèque, et une bibliothèque, une recherche et une liste de matchs parcourues par fenêtres, sans tout charger.
@@ -521,7 +546,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 
 - La ligne de commande gagne deux familles : ``blunderdb collection`` (lister, afficher, créer, renommer, supprimer, exporter une collection) et ``blunderdb anki`` (paquets, statistiques, prévision des révisions, resynchronisation d'un paquet).
 - Le mode serveur est publié en **image Docker** (``ghcr.io/kevung/blunderdb-serve``, amd64 et arm64), gagne la route ``maintenance.vacuum`` et **filigrane ses exports** avec l'identité d'émetteur du serveur (``--identity-dir``).
-- L'évaluateur gammonNet **value ses feuilles avec le videau** : au score, les verdicts de la recherche se rapprochent de ceux d'eXtreme Gammon.
+- L'évaluateur gammonNet **value ses feuilles avec le videau** : au score, les verdicts de la recherche se rapprochent de ceux d'eXtreme Gammon. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - Chaque release livre désormais les **manifestes winget et Homebrew** et un bundle Flatpak, en plus des paquets Debian, RPM et AUR.
 - Dans l'interface, la bibliothèque est **paginée** (une base de 50 000 positions ne charge plus tout en mémoire à chaque rafraîchissement), les fenêtres modales partagent un même socle (focus, Échap, accessibilité), le plateau ne redessine que ce qui change, et la police japonaise embarquée est réduite à son sous-ensemble utile (5,5 Mo de moins).
 - Corrections notables : une base importée par « Importer une base » gardait des positions invisibles aux filtres et dédoublées au second import (réparé à l'ouverture), le bouton Fusionner de la fenêtre de fusion des joueurs restait grisé, l'export du serveur était vide, et sous Windows la suppression de la base bearoff téléchargée et ``create --force`` échouaient.
@@ -530,7 +555,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 0.34.0 (2026-09-02)
 -------------------
 
-- Un **évaluateur embarqué** : gammonNet, porté en Go et compilé dans blunderDB, évalue n'importe quelle position hors ligne, sans XG ni gnuBG — réseau de neurones, recherche 0 à 2-ply avec élagage, décision de videau selon Janowski et la table d'équité de match de blunderDB, et une recherche qui honore le score du match.
+- Un **évaluateur embarqué** : gammonNet, porté en Go et compilé dans blunderDB, évalue n'importe quelle position hors ligne, sans XG ni gnuBG — réseau de neurones, recherche 0 à 2-ply avec élagage, décision de videau selon Janowski et la table d'équité de match de blunderDB, et une recherche qui honore le score du match. *(Remplacé en 0.69.0 : Grebe est le seul moteur d'analyse.)*
 - Le panneau Bearoff devient le panneau **Eval** : il présente les faits de la position (chances de gain, gammon et backgammon des deux camps, équité) puis la seule décision que le plateau demande, sur une grille stable et sans défilement ; les équités de match sont **normalisées** et le verdict « trop bon pour doubler » redevient visible.
 - L'évaluation est **progressive** : 0-ply immédiat au geste, puis 2-ply au repos, annulable par tout nouveau geste, l'étiquette de profondeur disant toujours celle qui a produit le chiffre.
 - Le plateau entier, les dés et le score s'y éditent, au clic comme au clavier, et une position de la bibliothèque entre dans le panneau et en ressort.

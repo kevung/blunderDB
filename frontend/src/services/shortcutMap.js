@@ -15,8 +15,6 @@
  * `shadows`: chords this scope deliberately takes over from a scope of a later tier.
  */
 
-import { VISION_AVAILABLE } from '../vision/available.js';
-
 /** Dispatch order; a lower tier sees the key first. */
 export const TIER = Object.freeze({
     OVERLAY: 0,
@@ -127,7 +125,10 @@ export const SHORTCUTS = {
             'Ctrl+Shift+ArrowRight',
             'v',
             'Shift+V',
-            ...(VISION_AVAILABLE ? ['g', 'Shift+G', 'u', 'Shift+U'] : []),
+            // Bound only while the transcription assistant is ticked in the settings.
+            'u',
+            'Shift+U',
+            ...(import.meta.env.DEV ? ['g', 'Shift+G'] : []),
             'o',
             '[',
             ']'

@@ -51,7 +51,7 @@ faire. Ici, ce que F0 à P5 ont livré, leurs mesures et leurs réserves ; « ci
 - Tests : `TranscriptionPanel.assist.test.js` (montage ; sans Proposition, rendu et effets de
   touches identiques à avant) ; `transcriptionKeys` ; e2e `transcription-assist.spec.js` sur un
   brouillon importé avec Propositions ; budgets d'ux de la saisie manuelle inchangés.
-- Doc : `doc-a-republier.md`.
+- Doc : `doc/source/manuel_matchs.rst`.
 
 ### P1 — Lecteur de pions en JS (blunderDB + vision-proto, Opus, L)
 

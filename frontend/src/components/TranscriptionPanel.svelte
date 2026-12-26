@@ -90,6 +90,7 @@
         resetTranscriptionKeys,
         noticeTranscription,
         clearTranscriptionNotice,
+        assistAvailableStore,
         transcriptionAssistStore,
         setAssistOn,
         transcriptionPriorStore,
@@ -139,11 +140,10 @@
     import { visionEventsStore, pushVisionEvent, resetVisionEvents } from '../stores/visionEventsStore.js';
     import VisionBenchExport from './VisionBenchExport.svelte';
     import { createVisionSession } from '../services/visionSession.js';
-    import { VISION_AVAILABLE } from '../vision/available.js';
     import AssistStatus from './AssistStatus.svelte';
     import AssistProgress from './AssistProgress.svelte';
     import { createMoveAssistant } from '../services/moveAssistant.js';
-    import { pickToShow, rollToRead } from '../services/assistPick.js';
+    import { READ_STATE, pickToShow, rollToRead } from '../services/assistPick.js';
     import { jumpTarget, snapRollTime, timelineMarkers, recentOverlay, viewLost as visionViewLost } from '../services/visionTimeline.js';
     import { toCssPx } from '../utils/uiZoom.js';
     import { readOfLibrary, isLibraryLeft } from '../stores/groupActivityStore.js';
@@ -247,7 +247,7 @@
 
     // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
     // switch only decides whether the assistant writes more. Without any, nothing of this exists.
-    let assistCount = $derived(VISION_AVAILABLE ? assistCounts(annotated) : { proposals: 0, doubtful: 0, prior: 0 });
+    let assistCount = $derived($assistAvailableStore ? assistCounts(annotated) : { proposals: 0, doubtful: 0, prior: 0 });
     let assistShown = $derived(assistCount.proposals > 0);
     // The draft whose walk between the doubtful keeps to the plays the engine's prior changed.
     let priorWalk = $state(/** @type {number | null} */ (null));
@@ -830,7 +830,7 @@
             stampCursor(event.key === 'V' || event.shiftKey);
             return true;
         }
-        if (VISION_AVAILABLE && (event.key === 'g' || event.key === 'G') && !event.ctrlKey) {
+        if (import.meta.env.DEV && $assistAvailableStore && (event.key === 'g' || event.key === 'G') && !event.ctrlKey) {
             jumpToMarker(event.key === 'G' || event.shiftKey ? -1 : 1);
             return true;
         }
@@ -852,7 +852,8 @@
         if (target) videoPane?.seek?.(Math.round(target.mediaTime * 1000));
     }
 
-    // The calibration in force feeds the vision core; one session per draft's video.
+    // The calibration in force feeds the vision core; one session per draft's video. A development
+    // tool: its detector misses most rolls, so a release shows nothing of it and snaps no instant to it.
     /** @type {ReturnType<typeof createVisionSession> | null} */
     let visionSession = null;
     let calibrationName = $state('');
@@ -863,9 +864,10 @@
     }
     /** @param {any} next */
     function onCalibration(next) {
-        if (!VISION_AVAILABLE) return;
+        if (!$assistAvailableStore) return;
         calibration = next;
         calibrationName = next?.name ?? '';
+        if (!import.meta.env.DEV) return;
         if (!next && !visionSession) return;
         if (!visionSession) {
             const video = videoPane?.videoElement?.();
@@ -900,7 +902,9 @@
     // The play the assistant last asked the engine to select, as its index in the engine's list,
     // null when the line is the engine's or the user's. What is written follows the entry alone.
     let pick = $state(/** @type {number | null} */ (null));
-    const assisting = $derived(VISION_AVAILABLE && $transcriptionAssistStore && !!videoSource);
+    // The setting makes the assistant available, the button on the bar turns it on.
+    const assistOn = $derived($assistAvailableStore && $transcriptionAssistStore);
+    const assisting = $derived(assistOn && !!videoSource);
     const assistCalibrated = $derived(!!calibration?.corners && !!calibration?.player1);
 
     function stopReading() {
@@ -921,6 +925,17 @@
         };
     });
 
+    // Unticked in the settings, nothing of the vision stays: its Worker goes with the session. Ticked
+    // again, the calibration bar reports what it kept.
+    $effect(() => {
+        if ($assistAvailableStore) return;
+        untrack(() => {
+            calibration = null;
+            calibrationName = '';
+            endVisionSession();
+        });
+    });
+
     /**
      * Starts reading the play of the roll `pos` carries. A roll already in the document is the
      * user's to correct: nothing is read for it.
@@ -931,8 +946,7 @@
         stopReading();
         // A play the assistant picked already is under the next validation.
         if (annotated?.entry?.assist) return;
-        // The constant first: a published version carries none of what follows.
-        if (!VISION_AVAILABLE || !assisting || !assistCalibrated || shown || mode !== MODE.ENTRY || ranked.length === 0) return;
+        if (!assisting || !assistCalibrated || shown || mode !== MODE.ENTRY || ranked.length === 0) return;
         const roll = rollToRead(annotated, pos, rollTick, draftId);
         const src = videoPane?.videoElement?.()?.currentSrc;
         if (!roll || !src) return;
@@ -968,7 +982,7 @@
         if (gen === pick) return;
         pick = gen;
         showLine(Math.max(row, 0));
-        run([{ kind: COMMAND.SELECT, index: Math.max(row, 0), assist: gen === null ? '' : 'sure' }]).then(() => {
+        run([{ kind: COMMAND.SELECT, index: Math.max(row, 0), assist: gen === null ? '' : READ_STATE }]).then(() => {
             if (pick !== gen || (annotated?.entry?.assist != null) === (gen !== null)) return;
             // The engine did not take it: the line drawn goes back to the one it holds.
             stopReading();
@@ -986,13 +1000,13 @@
     // assistant off, another draft or another calibration stops it, and so does closing the draft. A draft
     // number is only worth something in its database.
     let readingKey = $derived(
-        VISION_AVAILABLE && draftId != null && videoSource && assistCalibrated ? JSON.stringify([$databasePathStore, draftId, videoSource, calibration.corners, calibration.player1]) : null
+        $assistAvailableStore && draftId != null && videoSource && assistCalibrated ? JSON.stringify([$databasePathStore, draftId, videoSource, calibration.corners, calibration.player1]) : null
     );
     /** The assistant was turned off since: turning it on again is a request, coming back to the tab is not. */
     let wasOff = false;
     $effect(() => {
         const key = readingKey;
-        if (!$transcriptionAssistStore) {
+        if (!assistOn) {
             wasOff = true;
             return;
         }
@@ -1077,10 +1091,11 @@
      * @param {any[]} before
      */
     function followGesture(id, kind, moved, before) {
-        if (!VISION_AVAILABLE) return;
         const held = get(transcriptionDecodingStore);
         const request = held?.id === id ? held : null;
         const { actions } = decodedDraft();
+        // Without the assistant a gesture has nothing to follow, and the documents are not compared.
+        if (!$assistAvailableStore && !request && !actions.some(isWhollyProposed)) return;
         const change = changeOf(kind, moved, before, actions);
         if (request) {
             const { stale, lots } = get(transcriptionSuiteStore);
@@ -1103,10 +1118,9 @@
         return anchorSlot(request, annotated?.document?.actions ?? []);
     });
     $effect(() => {
-        if (!VISION_AVAILABLE) return;
         const request = $transcriptionDecodingStore;
         const noPrior = !$transcriptionPriorStore;
-        if (!$transcriptionAssistStore || !request || request.stopped || request.id !== draftId || request.decoded === noPrior) return;
+        if (!assistOn || !request || request.stopped || request.id !== draftId || request.decoded === noPrior) return;
         return decodeDraft(request, {
             noPrior,
             draft: () => pending.then(decodedDraft),
@@ -1218,7 +1232,7 @@
     let moreMenuItems = $derived([
         { label: $t('transcription.matModal'), onClick: () => (matOpen = true) },
         { label: $t('transcription.exportMat'), onClick: handleExport, disabled: busy },
-        ...(VISION_AVAILABLE && $transcriptionAssistStore ? [{ label: $t('transcription.assist.inject'), onClick: injectProposals, disabled: busy }] : [])
+        ...(import.meta.env.DEV && assistOn ? [{ label: $t('transcription.assist.inject'), onClick: injectProposals, disabled: busy }] : [])
     ]);
 
     /** @param {string} source a local path or an http(s) URL; '' detaches */
@@ -2338,7 +2352,8 @@
 
     // Accepting or withdrawing are ordinary gestures: the engine's one undo stack takes them, a
     // batch as one step, and nothing the user typed is in their range.
-    // Never past the first Proposition that is not sure: what follows it is only as good as it is. Decided
+    // Never past the first Proposition that is not sure: what follows it is only as good as it is. Without
+    // any sure one there is nothing to accept in bulk, and no button. Decided
     // when the gesture's turn comes: a batch or a correction may land between the click and it.
     async function acceptUpToHere() {
         const seen = decodedDraft().actions;
@@ -3016,7 +3031,7 @@
                         {$t('transcription.metadata')}
                     </button>
                 </div>
-                {#if VISION_AVAILABLE}
+                {#if $assistAvailableStore}
                     <div class="bar-group">
                         <button
                             class="new-btn"
@@ -3086,7 +3101,7 @@
                         />
                     {/key}
                 </div>
-                {#if VISION_AVAILABLE}
+                {#if import.meta.env.DEV && $assistAvailableStore}
                     <VisionBenchExport events={$visionEventsStore} calibration={calibrationName} source={videoSource} {draftId} getVideo={() => videoPane?.videoElement?.()} />
                 {/if}
                 {#if !videoOnBoard}
@@ -3234,9 +3249,11 @@
                                 <button type="button" class="new-btn" onclick={acceptHere} data-testid="assist-accept-one">{$t('transcription.assist.acceptOne')}</button>
                                 <button type="button" class="new-btn" onclick={withdrawHere} data-testid="assist-withdraw-one">{$t('transcription.assist.withdrawOne')}</button>
                             {/if}
-                            <button type="button" class="new-btn" onclick={acceptUpToHere} title={$t('transcription.assist.acceptUpToTooltip')} data-testid="assist-accept-upto">
-                                {$t('transcription.assist.acceptUpTo')}
-                            </button>
+                            {#if assistCount.proposals > assistCount.doubtful}
+                                <button type="button" class="new-btn" onclick={acceptUpToHere} title={$t('transcription.assist.acceptUpToTooltip')} data-testid="assist-accept-upto">
+                                    {$t('transcription.assist.acceptUpTo')}
+                                </button>
+                            {/if}
                             <button type="button" class="new-btn" onclick={withdrawAll} data-testid="assist-withdraw-all">{$t('transcription.assist.withdrawAll')}</button>
                         </div>
                     {/if}

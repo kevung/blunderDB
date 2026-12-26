@@ -578,8 +578,8 @@ l'onglet **Duel** de la :ref:`configuration <configuration>`.
   un pion à jouer.
 
 « Reprendre » rouvre un Duel en suspens au même point, avec les mêmes dés à
-venir ; ses horloges étaient arrêtées. Un Duel commencé contre gammonNet, dans une
-version précédente, se poursuit avec Grebe, à la même profondeur : la bande du
+venir ; ses horloges étaient arrêtées. Un Duel commencé contre le moteur d'une
+version précédente se poursuit avec Grebe, à la même profondeur : la bande du
 panneau et l'origine du Match nomment les deux moteurs. Dès que Grebe y a joué,
 ce Duel ne s'ouvre plus avec une version antérieure de blunderDB.
 

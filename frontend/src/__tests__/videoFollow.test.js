@@ -36,6 +36,7 @@ describe('actionSpans', () => {
     });
 
     // The assistant's own marks: rolls by their roll, cube decisions by their action.
+    /** @type {any[]} */
     const assisted = [
         checker(1000, undefined),
         { kind: 'double', tick_ms: 5000 },

@@ -153,8 +153,8 @@ n'est jamais enregistrée : tant que le niveau d'affichage n'a pas fini de
 calculer, seule la position est écrite. Si la position figurait déjà dans la base avec
 une analyse (importée, du même moteur à une autre profondeur, rollout), cette
 analyse est conservée telle quelle et la barre d'état dit que l'évaluation
-affichée n'a pas été enregistrée ; si seul gammonNet, le moteur des versions
-précédentes, l'avait analysée, avec la même table d'équité, l'évaluation s'ajoute à la sienne comme
+affichée n'a pas été enregistrée ; si seul le moteur des versions
+précédentes l'avait analysée, avec la même table d'équité, l'évaluation s'ajoute à la sienne comme
 une seconde source ; sans évaluation affichée (position refusée), seule la
 position est écrite. Si l'analyse
 automatique est activée, son lot démarre ensuite, comme après un

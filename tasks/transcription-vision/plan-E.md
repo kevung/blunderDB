@@ -1,7 +1,7 @@
 # Étape E — transcription assistée dans blunderDB : plan des tranches
 
 Décision de cadre : ADR-0126 (acceptée le 2026-12-17) — portage dans le binaire. Tout reste derrière
-`VISION_AVAILABLE` (`frontend/src/vision/available.js`, vrai seulement sous `make dev`), sauf les
+le réglage expérimental « Assistant de transcription », décoché par défaut, sauf les
 gestes `assist_*` et `transcriptions.assist` de l'API, génériques et publics. Faits de départ :
 `~/bkgm/bancs/campagne-materiels/ETAT.md` (mesure finale du 2026-12-17),
 `coulisses/finale/JOURNAL.md`, `coulisses/s5a/JOURNAL.md`.
@@ -291,7 +291,7 @@ sont réajustés comme avant.
   `doubt/trusted.py <dossier>`. Traits et rapports : `~/bkgm/bancs/assist-p6` (première mesure),
   `assist-p6-2` (deuxième).
 
-### P7 — Activation complète (blunderDB, Sonnet, M) — LIVRÉE, derrière `VISION_AVAILABLE`
+### P7 — Activation complète (blunderDB, Sonnet, M) — LIVRÉE, derrière le réglage expérimental
 
 - Livre : assistant activé en cours de transcription → `services/assistTrace.js` lit la vidéo une fois (dés, événements par
   `TranscriptionEvents`, repos, trace) sur un `<video>` caché, pose la demande au rang qui suit la dernière action de
@@ -324,7 +324,7 @@ sont réajustés comme avant.
 - Tests : vitest (`assistRecalc`, `assistTrace`, `transcriptionAssist`, `TranscriptionPanel.activation`, `assistDecoding`,
   `vision.checkerWorker`, `vision.trace`) ; e2e `transcription-activation.spec.js` (activation en cours, désactivation pendant un calcul,
   saisie de videau pendant un décodage).
-- Doc : `doc-a-republier.md`.
+- Doc : `doc/source/manuel_matchs.rst`.
 
 ### P8 — A priori : réglage, coups basculés, liste (blunderDB, Opus, M) — dès que P5 existe
 
@@ -355,7 +355,7 @@ sont réajustés comme avant.
   - confirmer un coup déjà posé, avant le rang du prochain lot, ne relance rien : ni les rangs ni les plateaux n'ont
     changé, et un décodage complet dure de l'ordre d'une minute ;
   - `left` (`assistDecoding.js`) est rangé par numéro de brouillon : le ranger aussi par base.
-- Doc : réglage et liste décrits dans `doc-a-republier.md` (manuel et raccourcis, à publier avec
+- Doc : réglage et liste décrits dans `doc/source/manuel_matchs.rst` (manuel et raccourcis, à publier avec
   la vision).
 
 ### P9 — Journal et mesure de E (blunderDB Sonnet ; mesure Opus)
@@ -384,7 +384,7 @@ sont réajustés comme avant.
 - Tests : gradient contre torch (différences finies) ; refus d'un modèle moins bon ; retour
   arrière ; aucun coup non vérifié dans les données ; export ordinaire sans la table ;
   `migration_test.go`.
-- Doc : `doc-a-republier.md`.
+- Doc : `doc/source/manuel_matchs.rst`.
 
 ### P11 — Paquet de contribution (blunderDB + outil du mainteneur, Opus, L) — après P10
 
@@ -402,7 +402,7 @@ sont réajustés comme avant.
   moyennent mal ; les poids appris par P10 restent un cache de la base, jamais exporté (ADR-0007).
 - Tests : le paquet ne contient que des actions vérifiées ; aucune image hors des vignettes ;
   export ordinaire inchangé ; refus d'un paquet incohérent à l'ingestion.
-- Doc : `doc-a-republier.md` (export, accord, contenu).
+- Doc : `doc/source/manuel_matchs.rst` (export, accord, contenu).
 
 ## Ordre
 

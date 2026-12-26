@@ -52,7 +52,7 @@ débloquent. Le découpage en issues par zone de code, l'ordre d'ouverture et le
 sont dans `chantiers.md` ; les notes de banc iront dans `bancs/`. Là où `synthese.md` et un ADR
 divergent, l'ADR fait foi.
 
-Activer : `VISION_AVAILABLE = true` dans `frontend/src/vision/available.js` (vraie seulement sous
-`make dev` sinon), puis remettre la doc de `doc-a-republier.md`.
+Activer : la case « Assistant de transcription (expérimental) » des réglages, onglet *Interface*,
+décochée par défaut (`assistAvailableStore`). La documentation est dans `manuel_matchs.rst`.
 
 Étape E (transcription assistée, ADR-0126 proposée) : `plan-E.md`.

@@ -269,6 +269,7 @@ export const OUTSIDE = [
     'clipboardPositionStore',
     'transcriptionNoticeStore',
     // The assistant switch is the desktop's preference, kept on this machine across a library switch.
+    'assistAvailableStore',
     'transcriptionAssistStore',
     'transcriptionPriorStore',
     'duelNowStore',

@@ -104,7 +104,9 @@ describe('VideoCalibration', () => {
         await click(r.getByTestId('calibration-capture'), onCapture(CHECKER));
 
         expect(r.getByTestId('video-calibration').dataset.state).toBe('ready');
-        // the opening position: 15 checkers a side
+        // the picture stays clear until the ghosts are asked for: the opening position, 15 checkers a side
+        expect(r.queryAllByTestId('calibration-ghost')).toHaveLength(0);
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
         expect(r.getAllByTestId('calibration-ghost')).toHaveLength(30);
         const saved = loadCalibrations(7);
         expect(saved.items).toHaveLength(1);
@@ -459,6 +461,7 @@ describe('VideoCalibration geometry', () => {
         const far = [13, 7, 6, 0].map((u) => [x(u), 0.15]);
         const r = render(VideoCalibration, { props: { calibrationKey: 5, video: /** @type {any} */ (video) } });
         await calibrate(r, [...near, ...far]);
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
         const ghosts = r.getAllByTestId('calibration-ghost');
         expect(ghosts.filter((g) => g.dataset.side === 'near')).toHaveLength(15);
         expect(ghosts.filter((g) => g.dataset.side === 'far')).toHaveLength(15);
@@ -478,13 +481,14 @@ describe('VideoCalibration geometry', () => {
         expect(at(px(7.5, 0.5))).toHaveLength(0);
     });
 
-    test('a calibration of four clicks still draws its ghosts, without the tables the assistant needs', () => {
+    test('a calibration of four clicks still draws its ghosts, without the tables the assistant needs', async () => {
         const clicks = /** @type {[number, number][]} */ (FIELD.map(([x, y]) => [x, y]));
         const board = calibrateBoard(clicks);
         if (!board.ok) throw new Error('fixture: a plausible board calibrates');
         saveCalibrations(5, { items: [{ name: 'old', clicks, modelToImage: board.modelToImage }], active: 'old' });
         const seen = vi.fn();
         const r = render(VideoCalibration, { props: { calibrationKey: 5, video: /** @type {any} */ (video), oncalibration: seen } });
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
         expect(r.getAllByTestId('calibration-ghost')).toHaveLength(30);
         expect(must(seen.mock.lastCall)[0]).not.toHaveProperty('corners');
     });
@@ -492,6 +496,7 @@ describe('VideoCalibration geometry', () => {
     test('a misplaced corner of the bar moves the ghosts of its table only', async () => {
         const r = render(VideoCalibration, { props: { calibrationKey: 5, video: /** @type {any} */ (video) } });
         await calibrate(r);
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
         const first = r.getAllByTestId('calibration-ghost').map((g) => centroid(must(g.getAttribute('points'))));
         const moved = CORNERS.map((c, i) => (i === 1 ? [c[0] - 0.05, c[1]] : c));
         await calibrate(r, moved, [0.15, 0.7]);

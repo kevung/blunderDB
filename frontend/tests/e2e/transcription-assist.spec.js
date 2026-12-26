@@ -26,6 +26,7 @@ const ASSIST = {
 async function openDraft(page, assist, cursor = 0, decoded = undefined) {
     await installWailsMock(page, openLibraryMock({ config: { GetPanelPosition: 'bottom' } }));
     await installTranscriptionEngine(page, { assist, cursor, decoded });
+    await page.addInitScript(() => localStorage.setItem('blunderdb.transcription.assistantAvailable', 'on'));
     await page.goto('/');
     await page.locator('[data-testid="tab-transcription"]').click();
     await page.locator('#transcriptionPanel tbody tr').first().click();
@@ -114,7 +115,6 @@ test('l’a priori du moteur : ses coups parcourus, le réglage éteint puis ral
 
     const setPrior = async (/** @type {boolean} */ on) => {
         await page.locator('button[aria-label="Settings"]').click();
-        await page.getByRole('tab', { name: 'Engines' }).click();
         await page.locator('[data-testid="config-engine-prior"]').setChecked(on);
         await page.keyboard.press('Escape');
         await expect(page.locator('.modal-box')).toHaveCount(0);

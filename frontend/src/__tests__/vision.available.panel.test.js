@@ -1,20 +1,15 @@
 /**
- * vision.available.panel.test.js — the vision switch seen from the Transcription panel. Cut, the
+ * vision.available.panel.test.js — the setting seen from the Transcription panel. Unticked, the
  * panel shows nothing of the vision, leaves `g` to the rest of the application and a retained
- * calibration starts no session; on, all of it is there.
+ * calibration starts no session; ticked, all of it is there, without opening the panel again.
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
+import { get } from 'svelte/store';
 
-const visionSwitch = vi.hoisted(() => ({ on: false }));
 const session = vi.hoisted(() => ({ calibrate: vi.fn(), dispose: vi.fn() }));
-vi.mock('../vision/available.js', () => ({
-    get VISION_AVAILABLE() {
-        return visionSwitch.on;
-    }
-}));
 vi.mock('../services/visionSession.js', () => ({ createVisionSession: vi.fn(() => session) }));
 vi.mock('../components/VideoPane.svelte', async () => await import('./fixtures/FakeVideoPane.svelte'));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
@@ -33,7 +28,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 import { ApplyTranscriptionGesture } from '../../wailsjs/go/database/Database.js';
 import { createVisionSession } from '../services/visionSession.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionStore, clearTranscription, setAssistAvailable } from '../stores/transcriptionStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { visionEventsStore, resetVisionEvents } from '../stores/visionEventsStore.js';
@@ -110,7 +105,7 @@ afterEach(() => {
 
 describe('the switch cut', () => {
     beforeEach(() => {
-        visionSwitch.on = false;
+        setAssistAvailable(false);
     });
 
     test('no line of markers, no drift pictogram, no bench export', async () => {
@@ -151,7 +146,7 @@ describe('the switch cut', () => {
 
 describe('the switch on', () => {
     beforeEach(() => {
-        visionSwitch.on = true;
+        setAssistAvailable(true);
     });
 
     test('the line, the drift pictogram and the bench export show', async () => {
@@ -177,5 +172,48 @@ describe('the switch on', () => {
         await settle();
         expect(createVisionSession).toHaveBeenCalledTimes(1);
         expect(session.calibrate).toHaveBeenCalledWith(calibration);
+    });
+});
+
+// The event detector misses most rolls: whatever hangs on it is a development tool.
+describe('the switch on, in a release', () => {
+    beforeEach(() => {
+        setAssistAvailable(true);
+        vi.stubEnv('DEV', false);
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    test('the assistant is there; the detector is not started, and g is free', async () => {
+        await openedPanel();
+        fakeVideo.oncalibration?.({ name: 'Calibration', clicks: [], imageToModel: [], modelToImage: [] });
+        await press('g');
+        expect(screen.queryByTestId('transcription-assist-toggle')).not.toBeNull();
+        expect(createVisionSession).not.toHaveBeenCalled();
+        expect(globalKeys).toHaveBeenCalled();
+        expect(document.querySelector('.bench-export')).toBeNull();
+    });
+});
+
+describe('the setting changed with the panel open', () => {
+    test('unticked: the session ends, its markers go and g is free again; ticked, they come back', async () => {
+        setAssistAvailable(true);
+        await openedPanel();
+        fakeVideo.oncalibration?.({ name: 'Calibration', clicks: [], imageToModel: [], modelToImage: [] });
+        feedAll();
+        await settle();
+        setAssistAvailable(false);
+        await settle();
+        expect(session.dispose).toHaveBeenCalledTimes(1);
+        expect(get(visionEventsStore)).toEqual([]);
+        expect(screen.queryByTestId('transcription-assist-toggle')).toBeNull();
+        await press('g');
+        expect(fakeVideo.seeks).toEqual([]);
+        expect(globalKeys).toHaveBeenCalled();
+        setAssistAvailable(true);
+        await settle();
+        expect(screen.queryByTestId('transcription-assist-toggle')).not.toBeNull();
+        fakeVideo.oncalibration?.({ name: 'Calibration', clicks: [], imageToModel: [], modelToImage: [] });
+        await settle();
+        expect(createVisionSession).toHaveBeenCalledTimes(2);
     });
 });

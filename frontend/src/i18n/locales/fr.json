@@ -128,6 +128,7 @@
         "gammonnetDisplayPlyNote": "Confort interactif pendant l'édition du plateau. N'est jamais écrite en base.",
         "gammonnetAnalysisPly": "Moteur d'analyse",
         "gammonnetTranscriptionPly": "Profondeur en transcription",
+        "transcriptionAssistant": "Assistant de transcription (expérimental)",
         "enginePrior": "A priori du moteur",
         "enginePriorTitle": "Assistant de transcription",
         "gammonnetAnalysisPlyNote": "Ce que le lot d'analyse après import écrit dans l'Analyse d'une position.",
@@ -194,7 +195,7 @@
         "arkidOpenSheet": "Ouvrir la fiche",
         "srsTitle": "Révision espacée",
         "srsDefaultsHint": "Défauts de tous les paquets ; un paquet peut surcharger chaque réglage.",
-        "engineNotice": "Grebe remplace gammonNet. Affichage : {display}. Analyse : {analysis}."
+        "engineNotice": "Grebe est désormais le moteur d'analyse. Affichage : {display}. Analyse : {analysis}."
     },
     "toolbar": {
         "importDocument": "Importer un document…",
@@ -3674,6 +3675,7 @@
         "calibrate": "Calibrer le plateau",
         "calibration": "Calibration",
         "calibName": "Nom de la calibration",
+        "calibCorner": "Coin du point {point}",
         "calibChecker": "Pion du joueur 1",
         "calibGhosts": "Pions fantômes",
         "calibDelete": "Supprimer la calibration",
