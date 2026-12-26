@@ -216,14 +216,14 @@ XG ou GNUbg — accord sur la meilleure réponse, coût des désaccords, ventila
 par phase de partie — **sans rien écrire** (voir :ref:`analyze --compare <analyze_compare>`).
 
 
-Que deviennent les analyses de gammonNet ?
-------------------------------------------
+Que deviennent les analyses des versions précédentes ?
+------------------------------------------------------
 
-Les versions précédentes de blunderDB analysaient avec gammonNet. Ses analyses et
+Les versions précédentes de blunderDB analysaient avec un autre moteur. Ses analyses et
 ses rollouts restent dans la bibliothèque, sous son nom, et comptent toujours dans
-les statistiques ; gammonNet n'en fait plus de nouveaux. Pour les reprendre avec
+les statistiques ; il n'en fait plus de nouveaux. Pour les reprendre avec
 Grebe, lancer une analyse avec *Aussi celles d'une autre source* (voir
-:ref:`Lancer une analyse <lancer_analyse>`) : Grebe passe devant, l'analyse de gammonNet reste à côté.
+:ref:`Lancer une analyse <lancer_analyse>`) : Grebe passe devant, l'ancienne analyse reste à côté.
 
 
 Qu'est-ce qu'une collection?

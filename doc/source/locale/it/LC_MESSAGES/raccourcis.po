@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:07+0100\n"
+"POT-Creation-Date: 2026-12-26 12:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -2286,20 +2286,6 @@ msgstr ""
 "(fino a 2× per YouTube)."
 
 #: ../../source/raccourcis.rst:1
-msgid "g / MAJ-G (assistant de transcription)"
-msgstr "g / MAIUSC-G (assistente di trascrizione)"
-
-#: ../../source/raccourcis.rst:1
-msgid ""
-"Aller au marqueur suivant / précédent de la ligne de temps sous la vidéo,"
-" lecture ou pause conservée. Expérimental, à cocher dans les paramètres "
-"(:ref:`détail <transcription_vision>`)."
-msgstr ""
-"Andare al marcatore successivo / precedente della linea del tempo sotto "
-"il video, mantenendo riproduzione o pausa. Sperimentale, da spuntare "
-"nelle impostazioni (:ref:`dettaglio <transcription_vision>`)."
-
-#: ../../source/raccourcis.rst:1
 msgid "u / MAJ-U (assistant de transcription)"
 msgstr "u / MAIUSC-U (assistente di trascrizione)"
 
@@ -2341,7 +2327,7 @@ msgstr ""
 " uscirne. Anche ESC ne esce; nella modalità cinema, BACKSPACE cancella i "
 "dadi inseriti (:ref:`dettaglio <transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:461
+#: ../../source/raccourcis.rst:460
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2349,7 +2335,7 @@ msgstr ""
 "Un tiro che non consente alcuna mossa registra la danza da sé, senza un "
 "tasto in più."
 
-#: ../../source/raccourcis.rst:464
+#: ../../source/raccourcis.rst:463
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2368,7 +2354,7 @@ msgstr ""
 "tastiera che li colloca così. Senza video, questi tasti mantengono il "
 "loro significato abituale."
 
-#: ../../source/raccourcis.rst:472
+#: ../../source/raccourcis.rst:471
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2378,7 +2364,7 @@ msgstr ""
 " cinema, dice l'effetto di INVIO e delle cifre in quel momento. Nessun "
 "tasto è bloccato:"
 
-#: ../../source/raccourcis.rst:475
+#: ../../source/raccourcis.rst:474
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2392,7 +2378,7 @@ msgstr ""
 "successivo: la mossa migliore giocata costa i due dadi e nulla più, la "
 "sua convalida essendo portata dal primo tasto del turno seguente."
 
-#: ../../source/raccourcis.rst:480
+#: ../../source/raccourcis.rst:479
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2405,7 +2391,7 @@ msgstr ""
 "cursore che passa alla decisione successiva. Fine riporta "
 "all'Inserimento."
 
-#: ../../source/raccourcis.rst:485
+#: ../../source/raccourcis.rst:484
 msgid ""
 "Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
 " jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
@@ -2417,7 +2403,7 @@ msgstr ""
 "documento. *Canc*, *x*, *s*, *INVIO*, *j* e *k*, o un clic sull'analisi, "
 "la scelgono prima e agiscono solo dopo."
 
-#: ../../source/raccourcis.rst:489
+#: ../../source/raccourcis.rst:488
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2430,7 +2416,7 @@ msgstr ""
 "sostituisce, un inserimento apre una cella tra le sue due vicine, e il "
 "campo si legge dalla colonna. Nulla è registrato prima della convalida."
 
-#: ../../source/raccourcis.rst:494
+#: ../../source/raccourcis.rst:493
 msgid ""
 "Une insertion au milieu du document continue d'insérer : la validation "
 "ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
@@ -2442,7 +2428,7 @@ msgstr ""
 " volta invece di sovrascrivere quella dopo. La fine della partita o lo "
 "spostamento del cursore vi mette fine."
 
-#: ../../source/raccourcis.rst:499
+#: ../../source/raccourcis.rst:498
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2454,7 +2440,7 @@ msgstr ""
 "cursore» in fondo al documento. La frase si cancella da sola e rende il "
 "posto all'azione attesa."
 
-#: ../../source/raccourcis.rst:504
+#: ../../source/raccourcis.rst:503
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2475,7 +2461,7 @@ msgstr ""
 "arretrare il cursore dopo aver cambiato qualcosa registra la correzione "
 "strada facendo."
 
-#: ../../source/raccourcis.rst:512
+#: ../../source/raccourcis.rst:511
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2501,7 +2487,7 @@ msgstr ""
 " viene inserito per il campo a cui mancava. La pila di annullamento vive "
 "in memoria: va persa alla chiusura della bozza."
 
-#: ../../source/raccourcis.rst:523
+#: ../../source/raccourcis.rst:522
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2511,7 +2497,7 @@ msgstr ""
 "la trascrizione e la barra della bozza — è descritto in "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:530
+#: ../../source/raccourcis.rst:529
 msgid "Planche-contact"
 msgstr "Provino"
 
@@ -2559,7 +2545,7 @@ msgstr "Aprire la posizione sul tavoliere e chiudere il provino."
 msgid "Refermer la planche."
 msgstr "Chiudere il provino."
 
-#: ../../source/raccourcis.rst:547
+#: ../../source/raccourcis.rst:546
 msgid "Planche de vérification (import de document)"
 msgstr "Foglio di verifica (importazione di documento)"
 
@@ -2780,7 +2766,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Aprire l'aiuto su queste scorciatoie, sopra la procedura guidata."
 
-#: ../../source/raccourcis.rst:583
+#: ../../source/raccourcis.rst:582
 msgid "Panneau d'aide"
 msgstr "Pannello di aiuto"
 
@@ -3314,3 +3300,20 @@ msgstr "Chiudi la guida."
 
 #~ msgid "Annuler le dernier geste sur le brouillon."
 #~ msgstr "Annullare l'ultimo gesto sulla bozza."
+
+#~ msgid "g / MAJ-G (assistant de transcription)"
+#~ msgstr "g / MAIUSC-G (assistente di trascrizione)"
+
+#~ msgid ""
+#~ "Aller au marqueur suivant / précédent"
+#~ " de la ligne de temps sous la"
+#~ " vidéo, lecture ou pause conservée. "
+#~ "Expérimental, à cocher dans les "
+#~ "paramètres (:ref:`détail <transcription_vision>`)."
+#~ msgstr ""
+#~ "Andare al marcatore successivo / "
+#~ "precedente della linea del tempo sotto"
+#~ " il video, mantenendo riproduzione o "
+#~ "pausa. Sperimentale, da spuntare nelle "
+#~ "impostazioni (:ref:`dettaglio <transcription_vision>`)."
+

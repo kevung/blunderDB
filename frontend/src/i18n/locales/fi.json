@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Avaa kortti",
         "srsTitle": "Jaksotettu kertaus",
         "srsDefaultsHint": "Kaikkien pakkojen oletukset; pakka voi ohittaa jokaisen asetuksen.",
-        "engineNotice": "Grebe korvaa gammonNetin. Näyttö: {display}. Analyysi: {analysis}."
+        "engineNotice": "Grebe on nyt analyysimoottori. Näyttö: {display}. Analyysi: {analysis}."
     },
     "toolbar": {
         "importDocument": "Tuo asiakirja…",

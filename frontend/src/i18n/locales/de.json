@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Übersicht öffnen",
         "srsTitle": "Verteiltes Wiederholen",
         "srsDefaultsHint": "Standardwerte aller Stapel; ein Stapel kann jede Einstellung überschreiben.",
-        "engineNotice": "Grebe ersetzt gammonNet. Anzeige: {display}. Analyse: {analysis}."
+        "engineNotice": "Grebe ist jetzt die Analyse-Engine. Anzeige: {display}. Analyse: {analysis}."
     },
     "toolbar": {
         "importDocument": "Dokument importieren…",

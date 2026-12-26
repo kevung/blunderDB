@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Открыть справку",
         "srsTitle": "Интервальное повторение",
         "srsDefaultsHint": "Значения по умолчанию для всех колод; колода может переопределить каждую настройку.",
-        "engineNotice": "Grebe заменяет gammonNet. Показ: {display}. Анализ: {analysis}."
+        "engineNotice": "Движок анализа теперь Grebe. Показ: {display}. Анализ: {analysis}."
     },
     "toolbar": {
         "importDocument": "Импортировать документ…",

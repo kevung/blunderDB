@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Άνοιγμα καρτέλας",
         "srsTitle": "Επανάληψη σε διαστήματα",
         "srsDefaultsHint": "Προεπιλογές όλων των τραπουλών· μια τράπουλα μπορεί να αλλάξει κάθε ρύθμιση.",
-        "engineNotice": "Το Grebe αντικαθιστά το gammonNet. Εμφάνιση: {display}. Ανάλυση: {analysis}."
+        "engineNotice": "Το Grebe είναι πλέον η μηχανή ανάλυσης. Εμφάνιση: {display}. Ανάλυση: {analysis}."
     },
     "toolbar": {
         "importDocument": "Εισαγωγή εγγράφου…",

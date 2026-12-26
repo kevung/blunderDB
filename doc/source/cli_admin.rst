@@ -652,8 +652,8 @@ backgammon du joueur au trait sous l'adversaire et inversement ; les équités,
 elles, étaient justes. ``repair --xg-checker-sides`` retrouve ces analyses :
 une version d'XG (« eXtreme Gammon Version », qu'un import de match n'écrit
 pas), des coups d'XG avec leurs chances, et le joueur du haut au trait selon
-l'XGID collé. Un collage où le joueur du bas avait le trait, les coups de
-gammonNet ou d'un autre moteur n'entrent pas. Les coups d'XG d'une même
+l'XGID collé. Un collage où le joueur du bas avait le trait, les coups
+d'un autre moteur n'entrent pas. Les coups d'XG d'une même
 source sont jugés ensemble, contre leurs équités, par deux témoins qui doivent
 s'accorder : le niveau — chaque coup dont le signe est net place l'équité que
 donnent ses chances, gammons et backgammons compris, du même côté de zéro que

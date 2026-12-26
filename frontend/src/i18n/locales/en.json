@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Open the sheet",
         "srsTitle": "Spaced repetition",
         "srsDefaultsHint": "Defaults of every deck; a deck can override each setting.",
-        "engineNotice": "Grebe replaces gammonNet. Display: {display}. Analysis: {analysis}."
+        "engineNotice": "Grebe is now the analysis engine. Display: {display}. Analysis: {analysis}."
     },
     "toolbar": {
         "importDocument": "Import a document…",

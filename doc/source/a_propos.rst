@@ -75,14 +75,7 @@ et présent à la racine du `dépôt
 L'essentiel :
 
 * le moteur d'analyse est `Grebe <https://github.com/chalkstreamdev/grebe>`__
-  (BackgammonDB, licence MIT), porté en Go. Il reprend des parties de
-  *HedgeHog*, d'*Eran Lambooij* (MIT), et le réseau de neurones et la table de
-  sortie à une face de *PureTD*, d'*Alexander Strehl* (`alexstrehl/puretd
-  <https://github.com/alexstrehl/puretd>`__, MIT) ;
-
-* `gammonNet <https://github.com/kevung/gammonNet>`__ (MIT), bâti sur un autre
-  réseau d'*Alexander Strehl*, a écrit les analyses des versions précédentes,
-  et des parties du code de blunderDB en dérivent ;
+  (contributeurs de BackgammonDB, licence MIT), porté en Go ;
 
 * le moteur de tournoi **Nicomaque** est l'œuvre de *Nicolas Harmand*
   (`kevung/nicomaque

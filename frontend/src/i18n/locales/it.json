@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Apri la scheda",
         "srsTitle": "Ripasso dilazionato",
         "srsDefaultsHint": "Valori predefiniti di tutti i mazzi; un mazzo può sovrascrivere ogni impostazione.",
-        "engineNotice": "Grebe sostituisce gammonNet. Visualizzazione: {display}. Analisi: {analysis}."
+        "engineNotice": "Grebe è ora il motore di analisi. Visualizzazione: {display}. Analisi: {analysis}."
     },
     "toolbar": {
         "importDocument": "Importa un documento…",

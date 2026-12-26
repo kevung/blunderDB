@@ -154,7 +154,7 @@ gnubg, blunderDB compte les plis à partir de zéro, un de moins qu'XG : un 2-pl
 rollout **Rapide** départage deux choix qu'elle sépare de quelques centièmes, et
 **Standard** ceux que l'intervalle de confiance du premier laisse ensemble. Au
 videau, une différence de moins de 0,02 entre deux décisions reste indécise même
-après un rollout. Un rollout joué par gammonNet dans une version précédente reste
+après un rollout. Un rollout joué par le moteur d'une version précédente reste
 lisible à côté de ceux de Grebe : aucun ne remplace l'autre, et il n'est pas prolongé.
 
 Une base ouverte **en lecture seule**, parce qu'une autre instance de

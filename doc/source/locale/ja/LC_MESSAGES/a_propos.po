@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:20+0100\n"
+"POT-Creation-Date: 2026-12-26 12:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -164,28 +164,13 @@ msgstr ""
 #: ../../source/a_propos.rst:77
 msgid ""
 "le moteur d'analyse est `Grebe "
-"<https://github.com/chalkstreamdev/grebe>`__ (BackgammonDB, licence MIT),"
-" porté en Go. Il reprend des parties de *HedgeHog*, d'*Eran Lambooij* "
-"(MIT), et le réseau de neurones et la table de sortie à une face de "
-"*PureTD*, d'*Alexander Strehl* (`alexstrehl/puretd "
-"<https://github.com/alexstrehl/puretd>`__, MIT) ;"
+"<https://github.com/chalkstreamdev/grebe>`__ (contributeurs de "
+"BackgammonDB, licence MIT), porté en Go ;"
 msgstr ""
 "解析エンジンは `Grebe <https://github.com/chalkstreamdev/grebe>`__\\ "
-"（BackgammonDB、MIT ライセンス）を Go に移植したものです。*Eran Lambooij* の *HedgeHog*\\ "
-"（MIT）の一部と、*Alexander Strehl* の *PureTD*\\ （`alexstrehl/puretd "
-"<https://github.com/alexstrehl/puretd>`__、MIT）のニューラルネットワークおよび片面出力テーブルを取り入れています；"
+"（BackgammonDB の貢献者、MIT ライセンス）を Go に移植したものです；"
 
-#: ../../source/a_propos.rst:83
-msgid ""
-"`gammonNet <https://github.com/kevung/gammonNet>`__ (MIT), bâti sur un "
-"autre réseau d'*Alexander Strehl*, a écrit les analyses des versions "
-"précédentes, et des parties du code de blunderDB en dérivent ;"
-msgstr ""
-"`gammonNet <https://github.com/kevung/gammonNet>`__\\ （MIT）は *Alexander "
-"Strehl* の別のネットワークを基に作られ、以前のバージョンの解析を書き込みました。blunderDB "
-"のコードの一部もそこから派生しています；"
-
-#: ../../source/a_propos.rst:87
+#: ../../source/a_propos.rst:80
 msgid ""
 "le moteur de tournoi **Nicomaque** est l'œuvre de *Nicolas Harmand* "
 "(`kevung/nicomaque <https://github.com/kevung/nicomaque>`__) : il tient "
@@ -199,7 +184,7 @@ msgstr ""
 "から進行する大会の形式、組み合わせ、トーナメント表、順位を担います。`ドキュメント "
 "<https://kevung.github.io/nicomaque/>`__ はフランス語と英語でオンライン公開されています。"
 
-#: ../../source/a_propos.rst:94
+#: ../../source/a_propos.rst:87
 msgid ""
 "la table d'équité de match Kazaross-XG2 est l'œuvre de *Neil Kazaross*, "
 "comme les nombres de Neil, son raccourci de tête, publiés par *Kit "
@@ -212,7 +197,7 @@ msgstr ""
 "<https://bkgm.com/articles/GOL/demo/equity.htm>`__ (GammOnLine、1999 年) "
 "で公開し、\\ `pion.ch <https://pion.ch/backgammon/mem-met.php>`__\\ が要約しています。"
 
-#: ../../source/a_propos.rst:100
+#: ../../source/a_propos.rst:93
 msgid ""
 "les tables de take points et de valeurs de gammon sont tirées de *The "
 "Theory of Backgammon* de *Dirk Schiemann* ;"
@@ -220,7 +205,7 @@ msgstr ""
 "テイクポイントとギャモン値の表は *Dirk Schiemann* の著書 *The Theory of Backgammon* "
 "から引用しています。"
 
-#: ../../source/a_propos.rst:103
+#: ../../source/a_propos.rst:96
 msgid ""
 "les tables de bearoff unilatérale (6 points, 15 pions, pour l'EPC) et "
 "bilatérale (6 points, 6 pions, pour les verdicts de videau en course) "
@@ -235,7 +220,7 @@ msgstr ""
 "``makebearoff`` ツールを移植して blunderDB 自身が計算します。結果は gnubg "
 "が生成するものとバイト単位で同一であり、その SHA-256 の指紋が基準となります。GNUbg は GPL ライセンスのフリーソフトウェアです。"
 
-#: ../../source/a_propos.rst:110
+#: ../../source/a_propos.rst:103
 msgid ""
 "les fichiers de match sont lus par `xgparser "
 "<https://github.com/kevung/xgparser>`__, `gnubgparser "
@@ -248,7 +233,7 @@ msgstr ""
 "<https://github.com/kevung/bgfparser>`__\\ 、\\ `ogxmparser "
 "<https://github.com/kevung/ogxmparser>`__\\ （MIT）で読み込まれます。"
 
-#: ../../source/a_propos.rst:116
+#: ../../source/a_propos.rst:109
 msgid ""
 "côté Go : `modernc.org/sqlite <https://gitlab.com/cznic/sqlite>`__ "
 "(BSD-3-Clause), `pgx <https://github.com/jackc/pgx>`__, `Wails "
@@ -260,7 +245,7 @@ msgstr ""
 "<https://wails.io>`__、\\ `go-fsrs <https://github.com/open-spaced-"
 "repetition/go-fsrs>`__\\ （MIT）。"
 
-#: ../../source/a_propos.rst:121
+#: ../../source/a_propos.rst:114
 msgid ""
 "côté interface : `Svelte <https://svelte.dev>`__, `two.js "
 "<https://two.js.org>`__ et `Chart.js <https://www.chartjs.org>`__ (MIT) ;"
@@ -269,7 +254,7 @@ msgstr ""
 "<https://two.js.org>`__\\ 、\\ `Chart.js <https://www.chartjs.org>`__\\ "
 "（MIT）。"
 
-#: ../../source/a_propos.rst:124
+#: ../../source/a_propos.rst:117
 msgid ""
 "les polices `Nunito <https://github.com/googlefonts/nunito>`__ et `Noto "
 "Sans JP <https://fonts.google.com/noto/specimen/Noto+Sans+JP>`__ (SIL "
@@ -301,3 +286,34 @@ msgstr ""
 #~ "<https://github.com/alexstrehl/puretd>`__、MIT "
 #~ "ライセンス）。それを取り巻く探索、キューブモデル、マッチエクイティテーブルは `gammonNet "
 #~ "<https://github.com/kevung/gammonNet>`__ 独自の構成です（MIT）。"
+
+#~ msgid ""
+#~ "le moteur d'analyse est `Grebe "
+#~ "<https://github.com/chalkstreamdev/grebe>`__ (BackgammonDB, "
+#~ "licence MIT), porté en Go. Il "
+#~ "reprend des parties de *HedgeHog*, "
+#~ "d'*Eran Lambooij* (MIT), et le réseau"
+#~ " de neurones et la table de "
+#~ "sortie à une face de *PureTD*, "
+#~ "d'*Alexander Strehl* (`alexstrehl/puretd "
+#~ "<https://github.com/alexstrehl/puretd>`__, MIT) ;"
+#~ msgstr ""
+#~ "解析エンジンは `Grebe "
+#~ "<https://github.com/chalkstreamdev/grebe>`__\\ （BackgammonDB、MIT"
+#~ " ライセンス）を Go に移植したものです。*Eran Lambooij* の "
+#~ "*HedgeHog*\\ （MIT）の一部と、*Alexander Strehl* の "
+#~ "*PureTD*\\ （`alexstrehl/puretd "
+#~ "<https://github.com/alexstrehl/puretd>`__、MIT）のニューラルネットワークおよび片面出力テーブルを取り入れています；"
+
+#~ msgid ""
+#~ "`gammonNet <https://github.com/kevung/gammonNet>`__ (MIT),"
+#~ " bâti sur un autre réseau "
+#~ "d'*Alexander Strehl*, a écrit les "
+#~ "analyses des versions précédentes, et "
+#~ "des parties du code de blunderDB "
+#~ "en dérivent ;"
+#~ msgstr ""
+#~ "`gammonNet <https://github.com/kevung/gammonNet>`__\\ "
+#~ "（MIT）は *Alexander Strehl* "
+#~ "の別のネットワークを基に作られ、以前のバージョンの解析を書き込みました。blunderDB "
+#~ "のコードの一部もそこから派生しています；"

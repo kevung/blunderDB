@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Ouvrir la fiche",
         "srsTitle": "Révision espacée",
         "srsDefaultsHint": "Défauts de tous les paquets ; un paquet peut surcharger chaque réglage.",
-        "engineNotice": "Grebe remplace gammonNet. Affichage : {display}. Analyse : {analysis}."
+        "engineNotice": "Grebe est désormais le moteur d'analyse. Affichage : {display}. Analyse : {analysis}."
     },
     "toolbar": {
         "importDocument": "Importer un document…",

@@ -195,7 +195,7 @@
         "arkidOpenSheet": "Abrir la ficha",
         "srsTitle": "Repaso espaciado",
         "srsDefaultsHint": "Valores por defecto de todos los mazos; un mazo puede sobrescribir cada ajuste.",
-        "engineNotice": "Grebe sustituye a gammonNet. Visualización: {display}. Análisis: {analysis}."
+        "engineNotice": "Grebe es ahora el motor de análisis. Visualización: {display}. Análisis: {analysis}."
     },
     "toolbar": {
         "importDocument": "Importar un documento…",

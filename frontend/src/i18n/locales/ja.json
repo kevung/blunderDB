@@ -195,7 +195,7 @@
         "arkidOpenSheet": "解説を開く",
         "srsTitle": "間隔反復",
         "srsDefaultsHint": "全デッキの既定値。デッキごとに各設定を上書きできます。",
-        "engineNotice": "Grebe が gammonNet に代わりました。表示: {display}。解析: {analysis}。"
+        "engineNotice": "解析エンジンは Grebe になりました。表示: {display}。解析: {analysis}。"
     },
     "toolbar": {
         "importDocument": "文書を読み込む…",

@@ -1016,9 +1016,9 @@ défaut) règle le classement des coups candidats pendant la saisie d'un match :
 elle seule s'y applique, et l'analyse du match enregistré garde le moteur
 d'analyse.
 
-**Analyses de gammonNet.** Les versions précédentes de blunderDB analysaient
-avec gammonNet. Ses analyses et ses rollouts restent dans la bibliothèque,
-sous son nom, lisibles et comptés dans les statistiques ; gammonNet n'en fait
+**Analyses des versions précédentes.** Les versions précédentes de blunderDB analysaient
+avec un autre moteur. Ses analyses et ses rollouts restent dans la bibliothèque,
+sous son nom, lisibles et comptés dans les statistiques ; il n'en fait
 plus de nouveaux. Un réglage qui le choisissait devient Grebe : 0 et 1-ply
 donnent 1-ply, une profondeur plus grande 2-ply, ce qu'un message annonce une
 fois. Rien n'est réanalysé de soi-même : *Aussi celles d'une autre source*
@@ -1028,7 +1028,7 @@ Tant qu'aucun choix n'est fait, **Grebe 1-ply** affiche et **Grebe 2-ply** analy
 L'onglet propose aussi le **nombre de coups
 candidats affichés** (par défaut 10), ainsi qu'une case **analyser
 automatiquement après import** qui, une fois activée, vérifie après chaque
-import s'il reste des positions **sans aucune analyse** (ni Grebe, ni gammonNet, ni XG,
+import s'il reste des positions **sans aucune analyse** (ni Grebe, ni le moteur des versions précédentes, ni XG,
 ni GNUbg, ni BGBlitz — la règle est « une évaluation ne comble qu'un trou »,
 jamais un remplacement) et, le cas échéant, lance en tâche de fond une analyse
 par le moteur d'analyse configuré. La ligne **Positions sans
@@ -1037,8 +1037,8 @@ utile pour une bibliothèque constituée avant l'existence de cette
 fonctionnalité.
 
 Une prise ou un refus est évalué sur la décision du doubleur,
-avant le double. Un verdict de gammonNet écrit sur une telle réponse par une
-version antérieure de blunderDB jugeait le redouble du receveur : il est
+avant le double. Un verdict que le moteur d'une version
+antérieure de blunderDB avait écrit sur une telle réponse jugeait le redouble du receveur : il est
 supprimé à l'ouverture de la bibliothèque, ou à l'import d'une base qui le
 porte. La prise ou le refus redevient une position sans analyse, absente des
 statistiques jusqu'à ce que la ligne *Positions sans analyse* de l'onglet
@@ -1050,7 +1050,7 @@ l'analyse stockée a été écrite par une version de ce moteur plus ancienne qu
 celle en cours d'exécution, ou à un autre niveau que celui configuré
 ci-dessus, y est signalée comme périmée et réévaluée. Une position
 portant en plus une analyse XG, GNUbg ou BGBlitz n'est jamais touchée par ce
-lot, et une analyse de gammonNet n'est jamais périmée — la protection
+lot, et une analyse du moteur des versions précédentes n'est jamais périmée — la protection
 d'`ADR-0013 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md>`__
 reste inconditionnelle. Le compte des positions périmées lit chaque analyse
 de Grebe dans la base : il attend le bouton **Compter**. Le lot recalcule sa
@@ -1091,12 +1091,12 @@ et, en mode MATCH, *Analyser le match…* ; la commande ``analyze`` fait de mêm
 La fenêtre propose les deux niveaux de Grebe et, sous **Rollout**, les rollouts *Rapide* et *Standard*. Elle reprend le
 dernier niveau choisi pour les lots, et en changer le
 change pour tous. Elle vise les positions sans aucune analyse ; *Aussi celles d'une autre source*
-ajoute celles que XG, GNUbg, BGBlitz ou gammonNet ont analysées et que
+ajoute celles que XG, GNUbg, BGBlitz ou le moteur des versions précédentes ont analysées et que
 Grebe n'a pas. À côté de XG, GNUbg ou BGBlitz, son analyse s'ajoute à la leur, qui reste celle des statistiques. Quand la leur n'avait pas
 listé le coup joué, l'analyse ajoutée le note, et la décision entre dans le PR. Une position
 dont l'analyse mêle plusieurs moteurs sans dire ce que chacun a dit reste telle quelle,
-comptée dans les refusées (*Sources mêlées*). Devant une analyse de gammonNet, Grebe passe en premier : les
-statistiques lisent la sienne, et celle de gammonNet reste à côté. Ce remplacement en tête ne se fait
+comptée dans les refusées (*Sources mêlées*). Devant une analyse du moteur des versions précédentes, Grebe passe en premier : les
+statistiques lisent la sienne, et l'ancienne reste à côté. Ce remplacement en tête ne se fait
 jamais de soi-même, seulement par cette case. Les deux
 nombres s'affichent, et chacun ouvre ses positions ; quand tout porte déjà une analyse, la case est
 cochée d'avance. Entrée lance l'analyse. La durée
@@ -1134,7 +1134,7 @@ tables explicites sont lues (pas les tables paramétriques ``zadeh`` ou
 ``mec``) ; au-delà de la longueur d'une table importée, la table intégrée
 prend le relais. Une table s'identifie par ses valeurs, non par son nom :
 importer le ``Kazaross-XG2.xml`` de GNUbg n'ajoute rien, c'est la table
-intégrée. Chaque analyse de gammonNet garde la table avec
+intégrée. Chaque analyse du moteur des versions précédentes garde la table avec
 laquelle elle a été calculée ; celles de Grebe et les analyses importées (XG, GNUbg, BGBlitz) sont
 réputées calculées avec Kazaross-XG2. Une analyse à un score de match
 calculée avec une autre table que la table courante est marquée
@@ -1149,14 +1149,14 @@ Kazaross-XG2, et ses analyses à un score de match sont donc marquées **MET dif
 statistiques écartent ces positions, et le match entier avec elles. Le panneau Eval porte alors le badge
 **table intégrée**, et la fin d'un lot en donne le nombre. Pour les compter,
 choisir Kazaross-XG2 dans la liste, puis relancer l'analyse avec *Aussi celles
-d'une autre source* : Grebe reprend aussi les positions que gammonNet avait
-analysées avec l'ancienne table. En ligne de commande, ``blunderdb met --use 0``
+d'une autre source* : Grebe reprend aussi les positions que le moteur des versions
+précédentes avait analysées avec l'ancienne table. En ligne de commande, ``blunderdb met --use 0``
 puis ``blunderdb analyze --others`` font de même.
 
 Une table voyage
 avec les analyses qui la citent : l'export d'une base l'emporte, et l'import
 d'une base l'ajoute à la base qui reçoit, sans doublon (une table déjà présente
-est reconnue à ses valeurs) et sans la rendre courante. Une analyse de gammonNet
+est reconnue à ses valeurs) et sans la rendre courante. Une analyse du moteur des versions précédentes
 remplacée par celle d'un autre moteur (XG, GNUbg) redevient réputée calculée
 avec Kazaross-XG2.
 

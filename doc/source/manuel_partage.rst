@@ -66,7 +66,7 @@ ne remplace pas ce qui est déjà là.
 
 * **Une équité sans videau fausse se corrige.** Avant le schéma 2.69.0, celle du
   double pouvait recopier celle sans double, une réponse à un double importée
-  d'XG montrait celle du doubleur, et gammonNet et Grebe les laissaient à zéro.
+  d'XG montrait celle du doubleur, et le moteur de blunderDB les laissait à zéro.
   L'ouverture de la base les recalcule depuis les chances enregistrées. Pour
   une analyse BGBlitz d'un match, réimporter le fichier ``.bgf`` ; pour l'équité
   du double exacte d'XG, qui l'évalue à part, réimporter le fichier ``.xg``.

@@ -2472,8 +2472,8 @@ Grebe analyses, at --level 1-ply (Quick) or 2-ply (Smart), deeper,
 slower and the default; --ply 1 or 2 says the same. Both levels go to 2
 plies in a race and for the cube. It values a match score with
 Kazaross-XG2, whatever table is current, and says how many positions
-that concerns; it declines a match all but decided. gammonNet makes no
-analysis any more: those it wrote stay, and Grebe takes the first place
+that concerns; it declines a match all but decided. The analyses
+of the engine of earlier versions stay, and Grebe takes the first place
 over them when --others analyses their positions.
 
 --match, --tournament, --position or --query, one of them, restricts
@@ -2487,7 +2487,7 @@ the correction created.
 
 --others adds the positions another source analysed and the engine
 did not. The engine's analysis is stored beside the other, which stays
-and keeps scoring the plays unless it is gammonNet's.
+and keeps scoring the plays unless it is the earlier engine's.
 
 --stale switches to the other sweep: every position whose stored
 analysis by the chosen engine (never an XG/GNUbg/BGBlitz one —
@@ -5341,7 +5341,7 @@ concluded. With --store, a finished rollout is written on the position as a
 second analysis with its own settings, beside the imported or evaluated one;
 an interrupted rollout is never stored. Of two rollouts with the same
 settings, the one with more games is kept (a tie keeps the newer). Those
-gammonNet once played are listed as they were stored, and never played on.
+of the engine of earlier versions are listed as stored, and never played on.
 
 Options:
   -candidates int

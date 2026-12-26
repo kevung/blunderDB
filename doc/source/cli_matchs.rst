@@ -401,7 +401,7 @@ durées des coups d'un Duel joué ainsi sont inconnues, jamais nulles.
   deux Bots est refusée, car elle ne finirait jamais, sauf en une seule partie.
 * ``show`` — Score, ce que le Duel attend et, pour un coup, les jeux légaux. Le
   germe des dés n'est jamais affiché avant la fin : l'empreinte le représente.
-* ``list`` — Les Duels en suspens. Un Duel commencé contre gammonNet se poursuit
+* ``list`` — Les Duels en suspens. Un Duel commencé contre l'ancien moteur se poursuit
   avec Grebe à la même profondeur ; une fois que Grebe y a joué, une version
   antérieure de blunderDB ne l'ouvre plus.
 * ``roll``, ``move``, ``double``, ``take``, ``pass``, ``resign`` — Une Action du

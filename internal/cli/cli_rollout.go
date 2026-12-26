@@ -63,7 +63,7 @@ func (cli *CLI) runRollout(args []string) error {
 		fmt.Fprintln(cli.stdout(), "second analysis with its own settings, beside the imported or evaluated one;")
 		fmt.Fprintln(cli.stdout(), "an interrupted rollout is never stored. Of two rollouts with the same")
 		fmt.Fprintln(cli.stdout(), "settings, the one with more games is kept (a tie keeps the newer). Those")
-		fmt.Fprintln(cli.stdout(), "gammonNet once played are listed as they were stored, and never played on.")
+		fmt.Fprintln(cli.stdout(), "of the engine of earlier versions are listed as stored, and never played on.")
 		fmt.Fprintln(cli.stdout())
 		fmt.Fprintln(cli.stdout(), "Options:")
 		cmd.PrintDefaults()
