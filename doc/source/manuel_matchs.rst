@@ -1077,11 +1077,31 @@ vérifier**, et aucune proposition n'est annoncée sûre. Rien ne quitte le post
 .. _transcription_vision:
 
 **Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la vidéo, met la lecture en
-pause et demande neuf clics dans l'image : les coins des deux tables, en faisant le tour du plateau
-dans la numérotation du joueur du bas (points 1, 6, 7, 12, 13, 18, 19 puis 24), puis un pion du
-joueur 1 posé sur une flèche. Une marge entoure alors l'image : un coin hors du cadre s'y clique.
-Les calibrations sont nommées et retenues pour ce brouillon, et le bouton ◌ dessine des pions
-fantômes pour vérifier le calage.
+pause et demande neuf clics dans l'image. Les contrôles du lecteur s'effacent pendant ce temps ; avant
+le premier clic, le curseur de la barre choisit l'image. Un schéma du plateau, à côté de la loupe,
+montre le coin attendu.
+
+.. figure:: img/calibration_schema.png
+   :width: 70%
+   :alt: Calibration en cours : le schéma montre le coin attendu
+
+   Points 1 et 6 cliqués, coin du point 7 attendu.
+
+Les huit premiers clics sont les coins des deux tables, dans la numérotation du joueur du bas : 1, 6,
+7 et 12 le long du bord du bas, puis 13, 18, 19 et 24 le long du bord du haut, en sens inverse. Un coin
+se clique là où la surface de jeu touche la bande, à la base de la flèche, et non sur le bord extérieur
+du coffret. Les coins 6 et 7 sont de part et d'autre de la barre, comme 18 et 19. En position de départ,
+le point 1 est le coin du bas du côté des paires de pions isolées ; le bouton ⇄ retourne le schéma si le
+jan est à gauche.
+
+Le neuvième clic désigne un pion du joueur 1 posé sur une flèche, n'importe lequel : l'assistant lit sa
+couleur dans la vidéo.
+
+Une marge entoure l'image : un coin hors du cadre s'y clique. Les points cliqués sont numérotés et reliés
+dans l'ordre ; *↶* défait le dernier, y compris après un échec, où les numéros montrent le coin mal
+placé. À la fin, des pions fantômes en position de départ s'affichent jusqu'à la lecture : le calage est
+bon s'ils tombent sur les flèches, contre la bande. Le bouton ◌ les remontre. Les calibrations sont
+nommées et retenues pour ce brouillon.
 
 **Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau l'allume ou l'éteint à tout
 moment ; éteint, il ne propose rien. Allumé sur une vidéo calibrée, il lit la vidéo une fois en

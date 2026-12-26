@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:33+0100\n"
+"POT-Creation-Date: 2026-12-26 17:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -1194,7 +1194,7 @@ msgstr ""
 "остаются возможными, но любые изменения отключены, а в строке заголовка "
 "отображается «[только чтение]»."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1182
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1202
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Смотрите :ref:`raccourcis` для доступных горячих клавиш."
 
@@ -2506,24 +2506,71 @@ msgstr ""
 #: ../../source/manuel_matchs.rst:1079
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
-"vidéo, met la lecture en pause et demande neuf clics dans l'image : les "
-"coins des deux tables, en faisant le tour du plateau dans la numérotation"
-" du joueur du bas (points 1, 6, 7, 12, 13, 18, 19 puis 24), puis un pion "
-"du joueur 1 posé sur une flèche. Une marge entoure alors l'image : un "
-"coin hors du cadre s'y clique. Les calibrations sont nommées et retenues "
-"pour ce brouillon, et le bouton ◌ dessine des pions fantômes pour "
-"vérifier le calage."
+"vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
+"contrôles du lecteur s'effacent pendant ce temps ; avant le premier clic,"
+" le curseur de la barre choisit l'image. Un schéma du plateau, à côté de "
+"la loupe, montre le coin attendu."
 msgstr ""
 "**Калибровка доски.** Кнопка ⌖ панели калибровки в видео ставит "
-"воспроизведение на паузу и просит девять щелчков по изображению: углы "
-"двух половин доски в порядке обхода доски в нумерации нижнего игрока "
-"(пункты 1, 6, 7, 12, 13, 18, 19, затем 24), потом шашка игрока 1, стоящая"
-" на стрелке. Вокруг изображения тогда появляется поле: угол за пределами "
-"кадра щёлкается там. Калибровки получают имя и запоминаются для этого "
-"черновика, а кнопка ◌ рисует призрачные шашки, чтобы проверить "
-"совмещение."
+"воспроизведение на паузу и просит девять щелчков по изображению. Элементы"
+" управления плеера на это время исчезают; до первого щелчка кадр "
+"выбирается ползунком панели. Схема доски рядом с лупой показывает "
+"ожидаемый угол."
 
-#: ../../source/manuel_matchs.rst:1086
+#: ../../source/manuel_matchs.rst:1084
+msgid "Calibration en cours : le schéma montre le coin attendu"
+msgstr "Идёт калибровка: схема показывает ожидаемый угол"
+
+#: ../../source/manuel_matchs.rst:1088
+msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
+msgstr "Пункты 1 и 6 отмечены, ожидается угол пункта 7."
+
+#: ../../source/manuel_matchs.rst:1090
+msgid ""
+"Les huit premiers clics sont les coins des deux tables, dans la "
+"numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
+"puis 13, 18, 19 et 24 le long du bord du haut, en sens inverse. Un coin "
+"se clique là où la surface de jeu touche la bande, à la base de la "
+"flèche, et non sur le bord extérieur du coffret. Les coins 6 et 7 sont de"
+" part et d'autre de la barre, comme 18 et 19. En position de départ, le "
+"point 1 est le coin du bas du côté des paires de pions isolées ; le "
+"bouton ⇄ retourne le schéma si le jan est à gauche."
+msgstr ""
+"Первые восемь щелчков — углы двух половин доски в нумерации нижнего "
+"игрока: 1, 6, 7 и 12 вдоль нижнего края, затем 13, 18, 19 и 24 вдоль "
+"верхнего края, в обратном направлении. Щёлкать нужно там, где игровая "
+"поверхность примыкает к борту, у основания пункта, а не по внешнему краю "
+"кейса. Углы 6 и 7 находятся по обе стороны бара, как и 18 и 19. В "
+"начальной позиции пункт 1 — нижний угол со стороны отдельно стоящих пар "
+"шашек; кнопка ⇄ отражает схему, если дом слева."
+
+#: ../../source/manuel_matchs.rst:1097
+msgid ""
+"Le neuvième clic désigne un pion du joueur 1 posé sur une flèche, "
+"n'importe lequel : l'assistant lit sa couleur dans la vidéo."
+msgstr ""
+"Девятый щелчок указывает любую шашку игрока 1, стоящую на пункте: "
+"помощник считывает её цвет в видео."
+
+#: ../../source/manuel_matchs.rst:1100
+msgid ""
+"Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
+"cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
+"compris après un échec, où les numéros montrent le coin mal placé. À la "
+"fin, des pions fantômes en position de départ s'affichent jusqu'à la "
+"lecture : le calage est bon s'ils tombent sur les flèches, contre la "
+"bande. Le bouton ◌ les remontre. Les calibrations sont nommées et "
+"retenues pour ce brouillon."
+msgstr ""
+"Изображение окружено полем: угол за пределами кадра отмечается там. "
+"Отмеченные точки пронумерованы и соединены по порядку; *↶* отменяет "
+"последнюю, в том числе после неудачи, когда номера показывают неверно "
+"поставленный угол. В конце призрачные шашки в начальной позиции остаются "
+"на экране до воспроизведения: совмещение верно, если они попадают на "
+"пункты, вплотную к борту. Кнопка ◌ показывает их снова. Калибровки "
+"получают имя и сохраняются для этого черновика."
+
+#: ../../source/manuel_matchs.rst:1106
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Allumé "
@@ -2549,7 +2596,7 @@ msgstr ""
 "останавливают чтение; введённые действия и уже размещённые предложения "
 "остаются в черновике."
 
-#: ../../source/manuel_matchs.rst:1095
+#: ../../source/manuel_matchs.rst:1115
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2579,7 +2626,7 @@ msgstr ""
 "предложений не просмотрено, но не запрещает завершение: они входят в матч"
 " как есть."
 
-#: ../../source/manuel_matchs.rst:1106
+#: ../../source/manuel_matchs.rst:1126
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2597,7 +2644,7 @@ msgstr ""
 "*Бросок без метки* обозначает бросок, введённый вне видео: с курсором на "
 "этом броске *SHIFT-V* задаёт ему момент."
 
-#: ../../source/manuel_matchs.rst:1112
+#: ../../source/manuel_matchs.rst:1132
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2615,7 +2662,7 @@ msgstr ""
 "любой выбор строки являются вводом пользователя и всегда имеют приоритет."
 " Последний ход партии подтверждается клавишей *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1118
+#: ../../source/manuel_matchs.rst:1138
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2631,7 +2678,7 @@ msgstr ""
 " с выбранным ходом и увиденным ходом; щелчок по числу *a priori* "
 "ограничивает *u* и *SHIFT-U* этими ходами."
 
-#: ../../source/manuel_matchs.rst:1124
+#: ../../source/manuel_matchs.rst:1144
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2658,7 +2705,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (последний пакет берётся из RPM "
 "Fusion) — см. :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1136
+#: ../../source/manuel_matchs.rst:1156
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2675,7 +2722,7 @@ msgstr ""
 "плеер, приводит команду установки для дистрибутива (Arch, Debian и "
 "производные, Fedora) и предлагает открыть видео во внешнем плеере."
 
-#: ../../source/manuel_matchs.rst:1143
+#: ../../source/manuel_matchs.rst:1163
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2689,7 +2736,7 @@ msgstr ""
 " паузы, как и прежде. После трёх безрезультатных перезагрузок панель "
 "сообщает об этом и предлагает повторить попытку."
 
-#: ../../source/manuel_matchs.rst:1148
+#: ../../source/manuel_matchs.rst:1168
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2720,7 +2767,7 @@ msgstr ""
 "видео матча или транскрипции. Оригинал не изменяется и не удаляется, а "
 "уже имеющаяся исправная копия используется без нового восстановления."
 
-#: ../../source/manuel_matchs.rst:1159
+#: ../../source/manuel_matchs.rst:1179
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2730,7 +2777,7 @@ msgstr ""
 "дефектных перемотках с причиной и командой, которая чинит файл, готовой к"
 " копированию:"
 
-#: ../../source/manuel_matchs.rst:1166
+#: ../../source/manuel_matchs.rst:1186
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2741,7 +2788,7 @@ msgstr ""
 "матчу или транскрипции. Панель предлагает ту же команду, когда сдаётся "
 "после трёх перезагрузок на ``.webm`` или ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1170
+#: ../../source/manuel_matchs.rst:1190
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2759,7 +2806,7 @@ msgstr ""
 "тогда использует другой установленный декодер H.264 (например, "
 "``openh264dec`` или аппаратный декодер):"
 
-#: ../../source/manuel_matchs.rst:1180
+#: ../../source/manuel_matchs.rst:1200
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."
@@ -2936,3 +2983,36 @@ msgstr ""
 #~ "секунд сообщает о наложении, изменившемся "
 #~ "без действия: его область нужно "
 #~ "перерисовать."
+
+#~ msgid ""
+#~ "**Calibrer le plateau.** Le bouton ⌖ "
+#~ "de la barre de calibration, dans "
+#~ "la vidéo, met la lecture en pause"
+#~ " et demande neuf clics dans l'image"
+#~ " : les coins des deux tables, "
+#~ "en faisant le tour du plateau dans"
+#~ " la numérotation du joueur du bas "
+#~ "(points 1, 6, 7, 12, 13, 18, "
+#~ "19 puis 24), puis un pion du "
+#~ "joueur 1 posé sur une flèche. Une"
+#~ " marge entoure alors l'image : un "
+#~ "coin hors du cadre s'y clique. Les"
+#~ " calibrations sont nommées et retenues "
+#~ "pour ce brouillon, et le bouton ◌"
+#~ " dessine des pions fantômes pour "
+#~ "vérifier le calage."
+#~ msgstr ""
+#~ "**Калибровка доски.** Кнопка ⌖ панели "
+#~ "калибровки в видео ставит воспроизведение "
+#~ "на паузу и просит девять щелчков "
+#~ "по изображению: углы двух половин доски"
+#~ " в порядке обхода доски в нумерации"
+#~ " нижнего игрока (пункты 1, 6, 7, "
+#~ "12, 13, 18, 19, затем 24), потом"
+#~ " шашка игрока 1, стоящая на стрелке."
+#~ " Вокруг изображения тогда появляется поле:"
+#~ " угол за пределами кадра щёлкается "
+#~ "там. Калибровки получают имя и "
+#~ "запоминаются для этого черновика, а "
+#~ "кнопка ◌ рисует призрачные шашки, чтобы"
+#~ " проверить совмещение."

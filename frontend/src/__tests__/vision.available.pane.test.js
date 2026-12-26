@@ -67,4 +67,27 @@ describe('the player', () => {
         await vi.waitFor(() => expect(screen.queryByTestId('video-calibration')).not.toBeNull());
         await vi.waitFor(() => expect(seen).toHaveBeenCalledWith(expect.objectContaining({ name: 'a' })));
     });
+
+    /** @type {[string, (view: any) => any][]} */
+    const ENDS = [
+        ['cancelled', () => fireEvent.click(screen.getByTestId('calibration-cancel'))],
+        ['by Escape', () => fireEvent.keyDown(window, { key: 'Escape' })],
+        ['by another draft', (view) => view.rerender({ calibrationKey: KEY + 1 })],
+        ['by another video', (view) => view.rerender({ source: '/v/b.mp4' })],
+        ['with the assistant switched off', () => setAssistAvailable(false)]
+    ];
+    test.each(ENDS)('its controls leave the picture during a capture and come back once it ends %s', async (_how, end) => {
+        setAssistAvailable(true);
+        const view = render(VideoPane, { props: { source: '/v/a.mp4', calibrationKey: KEY } });
+        const media = () => /** @type {HTMLVideoElement} */ (view.container.querySelector('video'));
+        await vi.waitFor(() => expect(media()?.getAttribute('src')).toBeTruthy());
+        await fireEvent(media(), new Event('loadedmetadata'));
+        await vi.waitFor(() => expect(screen.queryByTestId('calibration-start')).not.toBeNull());
+        expect(media().hasAttribute('controls')).toBe(true);
+        await fireEvent.click(screen.getByTestId('calibration-start'));
+        expect(media().hasAttribute('controls')).toBe(false);
+        await end(view);
+        await vi.waitFor(() => expect(media()?.hasAttribute('controls')).toBe(true));
+        expect(screen.queryByTestId('calibration-capture')).toBeNull();
+    });
 });

@@ -12,6 +12,7 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { loadCalibrations, saveCalibrations, pictureRect, pointerToPicture, freeName, overlayInFrame, calibrateTables } from '../services/videoCalibration.js';
 import { tick } from 'svelte';
 import { calibrateBoard } from '../vision/geometry/index.js';
+import { SCHEMA, clickedHomeOnRight, placeSchema, schemaScale } from '../services/calibrationSchema.js';
 import { closeOnEscape } from '../services/escapeService.js';
 import VideoCalibration from '../components/VideoCalibration.svelte';
 
@@ -104,10 +105,10 @@ describe('VideoCalibration', () => {
         await click(r.getByTestId('calibration-capture'), onCapture(CHECKER));
 
         expect(r.getByTestId('video-calibration').dataset.state).toBe('ready');
-        // the picture stays clear until the ghosts are asked for: the opening position, 15 checkers a side
-        expect(r.queryAllByTestId('calibration-ghost')).toHaveLength(0);
-        await fireEvent.click(r.getByTestId('calibration-ghosts'));
+        // the fit is judged at once on the ghosts: the opening position, 15 checkers a side
         expect(r.getAllByTestId('calibration-ghost')).toHaveLength(30);
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
+        expect(r.queryAllByTestId('calibration-ghost')).toHaveLength(0);
         const saved = loadCalibrations(7);
         expect(saved.items).toHaveLength(1);
         expect(saved.items[0].modelToImage).toHaveLength(9);
@@ -138,6 +139,20 @@ describe('VideoCalibration', () => {
         expect(loadCalibrations(3).items).toHaveLength(1);
     });
 
+    test('the ghosts of a new calibration leave when the video plays; asked for, they stay', async () => {
+        const media = Object.assign(new EventTarget(), video);
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (media) } });
+        await calibrate(r);
+        expect(r.getAllByTestId('calibration-ghost')).toHaveLength(30);
+        media.dispatchEvent(new Event('play'));
+        await tick();
+        expect(r.queryAllByTestId('calibration-ghost')).toHaveLength(0);
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
+        media.dispatchEvent(new Event('play'));
+        await tick();
+        expect(r.getAllByTestId('calibration-ghost')).toHaveLength(30);
+    });
+
     test('Escape cancels a capture; undo takes the last click back; degenerate clicks fail', async () => {
         const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
         await fireEvent.click(r.getByTestId('calibration-start'));
@@ -150,8 +165,25 @@ describe('VideoCalibration', () => {
         await fireEvent.click(r.getByTestId('calibration-start'));
         for (let i = 0; i < 8; i++) await click(r.getByTestId('calibration-capture'), [200, 100]);
         expect(r.getByTestId('calibration-failed').textContent).toBe('Calibration failed');
-        expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
+        // The clicks stay: the wrong one is seen, and taken back.
+        expect(r.getAllByTestId('calibration-click')).toHaveLength(8);
+        expect(r.getByTestId('calibration-step').textContent).toContain('Go back');
+        await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[0]));
+        expect(r.getAllByTestId('calibration-click')).toHaveLength(8);
         expect(loadCalibrations(1).items).toHaveLength(0);
+    });
+
+    test('two corners swapped: undo as far as them, then the capture goes to its end', async () => {
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        const [c1, c6, c7, c12, c13, c18, c19, c24] = CORNERS;
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        for (const p of [c1, c6, c7, c12, c13, c19, c18, c24]) await click(r.getByTestId('calibration-capture'), onCapture(p));
+        expect(r.getByTestId('calibration-failed')).toBeTruthy();
+        for (let i = 0; i < 3; i++) await fireEvent.click(r.getByTestId('calibration-undo'));
+        expect(r.queryByTestId('calibration-failed')).toBeNull();
+        expect(r.getByTestId('calibration-step').textContent).toContain('6/9');
+        for (const p of [c18, c19, c24, CHECKER]) await click(r.getByTestId('calibration-capture'), onCapture(p));
+        expect(loadCalibrations(1).items[0].corners).toEqual(CORNERS);
     });
 
     test('the capture holds one frame: the video is paused before the first corner', async () => {
@@ -162,26 +194,26 @@ describe('VideoCalibration', () => {
         expect(video.pause).toHaveBeenCalledTimes(1);
     });
 
-    test.each([1, 7, 8])('the video moves after %i clicks: the corners already placed are dropped', async (placed) => {
+    test.each([1, 7, 8])('the video moves after %i clicks: it comes back to their frame, the corners kept', async (placed) => {
         const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
         await fireEvent.click(r.getByTestId('calibration-start'));
-        for (const p of CORNERS.slice(0, placed)) await click(r.getByTestId('calibration-capture'), onCapture(p));
+        const all = [...CORNERS, CHECKER];
+        for (const p of all.slice(0, placed)) await click(r.getByTestId('calibration-capture'), onCapture(p));
         video.currentTime += 0.04;
         try {
-            await click(r.getByTestId('calibration-capture'), onCapture([...CORNERS, CHECKER][placed]));
-            expect(r.getByTestId('calibration-failed').textContent).toBe('The video moved');
-            expect(r.getByTestId('calibration-step').textContent).toContain('1/9');
-            expect(loadCalibrations(1).items).toHaveLength(0);
-            // Started over on the frame now shown, whose instant is the one kept.
-            for (const p of [...CORNERS, CHECKER]) await click(r.getByTestId('calibration-capture'), onCapture(p));
-            expect(loadCalibrations(1).items[0].player1?.ms).toBe(61290);
+            await click(r.getByTestId('calibration-capture'), onCapture(all[placed]));
+            expect(r.getByTestId('calibration-failed').textContent).toContain('The video moved');
+            expect(video.currentTime).toBe(61.25);
+            expect(r.getByTestId('calibration-step').textContent).toContain(`${placed + 1}/9`);
+            for (const p of all.slice(placed)) await click(r.getByTestId('calibration-capture'), onCapture(p));
+            expect(loadCalibrations(1).items[0]).toMatchObject({ corners: CORNERS, player1: { ms: 61250 } });
         } finally {
             video.currentTime = 61.25;
         }
     });
 
     test.each([
-        ['one frame at 30 a second', 1 / 30, '1/9'],
+        ['one frame at 30 a second', 1 / 30, '2/9'],
         ['a hair', 0.004, '3/9']
     ])('a second click comes %s later', async (_shift, seconds, step) => {
         const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
@@ -191,7 +223,7 @@ describe('VideoCalibration', () => {
         try {
             await click(r.getByTestId('calibration-capture'), onCapture(CORNERS[1]));
             expect(r.getByTestId('calibration-step').textContent).toContain(step);
-            expect(!!r.queryByTestId('calibration-failed')).toBe(step === '1/9');
+            expect(!!r.queryByTestId('calibration-failed')).toBe(step === '2/9');
         } finally {
             video.currentTime = 61.25;
         }
@@ -283,6 +315,84 @@ describe('VideoCalibration', () => {
         await calibrate(r);
         expect(r.getByTestId('video-calibration').dataset.state).toBe('ready');
         expect(localStorage.getItem('blunderdb.transcription.videoCalibrations.null')).toBeNull();
+    });
+});
+
+describe('the diagram and the marks on the picture', () => {
+    /** A board seen from the other side of the bar: the bottom player bears off on the right. */
+    const RIGHT = CORNERS.map(([x, y]) => [1 - x, y]);
+
+    test('the corner expected, those done, the way round the first two tell, then the checker', async () => {
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        expect(r.queryByTestId('calibration-schema')).toBeNull();
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        const schema = () => r.getByTestId('calibration-schema').dataset;
+        expect(schema()).toMatchObject({ next: '1', home: 'right' });
+        await fireEvent.click(r.getByTestId('calibration-flip'));
+        expect(schema().home).toBe('left');
+        await fireEvent.click(r.getByTestId('calibration-flip'));
+        for (const [i, p] of CORNERS.entries()) {
+            expect(schema().next).toBe(String([1, 6, 7, 12, 13, 18, 19, 24][i]));
+            expect(r.queryAllByTestId('calibration-schema-done')).toHaveLength(i);
+            await click(r.getByTestId('calibration-capture'), onCapture(p));
+            expect(schema().home).toBe(i === 0 ? 'right' : 'left');
+        }
+        // The board has told: nothing left to flip.
+        expect(r.queryByTestId('calibration-flip')).toBeNull();
+        expect(r.getByTestId('calibration-schema-checker')).toBeTruthy();
+        await click(r.getByTestId('calibration-capture'), onCapture(CHECKER));
+        expect(r.queryByTestId('calibration-schema')).toBeNull();
+    });
+
+    test('the clicks are numbered as the points and joined in order, closed once round', async () => {
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        for (const p of CORNERS.slice(0, 3)) await click(r.getByTestId('calibration-capture'), onCapture(p));
+        expect(r.getAllByTestId('calibration-number').map((n) => n.textContent)).toEqual(['1', '6', '7']);
+        const walk = () => must(r.getByTestId('calibration-walk').getAttribute('points')).split(' ');
+        expect(walk()).toHaveLength(3);
+        for (const p of CORNERS.slice(3)) await click(r.getByTestId('calibration-capture'), onCapture(p));
+        expect(walk()).toHaveLength(9);
+        expect(walk()[8]).toBe(walk()[0]);
+    });
+
+    test.each([0, 90, 180, 270])('a picture turned by %i: the bottom player’s home is where the screen shows it', (rotation) => {
+        // The corners as the screen shows them, brought back into the unturned picture.
+        const back = (/** @type {number[]} */ [x, y]) => (rotation === 90 ? [y, 1 - x] : rotation === 180 ? [1 - x, 1 - y] : rotation === 270 ? [1 - y, x] : [x, y]);
+        const pic = { w: 320, h: 200 };
+        for (const n of [2, 4, 8]) {
+            expect(clickedHomeOnRight(CORNERS.slice(0, n).map(back), pic, rotation)).toBe(false);
+            expect(clickedHomeOnRight(RIGHT.slice(0, n).map(back), pic, rotation)).toBe(true);
+        }
+        expect(clickedHomeOnRight(RIGHT.slice(0, 1).map(back), pic, rotation)).toBeNull();
+    });
+
+    test('a board lying on its side tells only once whole', () => {
+        const side = RIGHT.map(([x, y]) => [y, 1 - x]);
+        expect(clickedHomeOnRight(side.slice(0, 4), { w: 200, h: 200 }, 0)).toBeNull();
+        expect(clickedHomeOnRight(side, { w: 200, h: 200 }, 0)).toBe(true);
+    });
+
+    test.each([
+        [400, 225],
+        [480, 240],
+        [640, 360],
+        [300, 500],
+        [1280, 720]
+    ])('in a pane of %i×%i it is never under the pointer nor over the loupe', (w, h) => {
+        const k = schemaScale(w, h);
+        const size = { w: SCHEMA.w * k, h: SCHEMA.h * k };
+        /** @type {{ x: number, y: number } | null} */
+        let at = null;
+        for (let y = 5; y < h; y += 10)
+            for (let x = 5; x < w; x += 10) {
+                const left = x > 160 || y > 160;
+                const loupe = { x: left ? 8 : w - 132, y: 36, w: 124, h: 124 };
+                at = placeSchema({ w, h }, size, { x, y }, loupe, { top: 36, bottom: 8 }, at);
+                const where = `${x},${y}`;
+                expect(x > at.x && x < at.x + size.w && y > at.y && y < at.y + size.h, `pointer ${where}`).toBe(false);
+                expect(at.x < loupe.x + loupe.w && loupe.x < at.x + size.w && at.y < loupe.y + loupe.h && loupe.y < at.y + size.h, `loupe ${where}`).toBe(false);
+            }
     });
 });
 
@@ -461,7 +571,6 @@ describe('VideoCalibration geometry', () => {
         const far = [13, 7, 6, 0].map((u) => [x(u), 0.15]);
         const r = render(VideoCalibration, { props: { calibrationKey: 5, video: /** @type {any} */ (video) } });
         await calibrate(r, [...near, ...far]);
-        await fireEvent.click(r.getByTestId('calibration-ghosts'));
         const ghosts = r.getAllByTestId('calibration-ghost');
         expect(ghosts.filter((g) => g.dataset.side === 'near')).toHaveLength(15);
         expect(ghosts.filter((g) => g.dataset.side === 'far')).toHaveLength(15);
@@ -496,7 +605,6 @@ describe('VideoCalibration geometry', () => {
     test('a misplaced corner of the bar moves the ghosts of its table only', async () => {
         const r = render(VideoCalibration, { props: { calibrationKey: 5, video: /** @type {any} */ (video) } });
         await calibrate(r);
-        await fireEvent.click(r.getByTestId('calibration-ghosts'));
         const first = r.getAllByTestId('calibration-ghost').map((g) => centroid(must(g.getAttribute('points'))));
         const moved = CORNERS.map((c, i) => (i === 1 ? [c[0] - 0.05, c[1]] : c));
         await calibrate(r, moved, [0.15, 0.7]);
