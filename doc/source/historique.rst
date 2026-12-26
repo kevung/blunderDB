@@ -59,7 +59,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
   relit comme une autre position ; le recopier depuis la position dans
   blunderDB. Les codes des feuilles imprimées ne sont pas concernés.
 
-0.69.0 (2026-12-25)
+0.69.0 (2026-12-26)
 -------------------
 
 - **Grebe est le moteur d'analyse** : `Grebe <https://github.com/chalkstreamdev/grebe>`__, de BackgammonDB, porté en Go, fait toutes les analyses, les rollouts, les cartes des scores, des jets et du videau, le Duel, l'entraînement et le classement des coups pendant la transcription, au score du match avec la table Kazaross-XG2.

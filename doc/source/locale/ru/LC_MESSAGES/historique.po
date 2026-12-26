@@ -188,8 +188,8 @@ msgstr ""
 "blunderDB. Коды напечатанных листов это не затрагивает."
 
 #: ../../source/historique.rst:63
-msgid "0.69.0 (2026-12-25)"
-msgstr "0.69.0 (2026-12-25)"
+msgid "0.69.0 (2026-12-26)"
+msgstr "0.69.0 (2026-12-26)"
 
 #: ../../source/historique.rst:65
 msgid ""

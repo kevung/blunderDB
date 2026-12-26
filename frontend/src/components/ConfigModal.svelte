@@ -1386,12 +1386,15 @@
     }
 
     /* A fixed height, not a floor: a centred box resizing per tab moved under the
-       pointer. Content scrolls inside; `min()` fits a short window. */
+       pointer. Content scrolls inside; `min()` fits a short window. The gutter is always
+       reserved: WebKitGTK otherwise lays the rows out for the full width, then draws the
+       scrollbar over the checkboxes at their right end. */
     .tab-body {
         flex: 1;
         min-width: 0;
         height: min(300px, calc(46vh / var(--ui-scale, 1)));
         overflow-y: auto;
+        scrollbar-gutter: stable;
         text-align: left;
     }
 

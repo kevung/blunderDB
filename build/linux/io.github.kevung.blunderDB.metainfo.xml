@@ -86,7 +86,7 @@
   </branding>
 
   <releases>
-    <release version="0.69.0" date="2026-12-25">
+    <release version="0.69.0" date="2026-12-26">
       <description>
         <ul>
           <li>Grebe is the analysis engine: an instant 0-ply answer, then 1-ply on screen, 2-ply for batches, and rollouts beyond; it replaces gammonNet, whose analyses stay readable under that name</li>
