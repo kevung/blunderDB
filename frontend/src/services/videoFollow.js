@@ -21,7 +21,9 @@ const PLACED_SLACK_MS = 1000;
 /**
  * The stretch of video each timed Action covers, in document order: from its roll's
  * Repère — else the previous Action's, where a cube decision starts, else its own —
- * up to the start of the next timed Action. The last one ends at its action's Repère,
+ * up to the start of the next timed Action. After an Action timed by its roll alone, as the
+ * assistant leaves them, nobody knows when the play ended: the cube decision then starts at
+ * its own Repère, and the roll keeps the stretch before it. The last one ends at its action's Repère,
  * or covers nothing when only its roll is timed: past the last Repère lies the part
  * not yet transcribed. An Action without a Repère covers nothing.
  *
@@ -39,7 +41,7 @@ export function actionSpans(actions) {
         const tick = typeof info?.tick_ms === 'number' ? info.tick_ms : null;
         const start = roll ?? (tick !== null ? (prevTick ?? tick) : null);
         if (start !== null) spans.push({ index, start, end: Math.max(start, tick ?? start), closed: tick !== null });
-        if (tick !== null) prevTick = tick;
+        if (start !== null) prevTick = tick;
     });
     for (let i = 0; i < spans.length - 1; i++) {
         spans[i].end = spans[i + 1].start;
