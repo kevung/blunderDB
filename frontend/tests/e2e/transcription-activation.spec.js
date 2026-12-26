@@ -60,6 +60,7 @@ async function open(page, decoded = undefined, assist = {}, engine = async () =>
     await installWailsMock(page, openLibraryMock({ config: { GetPanelPosition: 'bottom' } }));
     await installTranscriptionEngine(page, { video: '/videos/board.mp4', ticks: TICKS, decoded, assist });
     await engine();
+    await page.addInitScript(() => localStorage.setItem('blunderdb.transcription.assistantAvailable', 'on'));
     await page.addInitScript((c) => localStorage.setItem('blunderdb.transcription.videoCalibrations.42', JSON.stringify({ items: [c], active: c.name })), CALIBRATION);
     await page.goto('/');
     await page.locator('[data-testid="tab-transcription"]').click();

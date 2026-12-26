@@ -9,12 +9,6 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
-const visionSwitch = vi.hoisted(() => ({ on: true }));
-vi.mock('../vision/available.js', () => ({
-    get VISION_AVAILABLE() {
-        return visionSwitch.on;
-    }
-}));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     TranscriptionCandidates: vi.fn().mockResolvedValue({}),
     ListTranscriptions: vi.fn().mockResolvedValue([]),
@@ -54,6 +48,7 @@ import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wails
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 import {
     transcriptionStore,
+    setAssistAvailable,
     transcriptionDecodingStore,
     transcriptionAssistProgressStore,
     transcriptionHistoryActionStore,
@@ -90,7 +85,7 @@ beforeEach(() => {
     passes.runs.length = 0;
     fakeVideo.reset();
     /** @type {any} */ (fakeVideo).currentSrc = 'http://127.0.0.1/video';
-    visionSwitch.on = true;
+    setAssistAvailable(true);
     setAssistOn(true);
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
@@ -553,6 +548,26 @@ describe('a recalculation under way', () => {
         expect(CancelTranscriptionAssist).toHaveBeenCalled();
         await batch({ at: 4, actions: [] });
         setAssistOn(true);
+        await settle(30);
+        expect(asked()).toEqual([2, 2, 2]);
+        expect(passes.runs).toHaveLength(1);
+    });
+
+    test('unticked in the settings, it stops as when turned off and loses nothing; ticked again, it goes on', async () => {
+        const { lot } = await corrected();
+        await batch(lot);
+        const before = get(transcriptionStore);
+        const written = vi.mocked(ApplyTranscriptionGesture).mock.calls.length;
+        setAssistAvailable(false);
+        await settle();
+        expect(CancelTranscriptionAssist).toHaveBeenCalled();
+        expect(document.querySelector('[data-testid^="assist-"], [data-assist]')).toBeNull();
+        await batch({ at: 4, actions: [] });
+        expect(ApplyTranscriptionGesture).toHaveBeenCalledTimes(written);
+        expect(get(transcriptionStore)).toBe(before);
+        setAssistAvailable(true);
+        await settle();
+        fakeVideo.oncalibration?.(CALIBRATION);
         await settle(30);
         expect(asked()).toEqual([2, 2, 2]);
         expect(passes.runs).toHaveLength(1);

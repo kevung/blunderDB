@@ -128,6 +128,7 @@
         "gammonnetDisplayPlyNote": "Interactive comfort while editing the board. Never written to the database.",
         "gammonnetAnalysisPly": "Analysis engine",
         "gammonnetTranscriptionPly": "Transcription depth",
+        "transcriptionAssistant": "Transcription assistant (experimental)",
         "enginePrior": "Engine prior",
         "enginePriorTitle": "Transcription assistant",
         "gammonnetAnalysisPlyNote": "What the post-import analysis batch writes into a position's Analysis.",

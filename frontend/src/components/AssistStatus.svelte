@@ -1,9 +1,9 @@
 <script>
     // Ce que l'assistant lit du jet saisi, à côté de son interrupteur : ce qui lui manque, le coup vu
-    // et son état, ou pourquoi il n'en propose pas. Cliquer le coup le choisit. « Sûr » se dit du
-    // coup que le moteur tient et que le jet suivant écrira, jamais d'une lecture qu'il n'a pas prise.
+    // et son état, ou pourquoi il n'en propose pas. Cliquer le coup le choisit. Celui que le
+    // moteur tient, et que le jet suivant écrira, est la ligne choisie de la liste.
     import { t } from '../i18n';
-    import { rowOf } from '../services/assistPick.js';
+    import { READ_STATE, rowOf } from '../services/assistPick.js';
     import { ASSIST_MARK } from '../services/transcriptionAssist.js';
 
     /**
@@ -21,7 +21,6 @@
 
     let verdict = $derived(reading?.verdict ?? null);
     let row = $derived(written ? ranked.findIndex((r) => r.move.move === written) : rowOf(verdict, ranked));
-    let shown = $derived(written ? 'sure' : 'check');
     let why = $derived(!written && verdict?.reason ? $t('transcription.assist.move.why.' + verdict.reason) : '');
 </script>
 
@@ -32,9 +31,10 @@
         onclick={() => onpick(row)}
         title={[why, $t('transcription.assist.move.pickTooltip')].filter(Boolean).join(' · ')}
         data-testid="assist-status"
-        data-state={shown}
+        data-state={READ_STATE}
+        data-written={written ? 'true' : undefined}
     >
-        {ASSIST_MARK[shown]}
+        {ASSIST_MARK[READ_STATE]}
         {ranked[row].move.move}
     </button>
 {/snippet}
@@ -58,7 +58,7 @@
 {:else if reading?.reading}
     <span class="assist-status" data-testid="assist-status" data-state="reading">{$t('transcription.assist.move.reading')}</span>
 {:else if verdict}
-    <span class="assist-status" title={why} data-testid="assist-status" data-state="check">{ASSIST_MARK.check} {$t('transcription.assist.move.toCheck')}</span>
+    <span class="assist-status" title={why} data-testid="assist-status" data-state={READ_STATE}>{ASSIST_MARK[READ_STATE]} {$t('transcription.assist.move.toCheck')}</span>
 {/if}
 
 <style>

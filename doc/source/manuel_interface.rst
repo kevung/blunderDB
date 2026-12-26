@@ -831,6 +831,9 @@ distance se compte en jets ; zéro vaut la valeur par défaut, deux jets, qui es
 aussi le maximum servi. Le jeton ``like<1`` impose la sienne pour une recherche,
 sans toucher au réglage.
 
+La case **Assistant de transcription (expérimental)**, du même onglet, décochée par défaut, rend
+disponible l'assistant qui lit une vidéo de match (voir :ref:`détail <transcription_assistant>`).
+
 L'onglet *Couleurs* permet de personnaliser les couleurs du
 plateau. Chaque élément dispose de son propre sélecteur de couleur : le fond,
 la bordure, les flèches claires et foncées, les pions du joueur 1 et du joueur

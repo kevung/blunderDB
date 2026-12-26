@@ -11,12 +11,6 @@ import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
 
-const visionSwitch = vi.hoisted(() => ({ on: true }));
-vi.mock('../vision/available.js', () => ({
-    get VISION_AVAILABLE() {
-        return visionSwitch.on;
-    }
-}));
 vi.mock('../services/confirmService.js', () => ({ confirmAction: vi.fn(), confirmModalStore: { subscribe: (/** @type {Function} */ run) => (run(null), () => {}) } }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     TranscriptionCandidates: vi.fn().mockResolvedValue({}),
@@ -63,6 +57,7 @@ import {
     clearTranscription,
     transcriptionAssistStore,
     setAssistOn,
+    setAssistAvailable,
     transcriptionPriorStore,
     setPriorOn,
     transcriptionDecodingStore,
@@ -150,7 +145,7 @@ const cells = () => [...document.querySelectorAll('.cell[data-index]')];
 
 beforeEach(() => {
     vi.clearAllMocks();
-    visionSwitch.on = true;
+    setAssistAvailable(true);
     localStorage.clear();
     setAssistOn(false);
     setPriorOn(true);
@@ -185,14 +180,14 @@ describe('the assistant off, or no Proposition: the panel as it always was', () 
     }
 
     test('the same DOM as with the vision cut, but for the switch itself', async () => {
-        visionSwitch.on = false;
+        setAssistAvailable(false);
         const cut = await openedPanel(typed, 1);
         const cutDom = dom(cut.container);
         expect(cutDom).toContain('transcription-dice');
         cleanup();
         clearTranscription();
 
-        visionSwitch.on = true;
+        setAssistAvailable(true);
         const on = await openedPanel(typed, 1);
         const toggle = byId('transcription-assist-toggle');
         expect(toggle).toBeTruthy();
@@ -241,7 +236,7 @@ describe('the switch', () => {
     });
 
     test('does not exist when the vision is cut', async () => {
-        visionSwitch.on = false;
+        setAssistAvailable(false);
         setAssistOn(true);
         await openedPanel([action(0)]);
         expect(byId('transcription-assist-toggle')).toBeNull();
@@ -521,7 +516,7 @@ describe('the setting of the engine’s prior', () => {
         await settle();
         expect(start).not.toHaveBeenCalled();
         cleanup();
-        visionSwitch.on = false;
+        setAssistAvailable(false);
         transcriptionDecodingStore.set({ id: 1, trace: {}, at: 2 });
         await openedPanel(typed, 2);
         expect(start).not.toHaveBeenCalled();

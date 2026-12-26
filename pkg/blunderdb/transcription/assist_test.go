@@ -475,6 +475,83 @@ func TestAssist_PlacesAMissedRollBetweenTheOthers(t *testing.T) {
 	}
 }
 
+// A roll the assistant guessed and the user confirmed is his: decoding again from before it
+// neither proposes it a second time nor loses what goes with it.
+func TestAssist_KeepsOnceTheGuessTheUserConfirmed(t *testing.T) {
+	for name, c := range map[string]struct {
+		unseen []int
+		// confirm is the guess the user confirms, among those of the assistant.
+		confirm int
+	}{
+		"one roll missed":                        {[]int{3}, 0},
+		"two rolls missed, the first confirmed":  {[]int{3, 4}, 0},
+		"two rolls missed, the second confirmed": {[]int{3, 4}, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			doc, shown := filmedRollsOf(t, 9)
+			shown = slices.Delete(shown, c.unseen[0], c.unseen[len(c.unseen)-1]+1)
+			var trace assist.Trace
+			if err := trace.UnmarshalJSON(assisttest.Trace(shown)); err != nil {
+				t.Fatal(err)
+			}
+			svc := New(newStore(t), Options{})
+			st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+			first := st.Annotated.Document.Actions
+			guesses := []int{}
+			for i, a := range first {
+				if a.HasRoll() && a.RollTickMS == nil {
+					guesses = append(guesses, i)
+				}
+			}
+			if len(guesses) != len(c.unseen) {
+				t.Fatalf("the guesses are %v, want %d", guesses, len(c.unseen))
+			}
+			at := guesses[c.confirm]
+			st = play(t, svc, "", st, []transcript.Gesture{
+				{Kind: transcript.GestureCursorTo, At: at}, {Kind: transcript.GestureValidate},
+				{Kind: transcript.GestureCursorTo, At: 1}, {Kind: transcript.GestureValidate},
+			})
+			confirmed := st.Annotated.Document.Actions[at]
+			st, last := assisted(t, svc, st, AssistRequest{At: 2, Trace: trace, NoPrior: true})
+			if last.Until == nil || *last.Until != at {
+				t.Fatalf("the decoding stopped at %v, want %d", last.Until, at)
+			}
+			st, _ = assisted(t, svc, st, AssistRequest{At: at + 1, Trace: trace, NoPrior: true})
+			got := st.Annotated.Document.Actions
+			if len(got) != len(first) {
+				t.Errorf("%d actions, want %d", len(got), len(first))
+			}
+			if got[at].Assist != nil || got[at].Dice != confirmed.Dice || !samePlay(got[at].Steps, confirmed.Steps) {
+				t.Errorf("the confirmed roll is now %+v, was %+v", got[at], confirmed)
+			}
+			for i, a := range got {
+				if a.Side != first[i].Side || i != at && (a.RollTickMS == nil) != (first[i].RollTickMS == nil) {
+					t.Errorf("action %d: %+v, was %+v", i, a, first[i])
+				}
+			}
+			if len(c.unseen) == 1 {
+				sameFacts(t, got, first)
+			}
+		})
+	}
+}
+
+// Two rolls the video does not show come one after the other: with the second the user's,
+// the first is still proposed, and before it.
+func TestAssist_GuessesTheRollBeforeTheOneTheUserConfirmed(t *testing.T) {
+	doc, trace := filmedBut(t, 3, 9)
+	svc := New(newStore(t), Options{})
+	gap := *doc.Actions[2].RollTickMS + assisttest.RollMS
+	second := transcript.Action{Side: doc.Actions[4].Side, Kind: transcript.KindUnrecorded, Dice: [2]int{6, 6}, TickMS: &gap}
+	st := draft(t, svc, doc.Header, append(slices.Clone(doc.Actions[:2]), second))
+	st, last := assisted(t, svc, st, AssistRequest{At: 2, Trace: trace, NoPrior: true})
+	got := st.Annotated.Document.Actions
+	if len(got) != 5 || last.Until == nil || *last.Until != 4 || got[4].Assist != nil {
+		t.Fatalf("%d actions, stopped at %v: %+v", len(got), last.Until, got)
+	}
+	sameFacts(t, got[:4], doc.Actions[:4])
+}
+
 // The user recorded the double, without its answer: the game the video leaves there
 // ends by the pass alone.
 func TestAssist_EndsAGameOnTheDoubleTheUserTyped(t *testing.T) {

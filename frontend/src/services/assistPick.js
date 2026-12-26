@@ -28,6 +28,12 @@ export function rollToRead(annotated, position, rollMs, draftId) {
     };
 }
 
+/**
+ * L'état d'un coup lu que le jet suivant écrit. Une lecture nette n'en fait pas un coup sûr : le doute
+ * n'est calibré sous l'a priori d'aucun moteur en service, et tout ce que l'assistant écrit se vérifie.
+ */
+export const READ_STATE = 'check';
+
 /** @param {{ from: number, to: number }[] | null | undefined} steps */
 const pathOf = (steps) => (steps ?? []).map((s) => `${s.from}/${s.to}`).join(' ');
 
@@ -44,7 +50,7 @@ export function rowOf(verdict, ranked) {
 }
 
 /**
- * La ligne que le jet suivant doit enregistrer, -1 pour celle du moteur : le coup sûr, si la vidéo
+ * La ligne que le jet suivant doit enregistrer, -1 pour celle du moteur : le coup lu nettement, si la vidéo
  * est lue jusqu'où elle est jouée ou si la réponse de l'adversaire est déjà vue.
  *
  * @param {import('./moveAssistant.js').MoveReading} reading

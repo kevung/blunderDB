@@ -9,15 +9,9 @@ import { databasePathStore } from '../stores/databaseStore.js';
 import { confirmModalStore, resolveConfirm } from '../services/confirmService.js';
 import { pageStepStore, PAGE_STEPS, PAGE_STEP_DEFAULT } from '../stores/uiStore.js';
 import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
-import { transcriptionPriorStore, setPriorOn } from '../stores/transcriptionStore.js';
+import { assistAvailableStore, setAssistAvailable, transcriptionPriorStore, setPriorOn } from '../stores/transcriptionStore.js';
 import { pasteOrientationStore } from '../services/pasteOrientationSetting.js';
 
-const visionSwitch = vi.hoisted(() => ({ on: true }));
-vi.mock('../vision/available.js', () => ({
-    get VISION_AVAILABLE() {
-        return visionSwitch.on;
-    }
-}));
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     EventsOn: () => () => {},
     EventsOff: () => {},
@@ -135,27 +129,34 @@ describe('a', () => {
         databasePathStore.set('');
     });
 
-    describe('ConfigModal — the engine’s prior of the transcription assistant', () => {
+    describe('ConfigModal — the transcription assistant', () => {
+        beforeEach(() => setAssistAvailable(false));
         afterEach(() => {
-            visionSwitch.on = true;
+            setAssistAvailable(false);
             setPriorOn(true);
         });
 
-        test('is on at first, and turned off and on from the engines tab', async () => {
-            const { doc } = await mount({}, 'config.gammonnetTitle');
+        test('is off at first, and remembered once ticked', async () => {
+            const { doc } = await mount();
+            const box = input(doc, 'config-transcription-assistant');
+            expect(box.checked).toBe(false);
+            expect(doc.getElementById('config-engine-prior')).toBeNull();
+            await fireEvent.click(box);
+            expect(get(assistAvailableStore)).toBe(true);
+            expect(localStorage.getItem('blunderdb.transcription.assistantAvailable')).toBe('on');
+            await fireEvent.click(box);
+            expect(get(assistAvailableStore)).toBe(false);
+        });
+
+        test('ticked, its engine prior is on at first, and turned off and on', async () => {
+            setAssistAvailable(true);
+            const { doc } = await mount();
             const box = input(doc, 'config-engine-prior');
             expect(box.checked).toBe(true);
             await fireEvent.click(box);
             expect(get(transcriptionPriorStore)).toBe(false);
             await fireEvent.click(box);
             expect(get(transcriptionPriorStore)).toBe(true);
-        });
-
-        test('is not there while the vision is cut', async () => {
-            visionSwitch.on = false;
-            const { doc } = await mount({}, 'config.gammonnetTitle');
-            expect(doc.getElementById('config-gn-candidates')).not.toBeNull();
-            expect(doc.getElementById('config-engine-prior')).toBeNull();
         });
     });
 

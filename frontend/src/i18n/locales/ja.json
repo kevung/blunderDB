@@ -128,6 +128,7 @@
         "gammonnetDisplayPlyNote": "盤面編集時の対話的な快適さのための設定で、データベースには書き込まれません。",
         "gammonnetAnalysisPly": "解析エンジン",
         "gammonnetTranscriptionPly": "転記時の深度",
+        "transcriptionAssistant": "転記アシスタント（実験的）",
         "enginePrior": "エンジンの事前評価",
         "enginePriorTitle": "転記アシスタント",
         "gammonnetAnalysisPlyNote": "インポート後のバッチ解析がポジションの解析として書き込む深度です。",

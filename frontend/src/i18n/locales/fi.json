@@ -128,6 +128,7 @@
         "gammonnetDisplayPlyNote": "Interaktiivinen mukavuus laudan muokkauksen aikana. Ei koskaan kirjoiteta tietokantaan.",
         "gammonnetAnalysisPly": "Analyysimoottori",
         "gammonnetTranscriptionPly": "Syvyys litteroinnissa",
+        "transcriptionAssistant": "Litterointiavustaja (kokeellinen)",
         "enginePrior": "Moottorin ennakko",
         "enginePriorTitle": "Litterointiavustaja",
         "gammonnetAnalysisPlyNote": "Se, mitä tuonnin jälkeinen analyysierä kirjoittaa position Analyysiin.",

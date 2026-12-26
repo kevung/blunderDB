@@ -80,8 +80,7 @@
     import { onDestroy } from 'svelte';
     import { logger } from '../utils/logger.js';
     import { arkidDisplayStore, ARKID_BARS, ARKID_FORMS, BOARD_LABELS } from '../stores/arkidStore.js';
-    import { VISION_AVAILABLE } from '../vision/available.js';
-    import { transcriptionPriorStore, setPriorOn } from '../stores/transcriptionStore.js';
+    import { assistAvailableStore, setAssistAvailable, transcriptionPriorStore, setPriorOn } from '../stores/transcriptionStore.js';
     import { setArkIDDisplay } from '../services/arkidSettings.js';
 
     let { visible = false, onClose } = $props();
@@ -792,6 +791,29 @@
                     />
                 </div>
                 <p class="setting-note">{$t('config.likeNote')}</p>
+                <div class="setting-row">
+                    <label for="config-transcription-assistant">{$t('config.transcriptionAssistant')}</label>
+                    <input
+                        id="config-transcription-assistant"
+                        type="checkbox"
+                        checked={$assistAvailableStore}
+                        onchange={(e) => setAssistAvailable(e.currentTarget.checked)}
+                        data-testid="config-transcription-assistant"
+                    />
+                </div>
+                {#if $assistAvailableStore}
+                    <div class="setting-row">
+                        <label for="config-engine-prior" title={$t('config.enginePriorTitle')}>{$t('config.enginePrior')}</label>
+                        <input
+                            id="config-engine-prior"
+                            type="checkbox"
+                            title={$t('config.enginePriorTitle')}
+                            checked={$transcriptionPriorStore}
+                            onchange={(e) => setPriorOn(e.currentTarget.checked)}
+                            data-testid="config-engine-prior"
+                        />
+                    </div>
+                {/if}
             {:else if activeTab === 'arkid'}
                 <div class="setting-row">
                     <label for="config-arkid-bar">{$t('config.arkidBar')}</label>
@@ -1075,19 +1097,6 @@
                         {/each}
                     </select>
                 </div>
-                {#if VISION_AVAILABLE}
-                    <div class="setting-row">
-                        <label for="config-engine-prior" title={$t('config.enginePriorTitle')}>{$t('config.enginePrior')}</label>
-                        <input
-                            id="config-engine-prior"
-                            type="checkbox"
-                            title={$t('config.enginePriorTitle')}
-                            checked={$transcriptionPriorStore}
-                            onchange={(e) => setPriorOn(e.currentTarget.checked)}
-                            data-testid="config-engine-prior"
-                        />
-                    </div>
-                {/if}
                 <div class="setting-row">
                     <label for="config-gn-candidates">{$t('config.gammonnetCandidates')}</label>
                     <input id="config-gn-candidates" type="number" class="setting-input" min="1" max="50" value={gnCandidates} onchange={onGnCandidatesChange} />

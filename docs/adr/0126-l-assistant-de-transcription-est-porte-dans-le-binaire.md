@@ -1,6 +1,7 @@
 # ADR-0126 — L'assistant de transcription est porté dans le binaire : les pixels dans la webview, le décodeur en Go, ses actions marquées dans le brouillon
 
-Statut : acceptée le 2026-12-17 (décision de l'utilisateur).
+Statut : acceptée le 2026-12-17 (décision de l'utilisateur) ; règles 7 et 8 révisées le 2026-12-26
+(décision de l'utilisateur : essayable dans la version publiée, par un réglage expérimental).
 Amende : ADR-0108 règle 4 (l'a priori du moteur, décision 4) et règle 6 (rien n'est appris chez
 l'utilisateur, décision 9).
 Amende aussi : ADR-0110 règle 3 (poids float32, décision de l'utilisateur du 2026-12-19).
@@ -103,9 +104,16 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    touches vont à la précédente et à la suivante.
    La carte ne vaut qu'avec l'a priori sous lequel elle a été ajustée, et le nomme (`prior`). Celle
    qui est embarquée l'a été sous gammonNet ; l'a priori est depuis celui de Grebe, à 0-ply et aux
-   mêmes réglages : tant qu'elle n'est pas refaite, aucune Proposition n'est sûre.
+   mêmes réglages : tant qu'elle n'est pas refaite, aucune Proposition n'est sûre. Le coup lu
+   pendant la saisie n'y échappe pas : lu nettement, il est choisi dans la liste et s'écrit *à
+   vérifier*. L'acceptation en bloc du panneau ne prend que des sûres : sans aucune, elle n'est pas
+   offerte.
 8. **Activer, désactiver, annuler, dans le panneau actuel.** L'interrupteur « Assistant » est
-   sur la barre du panneau ; il n'existe que si `VISION_AVAILABLE` est vrai. Activé, l'assistant
+   sur la barre du panneau ; il n'existe que si la case « Assistant de transcription (expérimental) »
+   des réglages est cochée. Elle est décochée par défaut, retenue sur le poste et prend effet
+   aussitôt ; décochée, rien de l'assistant ne se voit, ne prend de touche ni ne se charge, et ce
+   qu'il calculait s'arrête comme à l'extinction. Les outils de banc (exports, Propositions d'essai)
+   restent réservés au développement. Activé, l'assistant
    propose après la dernière action et se recale depuis toute correction ou insertion de
    l'utilisateur placée avant des Propositions. Désactivé, plus rien n'est calculé ni proposé ;
    les Propositions écrites restent marquées jusqu'à leur retrait ou leur acceptation, et un
@@ -133,9 +141,8 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
   petit, sort de la tolérance de fidélité) ; paramètres du décodeur et
   de la carte (quelques kilo-octets) embarqués en Go.
 - `transcript.FormatVersion` passe à 4 ; `openapi.yaml` régénéré ; `mode_headless.rst` et ses
-  huit `.po` décrivent les gestes `assist_*` et `transcriptions.assist`, publics. Ce que le
-  bureau montre de l'assistant va dans `tasks/transcription-vision/doc-a-republier.md` tant que
-  l'interrupteur reste fermé.
+  huit `.po` décrivent les gestes `assist_*` et `transcriptions.assist`, publics ;
+  `manuel_matchs.rst` décrit ce que le bureau en montre, expérimental.
 - Le critère de réussite de l'étape E est le temps d'utilisateur, mesuré sur le poste.
 - Rejetés : un processus Python annexe ou un client externe comme moteur de l'assistant
   (règle d'autosuffisance) ; un runtime d'inférence (ADR-0108) ; les réseaux en Go (pas de

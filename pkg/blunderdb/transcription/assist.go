@@ -146,7 +146,7 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 		b := AssistBatch{Revision: rev, At: p.at, DurationMS: p.last.DurationMS}
 		more := true
 		for _, play := range plays {
-			if p.until >= 0 && (play.Event > until || play.Event == until && play.Kind == assist.PlaySeen) {
+			if p.until >= 0 && (play.Event > until || play.Event == until && p.reaches(play)) {
 				more = false
 				break
 			}
@@ -177,8 +177,10 @@ type proposer struct {
 	// until is the first roll of the user at or after the slot asked for, in doc; -1
 	// when there is none.
 	until int
-	last  AssistBatch
-	yield func(AssistBatch) bool
+	// untilUnseen says that no event shows that roll.
+	untilUnseen bool
+	last        AssistBatch
+	yield       func(AssistBatch) bool
 	// gone says the caller wants no more.
 	gone     bool
 	replayer transcript.Replayer
@@ -230,13 +232,24 @@ func (p *proposer) bounds() (from, until int, ok bool) {
 	if p.until >= 0 {
 		// A roll nobody can place in the video stops the decoding at once.
 		until = from
-		if e := paired[before]; e >= 0 {
+		e := paired[before]
+		p.untilUnseen = e < 0
+		if e >= 0 {
 			until = e
 		} else if ms, ok := p.doc.Actions[p.until].Repere(); ok {
 			until = p.after(ms)
 		}
 	}
 	return from, until, ok
+}
+
+// reaches says whether play, at the event of the roll the decoding stops at, is that
+// roll or comes after it. A roll the video does not show comes just before its event,
+// where the decoder guesses it too: of the guesses there the user's is the first of
+// his side, the one before it is the other side's.
+func (p *proposer) reaches(play assist.Play) bool {
+	return play.Kind == assist.PlaySeen ||
+		p.untilUnseen && play.Kind == assist.PlayMissed && play.Side == p.doc.Actions[p.until].Side
 }
 
 // after is the first event starting after ms.
@@ -336,6 +349,12 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 		a.RollTickMS = &at
 	} else {
 		at := p.before(play.Event)
+		if p.until >= 0 {
+			// At the same instant the user's roll would go first.
+			if ms, ok := p.doc.Actions[p.until].Repere(); ok && ms > 0 {
+				at = min(at, ms-1)
+			}
+		}
 		a.TickMS = &at
 	}
 	if s := play.Seen; s != nil {
