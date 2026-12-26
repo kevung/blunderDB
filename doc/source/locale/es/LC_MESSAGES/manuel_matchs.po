@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:33+0100\n"
+"POT-Creation-Date: 2026-12-26 17:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1231,7 +1231,7 @@ msgstr ""
 "análisis siguen siendo posibles, pero toda modificación queda desactivada"
 " y la barra de título muestra « [solo lectura] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1182
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1202
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Consulte :ref:`raccourcis` para ver los atajos disponibles."
 
@@ -2589,24 +2589,73 @@ msgstr ""
 #: ../../source/manuel_matchs.rst:1079
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
-"vidéo, met la lecture en pause et demande neuf clics dans l'image : les "
-"coins des deux tables, en faisant le tour du plateau dans la numérotation"
-" du joueur du bas (points 1, 6, 7, 12, 13, 18, 19 puis 24), puis un pion "
-"du joueur 1 posé sur une flèche. Une marge entoure alors l'image : un "
-"coin hors du cadre s'y clique. Les calibrations sont nommées et retenues "
-"pour ce brouillon, et le bouton ◌ dessine des pions fantômes pour "
-"vérifier le calage."
+"vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
+"contrôles du lecteur s'effacent pendant ce temps ; avant le premier clic,"
+" le curseur de la barre choisit l'image. Un schéma du plateau, à côté de "
+"la loupe, montre le coin attendu."
 msgstr ""
 "**Calibrar el tablero.** El botón ⌖ de la barra de calibración, en el "
-"vídeo, pone la reproducción en pausa y pide nueve clics en la imagen: las"
-" esquinas de las dos mitades del tablero, dando la vuelta al tablero con "
-"la numeración del jugador de abajo (puntos 1, 6, 7, 12, 13, 18, 19 y "
-"luego 24), y después una ficha del jugador 1 colocada sobre un punto. "
-"Entonces un margen rodea la imagen: una esquina fuera del encuadre se "
-"marca ahí. Las calibraciones tienen nombre y se conservan para este "
-"borrador, y el botón ◌ dibuja fichas fantasma para comprobar el ajuste."
+"vídeo, pone la reproducción en pausa y pide nueve clics en la imagen. Los"
+" controles del reproductor desaparecen mientras tanto; antes del primer "
+"clic, el control deslizante de la barra elige la imagen. Un esquema del "
+"tablero, junto a la lupa, muestra la esquina esperada."
 
-#: ../../source/manuel_matchs.rst:1086
+#: ../../source/manuel_matchs.rst:1084
+msgid "Calibration en cours : le schéma montre le coin attendu"
+msgstr "Calibración en curso: el esquema muestra la esquina esperada"
+
+#: ../../source/manuel_matchs.rst:1088
+msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
+msgstr "Puntos 1 y 6 marcados, se espera la esquina del punto 7."
+
+#: ../../source/manuel_matchs.rst:1090
+msgid ""
+"Les huit premiers clics sont les coins des deux tables, dans la "
+"numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
+"puis 13, 18, 19 et 24 le long du bord du haut, en sens inverse. Un coin "
+"se clique là où la surface de jeu touche la bande, à la base de la "
+"flèche, et non sur le bord extérieur du coffret. Les coins 6 et 7 sont de"
+" part et d'autre de la barre, comme 18 et 19. En position de départ, le "
+"point 1 est le coin du bas du côté des paires de pions isolées ; le "
+"bouton ⇄ retourne le schéma si le jan est à gauche."
+msgstr ""
+"Los ocho primeros clics son las esquinas de las dos mitades del tablero, "
+"con la numeración del jugador de abajo: 1, 6, 7 y 12 a lo largo del borde"
+" inferior, luego 13, 18, 19 y 24 a lo largo del borde superior, en "
+"sentido contrario. En una esquina se hace clic donde la superficie de "
+"juego toca la banda, en la base del punto, y no en el borde exterior del "
+"estuche. Las esquinas 6 y 7 están a ambos lados de la barra, igual que 18"
+" y 19. En la posición inicial, el punto 1 es la esquina inferior del lado"
+" de las parejas de fichas aisladas; el botón ⇄ voltea el esquema si la "
+"casa está a la izquierda."
+
+#: ../../source/manuel_matchs.rst:1097
+msgid ""
+"Le neuvième clic désigne un pion du joueur 1 posé sur une flèche, "
+"n'importe lequel : l'assistant lit sa couleur dans la vidéo."
+msgstr ""
+"El noveno clic señala una ficha cualquiera del jugador 1 situada en un "
+"punto: el asistente lee su color en el vídeo."
+
+#: ../../source/manuel_matchs.rst:1100
+msgid ""
+"Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
+"cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
+"compris après un échec, où les numéros montrent le coin mal placé. À la "
+"fin, des pions fantômes en position de départ s'affichent jusqu'à la "
+"lecture : le calage est bon s'ils tombent sur les flèches, contre la "
+"bande. Le bouton ◌ les remontre. Les calibrations sont nommées et "
+"retenues pour ce brouillon."
+msgstr ""
+"Un margen rodea la imagen: en una esquina fuera del encuadre se hace clic"
+" ahí. Los puntos marcados se numeran y se unen en orden; *↶* deshace el "
+"último, incluso tras un fallo, donde los números muestran la esquina mal "
+"colocada. Al final, unas fichas fantasma en la posición inicial se "
+"muestran hasta la reproducción: el ajuste es bueno si caen sobre los "
+"puntos, contra la banda. El botón ◌ vuelve a mostrarlas. Las "
+"calibraciones tienen nombre y se conservan para este borrador."
+
+#: ../../source/manuel_matchs.rst:1106
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Allumé "
@@ -2633,7 +2682,7 @@ msgstr ""
 "acciones introducidas y las propuestas ya colocadas se quedan en el "
 "borrador."
 
-#: ../../source/manuel_matchs.rst:1095
+#: ../../source/manuel_matchs.rst:1115
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2663,7 +2712,7 @@ msgstr ""
 "*CTRL-Z* deshace los lotes uno a uno. *Terminar* anuncia cuántas no se "
 "han releído, sin prohibirlo: pasan al match tal cual."
 
-#: ../../source/manuel_matchs.rst:1106
+#: ../../source/manuel_matchs.rst:1126
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2681,7 +2730,7 @@ msgstr ""
 "*Tirada sin marca* designa una tirada introducida fuera del vídeo: con el"
 " cursor sobre esa tirada, *MAYÚS-V* le da su instante."
 
-#: ../../source/manuel_matchs.rst:1112
+#: ../../source/manuel_matchs.rst:1132
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2699,7 +2748,7 @@ msgstr ""
 " y cualquier elección de una línea son una entrada del usuario y siempre "
 "prevalecen. La última jugada de una partida se valida con *INTRO*."
 
-#: ../../source/manuel_matchs.rst:1118
+#: ../../source/manuel_matchs.rst:1138
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2716,7 +2765,7 @@ msgstr ""
 "vista; hacer clic en el número *a priori* restringe *u* y *MAYÚS-U* a "
 "esas jugadas."
 
-#: ../../source/manuel_matchs.rst:1124
+#: ../../source/manuel_matchs.rst:1144
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2743,7 +2792,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (este último procede de RPM Fusion) "
 "— véase :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1136
+#: ../../source/manuel_matchs.rst:1156
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2761,7 +2810,7 @@ msgstr ""
 "de instalación de la distribución (Arch, Debian y derivadas, Fedora) y "
 "propone abrir el vídeo en el reproductor externo."
 
-#: ../../source/manuel_matchs.rst:1143
+#: ../../source/manuel_matchs.rst:1163
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2775,7 +2824,7 @@ msgstr ""
 " en pausa como antes. Tras tres recargas sin efecto, el panel lo indica y"
 " propone reintentar."
 
-#: ../../source/manuel_matchs.rst:1148
+#: ../../source/manuel_matchs.rst:1168
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2807,7 +2856,7 @@ msgstr ""
 "transcripción. El original no se modifica ni se borra, y una copia sana "
 "ya presente se reutiliza sin nueva reparación."
 
-#: ../../source/manuel_matchs.rst:1159
+#: ../../source/manuel_matchs.rst:1179
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2817,7 +2866,7 @@ msgstr ""
 "defectuosos con el motivo y el comando que repara el archivo, listo para "
 "copiar:"
 
-#: ../../source/manuel_matchs.rst:1166
+#: ../../source/manuel_matchs.rst:1186
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2828,7 +2877,7 @@ msgstr ""
 "partido o a la transcripción. El panel ofrece el mismo comando cuando "
 "desiste tras sus tres recargas en un ``.webm`` o un ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1170
+#: ../../source/manuel_matchs.rst:1190
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2846,7 +2895,7 @@ msgstr ""
 "decodificador; GStreamer usa entonces otro decodificador H.264 instalado "
 "(por ejemplo ``openh264dec``, o un decodificador por hardware):"
 
-#: ../../source/manuel_matchs.rst:1180
+#: ../../source/manuel_matchs.rst:1200
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."
@@ -3034,3 +3083,39 @@ msgstr ""
 #~ "durante treinta segundos una superposición "
 #~ "que ha cambiado sin acción: hay "
 #~ "que volver a trazar su zona."
+
+#~ msgid ""
+#~ "**Calibrer le plateau.** Le bouton ⌖ "
+#~ "de la barre de calibration, dans "
+#~ "la vidéo, met la lecture en pause"
+#~ " et demande neuf clics dans l'image"
+#~ " : les coins des deux tables, "
+#~ "en faisant le tour du plateau dans"
+#~ " la numérotation du joueur du bas "
+#~ "(points 1, 6, 7, 12, 13, 18, "
+#~ "19 puis 24), puis un pion du "
+#~ "joueur 1 posé sur une flèche. Une"
+#~ " marge entoure alors l'image : un "
+#~ "coin hors du cadre s'y clique. Les"
+#~ " calibrations sont nommées et retenues "
+#~ "pour ce brouillon, et le bouton ◌"
+#~ " dessine des pions fantômes pour "
+#~ "vérifier le calage."
+#~ msgstr ""
+#~ "**Calibrar el tablero.** El botón ⌖ "
+#~ "de la barra de calibración, en el"
+#~ " vídeo, pone la reproducción en pausa"
+#~ " y pide nueve clics en la "
+#~ "imagen: las esquinas de las dos "
+#~ "mitades del tablero, dando la vuelta "
+#~ "al tablero con la numeración del "
+#~ "jugador de abajo (puntos 1, 6, 7,"
+#~ " 12, 13, 18, 19 y luego 24),"
+#~ " y después una ficha del jugador "
+#~ "1 colocada sobre un punto. Entonces "
+#~ "un margen rodea la imagen: una "
+#~ "esquina fuera del encuadre se marca "
+#~ "ahí. Las calibraciones tienen nombre y"
+#~ " se conservan para este borrador, y"
+#~ " el botón ◌ dibuja fichas fantasma"
+#~ " para comprobar el ajuste."

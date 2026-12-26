@@ -3,11 +3,14 @@
     // the board in the bottom player's numbering, then a checker of player 1; a loupe to place them,
     // ghost checkers drawn from the resulting homographies to judge the fit, calibrations named and kept
     // per draft. A corner the camera cut is clicked beyond the picture's edge, which is drawn back
-    // meanwhile. It lays itself over the <video> element it is given; it reads no pixel except
+    // meanwhile. A diagram shows the corner expected; the clicks are numbered and joined on the picture,
+    // and a refused set of corners stays to be taken back. It lays itself over the <video> element it is given; it reads no pixel except
     // to magnify the picture under the pointer. `viewLost` is the vision core's verdict.
     import { onMount, untrack } from 'svelte';
     import { t } from '../i18n';
     import { TABLE_CORNERS, bandAt, invertHomography } from '../vision/geometry/index.js';
+    import CalibrationSchema from './CalibrationSchema.svelte';
+    import { SCHEMA, clickedHomeOnRight, placeSchema, schemaScale } from '../services/calibrationSchema.js';
     import { closeOnEscape } from '../services/escapeService.js';
     import {
         loadCalibrations,
@@ -29,11 +32,14 @@
      *   video: HTMLVideoElement | null,
      *   rotation?: number,
      *   viewLost?: boolean,
+     *   onseek?: (ms: number) => void,
+     *   oncapture?: (on: boolean) => void,
      *   oncalibration?: (c: (import('../services/videoCalibration.js').Calibration & { imageToModel: number[] }) | null) => void
      * }}
      */
-    let { calibrationKey, video, rotation = 0, viewLost = false, oncalibration = undefined } = $props();
+    let { calibrationKey, video, rotation = 0, viewLost = false, onseek = undefined, oncapture = undefined, oncalibration = undefined } = $props();
 
+    const FAILURES = { corners: 'video.calibFailed', checker: 'video.calibNoChecker', moved: 'video.calibMoved' };
     const LOUPE = 120;
     const LOUPE_SPAN = 32;
     /**
@@ -47,14 +53,31 @@
     let capture = $state(null);
     /** The instant of the frame the first corner was clicked on: every other click must be on it too. */
     let captureMs = 0;
+    /** That instant as the video gives it, to come back to the same frame. */
+    let captureAt = 0;
     /** @type {[number, number][] | null} the corners of the overlay being traced, null when not tracing */
     let tracing = $state(null);
     const capturing = $derived(capture !== null || tracing !== null);
-    let failed = $state(/** @type {'' | 'corners' | 'moved'} */ (''));
+    // The player clears the picture of its own controls meanwhile, however the capture ends.
+    $effect(() => {
+        if (!capturing) return;
+        untrack(() => oncapture?.(true));
+        return () => oncapture?.(false);
+    });
+    /** Where the video stands, in ms: its frame is chosen here until the first corner. */
+    let clock = $state({ at: 0, end: 0 });
+    const choosing = $derived.by(() => capture?.length === 0);
+    let failed = $state(/** @type {'' | 'corners' | 'checker' | 'moved'} */ (''));
     /** The picture of the instant asked for is not on screen yet: no click is taken on the one before. */
     let waiting = $state(false);
     let overlayTooSmall = $state(false);
     let ghosts = $state(false);
+    /** Ghosts shown to judge a calibration just made: they leave when the video plays. */
+    let judging = $state(false);
+    /** Which way the diagram is drawn until the corners tell. */
+    let homeRight = $state(true);
+    /** @type {{ x: number, y: number } | null} */
+    let schemaAt = $state(null);
     /** @type {HTMLDivElement | null} */
     let box = $state(null);
     /** @type {HTMLCanvasElement | null} */
@@ -90,6 +113,8 @@
         set = loadCalibrations(key);
         capture = null;
         tracing = null;
+        ghosts = false;
+        judging = false;
     });
 
     // The caller learns the calibration in force, in fractions of the picture's width and height.
@@ -124,6 +149,7 @@
         failed = '';
         overlayTooSmall = false;
         pointer = null;
+        schemaAt = null;
     }
     function startTracing() {
         measure();
@@ -140,6 +166,45 @@
         overlayTooSmall = false;
         pointer = null;
     }
+
+    /** @param {number} ms */
+    function seekTo(ms) {
+        if (onseek) onseek(ms);
+        else if (video) video.currentTime = ms / 1000;
+    }
+    /** @param {number} ms */
+    function choose(ms) {
+        clock.at = Math.min(clock.end, Math.max(0, ms));
+        seekTo(clock.at);
+    }
+    $effect(() => {
+        if (!choosing || !video?.addEventListener) return;
+        const media = video;
+        // While a seek is on its way the slider keeps the instant asked for.
+        const look = () => {
+            if (!media.seeking) clock = { at: media.currentTime * 1000, end: Number.isFinite(media.duration) ? media.duration * 1000 : 0 };
+        };
+        look();
+        const events = ['timeupdate', 'seeked', 'durationchange'];
+        for (const e of events) media.addEventListener(e, look);
+        return () => events.forEach((e) => media.removeEventListener(e, look));
+    });
+
+    function undo() {
+        capture = capture?.slice(0, -1) ?? null;
+        failed = '';
+    }
+
+    $effect(() => {
+        if (!judging || !video?.addEventListener) return;
+        const media = video;
+        const leave = () => {
+            ghosts = false;
+            judging = false;
+        };
+        media.addEventListener('play', leave);
+        return () => media.removeEventListener('play', leave);
+    });
 
     $effect(() => {
         if (!capturing || !video?.addEventListener) return;
@@ -199,29 +264,33 @@
             return;
         }
         if (!capture) return;
-        // The instant asked for is not yet that of the picture on screen.
-        if (capture.length === 0 && video?.seeking) return;
+        // The instant asked for is not yet that of the picture on screen; refused corners are taken back first.
+        if (video?.seeking || refused) return;
         failed = '';
         overlayTooSmall = false;
         const at = /** @type {[number, number]} */ ([p.fx, p.fy]);
         const now = Math.round((video?.currentTime ?? 0) * 1000);
-        if (capture.length === 0) captureMs = now;
-        else if (Math.abs(now - captureMs) >= SAME_FRAME_MS) {
+        if (capture.length === 0) {
+            captureMs = now;
+            captureAt = video?.currentTime ?? 0;
+            video?.pause();
+        } else if (Math.abs(now - captureMs) >= SAME_FRAME_MS) {
+            // The corners placed belong to their frame: it is that frame which comes back.
             failed = 'moved';
-            capture = [];
+            video?.pause();
+            seekTo(captureAt * 1000);
             return;
         }
         if (capture.length < TABLE_CORNERS.length) {
-            const corners = [...capture, at];
-            failed = corners.length === TABLE_CORNERS.length && !calibrateTables(corners) ? 'corners' : '';
-            capture = failed ? [] : corners;
+            capture = [...capture, at];
+            if (capture.length === TABLE_CORNERS.length && !calibrateTables(capture)) failed = 'corners';
             return;
         }
         const board = calibrateTables(capture);
         // A corner may be guessed beyond the picture; a checker is read in it.
         const visible = Math.min(...at) >= 0 && Math.max(...at) <= 1;
         if (!board || !visible || bandAt(capture, at) === null) {
-            failed = 'corners';
+            failed = 'checker';
             return;
         }
         const name = freeName(set.items, $t('video.calibDefaultName'));
@@ -229,6 +298,8 @@
         capture = null;
         pointer = null;
         commit({ items: [...set.items, { name, ...board, player1 }], active: name });
+        ghosts = true;
+        judging = true;
     }
 
     // The loupe shows the picture as the screen shows it, so it is turned with the video.
@@ -294,6 +365,52 @@
         const p = /** @type {{ x: number, y: number } | null} */ (pointer);
         return !p || p.x > 160 || p.y > 160;
     });
+    const LOUPE_BOX = LOUPE + 4;
+
+    /** The eight corners placed cannot be a board. */
+    const refused = $derived(failed === 'corners');
+    // The pane, as the screen shows it: the box is turned with the video.
+    const pane = $derived(sideways ? { w: size.h, h: size.w } : size);
+    const known = $derived(capture ? clickedHomeOnRight(capture, pic, rotation) : null);
+    const schemaSize = $derived.by(() => {
+        const k = schemaScale(pane.w, pane.h);
+        return { k, w: SCHEMA.w * k + 2, h: SCHEMA.h * k + 2 };
+    });
+    $effect(() => {
+        if (!capture) return;
+        const at = pointer;
+        const loupe = at && { x: loupeLeft ? 8 : pane.w - 8 - LOUPE_BOX, y: 36, w: LOUPE_BOX, h: LOUPE_BOX };
+        const bar = { top: 36, bottom: 36 };
+        const place = placeSchema(
+            pane,
+            schemaSize,
+            at,
+            loupe,
+            bar,
+            untrack(() => schemaAt)
+        );
+        schemaAt = place;
+    });
+
+    // A pane too low to clear it: the picture shows through under the pointer.
+    const under = $derived.by(() => {
+        const [p, at] = [pointer, schemaAt];
+        return !!p && !!at && p.x > at.x && p.x < at.x + schemaSize.w && p.y > at.y && p.y < at.y + schemaSize.h;
+    });
+    /** The clicks on the picture, each number on the inner side of its corner as the screen shows it: the outer one may be off the pane. */
+    const marks = $derived.by(() => {
+        const a = (-rotation * Math.PI) / 180;
+        const at = (capture ?? []).map((c) => [c[0] * pic.w, c[1] * pic.h]);
+        return at.map(([x, y], i) => {
+            // On both sides of the bar the numbers step aside, each over its own table.
+            const beside = i % 4 === 1 ? at[i - 1] : i % 4 === 2 ? at[i - 1] : null;
+            const along = beside ? Math.sign(Math.cos(a) * (x - beside[0]) - Math.sin(-a) * (y - beside[1])) : 0;
+            const [dx, dy] = [along * (i % 4 === 1 ? -7 : 7), i < 4 ? -15 : 15];
+            return { n: TABLE_CORNERS[i], x, y, tx: x + dx * Math.cos(a) - dy * Math.sin(a), ty: y + dx * Math.sin(a) + dy * Math.cos(a) };
+        });
+    });
+    /** Drawn in the order of the clicks, closed once round. */
+    const walk = $derived((marks.length === TABLE_CORNERS.length ? [...marks, marks[0]] : marks).map((m) => `${m.x.toFixed(1)},${m.y.toFixed(1)}`).join(' '));
 </script>
 
 <div class="calib" data-testid="video-calibration" data-state={capturing ? 'capturing' : active ? 'ready' : 'none'}>
@@ -306,8 +423,12 @@
                             <polygon class="ghost {g.side}" data-testid="calibration-ghost" data-side={g.side} points={g.d} />
                         {/each}
                     {/if}
-                    {#each capture ?? [] as c, i (i)}
-                        <circle class="dot" data-testid="calibration-click" cx={c[0] * pic.w} cy={c[1] * pic.h} r="4" />
+                    {#if marks.length > 1}
+                        <polyline class="walk" class:refused data-testid="calibration-walk" points={walk} />
+                    {/if}
+                    {#each marks as m (m.n)}
+                        <circle class="dot" data-testid="calibration-click" cx={m.x} cy={m.y} r="4" />
+                        <text class="mark" data-testid="calibration-number" x={m.tx} y={m.ty} transform="rotate({-rotation} {m.tx} {m.ty})">{m.n}</text>
                     {/each}
                     {#each tracing ?? [] as c, i (i)}
                         <circle class="dot" data-testid="calibration-overlay-click" cx={c[0] * pic.w} cy={c[1] * pic.h} r="4" />
@@ -327,7 +448,7 @@
         </div>
         {#if capturing}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="calib-capture" class:waiting={waiting && capture?.length === 0} data-testid="calibration-capture" onpointermove={onMove} onpointerdown={onClick}></div>
+            <div class="calib-capture" class:waiting={waiting && !!capture} class:refused data-testid="calibration-capture" onpointermove={onMove} onpointerdown={onClick}></div>
         {/if}
     </div>
 
@@ -338,19 +459,67 @@
         </div>
     {/if}
 
-    <div class="calib-bar r{rotation}" role="toolbar" aria-label={$t('video.calibration')}>
-        {#if failed}<span class="calib-lost" data-testid="calibration-failed" role="status">{$t(failed === 'moved' ? 'video.calibMoved' : 'video.calibFailed')}</span>{/if}
+    {#if capture && schemaAt}
+        <div class="schema-place" class:under style:left="{schemaAt.x}px" style:top="{schemaAt.y}px">
+            <CalibrationSchema done={capture.length} homeRight={known ?? homeRight} {refused} scale={schemaSize.k} />
+        </div>
+    {/if}
+
+    <!-- The bar keeps to the side of the board where no corner is awaited: the near ones come first. -->
+    <div class="calib-bar {capturing ? 'capture' : `r${rotation}`}" class:low={(capture?.length ?? 0) >= 4} role="toolbar" aria-label={$t('video.calibration')}>
+        {#if failed}<span class="calib-lost" data-testid="calibration-failed" role="status">{$t(FAILURES[failed])}</span>{/if}
         {#if overlayTooSmall}<span class="calib-lost" data-testid="overlay-too-small" role="status">{$t('video.calibOverlayTooSmall')}</span>{/if}
         {#if tracing}
             <span class="calib-step" data-testid="calibration-overlay-step">▭ {tracing.length + 1}/2</span>
             <button class="calib-btn" data-testid="calibration-cancel" onmousedown={(e) => e.preventDefault()} onclick={cancelCapture}>✕</button>
         {:else if capture}
             <span class="calib-step" data-testid="calibration-step">
-                {waiting && capture.length === 0 ? '⏳ ' : ''}{capture.length + 1}/{TABLE_CORNERS.length + 1} · {capture.length < TABLE_CORNERS.length
-                    ? $t('video.calibCorner', { point: TABLE_CORNERS[capture.length] })
-                    : $t('video.calibChecker')}
+                {#if refused}
+                    {$t('video.calibTakeBack')}
+                {:else}
+                    {waiting ? '⏳ ' : ''}{capture.length + 1}/{TABLE_CORNERS.length + 1} · {capture.length < TABLE_CORNERS.length
+                        ? $t('video.calibCorner', { point: TABLE_CORNERS[capture.length] })
+                        : $t('video.calibChecker')}
+                {/if}
             </span>
-            <button class="calib-btn" data-testid="calibration-undo" disabled={capture.length === 0} onmousedown={(e) => e.preventDefault()} onclick={() => (capture = capture?.slice(0, -1) ?? null)}>
+            {#if choosing && clock.end > 0}
+                <button class="calib-btn" data-testid="calibration-back" onmousedown={(e) => e.preventDefault()} onclick={() => choose(clock.at - 1000)}>−1 s</button>
+                <input
+                    class="calib-frame"
+                    type="range"
+                    min="0"
+                    max={clock.end}
+                    step="any"
+                    value={clock.at}
+                    data-testid="calibration-frame"
+                    title={$t('video.calibFrame')}
+                    aria-label={$t('video.calibFrame')}
+                    oninput={(e) => choose(Number(e.currentTarget.value))}
+                />
+                <button class="calib-btn" data-testid="calibration-forward" onmousedown={(e) => e.preventDefault()} onclick={() => choose(clock.at + 1000)}>+1 s</button>
+            {/if}
+            {#if known === null}
+                <button
+                    class="calib-btn"
+                    data-testid="calibration-flip"
+                    title={$t('video.calibFlip')}
+                    aria-label={$t('video.calibFlip')}
+                    onmousedown={(e) => e.preventDefault()}
+                    onclick={() => (homeRight = !homeRight)}
+                >
+                    ⇄
+                </button>
+            {/if}
+            <button
+                class="calib-btn"
+                class:alert={refused}
+                data-testid="calibration-undo"
+                title={$t('video.calibUndo')}
+                aria-label={$t('video.calibUndo')}
+                disabled={capture.length === 0}
+                onmousedown={(e) => e.preventDefault()}
+                onclick={undo}
+            >
                 ↶
             </button>
             <button class="calib-btn" data-testid="calibration-cancel" onmousedown={(e) => e.preventDefault()} onclick={cancelCapture}>✕</button>
@@ -370,7 +539,10 @@
                         aria-pressed={ghosts}
                         title={$t('video.calibGhosts')}
                         onmousedown={(e) => e.preventDefault()}
-                        onclick={() => (ghosts = !ghosts)}
+                        onclick={() => {
+                            ghosts = !ghosts;
+                            judging = false;
+                        }}
                     >
                         ◌
                     </button>
@@ -458,6 +630,32 @@
         fill: rgb(255 214 10 / 0.9);
         stroke: black;
     }
+    .walk {
+        fill: none;
+        stroke: rgb(255 214 10 / 0.9);
+        stroke-width: 1.5;
+        paint-order: stroke;
+    }
+    .walk.refused {
+        stroke: rgb(255 80 40);
+        stroke-width: 2.5;
+    }
+    .mark {
+        font-size: var(--font-size-base);
+        font-weight: 700;
+        text-anchor: middle;
+        dominant-baseline: central;
+        fill: rgb(255 214 10);
+        stroke: black;
+        stroke-width: 3;
+        paint-order: stroke;
+    }
+    .schema-place {
+        position: absolute;
+    }
+    .schema-place.under {
+        opacity: 0.25;
+    }
     .calib-capture {
         position: absolute;
         inset: 0;
@@ -467,6 +665,9 @@
     }
     .calib-capture.waiting {
         cursor: progress;
+    }
+    .calib-capture.refused {
+        cursor: not-allowed;
     }
     .loupe {
         position: absolute;
@@ -513,6 +714,24 @@
         gap: 4px;
         align-items: center;
         pointer-events: auto;
+    }
+    /* Only its buttons take the pointer: a corner under the rest of the bar is still clicked. */
+    .calib-bar.capture {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: calc(100% - 12px);
+        pointer-events: none;
+    }
+    .calib-bar.capture > :is(button, input) {
+        pointer-events: auto;
+    }
+    .calib-bar.low {
+        top: auto;
+        bottom: 6px;
+    }
+    .calib-frame {
+        width: 140px;
+        margin: 0;
     }
     .calib-bar.r180 {
         top: auto;

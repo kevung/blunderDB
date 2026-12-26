@@ -40,6 +40,8 @@
     let video = $state(null);
     /** @type {any} */
     let calibrator = $state(null);
+    /** Corners of the board are being clicked on the picture: nothing else may lie over it. */
+    let capturing = $state(false);
     /** @type {HTMLIFrameElement | null} */
     let frame = $state(null);
     let ytOrigin = '';
@@ -665,7 +667,7 @@
             bind:this={video}
             {src}
             crossorigin="anonymous"
-            controls
+            controls={!capturing}
             controlslist="nofullscreen"
             preload="metadata"
             onloadedmetadata={onLoadedMetadata}
@@ -698,14 +700,14 @@
         ></iframe>
     {/if}
     {#if $assistAvailableStore && calibrationKey != null && kind === 'file' && src && status === 'ready'}
-        <VideoCalibration bind:this={calibrator} {calibrationKey} {video} {rotation} {viewLost} {oncalibration} />
+        <VideoCalibration bind:this={calibrator} {calibrationKey} {video} {rotation} {viewLost} {oncalibration} onseek={seek} oncapture={(on) => (capturing = on)} />
     {/if}
-    {#if status === 'ready' && rateFlash}
+    {#if status === 'ready' && rateFlash && !capturing}
         {#key rate}
             <span class="video-rate-flash" data-testid="video-rate-flash" aria-hidden="true">{rate}×</span>
         {/key}
     {/if}
-    {#if status === 'ready' && rate !== 1}
+    {#if status === 'ready' && rate !== 1 && !capturing}
         <span class="video-rate" data-testid="video-rate" title={$t('video.rate')}>{rate}×</span>
     {/if}
     {#if status === 'loading'}
@@ -739,7 +741,9 @@
             {#if stalledOut}<button class="video-btn" data-testid="video-retry" onclick={retryStalled}>{$t('video.stalledRetry')}</button>{/if}
         </div>
     {/if}
-    {#if repair?.state === 'running' && status !== 'error' && status !== 'missing'}
+    {#if capturing}
+        <!-- What the pane has to say of the file waits for the end of the capture. -->
+    {:else if repair?.state === 'running' && status !== 'error' && status !== 'missing'}
         <p class="video-mux video-repairing" data-testid="video-repairing" role="status">{$t('video.repairing')}</p>
     {:else if muxFaulty && !muxDismissed && status !== 'error' && status !== 'missing' && mux}
         <div class="video-mux" data-testid="video-mux-warning" role="status">
