@@ -35,6 +35,37 @@ describe('actionSpans', () => {
         expect(coveringAt(spans, 9000)).toBe('end');
     });
 
+    // The assistant's own marks: rolls by their roll, cube decisions by their action.
+    const assisted = [
+        checker(1000, undefined),
+        { kind: 'double', tick_ms: 5000 },
+        { kind: 'take', tick_ms: 7000 },
+        checker(9000, undefined),
+        checker(12000, undefined),
+        { kind: 'double', tick_ms: 16000 },
+        { kind: 'pass', tick_ms: 18000 }
+    ];
+
+    test('a cube after a roll timed by its roll alone leaves the roll its own stretch', () => {
+        const spans = actionSpans(assisted);
+        for (let i = 1; i < spans.length; i++) expect(spans[i].start).toBeGreaterThanOrEqual(spans[i - 1].start);
+        expect(spans[4]).toEqual({ index: 4, start: 12000, end: 16000, closed: true });
+        expect(coveringAt(spans, 10000)).toBe(3);
+        expect(coveringAt(spans, 13000)).toBe(4);
+        expect(coveringAt(spans, 17000)).toBe(6);
+    });
+
+    test.each([0, 1, 2, 3, 4, 5, 6])('the Cursor placed on assisted Action %i stays there once the video is brought to it', (index) => {
+        const f = createCursorFollower();
+        const at = (/** @type {number} */ cursor) => ({ actions: assisted, cursor });
+        f.step(20000, at(7), false);
+        expect(f.step(20000, at(index), false)).toBeNull();
+        const own = assisted[index].roll_tick_ms ?? assisted[index].tick_ms;
+        expect(f.step(own - 1000, at(index), false)).toBeNull();
+        expect(f.step(own - 500, at(index), false)).toBeNull();
+        expect(f.step(own + 500, at(index), false)).toBeNull();
+    });
+
     test('a play timed by its action only starts where the previous one ended', () => {
         expect(actionSpans([checker(1000, 5000), checker(undefined, 9000)])[1]).toEqual({ index: 1, start: 5000, end: 9000, closed: true });
     });
