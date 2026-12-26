@@ -113,7 +113,9 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    des réglages est cochée. Elle est décochée par défaut, retenue sur le poste et prend effet
    aussitôt ; décochée, rien de l'assistant ne se voit, ne prend de touche ni ne se charge, et ce
    qu'il calculait s'arrête comme à l'extinction. Les outils de banc (exports, Propositions d'essai)
-   restent réservés au développement. Activé, l'assistant
+   et l'ancien détecteur d'événements (ligne de temps, `g`, repère calé sur le repos des dés, vue
+   perdue, incrustation), qui manque la plupart des lancers, restent réservés au développement.
+   Activé, l'assistant
    propose après la dernière action et se recale depuis toute correction ou insertion de
    l'utilisateur placée avant des Propositions. Désactivé, plus rien n'est calculé ni proposé ;
    les Propositions écrites restent marquées jusqu'à leur retrait ou leur acceptation, et un

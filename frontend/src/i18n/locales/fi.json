@@ -3675,6 +3675,7 @@
         "calibrate": "Kalibroi lauta",
         "calibration": "Kalibrointi",
         "calibName": "Kalibroinnin nimi",
+        "calibCorner": "Kulma pisteessä {point}",
         "calibChecker": "Pelaajan 1 nappula",
         "calibGhosts": "Haamunappulat",
         "calibDelete": "Poista kalibrointi",

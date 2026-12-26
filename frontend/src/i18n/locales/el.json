@@ -3675,6 +3675,7 @@
         "calibrate": "Βαθμονόμηση ταμπλό",
         "calibration": "Βαθμονόμηση",
         "calibName": "Όνομα βαθμονόμησης",
+        "calibCorner": "Γωνία στο σημείο {point}",
         "calibChecker": "Πεσσός του παίκτη 1",
         "calibGhosts": "Πεσσοί-φαντάσματα",
         "calibDelete": "Διαγραφή βαθμονόμησης",

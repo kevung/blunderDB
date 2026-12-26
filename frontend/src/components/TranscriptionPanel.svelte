@@ -830,7 +830,7 @@
             stampCursor(event.key === 'V' || event.shiftKey);
             return true;
         }
-        if ($assistAvailableStore && (event.key === 'g' || event.key === 'G') && !event.ctrlKey) {
+        if (import.meta.env.DEV && $assistAvailableStore && (event.key === 'g' || event.key === 'G') && !event.ctrlKey) {
             jumpToMarker(event.key === 'G' || event.shiftKey ? -1 : 1);
             return true;
         }
@@ -852,7 +852,8 @@
         if (target) videoPane?.seek?.(Math.round(target.mediaTime * 1000));
     }
 
-    // The calibration in force feeds the vision core; one session per draft's video.
+    // The calibration in force feeds the vision core; one session per draft's video. A development
+    // tool: its detector misses most rolls, so a release shows nothing of it and snaps no instant to it.
     /** @type {ReturnType<typeof createVisionSession> | null} */
     let visionSession = null;
     let calibrationName = $state('');
@@ -866,6 +867,7 @@
         if (!$assistAvailableStore) return;
         calibration = next;
         calibrationName = next?.name ?? '';
+        if (!import.meta.env.DEV) return;
         if (!next && !visionSession) return;
         if (!visionSession) {
             const video = videoPane?.videoElement?.();

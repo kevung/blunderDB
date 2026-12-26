@@ -175,6 +175,25 @@ describe('the switch on', () => {
     });
 });
 
+// The event detector misses most rolls: whatever hangs on it is a development tool.
+describe('the switch on, in a release', () => {
+    beforeEach(() => {
+        setAssistAvailable(true);
+        vi.stubEnv('DEV', false);
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    test('the assistant is there; the detector is not started, and g is free', async () => {
+        await openedPanel();
+        fakeVideo.oncalibration?.({ name: 'Calibration', clicks: [], imageToModel: [], modelToImage: [] });
+        await press('g');
+        expect(screen.queryByTestId('transcription-assist-toggle')).not.toBeNull();
+        expect(createVisionSession).not.toHaveBeenCalled();
+        expect(globalKeys).toHaveBeenCalled();
+        expect(document.querySelector('.bench-export')).toBeNull();
+    });
+});
+
 describe('the setting changed with the panel open', () => {
     test('unticked: the session ends, its markers go and g is free again; ticked, they come back', async () => {
         setAssistAvailable(true);

@@ -3675,6 +3675,7 @@
         "calibrate": "Calibrer le plateau",
         "calibration": "Calibration",
         "calibName": "Nom de la calibration",
+        "calibCorner": "Coin du point {point}",
         "calibChecker": "Pion du joueur 1",
         "calibGhosts": "Pions fantômes",
         "calibDelete": "Supprimer la calibration",

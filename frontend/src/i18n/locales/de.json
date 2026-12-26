@@ -3675,6 +3675,7 @@
         "calibrate": "Brett kalibrieren",
         "calibration": "Kalibrierung",
         "calibName": "Name der Kalibrierung",
+        "calibCorner": "Ecke bei Punkt {point}",
         "calibChecker": "Stein von Spieler 1",
         "calibGhosts": "Geistersteine",
         "calibDelete": "Kalibrierung löschen",

@@ -3675,6 +3675,7 @@
         "calibrate": "Calibrate the board",
         "calibration": "Calibration",
         "calibName": "Calibration name",
+        "calibCorner": "Corner at point {point}",
         "calibChecker": "Player 1's checker",
         "calibGhosts": "Ghost checkers",
         "calibDelete": "Delete the calibration",

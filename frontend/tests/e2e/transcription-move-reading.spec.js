@@ -137,5 +137,6 @@ test('case décochée, rien de la vision ne se voit ni ne se charge ; cochée, t
     await set(false);
     await expect(toggle).toHaveCount(0);
     await expect(calibration).toHaveCount(0);
-    await expect.poll(() => page.workers().length).toBe(0);
+    // Chromium leaves a terminated Worker the time to end the picture it was computing.
+    await expect.poll(() => page.workers().length, { timeout: 30000 }).toBe(0);
 });

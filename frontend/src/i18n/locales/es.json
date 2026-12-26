@@ -3675,6 +3675,7 @@
         "calibrate": "Calibrar el tablero",
         "calibration": "Calibración",
         "calibName": "Nombre de la calibración",
+        "calibCorner": "Esquina del punto {point}",
         "calibChecker": "Ficha del jugador 1",
         "calibGhosts": "Fichas fantasma",
         "calibDelete": "Eliminar la calibración",

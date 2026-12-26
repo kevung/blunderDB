@@ -3675,6 +3675,7 @@
         "calibrate": "Calibra la scacchiera",
         "calibration": "Calibrazione",
         "calibName": "Nome della calibrazione",
+        "calibCorner": "Angolo del punto {point}",
         "calibChecker": "Pedina del giocatore 1",
         "calibGhosts": "Pedine fantasma",
         "calibDelete": "Elimina la calibrazione",

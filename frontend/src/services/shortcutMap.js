@@ -126,10 +126,9 @@ export const SHORTCUTS = {
             'v',
             'Shift+V',
             // Bound only while the transcription assistant is ticked in the settings.
-            'g',
-            'Shift+G',
             'u',
             'Shift+U',
+            ...(import.meta.env.DEV ? ['g', 'Shift+G'] : []),
             'o',
             '[',
             ']'

@@ -3675,6 +3675,7 @@
         "calibrate": "Калибровка доски",
         "calibration": "Калибровка",
         "calibName": "Имя калибровки",
+        "calibCorner": "Угол у пункта {point}",
         "calibChecker": "Шашка игрока 1",
         "calibGhosts": "Призрачные шашки",
         "calibDelete": "Удалить калибровку",
