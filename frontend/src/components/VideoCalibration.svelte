@@ -225,10 +225,15 @@
         if (!box) return null;
         measure();
         const r = box.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        const p = pointerToPicture(dx, dy, rotation, pictureRect(box.offsetWidth, box.offsetHeight, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale), box.offsetWidth, box.offsetHeight, margin);
-        return p ? { x: e.clientX - r.left, y: e.clientY - r.top, fx: p[0], fy: p[1] } : null;
+        const [w, h] = [box.offsetWidth, box.offsetHeight];
+        // Under the interface's CSS zoom the event and the rect are in window pixels, the layout
+        // sizes are not. The ratio is measured on the box itself (turned with the video), so it
+        // holds whichever engine does the zooming.
+        const k = r.width / (rotation === 90 || rotation === 270 ? h : w) || 1;
+        const dx = (e.clientX - (r.left + r.width / 2)) / k;
+        const dy = (e.clientY - (r.top + r.height / 2)) / k;
+        const p = pointerToPicture(dx, dy, rotation, pictureRect(w, h, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale), w, h, margin);
+        return p ? { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k, fx: p[0], fy: p[1] } : null;
     }
 
     /** @param {PointerEvent} e */

@@ -507,6 +507,47 @@ function centroid(points) {
     return [q.reduce((a, b) => a + b[0], 0) / q.length, q.reduce((a, b) => a + b[1], 0) / q.length];
 }
 
+// The interface's zoom: the rect and the pointer are in window pixels, the layout sizes are not.
+describe('under the interface zoom', () => {
+    const ZOOM = 1.3;
+
+    test.each([0, 90, 180, 270])('turned by %i degrees, the pointer, the loupe and the click name the same point', async (rotation) => {
+        layout.rotation = rotation;
+        if (rotation % 180) layout.box = { w: 200, h: 400 };
+        vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(
+            /** @type {DOMRect} */ ({ left: 0, top: 0, width: PANE.w * ZOOM, height: PANE.h * ZOOM, right: PANE.w * ZOOM, bottom: PANE.h * ZOOM, x: 0, y: 0, toJSON() {} })
+        );
+        const drawImage = vi.fn();
+        const context = { save() {}, restore() {}, clearRect() {}, translate() {}, rotate() {}, drawImage };
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(/** @type {any} */ (context));
+        const zoomed = (/** @type {number[]} */ f) => onCapture(f).map((v) => v * ZOOM);
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video), rotation } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        const all = [...CORNERS, CHECKER];
+        for (const p of all.slice(0, -1)) await click(r.getByTestId('calibration-capture'), zoomed(p));
+        await fireEvent.pointerMove(must(r.getByTestId('calibration-capture')), { clientX: zoomed(CHECKER)[0], clientY: zoomed(CHECKER)[1] });
+        await tick();
+        // The loupe's source window is centred on the point under the pointer.
+        const [, sx, sy, sw, sh] = must(drawImage.mock.lastCall);
+        expect(sx + sw / 2).toBeCloseTo(CHECKER[0] * video.videoWidth, 2);
+        expect(sy + sh / 2).toBeCloseTo(CHECKER[1] * video.videoHeight, 2);
+        await click(r.getByTestId('calibration-capture'), zoomed(CHECKER));
+        const [saved] = loadCalibrations(1).items;
+        must(saved.corners).forEach((c, i) => c.forEach((v, j) => expect(v).toBeCloseTo(CORNERS[i][j], 5)));
+        must(saved.player1).at.forEach((v, j) => expect(v).toBeCloseTo(CHECKER[j], 5));
+    });
+
+    test('the loupe keeps its side while the pointer is, in layout pixels, within reach of it', async () => {
+        vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(
+            /** @type {DOMRect} */ ({ left: 0, top: 0, width: PANE.w * ZOOM, height: PANE.h * ZOOM, right: PANE.w * ZOOM, bottom: PANE.h * ZOOM, x: 0, y: 0, toJSON() {} })
+        );
+        const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+        await fireEvent.click(r.getByTestId('calibration-start'));
+        await fireEvent.pointerMove(must(r.getByTestId('calibration-capture')), { clientX: 150 * ZOOM, clientY: 150 * ZOOM });
+        expect(r.getByTestId('calibration-loupe').classList.contains('right')).toBe(true);
+    });
+});
+
 describe('VideoCalibration geometry', () => {
     /** @type {[string, number, [number, number], [number, number]][]} */
     const CASES = [
