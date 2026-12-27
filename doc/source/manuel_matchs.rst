@@ -1078,8 +1078,9 @@ d'un match, que l'utilisateur vérifie. Il est absent tant que la case **Assista
 (expérimental)** des paramètres, onglet *Interface*, n'est pas cochée ; elle est décochée au départ,
 retenue sur ce poste, et la cocher ou la décocher prend effet aussitôt. Il demande une vidéo
 **locale**, non une vidéo YouTube, filmée par une caméra **fixe** qui montre les deux tables en
-entier ou presque, et une calibration de neuf clics. Il se trompe : **tout ce qu'il propose est à
-vérifier**, et aucune proposition n'est annoncée sûre. Rien ne quitte le poste.
+entier ou presque, et une calibration de neuf clics. Il se trompe : **tout ce qu'il propose se
+relit**. Une proposition annoncée sûre est fausse une à deux fois sur cent quand tout ce qui la
+précède est juste, plus souvent après une erreur laissée en place. Rien ne quitte le poste.
 
 .. _transcription_vision:
 
@@ -1124,7 +1125,8 @@ vérifier) ou d'un triangle (incertaine : le coup n'a pas été vu, ou la fin de
 son info-bulle en donne la raison. Une ligne au-dessus de la transcription les compte : cliquer le
 nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à l'autre. Une proposition s'accepte par
 *ENTREE* ou *Accepter*, une à une, et se retire par *Retirer celle-ci* ; la corriger la remplace par
-la saisie de l'utilisateur, que l'assistant ne modifie jamais. Relire dans l'ordre est le parcours
+la saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter jusqu'ici* accepte d'un coup
+les propositions sûres jusqu'à la cellule courante, et s'arrête à la première qui ne l'est pas. Relire dans l'ordre est le parcours
 prévu : une erreur laissée en place fausse ce qui la suit. Un double du videau peut manquer : le
 score de chaque partie se vérifie aussi. *Retirer les propositions* les retire
 toutes, et *CTRL-Z* défait les lots un à un. *Terminer* annonce combien n'ont pas été relues,
