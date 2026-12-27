@@ -231,9 +231,7 @@
     let entry = $derived(shown ? null : (annotated?.entry ?? null));
     // Un créneau ouvert derrière un match gagné n'attend rien : le moteur y refuse toute Action.
     let pastEnd = $derived(annotated?.finished === true && entry?.replacing === false && entry.at >= (annotated.actions?.length ?? 0));
-    // The Cursor rests on the decision behind an insertion: what is typed goes in front of it.
-    let inserts = $derived(annotated?.inserts === true);
-    let expects = $derived(pastEnd ? '' : inserts ? 'checker' : entry?.kind || awaits);
+    let expects = $derived(pastEnd ? '' : entry?.kind || awaits);
     // Premier coup d'une partie : ses deux dés sont le jet d'ouverture, dé du
     // joueur 1 puis du joueur 2, et le moteur donne le coup au plus fort. Lu
     // sur la cellule sous le curseur, sinon sur la fin du document.
@@ -241,12 +239,12 @@
     /** @type {any} */
     let transcriptView = $state(null);
     // Discriminant de la touche chiffrée : Saisie ou décision existante (ADR-0092).
-    let mode = $derived(shown || inserts ? MODE.ENTRY : transcriptionMode(annotated));
+    let mode = $derived(shown ? MODE.ENTRY : transcriptionMode(annotated));
     // Cellule tenue par le curseur, aucun dé tapé : les gestes de videau y
     // corrigent au rang de l'Entry. Dès qu'un dé est tapé, `t`/`p` cessent
     // d'être des réponses (`p` redevient le compte de pips global).
     let editingSlot = $derived(!!entry && !(entry.dice?.[0] > 0) && !(entry.dice?.[1] > 0));
-    let keyContext = $derived({ expects, mode, editing: editingSlot, shown, inserts });
+    let keyContext = $derived({ expects, mode, editing: editingSlot, shown });
 
     // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
     // switch only decides whether the assistant writes more. Without any, nothing of this exists.
@@ -265,10 +263,9 @@
                   mode: transcriptionMode(annotated),
                   n: cursorRowNumber(annotated),
                   move: shown ? '' : entry?.notation || (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE ? ($selectedMoveStore ?? '') : ''),
-                  rolled: !shown && !inserts && (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE),
+                  rolled: !shown && (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE),
                   phase: DICE_KINDS.has(expects) ? keys.phase : 'answer',
                   ...(shown ? { shown } : {}),
-                  ...(inserts ? { inserts } : {}),
                   ...(cursorProposal ? { proposal: cursorProposal.state } : {})
               }
             : null
@@ -574,15 +571,14 @@
         // there, and the panel sends none. A walk in the batch leads onto an Action that
         // already exists. A validation ends the correction: what follows it opens a new
         // Action at the end of the document.
-        const adds = inserts && commands.length > 0 && TIMED.has(commands[0].kind) && commands[0].kind !== COMMAND.VALIDATE;
-        let inPlace = (entry?.replacing === true && !adds) || commands.some((c) => WALKS.has(c.kind) || c.kind === COMMAND.CHOOSE);
+        let inPlace = entry?.replacing === true || commands.some((c) => WALKS.has(c.kind) || c.kind === COMMAND.CHOOSE);
         // The video is behind the last Repère while it only shows a play: an instant read there is
         // not the one of the roll typed at the end.
         const last = lastRepere(annotated?.actions);
         const behind = now !== null && last !== null && now < last;
         // A play typed and preselected but not validated: a cube gesture validates it on
         // the way, as the next roll's digit does, without an instant.
-        const pendingPlay = !inPlace && !adds && entry?.dice?.[0] > 0 && entry?.dice?.[1] > 0;
+        const pendingPlay = !inPlace && entry?.dice?.[0] > 0 && entry?.dice?.[1] > 0;
         // A cube decision starts at the previous Action's instant and is never estimated:
         // without it, say how to measure it.
         if (videoSource && !inPlace && !pendingPlay && commands.some((c) => CUBE_KINDS.has(c.kind) && c.kind !== COMMAND.RESIGN && c.kind !== COMMAND.FORFEIT) && !previousTimed()) {
@@ -592,7 +588,7 @@
         const gestures = [];
         // The engine keeps who picked the play: only a validation the user makes for itself takes
         // the assistant's as their own.
-        const assisted = !inPlace && (pick !== null || (!adds && !!entry?.assist));
+        const assisted = !inPlace && (pick !== null || !!entry?.assist);
         if (commands.some((c) => c.assist === undefined)) {
             stopReading();
             unpick();
@@ -638,7 +634,7 @@
     function previousTimed() {
         const actions = annotated?.actions ?? [];
         const entry = annotated?.entry;
-        const prev = actions[(entry && (!entry.replacing || annotated.inserts) ? entry.at : actions.length) - 1];
+        const prev = actions[(entry && !entry.replacing ? entry.at : actions.length) - 1];
         return !prev || prev.tick_ms != null;
     }
 
@@ -956,7 +952,7 @@
         stopReading();
         // A play the assistant picked already is under the next validation.
         if (annotated?.entry?.assist) return;
-        if (!assisting || !assistCalibrated || shown || inserts || mode !== MODE.ENTRY || ranked.length === 0) return;
+        if (!assisting || !assistCalibrated || shown || mode !== MODE.ENTRY || ranked.length === 0) return;
         const roll = rollToRead(annotated, pos, rollTick, draftId);
         const src = videoPane?.videoElement?.()?.currentSrc;
         if (!roll || !src) return;
@@ -1694,7 +1690,7 @@
         const to = cursorStop(ann, index, hole);
         // Le second clic d'un double-clic (ADR-0052) arrive souvent avant le
         // retour du premier : ne pas refaire le chemin deux fois.
-        if ((to === currentStop(ann) && !ann.shown && !ann.inserts) || to === walkingTo) return;
+        if ((to === currentStop(ann) && !ann.shown) || to === walkingTo) return;
         walkingTo = to;
         inTurn(COMMAND.CURSOR_TO, () => {
             supersede();
@@ -1730,11 +1726,10 @@
         ranked = [];
         unranked = false;
         danced = false;
-        const leaves = shown || inserts;
         transcriptionKeyStore.set(next.state);
         const sent = run(next.commands);
         if (next.state.awaitingCandidates) order().settle(sent, () => settleCandidates());
-        else if (leaves) order().settle(sent, () => {});
+        else if (shown) order().settle(sent, () => {});
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -1774,7 +1769,6 @@
                 transcriptionKeyStore.set(initialKeyState());
                 await sendGesture({ Kind: 'seek_cursor', At: annotated?.actions?.length ?? 0 });
             }
-            if (inserts) transcriptionKeyStore.set(initialKeyState());
             const keys = get(transcriptionKeyStore);
             const restarts = mode === MODE.EDIT;
             if ((keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE) && !restarts) {
@@ -2339,10 +2333,10 @@
         // waits for the roll.
         const rearms = result.commands.some((c) => REARMING.has(c.kind));
         const walks = result.commands.some((c) => WALKS.has(c.kind));
-        const leaves = shown || inserts;
+        const leaves = shown;
         const sent = run(result.commands, now);
-        // From a play only shown the engine goes back to the end first, and behind an insertion it opens
-        // one more: what the next key means is read there.
+        // From a play only shown the engine goes back to the end first: what the next key
+        // means is read there.
         if (leaves && !rearms && !result.state.awaitingCandidates) {
             order().settle(sent, () => {});
             return;
@@ -2936,8 +2930,6 @@
             if (!ann.entry) return false;
             pos = entryPosition();
             dice = ann.entry.dice ?? [0, 0];
-            // The decision's own cell: typed there, it is corrected even behind an insertion.
-            if (ann.entry.replacing) lead = cursorCommands(ann, ann.entry.at);
         } else {
             const info = (ann.actions ?? [])[index];
             if (!info?.before || !TYPABLE_KINDS.has(info.kind)) return false;

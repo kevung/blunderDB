@@ -1,7 +1,6 @@
 package transcript
 
 import (
-	"errors"
 	"slices"
 	"testing"
 )
@@ -21,10 +20,12 @@ func insertedTurn(a, b int) []Gesture {
 	return []Gesture{die(a), die(b), candidate(0), confirm()}
 }
 
-func wantSlot(t *testing.T, e *Editor, at, side int) {
+// wantSlot wants an insertion open at a slot, with or without a turn missing there.
+func wantSlot(t *testing.T, e *Editor, at int, missing bool) {
 	t.Helper()
-	if en := e.Doc.Entry; e.Doc.Cursor != at || en == nil || en.Mode != EntryNew || en.At != at || en.Side != side {
-		t.Fatalf("cursor %d, entry %+v; want a slot open at %d for side %d", e.Doc.Cursor, en, at, side)
+	en := e.Replay(0).Entry
+	if e.Doc.Cursor != at || en == nil || en.Replacing || en.At != at || en.TurnMissing != missing {
+		t.Fatalf("cursor %d, entry %+v; want a slot open at %d, turn missing %v", e.Doc.Cursor, en, at, missing)
 	}
 }
 
@@ -35,20 +36,24 @@ func wantLoaded(t *testing.T, e *Editor, at int) {
 	}
 }
 
-// TestAnInsertionStopsOnceNoTurnIsMissing: a slot reopens only for a turn the sequence
-// still lacks, and the Cursor then rests on the decision that follows.
-func TestAnInsertionStopsOnceNoTurnIsMissing(t *testing.T) {
+// TestAnInsertionSaysWhetherATurnIsMissing: the slot reopens after every insertion inside a
+// game, and says when the alternation is whole again.
+func TestAnInsertionSaysWhetherATurnIsMissing(t *testing.T) {
 	const at = 2
 	doc := typedMatch(t, 7)
 	n, side := len(doc.Actions), doc.Actions[at].Side
 
 	t.Run("a turn of each side", func(t *testing.T) {
-		e := inserted(t, doc, at, insertedTurn(4, 2)...)
-		wantSlot(t, e, at+1, opponent(e.Doc.Actions[at].Side))
+		e := inserted(t, doc, at)
+		wantSlot(t, e, at, false)
+		for _, g := range insertedTurn(4, 2) {
+			session(t, e, g)
+		}
+		wantSlot(t, e, at+1, true)
 		for _, g := range insertedTurn(5, 1) {
 			session(t, e, g)
 		}
-		wantLoaded(t, e, at+2)
+		wantSlot(t, e, at+2, false)
 		if len(e.Doc.Actions) != n+2 {
 			t.Errorf("%d actions, want %d", len(e.Doc.Actions), n+2)
 		}
@@ -57,25 +62,24 @@ func TestAnInsertionStopsOnceNoTurnIsMissing(t *testing.T) {
 	t.Run("the hole of a deletion is filled by one turn", func(t *testing.T) {
 		e, gone := holed(t)
 		session(t, e, Gesture{Kind: GestureCursorForward})
+		wantSlot(t, e, e.Doc.Cursor, true)
 		for _, g := range insertedTurn(gone.Dice[0], gone.Dice[1]) {
 			session(t, e, g)
 		}
-		wantLoaded(t, e, 4)
+		wantSlot(t, e, 4, false)
 	})
 
 	t.Run("a double waits for its answer, a take for nothing", func(t *testing.T) {
 		e := inserted(t, doc, at, Gesture{Kind: GestureDouble, HasSide: true, Side: side})
-		wantSlot(t, e, at+1, opponent(side))
+		wantSlot(t, e, at+1, true)
 		session(t, e, Gesture{Kind: GestureTake})
-		wantLoaded(t, e, at+2)
+		wantSlot(t, e, at+2, false)
 	})
 
-	t.Run("a double of the side that has just played waits for its answer", func(t *testing.T) {
+	t.Run("the taker does not play before the doubler has rolled", func(t *testing.T) {
 		e := inserted(t, doc, at, Gesture{Kind: GestureDouble, HasSide: true, Side: opponent(side)})
-		wantSlot(t, e, at+1, side)
-		// Its taker does not play before the doubler has rolled.
 		session(t, e, Gesture{Kind: GestureTake})
-		wantSlot(t, e, at+2, opponent(side))
+		wantSlot(t, e, at+2, true)
 	})
 
 	t.Run("in front of a resignation, a double and its answer both stay in front of it", func(t *testing.T) {
@@ -92,6 +96,17 @@ func TestAnInsertionStopsOnceNoTurnIsMissing(t *testing.T) {
 		if !slices.Equal(kinds, []Kind{KindDouble, KindTake, KindResign}) {
 			t.Fatalf("the end reads %v, want double, take, resign", kinds)
 		}
+		wantSlot(t, e, last+2, false)
+	})
+
+	t.Run("nothing is missing between two games", func(t *testing.T) {
+		e := NewEditor(typedMatch(t, 7))
+		session(t, e, Gesture{Kind: GestureResign, Level: 1})
+		at := len(e.Doc.Actions)
+		for _, g := range append(insertedTurn(3, 1), Gesture{Kind: GestureCursorTo, At: at}, Gesture{Kind: GestureInsertBefore}) {
+			session(t, e, g)
+		}
+		wantSlot(t, e, at, false)
 	})
 
 	t.Run("a pass ends the game", func(t *testing.T) {
@@ -118,65 +133,62 @@ func keptIn(was, now []Action) bool {
 	return len(was) == 0
 }
 
-// TestWhatFollowsAnInsertionIsInserted: the Cursor an insertion left on the decision that
-// follows never makes the next entry replace it; only a walk, a click or a correction asked
-// for does.
+// TestWhatFollowsAnInsertionIsInserted: whatever is typed behind an insertion, then walked
+// away from, no decision already there is replaced. An answer without a double or a dance is
+// recorded as it is typed: the slot opens behind it all the same. Only the end of a game closes
+// the insertion.
 func TestWhatFollowsAnInsertionIsInserted(t *testing.T) {
 	const at = 2
 	doc := typedMatch(t, 7)
-	double := []Gesture{{Kind: GestureDouble}, {Kind: GestureTake}}
-	cases := map[string][]Gesture{
-		"dice walked away from":  append(append([]Gesture{}, double...), die(3), die(3), Gesture{Kind: GestureCursorForward}),
-		"a turn":                 append(append([]Gesture{}, double...), insertedTurn(3, 3)...),
-		"a double":               append(append([]Gesture{}, double...), Gesture{Kind: GestureDouble}),
-		"a resignation":          append(append([]Gesture{}, double...), Gesture{Kind: GestureResign, Level: 1}),
-		"a forfeit":              append(append([]Gesture{}, double...), Gesture{Kind: GestureForfeit}),
-		"a play made by hand":    append(append([]Gesture{}, double...), Gesture{Kind: GestureEnterPlay}, Gesture{Kind: GestureCursorForward}),
-		"two turns, then a roll": append(append(insertedTurn(4, 2), insertedTurn(6, 5)...), die(3), die(3), Gesture{Kind: GestureCursorForward}),
+	k := func(kind GestureKind) Gesture { return Gesture{Kind: kind} }
+	starts := map[string][]Gesture{
+		"double, take":   {k(GestureDouble), k(GestureTake)},
+		"take":           {k(GestureTake)},
+		"dance":          {die(6), die(6), k(GestureDance)},
+		"a turn":         insertedTurn(4, 2),
+		"a turn of each": append(insertedTurn(4, 2), insertedTurn(6, 5)...),
 	}
-	for name, gestures := range cases {
-		t.Run(name, func(t *testing.T) {
-			e := inserted(t, doc, at, gestures...)
-			if !keptIn(doc.Actions, e.Doc.Actions) {
-				t.Errorf("a decision was replaced: %+v", e.Doc.Actions)
+	keys := map[string][]Gesture{
+		"":          nil,
+		"Enter":     {k(GestureValidate)},
+		"Backspace": {k(GestureClearDice)},
+		"f":         {k(GestureDance)},
+		"double":    {k(GestureDouble)},
+		"by hand":   {k(GestureEnterPlay)},
+		"a Repère":  {{Kind: GestureSetTimecode, HasTick: true, TickMS: 5000}},
+	}
+	leaves := map[string]Gesture{"forward": k(GestureCursorForward), "back": k(GestureCursorBack), "to": {Kind: GestureCursorTo, At: 0}, "Enter": k(GestureValidate)}
+	for start, first := range starts {
+		for key, then := range keys {
+			for leave, last := range leaves {
+				t.Run(start+"/"+key+"/"+leave, func(t *testing.T) {
+					e := inserted(t, doc, at, first...)
+					// A refused gesture writes nothing, and the next key is typed all the same.
+					for _, g := range append(append([]Gesture{}, then...), die(3), die(3), last) {
+						_ = e.Apply(g)
+					}
+					if !keptIn(doc.Actions, e.Doc.Actions) {
+						t.Errorf("a decision was replaced: %+v", e.Doc.Actions)
+					}
+				})
+			}
+		}
+	}
+}
+
+// TestAnOpenSlotIsAbandoned: deleting on an open slot, or walking off it, removes nothing.
+func TestAnOpenSlotIsAbandoned(t *testing.T) {
+	const at = 2
+	doc := typedMatch(t, 7)
+	for _, g := range []Gesture{{Kind: GestureDelete}, {Kind: GestureCursorForward}, {Kind: GestureCursorBack}, {Kind: GestureCursorTo, At: at}} {
+		t.Run(string(g.Kind), func(t *testing.T) {
+			e := inserted(t, doc, at, g)
+			if !slices.EqualFunc(doc.Actions, e.Doc.Actions, sameAction) {
+				t.Errorf("the document changed: %+v", e.Doc.Actions)
+			}
+			if en := e.Doc.Entry; en != nil && en.Mode != EntryReplace {
+				t.Errorf("a slot is still open: %+v", en)
 			}
 		})
 	}
-
-	t.Run("a dance without a roll is refused, not written over the decision", func(t *testing.T) {
-		e := inserted(t, doc, at, double...)
-		if err := e.Apply(Gesture{Kind: GestureDance}); !errors.Is(err, ErrNoDice) {
-			t.Errorf("err = %v, want ErrNoDice", err)
-		}
-	})
-
-	for _, g := range []Gesture{{Kind: GestureCorrect}, {Kind: GestureCursorTo, At: at + 2}, {Kind: GestureSelectCandidate, Candidate: 1}} {
-		t.Run(string(g.Kind)+" gives the correction in place back", func(t *testing.T) {
-			e := inserted(t, doc, at, double...)
-			session(t, e, g)
-			session(t, e, die(3))
-			if en := e.Doc.Entry; en == nil || en.Mode != EntryReplace || en.At != at+2 {
-				t.Errorf("entry = %+v, want the decision at %d corrected in place", en, at+2)
-			}
-		})
-	}
-
-	t.Run("undone and redone", func(t *testing.T) {
-		e := inserted(t, doc, at, double...)
-		session(t, e, die(3))
-		e.Undo()
-		session(t, e, die(5))
-		if en := e.Doc.Entry; en == nil || en.Mode != EntryNew || en.At != at+2 {
-			t.Fatalf("after an undone die: entry %+v, want a slot at %d", en, at+2)
-		}
-		e.Undo()
-		e.Undo()
-		if !e.Redo() {
-			t.Fatal("nothing to redo")
-		}
-		session(t, e, die(5))
-		if en := e.Doc.Entry; en == nil || en.Mode != EntryNew || en.At != at+2 {
-			t.Errorf("after a redone insertion: entry %+v, want a slot at %d", en, at+2)
-		}
-	})
 }

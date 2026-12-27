@@ -140,10 +140,8 @@ mauvais joueur. Repères et propositions y restent.
 ` + "``delete``" + ` retire l'action du curseur ; ` + "``delete_many``" + ` retire d'un seul geste, donc
 d'une seule annulation, les actions dont ` + "``Slots``" + ` donne les rangs. Une insertion
 validée au milieu du document rouvre une saisie (` + "``annotated.entry``" + `, ` + "``replacing``" + `
-à ` + "``false``" + `) tant qu'un tour manque devant l'action suivante ; sinon le curseur est
-sur celle-ci et ` + "``annotated.inserts``" + ` vaut ` + "``true``" + ` : un dé, un coup, un geste de videau
-ou un abandon s'insèrent devant elle. ` + "``cursor_to``" + `, ` + "``correct``" + ` ou un pas du curseur
-rendent la correction sur place.
+à ` + "``false``" + `) devant l'action suivante, jusqu'à la fin de la partie ou un pas du
+curseur ; son champ ` + "``turn_missing``" + ` dit qu'il manque un tour à cet endroit.
 
 Une ` + "``decision_ms``" + ` accompagnée de ` + "``decision_estimated``" + ` est une estimation : un coup
 sans repère d'action, mesuré du jet au premier instant de l'action suivante.

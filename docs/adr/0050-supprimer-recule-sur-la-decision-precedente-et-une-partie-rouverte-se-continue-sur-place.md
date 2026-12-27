@@ -25,17 +25,16 @@ mais la cellule suivante est le premier coup de la partie d'après : la suite ta
    la partie continuée ne l'absorbe pas — elle reste inachevée tant que la suite n'est pas
    tapée. Ce score ne suit pas une fin de partie tapée ensuite : un écart avec le nouveau
    score dérivé est marqué.
-3. **Une insertion ne continue que tant qu'un tour manque devant l'Action suivante**
-   (`turnMissing`) : deux tours de suite du même camp, un double sans réponse, une réponse sans
-   double, le doubleur qui n'a pas encore rejoué après la prise, ou une partie reprise (règle 2)
-   qui n'est pas finie. Sinon, et quand la partie se termine, le curseur se pose sur la décision
-   suivante, chargée comme par une marche. Rouvrir après chaque insertion laissait une
-   ligne vide de trop une fois l'alternance rétablie. **Tant que le curseur est là par l'insertion**
-   (`Document.Inserts`, jamais écrit, rendu dans `annotated.inserts`), le contenu tapé ensuite —
-   dé, danse, coup à la main, videau, abandon — s'insère devant cette décision et ne la remplace
-   jamais : qui rattrape un passage ne compte pas ses tours. Aucune case vide n'est dessinée ; la
-   décision n'a qu'un contour. Un pas, un clic, le choix d'une ligne ou `correct` lèvent l'état, et
-   la correction en place reprend. La règle vit dans le moteur : un client n'a pas à la refaire.
+3. **Une insertion qui continue s'arrête quand sa partie se termine** : le curseur se pose sur
+   le premier coup de la partie suivante. Jusque-là l'emplacement reste ouvert après chaque
+   Action insérée, que l'alternance soit rétablie ou non : qui rattrape un passage ne compte pas
+   ses tours, et rien de ce qu'il tape n'écrase ce qui suit. **Seul le dessin dépend du tour
+   manquant** (`EntryInfo.TurnMissing` : deux tours de suite du même camp, un double sans réponse,
+   une réponse sans double, le doubleur qui n'a pas rejoué après la prise, une partie reprise
+   inachevée) : une case vide s'il en manque un, un trait d'insertion entre les deux décisions
+   sinon, et la case dès le premier dé. Refermer l'emplacement une fois l'alternance rétablie a été
+   écarté : il faut alors un état de plus, « ce qui suit s'insère encore », que chaque client,
+   chaque touche et la vidéo doivent connaître.
 4. **Ces gestes tiennent le curseur** (`Document.HoldCursor`, lu par `Editor.From`) : le Replay
    ne le tire pas vers une Incohérence ; le double trait laissé est marqué devant lui. Les gestes
    qui n'écrivent rien : ADR-0054 règle 1.

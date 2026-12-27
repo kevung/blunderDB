@@ -8,8 +8,7 @@ import (
 )
 
 // What the keys of an insertion ask of the engine: a panel's test types them against these
-// answers. No decision already written is replaced by what is typed on the one the
-// insertion left the Cursor on.
+// answers. No decision already written is replaced by what is typed behind an insertion.
 func TestInsertion_TheKeysOfAPanel(t *testing.T) {
 	doc, _ := filmed(t, 6)
 	kind := func(k transcript.GestureKind) transcript.Gesture { return transcript.Gesture{Kind: k} }
@@ -27,6 +26,12 @@ func TestInsertion_TheKeysOfAPanel(t *testing.T) {
 			roll(x, 3, 3)
 			x.does(forward)
 		},
+		// Enter, Backspace, Escape and f have nothing to do on the open slot, and ask nothing.
+		"answered": func(x *exchange) {
+			x.does(to(2), insert, take)
+			roll(x, 3, 3)
+			x.does(forward)
+		},
 		"digitsOnly": func(x *exchange) {
 			x.does(to(2), insert)
 			roll(x, 4, 2)
@@ -38,6 +43,8 @@ func TestInsertion_TheKeysOfAPanel(t *testing.T) {
 		},
 		"beforeAResignation": func(x *exchange) {
 			x.does(transcript.Gesture{Kind: transcript.GestureResign, Level: 1}, to(6), insert, double, take)
+			roll(x, 3, 3)
+			x.does(forward)
 		},
 		"clicked": func(x *exchange) {
 			x.does(to(2), insert, double, take, to(4))

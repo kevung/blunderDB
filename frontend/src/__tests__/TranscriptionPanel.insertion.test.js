@@ -33,6 +33,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { setTranscription, clearTranscription } from '../stores/transcriptionStore.js';
+import { isTyping } from '../services/videoFollow.js';
 import { insertions } from './helpers/assistExchange.js';
 import { recordedEngine } from './helpers/assistGestures.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
@@ -69,8 +70,9 @@ afterEach(() => {
 describe('an insertion typed at the keyboard', () => {
     test.each([
         ['walkedAway', [2, 'KeyI', 'KeyD', 'KeyT', 'Digit3', 'Digit3', 'KeyL']],
+        ['answered', [2, 'KeyI', 'KeyT', 'Enter', 'Backspace', 'Escape', 'KeyF', 'Digit3', 'Digit3', 'KeyL']],
         ['digitsOnly', [2, 'KeyI', 'Digit4', 'Digit2', 'Digit6', 'Digit5', 'Enter', 'Digit3', 'Digit3', 'KeyL']],
-        ['beforeAResignation', ['KeyR', 'Digit1', 6, 'KeyI', 'KeyD', 'KeyT']],
+        ['beforeAResignation', ['KeyR', 'Digit1', 6, 'KeyI', 'KeyD', 'KeyT', 'Digit3', 'Digit3', 'KeyL']],
         ['clicked', [2, 'KeyI', 'KeyD', 'KeyT', 4, 'Digit3', 'Digit3']]
     ])('%s', async (name, keys) => {
         engine.recorded = recordedEngine(insertions[name], '');
@@ -80,5 +82,33 @@ describe('an insertion typed at the keyboard', () => {
         /** @type {HTMLElement} */ (document.querySelector('#transcriptionPanel')).focus();
         for (const k of keys) await (typeof k === 'number' ? click(k) : key(k));
         expect(engine.recorded.left()).toBe(0);
+    });
+});
+
+describe('an open slot in the Transcript', () => {
+    const lines = () => [...document.querySelectorAll('.insertion-line')].map((el) => Number(el.getAttribute('data-insertion')));
+    const pending = () => document.querySelectorAll('[data-pending], [data-hole]').length;
+    const rows = () => [...document.querySelectorAll('.turns tbody tr')].map((tr) => tr.querySelectorAll('button.cell').length);
+
+    test('a cell while a turn is missing, a line once the alternation is whole, a cell again from the first die', async () => {
+        engine.recorded = recordedEngine(insertions.digitsOnly, '');
+        render(TranscriptionPanel);
+        setTranscription(engine.recorded.state());
+        await settle();
+        const before = rows();
+        /** @type {HTMLElement} */ (document.querySelector('#transcriptionPanel')).focus();
+        await click(2);
+        await key('KeyI');
+        expect([lines(), pending(), rows()]).toEqual([[2], 0, before]);
+        // The decision behind the line is not the one being edited.
+        expect(document.querySelector('.cell.cursor')).toBeNull();
+        for (const k of ['Digit4', 'Digit2', 'Digit6']) await key(k);
+        expect([lines(), pending()]).toEqual([[], 1]);
+        for (const k of ['Digit5', 'Enter']) await key(k);
+        expect([lines(), pending(), rows()]).toEqual([[4], 0, [before[0], 2, ...before.slice(1)]]);
+        // The video does not carry the Cursor away from it.
+        expect(isTyping(engine.recorded.state().annotated, null)).toBe(true);
+        await key('Digit3');
+        expect([lines(), pending()]).toEqual([[], 1]);
     });
 });

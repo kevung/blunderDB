@@ -100,9 +100,9 @@ describe('la correction en place', () => {
 });
 
 describe('l’insertion', () => {
-    test('le trou ouvert par une insertion se voit avant que rien n’y soit tapé', () => {
+    test('où il manque un tour, l’insertion se voit avant que rien n’y soit tapé', () => {
         const { container } = render(TranscriptView, {
-            annotated: annotated(ENTRY({ at: 2, replacing: false, side: 1, dice: [0, 0] }), 2),
+            annotated: annotated(ENTRY({ at: 2, replacing: false, turn_missing: true, side: 1, dice: [0, 0] }), 2),
             onSelect: () => {}
         });
         const cell = pending(container);
@@ -111,6 +111,19 @@ describe('l’insertion', () => {
         // Rien n'a disparu : l'Action repoussée est toujours là.
         expect(texts(container)).toContain('52: 13/8 13/11');
         expect(cells(container)).toHaveLength(6);
+    });
+
+    test('où l’alternance est entière, ce n’est qu’un trait, jusqu’au premier dé', async () => {
+        const slot = (/** @type {number[]} */ dice) => annotated(ENTRY({ at: 2, replacing: false, side: 1, dice }), 2);
+        const { container, rerender } = render(TranscriptView, { annotated: slot([0, 0]), onSelect: () => {} });
+        expect(pending(container)).toBeNull();
+        expect(cells(container)).toHaveLength(5);
+        const line = container.querySelector('.insertion-line');
+        expect(line?.parentElement?.querySelector('.cell')?.getAttribute('data-index')).toBe('2');
+        expect(container.querySelector('.cell.cursor')).toBeNull();
+        await rerender({ annotated: slot([3, 0]) });
+        expect(pending(container)?.textContent.trim()).toBe('3·');
+        expect(container.querySelector('.insertion-line')).toBeNull();
     });
 
     test('une saisie neuve en bout de document apparaît dans le tableau', () => {

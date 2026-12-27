@@ -842,12 +842,15 @@ premier coup à l'autre joueur sans changer de jet, c'est *s* : l'ordre des dés
 suit le camp, et un premier coup joué par le camp que cet ordre ne désigne pas
 est marqué « dés incohérents ». La suite de la partie garde ses camps.
 
-Une **insertion au milieu du document continue tant qu'il manque un tour** :
-après la validation, une cellule vide s'ouvre à la suite si le même camp jouait
-sinon deux fois, si un double attend sa réponse, ou si la partie reprise n'est
-pas finie ; rien de ce qui suit n'est écrasé. Une fois l'alternance rétablie, le
-curseur se pose sur la décision suivante, en simple contour : ce qui est tapé
-aussitôt s'insère encore devant elle. Un clic sur elle permet de la corriger.
+Une **insertion au milieu du document continue d'insérer** : après la
+validation, l'action suivante s'insère à son tour au lieu d'écraser celle
+d'après. C'est ce qui permet de rattraper toute la fin d'une partie — une passe
+qui aurait dû être une prise — sans perdre ce qui a déjà été tapé de la partie
+suivante. L'emplacement ouvert est une cellule vide s'il manque un tour à cet
+endroit, un simple trait entre les deux décisions sinon ; la cellule apparaît au
+premier dé tapé. Un déplacement du curseur met fin à l'insertion ; la fin de la
+partie aussi, et le curseur se pose alors sur le premier coup de la partie
+suivante.
 
 **Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la
 précédente, prête à être corrigée : sur une cellule écrite, l'action disparaît ;

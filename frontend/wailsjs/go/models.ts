@@ -13221,6 +13221,7 @@ export namespace transcript {
 	export class EntryInfo {
 	    at: number;
 	    replacing: boolean;
+	    turn_missing?: boolean;
 	    side: number;
 	    dice: number[];
 	    selected: boolean;
@@ -13239,6 +13240,7 @@ export namespace transcript {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.at = source["at"];
 	        this.replacing = source["replacing"];
+	        this.turn_missing = source["turn_missing"];
 	        this.side = source["side"];
 	        this.dice = source["dice"];
 	        this.selected = source["selected"];
@@ -13448,7 +13450,6 @@ export namespace transcript {
 	    score: number[];
 	    cursor: number;
 	    shown?: boolean;
-	    inserts?: boolean;
 	    resign_side: number;
 	
 	    static createFrom(source: any = {}) {
@@ -13467,7 +13468,6 @@ export namespace transcript {
 	        this.score = source["score"];
 	        this.cursor = source["cursor"];
 	        this.shown = source["shown"];
-	        this.inserts = source["inserts"];
 	        this.resign_side = source["resign_side"];
 	    }
 	

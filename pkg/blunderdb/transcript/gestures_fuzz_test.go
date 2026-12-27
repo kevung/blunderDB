@@ -174,11 +174,13 @@ func (m *gestureModel) checkStack() {
 }
 
 // checkPick holds that a new play the assistant picked is written as a
-// Proposition by whatever ends the turn, and as the user's once confirmed.
+// Proposition by whatever ends the turn, and as the user's once confirmed. A resignation
+// on that roll writes it without a play: nothing of the pick is left to propose.
 func (m *gestureModel) checkPick(g Gesture, before Document) {
 	m.t.Helper()
 	e := before.Entry
-	if e == nil || e.Mode != EntryNew || e.At >= len(m.ed.Doc.Actions) || len(m.ed.Doc.Actions) <= len(before.Actions) {
+	if e == nil || e.Mode != EntryNew || e.At >= len(m.ed.Doc.Actions) || len(m.ed.Doc.Actions) <= len(before.Actions) ||
+		m.ed.Doc.Actions[e.At].Kind == KindUnrecorded {
 		return
 	}
 	switch g.Kind {
@@ -189,28 +191,30 @@ func (m *gestureModel) checkPick(g Gesture, before Document) {
 	}
 }
 
-// checkInserted holds that what is typed in an insertion, or right after one, neither
-// removes nor changes a decision already there.
+// checkInserted holds that what is typed in an insertion neither removes nor changes a
+// decision already there, and that content recorded in one leaves the next slot open, so
+// that it holds of what follows too.
 func (m *gestureModel) checkInserted(g Gesture, before Document) {
 	m.t.Helper()
-	slot := before.Entry != nil && before.Entry.Mode == EntryNew
+	if before.Entry == nil || before.Entry.Mode != EntryNew {
+		return
+	}
+	records := false
 	switch g.Kind {
-	case GestureEnterDie, GestureEnterPlay, GestureDance, GestureDouble, GestureTake, GesturePass, GestureResign, GestureForfeit:
-		if !slot && !before.Inserts {
-			return
-		}
-	case GestureValidate, GestureSelectCandidate, GestureClearDice, GestureCursorBack, GestureCursorForward, GestureCursorTo:
-		if !slot {
-			return
-		}
+	case GestureDance, GestureDouble, GestureTake, GesturePass, GestureResign, GestureForfeit, GestureValidate:
+		records = true
+	case GestureEnterDie, GestureEnterPlay, GestureSelectCandidate, GestureClearDice,
+		GestureCursorBack, GestureCursorForward, GestureCursorTo:
 	default:
 		return
 	}
 	if !keptIn(before.Actions, m.ed.Doc.Actions) {
 		m.fail("%s after an insertion turned %s into %s", g.Kind, dump(before), dump(m.ed.Doc))
 	}
-	if e := m.ed.Doc.Entry; before.Inserts && g.Kind == GestureEnterDie && (e == nil || e.Mode != EntryNew) {
-		m.fail("a die after an insertion corrects the decision: %+v", e)
+	now := m.ed.Doc
+	if e := now.Entry; records && len(now.Actions) > len(before.Actions) && now.Cursor < len(now.Actions) &&
+		(e == nil || e.Mode != EntryNew) && !gameEndsAt(now, now.Cursor-1) {
+		m.fail("%s in an insertion left the Cursor correcting the next decision: %+v", g.Kind, e)
 	}
 }
 

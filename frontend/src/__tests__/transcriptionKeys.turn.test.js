@@ -54,12 +54,6 @@ describe('les transitions d’ux.md §3', () => {
         expect(tail).toEqual([COMMAND.VALIDATE, COMMAND.DIE]);
     });
 
-    test('behind an insertion a digit starts a roll of its own, the decision loaded there not being validated', () => {
-        const rolled = { ...initialKeyState(), phase: PHASE.ROLL, dice: [3, 1], candidateCount: 5 };
-        const event = /** @type {any} */ ({ key: '4', code: 'Digit4' });
-        expect(pressKey(rolled, event, { inserts: true }).commands.map((c) => c.kind)).toEqual([COMMAND.DIE]);
-    });
-
     test('jet saisi en Édition + un chiffre → recommence le jet, sur place', () => {
         const d = driver({ replacing: true });
         d.press('Digit3');

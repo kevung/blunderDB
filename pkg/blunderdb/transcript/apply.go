@@ -241,17 +241,11 @@ func Apply(doc Document, g Gesture) (Document, error) {
 	if doc.Shown && leavesShown(g.Kind) {
 		doc = atEnd(doc)
 	}
-	if insertsNext(doc, g.Kind) {
-		openHole(&doc, doc.Cursor)
-	}
 	out, err := apply(doc, g)
 	if err != nil {
 		return was, err
 	}
 	out.Shown = was.Shown && keepsShown(g.Kind) && out.Cursor < len(out.Actions)
-	if was.Inserts && keepsShown(g.Kind) && g.Kind != GestureValidate && out.Cursor < len(out.Actions) {
-		out.Inserts = true
-	}
 	if err == nil && movesOnly(g.Kind) && !out.HasTouched {
 		// A gesture that wrote nothing leaves the Cursor where it put it:
 		// jumping to the first Inconsistency would make every one a wall
@@ -281,12 +275,6 @@ func leavesShown(k GestureKind) bool {
 		return true
 	}
 	return false
-}
-
-// insertsNext reports whether a gesture is content typed right after an insertion: it goes
-// in front of the decision the Cursor was left on ([Document.Inserts]).
-func insertsNext(doc Document, k GestureKind) bool {
-	return doc.Inserts && (leavesShown(k) || k == GestureEnterPlay)
 }
 
 // keepsShown reports whether a gesture says nothing of the Action under the Cursor,
@@ -333,7 +321,7 @@ func apply(doc Document, g Gesture) (Document, error) {
 	// Touched describes the LAST gesture and nothing else: it is cleared here and
 	// set again only by the paths that write an Action, so that walking the
 	// Cursor never leaves a stale index behind for the next Replay to start from.
-	out.HasTouched, out.HoldCursor, out.Inserts = false, false, false
+	out.HasTouched, out.HoldCursor = false, false
 	if writesAction(g.Kind) && pastMatchEnd(out) {
 		return doc, ErrMatchOver
 	}
@@ -1027,7 +1015,9 @@ func holeBefore(doc Document, at int) bool {
 
 // turnMissing reports whether an Action lacks in front of the one at `at`: the turn of a
 // double turn, the answer to a double or the double of an answer, the roll of a doubler
-// whose cube was taken, or the rest of a game the next one follows unfinished (the caller knows it is).
+// whose cube was taken, or the rest of a game the next one follows unfinished. Only the
+// drawing of an insertion reads it: the slot is open either way. The caller rules out
+// the slot between two games ([slotOpensGame]).
 func turnMissing(doc Document, at int) bool {
 	if at <= 0 || at >= len(doc.Actions) {
 		return false
@@ -1343,18 +1333,17 @@ func record(doc Document, a Action) Document {
 	copy(doc.Actions[at+1:], doc.Actions[at:])
 	doc.Actions[at] = a
 	doc.Cursor = at + 1
-	// Inside the document the user is filling a passage: the slot opens again while
-	// a turn is still missing in front of what follows, and is drawn (EntryInfo), so
-	// it is a visible state, not a mode. Past the end of the game nothing is: a roll
-	// of this game never slips in front of the next one's first play (ADR-0050).
-	if doc.Cursor < len(doc.Actions) {
+	// …until the game it fills ends: past that, the next Action is the next
+	// game's first play, and the Cursor rests on it rather than slipping a
+	// roll of this game in front of it (ADR-0050).
+	if doc.Cursor < len(doc.Actions) && !gameEndsAt(doc, at) {
+		// An insertion in the MIDDLE goes on inserting: the user is filling
+		// a skipped passage, not typing over what follows. The slot is drawn
+		// (EntryInfo), so it is a visible state, not a mode.
+		doc.Entry, doc.pendingBoard = &Entry{Side: proposedSide(doc, doc.Cursor), Mode: EntryNew, At: doc.Cursor}, nil
 		// Held like an append: the inserted Action may carry a mark.
 		doc.HoldCursor = true
-		if turnMissing(doc, doc.Cursor) && !gameEndsAt(doc, at) {
-			openHole(&doc, doc.Cursor)
-			return doc
-		}
-		doc.Inserts = true
+		return doc
 	}
 	// Loaded as a walk would load it, so that what the keyboard shows there is what a
 	// digit corrects; at the end there is nothing to load.
@@ -1379,8 +1368,6 @@ func resignsOnRoll(doc Document, g Gesture) bool {
 func resignSide(doc Document, next int) int {
 	e := doc.Entry
 	switch {
-	case doc.Inserts:
-		return proposedSide(doc, doc.Cursor)
 	case doc.Shown || e == nil:
 		return next
 	case resignsOnRoll(doc, Gesture{}):

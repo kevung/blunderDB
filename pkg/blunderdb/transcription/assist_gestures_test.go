@@ -29,8 +29,6 @@ type said struct {
 	Actions []transcript.Action `json:"actions"`
 	// Plays are the notations of the Actions.
 	Plays []string `json:"plays"`
-	// Inserts says what is typed next goes in front of the Action under the Cursor.
-	Inserts bool `json:"inserts,omitempty"`
 }
 
 // saidOf keeps of the gesture the fields it sets, as the panel sends it.
@@ -54,7 +52,7 @@ func saidOf(t *testing.T, g *transcript.Gesture, st *State) said {
 	for i, a := range st.Annotated.Actions {
 		plays[i] = a.Notation
 	}
-	return said{sent, st.Revision, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, string(st.Annotated.Next.Expects), st.Annotated.Next.Side, st.Annotated.Document.Actions, plays, st.Annotated.Inserts}
+	return said{sent, st.Revision, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, string(st.Annotated.Next.Expects), st.Annotated.Next.Side, st.Annotated.Document.Actions, plays}
 }
 
 // The gestures a decoding meets, on a draft of two rolls typed and six proposed, and the

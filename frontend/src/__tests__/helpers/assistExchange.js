@@ -10,7 +10,7 @@ import { twoPlayDraft } from './transcript.js';
 const read = (/** @type {string} */ name) => JSON.parse(readFileSync(`src/__tests__/fixtures/${name}`, 'utf8'));
 
 /**
- * @typedef {{ gesture?: any, revision: number, moved?: string, cursor: number, entry?: any, expects: string, side: number, actions: any[] | null, plays: string[], inserts?: boolean }} Said
+ * @typedef {{ gesture?: any, revision: number, moved?: string, cursor: number, entry?: any, expects: string, side: number, actions: any[] | null, plays: string[] }} Said
  * @type {Record<string, any[]>}
  */
 export const said = read('assist-gestures.json');
@@ -25,7 +25,6 @@ export const insertions = read('insertion-keys.json');
 export function stateOf(step, source) {
     const actions = step.actions ?? [];
     const annotated = twoPlayDraft(actions, step.cursor, source, step.entry ?? null);
-    if (step.inserts) Object.assign(annotated, { inserts: true });
     Object.assign(annotated.next, { expects: step.expects, side: step.side });
     annotated.actions.forEach((/** @type {any} */ info, /** @type {number} */ i) => {
         Object.assign(info, { notation: step.plays?.[i], roll_tick_ms: actions[i].roll_tick_ms, tick_ms: actions[i].tick_ms, decision_ms: undefined });

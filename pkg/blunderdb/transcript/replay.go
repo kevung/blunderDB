@@ -193,6 +193,9 @@ type EntryInfo struct {
 	// it overwrites the Action there (a correction in place) or inserts.
 	At        int  `json:"at"`
 	Replacing bool `json:"replacing"`
+	// TurnMissing says the insertion stands where an Action lacks between two others; an
+	// insertion without it, in the middle of the document, breaks no alternation.
+	TurnMissing bool `json:"turn_missing,omitempty"`
 
 	Side     int    `json:"side"`
 	Dice     [2]int `json:"dice"`
@@ -242,9 +245,6 @@ type Annotated struct {
 	Cursor int `json:"cursor"`
 	// Shown says the Action under the Cursor is only shown ([Document.Shown]).
 	Shown bool `json:"shown,omitempty"`
-	// Inserts says the next roll, play or cube action goes in front of the Action under the
-	// Cursor ([Document.Inserts]).
-	Inserts bool `json:"inserts,omitempty"`
 
 	// ResignSide is the side a resignation made now would be given to: the one that
 	// rolled while its play is not validated.
@@ -332,7 +332,6 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 	}
 	resignedRolls(out.Actions)
 	out.Next = s.next(doc.NextScore)
-	out.Inserts = doc.Inserts
 	out.Shown, out.ResignSide = doc.Shown, resignSide(doc, out.Next.Side)
 	if e := doc.Entry; e != nil {
 		out.Entry = &EntryInfo{
@@ -346,6 +345,7 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 			Kind:       KindChecker,
 			GameStart:  slotOpensGame(out, e.At, e.Mode == EntryReplace),
 		}
+		out.Entry.TurnMissing = e.Mode == EntryNew && !out.Entry.GameStart && turnMissing(doc, e.At)
 		if e.Assist != nil {
 			as := *e.Assist
 			out.Entry.Assist = &as

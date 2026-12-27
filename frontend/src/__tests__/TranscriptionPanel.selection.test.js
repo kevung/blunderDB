@@ -253,12 +253,10 @@ describe('beside an open insertion', () => {
         expect(engine.sent[0].At).toBe(2);
     });
 
-    test('f, on the decision an insertion left the Cursor on, types a roll and validates nothing', async () => {
-        const state = draftState(2);
+    test('f, in the insertion, types a roll there and validates nothing', async () => {
+        const state = draftState(2, true);
         const info = state.annotated.actions[2];
         info.before.board.points[25] = { checkers: 1, color: 0 };
-        /** @type {any} */ (state.annotated).entry = { at: 2, side: 0, replacing: true, selected: true, review: false, dice: [3, 4], notation: '8/5 6/5', kind: 'checker' };
-        /** @type {any} */ (state.annotated).inserts = true;
         await mount(state);
         /** @type {HTMLElement} */ (document.querySelector('#transcriptionPanel')).focus();
         await press({ key: 'f', code: 'KeyF' });
@@ -268,7 +266,9 @@ describe('beside an open insertion', () => {
     });
 
     test('the menu of the insertion abandons it, and a click there stays on it', async () => {
-        await mount(draftState(2, true));
+        const state = draftState(2, true);
+        /** @type {any} */ (state.annotated.entry).turn_missing = true;
+        await mount(state);
         const slot = /** @type {HTMLElement} */ (document.querySelector('[data-pending]'));
         await fireEvent.click(slot);
         await settle();

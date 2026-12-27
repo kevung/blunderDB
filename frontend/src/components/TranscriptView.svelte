@@ -58,6 +58,9 @@
             at,
             gameIndex,
             replacing,
+            // In the middle of an unbroken alternation an empty slot takes no row: a line
+            // between its two neighbours is enough, until something is typed there.
+            line: !replacing && !typed && at < infos.length && !e.turn_missing,
             cell: { kind: 'pending', index: at, entry: e, side: e.side ?? 0, replacing }
         };
     }
@@ -105,13 +108,18 @@
 
             for (const info of infos) {
                 if (info.game_index !== gameIndex) continue;
-                const filling = pending && !pending.replacing && pending.gameIndex === gameIndex && pending.at === info.index;
+                const here = pending && pending.gameIndex === gameIndex && pending.at === info.index;
+                if (here && pending.line) {
+                    place({ kind: 'action', index: info.index, info, insertion: true }, info.side);
+                    continue;
+                }
+                const filling = here && !pending.replacing;
                 // A double turn's missing turn is a cell of its own (ADR-0054),
                 // unless the insertion being typed fills it.
                 if (!filling && hasFlaw(info, 'double_turn')) {
                     place({ kind: 'hole', index: info.index, side: info.side === 1 ? 0 : 1 }, info.side === 1 ? 0 : 1);
                 }
-                if (pending && pending.gameIndex === gameIndex && pending.at === info.index) {
+                if (here) {
                     place(pending.cell, pending.cell.side);
                     // Une correction tient la place de l'Action, jamais à côté.
                     if (pending.replacing) continue;
@@ -217,12 +225,13 @@
     // that every cell would be empty.
     let timed = $derived(!!header.video_source || (annotated?.actions ?? []).some((/** @type {any} */ a) => a?.tick_ms != null || a?.roll_tick_ms != null));
 
-    // Index de la cellule provisoire dessinée, ou −1 ; elle porte seule le cadre du Cursor.
+    // Index de la saisie dessinée (cellule provisoire ou trait d'insertion), ou −1 ; elle porte
+    // seule le Cursor, jamais l'Action qui la suit.
     let pendingIndex = $derived.by(() => {
         for (const group of layout) {
             for (const row of group.rows) {
                 for (const c of [row.left, row.right]) {
-                    if (c?.kind === 'pending') return c.index;
+                    if (c?.kind === 'pending' || c?.insertion) return c.index;
                 }
             }
         }
@@ -356,7 +365,7 @@
             for (const row of group.rows) {
                 for (const c of [row.left, row.right]) {
                     if (c?.kind === 'pending') return startEdit(c);
-                    if (c?.kind === 'action' && c.index === at) held = c;
+                    if (c?.kind === 'action' && c.index === at && !c.insertion) held = c;
                 }
             }
         }
@@ -422,7 +431,7 @@
     $effect(() => {
         void at;
         void layout;
-        const cell = scroller?.querySelector('.cell.cursor');
+        const cell = scroller?.querySelector('.cell.cursor, .insertion-line');
         if (typeof cell?.scrollIntoView === 'function') cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
 
@@ -616,9 +625,9 @@
                                 {#each group.rows as row, i (i)}
                                     <tr>
                                         <td class="num">{row.numbered ? i + 1 : ''}</td>
-                                        <td class="side">{@render cellBlock(row.left)}</td>
+                                        <td class="side">{@render insertionLine(row.left, false)}{@render cellBlock(row.left)}</td>
                                         {#if timed}{@render durationBlock(row.left)}{/if}
-                                        <td class="side">{@render cellBlock(row.right)}</td>
+                                        <td class="side">{@render insertionLine(row.right, !!row.left)}{@render cellBlock(row.right)}</td>
                                         {#if timed}{@render durationBlock(row.right)}{/if}
                                     </tr>
                                 {/each}
@@ -658,6 +667,11 @@
     </td>
 {/snippet}
 
+<!-- The Cursor between two decisions: above the one that opens a row, beside the one that joins it. -->
+{#snippet insertionLine(/** @type {any} */ c, /** @type {boolean} */ beside)}
+    {#if c?.insertion}<span class="insertion-line" class:beside data-insertion={c.index} aria-current="true"></span>{/if}
+{/snippet}
+
 <!--
   One cell. It is a button when the caller listens, a span when it does not:
   a Transcript nobody can walk is still a Transcript.
@@ -695,7 +709,7 @@
                 type="button"
                 class="cell"
                 class:cursor={framed}
-                class:chosen={framed && annotated?.entry?.replacing === true && !annotated.shown && !annotated.inserts}
+                class:chosen={framed && annotated?.entry?.replacing === true && !annotated.shown}
                 class:pending={c.kind === 'pending'}
                 class:flawed={flaws.length > 0}
                 data-index={c.index}
@@ -866,6 +880,7 @@
     }
 
     .turns td {
+        position: relative;
         padding: 0 var(--space-1);
         vertical-align: top;
     }
@@ -1010,6 +1025,22 @@
     }
 
     /* Tour perdu d'un double trait (ADR-0054), marqué comme Incohérence. */
+    .insertion-line {
+        position: absolute;
+        z-index: 1;
+        background: var(--color-primary);
+        pointer-events: none;
+        inset: -1px 0 auto;
+        height: 2px;
+        scroll-margin-top: calc(var(--font-size-small) * 2 + var(--space-1) * 2);
+    }
+
+    .insertion-line.beside {
+        inset: 0 auto 0 -1px;
+        width: 2px;
+        height: auto;
+    }
+
     .cell.hole {
         border-style: dashed;
         border-color: var(--color-danger);
