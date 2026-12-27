@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BlackFrameError, createFrameCapture, VideoBusyError } from '../vision/frameCapture.js';
+import { BlackFrameError, createFrameCapture, VideoBusyError, VideoFailedError } from '../vision/frameCapture.js';
 import { fakeBenchVideo, recordingCanvas } from './fixtures/vision/benchVideo.js';
 
 /** @param {Partial<Parameters<typeof fakeBenchVideo>[0]>} [options] */
@@ -90,19 +90,19 @@ describe('frame capture', () => {
     });
 });
 
+/** The outcome of a capture, its pauses skipped. @param {Promise<ImageData>} image @returns {Promise<any>} */
+async function outcome(image) {
+    const settled = image.then(
+        (i) => /** @type {any} */ (i).at,
+        (err) => err
+    );
+    await vi.runAllTimersAsync();
+    return settled;
+}
+
 describe('frame capture, when nothing is painted', () => {
     beforeEach(() => void vi.useFakeTimers());
     afterEach(() => void vi.useRealTimers());
-
-    /** The outcome of a capture, its pauses skipped. @param {Promise<ImageData>} image @returns {Promise<any>} */
-    async function outcome(image) {
-        const settled = image.then(
-            (i) => /** @type {any} */ (i).at,
-            (err) => err
-        );
-        await vi.runAllTimersAsync();
-        return settled;
-    }
 
     it('a browser that never paints is a failure', async () => {
         const { capture } = open({ look: () => 'unpainted' });
@@ -177,5 +177,102 @@ describe('frame capture, when nothing is painted', () => {
         const refused = await outcome(capture.grab(1000));
         expect(refused).toBeInstanceOf(VideoBusyError);
         expect(refused.message).toMatch(/played or moved by someone else while reading 1000 ms \(now at 30000 ms\)/);
+    });
+});
+
+describe('frame capture, when the element breaks', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    /** A capture over a series of elements, others like the last one coming after it. @param {Parameters<typeof open>[0][]} series */
+    function openSeries(...series) {
+        const make = (/** @type {Parameters<typeof open>[0]} */ options) => fakeBenchVideo({ width: 1280, height: 720, duration: 60, ...options });
+        const videos = series.map(make);
+        /** @type {any[]} */
+        const causes = [];
+        const renew = vi.fn(async (/** @type {unknown} */ cause, /** @type {AbortSignal | undefined} */ signal) => {
+            signal?.throwIfAborted();
+            causes.push(cause);
+            return (videos[causes.length] ??= make(series[series.length - 1]));
+        });
+        return { videos, causes, renew, capture: createFrameCapture(videos[0], { createCanvas: recordingCanvas().create, renew }) };
+    }
+
+    it.each([
+        ['fails', { diesAt: 3 }, 'the seek failed at 562 ms (2: disk full)'],
+        ['no longer answers', { stuckAt: 0.562 }, 'the seek timed out at 562 ms']
+    ])('an element that %s is replaced, and the same instant asked again', async (_, options, message) => {
+        const { videos, causes, capture } = openSeries(options, {});
+        for (const ms of [0, 250, 500, 750]) expect(await outcome(capture.grab(ms))).toBeCloseTo((ms + 62) / 1000, 9);
+        expect(causes.map((c) => c.message)).toEqual([`vision: ${message}`]);
+        expect(videos[1].seeks).toEqual([0.562, 0.812]);
+    });
+
+    it('a failure that lasts is given back with its cause after a few elements, and never as a fact of the video', async () => {
+        const { renew, capture } = openSeries({ diesAt: 1 });
+        const refused = await outcome(capture.grab(250));
+        expect(refused).toBeInstanceOf(VideoFailedError);
+        expect(refused).not.toBeInstanceOf(BlackFrameError);
+        expect(renew).toHaveBeenCalledTimes(4);
+    });
+
+    it('elements that break one after the other, each after a while, do not stop the reading', async () => {
+        const { causes, capture } = openSeries(...Array.from({ length: 6 }, () => ({ diesAt: 12 })), {});
+        for (let ms = 0; ms < 20000; ms += 250) expect(await outcome(capture.grab(ms))).toBeCloseTo((ms + 62) / 1000, 9);
+        expect(causes).toHaveLength(6);
+    });
+
+    it('an element that stops painting without a word does not end the video', async () => {
+        const { renew, capture } = openSeries({ look: (_t, seek) => (seek > 1 ? 'unpainted' : 'ok') }, {});
+        await outcome(capture.grab(0));
+        expect(await outcome(capture.grab(250))).toBeCloseTo(0.312, 9);
+        expect(renew).toHaveBeenCalledTimes(1);
+    });
+
+    it('an element that breaks while the end is looked for leaves the end where it is', async () => {
+        const look = (/** @type {number} */ t) => (t < 20 ? 'ok' : 'unpainted');
+        const { capture } = openSeries({ duration: 90, look, diesAt: 9 }, { duration: 90, look });
+        expect(await outcome(capture.grab(20000))).toMatchObject({ reason: 'ended', ms: 20000 });
+        expect(await outcome(capture.grab(19750))).toBeCloseTo(19.812, 9);
+    });
+
+    it('stopped while another element loads, it rejects at once, and the next request opens one', async () => {
+        const { renew, videos, capture } = openSeries({ diesAt: 1 }, {});
+        const ac = new AbortController();
+        renew.mockImplementationOnce((_cause, signal) => new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason))));
+        const image = outcome(capture.grab(250, ac.signal));
+        await vi.waitFor(() => expect(renew).toHaveBeenCalled());
+        ac.abort(new Error('enough'));
+        expect(await image).toMatchObject({ message: 'enough' });
+        expect(await outcome(capture.grab(250))).toBeCloseTo(0.312, 9);
+        expect(videos[1].seeks).toEqual([0.312]);
+    });
+
+    it('requests stopped while another element loads leave the next one all its elements', async () => {
+        const { renew, capture } = openSeries({ diesAt: 1 }, {});
+        renew.mockImplementation((_cause, signal) => new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason))));
+        for (let n = 1; n <= 3; n++) {
+            const ac = new AbortController();
+            const image = outcome(capture.grab(250, ac.signal));
+            await vi.waitFor(() => expect(renew).toHaveBeenCalledTimes(n));
+            ac.abort(new Error('enough'));
+            await image;
+        }
+        renew.mockImplementation(async () => /** @type {any} */ (fakeBenchVideo({ width: 1280, height: 720, duration: 60 })));
+        expect(await outcome(capture.grab(250))).toBeCloseTo(0.312, 9);
+    });
+
+    it('an instant no element can read, others being read, is set aside as such; a whole stretch is a failure', async () => {
+        const { capture } = openSeries({ stuckFrom: 1, stuckTo: 1.5 });
+        expect(await outcome(capture.grab(750))).toBeCloseTo(0.812, 9);
+        for (const ms of [1000, 1250]) expect(await outcome(capture.grab(ms))).toMatchObject({ name: 'BlackFrameError', ms, reason: 'unreadable' });
+        expect(await outcome(capture.grab(1500))).toBeCloseTo(1.562, 9);
+
+        const { capture: cut } = openSeries({ stuckFrom: 1 });
+        await outcome(cut.grab(0));
+        const refused = [];
+        for (let ms = 1000; ms < 4000; ms += 250) refused.push(await outcome(cut.grab(ms)));
+        expect(refused[0]).toMatchObject({ reason: 'unreadable' });
+        expect(refused.at(-1)).toBeInstanceOf(VideoFailedError);
     });
 });

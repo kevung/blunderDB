@@ -113,7 +113,35 @@ func (h *mediaHost) serveMedia(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", mediaContentType(path))
 	w.Header().Set("X-Media-Container", mediaContainer(path))
 	w.Header().Set("Cache-Control", "no-store")
-	http.ServeContent(w, r, "", st.ModTime(), f)
+	var content io.ReadSeeker = f
+	if r.URL.Query().Has("seeks") {
+		content = &pacedFile{ReadSeeker: f}
+	}
+	http.ServeContent(w, r, "", st.ModTime(), content)
+}
+
+// WebKitGTK opens a request at every seek and abandons it at the next: unpaced, each one costs
+// tens of megabytes read, copied between processes and thrown away, which doubles the time of a
+// pass that seeks to thousands of instants.
+const (
+	pacedBurst = 2 << 20  // what a seek needs of an ordinary video, sent at once
+	pacedBytes = 16 << 20 // then slowed down; past it, the picture sought is a heavy one: full speed
+	pacedRate  = 16 << 20 // bytes per second
+)
+
+// pacedFile is a file served to a reader that seeks (the ?seeks query of a media URL).
+type pacedFile struct {
+	io.ReadSeeker
+	sent int
+}
+
+func (p *pacedFile) Read(b []byte) (int, error) {
+	n, err := p.ReadSeeker.Read(b)
+	p.sent += n
+	if p.sent > pacedBurst && p.sent <= pacedBurst+pacedBytes {
+		time.Sleep(time.Duration(n) * time.Second / pacedRate)
+	}
+	return n, err
 }
 
 // youTubePage gives the IFrame Player a real HTTP referrer; its script relays the player with

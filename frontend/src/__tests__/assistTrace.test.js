@@ -27,7 +27,8 @@ const picture = () => ({ data: new Uint8ClampedArray(16), width: 2, height: 2 })
 function fakes(color = 1) {
     /** @type {string[]} */
     const log = [];
-    const video = { duration: 10 };
+    const video = Object.assign(document.createElement('video'), { load: () => {} });
+    Object.defineProperties(video, { videoWidth: { value: 320 }, duration: { value: 10 } });
     const worker = {};
     const lanes = { asked: /** @type {any[]} */ ([]), closed: 0 };
     const dice = { radius: 3, ms: new Int32Array([0, 250]), peaks: new Float32Array(48), logp: new Float32Array(2 * 8 * 21), black: [], endMs: null };
@@ -51,7 +52,6 @@ function fakes(color = 1) {
     return { deps, log, lanes, color, video };
 }
 
-vi.mock('../vision/hiddenVideo.js', () => ({ hiddenVideo: vi.fn(), metadata: vi.fn().mockResolvedValue(undefined), discardVideo: vi.fn() }));
 vi.mock('../vision/lane.js', () => ({
     createLane: () => ({
         ask: vi.fn(async (/** @type {any} */ m) =>
@@ -102,5 +102,15 @@ describe('computeTrace', () => {
         await expect(computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, signal: control.signal, deps })).rejects.toThrow('cancelled');
         expect(deps.events).not.toHaveBeenCalled();
         expect(log).toContain('close dice');
+    });
+
+    test('gives the capture a way to open the video again, which is of no use once it is over', async () => {
+        const { deps, log } = fakes();
+        reader.color = 1;
+        const createCapture = vi.fn(deps.createCapture);
+        await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, deps: { ...deps, createCapture } });
+        const { renew } = /** @type {any} */ (createCapture.mock.calls[0])[1];
+        await expect(renew(new Error('broken'))).rejects.toThrow('closed');
+        expect(log.filter((l) => l === 'video')).toHaveLength(1);
     });
 });

@@ -115,6 +115,7 @@
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
     import { afterUserActions, bareAction, isWhollyProposed } from '../services/transcriptionAssist.js';
     import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
+    import { isVideoFailure } from '../vision/frameCapture.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -1010,7 +1011,10 @@
     );
     /** The assistant was turned off since: turning it on again is a request, coming back to the tab is not. */
     let wasOff = false;
+    /** Bumped to read the video again after a failure: what was read is kept, and only the rest is. */
+    let videoTries = $state(0);
     $effect(() => {
+        void videoTries;
         const key = readingKey;
         if (!assistOn) {
             wasOff = true;
@@ -1037,7 +1041,7 @@
             const src = videoPane?.videoElement?.()?.currentSrc;
             if (!src) {
                 if (++tries < 20) setTimeout(begin, 250);
-                else transcriptionAssistProgressStore.set({ stage: 'prepare', problem: 'failed' });
+                else transcriptionAssistProgressStore.set({ stage: 'prepare', problem: 'video' });
                 return;
             }
             computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: (p) => transcriptionAssistProgressStore.set(p) }).then(
@@ -1051,8 +1055,8 @@
                 },
                 (err) => {
                     if (control.signal.aborted) return;
-                    logger.warn('reading the video for the assistant failed:', err);
-                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : 'failed' });
+                    logger.error('reading the video for the assistant failed:', err);
+                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? 'video' : 'failed' });
                 }
             );
         };
@@ -3138,7 +3142,7 @@
                                 oncalibrate={() => videoPane?.startCalibration?.()}
                                 onpick={(row) => chooseCandidate(visible.indexOf(ranked[row]))}
                             />
-                            <AssistProgress progress={$transcriptionAssistProgressStore} oncalibrate={() => videoPane?.startCalibration?.()} />
+                            <AssistProgress progress={$transcriptionAssistProgressStore} oncalibrate={() => videoPane?.startCalibration?.()} onresume={() => videoTries++} />
                         {/if}
                     </div>
                 {/if}
