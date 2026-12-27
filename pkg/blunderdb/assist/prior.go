@@ -1,6 +1,7 @@
 package assist
 
 import (
+	"fmt"
 	"math"
 	"sync"
 
@@ -118,9 +119,9 @@ func priorOf(values valuer, from *board, s side, roll int, boards []board) []flo
 	return out
 }
 
-// priorVersion names the engine grebeValues asks: what a doubtModel must have been
-// fitted with.
-const priorVersion = grebe.EngineVersion
+// priorVersion names the engine grebeValues asks and what priorOf makes of its
+// equities: what a doubtModel must have been fitted with.
+var priorVersion = fmt.Sprintf("%s heat %v even %v away %v", grebe.EngineVersion, priorHeat, priorEven, priorAway)
 
 // evaluators are shared by the decodings of the process: each holds the leaves it
 // has seen, and a unit of work borrows one.

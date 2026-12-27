@@ -43,16 +43,16 @@ type doubtModel struct {
 	Bias    float64   `json:"bias"`
 	// Threshold is the highest chance of being wrong a sure play may have.
 	Threshold float64 `json:"threshold"`
-	// Prior is the version of the engine whose prior was on when the map was
-	// fitted. Under another one the map says nothing, and no play is sure.
+	// Prior is the priorVersion that was on when the map was fitted: the engine and
+	// the settings of the prior. Under another one the map says nothing, and no play is sure.
 	Prior string `json:"prior"`
 }
 
 // The map was fitted on the matches of the campaign by vision-proto's doubt/fit.py,
 // with the engine's prior on, a transcriber correcting each first error: two sure
 // plays in a hundred at most are wrong when all that precedes them is right. After
-// an error left there, more are. That engine was gammonNet: the map names none, so
-// that nothing is sure until it is fitted again on the prior in use.
+// an error left there, more are. It names the engine it was fitted under: when that
+// one changes, nothing is sure until the map is fitted again.
 //
 //go:embed doubt.json
 var doubtJSON []byte
@@ -173,7 +173,8 @@ func away(a, b [2]int) float64 {
 func capped(v float64) float64 { return max(-traitCap, min(traitCap, v)) }
 
 // traitsOf measures the step s, taken after w, with next the one that followed;
-// changed says the prior chose the roll or the play against the pictures.
+// changed says the prior chose the roll, the play or what surrounds it against the
+// pictures.
 func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits) {
 	for i := range x {
 		x[i] = math.NaN()

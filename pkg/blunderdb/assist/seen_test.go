@@ -3,6 +3,7 @@ package assist
 import (
 	"context"
 	"errors"
+	"math"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -140,6 +141,76 @@ func TestDecode_SaysWhichRollThePicturesAlonePrefer(t *testing.T) {
 	}
 }
 
+// Two rolls may leave the same board, one of them only by a blunder. The prior then
+// chooses the roll and moves no checker: the board says nothing of it, the play does.
+func TestDecode_SaysWhichRollLeavesTheBoardThePicturesPrefer(t *testing.T) {
+	const fiveOne, sixOne = 4, 5
+	if rolls[fiveOne] != [2]int{1, 5} || rolls[sixOne] != [2]int{1, 6} {
+		t.Fatalf("rolls %v and %v", rolls[fiveOne], rolls[sixOne])
+	}
+	var start board
+	start[6], start[1], start[blackOff] = -1, -1, 13
+	start[24], start[whiteOff] = 2, 13
+	left := start // one checker off: all 5-1 can do, and a blunder with 6-1, which wins
+	left[6], left[blackOff] = 0, 14
+	events := []Event{tornRoll(10000, 13000, fiveOne, sixOne), sureEvent(20000, 23000, 2)}
+	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
+	rests := []*Reading{torn(fromBelow, start, start), torn(fromBelow, left, left)}
+	d, err := newDecoder(context.Background(), cache, events, rests, fromBelow, counted, newPlayCache(), true, sideBySide)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func(m doubtModel) { fitted = m }(fitted)
+	fitted.Threshold = 1
+	var first *judged
+	if err := d.settle(context.Background(), 0, []*hypothesis{startAt(0, start, player1)}, true, func(steps []judged) bool {
+		first = &steps[0]
+		return false
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if first == nil || first.step.board != left || first.step.roll != fiveOne {
+		t.Fatalf("with the prior: %+v", first)
+	}
+	if seen, roll, other := d.seenAlone(&first.at, first.step, first.next); !other || roll != sixOne || seen != left {
+		t.Errorf("the pictures prefer %v, roll %d, %v", other, roll, seen)
+	}
+	p := (&Decoder{events, d}).play(first)
+	if p.Doubt != Check || !p.Changed || p.Seen == nil || p.SeenDice != rolls[sixOne] || packed(p.Seen.Result.Board) != left {
+		t.Errorf("%s, seen %v %+v", p.Doubt, p.SeenDice, p.Seen)
+	}
+}
+
+// The prior makes a hesitant last roll no roll at all, where the pictures alone would
+// have played it: the play before is the only one left to say so.
+func TestDecode_ARollLeftOutAtTheEndIsToldByTheLastPlay(t *testing.T) {
+	const threeOne, fourTwo, sixTwo = 2, 8, 10
+	if rolls[threeOne] != [2]int{1, 3} || rolls[fourTwo] != [2]int{2, 4} || rolls[sixTwo] != [2]int{2, 6} {
+		t.Fatalf("rolls %v, %v and %v", rolls[threeOne], rolls[fourTwo], rolls[sixTwo])
+	}
+	book := openingBoard
+	book[8], book[6], book[5] = -2, -4, -2 // 8/5 6/5
+	events := []Event{sureEvent(10000, 13000, threeOne), tornRoll(20000, 23000, fourTwo, sixTwo)}
+	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
+	rests := []*Reading{torn(fromBelow, openingBoard, openingBoard), torn(fromBelow, book, book)}
+	for _, prior := range []bool{true, false} {
+		d, err := newDecoder(context.Background(), cache, events, rests, fromBelow, counted, newPlayCache(), prior, sideBySide)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []Play
+		if err := (&Decoder{events, d}).Decode(context.Background(), Anchor{Board: openingBoard.domain(), Side: domain.Black, NewGame: true}, func(p []Play) bool { got = append(got, p...); return true }); err != nil {
+			t.Fatal(err)
+		}
+		if want := map[bool]int{true: 1, false: 2}[prior]; len(got) != want {
+			t.Fatalf("prior %v: %d plays, want %d", prior, len(got), want)
+		}
+		if got[0].Changed != prior || got[0].Seen != nil || prior && got[0].Doubt != Check {
+			t.Errorf("prior %v: %+v", prior, got[0])
+		}
+	}
+}
+
 // A board out of the decoder's tables is refused; were one to get through, the panic
 // reaches the caller, not the goroutine of a worker that nobody recovers.
 func TestDecode_ABadBoardStaysWithItsCaller(t *testing.T) {
@@ -158,4 +229,32 @@ func TestDecode_ABadBoardStaysWithItsCaller(t *testing.T) {
 		}
 	}()
 	_ = d.run(context.Background(), 0, []*hypothesis{startAt(0, openingBoard, player1)}, false, func([]*node) bool { return true })
+}
+
+// The prior leaves a roll out just before the board is set up again, and no play comes
+// after to tell it: the one before does.
+func TestDecode_ARollLeftOutBeforeALastNewGameIsTold(t *testing.T) {
+	const threeOne, fourTwo, sixTwo = 2, 8, 10
+	book := openingBoard
+	book[8], book[6], book[5] = -2, -4, -2 // 8/5 6/5
+	blur := sureEvent(30000, 33000, threeOne)
+	for die := range blur.LogP {
+		for f := range blur.LogP[die] {
+			blur.LogP[die][f] = float32(math.Log(1. / 6))
+		}
+	}
+	events := []Event{sureEvent(10000, 13000, threeOne), tornRoll(20000, 23000, fourTwo, sixTwo), blur}
+	cache := &DiceCache{MS: []int64{0}, found: make([]float32, 3*peaks), logp: make([]float32, classes*peaks)}
+	rests := []*Reading{torn(fromBelow, openingBoard, openingBoard), torn(fromBelow, book, book), torn(fromBelow, openingBoard, openingBoard)}
+	weighed, err := newDecoder(context.Background(), cache, events, rests, fromBelow, counted, newPlayCache(), true, sideBySide)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []Play
+	if err := (&Decoder{events, weighed}).Decode(context.Background(), Anchor{Board: openingBoard.domain(), Side: domain.Black, NewGame: true}, func(p []Play) bool { got = append(got, p...); return true }); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[1].Kind != PlayNewGame || !got[0].Changed || got[0].Doubt == Sure {
+		t.Errorf("%+v", got)
+	}
 }

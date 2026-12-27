@@ -29,8 +29,8 @@ export function rollToRead(annotated, position, rollMs, draftId) {
 }
 
 /**
- * L'état d'un coup lu que le jet suivant écrit. Une lecture nette n'en fait pas un coup sûr : le doute
- * n'est calibré sous l'a priori d'aucun moteur en service, et tout ce que l'assistant écrit se vérifie.
+ * L'état d'un coup lu que le jet suivant écrit. Une lecture nette n'en fait pas un coup sûr : la
+ * carte de doute ne juge que les coups décodés, et le taux d'erreur d'une telle lecture n'est pas mesuré.
  */
 export const READ_STATE = 'check';
 
