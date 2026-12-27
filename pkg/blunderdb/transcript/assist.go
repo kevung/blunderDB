@@ -239,13 +239,18 @@ func checkProposition(a Action) error {
 }
 
 // repereOf is the instant an Action is placed at when merged: the dice's fall for a
-// roll, the action's own instant otherwise. ok is false when it has none.
+// roll, the action's own instant otherwise, and for a cube action without one that of
+// the roll it was written before. ok is false when it has none.
 func repereOf(a Action) (ms int64, ok bool) {
-	if rolls(a.Kind) && a.RollTickMS != nil {
-		return *a.RollTickMS, true
+	first, second := a.TickMS, a.RollTickMS
+	if rolls(a.Kind) {
+		first, second = second, first
 	}
-	if a.TickMS != nil {
-		return *a.TickMS, true
+	switch {
+	case first != nil:
+		return *first, true
+	case second != nil:
+		return *second, true
 	}
 	return 0, false
 }

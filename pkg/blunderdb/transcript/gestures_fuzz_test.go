@@ -67,6 +67,7 @@ const (
 	opConfirm
 	opFlipOnward
 	opDeleteMany
+	opDoubleTakeBefore
 	opCount
 )
 
@@ -292,8 +293,13 @@ func (m *gestureModel) check(ann Annotated) {
 		if a.DecisionMS != nil || a.CubeDecisionMS != nil {
 			m.fail("Action %d carries a duration no Arbiter measured", i)
 		}
-		if a.RollTickMS != nil && !rolls(a.Kind) {
+		// A cube action may carry the instant of the roll it was written before: it
+		// places it, and is never shown nor counted as an instant of its own.
+		if a.RollTickMS != nil && !rolls(a.Kind) && !isCubeKind(a.Kind) {
 			m.fail("Action %d, a %s, carries a roll Repère", i, a.Kind)
+		}
+		if info.RollTickMS != nil && !rolls(a.Kind) {
+			m.fail("Action %d, a %s, is shown a roll Repère", i, a.Kind)
 		}
 		for _, d := range []*int64{info.DecisionMS, info.CubeDecisionMS} {
 			if d != nil && *d < 0 {
@@ -497,6 +503,12 @@ func runGestureScenario(t *testing.T, data []byte) {
 				g.Slots = append(g.Slots, int(src.byteOr(0))%(len(m.ed.Doc.Actions)+1))
 			}
 			_ = m.apply(g)
+		case opDoubleTakeBefore:
+			at := int(src.byteOr(0)) % (len(m.ed.Doc.Actions) + 1)
+			before := m.ed.Doc.clone()
+			if m.apply(Gesture{Kind: GestureDoubleTakeBefore, At: at}) == nil && !keptIn(commitCorrection(before).Actions, m.ed.Doc.Actions) {
+				m.fail("double_take_before changed another Action")
+			}
 		case opFlip:
 			_ = m.apply(Gesture{Kind: GestureFlipSide})
 		case opSetLength:

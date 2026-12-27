@@ -125,6 +125,8 @@ export const COMMAND = Object.freeze({
     DELETE: 'delete',
     /** Les décisions sélectionnées, `slots`, retirées d'un seul geste. */
     DELETE_MANY: 'delete_many',
+    /** Le double et la prise que personne n'a notés, devant le jet `index`, d'un seul geste. */
+    DOUBLE_TAKE_BEFORE: 'double_take_before',
     FLIP_SIDE: 'flip_side',
     /** Cette Action et les suivantes, jusqu'à la fin de la partie : un jet oublié ou tapé deux fois. */
     FLIP_ONWARD: 'flip_onward',

@@ -68,6 +68,12 @@ const (
 	// GestureDeleteMany removes the Actions Gesture.Slots names, in one step to
 	// undo, and steps back to the decision before the first of them.
 	GestureDeleteMany GestureKind = "delete_many"
+	// GestureDoubleTakeBefore writes, before the roll Gesture.At names, the double of
+	// the side that rolls and the other side's take, in one step to undo. It is
+	// refused where [ActionInfo.MayDouble] is false. Nobody saw when the cube was
+	// turned: neither Action gets a Repère, whatever instant the gesture carries, and
+	// both keep that of the roll to stay before it ([Action.RollTickMS]).
+	GestureDoubleTakeBefore GestureKind = "double_take_before"
 	// GestureFlipSide gives the Action under the Cursor to the other camp.
 	GestureFlipSide GestureKind = "flip_side"
 	// GestureFlipOnward gives the Action under the Cursor and every one after it, to
@@ -158,7 +164,8 @@ type Gesture struct {
 	// Header is what GestureSetHeader writes.
 	Header Header
 	// At is the index of the Action a gesture about one written Action names —
-	// the game's first Action for GestureSetScore.
+	// the game's first Action for GestureSetScore, the roll for
+	// GestureDoubleTakeBefore.
 	At int
 	// Score is the score GestureSetScore declares, points of player 1 then of
 	// player 2; nil clears the declaration.
@@ -213,6 +220,9 @@ var (
 	ErrNoCandidate = errors.New("transcript: no play is selected")
 	// ErrNoAction reports a gesture on the Action under the Cursor when there is none.
 	ErrNoAction = errors.New("transcript: the cursor is not on an action")
+	// ErrNoDoubleHere reports a double asked for before an Action whose side could
+	// not double there, or that is no roll.
+	ErrNoDoubleHere = errors.New("transcript: no double is possible before this action")
 	// ErrNotPure reports undo, redo or a seek handed to [Apply]. They are gestures
 	// of the SESSION, not of the document: only an [Editor] holds the stack they
 	// walk or keep clear of.
@@ -437,6 +447,9 @@ func apply(doc Document, g Gesture) (Document, error) {
 
 	case GestureDeleteMany:
 		return deleteMany(doc, out, g)
+
+	case GestureDoubleTakeBefore:
+		return doubleTakeBefore(doc, out, g)
 
 	case GestureFlipSide:
 		return flipSide(doc, out)
@@ -767,6 +780,13 @@ func setTimecode(doc, out Document, g Gesture) (Document, error) {
 	if g.HasTick {
 		a.TickMS = tickOf(g.TickMS)
 	}
+	// What was written before this roll by its instant follows it; a roll left without
+	// one leaves them the last it had.
+	if ms, ok := repereOf(*a); ok && rolls(a.Kind) {
+		for i := at - 1; i >= 0 && isCubeKind(out.Actions[i].Kind) && out.Actions[i].RollTickMS != nil; i-- {
+			out.Actions[i].RollTickMS = &ms
+		}
+	}
 	out.HoldCursor = true
 	return out, nil
 }
@@ -903,6 +923,32 @@ func deleteMany(doc, out Document, g Gesture) (Document, error) {
 		out = commitCorrection(out)
 	}
 	removeActions(&out, gone)
+	return out, nil
+}
+
+// doubleTakeBefore is GestureDoubleTakeBefore. The Cursor stays on the roll it names. A
+// correction being typed is written first, as walking away from it does.
+func doubleTakeBefore(doc, out Document, g Gesture) (Document, error) {
+	at := g.At
+	if at < 0 || at >= len(out.Actions) {
+		return doc, badGesture("no action %d in a document of %d actions", at, len(out.Actions))
+	}
+	out = commitCorrection(out)
+	if !Replay(out, 0).Actions[at].MayDouble {
+		return doc, ErrNoDoubleHere
+	}
+	side := out.Actions[at].Side
+	var before *int64
+	if ms, ok := repereOf(out.Actions[at]); ok {
+		before = &ms
+	}
+	out.Actions = slices.Insert(out.Actions, at,
+		Action{Side: side, Kind: KindDouble, RollTickMS: before},
+		Action{Side: opponent(side), Kind: KindTake, RollTickMS: before})
+	out.Touched, out.HasTouched = at, true
+	out.Cursor, out.Entry, out.pendingBoard = at+2, nil, nil
+	loadEntry(&out)
+	out.HoldCursor = true
 	return out, nil
 }
 
@@ -1287,10 +1333,11 @@ func record(doc Document, a Action) Document {
 		}
 		// …and its Repères: a correction retypes what was played, not when
 		// (ADR-0082 rule 3).
-		// A correction into a kind without a roll has no roll to time.
-		a.RollTickMS, a.TickMS = nil, doc.Actions[at].TickMS
-		if rolls(a.Kind) {
-			a.RollTickMS = doc.Actions[at].RollTickMS
+		// What RollTickMS says of a roll and of a cube action is not the same thing.
+		was := doc.Actions[at]
+		a.RollTickMS, a.TickMS = nil, was.TickMS
+		if rolls(a.Kind) == rolls(was.Kind) && (rolls(a.Kind) || isCubeKind(a.Kind)) {
+			a.RollTickMS = was.RollTickMS
 		}
 		var nextScore *[2]int
 		if at+1 < len(doc.Actions) && gameEndsAt(doc, at) {

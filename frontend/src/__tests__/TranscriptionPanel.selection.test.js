@@ -279,3 +279,37 @@ describe('beside an open insertion', () => {
         expect(kinds()).toEqual(['delete']);
     });
 });
+
+describe('the double nobody wrote down', () => {
+    const LABEL = 'Double, take before this move';
+
+    /** The menu of a cell, on a draft where the engine allows the double before `at` alone. */
+    async function menuOf(/** @type {number} */ i, /** @type {number} */ at, slot = false) {
+        const state = draftState(i, slot);
+        /** @type {any} */ (state.annotated.actions[at]).may_double = true;
+        if (slot) /** @type {any} */ (state.annotated.entry).turn_missing = true;
+        await mount(state);
+    }
+
+    test('one entry, one gesture, on the decision clicked and wherever the Cursor is', async () => {
+        await menuOf(0, 2);
+        await fireEvent.contextMenu(cell(2));
+        await fireEvent.click(menuItemNamed(LABEL));
+        await settle();
+        expect(engine.sent).toEqual([{ Kind: 'double_take_before', At: 2 }]);
+    });
+
+    test('greyed where the engine says the side may not double', async () => {
+        await menuOf(0, 2);
+        await fireEvent.contextMenu(cell(1));
+        await tick();
+        expect(menuItemNamed(LABEL).disabled).toBe(true);
+    });
+
+    test('greyed on an open insertion, which is no roll yet', async () => {
+        await menuOf(2, 2, true);
+        await fireEvent.contextMenu(/** @type {Element} */ (document.querySelector('[data-pending]')));
+        await tick();
+        expect(menuItemNamed(LABEL).disabled).toBe(true);
+    });
+});

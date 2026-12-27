@@ -164,6 +164,12 @@ type Action struct {
 	// Action and by [GestureSetTimecode]; a correction in place keeps them,
 	// and inserting or deleting an Action moves none. The durations the
 	// Replay deduces from them are never written back here.
+	//
+	// On a double, a take or a pass, RollTickMS is no Repère: it is the instant of the
+	// roll [GestureDoubleTakeBefore] wrote the cube action before, kept because
+	// decoding the video again removes that roll before it gives it back. It places the
+	// action among the Propositions and nothing else reads it: neither an ActionInfo
+	// nor the Match carries it.
 	RollTickMS *int64 `json:"roll_tick_ms,omitempty"`
 	TickMS     *int64 `json:"tick_ms,omitempty"`
 

@@ -1471,6 +1471,7 @@
         "matchOver": "Match terminé : {player} l'emporte {a}–{b}.",
         "insertBefore": "Insérer avant",
         "insertAfter": "Insérer après",
+        "doubleTakeBefore": "Double, prise avant ce coup",
         "delete": "Supprimer",
         "deleteMany": "Supprimer {n} décisions",
         "flipSide": "Changer de camp",

@@ -31,9 +31,14 @@ export const NO_REPERE = 'has no place in the video';
 
 const ROLLS = new Set(['checker', 'dance', 'unrecorded']);
 
-/** @param {any} action @returns {number | null} */
-function repereOf(action) {
-    return (ROLLS.has(action?.kind) ? action.roll_tick_ms : null) ?? action?.tick_ms ?? null;
+/**
+ * L'instant qui place une action, comme `repereOf` de Go : les dés d'un jet, sinon l'action ; un videau
+ * sans instant tient à celui du jet devant lequel il a été écrit.
+ *
+ * @param {any} action @returns {number | null}
+ */
+export function repereOf(action) {
+    return (ROLLS.has(action?.kind) ? (action.roll_tick_ms ?? action.tick_ms) : (action?.tick_ms ?? action?.roll_tick_ms)) ?? null;
 }
 
 /** @param {any[]} actions @param {number} slot passé la réponse au double qui le précède, si elle y est */

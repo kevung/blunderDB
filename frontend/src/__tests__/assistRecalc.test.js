@@ -5,6 +5,7 @@
 
 import { describe, test, expect } from 'vitest';
 import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
+import { anchorSlot } from '../services/assistDecoding.js';
 import { said } from './helpers/assistGestures.js';
 
 /** @param {string} story @param {number} [step] the gesture, the last one by default */
@@ -22,6 +23,16 @@ describe('changeOf', () => {
         ['a roll typed at the end', 'typedAtTheEnd', 9]
     ])('%s: the rest is decoded again after it', (_, story, at) => {
         expect(changeIn(story)).toEqual({ kind: 'edit', at });
+    });
+
+    test('a double and its take inserted together are one correction, undone and given again', () => {
+        const { actions } = said.doubledBefore[1];
+        const change = changeIn('doubledBefore', 1);
+        expect(change).toEqual({ kind: 'edit', at: 5 });
+        // Decoded again after the take: nothing is asked between a double and its answer.
+        expect(anchorSlot(requestFrom({ id: 1, key: 'k', trace: { v: 1 }, at: 0 }, 5, actions), actions)).toBe(6);
+        expect(changeIn('doubledBefore', 2)).toEqual({ kind: 'edit', at: 4, moved: 'undo' });
+        expect(changeIn('doubledBefore', 3)).toEqual({ kind: 'edit', at: 5, moved: 'redo' });
     });
 
     test('a Repère moved, on a Proposition or before them, holds and what follows is decoded again', () => {

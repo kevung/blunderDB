@@ -223,7 +223,7 @@ describe('le menu contextuel du Transcript', () => {
         expect(kinds()).toEqual(['cursor_to', 'delete']);
     });
 
-    test('les cinq entrées sont les cinq corrections, et rien de plus', async () => {
+    test('les entrées sont les corrections, et rien de plus', async () => {
         const { container } = await mount(draftState('checker', 2));
 
         await fireEvent.contextMenu(/** @type {Element} */ (container.querySelector('[data-index="1"]')), { clientX: 40, clientY: 60 });
@@ -233,6 +233,7 @@ describe('le menu contextuel du Transcript', () => {
         expect([...menu.querySelectorAll('button')].map((b) => b.textContent.trim())).toEqual([
             'Insert before',
             'Insert after',
+            'Double, take before this move',
             'Delete',
             'Change side',
             'Change side from here to the end of the game'

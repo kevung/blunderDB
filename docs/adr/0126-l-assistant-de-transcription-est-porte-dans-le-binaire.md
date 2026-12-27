@@ -90,7 +90,9 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    `issuance.CarriedMetadataKeys` et ne voyage pas avec un export.
 6. **Trois gestes, sur le contrat de tout le monde.** `assist_propose` remplace les
    Propositions situées après une ancre par une nouvelle suite et garde à leur place, par ordre
-   de Repère, les actions de l'utilisateur qui s'y trouvent. `assist_withdraw` retire les
+   de Repère, les actions de l'utilisateur qui s'y trouvent. Un double et une prise écrits après coup devant un jet
+   (`double_take_before`) n'ont pas de Repère ; ils gardent dans `roll_tick_ms` l'instant de ce
+   jet, qui les place dans la fusion et n'est ni montré ni enregistré avec le Match. `assist_withdraw` retire les
    Propositions d'un intervalle (une, ou en bloc). Un coup proposé sur un jet saisi par
    l'utilisateur ne perd que le coup (`play_only`) : jet et Repère sont des faits de l'utilisateur,
    que ni le retrait ni un nouveau lot n'enlèvent. `assist_accept` fait des Propositions des
