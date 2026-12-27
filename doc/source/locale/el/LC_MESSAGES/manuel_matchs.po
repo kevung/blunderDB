@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:02+0100\n"
+"POT-Creation-Date: 2026-12-27 06:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1256,7 +1256,7 @@ msgstr ""
 "παραμένουν δυνατές, αλλά κάθε τροποποίηση είναι απενεργοποιημένη και η "
 "γραμμή τίτλου εμφανίζει «[μόνο για ανάγνωση]»."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1228
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Ανατρέξτε στο :ref:`raccourcis` για τις διαθέσιμες συντομεύσεις."
 
@@ -2803,6 +2803,17 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:1136
 msgid ""
+"Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne"
+" dure, *Lecture de la vidéo interrompue* s'affiche à côté du bouton ; "
+"*Reprendre* continue là où la lecture s'est arrêtée."
+msgstr ""
+"Ένα βίντεο που σταματά να ανταποκρίνεται ανοίγει ξανά στην ίδια στιγμή. "
+"Αν η βλάβη επιμένει, εμφανίζεται δίπλα στο κουμπί το μήνυμα *Η ανάγνωση "
+"του βίντεο διακόπηκε*· το *Συνέχεια* συνεχίζει από το σημείο όπου "
+"σταμάτησε η ανάγνωση."
+
+#: ../../source/manuel_matchs.rst:1139
+msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
 ": le coup n'a pas été vu, ou la fin de partie est supposée) ; son info-"
@@ -2836,7 +2847,7 @@ msgstr ""
 "δεν έχουν ελεγχθεί, χωρίς να το απαγορεύει: περνούν στον αγώνα όπως "
 "είναι."
 
-#: ../../source/manuel_matchs.rst:1148
+#: ../../source/manuel_matchs.rst:1151
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2857,7 +2868,7 @@ msgstr ""
 "σήμανση* υποδεικνύει μια ζαριά που καταχωρίστηκε εκτός του βίντεο: με τον"
 " δρομέα σε αυτή τη ζαριά, το *SHIFT-V* της δίνει τη χρονική της στιγμή."
 
-#: ../../source/manuel_matchs.rst:1155
+#: ../../source/manuel_matchs.rst:1158
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2876,7 +2887,7 @@ msgstr ""
 "επιλογή γραμμής είναι καταχώριση του χρήστη και υπερισχύουν πάντα. Η "
 "τελευταία κίνηση μιας παρτίδας επικυρώνεται με *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1161
+#: ../../source/manuel_matchs.rst:1164
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2893,7 +2904,7 @@ msgstr ""
 "επιλέχθηκε και την κίνηση που φάνηκε· το κλικ στον αριθμό *a priori* "
 "περιορίζει το *u* και το *SHIFT-U* σε αυτές τις κινήσεις."
 
-#: ../../source/manuel_matchs.rst:1167
+#: ../../source/manuel_matchs.rst:1170
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2921,7 +2932,7 @@ msgstr ""
 "(το τελευταίο προέρχεται από το RPM Fusion) — βλ. "
 ":ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1179
+#: ../../source/manuel_matchs.rst:1182
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2940,7 +2951,7 @@ msgstr ""
 "Fedora) και προτείνει το άνοιγμα του βίντεο σε εξωτερική εφαρμογή "
 "αναπαραγωγής."
 
-#: ../../source/manuel_matchs.rst:1186
+#: ../../source/manuel_matchs.rst:1189
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2954,7 +2965,7 @@ msgstr ""
 "αναπαραγωγή ή σε παύση όπως πριν. Μετά από τρεις ανεπιτυχείς "
 "επαναφορτώσεις, το πλαίσιο το επισημαίνει και προτείνει νέα προσπάθεια."
 
-#: ../../source/manuel_matchs.rst:1191
+#: ../../source/manuel_matchs.rst:1194
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2987,7 +2998,7 @@ msgstr ""
 "πρωτότυπο ούτε τροποποιείται ούτε διαγράφεται, και ένα υγιές αντίγραφο "
 "που υπάρχει ήδη χρησιμοποιείται χωρίς νέα επισκευή."
 
-#: ../../source/manuel_matchs.rst:1202
+#: ../../source/manuel_matchs.rst:1205
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2997,7 +3008,7 @@ msgstr ""
 "προβληματικές μεταβάσεις με την αιτία και την εντολή που επισκευάζει το "
 "αρχείο, έτοιμη προς αντιγραφή:"
 
-#: ../../source/manuel_matchs.rst:1209
+#: ../../source/manuel_matchs.rst:1212
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3009,7 +3020,7 @@ msgstr ""
 "εγκαταλείπει μετά τις τρεις επαναφορτώσεις του σε ένα ``.webm`` ή ένα "
 "``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1213
+#: ../../source/manuel_matchs.rst:1216
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3028,7 +3039,7 @@ msgstr ""
 "έναν άλλο εγκατεστημένο αποκωδικοποιητή H.264 (για παράδειγμα "
 "``openh264dec`` ή έναν αποκωδικοποιητή υλικού):"
 
-#: ../../source/manuel_matchs.rst:1223
+#: ../../source/manuel_matchs.rst:1226
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

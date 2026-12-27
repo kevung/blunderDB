@@ -1609,7 +1609,9 @@
                 "landing": "Ehdotetaan…",
                 "unanswered": "Tuplaus vastaamatta",
                 "noRepere": "Heitolla ei merkkiä",
-                "noRepereTooltip": "Heitolla ei ole paikkaa videolla: aseta merkki näppäimillä Vaihto+V sen hetkellä"
+                "noRepereTooltip": "Heitolla ei ole paikkaa videolla: aseta merkki näppäimillä Vaihto+V sen hetkellä",
+                "videoFailed": "Videon lukeminen keskeytyi.",
+                "resume": "Jatka"
             }
         }
     },

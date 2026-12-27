@@ -7,13 +7,14 @@
 
 import { TranscriptionEvents } from '../../wailsjs/go/database/Database.js';
 import { createFrameCapture, frameTimes } from '../vision/frameCapture.js';
-import { discardVideo, hiddenVideo, metadata } from '../vision/hiddenVideo.js';
+import { hiddenVideo, videoSource } from '../vision/hiddenVideo.js';
 import { createLane } from '../vision/lane.js';
 import { openDiceStore } from '../vision/diceStore.js';
 import { runDicePass } from '../vision/dicePass.js';
 import { openRestStore, runRestPass } from '../vision/restPass.js';
 import { buildTrace } from '../vision/trace.js';
 import { homeOnRight } from '../vision/geometry/index.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests', done: number, total: number }} TraceProgress
@@ -55,16 +56,21 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     } = deps;
     const { corners, player1 } = calibration;
     signal?.throwIfAborted();
-    const video = createVideo(src);
+    const source = videoSource(src, createVideo);
     /** @type {ReturnType<typeof createLane> | null} */
     let lane = null;
     /** @type {{ close: () => void }[]} */
     const stores = [];
     try {
-        await metadata(video, signal);
-        signal?.throwIfAborted();
-        const capture = createCapture(video);
-        const durationMs = video.duration * 1000;
+        const video = await source.open(signal);
+        const capture = createCapture(video, {
+            renew: (/** @type {unknown} */ cause, /** @type {AbortSignal | undefined} */ s) => {
+                logger.warn('the video of the assistant is opened again:', cause);
+                return source.reopen(s);
+            }
+        });
+        const duration = video.duration;
+        const durationMs = duration * 1000;
         const timings = { diceMs: 0, eventsMs: 0, restsMs: 0 };
 
         let t = now();
@@ -72,7 +78,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         stores.push(diceStore);
         const dice = await dicePass({
             capture,
-            times: frameTimes(video.duration),
+            times: frameTimes(duration),
             store: diceStore,
             signal,
             onProgress: (/** @type {any} */ p) => onprogress(p.stage === 'read' ? { stage: 'dice', done: p.done, total: p.total } : { stage: 'prepare', done: p.done, total: p.total })
@@ -111,6 +117,6 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     } finally {
         lane?.close();
         stores.forEach((s) => s.close());
-        discardVideo(video);
+        source.close();
     }
 }

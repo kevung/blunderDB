@@ -131,6 +131,43 @@ describe('dice pass', () => {
         expect(TIMES.every((_, i) => cache.peaks[i * 24] === i)).toBe(true);
     });
 
+    it('an instant the video does not give is neither black nor the end, and only the next pass asks for it again', async () => {
+        const capture = fakeCapture();
+        const refused = TIMES[701];
+        capture.before = (ms) => {
+            if (ms === refused) throw new BlackFrameError(ms, 'unreadable');
+        };
+        const cache = await run({ capture, createWorker: fakeWorkers(capture).create });
+        expect(Array.from(cache.ms)).toEqual(TIMES.filter((ms) => ms !== refused));
+        expect([cache.black, cache.endMs]).toEqual([[], null]);
+
+        const again = fakeCapture();
+        const whole = await run({ capture: again, createWorker: fakeWorkers(again).create });
+        expect(again.grabbed).toEqual([refused]);
+        expect(Array.from(whole.ms)).toEqual(TIMES);
+    });
+
+    it('stopped while it prepares, it keeps the slices whose background is made', async () => {
+        const cut = fakeCapture();
+        let background = false;
+        cut.before = (ms) => {
+            if (background && ms >= 350000) throw new Error('the video failed');
+        };
+        const onProgress = (/** @type {any} */ { stage }) => void (background = stage === 'background');
+        await expect(run({ capture: cut, createWorker: fakeWorkers(cut).create, onProgress })).rejects.toThrow('the video failed');
+
+        const again = fakeCapture();
+        /** @type {string[]} */
+        const kinds = [];
+        /** @type {any[]} */
+        const progress = [];
+        const cache = await run({ capture: again, createWorker: fakeWorkers(again, { kinds }).create, onProgress: (p) => void progress.push(p) });
+        expect(kinds).not.toContain('sample');
+        expect(kinds.filter((k) => k === 'map')).toHaveLength(10);
+        expect(progress[0]).toEqual({ stage: 'background', done: 31, total: 40 });
+        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
+    });
+
     it('a finished pass is read back without a worker nor a frame', async () => {
         const capture = fakeCapture();
         const cache = await run({ capture, createWorker: fakeWorkers(capture).create });

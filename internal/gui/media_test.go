@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"bytes"
 	"io"
 	"net/http"
 	"os"
@@ -8,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func newMediaFile(t *testing.T, name string, n int) string {
@@ -66,6 +68,30 @@ func TestMediaRangeAndHeaders(t *testing.T) {
 	}
 	if u2, _ := h.register(newMediaFile(t, "a.MOV", 10)); u2 == u {
 		t.Fatal("distinct files share a token")
+	}
+}
+
+// A reader that seeks gets the same bytes, slowed down past the burst.
+func TestMediaPacedForSeeks(t *testing.T) {
+	var h mediaHost
+	t.Cleanup(h.stop)
+	path := newMediaFile(t, "a.mp4", pacedBurst+(2<<20))
+	u, err := h.register(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	resp, got := get(t, u+"?seeks", "bytes=1000-")
+	took := time.Since(start)
+	want, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != 206 || !bytes.Equal(got, want[1000:]) {
+		t.Fatalf("status %d, %d bytes", resp.StatusCode, len(got))
+	}
+	if floor := 100 * time.Millisecond; took < floor {
+		t.Fatalf("2 MiB past the burst in %v, want at least %v", took, floor)
 	}
 }
 

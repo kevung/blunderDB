@@ -63,6 +63,7 @@ import { recalculations, recordedEngine, said } from './helpers/assistGestures.j
 import { QUIET_MS } from '../services/assistDecoding.js';
 import { fakeVideo } from './fixtures/fakeVideo.js';
 import { CalibrationColorError } from '../services/assistTrace.js';
+import { BlackFrameError } from '../vision/frameCapture.js';
 
 const SOURCE = 'C:/videos/match.mov';
 const CANDIDATES = Array.from({ length: 6 }, (_, index) => ({ index, notation: `play ${index}`, steps: [] }));
@@ -173,6 +174,24 @@ describe('the assistant turned on in the middle of a transcription', () => {
         const progress = document.querySelector('[data-testid="assist-progress"]');
         expect(progress?.getAttribute('data-state')).toBe('color');
         expect(progress?.tagName).toBe('BUTTON');
+    });
+
+    test.each([
+        ['a video that can no longer be read', 'video', () => new BlackFrameError(500, 'unpainted')],
+        ['anything else that stops the reading', 'failed', () => new Error('worker')]
+    ])('%s says so, and the video is read again on request', async (_, state, error) => {
+        await opened(typed(3));
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        passes.runs[0].reject(error());
+        await settle();
+        expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe(state);
+        /** @type {HTMLElement} */ (document.querySelector('[data-testid="assist-resume"]')).click();
+        await settle();
+        expect(passes.runs).toHaveLength(2);
+        expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('prepare');
+        passes.runs[1].resolve({ trace: { v: 1 }, timings: {} });
+        await settle();
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
     });
 
     test('a roll with no mark on the video: the user is told what to do', async () => {
@@ -659,7 +678,7 @@ describe('the calibration and the player', () => {
             setAssistOn(true);
             await settle();
             await vi.advanceTimersByTimeAsync(6000);
-            expect(get(transcriptionAssistProgressStore)?.problem).toBe('failed');
+            expect(get(transcriptionAssistProgressStore)?.problem).toBe('video');
             expect(passes.runs).toHaveLength(0);
         } finally {
             vi.useRealTimers();

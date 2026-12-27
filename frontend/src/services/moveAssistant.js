@@ -6,7 +6,7 @@
  */
 
 import { createFrameCapture } from '../vision/frameCapture.js';
-import { hiddenVideo, metadata } from '../vision/hiddenVideo.js';
+import { hiddenVideo, videoSource } from '../vision/hiddenVideo.js';
 import { createLane } from '../vision/lane.js';
 import { readAfterRoll, restBeforeRoll } from '../vision/assistPass.js';
 import { homeOnRight } from '../vision/geometry/index.js';
@@ -57,7 +57,7 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
     let disposed = false;
 
     async function open() {
-        const video = createVideo(src);
+        const source = videoSource(src, createVideo);
         const lane = createLane(createWorker());
         close = () => {
             close = null;
@@ -65,22 +65,19 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
             // The next Worker has to be shown the calibration picture again.
             light = null;
             lane.close();
-            discard(video);
+            source.close();
         };
         try {
-            await metadata(video);
-            return { video, lane, capture: createCapture(video) };
+            const video = await source.open();
+            const renew = (/** @type {unknown} */ cause, /** @type {AbortSignal | undefined} */ s) => {
+                logger.warn('the video of the assistant is opened again:', cause);
+                return source.reopen(s);
+            };
+            return { durationMs: video.duration * 1000, lane, capture: createCapture(video, { renew }) };
         } catch (err) {
             close?.();
             throw err;
         }
-    }
-
-    /** @param {HTMLVideoElement} video */
-    function discard(video) {
-        video.removeAttribute('src');
-        video.load();
-        video.remove();
     }
 
     /** @param {Roll} roll @param {AbortSignal} signal */
@@ -89,7 +86,7 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
             if (!signal.aborted) onreading({ key: roll.key, reading: false, verdict: null, readToMs: roll.rollMs, ...r });
         };
         tell({ reading: true });
-        const { video, lane, capture } = await (opening ??= open());
+        const { durationMs, lane, capture } = await (opening ??= open());
         signal.throwIfAborted();
         const grab = capture.grab;
         const ask = (/** @type {any} */ image, /** @type {object} */ message) => lane.ask({ ...message, image: { data: image.data, width: image.width, height: image.height } }, [image.data.buffer]);
@@ -124,7 +121,7 @@ export function createMoveAssistant({ src, calibration, decide, onreading, creat
             read: board,
             rollMs: roll.rollMs,
             nextRollMs: roll.nextRollMs,
-            durationMs: video.duration * 1000,
+            durationMs,
             signal,
             async onReading(reading, to) {
                 readToMs = to;
