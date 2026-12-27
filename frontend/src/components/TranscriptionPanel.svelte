@@ -1010,7 +1010,10 @@
     );
     /** The assistant was turned off since: turning it on again is a request, coming back to the tab is not. */
     let wasOff = false;
+    /** Bumped to read the video again after a failure: what was read is kept, and only the rest is. */
+    let videoTries = $state(0);
     $effect(() => {
+        void videoTries;
         const key = readingKey;
         if (!assistOn) {
             wasOff = true;
@@ -1037,7 +1040,7 @@
             const src = videoPane?.videoElement?.()?.currentSrc;
             if (!src) {
                 if (++tries < 20) setTimeout(begin, 250);
-                else transcriptionAssistProgressStore.set({ stage: 'prepare', problem: 'failed' });
+                else transcriptionAssistProgressStore.set({ stage: 'prepare', problem: 'video' });
                 return;
             }
             computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: (p) => transcriptionAssistProgressStore.set(p) }).then(
@@ -1051,8 +1054,8 @@
                 },
                 (err) => {
                     if (control.signal.aborted) return;
-                    logger.warn('reading the video for the assistant failed:', err);
-                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : 'failed' });
+                    logger.error('reading the video for the assistant failed:', err);
+                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : 'video' });
                 }
             );
         };
@@ -3138,7 +3141,7 @@
                                 oncalibrate={() => videoPane?.startCalibration?.()}
                                 onpick={(row) => chooseCandidate(visible.indexOf(ranked[row]))}
                             />
-                            <AssistProgress progress={$transcriptionAssistProgressStore} oncalibrate={() => videoPane?.startCalibration?.()} />
+                            <AssistProgress progress={$transcriptionAssistProgressStore} oncalibrate={() => videoPane?.startCalibration?.()} onresume={() => videoTries++} />
                         {/if}
                     </div>
                 {/if}

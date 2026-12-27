@@ -1120,6 +1120,9 @@ action de l'utilisateur. Ce qui a été lu reste sur le poste : rallumer l'assis
 vidéo. L'éteindre, changer de brouillon ou décocher la case arrête la lecture ; les actions saisies
 et les propositions déjà posées restent dans le brouillon.
 
+Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne dure, *Lecture de la vidéo
+interrompue* s'affiche à côté du bouton ; *Reprendre* continue là où la lecture s'est arrêtée.
+
 **Vérifier les propositions.** Une proposition est une action en italique, marquée d'un losange (à
 vérifier) ou d'un triangle (incertaine : le coup n'a pas été vu, ou la fin de partie est supposée) ;
 son info-bulle en donne la raison. Une ligne au-dessus de la transcription les compte : cliquer le

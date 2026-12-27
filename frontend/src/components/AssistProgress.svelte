@@ -3,14 +3,17 @@
     // et ce que l'utilisateur peut y faire. Rien tant qu'il n'a rien en route.
     import { t } from '../i18n';
 
-    /** @type {{ progress: import('../stores/transcriptionStore.js').AssistProgress | null, oncalibrate: () => void }} */
-    let { progress, oncalibrate } = $props();
+    /** @type {{ progress: import('../stores/transcriptionStore.js').AssistProgress | null, oncalibrate: () => void, onresume: () => void }} */
+    let { progress, oncalibrate, onresume } = $props();
 
     let pct = $derived(progress?.total ? Math.min(100, Math.floor(((progress.done ?? 0) * 100) / progress.total)) : 0);
 </script>
 
 {#if progress?.problem === 'color'}
     <button type="button" class="assist-progress" onclick={oncalibrate} data-testid="assist-progress" data-state="color">{$t('transcription.assist.move.problem.color')}</button>
+{:else if progress?.problem === 'video'}
+    <span class="assist-progress" title={$t('transcription.assist.progress.videoFailed')} data-testid="assist-progress" data-state="video">{$t('transcription.assist.progress.videoFailed')}</span>
+    <button type="button" class="assist-progress" onclick={onresume} data-testid="assist-resume">{$t('transcription.assist.progress.resume')}</button>
 {:else if progress?.problem === 'noRepere'}
     <span class="assist-progress" title={$t('transcription.assist.progress.noRepereTooltip')} data-testid="assist-progress" data-state="noRepere">{$t('transcription.assist.progress.noRepere')}</span>
 {:else if progress?.problem}

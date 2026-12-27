@@ -175,6 +175,21 @@ describe('the assistant turned on in the middle of a transcription', () => {
         expect(progress?.tagName).toBe('BUTTON');
     });
 
+    test('a video that can no longer be read says so, and is read again on request', async () => {
+        await opened(typed(3));
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        passes.runs[0].reject(new Error('vision: the seek failed at 562 ms'));
+        await settle();
+        expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('video');
+        /** @type {HTMLElement} */ (document.querySelector('[data-testid="assist-resume"]')).click();
+        await settle();
+        expect(passes.runs).toHaveLength(2);
+        expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('prepare');
+        passes.runs[1].resolve({ trace: { v: 1 }, timings: {} });
+        await settle();
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
+    });
+
     test('a roll with no mark on the video: the user is told what to do', async () => {
         await opened(typed(3));
         passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
@@ -654,7 +669,7 @@ describe('the calibration and the player', () => {
             setAssistOn(true);
             await settle();
             await vi.advanceTimersByTimeAsync(6000);
-            expect(get(transcriptionAssistProgressStore)?.problem).toBe('failed');
+            expect(get(transcriptionAssistProgressStore)?.problem).toBe('video');
             expect(passes.runs).toHaveLength(0);
         } finally {
             vi.useRealTimers();

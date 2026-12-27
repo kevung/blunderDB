@@ -132,7 +132,8 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
                 await store.putHead(head);
             }
             if (!head.backgrounds) {
-                head.backgrounds = await takeBackgrounds(context, times, head.radius, onProgress);
+                head.backgrounds = await takeBackgrounds(context, times, head, store, onProgress);
+                delete head.slices;
                 await store.putHead(head);
             }
             // The second round seeks again what an earlier pass took for past the last picture, when
@@ -195,33 +196,49 @@ async function chooseRadius(context, times, onProgress) {
 }
 
 /**
- * @param {Context} context @param {number[]} times @param {number} radius
- * @param {(p: DiceProgress) => void} onProgress
+ * Le fond de chaque tranche ; celui d'une tranche finie est gardé aussitôt, et n'est plus à refaire.
+ * @param {Context} context @param {number[]} times @param {import('./diceStore.js').DicePassHead} head
+ * @param {DiceStore} store @param {(p: DiceProgress) => void} onProgress
  * @returns {Promise<[number, Float32Array][]>}
  */
-async function takeBackgrounds(context, times, radius, onProgress) {
-    const sample = times.filter((_, i) => i % BACKGROUND_STEP === 0);
+async function takeBackgrounds(context, times, head, store, onProgress) {
+    const { radius } = head;
+    const sliceOf = (/** @type {number} */ ms) => Math.floor(ms / SLICE_MS);
+    const kept = new Map(head.slices);
+    const all = times.filter((_, i) => i % BACKGROUND_STEP === 0);
+    const sample = all.filter((ms) => !kept.has(sliceOf(ms)));
+    /** Images encore attendues, par tranche. @type {Map<number, number>} */
+    const awaited = new Map();
+    for (const ms of sample) awaited.set(sliceOf(ms), (awaited.get(sliceOf(ms)) ?? 0) + 1);
     /** @type {Map<number, Float32Array[]>} */
     const slices = new Map();
-    let done = 0;
+    let done = all.length - sample.length;
     await feed({
         ...context,
         times: sample,
         async handle(ms, image, lane) {
+            const slice = sliceOf(ms);
             if (image) {
                 const [message, transfer] = send(image);
                 const map = await lane.ask({ kind: 'map', radius, ...message }, transfer);
-                const slice = Math.floor(ms / SLICE_MS);
                 slices.set(slice, [...(slices.get(slice) ?? []), map]);
             }
-            onProgress({ stage: 'background', done: ++done, total: sample.length });
+            const left = /** @type {number} */ (awaited.get(slice)) - 1;
+            awaited.set(slice, left);
+            const maps = slices.get(slice) ?? [];
+            if (left === 0 && maps.length >= SLICE_MIN_MAPS) {
+                kept.set(slice, medianMap(maps));
+                slices.delete(slice);
+                head.slices = [...kept];
+                await store.putHead(head);
+            }
+            onProgress({ stage: 'background', done: ++done, total: all.length });
         }
     });
-    const full = [...slices].filter(([, maps]) => maps.length >= SLICE_MIN_MAPS).sort(([a], [b]) => a - b);
-    if (full.length > 0) return full.map(([slice, maps]) => [slice, medianMap(maps)]);
-    const all = [...slices.values()].flat();
-    if (all.length === 0) throw new BlackFrameError(sample[0], 'black');
-    return [[0, medianMap(all)]];
+    if (kept.size > 0) return [...kept].sort(([a], [b]) => a - b);
+    const maps = [...slices.values()].flat();
+    if (maps.length === 0) throw new BlackFrameError(all[0], 'black');
+    return [[0, medianMap(maps)]];
 }
 
 /**

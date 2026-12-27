@@ -40,6 +40,10 @@ const PROBE_ATTEMPTS = 2;
 const NEAR_PROBES = 12;
 /** Le plus clair des pixels d'une image noire : au-delà, il y a quelque chose à voir. */
 const BLACK_LEVEL = 8;
+/** Éléments ouverts de suite pour une panne qui dure, avant de rendre la main. */
+const RENEWALS = 3;
+/** Images rendues d'affilée qui font d'une panne une affaire close : la suivante est une autre. */
+const SETTLED_IMAGES = 10;
 
 /**
  * Aucune image à cet instant. `reason` dit si c'est un fait de la vidéo, que l'appelant peut mettre
@@ -63,6 +67,18 @@ export class VideoBusyError extends Error {
         super(`vision: the video was played or moved by someone else while reading ${ms} ms (now at ${Math.round(currentTime * 1000)} ms)`);
         this.name = 'VideoBusyError';
         this.ms = ms;
+    }
+}
+
+/**
+ * L'élément est tombé, ou ne répond plus : rien de ce qu'il montre ensuite ne dit quoi que ce soit de
+ * la vidéo.
+ */
+export class VideoFailedError extends Error {
+    /** @param {string} what @param {HTMLVideoElement} video */
+    constructor(what, video) {
+        super(`vision: ${what} at ${Math.round(video.currentTime * 1000)} ms${video.error ? ` (${video.error.code}: ${video.error.message})` : ''}`);
+        this.name = 'VideoFailedError';
     }
 }
 
@@ -125,9 +141,9 @@ function settled(video, signal) {
         };
         // `seeked` may be the one of an earlier seek, the element still being busy with ours.
         const done = () => void (video.seeking || end(resolve));
-        const fail = () => end(() => reject(new Error('vision: seek failed')));
+        const fail = () => end(() => reject(new VideoFailedError('the seek failed', video)));
         const abort = () => end(() => reject(signal?.reason));
-        const timer = setTimeout(() => end(() => reject(new Error('vision: seek timed out'))), SEEK_TIMEOUT_MS);
+        const timer = setTimeout(() => end(() => reject(new VideoFailedError('the seek timed out', video))), SEEK_TIMEOUT_MS);
         video.addEventListener('seeked', done);
         video.addEventListener('error', fail);
         signal?.addEventListener('abort', abort);
@@ -188,10 +204,19 @@ function content(data) {
  * - un seul preneur par élément : les appels à `grab` s'attendent entre eux, pas d'un preneur à
  *   l'autre.
  *
- * @param {HTMLVideoElement} video métadonnées chargées
- * @param {{ phaseMs?: number, createCanvas?: (width: number, height: number) => HTMLCanvasElement }} [options]
+ * Un élément tombé en panne ne s'en remet pas, alors qu'un neuf lit le même instant : avec `renew`, il
+ * est remplacé et l'instant redemandé, `RENEWALS` fois de suite au plus.
+ *
+ * @param {HTMLVideoElement} first métadonnées chargées
+ * @param {object} [options]
+ * @param {number} [options.phaseMs]
+ * @param {(width: number, height: number) => HTMLCanvasElement} [options.createCanvas]
+ * @param {(cause: unknown, signal?: AbortSignal) => Promise<HTMLVideoElement>} [options.renew] se défait de
+ *   l'élément en place et en ouvre un autre sur la même vidéo, métadonnées chargées
  */
-export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanvas = pageCanvas } = {}) {
+export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanvas = pageCanvas, renew } = {}) {
+    let video = first;
+    const { duration } = video;
     const { width, height } = frameSize(video.videoWidth, video.videoHeight);
     const canvas = createCanvas(width, height);
     const context = /** @type {CanvasRenderingContext2D | null} */ (canvas.getContext('2d', { willReadFrequently: true }));
@@ -203,6 +228,47 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
     let last = Promise.resolve();
     /** Le premier instant connu sans plus d'image (ms). */
     let end = Infinity;
+    /** Ce qui a mis l'élément en place hors d'usage. @type {unknown} */
+    let broken = null;
+    let renewals = 0;
+    let images = 0;
+
+    /** Un élément neuf. @param {unknown} cause @param {AbortSignal} [signal] */
+    async function replace(cause, signal) {
+        broken = cause;
+        images = 0;
+        while (renew && renewals < RENEWALS) {
+            renewals++;
+            try {
+                video = await renew(broken, signal);
+                broken = null;
+                return;
+            } catch (err) {
+                signal?.throwIfAborted();
+                broken = err;
+            }
+        }
+        // The next request is a new one, with its own replacements.
+        renewals = 0;
+        throw broken;
+    }
+
+    /** `attempt`, l'élément tombé en route étant remplacé. @param {number} ms @param {number} attempts @param {AbortSignal} [signal] */
+    async function picture(ms, attempts, signal) {
+        for (;;) {
+            if (broken) await replace(broken, signal);
+            try {
+                const image = await attempt(ms, attempts, signal);
+                if (++images >= SETTLED_IMAGES) renewals = 0;
+                return image;
+            } catch (err) {
+                const failed = err instanceof VideoFailedError ? err : video.error && new VideoFailedError('the video failed', video);
+                if (!failed || signal?.aborted) throw err;
+                if (!renew) throw failed;
+                broken = failed;
+            }
+        }
+    }
 
     /** @param {number} t @param {AbortSignal} [signal] */
     async function show(t, signal) {
@@ -223,7 +289,7 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
      * @param {number} ms @param {number} attempts @param {AbortSignal} [signal] @returns {Promise<ImageData>}
      */
     async function attempt(ms, attempts, signal) {
-        const t = Math.min(seekTime(ms, phaseMs), video.duration - END_MARGIN);
+        const t = Math.min(seekTime(ms, phaseMs), duration - END_MARGIN);
         let seen = '';
         for (let n = 0; n < attempts; n++) {
             if (n > 0) await pause(RETRY_MS * 2 ** (n - 1));
@@ -250,7 +316,7 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
     /** Un de ces instants montre-t-il quelque chose ? @param {number[]} instants @param {AbortSignal} [signal] */
     async function anyPainted(instants, signal) {
         for (const ms of instants) {
-            const painted = await attempt(ms, PROBE_ATTEMPTS, signal).then(
+            const painted = await picture(ms, PROBE_ATTEMPTS, signal).then(
                 () => true,
                 (err) => {
                     if (err instanceof BlackFrameError) return err.reason === 'black';
@@ -265,21 +331,29 @@ export function createFrameCapture(video, { phaseMs = FRAME_PHASE_MS, createCanv
     /** @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>} */
     async function take(ms, signal) {
         if (ms >= end) throw new BlackFrameError(ms, 'ended');
-        for (let confirmed = false; ; confirmed = true) {
+        for (let confirmed = false, renewed = false; ;) {
             try {
-                return await attempt(ms, ATTEMPTS, signal);
+                return await picture(ms, ATTEMPTS, signal);
             } catch (err) {
                 if (!(err instanceof BlackFrameError) || err.reason !== 'unpainted') throw err;
                 // A frame further on: this one is missing in the middle, and gets a last chance.
-                if (await anyPainted(later(ms, Math.min(video.duration * 1000, end)), signal)) return attempt(ms, ATTEMPTS, signal);
+                if (await anyPainted(later(ms, Math.min(duration * 1000, end)), signal)) return picture(ms, ATTEMPTS, signal);
                 // None before either: the browser has stopped painting, which must not pass for a
                 // short video.
-                if (!(await anyPainted(spread(0, ms, PROBES), signal))) throw err;
+                const paints = await anyPainted(spread(0, ms, PROBES), signal);
+                if (!paints && (!renew || renewed)) throw err;
+                if (paints && confirmed) {
+                    end = ms;
+                    throw new BlackFrameError(ms, 'ended');
+                }
                 // An earlier frame shows that the browser paints now, not that it did while the
-                // others were sought: the end takes a second round, between two such frames.
-                if (!confirmed) continue;
-                end = ms;
-                throw new BlackFrameError(ms, 'ended');
+                // others were sought: the end takes a second round, between two such frames, and
+                // from an element that has shown nothing yet.
+                confirmed = paints;
+                if (renew && !renewed) {
+                    renewed = true;
+                    await replace(err, signal);
+                }
             }
         }
     }

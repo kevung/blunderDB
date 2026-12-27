@@ -1608,7 +1608,9 @@
                 "landing": "Propositions…",
                 "unanswered": "Double sans réponse",
                 "noRepere": "Jet sans repère",
-                "noRepereTooltip": "Un jet n'a pas de place dans la vidéo : lui en donner une avec Maj+V à son instant"
+                "noRepereTooltip": "Un jet n'a pas de place dans la vidéo : lui en donner une avec Maj+V à son instant",
+                "videoFailed": "Lecture de la vidéo interrompue.",
+                "resume": "Reprendre"
             }
         }
     },
