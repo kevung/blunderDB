@@ -8,6 +8,10 @@
     // not: a tab folded in an earlier theatre is easily missed over a video, and the board is what
     // the theatre is for, so each theatre opens with it unfolded. It never takes the focus:
     // the transcription keys stay live while it is handled.
+    // While the board of the video is calibrated it shows the opening position and the click expected
+    // instead: unfolded, out of the mouse's way and letting it through. Its fold and its place are left
+    // as they are, so they are there again however the calibration ends.
+    import { untrack } from 'svelte';
     import { t } from '../i18n';
     import { positionStore } from '../stores/positionStore.js';
     import { quizPlayStore, quizPlayValidateStore } from '../stores/quizPlayStore.js';
@@ -16,9 +20,13 @@
     import { boardColorsStore } from '../stores/boardColorsStore.js';
     import { boardMarksStore } from '../stores/themeStore.js';
     import { renderPositionSVG, DIAGRAM_WIDTH, DIAGRAM_HEIGHT } from '../services/diagramService.js';
-    import { theatreScene, theatreHit, dropTarget } from '../services/theatreBoard.js';
+    import { theatreScene, theatreHit, dropTarget, calibrationMarks, MARKS_SCALE, OPENING_POSITION } from '../services/theatreBoard.js';
     import { pressDice, releaseChecker, takeBackPlay } from '../services/boardMoveInput.js';
     import { boardMouseToDrawing } from '../utils/boardGeometry.js';
+    import { placeAside } from '../services/calibrationSchema.js';
+    import { calibrationGuideStore } from '../services/transcriptionTheatre.js';
+    import { TABLE_CORNERS } from '../vision/geometry/index.js';
+    import CalibrationMarks from './CalibrationMarks.svelte';
     import { logger } from '../utils/logger.js';
 
     const STORE_KEY = 'blunderdb.theatre.board';
@@ -51,6 +59,8 @@
     let scale = 1;
     /** @type {HTMLElement | null} */
     let card = $state(null);
+    const guide = $derived($calibrationGuideStore);
+    const folded = $derived(hidden && !guide);
 
     $effect(() => {
         if (card) measure();
@@ -66,9 +76,14 @@
     /** @type {number | null} */
     let pressed = null;
 
+    /** The way round of the opening position, null outside a calibration. @type {'left' | 'right' | null} */
+    const guideSide = $derived(guide ? (guide.homeRight ? 'right' : 'left') : null);
+    const marks = $derived(guideSide && calibrationMarks({ width: DIAGRAM_WIDTH, height: DRAW_HEIGHT, orientation: guideSide }));
+
     const svg = $derived.by(() => {
         void $boardColorsStore;
         void $boardMarksStore; // l'encre et les flèches suivent le thème
+        if (guideSide) return renderPositionSVG(OPENING_POSITION, { height: DRAW_HEIGHT, orientation: guideSide, onScreen: true, bare: true });
         const orientation = $boardOrientationStore;
         if (!scene) return '';
         try {
@@ -93,6 +108,36 @@
         const left = clamp(fx * viewW, viewW - width - 2);
         const top = clamp(fy * viewH, viewH - height - 28);
         return `left: ${left}px; top: ${top}px; width: ${width}px;`;
+    });
+
+    // Where the clicks send it, null while it may stay.
+    /** @type {{ x: number, y: number } | null} */
+    let aside = $state(null);
+    const at = $derived.by(() => {
+        if (!guide) return null;
+        const home = fx === null || fy === null ? { x: viewW - MARGIN - width, y: viewH - BOTTOM - height } : { x: clamp(fx * viewW, viewW - width - 2), y: clamp(fy * viewH, viewH - height - 28) };
+        return { ...home, w: width, h: height };
+    });
+    $effect(() => {
+        const layer = card?.parentElement;
+        if (!guide || !at || !layer) {
+            aside = null;
+            return;
+        }
+        const o = layer.getBoundingClientRect();
+        const k = o.width / (layer.offsetWidth || o.width) || 1;
+        const spot = (/** @type {{ x: number, y: number }} */ p) => ({ x: (p.x - o.left) / k, y: (p.y - o.top) / k });
+        const rect = (/** @type {import('../services/transcriptionTheatre.js').WindowRect} */ r) => ({ ...spot(r), w: r.w / k, h: r.h / k });
+        aside = placeAside(
+            rect(guide.pane),
+            at,
+            { ...guide, pointer: guide.pointer && spot(guide.pointer), loupe: guide.loupe && rect(guide.loupe), bar: guide.bar && rect(guide.bar) },
+            untrack(() => aside)
+        );
+    });
+    const guideStyle = $derived.by(() => {
+        const p = aside ?? at;
+        return p && `left: ${Math.round(p.x)}px; top: ${Math.round(p.y)}px; width: ${width}px;`;
     });
 
     // Folded, the tab stands where the board stood, in the window: that is where it is looked for.
@@ -227,7 +272,7 @@
 
 <svelte:window onresize={measure} />
 
-{#if hidden}
+{#if folded}
     <button
         class="theatre-board-tab"
         bind:this={card}
@@ -243,6 +288,25 @@
         </svg>
         <span>{$t('theatre.board')}</span>
     </button>
+{:else if guide && marks}
+    <div class="theatre-board guiding" bind:this={card} data-testid="theatre-board" data-size={size} style={guideStyle} role="group" aria-label={$t('video.calibration')}>
+        <div class="theatre-board-svg" style="height: {height}px">
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -- drawn here by the scene functions, from the position alone -->
+            {@html svg}
+            <svg
+                class="marks"
+                viewBox="0 0 {DIAGRAM_WIDTH} {DRAW_HEIGHT}"
+                aria-hidden="true"
+                data-testid="theatre-board-calibration"
+                data-next={TABLE_CORNERS[guide.done] ?? ''}
+                data-home={guide.homeRight ? 'right' : 'left'}
+            >
+                <g transform="scale({MARKS_SCALE})">
+                    <CalibrationMarks {...marks} homeRight={guide.homeRight} done={guide.done} refused={guide.refused} />
+                </g>
+            </svg>
+        </div>
+    </div>
 {:else}
     <div class="theatre-board" class:dragging bind:this={card} data-testid="theatre-board" data-size={size} {style} role="group" aria-label={$t('theatre.board')} onpointerdown={startDrag}>
         <div class="theatre-board-head" title={$t('theatre.boardMove')}>
@@ -297,6 +361,17 @@
     }
     .theatre-board.dragging {
         cursor: grabbing;
+    }
+    /* The clicks go through it, to the picture. */
+    .theatre-board.guiding {
+        pointer-events: none;
+    }
+    .theatre-board-svg {
+        position: relative;
+    }
+    .marks {
+        position: absolute;
+        inset: 0;
     }
     .theatre-board-head {
         display: flex;

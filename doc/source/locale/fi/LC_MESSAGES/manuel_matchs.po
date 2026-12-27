@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:00+0100\n"
+"POT-Creation-Date: 2026-12-27 06:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1205,7 +1205,7 @@ msgstr ""
 "mahdollisia, mutta kaikki muokkaus on poistettu käytöstä ja "
 "otsikkopalkissa lukee « [vain luku] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1220
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1225
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Katso saatavilla olevat pikanäppäimet kohdasta :ref:`raccourcis`."
 
@@ -2625,13 +2625,30 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:1113
 msgid ""
-"Le neuvième clic désigne un pion du joueur 1 posé sur une flèche, "
-"n'importe lequel : l'assistant lit sa couleur dans la vidéo."
+"En mode théâtre, le petit plateau tient lieu de schéma : il montre la "
+"position de départ et le coin attendu, se déplie s'il était replié et "
+"s'écarte de la souris, puis reprend son état et sa place. Le brouillon "
+"n'est pas touché."
 msgstr ""
-"Yhdeksäs napsautus osoittaa minkä tahansa pelaajan 1 nappulan, joka on "
-"pisteellä: avustaja lukee sen värin videosta."
+"Teatteritilassa pieni lauta korvaa kaavion: se näyttää alkuaseman ja "
+"odotetun kulman, avautuu, jos se oli taitettuna, ja väistää hiirtä, ja "
+"palaa sitten tilaansa ja paikalleen. Luonnokseen ei kosketa."
 
-#: ../../source/manuel_matchs.rst:1116
+#: ../../source/manuel_matchs.rst:1117
+msgid ""
+"Le neuvième clic désigne un pion du joueur 1, que la consigne nomme, "
+"n'importe lequel pourvu qu'il soit sur une flèche : le schéma met alors "
+"en avant un pion par pile. L'assistant lit sa couleur dans la vidéo, et "
+"une pastille claire ou foncée la montre à côté du nom, avec les pions "
+"fantômes."
+msgstr ""
+"Yhdeksäs napsautus osoittaa pelaajan 1 nappulan; ohje mainitsee pelaajan "
+"nimen, ja mikä tahansa nappula käy, kunhan se on pisteellä: kaavio "
+"korostaa silloin yhden nappulan pinoa kohti. Avustaja lukee sen värin "
+"videosta, ja vaalea tai tumma kiekko näyttää värin nimen vieressä yhdessä"
+" haamunappuloiden kanssa."
+
+#: ../../source/manuel_matchs.rst:1121
 msgid ""
 "Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
 "cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
@@ -2649,7 +2666,7 @@ msgstr ""
 "reunusta vasten. Painike ◌ näyttää ne uudelleen. Kalibroinnit nimetään ja"
 " säilytetään tälle luonnokselle."
 
-#: ../../source/manuel_matchs.rst:1122
+#: ../../source/manuel_matchs.rst:1127
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Allumé "
@@ -2676,7 +2693,7 @@ msgstr ""
 "lukemisen; syötetyt toiminnot ja jo asetetut ehdotukset jäävät "
 "luonnokseen."
 
-#: ../../source/manuel_matchs.rst:1131
+#: ../../source/manuel_matchs.rst:1136
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2710,7 +2727,7 @@ msgstr ""
 "yksi kerrallaan. *Valmis* ilmoittaa, kuinka monta ei ole luettu läpi, "
 "mutta ei estä jatkamista: ne siirtyvät otteluun sellaisinaan."
 
-#: ../../source/manuel_matchs.rst:1143
+#: ../../source/manuel_matchs.rst:1148
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2731,7 +2748,7 @@ msgstr ""
 "tarkoittaa videon ulkopuolella syötettyä heittoa: kun kohdistin on tällä "
 "heitolla, *VAIHTO-V* antaa sille hetken."
 
-#: ../../source/manuel_matchs.rst:1150
+#: ../../source/manuel_matchs.rst:1155
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2749,7 +2766,7 @@ msgstr ""
 " ja rivin jokainen valinta ovat käyttäjän syöte, ja ne voittavat aina. "
 "Pelin viimeinen siirto vahvistetaan näppäimellä *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1156
+#: ../../source/manuel_matchs.rst:1161
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2765,7 +2782,7 @@ msgstr ""
 "työkaluvihjeessään valitun ja nähdyn siirron kanssa; *ennakko*-luvun "
 "napsautus rajaa *u* ja *VAIHTO-U* näihin siirtoihin."
 
-#: ../../source/manuel_matchs.rst:1162
+#: ../../source/manuel_matchs.rst:1167
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2792,7 +2809,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (viimeksi mainittu tulee RPM "
 "Fusionista) — katso :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1174
+#: ../../source/manuel_matchs.rst:1179
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2810,7 +2827,7 @@ msgstr ""
 "ja sen johdannaiset, Fedora) ja tarjoaa videon avaamista ulkoisessa "
 "soittimessa."
 
-#: ../../source/manuel_matchs.rst:1181
+#: ../../source/manuel_matchs.rst:1186
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2824,7 +2841,7 @@ msgstr ""
 "ennen. Kolmen tuloksettoman uudelleenlatauksen jälkeen ruutu ilmoittaa "
 "siitä ja tarjoaa uutta yritystä."
 
-#: ../../source/manuel_matchs.rst:1186
+#: ../../source/manuel_matchs.rst:1191
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2856,7 +2873,7 @@ msgstr ""
 " poisteta, ja valmiiksi olemassa oleva ehjä kopio otetaan käyttöön ilman "
 "uutta korjausta."
 
-#: ../../source/manuel_matchs.rst:1197
+#: ../../source/manuel_matchs.rst:1202
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2866,7 +2883,7 @@ msgstr ""
 "virheelliset hypyt syyn kera sekä komennon, joka korjaa tiedoston, "
 "valmiina kopioitavaksi:"
 
-#: ../../source/manuel_matchs.rst:1204
+#: ../../source/manuel_matchs.rst:1209
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2878,7 +2895,7 @@ msgstr ""
 "luovuttaa kolmen uudelleenlatauksensa jälkeen ``.webm``- tai "
 "``.mkv``-tiedostolla."
 
-#: ../../source/manuel_matchs.rst:1208
+#: ../../source/manuel_matchs.rst:1213
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2896,7 +2913,7 @@ msgstr ""
 "silloin jotakin toista asennettua H.264-dekooderia (esimerkiksi "
 "``openh264dec`` tai laitteistodekooderia):"
 
-#: ../../source/manuel_matchs.rst:1218
+#: ../../source/manuel_matchs.rst:1223
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."
@@ -3100,3 +3117,13 @@ msgstr ""
 #~ "tälle luonnokselle, ja painike ◌ piirtää"
 #~ " haamunappulat, joilla kohdistuksen voi "
 #~ "tarkistaa."
+
+#~ msgid ""
+#~ "Le neuvième clic désigne un pion "
+#~ "du joueur 1 posé sur une flèche,"
+#~ " n'importe lequel : l'assistant lit "
+#~ "sa couleur dans la vidéo."
+#~ msgstr ""
+#~ "Yhdeksäs napsautus osoittaa minkä tahansa "
+#~ "pelaajan 1 nappulan, joka on pisteellä:"
+#~ " avustaja lukee sen värin videosta."
