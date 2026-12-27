@@ -206,3 +206,97 @@ faire. Ici, ce que F0 à P5 ont livré, leurs mesures et leurs réserves ; « ci
   partie supposées (`uncertain`, raison `gameEnd`, une clé à mettre en mots) ; `seen`, le coup des images seules
   là où l'a priori en a changé ; `until`, le premier jet de l'utilisateur, où le décodage s'arrête.
 - Réserve : le bureau renvoie la trace entière à chaque recalage (`StartTranscriptionAssist`). À mesurer en P7.
+
+### P6 — premières mesures du doute, sous gammonNet
+
+#### Première mesure de P6 (2026-12-21), une seule passe après la règle
+
+Rejeu assisté, chaque match laissé de côté ; interventions identiques à celles de Python sur les huit. IC de
+Clopper-Pearson à 95 %.
+
+| Match | Usage | Coups | Faux | Incertains | Basculés | Sûrs | Sûrs faux | IC | AUC | Brier (constante) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | réglage | 215 | 17 | 30 | 1 | 131 (61 %) | 0 (0,0 %) | 0,0-2,8 | 0,961 | 0,041 (0,073) |
+| R2 | réglage | 314 | 49 | 62 | 11 | 145 (46 %) | 3 (2,1 %) | 0,4-5,9 | 0,853 | 0,101 (0,132) |
+| R3 | réglage | 179 | 15 | 18 | 3 | 115 (64 %) | 1 (0,9 %) | 0,0-4,7 | 0,897 | 0,062 (0,077) |
+| R4 | réglage | 237 | 17 | 9 | 1 | 189 (80 %) | 3 (1,6 %) | 0,3-4,6 | 0,867 | 0,046 (0,067) |
+| N291 | neutre | 304 | 43 | 34 | 18 | 172 (57 %) | 2 (1,2 %) | 0,1-4,1 | 0,885 | 0,088 (0,121) |
+| N293 | neutre | 294 | 31 | 19 | 6 | 233 (79 %) | 6 (2,6 %) | 1,0-5,5 | 0,857 | 0,078 (0,094) |
+| N297 | neutre | 183 | 15 | 15 | 0 | 82 (45 %) | 0 (0,0 %) | 0,0-4,4 | 0,963 | 0,046 (0,075) |
+| N299 | neutre | 217 | 24 | 16 | 3 | 168 (77 %) | 3 (1,8 %) | 0,4-5,1 | 0,932 | 0,059 (0,098) |
+| Réglage | | 945 | 98 | 119 | 16 | 580 (61 %) | 7 (1,2 %) | 0,5-2,5 | 0,895 | 0,066 (0,093) |
+| Neutres | | 998 | 113 | 84 | 27 | 655 (66 %) | 11 (1,7 %) | 0,8-3,0 | 0,890 | 0,071 (0,100) |
+| **Tous** | | 1943 | 211 | 203 | 43 | 1235 (64 %) | 18 (1,5 %) | 0,9-2,3 | 0,892 | 0,069 (0,097) |
+
+**Règle tenue** ; carte remplacée par celle de la deuxième mesure. Au-dessus de 2 % en valeur observée : R2 et N293.
+Aucun match n'a assez de sûrs pour prouver seul qu'il est sous 2 % : le meilleur intervalle monte encore à 2,8 %.
+
+#### Deuxième mesure de P6 (2026-12-21), sur les mêmes huit matchs
+
+C'est une **deuxième mesure sur les mêmes matchs**, sous la règle ci-dessus, dont rien n'a changé : ni seuil, ni population,
+ni matchs, ni traits. Son motif est la violation d'une règle, pas les chiffres, qui la tenaient déjà : le code ne comparait que
+les coups d'un même jet, et un coup dont l'a priori avait changé le **jet** sortait sûr (N293, événement 279 : 6-2 écrit pour
+2-2 ; R4, événement 180), contre la règle 4 de l'ADR-0126 et le « à vérifier, sans calcul » ci-dessus. La comparaison porte
+maintenant sur les coups de tous les jets, dés compris. Seul le trait « coup changé par l'a priori » a bougé ; carte et seuils
+sont réajustés comme avant.
+
+| Match | Usage | Coups | Faux | Incertains | Basculés, avant puis après | Sûrs, avant puis après | Sûrs faux, avant | Sûrs faux, après | IC, après | AUC | Brier (constante) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | réglage | 215 | 17 | 30 | 1 puis 4 | 131 puis 120 (56 %) | 0 (0,0 %) | 0 (0,0 %) | 0,0-3,0 | 0,955 | 0,046 (0,073) |
+| R2 | réglage | 314 | 49 | 62 | 11 puis 22 | 145 puis 148 (47 %) | 3 (2,1 %) | 3 (2,0 %) | 0,4-5,8 | 0,849 | 0,103 (0,132) |
+| R3 | réglage | 179 | 15 | 18 | 3 puis 6 | 115 puis 126 (70 %) | 1 (0,9 %) | 1 (0,8 %) | 0,0-4,3 | 0,896 | 0,062 (0,077) |
+| R4 | réglage | 237 | 17 | 9 | 1 puis 6 | 189 puis 191 (81 %) | 3 (1,6 %) | 3 (1,6 %) | 0,3-4,5 | 0,872 | 0,045 (0,067) |
+| N291 | neutre | 304 | 43 | 34 | 18 puis 32 | 172 puis 173 (57 %) | 2 (1,2 %) | 2 (1,2 %) | 0,1-4,1 | 0,873 | 0,093 (0,121) |
+| N293 | neutre | 294 | 31 | 19 | 6 puis 11 | 233 puis 238 (81 %) | 6 (2,6 %) | 6 (2,5 %) | 0,9-5,4 | 0,873 | 0,071 (0,094) |
+| N297 | neutre | 183 | 15 | 15 | 0 puis 4 | 82 puis 131 (72 %) | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,8 | 0,963 | 0,048 (0,075) |
+| N299 | neutre | 217 | 24 | 16 | 3 puis 6 | 168 puis 169 (78 %) | 3 (1,8 %) | 2 (1,2 %) | 0,1-4,2 | 0,931 | 0,061 (0,098) |
+| Réglage |  | 945 | 98 | 119 | 16 puis 38 | 580 puis 585 (62 %) | 7 (1,2 %) | 7 (1,2 %) | 0,5-2,4 | 0,894 | 0,068 (0,093) |
+| Neutres |  | 998 | 113 | 84 | 27 puis 53 | 655 puis 711 (71 %) | 11 (1,7 %) | 10 (1,4 %) | 0,7-2,6 | 0,893 | 0,071 (0,100) |
+| **Tous** |  | 1943 | 211 | 203 | 43 puis 91 | 1235 puis 1296 (67 %) | 18 (1,5 %) | 17 (1,3 %) | 0,8-2,1 | 0,894 | 0,070 (0,097) |
+
+**Règle tenue.** Au-dessus de 2 % en valeur observée : R2 (3 sur 148) et N293. Des 49 coups basculés en plus, 29 étaient faux.
+
+- **Limite, les traits.** Les tests de S4 dont viennent les traits ont été arrêtés avant calcul, mais *triés* le 2026-11-09 en
+  regardant R1-R4 : gardés ceux dont l'AUC y dépassait 0,5 dans le même sens sur trois matchs sur quatre. Sur R1-R4 la mesure
+  est donc optimiste. Aucun des quatre neutres n'a servi à ce tri : N291 et N293 ont été ouverts le 2026-11-21, N297 et N299 le
+  2026-12-17. N291 et N293 ont ensuite servi à juger des variantes du décodeur, dont aucune n'est dans celui porté (gel du 21). Les traits ajoutés par P6 ont
+  été écrits avant toute mesure, mais par qui connaissait déjà les comptes d'erreurs de P5 sur les huit.
+- **Limite, la correction.** Le défaut corrigé a été trouvé en regardant N293 et R4 : ces deux-là ne sont plus neutres pour lui.
+  Seul un match neuf (P9) donnera un taux sans ce biais.
+- **Sans correction** (décodage complet, information) : 71 sûrs faux sur 1257, 5,6 % [4,4-7,1] ;
+  R1 3,5 % ; R2 8,4 % ; R3 5,6 % ; R4 1,6 % ; N291 4,8 % ; N293 10,8 % ; N297 0,0 % ; N299 7,9 %.
+  Première mesure : 66 sur 1199, 5,5 % [4,3-7,0]. Les 2 % ne valent donc que pour un coup dont tout ce qui précède est juste. Après une
+  erreur non corrigée, le décodeur se trompe avec assurance.
+- **Restait hors de la comparaison** : l'a priori qui change la *suite d'événements* (un jet manqué ajouté ou retiré avant le coup), et
+  non le jet ou le coup d'un même événement. Parmi les sûrs partis du même plateau dans les deux décodages, quatre étaient
+  touchés : R4, événements 125 et 254 ; N293, 214 et 251. Traité par la troisième mesure.
+- **L'utilisateur qui se fie aux sûrs** (information, hors de la règle ; `TestWholeMatches_TrustedWhereSure`, `doubt/trusted.py`).
+  Il corrige un coup faux s'il est à vérifier ou incertain, et le décodeur repart de là ; une erreur sûre reste en place et la
+  suite se décode par-dessus. Chaque match est jugé par la carte ajustée sans lui :
+
+  | Match | Corrections | Sûrs | Sûrs faux | IC |
+  |---|---|---|---|---|
+  | R1 | 14 | 120 | 1 (0,8 %) | 0,0-4,6 |
+  | R2 | 37 | 146 | 3 (2,1 %) | 0,4-5,9 |
+  | R3 | 12 | 127 | 1 (0,8 %) | 0,0-4,3 |
+  | R4 | 15 | 189 | 3 (1,6 %) | 0,3-4,6 |
+  | N291 | 36 | 172 | 1 (0,6 %) | 0,0-3,2 |
+  | N293 | 24 | 235 | 6 (2,6 %) | 0,9-5,5 |
+  | N297 | 13 | 131 | 0 (0,0 %) | 0,0-2,8 |
+  | N299 | 23 | 169 | 4 (2,4 %) | 0,6-5,9 |
+  | **Tous** | 174 | 1289 | 19 (1,5 %) | 0,9-2,3 |
+
+  Ce compte saute les coups omis : 19 est un minimum, la troisième mesure les compte.
+  Une erreur sûre se propage donc peu : la suite fausse devient vite douteuse, et la première correction remet le bon plateau.
+  Cela suppose un utilisateur qui regarde chaque douteux, dans l'ordre, et rétablit alors le vrai plateau, même si une erreur
+  d'avant reste.
+- **Pour P7** : ne pas présenter comme acquis les sûrs qui suivent un coup douteux non vérifié (parcours dans l'ordre,
+  recalage après chaque correction) ; ne pas proposer d'accepter en bloc les sûrs au-delà du premier douteux.
+- A priori éteint : carte non mesurée, aucun coup n'est sûr.
+- Un incertain sans raison (`reason` vide) est un coup non vu : l'infobulle reste à mettre en mots.
+- Réserve : le lecteur, le décodeur et ses réglages R1-R4 datent d'avant ; à réajuster à chaque changement de réseau.
+- Rejeu : `BLUNDERDB_ASSIST_MATCHES=<réf.> BLUNDERDB_ASSIST_TRAITS=<dossier> go test ./pkg/blunderdb/assist -run
+  TraitsOfEveryPlay -timeout 60m`, puis `doubt/fit.py <dossier> pkg/blunderdb/assist/doubt.json <rapport> <cartes>` de vision-proto, puis
+  `tools/vision/synthetic_reference.py`. Usage confiant : `BLUNDERDB_ASSIST_DOUBTS=<cartes>` en plus, `-run TrustedWhereSure`, puis
+  `doubt/trusted.py <dossier>`. Traits et rapports : `~/bkgm/bancs/assist-p6` (première mesure),
+  `assist-p6-2` (deuxième).
