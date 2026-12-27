@@ -311,22 +311,26 @@ Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
 - **Limite.** Quatrième lecture des mêmes huit matchs ; seul un match neuf donnera un taux sans biais.
 - **Sans correction** (décodage complet, information) : 76 sûrs faux sur 1312, 5,8 % [4,6-7,2] ; N293 10,4 %, R2 9,2 %, N299 9,0 %,
   N291 6,7 %, R3 5,6 %, R1 1,9 %, R4 1,6 %, N297 0,0 %.
-- **L'utilisateur qui se fie aux sûrs** (information, hors de la règle), coups omis comptés :
+- **L'utilisateur qui se fie aux sûrs** (information, hors de la règle), coups omis comptés ; « avant » ne comptait pas ceux
+  d'après le dernier coup :
 
-  | Match | Corrections | Sûrs, avant puis après | Sûrs faux, avant | Sûrs faux, après | IC, après | Omis en fin de partie |
-  |---|---|---|---|---|---|---|
-  | R1 | 15 | 166 puis 166 | 1 (0,6 %) | 1 (0,6 %) | 0,0-3,3 | 0 |
-  | R2 | 38 | 159 puis 158 | 4 (2,5 %) | 4 (2,5 %) | 0,7-6,4 | 4 |
-  | R3 | 12 | 129 puis 128 | 1 (0,8 %) | 1 (0,8 %) | 0,0-4,3 | 1 |
-  | R4 | 15 | 191 puis 184 | 5 (2,6 %) | 3 (1,6 %) | 0,3-4,7 | 0 |
-  | N291 | 35 | 182 puis 182 | 2 (1,1 %) | 2 (1,1 %) | 0,1-3,9 | 2 |
-  | N293 | 26 | 232 puis 230 | 7 (3,0 %) | 6 (2,6 %) | 1,0-5,6 | 3 |
-  | N297 | 13 | 132 puis 132 | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,8 | 0 |
-  | N299 | 22 | 174 puis 171 | 8 (4,6 %) | 6 (3,5 %) | 1,3-7,5 | 0 |
-  | Neutres | 96 | 720 puis 715 | 17 (2,4 %) | 14 (2,0 %) | 1,1-3,3 | 5 |
-  | **Tous** | 176 | 1365 puis 1351 | 28 (2,1 %) | 23 (1,7 %) | 1,1-2,5 | 10 |
+  | Match | Corrections, dont nouvelles parties | Sûrs, avant puis après | Sûrs faux, avant | Sûrs faux, après | IC, après | Omis en fin de partie | Omis après le dernier coup |
+  |---|---|---|---|---|---|---|---|
+  | R1 | 17, dont 2 | 166 puis 166 | 1 (0,6 %) | 1 (0,6 %) | 0,0-3,3 | 0 | 2 |
+  | R2 | 52, dont 14 | 159 puis 158 | 4 (2,5 %) | 4 (2,5 %) | 0,7-6,4 | 4 | 0 |
+  | R3 | 16, dont 4 | 129 puis 128 | 1 (0,8 %) | 1 (0,8 %) | 0,0-4,3 | 1 | 2 |
+  | R4 | 17, dont 3 | 191 puis 184 | 5 (2,6 %) | 3 (1,6 %) | 0,3-4,7 | 0 | 0 |
+  | N291 | 46, dont 12 | 182 puis 182 | 2 (1,1 %) | 2 (1,1 %) | 0,1-3,9 | 2 | 0 |
+  | N293 | 30, dont 5 | 232 puis 230 | 7 (3,0 %) | 6 (2,6 %) | 1,0-5,6 | 3 | 0 |
+  | N297 | 16, dont 3 | 132 puis 132 | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,8 | 0 | 2 |
+  | N299 | 22, dont 0 | 174 puis 171 | 8 (4,6 %) | 6 (3,5 %) | 1,3-7,5 | 0 | 0 |
+  | Neutres | 114, dont 20 | 720 puis 715 | 17 (2,4 %) | 14 (2,0 %) | 1,1-3,3 | 5 | 2 |
+  | **Tous** | 216, dont 43 | 1365 puis 1351 | 28 (2,1 %) | 23 (1,7 %) | 1,1-2,5 | 10 | 6 |
 
-  2 des 23 suivent un coup omis. Les 10 coups omis en fin de partie sont hors du taux : la fin supposée est incertaine, donc regardée.
+  216 corrections : 176 coups et 43 nouvelles parties fausses, moins 3 arrêts au-delà du dernier coup transcrit, où il n'y a rien à
+  corriger. 2 des 23 suivent un coup omis. Hors du taux : les 10 coups omis en fin de partie, dont la fin supposée est incertaine,
+  donc regardée ; les 6 omis après le dernier coup proposé, que rien ne dit. 2 de ces 6 (R3) suivent un coup sûr : les compter
+  aussi donnerait 25 sur 1351 (1,9 %).
 - **Coût du second décodage**, décodage complet, états compris, 4 fils, meilleur de deux passes, machine partagée : 236 s puis
   336 s pour les huit matchs (+42 %, soit 12 s par match, de +28 % à +74 %) ; N297, 18 s puis 30 s. L'a priori de Grebe étant plus
   rapide, le second décodage, qui n'en a pas, pèse plus que sous gammonNet (+12 %) ; la carte ne vaut pas sans lui. Premier lot
@@ -338,7 +342,7 @@ Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
   retiré que rien ne porte ; le dernier lot (`AssistBatch`, `done`) gagne un champ facultatif, par exemple `leftOutMs` (`/v1`,
   `call`, `openapi.yaml`, `mode_headless.rst` et ses `.po`) ; le panneau le montre comme une douteuse qui mène à cet instant.
   Rejeté : écrire le jet vu comme une Proposition, ce que le décodeur n'a pas choisi et que la carte n'a pas mesuré.
-- Traits, cartes, rapports et binaires de mesure : `~/bkgm/bancs/assist-p6-4` ; ajustement : vision-proto `fae9b68`.
+- Traits, cartes, rapports et binaires de mesure : `~/bkgm/bancs/assist-p6-4` (usage confiant : `confiant2`) ; ajustement : vision-proto.
 
 ### P7 — Activation complète (blunderDB, Sonnet, M) — LIVRÉE, derrière le réglage expérimental
 
