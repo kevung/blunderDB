@@ -31,6 +31,7 @@ describe('changeOf', () => {
 
     test('an action of the user removed: decoded again from where it was', () => {
         expect(changeIn('deleteUser', 2)).toEqual({ kind: 'edit', at: 1 });
+        expect(changeIn('deleteTyped', 1)).toEqual({ kind: 'edit', at: 0 });
         // Only its play was proposed: the roll was the user's.
         expect(changeIn('deletePlayOnly')).toEqual({ kind: 'edit', at: 2 });
     });
@@ -58,7 +59,9 @@ describe('changeOf', () => {
         ['all of them', 'withdrawAll', 1],
         ['the play proposed on a roll typed', 'playOnly', 1],
         ['one deleted', 'deleteProposed', 2],
-        ['deleted again', 'deleteProposed', 4]
+        ['deleted again', 'deleteProposed', 4],
+        ['in a group with an action of the user', 'deleteMixed', 1],
+        ['that group again', 'deleteMixed', 3]
     ])('a Proposition removed stops: %s', (_, story, step) => {
         expect(changeIn(story, step)).toEqual({ kind: 'stop' });
     });

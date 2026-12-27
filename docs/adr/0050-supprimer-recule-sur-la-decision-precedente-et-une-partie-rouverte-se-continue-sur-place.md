@@ -25,11 +25,22 @@ mais la cellule suivante est le premier coup de la partie d'après : la suite ta
    la partie continuée ne l'absorbe pas — elle reste inachevée tant que la suite n'est pas
    tapée. Ce score ne suit pas une fin de partie tapée ensuite : un écart avec le nouveau
    score dérivé est marqué.
-3. **Une insertion qui continue s'arrête quand sa partie se termine** : le curseur se pose sur
-   le premier coup de la partie suivante.
+3. **Une insertion ne continue que tant qu'un tour manque devant l'Action suivante**
+   (`turnMissing`) : deux tours de suite du même camp, un double sans réponse, une réponse sans
+   double, le doubleur qui n'a pas encore rejoué après la prise, ou une partie reprise (règle 2)
+   qui n'est pas finie. Sinon, et quand la partie se termine, le curseur se pose sur la décision
+   suivante, chargée comme par une marche. Rouvrir après chaque insertion laissait une
+   ligne vide de trop une fois l'alternance rétablie. Dans une insertion, le chiffre qui valide un
+   coup insère aussi le jet qu'il commence (`transcriptionKeys.enterDie`) : posé sur la décision
+   suivante, il en retaperait les dés.
 4. **Ces gestes tiennent le curseur** (`Document.HoldCursor`, lu par `Editor.From`) : le Replay
    ne le tire pas vers une Incohérence ; le double trait laissé est marqué devant lui. Les gestes
    qui n'écrivent rien : ADR-0054 règle 1.
+
+5. **Plusieurs décisions se retirent d'un seul geste** (`GestureDeleteMany`, rangs nommés) : une
+   étape d'annulation, un seul Replay, une seule conséquence pour l'assistant — arrêt si une
+   Proposition en fait partie, sinon un nouveau décodage depuis la première. Le curseur recule sur
+   la décision d'avant la première.
 
 ## Conséquences
 
@@ -42,4 +53,5 @@ mais la cellule suivante est le premier coup de la partie d'après : la suite ta
 
 ## Garde
 
-`pkg/blunderdb/transcript/continuation_test.go`, `correction_test.go`.
+`pkg/blunderdb/transcript/continuation_test.go`, `correction_test.go`, `insert_gap_test.go`,
+`delete_many_test.go`, `frontend/src/__tests__/TranscriptionPanel.selection.test.js`.

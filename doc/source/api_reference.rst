@@ -602,6 +602,12 @@ un ``take`` ou un ``pass`` qui suit se pose après un coup de pions.
 jusqu'à la fin de sa partie : un jet oublié ou tapé deux fois les laisse toutes au
 mauvais joueur. Repères et propositions y restent.
 
+``delete`` retire l'action du curseur ; ``delete_many`` retire d'un seul geste, donc
+d'une seule annulation, les actions dont ``Slots`` donne les rangs. Une insertion
+validée au milieu du document rouvre une saisie (``annotated.entry``, ``replacing``
+à ``false``) tant qu'un tour manque devant l'action suivante ; sinon le curseur est
+sur celle-ci, et un ``enter_die`` la corrige.
+
 Une ``decision_ms`` accompagnée de ``decision_estimated`` est une estimation : un coup
 sans repère d'action, mesuré du jet au premier instant de l'action suivante.
 

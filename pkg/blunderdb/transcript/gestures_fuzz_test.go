@@ -66,6 +66,7 @@ const (
 	opAssistPick
 	opConfirm
 	opFlipOnward
+	opDeleteMany
 	opCount
 )
 
@@ -119,8 +120,8 @@ func (m *gestureModel) apply(g Gesture) error {
 		g.TickMS, g.HasTick = m.clock, true
 		m.clock += 700
 	}
-	m.trace = append(m.trace, fmt.Sprintf("%s die=%d cand=%d side=%d/%v lvl=%d len=%d/%v at=%d score=%v steps=%v board=%v",
-		g.Kind, g.Die, g.Candidate, g.Side, g.HasSide, g.Level, g.MatchLength, g.HasLength, g.At, g.Score, g.Steps, g.BoardAfter != nil)+
+	m.trace = append(m.trace, fmt.Sprintf("%s slots=%v die=%d cand=%d side=%d/%v lvl=%d len=%d/%v at=%d score=%v steps=%v board=%v",
+		g.Kind, g.Slots, g.Die, g.Candidate, g.Side, g.HasSide, g.Level, g.MatchLength, g.HasLength, g.At, g.Score, g.Steps, g.BoardAfter != nil)+
 		fmt.Sprintf(" tick=%d/%v roll=%d/%v video=%q assist=%+v confirmed=%v", g.TickMS, g.HasTick, g.RollTickMS, g.HasRollTick, g.VideoSource, g.Assist, g.Confirmed))
 	before := m.ed.Doc.clone()
 	err := m.ed.Apply(g)
@@ -460,6 +461,12 @@ func runGestureScenario(t *testing.T, data []byte) {
 			_ = m.apply(Gesture{Kind: kind, Side: side, HasSide: has})
 		case opDelete:
 			_ = m.apply(Gesture{Kind: GestureDelete})
+		case opDeleteMany:
+			g := Gesture{Kind: GestureDeleteMany}
+			for k := int(src.byteOr(1)) % 4; k > 0; k-- {
+				g.Slots = append(g.Slots, int(src.byteOr(0))%(len(m.ed.Doc.Actions)+1))
+			}
+			_ = m.apply(g)
 		case opFlip:
 			_ = m.apply(Gesture{Kind: GestureFlipSide})
 		case opSetLength:

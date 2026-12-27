@@ -166,8 +166,15 @@
         cursor = null,
         /** `[player 1, player 2]`; the header's names are used when absent. */
         players = null,
-        /** Told when a cell is clicked: `(index) => void`. */
+        /**
+         * Told when a cell is clicked: `(index) => void`; `(index, true)` when the cell is an
+         * insertion open in front of the Action `index`, and not that Action.
+         */
         onSelect = null,
+        /** The Actions selected together, as indices. */
+        picked = null,
+        /** `(index, range) => void` on Shift+click (`range`) and Ctrl+click of an Action's cell. */
+        onPick = null,
         /**
          * Told when the hole of a double turn is clicked: `(index) => void`,
          * `index` being the Action the hole stands before (ADR-0054).
@@ -175,7 +182,7 @@
         onHole = null,
         /**
          * Told when a cell is right-clicked: `(index, {x, y}) => void`, client
-         * pixels. The native menu is suppressed on cells only.
+         * pixels; a third argument `true` as for `onSelect`. The native menu is suppressed on cells only.
          */
         onMenu = null,
         /**
@@ -322,6 +329,16 @@
         const d = game?.derived_score;
         const s = game?.initial_score;
         return game?.declared === true && !!d && !!s && (d[0] !== s[0] || d[1] !== s[1]);
+    }
+
+    /** An insertion being typed in front of an Action: its index names that Action, not itself. @param {any} c */
+    const isSlot = (c) => c.kind === 'pending' && !c.replacing;
+
+    /** @param {MouseEvent} event @param {any} c */
+    function clickCell(event, c) {
+        if (isSlot(c)) onSelect?.(c.index, true);
+        else if (onPick && (event.shiftKey || event.ctrlKey || event.metaKey)) onPick(c.index, event.shiftKey);
+        else onSelect?.(c.index);
     }
 
     /** @param {any} c */
@@ -530,7 +547,7 @@
     }
 </script>
 
-<div class="transcript-view" role="group" aria-label={$t('transcript.title')}>
+<div class="transcript-view" class:picking={!!picked?.size} role="group" aria-label={$t('transcript.title')}>
     <div class="scroller" bind:this={scroller}>
         {#if !layout.length}
             <p class="empty">{$t('transcript.empty')}</p>
@@ -630,7 +647,7 @@
         class="time"
         class:selectable={!!(info && onSelect)}
         data-duration={info ? c.index : undefined}
-        onclick={info && onSelect ? () => onSelect(c.index) : undefined}
+        onclick={info && onSelect ? (event) => clickCell(event, c) : undefined}
         title={spent || cube
             ? [spent ? $t(estimated ? 'transcript.durationEstimated' : 'transcript.durationDecision', { time: spent }) : '', cube ? $t('transcript.durationCube', { time: cube }) : '']
                   .filter(Boolean)
@@ -691,12 +708,18 @@
                 data-follows={follows ? 'true' : undefined}
                 data-stale={stale ? 'true' : undefined}
                 title={cellTitle(flaws, times, assist, (c.info ?? annotated?.actions?.[c.index])?.notation, follows)}
-                onclick={() => onSelect(c.index)}
-                ondblclick={() => startEdit(c)}
+                class:picked={!isSlot(c) && picked?.has(c.index)}
+                aria-pressed={!isSlot(c) && picked?.has(c.index) ? 'true' : undefined}
+                onclick={(event) => clickCell(event, c)}
+                ondblclick={(event) => {
+                    if (!event.shiftKey && !event.ctrlKey && !event.metaKey) startEdit(c);
+                }}
                 oncontextmenu={(event) => {
                     if (!onMenu) return;
                     event.preventDefault();
-                    onMenu(c.index, { x: event.clientX, y: event.clientY });
+                    const at = { x: event.clientX, y: event.clientY };
+                    if (isSlot(c)) onMenu(c.index, at, true);
+                    else onMenu(c.index, at);
                 }}
             >
                 {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
@@ -916,6 +939,16 @@
     }
     button.cell.chosen :is(.tick-mark, .flaw-mark, .assist-mark) {
         color: inherit;
+    }
+
+    button.cell.picked:not(.chosen) {
+        background: var(--color-selection);
+    }
+
+    /* A solid cell is one of the selection: the Cursor's, left out of it, keeps its frame only. */
+    .picking button.cell.chosen:not(.picked) {
+        background: none;
+        color: var(--color-text);
     }
 
     /* Saisie en cours : pointillés, rien n'est encore écrit. */

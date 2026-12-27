@@ -13568,6 +13568,7 @@ export namespace transcript {
 	    Confirmed: boolean;
 	    Actions: Action[];
 	    To: number;
+	    Slots: number[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Gesture(source);
@@ -13603,6 +13604,7 @@ export namespace transcript {
 	        this.Confirmed = source["Confirmed"];
 	        this.Actions = this.convertValues(source["Actions"], Action);
 	        this.To = source["To"];
+	        this.Slots = source["Slots"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

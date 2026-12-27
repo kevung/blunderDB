@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:33+0100\n"
+"POT-Creation-Date: 2026-12-27 01:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -2067,6 +2067,27 @@ msgid ""
 msgstr "Situar el cursor en esa acción, o en el turno que falta de un doble turno."
 
 #: ../../source/raccourcis.rst:1
+msgid "MAJ-Clic (sur une cellule)"
+msgstr "Mayús+Clic (en una celda)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner les décisions du curseur à cette cellule."
+msgstr "Seleccionar las decisiones del cursor a esta celda."
+
+#: ../../source/raccourcis.rst:1
+msgid "CTRL-Clic (sur une cellule)"
+msgstr "Ctrl+Clic (en una celda)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Ajouter cette décision à la sélection, ou l'en retirer. *x* ou *Del* "
+"supprime les décisions sélectionnées, un clic simple ou *Esc* lève la "
+"sélection."
+msgstr ""
+"Añadir esta decisión a la selección, o quitarla. *x* o *Supr* elimina las"
+" decisiones seleccionadas, un clic simple o *Esc* anula la selección."
+
+#: ../../source/raccourcis.rst:1
 msgid "e"
 msgstr "e"
 
@@ -2325,7 +2346,7 @@ msgstr ""
 "ESC también sale; en el modo cine, RETROCESO borra los dados introducidos"
 " (:ref:`detalle <transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:460
+#: ../../source/raccourcis.rst:462
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2333,7 +2354,7 @@ msgstr ""
 "Una tirada que no permite ningún movimiento registra el baile por sí "
 "sola, sin pulsación adicional."
 
-#: ../../source/raccourcis.rst:463
+#: ../../source/raccourcis.rst:465
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2351,7 +2372,7 @@ msgstr ""
 " leen por el carácter tecleado, *ALTGR* incluido en un teclado que los "
 "coloca así. Sin vídeo, estas teclas conservan su significado habitual."
 
-#: ../../source/raccourcis.rst:471
+#: ../../source/raccourcis.rst:473
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2361,7 +2382,7 @@ msgstr ""
 "cine, dice el efecto de INTRO y de las cifras en ese instante. Ninguna "
 "tecla está bloqueada:"
 
-#: ../../source/raccourcis.rst:474
+#: ../../source/raccourcis.rst:476
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2375,7 +2396,7 @@ msgstr ""
 "siguiente: la mejor jugada cuesta los dos dados y nada más, ya que su "
 "validación la lleva la primera tecla del turno siguiente."
 
-#: ../../source/raccourcis.rst:479
+#: ../../source/raccourcis.rst:481
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2388,7 +2409,7 @@ msgstr ""
 "corrección, pasando el cursor a la decisión siguiente. Fin devuelve a la "
 "Entrada."
 
-#: ../../source/raccourcis.rst:484
+#: ../../source/raccourcis.rst:486
 msgid ""
 "Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
 " jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
@@ -2400,7 +2421,7 @@ msgstr ""
 " *x*, *s*, *INTRO*, *j* y *k*, o un clic en el análisis, la eligen "
 "primero y solo actúan después."
 
-#: ../../source/raccourcis.rst:488
+#: ../../source/raccourcis.rst:490
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2413,19 +2434,18 @@ msgstr ""
 "celda que reemplaza, una inserción abre una celda entre sus dos vecinas, "
 "y el bando se lee en la columna. Nada se registra antes de la validación."
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:495
 msgid ""
-"Une insertion au milieu du document continue d'insérer : la validation "
-"ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
-"tour au lieu d'écraser celle d'après. La fin de la partie ou un "
-"déplacement du curseur y met fin."
+"Une insertion au milieu du document rouvre une cellule vide à la suite "
+"tant qu'un tour manque devant la décision suivante ; sinon le curseur se "
+"pose sur celle-ci. Un chiffre tapé au lieu d'ENTREE insère encore un jet."
 msgstr ""
-"Una inserción en medio del documento sigue insertando: la validación abre"
-" una celda vacía a continuación, y la acción siguiente se inserta a su "
-"vez en lugar de sobrescribir la de después. El final de la partida o "
-"mover el cursor le pone fin."
+"Una inserción en medio del documento vuelve a abrir una celda vacía a "
+"continuación mientras falte un turno antes de la decisión siguiente; si "
+"no, el cursor se coloca en esta. Una cifra tecleada en lugar de INTRO "
+"inserta otra tirada."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:499
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2437,7 +2457,7 @@ msgstr ""
 "cursor» al final del documento. La frase se borra sola y devuelve el "
 "sitio a la acción esperada."
 
-#: ../../source/raccourcis.rst:503
+#: ../../source/raccourcis.rst:504
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2457,7 +2477,7 @@ msgstr ""
 "y la jugada se marca «por revisar» hasta la validación. Avanzar o "
 "retroceder el cursor tras cambiar algo registra la corrección de paso."
 
-#: ../../source/raccourcis.rst:511
+#: ../../source/raccourcis.rst:512
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2483,7 +2503,7 @@ msgstr ""
 " tirada tecleada allí se inserta para el bando al que le faltaba. La pila"
 " de deshacer vive en memoria: se pierde al cerrar el borrador."
 
-#: ../../source/raccourcis.rst:522
+#: ../../source/raccourcis.rst:523
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2493,7 +2513,7 @@ msgstr ""
 "transcripción y la barra del borrador — se describe en "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:529
+#: ../../source/raccourcis.rst:530
 msgid "Planche-contact"
 msgstr "Hoja de contactos"
 
@@ -2541,7 +2561,7 @@ msgstr "Abrir la posición en el tablero y cerrar la hoja."
 msgid "Refermer la planche."
 msgstr "Cerrar la hoja."
 
-#: ../../source/raccourcis.rst:546
+#: ../../source/raccourcis.rst:547
 msgid "Planche de vérification (import de document)"
 msgstr "Hoja de verificación (importación de documento)"
 
@@ -2759,7 +2779,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Abrir la ayuda sobre estos atajos, por encima del asistente."
 
-#: ../../source/raccourcis.rst:582
+#: ../../source/raccourcis.rst:583
 msgid "Panneau d'aide"
 msgstr "Panel de ayuda"
 
@@ -3319,3 +3339,19 @@ msgstr "Cerrar la ayuda."
 #~ " pausa. Experimental, se marca en los"
 #~ " ajustes (:ref:`detalle <transcription_vision>`)."
 
+#~ msgid ""
+#~ "Une insertion au milieu du document "
+#~ "continue d'insérer : la validation ouvre"
+#~ " une cellule vide à la suite, "
+#~ "et l'action suivante s'insère à son "
+#~ "tour au lieu d'écraser celle d'après."
+#~ " La fin de la partie ou un "
+#~ "déplacement du curseur y met fin."
+#~ msgstr ""
+#~ "Una inserción en medio del documento "
+#~ "sigue insertando: la validación abre una"
+#~ " celda vacía a continuación, y la "
+#~ "acción siguiente se inserta a su "
+#~ "vez en lugar de sobrescribir la de"
+#~ " después. El final de la partida "
+#~ "o mover el cursor le pone fin."

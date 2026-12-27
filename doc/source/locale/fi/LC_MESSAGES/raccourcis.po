@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:33+0100\n"
+"POT-Creation-Date: 2026-12-27 01:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2040,6 +2040,27 @@ msgid ""
 msgstr "Vie kohdistin tähän toimintoon tai kaksoisvuoron puuttuvaan vuoroon."
 
 #: ../../source/raccourcis.rst:1
+msgid "MAJ-Clic (sur une cellule)"
+msgstr "Vaihto+napsautus (solua)"
+
+#: ../../source/raccourcis.rst:1
+msgid "Sélectionner les décisions du curseur à cette cellule."
+msgstr "Valitse päätökset kursorista tähän soluun."
+
+#: ../../source/raccourcis.rst:1
+msgid "CTRL-Clic (sur une cellule)"
+msgstr "Ctrl+napsautus (solua)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Ajouter cette décision à la sélection, ou l'en retirer. *x* ou *Del* "
+"supprime les décisions sélectionnées, un clic simple ou *Esc* lève la "
+"sélection."
+msgstr ""
+"Lisää tämä päätös valintaan tai poista se siitä. *x* tai *Del* poistaa "
+"valitut päätökset, tavallinen napsautus tai *Esc* purkaa valinnan."
+
+#: ../../source/raccourcis.rst:1
 msgid "e"
 msgstr "e"
 
@@ -2295,7 +2316,7 @@ msgstr ""
 "poistuu myös; teatteritilassa ASKELPALAUTIN tyhjentää syötetyt nopat "
 "(:ref:`lisätiedot <transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:460
+#: ../../source/raccourcis.rst:462
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2303,7 +2324,7 @@ msgstr ""
 "Heitto, joka ei salli yhtään siirtoa, kirjaa tanssin itsestään ilman "
 "lisänäppäintä."
 
-#: ../../source/raccourcis.rst:463
+#: ../../source/raccourcis.rst:465
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2321,7 +2342,7 @@ msgstr ""
 "*ALTGR* mukaan lukien näppäimistöllä, joka sijoittaa ne näin. Ilman "
 "videota nämä näppäimet säilyttävät tavallisen merkityksensä."
 
-#: ../../source/raccourcis.rst:471
+#: ../../source/raccourcis.rst:473
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2331,7 +2352,7 @@ msgstr ""
 "ENTERin ja numeroiden vaikutuksen juuri nyt. Mikään näppäin ei ole "
 "lukittu:"
 
-#: ../../source/raccourcis.rst:474
+#: ../../source/raccourcis.rst:476
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2345,7 +2366,7 @@ msgstr ""
 "maksaa kaksi noppaa eikä mitään muuta, sillä sen vahvistuksen kantaa "
 "seuraavan vuoron ensimmäinen näppäin."
 
-#: ../../source/raccourcis.rst:479
+#: ../../source/raccourcis.rst:481
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2357,7 +2378,7 @@ msgstr ""
 "kirjoittaa sen heiton uudelleen paikallaan ja ENTER vahvistaa korjauksen,"
 " jolloin kohdistin siirtyy seuraavaan päätökseen. End palauttaa Syöttöön."
 
-#: ../../source/raccourcis.rst:484
+#: ../../source/raccourcis.rst:486
 msgid ""
 "Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
 " jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
@@ -2369,7 +2390,7 @@ msgstr ""
 " *x*, *s*, *ENTER*, *j* ja *k* tai napsautus analyysiin valitsevat sen "
 "ensin ja toimivat vasta sitten."
 
-#: ../../source/raccourcis.rst:488
+#: ../../source/raccourcis.rst:490
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2382,19 +2403,17 @@ msgstr ""
 "korvaa, lisäys avaa solun kahden naapurinsa väliin, ja puoli luetaan "
 "sarakkeesta. Mitään ei kirjata ennen vahvistusta."
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:495
 msgid ""
-"Une insertion au milieu du document continue d'insérer : la validation "
-"ouvre une cellule vide à la suite, et l'action suivante s'insère à son "
-"tour au lieu d'écraser celle d'après. La fin de la partie ou un "
-"déplacement du curseur y met fin."
+"Une insertion au milieu du document rouvre une cellule vide à la suite "
+"tant qu'un tour manque devant la décision suivante ; sinon le curseur se "
+"pose sur celle-ci. Un chiffre tapé au lieu d'ENTREE insère encore un jet."
 msgstr ""
-"Keskelle asiakirjaa tehty lisäys jatkaa lisäämistä: vahvistus avaa tyhjän"
-" solun sen perään, ja seuraava toiminto lisätään vuorostaan sen sijaan "
-"että se korvaisi jälkimmäisen. Pelin loppu tai kohdistimen siirtäminen "
-"päättää sen."
+"Lisäys asiakirjan keskellä avaa perään uuden tyhjän solun niin kauan kuin"
+" seuraavan päätöksen edestä puuttuu vuoro; muuten kursori asettuu siihen."
+" ENTERin sijasta näppäilty numero lisää vielä yhden heiton."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:499
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2406,7 +2425,7 @@ msgstr ""
 "asiakirjan lopussa. Lause pyyhkiytyy itsestään ja antaa paikan takaisin "
 "odotetulle toiminnolle."
 
-#: ../../source/raccourcis.rst:503
+#: ../../source/raccourcis.rst:504
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2427,7 +2446,7 @@ msgstr ""
 "siirtäminen eteen- tai taaksepäin muutoksen jälkeen tallentaa korjauksen "
 "samalla."
 
-#: ../../source/raccourcis.rst:511
+#: ../../source/raccourcis.rst:512
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2454,7 +2473,7 @@ msgstr ""
 " lisätään sille puolelle, jolta se puuttui. Kumoamispino elää muistissa: "
 "se menetetään, kun luonnos suljetaan."
 
-#: ../../source/raccourcis.rst:522
+#: ../../source/raccourcis.rst:523
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2463,7 +2482,7 @@ msgstr ""
 "Paneeli itse — luonnosten luettelo, luonti, syöttö, siirtoluettelo ja "
 "luonnospalkki — kuvataan kohdassa :ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:529
+#: ../../source/raccourcis.rst:530
 msgid "Planche-contact"
 msgstr "Vedosarkki"
 
@@ -2511,7 +2530,7 @@ msgstr "Avaa asema laudalle ja sulje sarkki."
 msgid "Refermer la planche."
 msgstr "Sulje sarkki."
 
-#: ../../source/raccourcis.rst:546
+#: ../../source/raccourcis.rst:547
 msgid "Planche de vérification (import de document)"
 msgstr "Tarkistuslevy (asiakirjan tuonti)"
 
@@ -2727,7 +2746,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Avaa näiden pikanäppäinten ohje ohjatun toiminnon päälle."
 
-#: ../../source/raccourcis.rst:582
+#: ../../source/raccourcis.rst:583
 msgid "Panneau d'aide"
 msgstr "Ohjepaneeli"
 
@@ -3263,3 +3282,18 @@ msgstr "Sulje ohje."
 #~ "tai tauko säilyy. Kokeellinen, valitaan "
 #~ "asetuksissa (:ref:`lisätiedot <transcription_vision>`)."
 
+#~ msgid ""
+#~ "Une insertion au milieu du document "
+#~ "continue d'insérer : la validation ouvre"
+#~ " une cellule vide à la suite, "
+#~ "et l'action suivante s'insère à son "
+#~ "tour au lieu d'écraser celle d'après."
+#~ " La fin de la partie ou un "
+#~ "déplacement du curseur y met fin."
+#~ msgstr ""
+#~ "Keskelle asiakirjaa tehty lisäys jatkaa "
+#~ "lisäämistä: vahvistus avaa tyhjän solun "
+#~ "sen perään, ja seuraava toiminto "
+#~ "lisätään vuorostaan sen sijaan että se"
+#~ " korvaisi jälkimmäisen. Pelin loppu tai "
+#~ "kohdistimen siirtäminen päättää sen."

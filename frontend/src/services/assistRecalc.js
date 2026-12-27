@@ -79,6 +79,9 @@ export function changeOf(kind, moved, before, after) {
             return { kind: 'stop' };
         case 'delete':
             return isWhollyProposed(before[at]) ? { kind: 'stop' } : { kind: 'edit', at };
+        case 'delete_many':
+            // One Proposition among them is enough: decoded again, it would come back.
+            return after.filter(isWhollyProposed).length < before.filter(isWhollyProposed).length ? { kind: 'stop' } : { kind: 'edit', at };
         case 'set_timecode':
             // The Repère the user put on a Proposition holds: the rest is decoded after it.
             return { kind: 'edit', at: at + 1, timing: true };

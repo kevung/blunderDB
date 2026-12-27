@@ -435,6 +435,8 @@ veille ne demande pas la souris.
    "GAUCHE, h", "Reculer le curseur d'une action dans le transcript."
    "DROITE, l", "Avancer le curseur d'une action."
    "Clic (sur une cellule)", "Placer le curseur sur cette action, ou sur le tour manquant d'un double trait."
+   "MAJ-Clic (sur une cellule)", "Sélectionner les décisions du curseur à cette cellule."
+   "CTRL-Clic (sur une cellule)", "Ajouter cette décision à la sélection, ou l'en retirer. *x* ou *Del* supprime les décisions sélectionnées, un clic simple ou *Esc* lève la sélection."
    "e", "Ouvrir la cellule du curseur, pré-remplie « dés: coup » (``62: 24/18 13/11``), comme au double-clic : ENTREE valide jet et coup ensemble, des dés illisibles laissent le champ ouvert. Esc referme la cellule sans rien écrire."
    "FIN", "Mener le curseur au bout du document, en Saisie, et la vidéo où elle était avant la relecture. Un clic sur l'indicateur « Coup N » fait de même."
    "Double-clic (sur une cellule)", "Taper le jet et le coup de cette action au clavier, dans la cellule : 62: 24/18 13/11, ou le coup seul (13/7 8/7*, bar/22, 6/off), les dés de la cellule restant alors. ENTREE l'enregistre, même illégal, et Esc referme la cellule sans rien écrire. Vaut pour un coup, une danse, un coup non consigné, et pour la cellule en pointillés de la saisie en cours dès que ses deux dés sont saisis."
@@ -490,10 +492,9 @@ la place où il sera écrit : une correction recouvre la cellule qu'elle remplac
 une insertion ouvre une cellule entre ses deux voisines, et le camp se lit à la
 colonne. Rien n'est enregistré avant la validation.
 
-Une insertion au milieu du document continue d'insérer : la validation ouvre une
-cellule vide à la suite, et l'action suivante s'insère à son tour au lieu
-d'écraser celle d'après. La fin de la partie ou un déplacement du curseur y met
-fin.
+Une insertion au milieu du document rouvre une cellule vide à la suite tant qu'un
+tour manque devant la décision suivante ; sinon le curseur se pose sur celle-ci.
+Un chiffre tapé au lieu d'ENTREE insère encore un jet.
 
 Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état :
 « rien à annuler » sur une pile vide, « aucune action sous le curseur » en bout

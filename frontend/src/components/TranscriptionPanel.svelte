@@ -43,6 +43,7 @@
         cursorCommands,
         cursorStop,
         currentStop,
+        insertingBefore,
         initialKeyState,
         enterDicePair,
         enterSingleDie,
@@ -154,7 +155,7 @@
     /**
      * Une commande de la machine à touches, ou celle d'un coup posé par ses pas.
      *
-     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, assist?: string}} PanelCommand
+     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, slots?: number[], assist?: string}} PanelCommand
      */
     /** @typedef {{move: any, gen: number, steps: any[]}} Candidate */
 
@@ -243,7 +244,7 @@
     // corrigent au rang de l'Entry. Dès qu'un dé est tapé, `t`/`p` cessent
     // d'être des réponses (`p` redevient le compte de pips global).
     let editingSlot = $derived(!!entry && !(entry.dice?.[0] > 0) && !(entry.dice?.[1] > 0));
-    let keyContext = $derived({ expects, mode, editing: editingSlot, shown });
+    let keyContext = $derived({ expects, mode, editing: editingSlot, shown, inserting: !shown && insertingBefore(annotated) >= 0 });
 
     // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
     // switch only decides whether the assistant writes more. Without any, nothing of this exists.
@@ -537,6 +538,8 @@
                 return { Kind: 'insert_after' };
             case COMMAND.DELETE:
                 return { Kind: 'delete' };
+            case COMMAND.DELETE_MANY:
+                return { Kind: 'delete_many', Slots: command.slots };
             case COMMAND.FLIP_SIDE:
                 return { Kind: 'flip_side' };
             case COMMAND.FLIP_ONWARD:
@@ -586,7 +589,10 @@
         // The engine keeps who picked the play: only a validation the user makes for itself takes
         // the assistant's as their own.
         const assisted = !inPlace && (pick !== null || !!entry?.assist);
-        if (commands.some((c) => c.assist === undefined)) stopReading();
+        if (commands.some((c) => c.assist === undefined)) {
+            stopReading();
+            unpick();
+        }
         commands.forEach((command, i) => {
             const gesture = /** @type {any} */ (gestureOf(command));
             if (!gesture) return;
@@ -1735,7 +1741,7 @@
     function pickDice(high, low) {
         if (!draft) return;
         // Le coup achevé au plateau est enregistré avant que le jet suivant ne commence.
-        validatePlay();
+        validateBeforeRoll();
         inTurn(COMMAND.DIE, () => applyMouseDice(enterDicePair(get(transcriptionKeyStore), high, low, keyContext)));
     }
 
@@ -1757,7 +1763,13 @@
 
     async function seekDanceRoll() {
         try {
-            await validatePlay();
+            const { inserting } = keyContext;
+            const recorded = validatePlay();
+            await recorded;
+            if (recorded && inserting) {
+                await run([{ kind: COMMAND.INSERT_BEFORE }]);
+                transcriptionKeyStore.set(initialKeyState());
+            }
             if (shown) {
                 transcriptionKeyStore.set(initialKeyState());
                 await sendGesture({ Kind: 'seek_cursor', At: annotated?.actions?.length ?? 0 });
@@ -1766,7 +1778,7 @@
             const restarts = mode === MODE.EDIT;
             if ((keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE) && !restarts) {
                 transcriptionKeyStore.set(initialKeyState());
-                await run([{ kind: COMMAND.VALIDATE, untimed: true }]);
+                await run([{ kind: COMMAND.VALIDATE, untimed: true }, ...(inserting ? [{ kind: COMMAND.INSERT_BEFORE }] : [])]);
             } else if (keys.phase === PHASE.DIE1) {
                 transcriptionKeyStore.set(initialKeyState());
                 await run([{ kind: COMMAND.CLEAR }]);
@@ -1958,18 +1970,85 @@
         sendCube(COMMAND.DOUBLE);
     });
 
+    // Decisions selected together: by index, with what each said, so that a batch of the assistant
+    // or a gesture from elsewhere that moves them lifts the selection instead of moving it.
+    let picks = $state.raw({ draft: /** @type {number | null} */ (null), said: /** @type {Map<number, string>} */ (new Map()) });
+
+    /** The indices still naming what was selected, none once one of them does not. @param {any} current the open draft */
+    function pickedIn(current) {
+        const actions = current?.annotated?.document?.actions ?? [];
+        const held = picks.draft === current?.id && [...picks.said].every(([i, said]) => actions[i] && bareAction(actions[i]) === said);
+        return held ? [...picks.said.keys()].sort((a, b) => a - b) : [];
+    }
+    let picked = $derived(new Set(pickedIn(draft)));
+
+    function unpick() {
+        if (picks.said.size) picks = { draft: null, said: new Map() };
+    }
+
+    $effect(() => {
+        if (picked.size) return closeOnEscape(unpick);
+    });
+
+    /**
+     * Shift+click selects from the Cursor to the cell, Ctrl+click adds or takes back the cell.
+     *
+     * @param {number} index
+     * @param {boolean} range
+     */
+    function pickAction(index, range) {
+        if (!draft) return;
+        // Behind a click under way: the Cursor it moves is where the range starts.
+        inTurn(COMMAND.CURSOR_TO, () => {
+            const current = get(transcriptionStore);
+            const ann = current?.annotated;
+            const actions = ann?.document?.actions ?? [];
+            if (!current || !actions[index]) return;
+            let slots = pickedIn(current);
+            if (range) {
+                const at = Math.min(ann.cursor ?? 0, actions.length);
+                // An insertion or the end stands in front of its index: it is no decision itself.
+                const from = index < at && (at === actions.length || insertingBefore(ann) === at) ? at - 1 : at;
+                const first = Math.min(from, index);
+                slots = Array.from({ length: Math.abs(from - index) + 1 }, (_, i) => first + i);
+            } else slots = slots.includes(index) ? slots.filter((i) => i !== index) : [...slots, index];
+            picks = { draft: current.id, said: new Map(slots.map((i) => [i, bareAction(actions[i])])) };
+        });
+        panelEl?.focus({ preventScroll: true });
+    }
+
+    function deletePicked() {
+        inTurn(COMMAND.DELETE, () => {
+            const slots = pickedIn(get(transcriptionStore));
+            if (slots.length) editFromCursor([{ kind: COMMAND.DELETE_MANY, slots }]);
+        });
+        panelEl?.focus({ preventScroll: true });
+    }
+
+    /** @param {PanelCommand[]} commands */
+    function editFromCursor(commands) {
+        supersede();
+        resetTranscriptionKeys();
+        ranked = [];
+        unranked = false;
+        danced = false;
+        byHand(order().settle(run(commands), settleCursor));
+    }
+
     // Menu contextuel : `i`/`a`/`x`/`s` agissent au Cursor, donc le menu y mène
     // d'abord le Cursor (`menuCommands`).
 
-    let transcriptMenu = $state(/** @type {{index: number, x: number, y: number} | null} */ (null));
+    let transcriptMenu = $state(/** @type {{index: number, slot: boolean, x: number, y: number} | null} */ (null));
 
     /**
      * @param {number} index
      * @param {{x: number, y: number}} at
+     * @param {boolean} [slot] the insertion open in front of `index`
      */
-    function openTranscriptMenu(index, at) {
+    function openTranscriptMenu(index, at, slot = false) {
         if (!draft) return;
-        transcriptMenu = { index, x: at.x, y: at.y };
+        if (slot || !picked.has(index)) unpick();
+        transcriptMenu = { index, slot, x: at.x, y: at.y };
     }
 
     /**
@@ -1977,29 +2056,24 @@
      *
      * @param {number} index
      * @param {string} kind
+     * @param {boolean} slot the Cursor is on the insertion right-clicked
      */
-    function menuCommand(index, kind) {
+    function menuCommand(index, kind, slot) {
         if (!draft) return;
-        inTurn(kind, () => {
-            supersede();
-            resetTranscriptionKeys();
-            ranked = [];
-            unranked = false;
-            danced = false;
-            byHand(order().settle(run(menuCommands(get(transcriptionStore)?.annotated, index, kind)), settleCursor));
-        });
+        inTurn(kind, () => editFromCursor(slot ? [{ kind }] : menuCommands(get(transcriptionStore)?.annotated, index, kind)));
         panelEl?.focus({ preventScroll: true });
     }
 
     let transcriptMenuItems = $derived.by(() => {
         if (!transcriptMenu) return [];
-        const at = transcriptMenu.index;
+        const { index: at, slot } = transcriptMenu;
+        if (picked.size > 1 && !slot && picked.has(at)) return [{ label: $t('transcription.deleteMany', { n: picked.size }), onClick: deletePicked }];
         return [
-            { label: $t('transcription.insertBefore'), onClick: () => menuCommand(at, COMMAND.INSERT_BEFORE) },
-            { label: $t('transcription.insertAfter'), onClick: () => menuCommand(at, COMMAND.INSERT_AFTER) },
-            { label: $t('transcription.delete'), onClick: () => menuCommand(at, COMMAND.DELETE) },
-            { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE) },
-            { label: $t('transcription.flipOnward'), onClick: () => menuCommand(at, COMMAND.FLIP_ONWARD) }
+            { label: $t('transcription.insertBefore'), onClick: () => menuCommand(at, COMMAND.INSERT_BEFORE, slot) },
+            { label: $t('transcription.insertAfter'), onClick: () => menuCommand(at, COMMAND.INSERT_AFTER, slot) },
+            { label: $t('transcription.delete'), onClick: () => menuCommand(at, COMMAND.DELETE, slot) },
+            { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE, slot) },
+            { label: $t('transcription.flipOnward'), onClick: () => menuCommand(at, COMMAND.FLIP_ONWARD, slot) }
         ];
     });
 
@@ -2064,7 +2138,7 @@
         // Un coup achevé est enregistré avant que le chiffre ne commence le jet
         // suivant, sinon le candidat sélectionné le remplacerait. En Saisie
         // seulement : en Édition le chiffre recommence le jet, Entrée seule valide.
-        if (boardPlayKeys && mode === MODE.ENTRY && dieOf(event) > 0 && playSettled()) validatePlay();
+        if (boardPlayKeys && mode === MODE.ENTRY && dieOf(event) > 0 && playSettled()) validateBeforeRoll();
 
         // The doubtful Propositions' keys exist only while there is one: otherwise `u` is as free as ever.
         if (assistShown && (event.key === 'u' || event.key === 'U') && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -2072,6 +2146,13 @@
             event.stopPropagation();
             const direction = event.key === 'U' || event.shiftKey ? -1 : 1;
             inTurn(COMMAND.CURSOR_TO, () => goDoubtful(direction));
+            return;
+        }
+
+        if (picked.size && keys.phase !== PHASE.RESIGN && (isBareLetter(event, 'x') || (event.key === 'Delete' && !event.ctrlKey && !event.metaKey && !event.altKey))) {
+            event.preventDefault();
+            event.stopPropagation();
+            deletePicked();
             return;
         }
 
@@ -2247,7 +2328,7 @@
         transcriptionKeyStore.set(result.state);
         // Moving/editing re-arms on the Cursor (ADR-0045 rule 8); filling a die
         // waits for the roll.
-        const rearms = result.commands.some((c) => REARMING.has(c.kind));
+        const rearms = result.commands.some((c) => REARMING.has(c.kind)) && result.commands.at(-1)?.kind !== COMMAND.DIE;
         const walks = result.commands.some((c) => WALKS.has(c.kind));
         const leaves = shown;
         const sent = run(result.commands, now);
@@ -2283,7 +2364,9 @@
      * @param {string} kind
      */
     function runCommand(kind) {
-        if (draft) inTurn(kind, () => edit(kind));
+        if (!draft) return;
+        if (kind === COMMAND.DELETE && picked.size) deletePicked();
+        else inTurn(kind, () => edit(kind));
     }
 
     /** @param {string} kind */
@@ -2773,6 +2856,12 @@
         const play = /** @type {BoardPlayState} */ (get(quizPlayStore));
         const rolled = /** @type {number[]} */ (play.rolled);
         return sendPlay(rolled, play.steps, play.free ? play.board : null);
+    }
+
+    /** The play finished on the board, recorded before the next roll, which goes on inserting where it was. */
+    function validateBeforeRoll() {
+        const { inserting } = keyContext;
+        if (validatePlay() && inserting) inTurn(COMMAND.DIE, () => edit(COMMAND.INSERT_BEFORE));
     }
 
     /**
@@ -3265,7 +3354,13 @@
                         staleFrom={assistShown ? staleFrom : null}
                         cursor={annotated?.cursor ?? 0}
                         players={[playerName(0), playerName(1)]}
-                        onSelect={selectAction}
+                        {picked}
+                        onSelect={(/** @type {number} */ index, /** @type {boolean | undefined} */ slot) => {
+                            unpick();
+                            if (slot) panelEl?.focus({ preventScroll: true });
+                            else selectAction(index);
+                        }}
+                        onPick={pickAction}
                         onHole={selectHole}
                         onMenu={openTranscriptMenu}
                         onEditMove={commitNotation}
