@@ -1,10 +1,11 @@
 <script>
     // The diagram that shows which corner of the board to click next: the opening position seen from
-    // the bottom player's side, its rim, the corners done and the one expected. Player 1's checker is
-    // drawn half dark, half light: its colour is what the video tells.
+    // the bottom player's side, its rim, and the marks (CalibrationMarks.svelte). The checkers are all
+    // alike: whose are which is what the video tells.
     import { OPENING } from '../services/videoCalibration.js';
     import { SCHEMA } from '../services/calibrationSchema.js';
-    import { TABLE_CORNERS, FIELD_WIDTH, FIELD_HEIGHT, checkerCenter, pointZone } from '../vision/geometry/index.js';
+    import { TABLE_CORNERS, FIELD_WIDTH, checkerCenter, pointZone } from '../vision/geometry/index.js';
+    import CalibrationMarks from './CalibrationMarks.svelte';
 
     /** @type {{ done: number, homeRight: boolean, scale?: number, refused?: boolean }} */
     let { done, homeRight, scale = 1, refused = false } = $props();
@@ -15,7 +16,6 @@
     const POINT = 48;
     /** Checkers overlap, so that the points stay short. */
     const STACK = 0.75;
-    const EXAMPLE = '6:4';
 
     const x = (/** @type {number} */ u) => FIELD.x + UNIT * (homeRight ? FIELD_WIDTH - u : u);
     const y = (/** @type {number} */ v) => FIELD.y + (v === 0 ? FIELD.h : 0);
@@ -31,23 +31,12 @@
             const zone = pointZone(Number(n));
             return Array.from({ length: count }, (_, k) => {
                 const deep = Math.abs(checkerCenter(zone, 0)[1] - zone.base[1]) + k * STACK;
-                return { id: `${n}:${k}`, cx: x(zone.base[0]), cy: y(zone.base[1]) - zone.dir[1] * deep * UNIT };
+                return { id: `${n}:${k}`, top: k === count - 1, cx: x(zone.base[0]), cy: y(zone.base[1]) - zone.dir[1] * deep * UNIT };
             });
         })
     );
-    const corners = $derived(
-        TABLE_CORNERS.map((n, i) => {
-            const { rect } = pointZone(n);
-            const near = n <= 12;
-            // Walking round, the first corner of a table has it ahead, the second behind.
-            const u = near === (i % 2 === 1) ? rect.x1 : rect.x0;
-            const bar = u > 0 && u < FIELD_WIDTH;
-            const aside = !bar ? 0 : u < FIELD_WIDTH / 2 === homeRight ? 4 : -4;
-            return { n, x: x(u), y: y(near ? 0 : FIELD_HEIGHT), lx: x(u) + aside, ly: near ? SCHEMA.h - 9 : 9 };
-        })
-    );
-    const next = $derived(corners[done]);
-    const example = $derived(checkers.find((c) => c.id === EXAMPLE));
+    /** The top checker of each point. */
+    const tops = $derived(checkers.filter((c) => c.top).map((c) => ({ x: c.cx, y: c.cy })));
     const R = UNIT / 2 - 0.4;
 </script>
 
@@ -58,42 +47,17 @@
     height={SCHEMA.h * scale}
     aria-hidden="true"
     data-testid="calibration-schema"
-    data-next={next?.n ?? ''}
+    data-next={TABLE_CORNERS[done] ?? ''}
     data-home={homeRight ? 'right' : 'left'}
 >
     <rect class="rim" x={FIELD.x - RIM} y={FIELD.y - RIM} width={FIELD.w + 2 * RIM} height={FIELD.h + 2 * RIM} rx="3" />
     <rect class="table" x={FIELD.x} y={FIELD.y} width={(FIELD_WIDTH - 1) * UNIT * 0.5} height={FIELD.h} />
     <rect class="table" x={FIELD.x + ((FIELD_WIDTH + 1) * UNIT) / 2} y={FIELD.y} width={(FIELD_WIDTH - 1) * UNIT * 0.5} height={FIELD.h} />
     {#each points as p (p.n)}<polygon class="point" class:odd={p.n % 2 === 1} points={p.d} />{/each}
-    <g class="checkers" class:faded={!next}>
+    <g class="checkers">
         {#each checkers as c (c.id)}<circle cx={c.cx} cy={c.cy} r={R} />{/each}
     </g>
-    {#if done > 1}
-        <polyline
-            class="path"
-            class:refused
-            points={corners
-                .slice(0, done)
-                .map((c) => `${c.x},${c.y}`)
-                .join(' ')}
-        />
-    {/if}
-    {#each corners as c, i (c.n)}
-        {#if i < done}<circle class="clicked" data-testid="calibration-schema-done" cx={c.x} cy={c.y} r="3" />{/if}
-        {#if i !== done}<text class="number" class:clicked-number={i < done} x={c.lx} y={c.ly}>{c.n}</text>{/if}
-    {/each}
-    {#if next}
-        <circle class="ring" cx={next.x} cy={next.y} r="6" />
-        <circle class="spot" cx={next.x} cy={next.y} r="1.6" />
-        <circle class="badge" cx={next.lx} cy={next.ly} r="8.5" />
-        <text class="badge-number" x={next.lx} y={next.ly}>{next.n}</text>
-    {:else if example && !refused}
-        <g data-testid="calibration-schema-checker" transform="translate({example.cx} {example.cy})">
-            <circle class="half-light" r="7" />
-            <path class="half-dark" d="M0,-7 A7,7 0 0 0 0,7 Z" />
-            <circle class="ring" r="9" />
-        </g>
-    {/if}
+    <CalibrationMarks box={FIELD} {homeRight} {done} {refused} checkers={tops} radius={R} />
 </svg>
 
 <style>
@@ -121,50 +85,5 @@
         fill: var(--color-text-muted);
         stroke: var(--color-surface);
         stroke-width: 0.8;
-    }
-    .faded {
-        opacity: 0.4;
-    }
-    .path {
-        fill: none;
-        stroke: var(--color-success);
-        stroke-width: 2;
-    }
-    .path.refused {
-        stroke: var(--color-danger);
-    }
-    .clicked {
-        fill: var(--color-success);
-        stroke: var(--color-surface);
-    }
-    .ring {
-        fill: none;
-        stroke: var(--color-primary);
-        stroke-width: 2.5;
-    }
-    .spot,
-    .badge {
-        fill: var(--color-primary);
-    }
-    .number,
-    .badge-number {
-        font-size: var(--font-size-small);
-        text-anchor: middle;
-        dominant-baseline: central;
-        fill: var(--color-text-muted);
-    }
-    .clicked-number {
-        fill: var(--color-success);
-    }
-    .badge-number {
-        fill: var(--color-on-primary);
-        font-weight: 700;
-    }
-    .half-light {
-        fill: var(--color-surface);
-        stroke: var(--color-text);
-    }
-    .half-dark {
-        fill: var(--color-text);
     }
 </style>

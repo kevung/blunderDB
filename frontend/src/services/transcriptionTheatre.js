@@ -27,6 +27,17 @@ export const theatreRotateStore = writable(null);
 /** @type {import('svelte/store').Writable<(() => void) | null>} Le retour à la fin du document que tient le panneau, offert à l'indicateur du théâtre. */
 export const theatreEndStore = writable(null);
 
+/**
+ * @typedef {{ x: number, y: number, w: number, h: number }} WindowRect en pixels de la fenêtre
+ * @typedef {{ done: number, homeRight: boolean, refused: boolean, pane: WindowRect, pointer: { x: number, y: number } | null, loupe: WindowRect | null, bar: WindowRect | null }} CalibrationGuide
+ */
+
+/**
+ * @type {import('svelte/store').Writable<CalibrationGuide | null>} La calibration en cours dans le
+ * théâtre, que le mini-plateau montre alors à la place de la position ; null hors d'elle.
+ */
+export const calibrationGuideStore = writable(null);
+
 const mode = createFullscreenMode(theatreAvailableStore);
 
 /** Le théâtre est-il ouvert ? */

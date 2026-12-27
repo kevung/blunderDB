@@ -70,3 +70,26 @@ export function placeSchema(pane, size, pointer, loupe, inset, current = null) {
     const possible = spots.filter(free);
     return (possible.length ? possible : spots).reduce((best, s) => (away(s) > away(best) ? s : best));
 }
+
+/** Where each corner is likely to be in the pane, the bottom player bearing off on the right: a board takes most of the picture. */
+const LIKELY = [0.85, 0.5, 0.5, 0.15, 0.15, 0.5, 0.5, 0.85];
+
+/**
+ * Where the theatre's board goes while it shows the clicks: where it stands, unless that hides the
+ * pointer, the loupe, the bar or the corner expected; then as the diagram.
+ * @param {Rect} pane
+ * @param {Rect} home where it stands
+ * @param {{ done: number, homeRight: boolean, pointer: Spot | null, loupe: Rect | null, bar: Rect | null }} guide in the units of `pane`
+ * @param {Spot | null} [current] the place it had to take, if any
+ * @returns {Spot | null} null to stay where it stands
+ */
+export function placeAside(pane, home, { done, homeRight, pointer, loupe, bar }, current = null) {
+    const inset = 36;
+    const u = LIKELY[done];
+    const corner = u === undefined ? null : { x: pane.x + pane.w * (homeRight ? u : 1 - u), y: pane.y + pane.h * (done < 4 ? 0.85 : 0.15) };
+    if ([pointer, corner].every((p) => !p || distance(home, p) >= REACH) && [loupe, bar].every((r) => !r || !overlap(home, r))) return null;
+    const inPane = (/** @type {Spot} */ s) => ({ x: s.x - pane.x, y: s.y - pane.y });
+    const from = pointer ?? corner;
+    const at = placeSchema(pane, home, from && inPane(from), loupe && { ...loupe, ...inPane(loupe) }, { top: inset, bottom: inset }, current && inPane(current));
+    return { x: at.x + pane.x, y: at.y + pane.y };
+}

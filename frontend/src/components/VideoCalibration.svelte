@@ -4,14 +4,19 @@
     // ghost checkers drawn from the resulting homographies to judge the fit, calibrations named and kept
     // per draft. A corner the camera cut is clicked beyond the picture's edge, which is drawn back
     // meanwhile. A diagram shows the corner expected; the clicks are numbered and joined on the picture,
-    // and a refused set of corners stays to be taken back. It lays itself over the <video> element it is given; it reads no pixel except
-    // to magnify the picture under the pointer. `viewLost` is the vision core's verdict.
+    // and a refused set of corners stays to be taken back. In the theatre the mini board shows all that in
+    // the diagram's stead. The checker's colour is read at once, to be judged with the ghosts. It lays
+    // itself over the <video> element it is given; it reads no pixel except to magnify the picture
+    // under the pointer. `viewLost` is the vision core's verdict.
     import { onMount, untrack } from 'svelte';
     import { t } from '../i18n';
     import { TABLE_CORNERS, bandAt, invertHomography } from '../vision/geometry/index.js';
     import CalibrationSchema from './CalibrationSchema.svelte';
     import { SCHEMA, clickedHomeOnRight, placeSchema, schemaScale } from '../services/calibrationSchema.js';
     import { closeOnEscape } from '../services/escapeService.js';
+    import { readCheckerColor } from '../services/checkerColor.js';
+    import { calibrationGuideStore, theatreStore } from '../services/transcriptionTheatre.js';
+    import { logger } from '../utils/logger.js';
     import { boardOrientationStore } from '../stores/boardOrientationStore.js';
     import {
         loadCalibrations,
@@ -32,13 +37,14 @@
      *   calibrationKey: string | number | null,
      *   video: HTMLVideoElement | null,
      *   rotation?: number,
+     *   player?: string,
      *   viewLost?: boolean,
      *   onseek?: (ms: number) => void,
      *   oncapture?: (on: boolean) => void,
      *   oncalibration?: (c: (import('../services/videoCalibration.js').Calibration & { imageToModel: number[] }) | null) => void
      * }}
      */
-    let { calibrationKey, video, rotation = 0, viewLost = false, onseek = undefined, oncapture = undefined, oncalibration = undefined } = $props();
+    let { calibrationKey, video, rotation = 0, player = '', viewLost = false, onseek = undefined, oncapture = undefined, oncalibration = undefined } = $props();
 
     const FAILURES = { corners: 'video.calibFailed', checker: 'video.calibNoChecker', moved: 'video.calibMoved' };
     const LOUPE = 120;
@@ -84,6 +90,10 @@
     let schemaAt = $state(null);
     /** @type {HTMLDivElement | null} */
     let box = $state(null);
+    /** @type {HTMLDivElement | null} */
+    let root = $state(null);
+    /** @type {HTMLDivElement | null} */
+    let toolbar = $state(null);
     /** @type {HTMLCanvasElement | null} */
     let canvas = $state(null);
     let size = $state({ w: 0, h: 0 });
@@ -312,6 +322,28 @@
         judging = true;
     }
 
+    // Read whenever the ghosts are up: both are what a calibration is judged on.
+    /** What the colour was read from: a renamed calibration keeps it. */
+    const asked = $derived(ghosts && !capture && active?.corners && active.player1 ? JSON.stringify([active.corners, active.player1]) : null);
+    let color = $state(/** @type {{ of: string, seen: 'light' | 'dark' | null } | null} */ (null));
+    $effect(() => {
+        const of = asked;
+        const src = video?.currentSrc;
+        if (!of || !src || untrack(() => color?.of) === of) return;
+        const [corners, player1] = JSON.parse(of);
+        const control = new AbortController();
+        readCheckerColor({ src, corners, player1, signal: control.signal }).then(
+            (seen) => {
+                if (!control.signal.aborted) color = { of, seen };
+            },
+            (error) => {
+                if (!control.signal.aborted) logger.error('reading the colour of the calibration checker:', error);
+            }
+        );
+        return () => control.abort();
+    });
+    const judged = $derived(asked !== null && color?.of === asked ? color : null);
+
     // The loupe shows the picture as the screen shows it, so it is turned with the video.
     function drawLoupe() {
         const ctx = canvas?.getContext?.('2d');
@@ -386,10 +418,34 @@
         const k = schemaScale(pane.w, pane.h);
         return { k, w: SCHEMA.w * k + 2, h: SCHEMA.h * k + 2 };
     });
+    const loupeRect = $derived.by(() => (pointer ? { x: loupeLeft ? 8 : pane.w - 8 - LOUPE_BOX, y: 36, w: LOUPE_BOX, h: LOUPE_BOX } : null));
+    const homeShown = $derived(known ?? homeRight);
+
+    // In the theatre the clicks are shown on its mini board, laid out in a layer of its own: it is told
+    // where things are in the window.
+    const guiding = $derived(capture !== null && $theatreStore);
+    $effect(() => {
+        if (guiding) return () => calibrationGuideStore.set(null);
+    });
+    $effect(() => {
+        if (!guiding || !capture || !root) return;
+        const guide = { done: capture.length, homeRight: homeShown, refused };
+        const r = root.getBoundingClientRect();
+        const k = r.width / (root.offsetWidth || r.width) || 1;
+        const b = toolbar?.getBoundingClientRect();
+        calibrationGuideStore.set({
+            ...guide,
+            pane: { x: r.left, y: r.top, w: r.width, h: r.height },
+            pointer: pointer && { x: r.left + pointer.x * k, y: r.top + pointer.y * k },
+            loupe: loupeRect && { x: r.left + loupeRect.x * k, y: r.top + loupeRect.y * k, w: loupeRect.w * k, h: loupeRect.h * k },
+            bar: b ? { x: b.left, y: b.top, w: b.width, h: b.height } : null
+        });
+    });
+
     $effect(() => {
         if (!capture) return;
         const at = pointer;
-        const loupe = at && { x: loupeLeft ? 8 : pane.w - 8 - LOUPE_BOX, y: 36, w: LOUPE_BOX, h: LOUPE_BOX };
+        const loupe = loupeRect;
         const bar = { top: 36, bottom: 36 };
         const place = placeSchema(
             pane,
@@ -423,7 +479,7 @@
     const walk = $derived((marks.length === TABLE_CORNERS.length ? [...marks, marks[0]] : marks).map((m) => `${m.x.toFixed(1)},${m.y.toFixed(1)}`).join(' '));
 </script>
 
-<div class="calib" data-testid="video-calibration" data-state={capturing ? 'capturing' : active ? 'ready' : 'none'}>
+<div class="calib" bind:this={root} data-testid="video-calibration" data-state={capturing ? 'capturing' : active ? 'ready' : 'none'}>
     <div class="calib-box" class:turned={rotation !== 0} class:sideways style:--turn="{rotation}deg" bind:this={box}>
         <div class="calib-picture" style:left="{pic.x}px" style:top="{pic.y}px" style:width="{pic.w}px" style:height="{pic.h}px">
             {#if pic.w > 0}
@@ -469,14 +525,14 @@
         </div>
     {/if}
 
-    {#if capture && schemaAt}
+    {#if capture && schemaAt && !guiding}
         <div class="schema-place" class:under style:left="{schemaAt.x}px" style:top="{schemaAt.y}px">
-            <CalibrationSchema done={capture.length} homeRight={known ?? homeRight} {refused} scale={schemaSize.k} />
+            <CalibrationSchema done={capture.length} homeRight={homeShown} {refused} scale={schemaSize.k} />
         </div>
     {/if}
 
     <!-- The bar keeps to the side of the board where no corner is awaited: the near ones come first. -->
-    <div class="calib-bar {capturing ? 'capture' : `r${rotation}`}" class:low={(capture?.length ?? 0) >= 4} role="toolbar" aria-label={$t('video.calibration')}>
+    <div class="calib-bar {capturing ? 'capture' : `r${rotation}`}" class:low={(capture?.length ?? 0) >= 4} bind:this={toolbar} role="toolbar" aria-label={$t('video.calibration')}>
         {#if failed}<span class="calib-lost" data-testid="calibration-failed" role="status">{$t(FAILURES[failed])}</span>{/if}
         {#if overlayTooSmall}<span class="calib-lost" data-testid="overlay-too-small" role="status">{$t('video.calibOverlayTooSmall')}</span>{/if}
         {#if tracing}
@@ -489,7 +545,9 @@
                 {:else}
                     {waiting ? '⏳ ' : ''}{capture.length + 1}/{TABLE_CORNERS.length + 1} · {capture.length < TABLE_CORNERS.length
                         ? $t('video.calibCorner', { point: TABLE_CORNERS[capture.length] })
-                        : $t('video.calibChecker')}
+                        : player
+                          ? $t('video.calibCheckerOf', { player })
+                          : $t('video.calibChecker')}
                 {/if}
             </span>
             {#if choosing && clock.end > 0}
@@ -536,6 +594,14 @@
         {:else}
             {#if viewLost && active}
                 <span class="calib-lost" data-testid="calibration-lost" role="status">{$t('video.viewLost')}</span>
+            {/if}
+            {#if judged?.seen}
+                {@const label = $t(judged.seen === 'light' ? 'video.calibLight' : 'video.calibDark')}
+                <span class="calib-step color" data-testid="calibration-color" data-color={judged.seen} role="status" title={label}>
+                    <span class="disc {judged.seen}" role="img" aria-label={label}></span>{player || $t('transcription.player1')}
+                </span>
+            {:else if judged}
+                <span class="calib-lost" data-testid="calibration-color" data-color="none" role="status">{$t('transcription.assist.move.problem.color')}</span>
             {/if}
             {#if set.items.length > 0}
                 <select class="calib-select" data-testid="calibration-select" aria-label={$t('video.calibration')} value={set.active} onchange={(e) => select(e.currentTarget.value)}>
@@ -781,6 +847,21 @@
         border-radius: 3px;
         background: rgb(0 0 0 / 0.6);
         color: white;
+    }
+    .color {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .disc {
+        width: 0.9em;
+        height: 0.9em;
+        border: 1px solid white;
+        border-radius: 50%;
+        background: black;
+    }
+    .disc.light {
+        background: white;
     }
     .calib-lost {
         background: rgb(200 60 0 / 0.9);
