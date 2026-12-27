@@ -65,6 +65,9 @@ const (
 	// steps back to the previous one, loaded for correction (ADR-0050). Later
 	// Actions keep their side: one local double turn (ADR-0045 rule 4).
 	GestureDelete GestureKind = "delete"
+	// GestureDeleteMany removes the Actions Gesture.Slots names, in one step to
+	// undo, and steps back to the decision before the first of them.
+	GestureDeleteMany GestureKind = "delete_many"
 	// GestureFlipSide gives the Action under the Cursor to the other camp.
 	GestureFlipSide GestureKind = "flip_side"
 	// GestureFlipOnward gives the Action under the Cursor and every one after it, to
@@ -197,6 +200,8 @@ type Gesture struct {
 	// To ends the range of GestureAssistWithdraw ([At, To)) and of
 	// GestureAssistAccept ([0, To)).
 	To int
+	// Slots are the indices of the Actions GestureDeleteMany removes, in any order.
+	Slots []int
 }
 
 var (
@@ -429,6 +434,9 @@ func apply(doc Document, g Gesture) (Document, error) {
 
 	case GestureDelete:
 		return deleteDecision(doc, out)
+
+	case GestureDeleteMany:
+		return deleteMany(doc, out, g)
 
 	case GestureFlipSide:
 		return flipSide(doc, out)
@@ -874,19 +882,68 @@ func deleteDecision(doc, out Document) (Document, error) {
 	if out.Cursor < 0 {
 		return doc, ErrNoAction
 	}
-	at := out.Cursor
-	// A game's first Action that carried its declared score hands it to the Action
-	// after it, which now opens the game: deleting a play is not undeclaring a score.
-	if gone := out.Actions[at]; gone.Score != nil && at+1 < len(out.Actions) && out.Actions[at+1].Score == nil {
-		if ann := Replay(out, 0); ann.Actions[at+1].GameIndex == ann.Actions[at].GameIndex {
-			out.Actions[at+1].Score = gone.Score
+	removeActions(&out, map[int]bool{out.Cursor: true})
+	return out, nil
+}
+
+// deleteMany is GestureDeleteMany. A correction being typed on an Action that stays is
+// written first, as walking away from it does.
+func deleteMany(doc, out Document, g Gesture) (Document, error) {
+	if len(g.Slots) == 0 {
+		return doc, badGesture("no action to delete")
+	}
+	gone := make(map[int]bool, len(g.Slots))
+	for _, at := range g.Slots {
+		if at < 0 || at >= len(out.Actions) {
+			return doc, badGesture("no action %d in a document of %d actions", at, len(out.Actions))
+		}
+		gone[at] = true
+	}
+	if e := out.Entry; e != nil && !gone[e.At] {
+		out = commitCorrection(out)
+	}
+	removeActions(&out, gone)
+	return out, nil
+}
+
+// removeActions takes the Actions of gone out of the document and steps back to the
+// decision before the first of them. A score declared on a game's first Action goes to
+// the first one left of that game, which now opens it: deleting a play is not
+// undeclaring a score.
+func removeActions(doc *Document, gone map[int]bool) {
+	first, declared := len(doc.Actions), false
+	for at := range gone {
+		first = min(first, at)
+		declared = declared || doc.Actions[at].Score != nil
+	}
+	if declared {
+		var score *[2]int
+		game := -1
+		for i, info := range Replay(*doc, 0).Actions {
+			if info.GameIndex != game {
+				score, game = nil, info.GameIndex
+			}
+			switch a := &doc.Actions[i]; {
+			case gone[i] && a.Score != nil:
+				score = a.Score
+			case !gone[i] && score != nil:
+				if a.Score == nil {
+					a.Score = score
+				}
+				score = nil
+			}
 		}
 	}
-	out.Actions = append(out.Actions[:at], out.Actions[at+1:]...)
-	out.Touched, out.HasTouched = at, true
-	out.Entry, out.pendingBoard = nil, nil
-	stepBack(&out)
-	return out, nil
+	kept := make([]Action, 0, len(doc.Actions)-len(gone))
+	for i, a := range doc.Actions {
+		if !gone[i] {
+			kept = append(kept, a)
+		}
+	}
+	doc.Actions = kept
+	doc.Touched, doc.HasTouched = first, true
+	doc.Cursor, doc.Entry, doc.pendingBoard = first, nil, nil
+	stepBack(doc)
 }
 
 // stepBack puts the Cursor on the decision before the deleted one and loads it for
@@ -954,6 +1011,32 @@ func holeBefore(doc Document, at int) bool {
 	}
 	prev, a := doc.Actions[at-1], doc.Actions[at]
 	return bearsTurn(prev.Kind) && bearsTurn(a.Kind) && prev.Side == a.Side
+}
+
+// turnMissing reports whether an Action lacks in front of the one at `at`: the turn of a
+// double turn, the answer to a double or the double of an answer, the roll of a doubler
+// whose cube was taken, or the rest of a game the next one follows unfinished. Only the
+// drawing of an insertion reads it: the slot is open either way. The caller rules out
+// the slot between two games ([slotOpensGame]).
+func turnMissing(doc Document, at int) bool {
+	if at <= 0 || at >= len(doc.Actions) {
+		return false
+	}
+	prev, a := doc.Actions[at-1], doc.Actions[at]
+	answers := a.Kind == KindTake || a.Kind == KindPass
+	switch {
+	case a.Score != nil:
+		return true
+	case prev.Kind == KindDouble:
+		return !answers
+	case a.Kind == KindResign || a.Kind == KindForfeit:
+		return false
+	case answers:
+		return true
+	case prev.Kind == KindTake:
+		return a.Side == prev.Side
+	}
+	return holeBefore(doc, at)
 }
 
 // onHole reports whether the Cursor stands on the hole in front of the Action it

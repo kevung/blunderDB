@@ -1472,6 +1472,7 @@
         "insertBefore": "Insertar antes",
         "insertAfter": "Insertar después",
         "delete": "Eliminar",
+        "deleteMany": "Eliminar {n} decisiones",
         "flipSide": "Cambiar de bando",
         "flipOnward": "Cambiar de bando hasta el final de la partida",
         "undo": "Deshacer",

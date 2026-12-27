@@ -842,13 +842,15 @@ premier coup à l'autre joueur sans changer de jet, c'est *s* : l'ordre des dés
 suit le camp, et un premier coup joué par le camp que cet ordre ne désigne pas
 est marqué « dés incohérents ». La suite de la partie garde ses camps.
 
-Une **insertion au milieu du document continue d'insérer** : la validation
-ouvre une cellule vide à la suite, et l'action suivante s'insère à son tour au
-lieu d'écraser celle d'après. C'est ce qui permet de rattraper toute la fin
-d'une partie — une passe qui aurait dû être une prise — sans perdre ce qui a
-déjà été tapé de la partie suivante. La fin de la partie, ou un déplacement du
-curseur, met fin à l'insertion : le curseur se pose alors sur le premier coup
-de la partie suivante.
+Une **insertion au milieu du document continue d'insérer** : après la
+validation, l'action suivante s'insère à son tour au lieu d'écraser celle
+d'après. C'est ce qui permet de rattraper toute la fin d'une partie — une passe
+qui aurait dû être une prise — sans perdre ce qui a déjà été tapé de la partie
+suivante. L'emplacement ouvert est une cellule vide s'il manque un tour à cet
+endroit, un simple trait entre les deux décisions sinon ; la cellule apparaît au
+premier dé tapé. Un déplacement du curseur met fin à l'insertion ; la fin de la
+partie aussi, et le curseur se pose alors sur le premier coup de la partie
+suivante.
 
 **Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la
 précédente, prête à être corrigée : sur une cellule écrite, l'action disparaît ;
@@ -856,6 +858,11 @@ sur une insertion ouverte, c'est la saisie qui est abandonnée. Un jet tapé en
 bout de document est effacé, et le curseur reste là : un second *Suppr* recule. Suppr pressée à répétition remonte ainsi le transcript en
 effaçant. Les actions suivantes gardent leur camp, et le double trait qu'une
 suppression laisse est marqué sans que le curseur y soit ramené.
+
+**Plusieurs décisions à la fois** : *MAJ*-clic sélectionne du curseur à la
+cellule cliquée, *CTRL*-clic ajoute ou retire une cellule. *Suppr*, *x*, ou
+« Supprimer N décisions » au clic droit dans la sélection les retire toutes ;
+un seul *CTRL-Z* les rend. Un clic simple ou *Esc* lève la sélection.
 
 Un clic droit sur une cellule ouvre les corrections de cette action — insérer
 avant, insérer après, supprimer, changer de camp — et amène le curseur dessus au

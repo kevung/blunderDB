@@ -193,6 +193,9 @@ type EntryInfo struct {
 	// it overwrites the Action there (a correction in place) or inserts.
 	At        int  `json:"at"`
 	Replacing bool `json:"replacing"`
+	// TurnMissing says the insertion stands where an Action lacks between two others; an
+	// insertion without it, in the middle of the document, breaks no alternation.
+	TurnMissing bool `json:"turn_missing,omitempty"`
 
 	Side     int    `json:"side"`
 	Dice     [2]int `json:"dice"`
@@ -342,6 +345,7 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 			Kind:       KindChecker,
 			GameStart:  slotOpensGame(out, e.At, e.Mode == EntryReplace),
 		}
+		out.Entry.TurnMissing = e.Mode == EntryNew && !out.Entry.GameStart && turnMissing(doc, e.At)
 		if e.Assist != nil {
 			as := *e.Assist
 			out.Entry.Assist = &as

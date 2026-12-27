@@ -58,6 +58,9 @@
             at,
             gameIndex,
             replacing,
+            // In the middle of an unbroken alternation an empty slot takes no row: a line
+            // between its two neighbours is enough, until something is typed there.
+            line: !replacing && !typed && at < infos.length && !e.turn_missing,
             cell: { kind: 'pending', index: at, entry: e, side: e.side ?? 0, replacing }
         };
     }
@@ -105,13 +108,18 @@
 
             for (const info of infos) {
                 if (info.game_index !== gameIndex) continue;
-                const filling = pending && !pending.replacing && pending.gameIndex === gameIndex && pending.at === info.index;
+                const here = pending && pending.gameIndex === gameIndex && pending.at === info.index;
+                if (here && pending.line) {
+                    place({ kind: 'action', index: info.index, info, insertion: true }, info.side);
+                    continue;
+                }
+                const filling = here && !pending.replacing;
                 // A double turn's missing turn is a cell of its own (ADR-0054),
                 // unless the insertion being typed fills it.
                 if (!filling && hasFlaw(info, 'double_turn')) {
                     place({ kind: 'hole', index: info.index, side: info.side === 1 ? 0 : 1 }, info.side === 1 ? 0 : 1);
                 }
-                if (pending && pending.gameIndex === gameIndex && pending.at === info.index) {
+                if (here) {
                     place(pending.cell, pending.cell.side);
                     // Une correction tient la place de l'Action, jamais à côté.
                     if (pending.replacing) continue;
@@ -166,8 +174,15 @@
         cursor = null,
         /** `[player 1, player 2]`; the header's names are used when absent. */
         players = null,
-        /** Told when a cell is clicked: `(index) => void`. */
+        /**
+         * Told when a cell is clicked: `(index) => void`; `(index, true)` when the cell is an
+         * insertion open in front of the Action `index`, and not that Action.
+         */
         onSelect = null,
+        /** The Actions selected together, as indices. */
+        picked = null,
+        /** `(index, range) => void` on Shift+click (`range`) and Ctrl+click of an Action's cell. */
+        onPick = null,
         /**
          * Told when the hole of a double turn is clicked: `(index) => void`,
          * `index` being the Action the hole stands before (ADR-0054).
@@ -175,7 +190,7 @@
         onHole = null,
         /**
          * Told when a cell is right-clicked: `(index, {x, y}) => void`, client
-         * pixels. The native menu is suppressed on cells only.
+         * pixels; a third argument `true` as for `onSelect`. The native menu is suppressed on cells only.
          */
         onMenu = null,
         /**
@@ -210,12 +225,13 @@
     // that every cell would be empty.
     let timed = $derived(!!header.video_source || (annotated?.actions ?? []).some((/** @type {any} */ a) => a?.tick_ms != null || a?.roll_tick_ms != null));
 
-    // Index de la cellule provisoire dessinée, ou −1 ; elle porte seule le cadre du Cursor.
+    // Index de la saisie dessinée (cellule provisoire ou trait d'insertion), ou −1 ; elle porte
+    // seule le Cursor, jamais l'Action qui la suit.
     let pendingIndex = $derived.by(() => {
         for (const group of layout) {
             for (const row of group.rows) {
                 for (const c of [row.left, row.right]) {
-                    if (c?.kind === 'pending') return c.index;
+                    if (c?.kind === 'pending' || c?.insertion) return c.index;
                 }
             }
         }
@@ -324,6 +340,16 @@
         return game?.declared === true && !!d && !!s && (d[0] !== s[0] || d[1] !== s[1]);
     }
 
+    /** An insertion being typed in front of an Action: its index names that Action, not itself. @param {any} c */
+    const isSlot = (c) => c.kind === 'pending' && !c.replacing;
+
+    /** @param {MouseEvent} event @param {any} c */
+    function clickCell(event, c) {
+        if (isSlot(c)) onSelect?.(c.index, true);
+        else if (onPick && (event.shiftKey || event.ctrlKey || event.metaKey)) onPick(c.index, event.shiftKey);
+        else onSelect?.(c.index);
+    }
+
     /** @param {any} c */
     function startEdit(c) {
         if (!typable(c)) return;
@@ -339,7 +365,7 @@
             for (const row of group.rows) {
                 for (const c of [row.left, row.right]) {
                     if (c?.kind === 'pending') return startEdit(c);
-                    if (c?.kind === 'action' && c.index === at) held = c;
+                    if (c?.kind === 'action' && c.index === at && !c.insertion) held = c;
                 }
             }
         }
@@ -405,7 +431,7 @@
     $effect(() => {
         void at;
         void layout;
-        const cell = scroller?.querySelector('.cell.cursor');
+        const cell = scroller?.querySelector('.cell.cursor, .insertion-line');
         if (typeof cell?.scrollIntoView === 'function') cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
 
@@ -530,7 +556,7 @@
     }
 </script>
 
-<div class="transcript-view" role="group" aria-label={$t('transcript.title')}>
+<div class="transcript-view" class:picking={!!picked?.size} role="group" aria-label={$t('transcript.title')}>
     <div class="scroller" bind:this={scroller}>
         {#if !layout.length}
             <p class="empty">{$t('transcript.empty')}</p>
@@ -599,9 +625,9 @@
                                 {#each group.rows as row, i (i)}
                                     <tr>
                                         <td class="num">{row.numbered ? i + 1 : ''}</td>
-                                        <td class="side">{@render cellBlock(row.left)}</td>
+                                        <td class="side">{@render insertionLine(row.left, false)}{@render cellBlock(row.left)}</td>
                                         {#if timed}{@render durationBlock(row.left)}{/if}
-                                        <td class="side">{@render cellBlock(row.right)}</td>
+                                        <td class="side">{@render insertionLine(row.right, !!row.left)}{@render cellBlock(row.right)}</td>
                                         {#if timed}{@render durationBlock(row.right)}{/if}
                                     </tr>
                                 {/each}
@@ -630,7 +656,7 @@
         class="time"
         class:selectable={!!(info && onSelect)}
         data-duration={info ? c.index : undefined}
-        onclick={info && onSelect ? () => onSelect(c.index) : undefined}
+        onclick={info && onSelect ? (event) => clickCell(event, c) : undefined}
         title={spent || cube
             ? [spent ? $t(estimated ? 'transcript.durationEstimated' : 'transcript.durationDecision', { time: spent }) : '', cube ? $t('transcript.durationCube', { time: cube }) : '']
                   .filter(Boolean)
@@ -639,6 +665,11 @@
     >
         {spent}{#if cube}<span class="cube-time">{spent ? ' · ' : ''}{cube}</span>{/if}
     </td>
+{/snippet}
+
+<!-- The Cursor between two decisions: above the one that opens a row, beside the one that joins it. -->
+{#snippet insertionLine(/** @type {any} */ c, /** @type {boolean} */ beside)}
+    {#if c?.insertion}<span class="insertion-line" class:beside data-insertion={c.index} aria-current="true"></span>{/if}
 {/snippet}
 
 <!--
@@ -691,12 +722,18 @@
                 data-follows={follows ? 'true' : undefined}
                 data-stale={stale ? 'true' : undefined}
                 title={cellTitle(flaws, times, assist, (c.info ?? annotated?.actions?.[c.index])?.notation, follows)}
-                onclick={() => onSelect(c.index)}
-                ondblclick={() => startEdit(c)}
+                class:picked={!isSlot(c) && picked?.has(c.index)}
+                aria-pressed={!isSlot(c) && picked?.has(c.index) ? 'true' : undefined}
+                onclick={(event) => clickCell(event, c)}
+                ondblclick={(event) => {
+                    if (!event.shiftKey && !event.ctrlKey && !event.metaKey) startEdit(c);
+                }}
                 oncontextmenu={(event) => {
                     if (!onMenu) return;
                     event.preventDefault();
-                    onMenu(c.index, { x: event.clientX, y: event.clientY });
+                    const at = { x: event.clientX, y: event.clientY };
+                    if (isSlot(c)) onMenu(c.index, at, true);
+                    else onMenu(c.index, at);
                 }}
             >
                 {cellText(c)}{#if times}<span class="tick-mark" aria-hidden="true">•</span>{/if}{#if flaws.length}<span class="flaw-mark" aria-hidden="true">⚠</span>{/if}{#if assist}<span
@@ -843,6 +880,7 @@
     }
 
     .turns td {
+        position: relative;
         padding: 0 var(--space-1);
         vertical-align: top;
     }
@@ -918,6 +956,16 @@
         color: inherit;
     }
 
+    button.cell.picked:not(.chosen) {
+        background: var(--color-selection);
+    }
+
+    /* A solid cell is one of the selection: the Cursor's, left out of it, keeps its frame only. */
+    .picking button.cell.chosen:not(.picked) {
+        background: none;
+        color: var(--color-text);
+    }
+
     /* Saisie en cours : pointillés, rien n'est encore écrit. */
     .cell.pending {
         border-style: dashed;
@@ -977,6 +1025,22 @@
     }
 
     /* Tour perdu d'un double trait (ADR-0054), marqué comme Incohérence. */
+    .insertion-line {
+        position: absolute;
+        z-index: 1;
+        background: var(--color-primary);
+        pointer-events: none;
+        inset: -1px 0 auto;
+        height: 2px;
+        scroll-margin-top: calc(var(--font-size-small) * 2 + var(--space-1) * 2);
+    }
+
+    .insertion-line.beside {
+        inset: 0 auto 0 -1px;
+        width: 2px;
+        height: auto;
+    }
+
     .cell.hole {
         border-style: dashed;
         border-color: var(--color-danger);

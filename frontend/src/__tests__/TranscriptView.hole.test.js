@@ -71,7 +71,7 @@ describe('le trou est dessiné dans la colonne du camp qui n’a pas joué', () 
     });
 
     test('l’insertion qui le remplit prend sa place, sans second trou', () => {
-        const entry = { at: 3, replacing: false, side: 0, dice: [0, 0], notation: '', kind: 'checker' };
+        const entry = { at: 3, replacing: false, side: 0, dice: [0, 0], notation: '', kind: 'checker', turn_missing: true };
         const { container } = render(TranscriptView, { props: { annotated: holed(1, entry, 3), onSelect: () => {}, onHole: () => {} } });
         expect(container.querySelector('[data-hole]')).toBeNull();
         const pending = /** @type {any} */ (container.querySelector('[data-pending="true"]'));

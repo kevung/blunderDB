@@ -10,7 +10,7 @@ import { said } from './helpers/assistGestures.js';
 /** @param {string} story @param {number} [step] the gesture, the last one by default */
 function changeIn(story, step = said[story].length - 1) {
     const { gesture, moved, actions } = said[story][step];
-    return changeOf(gesture.Kind, moved, said[story][step - 1].actions, actions);
+    return changeOf(gesture.Kind, moved, said[story][step - 1].actions, actions, gesture.Slots);
 }
 
 describe('changeOf', () => {
@@ -31,6 +31,10 @@ describe('changeOf', () => {
 
     test('an action of the user removed: decoded again from where it was', () => {
         expect(changeIn('deleteUser', 2)).toEqual({ kind: 'edit', at: 1 });
+        expect(changeIn('deleteTyped', 1)).toEqual({ kind: 'edit', at: 0 });
+        // A Proposition corrected and not validated is written first: it is not one of those removed.
+        expect(changeIn('deleteCorrected')).toEqual({ kind: 'edit', at: 1 });
+        expect(changeIn('deleteBehind')).toEqual({ kind: 'edit', at: 1 });
         // Only its play was proposed: the roll was the user's.
         expect(changeIn('deletePlayOnly')).toEqual({ kind: 'edit', at: 2 });
     });
@@ -58,7 +62,8 @@ describe('changeOf', () => {
         ['all of them', 'withdrawAll', 1],
         ['the play proposed on a roll typed', 'playOnly', 1],
         ['one deleted', 'deleteProposed', 2],
-        ['deleted again', 'deleteProposed', 4]
+        ['deleted again', 'deleteProposed', 4],
+        ['in a group with an action of the user', 'deleteMixed', 1]
     ])('a Proposition removed stops: %s', (_, story, step) => {
         expect(changeIn(story, step)).toEqual({ kind: 'stop' });
     });
@@ -137,6 +142,12 @@ describe('follow', () => {
 
     test('a Repère moved past every Proposition of a finished decoding asks nothing', () => {
         expect(through('lateTime', decoded)).toEqual(decoded);
+    });
+
+    test('a group with a Proposition removed again after an undo leaves the decoding stopped', () => {
+        const gone = follow(decoded, changeIn('deleteMixed', 1), said.deleteMixed[1].actions);
+        expect(gone.request.stopped).toBe(true);
+        expect(through('deleteMixed', gone, 2).request.stopped).toBe(true);
     });
 
     test('two corrections close together: the older one is where it starts', () => {

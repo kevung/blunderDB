@@ -66,6 +66,7 @@ const (
 	opAssistPick
 	opConfirm
 	opFlipOnward
+	opDeleteMany
 	opCount
 )
 
@@ -119,8 +120,8 @@ func (m *gestureModel) apply(g Gesture) error {
 		g.TickMS, g.HasTick = m.clock, true
 		m.clock += 700
 	}
-	m.trace = append(m.trace, fmt.Sprintf("%s die=%d cand=%d side=%d/%v lvl=%d len=%d/%v at=%d score=%v steps=%v board=%v",
-		g.Kind, g.Die, g.Candidate, g.Side, g.HasSide, g.Level, g.MatchLength, g.HasLength, g.At, g.Score, g.Steps, g.BoardAfter != nil)+
+	m.trace = append(m.trace, fmt.Sprintf("%s slots=%v die=%d cand=%d side=%d/%v lvl=%d len=%d/%v at=%d score=%v steps=%v board=%v",
+		g.Kind, g.Slots, g.Die, g.Candidate, g.Side, g.HasSide, g.Level, g.MatchLength, g.HasLength, g.At, g.Score, g.Steps, g.BoardAfter != nil)+
 		fmt.Sprintf(" tick=%d/%v roll=%d/%v video=%q assist=%+v confirmed=%v", g.TickMS, g.HasTick, g.RollTickMS, g.HasRollTick, g.VideoSource, g.Assist, g.Confirmed))
 	before := m.ed.Doc.clone()
 	err := m.ed.Apply(g)
@@ -132,6 +133,7 @@ func (m *gestureModel) apply(g Gesture) error {
 		return err
 	}
 	m.checkPick(g, before)
+	m.checkInserted(g, before)
 	if g.Kind == GestureSelectCandidate && g.Assist != nil && len(m.ed.past) != len(m.past) {
 		m.fail("the assistant's pick moved the undo stack")
 	}
@@ -172,11 +174,13 @@ func (m *gestureModel) checkStack() {
 }
 
 // checkPick holds that a new play the assistant picked is written as a
-// Proposition by whatever ends the turn, and as the user's once confirmed.
+// Proposition by whatever ends the turn, and as the user's once confirmed. A resignation
+// on that roll writes it without a play: nothing of the pick is left to propose.
 func (m *gestureModel) checkPick(g Gesture, before Document) {
 	m.t.Helper()
 	e := before.Entry
-	if e == nil || e.Mode != EntryNew || e.At >= len(m.ed.Doc.Actions) || len(m.ed.Doc.Actions) <= len(before.Actions) {
+	if e == nil || e.Mode != EntryNew || e.At >= len(m.ed.Doc.Actions) || len(m.ed.Doc.Actions) <= len(before.Actions) ||
+		m.ed.Doc.Actions[e.At].Kind == KindUnrecorded {
 		return
 	}
 	switch g.Kind {
@@ -184,6 +188,33 @@ func (m *gestureModel) checkPick(g Gesture, before Document) {
 		if want, got := e.Assist != nil && !g.Confirmed, m.ed.Doc.Actions[e.At].Assist != nil; want != got {
 			m.fail("%s (confirmed %v) on a pick of the assistant (%v) wrote a Proposition: %v", g.Kind, g.Confirmed, e.Assist != nil, got)
 		}
+	}
+}
+
+// checkInserted holds that what is typed in an insertion neither removes nor changes a
+// decision already there, and that content recorded in one leaves the next slot open, so
+// that it holds of what follows too.
+func (m *gestureModel) checkInserted(g Gesture, before Document) {
+	m.t.Helper()
+	if before.Entry == nil || before.Entry.Mode != EntryNew {
+		return
+	}
+	records := false
+	switch g.Kind {
+	case GestureDance, GestureDouble, GestureTake, GesturePass, GestureResign, GestureForfeit, GestureValidate:
+		records = true
+	case GestureEnterDie, GestureEnterPlay, GestureSelectCandidate, GestureClearDice,
+		GestureCursorBack, GestureCursorForward, GestureCursorTo:
+	default:
+		return
+	}
+	if !keptIn(before.Actions, m.ed.Doc.Actions) {
+		m.fail("%s after an insertion turned %s into %s", g.Kind, dump(before), dump(m.ed.Doc))
+	}
+	now := m.ed.Doc
+	if e := now.Entry; records && len(now.Actions) > len(before.Actions) && now.Cursor < len(now.Actions) &&
+		(e == nil || e.Mode != EntryNew) && !gameEndsAt(now, now.Cursor-1) {
+		m.fail("%s in an insertion left the Cursor correcting the next decision: %+v", g.Kind, e)
 	}
 }
 
@@ -460,6 +491,12 @@ func runGestureScenario(t *testing.T, data []byte) {
 			_ = m.apply(Gesture{Kind: kind, Side: side, HasSide: has})
 		case opDelete:
 			_ = m.apply(Gesture{Kind: GestureDelete})
+		case opDeleteMany:
+			g := Gesture{Kind: GestureDeleteMany}
+			for k := int(src.byteOr(1)) % 4; k > 0; k-- {
+				g.Slots = append(g.Slots, int(src.byteOr(0))%(len(m.ed.Doc.Actions)+1))
+			}
+			_ = m.apply(g)
 		case opFlip:
 			_ = m.apply(Gesture{Kind: GestureFlipSide})
 		case opSetLength:

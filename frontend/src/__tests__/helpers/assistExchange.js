@@ -18,6 +18,9 @@ export const said = read('assist-gestures.json');
 /** Whole corrections: `at`, `batches` and `after` are a decoding asked from a slot; `late`, one the user overtakes, whose first batch comes at the step that says so. @type {Record<string, any[]>} */
 export const recalculations = { ...read('assist-recalc.json'), ...read('assist-doubles.json'), ...read('assist-retyped.json') };
 
+/** What the keys of an insertion ask of the engine. @type {Record<string, any[]>} */
+export const insertions = read('insertion-keys.json');
+
 /** The draft a step leaves, as the panel receives it. @param {Said} step @param {string} source */
 export function stateOf(step, source) {
     const actions = step.actions ?? [];

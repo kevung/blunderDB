@@ -1472,6 +1472,7 @@
         "insertBefore": "Inserisci prima",
         "insertAfter": "Inserisci dopo",
         "delete": "Elimina",
+        "deleteMany": "Elimina {n} decisioni",
         "flipSide": "Cambia campo",
         "flipOnward": "Cambia campo da qui alla fine della partita",
         "undo": "Annulla",

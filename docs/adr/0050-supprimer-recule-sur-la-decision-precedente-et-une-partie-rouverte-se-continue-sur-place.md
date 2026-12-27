@@ -26,10 +26,23 @@ mais la cellule suivante est le premier coup de la partie d'après : la suite ta
    tapée. Ce score ne suit pas une fin de partie tapée ensuite : un écart avec le nouveau
    score dérivé est marqué.
 3. **Une insertion qui continue s'arrête quand sa partie se termine** : le curseur se pose sur
-   le premier coup de la partie suivante.
+   le premier coup de la partie suivante. Jusque-là l'emplacement reste ouvert après chaque
+   Action insérée, que l'alternance soit rétablie ou non : qui rattrape un passage ne compte pas
+   ses tours, et rien de ce qu'il tape n'écrase ce qui suit. **Seul le dessin dépend du tour
+   manquant** (`EntryInfo.TurnMissing` : deux tours de suite du même camp, un double sans réponse,
+   une réponse sans double, le doubleur qui n'a pas rejoué après la prise, une partie reprise
+   inachevée) : une case vide s'il en manque un, un trait d'insertion entre les deux décisions
+   sinon, et la case dès le premier dé. Refermer l'emplacement une fois l'alternance rétablie a été
+   écarté : il faut alors un état de plus, « ce qui suit s'insère encore », que chaque client,
+   chaque touche et la vidéo doivent connaître.
 4. **Ces gestes tiennent le curseur** (`Document.HoldCursor`, lu par `Editor.From`) : le Replay
    ne le tire pas vers une Incohérence ; le double trait laissé est marqué devant lui. Les gestes
    qui n'écrivent rien : ADR-0054 règle 1.
+
+5. **Plusieurs décisions se retirent d'un seul geste** (`GestureDeleteMany`, rangs nommés) : une
+   étape d'annulation, un seul Replay, une seule conséquence pour l'assistant — arrêt si une
+   Proposition en fait partie (lu des rangs supprimés), sinon un nouveau décodage depuis la première. Le curseur recule sur
+   la décision d'avant la première.
 
 ## Conséquences
 
@@ -42,4 +55,6 @@ mais la cellule suivante est le premier coup de la partie d'après : la suite ta
 
 ## Garde
 
-`pkg/blunderdb/transcript/continuation_test.go`, `correction_test.go`.
+`pkg/blunderdb/transcript/continuation_test.go`, `correction_test.go`, `insert_gap_test.go`,
+`gestures_fuzz_test.go` (`checkInserted`), `../transcription/insertion_keys_test.go`,
+`delete_many_test.go`, `frontend/src/__tests__/TranscriptionPanel.selection.test.js`.

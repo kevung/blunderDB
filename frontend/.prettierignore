@@ -13,4 +13,5 @@ src/__tests__/fixtures/assist-resume.json
 src/__tests__/fixtures/assist-gestures.json
 src/__tests__/fixtures/assist-recalc.json
 src/__tests__/fixtures/assist-doubles.json
+src/__tests__/fixtures/insertion-keys.json
 src/__tests__/fixtures/assist-retyped.json

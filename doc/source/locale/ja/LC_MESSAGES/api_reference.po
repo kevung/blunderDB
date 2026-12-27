@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 16:45+0100\n"
+"POT-Creation-Date: 2026-12-27 03:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -269,6 +269,19 @@ msgstr ""
 
 #: ../../source/api_reference.rst:605
 msgid ""
+"``delete`` retire l'action du curseur ; ``delete_many`` retire d'un seul "
+"geste, donc d'une seule annulation, les actions dont ``Slots`` donne les "
+"rangs. Une insertion validée au milieu du document rouvre une saisie "
+"(``annotated.entry``, ``replacing`` à ``false``) devant l'action "
+"suivante, jusqu'à la fin de la partie ou un pas du curseur ; son champ "
+"``turn_missing`` dit qu'il manque un tour à cet endroit."
+msgstr ""
+"``delete`` はカーソル位置のアクションを取り除きます。``delete_many`` は ``Slots`` "
+"が示す順位のアクションを一つの操作で取り除き、取り消しも一度で済みます。文書の途中で確定した挿入は、ゲームの終わりまたはカーソルの移動まで、次のアクションの前に入力（``annotated.entry``、``replacing``"
+" は ``false``）を再び開きます。そのフィールド ``turn_missing`` は、そこに手番が欠けていることを示します。"
+
+#: ../../source/api_reference.rst:611
+msgid ""
 "Une ``decision_ms`` accompagnée de ``decision_estimated`` est une "
 "estimation : un coup sans repère d'action, mesuré du jet au premier "
 "instant de l'action suivante."
@@ -276,7 +289,7 @@ msgstr ""
 "``decision_estimated`` を伴う ``decision_ms`` "
 "は推定値です。アクションのタイムコードがない手について、ロールから次のアクションの最初の時刻までを測ったものです。"
 
-#: ../../source/api_reference.rst:608
+#: ../../source/api_reference.rst:614
 msgid ""
 "L'état rendu porte la source dans ``header.video_source``, les repères de"
 " chaque action dans ``roll_tick_ms`` et ``tick_ms``, et, sur chaque "

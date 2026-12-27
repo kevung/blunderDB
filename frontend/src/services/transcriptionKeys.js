@@ -123,6 +123,8 @@ export const COMMAND = Object.freeze({
     INSERT_BEFORE: 'insert_before',
     INSERT_AFTER: 'insert_after',
     DELETE: 'delete',
+    /** Les décisions sélectionnées, `slots`, retirées d'un seul geste. */
+    DELETE_MANY: 'delete_many',
     FLIP_SIDE: 'flip_side',
     /** Cette Action et les suivantes, jusqu'à la fin de la partie : un jet oublié ou tapé deux fois. */
     FLIP_ONWARD: 'flip_onward',
@@ -272,15 +274,26 @@ export function cursorStop(annotated, index, hole = false) {
 }
 
 /**
- * Le rang où le Cursor est : sur le trou si une insertion y est ouverte.
+ * L'Action devant laquelle une insertion est ouverte, ou -1.
+ *
+ * @param {any} annotated
+ */
+export function insertingBefore(annotated) {
+    const e = annotated?.entry;
+    return e?.replacing === false && e.at < (annotated.actions?.length ?? 0) ? e.at : -1;
+}
+
+/**
+ * Le rang où le Cursor est : sur le trou si une insertion y est ouverte, entre deux arrêts sur
+ * une insertion ailleurs, qui n'est pas l'Action qu'elle repousse.
  *
  * @param {any} annotated
  */
 export function currentStop(annotated) {
     const at = annotated?.cursor ?? 0;
-    const e = annotated?.entry;
-    const onHole = !!e && e.replacing === false && e.at === at && holeBefore(annotated, at);
-    return cursorStop(annotated, at, onHole);
+    const slot = insertingBefore(annotated) === at;
+    const onHole = slot && holeBefore(annotated, at);
+    return cursorStop(annotated, at, onHole) - (slot && !onHole ? 0.5 : 0);
 }
 
 /**

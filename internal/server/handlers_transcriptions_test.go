@@ -493,6 +493,8 @@ func TestTranscriptionRefusedGestureIsInvalid(t *testing.T) {
 		{"unknown gesture", nil, transcript.Gesture{Kind: "nope"}, errors.New(`unknown gesture "nope"`)},
 		{"a die of nine", nil, transcript.Gesture{Kind: transcript.GestureEnterDie, Die: 9}, errors.New("9 is not a die")},
 		{"a die of zero", nil, transcript.Gesture{Kind: transcript.GestureEnterDie, Die: 0}, errors.New("0 is not a die")},
+		{"nothing to delete", nil, transcript.Gesture{Kind: transcript.GestureDeleteMany}, errors.New("no action to delete")},
+		{"a deletion past the end", nil, transcript.Gesture{Kind: transcript.GestureDeleteMany, Slots: []int{99}}, errors.New("no action 99 in a document")},
 		{"a negative score", nil, transcript.Gesture{Kind: transcript.GestureSetScore, Score: &[2]int{-1, 0}}, errors.New("-1-0 is not a score")},
 		{"a candidate past the list", []transcript.Gesture{{Kind: transcript.GestureEnterDie, Die: 3}, {Kind: transcript.GestureEnterDie, Die: 1}},
 			transcript.Gesture{Kind: transcript.GestureSelectCandidate, Candidate: 99}, errors.New("no candidate 99 among")},

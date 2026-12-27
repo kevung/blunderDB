@@ -1472,6 +1472,7 @@
         "insertBefore": "Insert before",
         "insertAfter": "Insert after",
         "delete": "Delete",
+        "deleteMany": "Delete {n} decisions",
         "flipSide": "Change side",
         "flipOnward": "Change side from here to the end of the game",
         "undo": "Undo",

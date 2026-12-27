@@ -13221,6 +13221,7 @@ export namespace transcript {
 	export class EntryInfo {
 	    at: number;
 	    replacing: boolean;
+	    turn_missing?: boolean;
 	    side: number;
 	    dice: number[];
 	    selected: boolean;
@@ -13239,6 +13240,7 @@ export namespace transcript {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.at = source["at"];
 	        this.replacing = source["replacing"];
+	        this.turn_missing = source["turn_missing"];
 	        this.side = source["side"];
 	        this.dice = source["dice"];
 	        this.selected = source["selected"];
@@ -13568,6 +13570,7 @@ export namespace transcript {
 	    Confirmed: boolean;
 	    Actions: Action[];
 	    To: number;
+	    Slots: number[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Gesture(source);
@@ -13603,6 +13606,7 @@ export namespace transcript {
 	        this.Confirmed = source["Confirmed"];
 	        this.Actions = this.convertValues(source["Actions"], Action);
 	        this.To = source["To"];
+	        this.Slots = source["Slots"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -137,6 +137,12 @@ un ` + "``take``" + ` ou un ` + "``pass``" + ` qui suit se pose après un coup d
 jusqu'à la fin de sa partie : un jet oublié ou tapé deux fois les laisse toutes au
 mauvais joueur. Repères et propositions y restent.
 
+` + "``delete``" + ` retire l'action du curseur ; ` + "``delete_many``" + ` retire d'un seul geste, donc
+d'une seule annulation, les actions dont ` + "``Slots``" + ` donne les rangs. Une insertion
+validée au milieu du document rouvre une saisie (` + "``annotated.entry``" + `, ` + "``replacing``" + `
+à ` + "``false``" + `) devant l'action suivante, jusqu'à la fin de la partie ou un pas du
+curseur ; son champ ` + "``turn_missing``" + ` dit qu'il manque un tour à cet endroit.
+
 Une ` + "``decision_ms``" + ` accompagnée de ` + "``decision_estimated``" + ` est une estimation : un coup
 sans repère d'action, mesuré du jet au premier instant de l'action suivante.
 
