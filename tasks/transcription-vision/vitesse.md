@@ -223,5 +223,5 @@ Pour 70 minutes (coût fixe compté une fois, le reste × 17,5, aux charges mesu
 | après 1 | 37 min | 45 à 51 min |
 | après 1, 2 et 3 | **19 min** (0,27×) | **24 min** (0,34×) |
 
-Une vidéo à longues attentes ajoute aujourd'hui jusqu'à 15 min de relecture, que l'étape 2 supprime. Au
+Une vidéo qui relit 77 % de ses images ajoute aujourd'hui 14 à 21 min (calculé), que l'étape 2 supprime. Au
 calme, les deux colonnes baisseraient ; de combien n'est pas mesuré.
