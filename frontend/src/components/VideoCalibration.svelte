@@ -12,6 +12,7 @@
     import CalibrationSchema from './CalibrationSchema.svelte';
     import { SCHEMA, clickedHomeOnRight, placeSchema, schemaScale } from '../services/calibrationSchema.js';
     import { closeOnEscape } from '../services/escapeService.js';
+    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
     import {
         loadCalibrations,
         saveCalibrations,
@@ -74,8 +75,11 @@
     let ghosts = $state(false);
     /** Ghosts shown to judge a calibration just made: they leave when the video plays. */
     let judging = $state(false);
-    /** Which way the diagram is drawn until the corners tell. */
-    let homeRight = $state(true);
+    /**
+     * Which way the diagram is drawn until the corners tell: as the boards on screen, which the user
+     * turns to match the video, unless turned here. Turning the boards again takes over.
+     */
+    let homeRight = $derived($boardOrientationStore === 'right');
     /** @type {{ x: number, y: number } | null} */
     let schemaAt = $state(null);
     /** @type {HTMLDivElement | null} */
@@ -146,6 +150,7 @@
         // Every corner and the checker are clicked on one frame, whose instant is kept.
         video?.pause();
         capture = [];
+        homeRight = $boardOrientationStore === 'right';
         failed = '';
         overlayTooSmall = false;
         pointer = null;
@@ -225,10 +230,15 @@
         if (!box) return null;
         measure();
         const r = box.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        const p = pointerToPicture(dx, dy, rotation, pictureRect(box.offsetWidth, box.offsetHeight, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale), box.offsetWidth, box.offsetHeight, margin);
-        return p ? { x: e.clientX - r.left, y: e.clientY - r.top, fx: p[0], fy: p[1] } : null;
+        const [w, h] = [box.offsetWidth, box.offsetHeight];
+        // Under the interface's CSS zoom the event and the rect are in window pixels, the layout
+        // sizes are not. The ratio is measured on the box itself (turned with the video), so it
+        // holds whichever engine does the zooming.
+        const k = r.width / (rotation === 90 || rotation === 270 ? h : w) || 1;
+        const dx = (e.clientX - (r.left + r.width / 2)) / k;
+        const dy = (e.clientY - (r.top + r.height / 2)) / k;
+        const p = pointerToPicture(dx, dy, rotation, pictureRect(w, h, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale), w, h, margin);
+        return p ? { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k, fx: p[0], fy: p[1] } : null;
     }
 
     /** @param {PointerEvent} e */
