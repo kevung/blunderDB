@@ -102,7 +102,9 @@ export function placeAside(pane, home, { done, homeRight, pointer, loupe, bar },
     const u = LIKELY[done];
     const corner = u === undefined ? null : { x: pane.x + pane.w * (homeRight ? u : 1 - u), y: pane.y + pane.h * (done < 4 ? 0.85 : 0.15) };
     const sight = [pointer, corner].filter((p) => p !== null);
-    if (sight.every((p) => distance(home, p) >= REACH) && [loupe, bar].every((r) => !r || !overlap(home, r))) return null;
+    // Coming back asks for more room than leaving did, or a pointer at the limit makes it jump at every pixel.
+    const reach = (/** @type {Spot} */ p) => (current && p === pointer ? 2 * REACH : REACH);
+    if (sight.every((p) => distance(home, p) >= reach(p)) && [loupe, bar].every((r) => !r || !overlap(home, r))) return null;
     const inPane = (/** @type {Spot} */ s) => ({ x: s.x - pane.x, y: s.y - pane.y });
     const at = placeSchema(pane, home, sight.map(inPane), loupe && { ...loupe, ...inPane(loupe) }, { top: inset, bottom: inset }, current && inPane(current));
     return { x: at.x + pane.x, y: at.y + pane.y };

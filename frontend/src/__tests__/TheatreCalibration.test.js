@@ -310,6 +310,23 @@ describe('where the mini board goes', () => {
         expect(covered.slice(0, 5)).toEqual([]);
     });
 
+    test('a pointer trembling at the limit does not make it jump back and forth', () => {
+        const area = { x: 0, y: 0, w: 1280, h: 688 };
+        const home = { x: 8, y: 420, w: 340, h: 264 };
+        /** @type {any} */
+        let at = null;
+        let jumps = 0;
+        const move = (/** @type {number} */ x) => {
+            const next = placeAside(area, home, { ...guide, done: 4, pointer: { x, y: 500 } }, at);
+            if (!!next !== !!at) jumps++;
+            at = next;
+        };
+        for (let i = 0; i < 10; i++) [397, 395].forEach(move);
+        expect(jumps).toBe(1);
+        move(500);
+        expect(at).toBeNull();
+    });
+
     test('a pane that changes size takes it back to an edge', () => {
         const small = { x: 0, y: 32, w: 800, h: 500 };
         const at = placeAside(small, { x: 452, y: 200, ...size }, { ...guide, done: 0 }, { x: 1200, y: 600 });
