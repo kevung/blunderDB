@@ -540,6 +540,8 @@
                 return { Kind: 'delete' };
             case COMMAND.DELETE_MANY:
                 return { Kind: 'delete_many', Slots: command.slots };
+            case COMMAND.DOUBLE_TAKE_BEFORE:
+                return { Kind: 'double_take_before', At: command.index };
             case COMMAND.FLIP_SIDE:
                 return { Kind: 'flip_side' };
             case COMMAND.FLIP_ONWARD:
@@ -2059,6 +2061,13 @@
         panelEl?.focus({ preventScroll: true });
     }
 
+    /** @param {number} index the roll the double comes before */
+    function doubleTakeBefore(index) {
+        if (!draft) return;
+        inTurn(COMMAND.DOUBLE_TAKE_BEFORE, () => editFromCursor([{ kind: COMMAND.DOUBLE_TAKE_BEFORE, index }]));
+        panelEl?.focus({ preventScroll: true });
+    }
+
     let transcriptMenuItems = $derived.by(() => {
         if (!transcriptMenu) return [];
         const { index: at, slot } = transcriptMenu;
@@ -2066,6 +2075,8 @@
         return [
             { label: $t('transcription.insertBefore'), onClick: () => menuCommand(at, COMMAND.INSERT_BEFORE, slot) },
             { label: $t('transcription.insertAfter'), onClick: () => menuCommand(at, COMMAND.INSERT_AFTER, slot) },
+            // The engine says where a side may double; an open insertion is no roll yet.
+            { label: $t('transcription.doubleTakeBefore'), onClick: () => doubleTakeBefore(at), disabled: slot || !annotated?.actions?.[at]?.may_double },
             { label: $t('transcription.delete'), onClick: () => menuCommand(at, COMMAND.DELETE, slot) },
             { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE, slot) },
             { label: $t('transcription.flipOnward'), onClick: () => menuCommand(at, COMMAND.FLIP_ONWARD, slot) }
@@ -2355,7 +2366,7 @@
     const REARMING = new Set([...WALKS, COMMAND.DOUBLE, COMMAND.TAKE, COMMAND.PASS, COMMAND.RESIGN, COMMAND.FORFEIT, ...EDITS]);
     // Commands read from the document and its Cursor alone, whatever list is on its way.
     /** @type {Set<string>} */
-    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CHOOSE, COMMAND.CURSOR_END, COMMAND.EDIT, ...EDITS]);
+    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CHOOSE, COMMAND.CURSOR_END, COMMAND.EDIT, COMMAND.DOUBLE_TAKE_BEFORE, ...EDITS]);
 
     /**
      * Runs one command from a key, a button or the global dispatcher.

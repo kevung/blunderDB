@@ -1471,6 +1471,7 @@
         "matchOver": "Partido terminado: {player} gana {a}–{b}.",
         "insertBefore": "Insertar antes",
         "insertAfter": "Insertar después",
+        "doubleTakeBefore": "Doblar, aceptar antes de esta jugada",
         "delete": "Eliminar",
         "deleteMany": "Eliminar {n} decisiones",
         "flipSide": "Cambiar de bando",

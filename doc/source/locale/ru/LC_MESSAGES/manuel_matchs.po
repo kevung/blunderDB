@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 04:30+0100\n"
+"POT-Creation-Date: 2026-12-27 05:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -1194,7 +1194,7 @@ msgstr ""
 "остаются возможными, но любые изменения отключены, а в строке заголовка "
 "отображается «[только чтение]»."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1212
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1220
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Смотрите :ref:`raccourcis` для доступных горячих клавиш."
 
@@ -2041,6 +2041,26 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:874
 msgid ""
+"Un double et sa prise oubliés se notent d'un seul geste : clic droit sur "
+"le coup que le doubleur a joué ensuite, « **Double, prise avant ce coup**"
+" ». Le joueur de ce coup double, son adversaire prend, et un seul "
+"*CTRL-Z* retire les deux. Leurs instants dans la vidéo restent inconnus. "
+"L'entrée est grisée là où ce joueur ne pouvait pas doubler : premier coup"
+" d'une partie, partie Crawford, videau chez l'adversaire, à son plafond "
+"ou déjà offert, partie qui lui donne le match sans doubler, action qui "
+"n'est pas un jet."
+msgstr ""
+"Забытое удвоение и его принятие записываются одним жестом: щелчок правой "
+"кнопкой по ходу, который удвоивший сыграл следом, «**Удвоение, принятие "
+"перед этим ходом**». Игрок этого хода удваивает, соперник принимает, и "
+"одно *CTRL-Z* убирает оба действия. Их моменты на видео остаются "
+"неизвестными. Пункт неактивен там, где этот игрок не мог удвоить: первый "
+"ход партии, партия Кроуфорда, куб у соперника, на своём пределе или уже "
+"предложен, партия, которая даёт ему матч и без удвоения, действие, не "
+"являющееся броском."
+
+#: ../../source/manuel_matchs.rst:882
+msgid ""
 "Un jet oublié ou tapé deux fois, découvert plus tard, laisse toute la "
 "suite au mauvais joueur. Insérer le jet manquant ou supprimer celui de "
 "trop, puis clic droit sur l'action suivante et « **Changer de camp d'ici "
@@ -2059,7 +2079,7 @@ msgstr ""
 " а с ним счёт следующих партий, действия которых не меняются. Ход, "
 "ставший недопустимым, сохраняется и помечается. Моменты видео остаются."
 
-#: ../../source/manuel_matchs.rst:883
+#: ../../source/manuel_matchs.rst:891
 msgid ""
 "La barre du brouillon porte ses deux seules sorties, au bout à droite, "
 "après le menu « ⋯ ». « **Terminer** » (CTRL-ENTREE) écrit le match dans "
@@ -2084,7 +2104,7 @@ msgstr ""
 "ничего не говорит: он записывается в базу после каждого действия, а "
 "возврат к списку оставляет его для продолжения позже."
 
-#: ../../source/manuel_matchs.rst:894
+#: ../../source/manuel_matchs.rst:902
 msgid ""
 "Le menu **⋯** de la barre tient « **Texte .mat** », qui ouvre le fichier "
 "Jellyfish tel qu'il serait écrit, dans une fenêtre assez large pour que "
@@ -2099,7 +2119,7 @@ msgstr ""
 "«**Экспорт .mat**», которое пишет тот же файл на диск. Две стрелки **↶** "
 "и **↷** отменяют и возвращают, как *CTRL-Z* и *CTRL-SHIFT-Z*."
 
-#: ../../source/manuel_matchs.rst:901
+#: ../../source/manuel_matchs.rst:909
 msgid ""
 "Une annulation défait un tour entier : les dés, le choix du coup et sa "
 "validation. Une correction, une insertion, une suppression, une action de"
@@ -2114,7 +2134,7 @@ msgstr ""
 "убирает по одному кубику. Перемещения курсора, вручную или за видео, не "
 "считаются: отмена возвращает его туда, где было сделано отменённое."
 
-#: ../../source/manuel_matchs.rst:908
+#: ../../source/manuel_matchs.rst:916
 msgid ""
 "Si l'analyse d'un match transcrit a été interrompue — l'application "
 "fermée pendant le lot —, la barre d'état le signale à la prochaine "
@@ -2130,7 +2150,7 @@ msgstr ""
 " а возобновлённый пакет охватывает только этот матч, но никогда всю "
 "библиотеку."
 
-#: ../../source/manuel_matchs.rst:914
+#: ../../source/manuel_matchs.rst:922
 msgid ""
 "Un brouillon qui porte des incohérences est terminé tout de même, après "
 "un avertissement : rien n'est refusé. Un coup illégal est exporté tel "
@@ -2142,7 +2162,7 @@ msgstr ""
 "сыгран, с предупреждением, что gnubg и XG отметят его («Invalid move») и "
 "затем разойдутся."
 
-#: ../../source/manuel_matchs.rst:919
+#: ../../source/manuel_matchs.rst:927
 msgid ""
 "Pour corriger un match de la bibliothèque, le bouton ⌨ de la liste des "
 "matchs ou « **Éditer la transcription** » de sa fiche ouvre un brouillon "
@@ -2163,7 +2183,7 @@ msgstr ""
 "открытием диалог сообщает, сколько их максимум и что завершение черновика"
 " может их потерять."
 
-#: ../../source/manuel_matchs.rst:928
+#: ../../source/manuel_matchs.rst:936
 msgid ""
 "Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de "
 "la barre du brouillon ouvre un menu : **Fichier local…** pour choisir une"
@@ -2203,7 +2223,7 @@ msgstr ""
 "метки; курсор остаётся в конце транскрипта, готовый к вводу, и следует за"
 " воспроизведением, только когда оно входит в другое действие."
 
-#: ../../source/manuel_matchs.rst:947
+#: ../../source/manuel_matchs.rst:955
 msgid ""
 "Un fichier local est une vidéo que vous détenez légitimement. Une vidéo "
 "YouTube se lit dans le lecteur intégré de YouTube, soumis aux `Conditions"
@@ -2216,7 +2236,7 @@ msgstr ""
 "<https://www.youtube.com/t/terms>`_: blunderDB не извлекает из него ни "
 "одного изображения."
 
-#: ../../source/manuel_matchs.rst:951
+#: ../../source/manuel_matchs.rst:959
 msgid ""
 "**La vidéo à côté du plateau.** Tant qu'une vidéo est ouverte, la zone du"
 " plateau se partage : la vidéo à gauche, le plateau à droite, séparés par"
@@ -2249,7 +2269,7 @@ msgstr ""
 "клавиши ввода, клавиши видео и *CTRL-ВЛЕВО* / *CTRL-ВПРАВО*, "
 "поворачивающие доску, сохраняют своё действие."
 
-#: ../../source/manuel_matchs.rst:965
+#: ../../source/manuel_matchs.rst:973
 msgid ""
 "**Le côté de la vidéo.** La vidéo se met à gauche du plateau au départ ; "
 "elle peut passer à droite. Le bouton ⇄, à côté de celui qui la remet dans"
@@ -2271,7 +2291,7 @@ msgstr ""
 "сеансу, а ширина остаётся шириной видео, с какой бы стороны оно ни "
 "стояло. Ручка и кнопка оставляют клавиатуру панели."
 
-#: ../../source/manuel_matchs.rst:976
+#: ../../source/manuel_matchs.rst:984
 msgid ""
 "**Le mode théâtre.** Pour suivre le match en grand, *F11* ou le bouton de"
 " la barre au-dessus de la vidéo, à gauche de celui qui la remet dans le "
@@ -2327,7 +2347,7 @@ msgstr ""
 "полноэкранного режима, включая YouTube: экран меняет только режим "
 "кинотеатра. Режим существует только в Записи, с прикреплённым видео."
 
-#: ../../source/manuel_matchs.rst:1002
+#: ../../source/manuel_matchs.rst:1010
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -2369,7 +2389,7 @@ msgstr ""
 "показывается в углу видео, когда она не равна 1×, а новый источник снова "
 "начинает с 1×."
 
-#: ../../source/manuel_matchs.rst:1020
+#: ../../source/manuel_matchs.rst:1028
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2384,7 +2404,7 @@ msgstr ""
 "файла, и в рамке YouTube. Угол запоминается для черновика, только на этом"
 " компьютере; в базу он не записывается."
 
-#: ../../source/manuel_matchs.rst:1026
+#: ../../source/manuel_matchs.rst:1034
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2413,7 +2433,7 @@ msgstr ""
 "секунду до броска этого действия или до самого действия, если у броска "
 "нет момента; проигрыватель на паузе остаётся на паузе."
 
-#: ../../source/manuel_matchs.rst:1039
+#: ../../source/manuel_matchs.rst:1047
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2463,7 +2483,7 @@ msgstr ""
 "броска, затем возвращается в конец транскрипта: там цифры открывают "
 "следующий бросок, о чём сообщает индикатор."
 
-#: ../../source/manuel_matchs.rst:1061
+#: ../../source/manuel_matchs.rst:1069
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2486,7 +2506,7 @@ msgstr ""
 "Двойной щелчок только выбирает его, а набранное, пока видео позади, не "
 "получает отметки времени."
 
-#: ../../source/manuel_matchs.rst:1071
+#: ../../source/manuel_matchs.rst:1079
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -2496,7 +2516,7 @@ msgstr ""
 "ставит видео туда, где оно было до просмотра, а при отсутствии — на "
 "последнюю метку."
 
-#: ../../source/manuel_matchs.rst:1076
+#: ../../source/manuel_matchs.rst:1084
 msgid ""
 "**L'assistant de transcription (expérimental).** Il lit la vidéo et "
 "propose les jets et les coups d'un match, que l'utilisateur vérifie. Il "
@@ -2522,7 +2542,7 @@ msgstr ""
 "один-два раза из ста, когда всё предыдущее верно, и чаще после "
 "оставленной ошибки. Ничто не покидает этот компьютер."
 
-#: ../../source/manuel_matchs.rst:1087
+#: ../../source/manuel_matchs.rst:1095
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
 "vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
@@ -2536,15 +2556,15 @@ msgstr ""
 "выбирается ползунком панели. Схема доски рядом с лупой показывает "
 "ожидаемый угол."
 
-#: ../../source/manuel_matchs.rst:1092
+#: ../../source/manuel_matchs.rst:1100
 msgid "Calibration en cours : le schéma montre le coin attendu"
 msgstr "Идёт калибровка: схема показывает ожидаемый угол"
 
-#: ../../source/manuel_matchs.rst:1096
+#: ../../source/manuel_matchs.rst:1104
 msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
 msgstr "Пункты 1 и 6 отмечены, ожидается угол пункта 7."
 
-#: ../../source/manuel_matchs.rst:1098
+#: ../../source/manuel_matchs.rst:1106
 msgid ""
 "Les huit premiers clics sont les coins des deux tables, dans la "
 "numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
@@ -2565,7 +2585,7 @@ msgstr ""
 "шашек. Схема повёрнута так же, как доска на экране, что меняют "
 "*CTRL-ВЛЕВО* и *CTRL-ВПРАВО*; кнопка ⇄ отражает только схему."
 
-#: ../../source/manuel_matchs.rst:1105
+#: ../../source/manuel_matchs.rst:1113
 msgid ""
 "Le neuvième clic désigne un pion du joueur 1 posé sur une flèche, "
 "n'importe lequel : l'assistant lit sa couleur dans la vidéo."
@@ -2573,7 +2593,7 @@ msgstr ""
 "Девятый щелчок указывает любую шашку игрока 1, стоящую на пункте: "
 "помощник считывает её цвет в видео."
 
-#: ../../source/manuel_matchs.rst:1108
+#: ../../source/manuel_matchs.rst:1116
 msgid ""
 "Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
 "cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
@@ -2591,7 +2611,7 @@ msgstr ""
 "пункты, вплотную к борту. Кнопка ◌ показывает их снова. Калибровки "
 "получают имя и сохраняются для этого черновика."
 
-#: ../../source/manuel_matchs.rst:1114
+#: ../../source/manuel_matchs.rst:1122
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Allumé "
@@ -2617,7 +2637,7 @@ msgstr ""
 "останавливают чтение; введённые действия и уже размещённые предложения "
 "остаются в черновике."
 
-#: ../../source/manuel_matchs.rst:1123
+#: ../../source/manuel_matchs.rst:1131
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2651,7 +2671,7 @@ msgstr ""
 "сообщает, сколько предложений не просмотрено, но не запрещает завершение:"
 " они входят в матч как есть."
 
-#: ../../source/manuel_matchs.rst:1135
+#: ../../source/manuel_matchs.rst:1143
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2672,7 +2692,7 @@ msgstr ""
 "метки* обозначает бросок, введённый вне видео: с курсором на этом броске "
 "*SHIFT-V* задаёт ему момент."
 
-#: ../../source/manuel_matchs.rst:1142
+#: ../../source/manuel_matchs.rst:1150
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2690,7 +2710,7 @@ msgstr ""
 "любой выбор строки являются вводом пользователя и всегда имеют приоритет."
 " Последний ход партии подтверждается клавишей *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1148
+#: ../../source/manuel_matchs.rst:1156
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2706,7 +2726,7 @@ msgstr ""
 " с выбранным ходом и увиденным ходом; щелчок по числу *a priori* "
 "ограничивает *u* и *SHIFT-U* этими ходами."
 
-#: ../../source/manuel_matchs.rst:1154
+#: ../../source/manuel_matchs.rst:1162
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2733,7 +2753,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (последний пакет берётся из RPM "
 "Fusion) — см. :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1166
+#: ../../source/manuel_matchs.rst:1174
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2750,7 +2770,7 @@ msgstr ""
 "плеер, приводит команду установки для дистрибутива (Arch, Debian и "
 "производные, Fedora) и предлагает открыть видео во внешнем плеере."
 
-#: ../../source/manuel_matchs.rst:1173
+#: ../../source/manuel_matchs.rst:1181
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2764,7 +2784,7 @@ msgstr ""
 " паузы, как и прежде. После трёх безрезультатных перезагрузок панель "
 "сообщает об этом и предлагает повторить попытку."
 
-#: ../../source/manuel_matchs.rst:1178
+#: ../../source/manuel_matchs.rst:1186
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2795,7 +2815,7 @@ msgstr ""
 "видео матча или транскрипции. Оригинал не изменяется и не удаляется, а "
 "уже имеющаяся исправная копия используется без нового восстановления."
 
-#: ../../source/manuel_matchs.rst:1189
+#: ../../source/manuel_matchs.rst:1197
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2805,7 +2825,7 @@ msgstr ""
 "дефектных перемотках с причиной и командой, которая чинит файл, готовой к"
 " копированию:"
 
-#: ../../source/manuel_matchs.rst:1196
+#: ../../source/manuel_matchs.rst:1204
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2816,7 +2836,7 @@ msgstr ""
 "матчу или транскрипции. Панель предлагает ту же команду, когда сдаётся "
 "после трёх перезагрузок на ``.webm`` или ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1200
+#: ../../source/manuel_matchs.rst:1208
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2834,7 +2854,7 @@ msgstr ""
 "тогда использует другой установленный декодер H.264 (например, "
 "``openh264dec`` или аппаратный декодер):"
 
-#: ../../source/manuel_matchs.rst:1210
+#: ../../source/manuel_matchs.rst:1218
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

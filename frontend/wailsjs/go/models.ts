@@ -13167,6 +13167,7 @@ export namespace transcript {
 	    score: number[];
 	    move_number: number;
 	    opens_game: boolean;
+	    may_double?: boolean;
 	    decision_ms?: number;
 	    cube_decision_ms?: number;
 	    decision_estimated?: boolean;
@@ -13192,6 +13193,7 @@ export namespace transcript {
 	        this.score = source["score"];
 	        this.move_number = source["move_number"];
 	        this.opens_game = source["opens_game"];
+	        this.may_double = source["may_double"];
 	        this.decision_ms = source["decision_ms"];
 	        this.cube_decision_ms = source["cube_decision_ms"];
 	        this.decision_estimated = source["decision_estimated"];

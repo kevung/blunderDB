@@ -1471,6 +1471,7 @@
         "matchOver": "Матч окончен: {player} побеждает {a}–{b}.",
         "insertBefore": "Вставить до",
         "insertAfter": "Вставить после",
+        "doubleTakeBefore": "Удвоение, принятие перед этим ходом",
         "delete": "Удалить",
         "deleteMany": "Удалить решения: {n}",
         "flipSide": "Сменить сторону",

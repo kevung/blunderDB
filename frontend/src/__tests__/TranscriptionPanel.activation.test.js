@@ -273,7 +273,10 @@ describe('a correction, against the engine and the decoder of Go', () => {
             fakeVideo.now = g.TickMS ?? null;
             if (g.Kind === 'cursor_to') await click(cell(g.At));
             else if (g.Kind === 'select_candidate') await click(document.querySelectorAll('.plain-candidate')[g.Candidate ?? 0]);
-            else if (g.Kind === 'undo' || g.Kind === 'redo') await history(g.Kind);
+            else if (g.Kind === 'double_take_before') {
+                await fireEvent.contextMenu(cell(g.At));
+                await click([...document.querySelectorAll('.context-menu button')].find((b) => /Double, (take|prise)/.test(b.textContent ?? '')) ?? null);
+            } else if (g.Kind === 'undo' || g.Kind === 'redo') await history(g.Kind);
             else if (g.Kind === 'enter_die') await key(`Digit${g.Die}`);
             else await key(/** @type {Record<string, string>} */ ({ insert_before: 'KeyI', double: 'KeyD', take: 'KeyT', pass: 'KeyP', validate: 'Enter' })[g.Kind]);
             if (g.Kind === 'double' && get(transcriptionAssistStore)) {
@@ -296,6 +299,7 @@ describe('a correction, against the engine and the decoder of Go', () => {
 
     test.each([
         ['inserted, taken', 'insertedTake'],
+        ['inserted with its take by one entry of the menu', 'insertedTogether'],
         ['inserted, passed', 'insertedPass'],
         ['on a Proposition', 'onAProposition'],
         ['at the end', 'atTheEnd'],

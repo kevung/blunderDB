@@ -1471,6 +1471,7 @@
         "matchOver": "Match terminato: {player} vince {a}–{b}.",
         "insertBefore": "Inserisci prima",
         "insertAfter": "Inserisci dopo",
+        "doubleTakeBefore": "Raddoppio, accettazione prima di questa mossa",
         "delete": "Elimina",
         "deleteMany": "Elimina {n} decisioni",
         "flipSide": "Cambia campo",

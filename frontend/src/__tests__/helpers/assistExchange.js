@@ -10,7 +10,7 @@ import { twoPlayDraft } from './transcript.js';
 const read = (/** @type {string} */ name) => JSON.parse(readFileSync(`src/__tests__/fixtures/${name}`, 'utf8'));
 
 /**
- * @typedef {{ gesture?: any, revision: number, moved?: string, cursor: number, entry?: any, expects: string, side: number, actions: any[] | null, plays: string[] }} Said
+ * @typedef {{ gesture?: any, revision: number, moved?: string, cursor: number, entry?: any, expects: string, side: number, actions: any[] | null, plays: string[], doubles?: number[] }} Said
  * @type {Record<string, any[]>}
  */
 export const said = read('assist-gestures.json');
@@ -27,7 +27,7 @@ export function stateOf(step, source) {
     const annotated = twoPlayDraft(actions, step.cursor, source, step.entry ?? null);
     Object.assign(annotated.next, { expects: step.expects, side: step.side });
     annotated.actions.forEach((/** @type {any} */ info, /** @type {number} */ i) => {
-        Object.assign(info, { notation: step.plays?.[i], roll_tick_ms: actions[i].roll_tick_ms, tick_ms: actions[i].tick_ms, decision_ms: undefined });
+        Object.assign(info, { notation: step.plays?.[i], roll_tick_ms: actions[i].roll_tick_ms, tick_ms: actions[i].tick_ms, decision_ms: undefined, may_double: step.doubles?.includes(i) });
     });
     return { id: 1, revision: step.revision, moved: step.moved ?? '', can_undo: true, can_redo: true, annotated };
 }

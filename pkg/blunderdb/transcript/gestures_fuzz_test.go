@@ -67,6 +67,7 @@ const (
 	opConfirm
 	opFlipOnward
 	opDeleteMany
+	opDoubleTakeBefore
 	opCount
 )
 
@@ -497,6 +498,12 @@ func runGestureScenario(t *testing.T, data []byte) {
 				g.Slots = append(g.Slots, int(src.byteOr(0))%(len(m.ed.Doc.Actions)+1))
 			}
 			_ = m.apply(g)
+		case opDoubleTakeBefore:
+			at := int(src.byteOr(0)) % (len(m.ed.Doc.Actions) + 1)
+			before := m.ed.Doc.clone()
+			if m.apply(Gesture{Kind: GestureDoubleTakeBefore, At: at}) == nil && !keptIn(commitCorrection(before).Actions, m.ed.Doc.Actions) {
+				m.fail("double_take_before changed another Action")
+			}
 		case opFlip:
 			_ = m.apply(Gesture{Kind: GestureFlipSide})
 		case opSetLength:

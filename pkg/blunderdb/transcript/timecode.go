@@ -76,7 +76,7 @@ func timeActions(actions []Action, infos []ActionInfo) {
 		roll, tick := rollAt[i], tickAt[i]
 		switch {
 		case rolls(a.Kind):
-			if info.CubeDecisionMS == nil && info.cubeChoice {
+			if info.CubeDecisionMS == nil && info.MayDouble {
 				info.CubeDecisionMS = span(prevTick, roll)
 			}
 			if info.DecisionMS == nil && a.Kind == KindChecker {

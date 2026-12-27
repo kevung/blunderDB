@@ -29,6 +29,8 @@ type said struct {
 	Actions []transcript.Action `json:"actions"`
 	// Plays are the notations of the Actions.
 	Plays []string `json:"plays"`
+	// Doubles are the slots of the rolls their side could double before.
+	Doubles []int `json:"doubles,omitempty"`
 }
 
 // saidOf keeps of the gesture the fields it sets, as the panel sends it.
@@ -49,10 +51,14 @@ func saidOf(t *testing.T, g *transcript.Gesture, st *State) said {
 		}
 	}
 	plays := make([]string, len(st.Annotated.Actions))
+	var doubles []int
 	for i, a := range st.Annotated.Actions {
 		plays[i] = a.Notation
+		if a.MayDouble {
+			doubles = append(doubles, i)
+		}
 	}
-	return said{sent, st.Revision, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, string(st.Annotated.Next.Expects), st.Annotated.Next.Side, st.Annotated.Document.Actions, plays}
+	return said{sent, st.Revision, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, string(st.Annotated.Next.Expects), st.Annotated.Next.Side, st.Annotated.Document.Actions, plays, doubles}
 }
 
 // The gestures a decoding meets, on a draft of two rolls typed and six proposed, and the
@@ -145,6 +151,7 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		"recalculation":   {full, []transcript.Gesture{to(1), pick(4), validate, lot(2, 2, 4), undo, undo, redo, redo}},
 		"doubled":         {full, []transcript.Gesture{cube(double, 85000), cube(take, 86000), to(1), pick(4), validate, lot(2, 2, 4), lot(4, 4, 8)}},
 		"doubledBetween":  {full, []transcript.Gesture{to(4), kind(transcript.GestureInsertBefore), cube(double, 45000), cube(take, 46000), lot(2, 2, 4), lot(6, 4, 8)}},
+		"doubledBefore":   {full, []transcript.Gesture{{Kind: transcript.GestureDoubleTakeBefore, At: 4}, undo, redo}},
 		"corrections":     {full, []transcript.Gesture{to(3), pick(4), validate, to(1), pick(4), validate}},
 		"closedCorrected": {closed, []transcript.Gesture{to(1), pick(4), validate}},
 		"unsureLot":       {full, []transcript.Gesture{to(1), pick(4), validate, restated}},
@@ -383,6 +390,11 @@ func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
 		}, 4},
 		"insertedPass": {2, func(x *exchange) {
 			x.does(to4, insert, cube(double, 48000), cube(pass, 49000))
+			x.decode(6)
+		}, 4},
+		// One gesture for both, without an instant: one decoding.
+		"insertedTogether": {2, func(x *exchange) {
+			x.does(transcript.Gesture{Kind: transcript.GestureDoubleTakeBefore, At: 4})
 			x.decode(6)
 		}, 4},
 		// On a Proposition, the double comes after the play it confirms.

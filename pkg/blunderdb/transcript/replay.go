@@ -117,6 +117,10 @@ type ActionInfo struct {
 	// it, and it is the one that carries a declared score.
 	OpensGame bool `json:"opens_game"`
 
+	// MayDouble says the Action is a roll its side could double before: the only rolls
+	// a cube decision is deduced for, and [GestureDoubleTakeBefore] accepts.
+	MayDouble bool `json:"may_double,omitempty"`
+
 	// DecisionMS and CubeDecisionMS are carried to the Move the Action
 	// produces: the Action's own when an Arbiter measured them, otherwise
 	// deduced from the Repères (ADR-0082 rule 2), nil when neither says.
@@ -129,10 +133,6 @@ type ActionInfo struct {
 	// RollTickMS and TickMS are the Action's own Repères, carried to its Move.
 	RollTickMS *int64 `json:"roll_tick_ms,omitempty"`
 	TickMS     *int64 `json:"tick_ms,omitempty"`
-
-	// cubeChoice says the roll was one the side could double before: the only
-	// rolls a cube decision is deduced for.
-	cubeChoice bool
 
 	Inconsistencies []Inconsistency `json:"inconsistencies,omitempty"`
 }

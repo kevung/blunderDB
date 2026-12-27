@@ -1471,6 +1471,7 @@
         "matchOver": "マッチ終了：{player} が {a}–{b} で勝利。",
         "insertBefore": "前に挿入",
         "insertAfter": "後に挿入",
+        "doubleTakeBefore": "この手の前にダブル、テイク",
         "delete": "削除",
         "deleteMany": "{n}件の決定を削除",
         "flipSide": "手番を入れ替え",

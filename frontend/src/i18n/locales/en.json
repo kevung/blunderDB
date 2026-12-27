@@ -1471,6 +1471,7 @@
         "matchOver": "Match over: {player} wins {a}–{b}.",
         "insertBefore": "Insert before",
         "insertAfter": "Insert after",
+        "doubleTakeBefore": "Double, take before this move",
         "delete": "Delete",
         "deleteMany": "Delete {n} decisions",
         "flipSide": "Change side",

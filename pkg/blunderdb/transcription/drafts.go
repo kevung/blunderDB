@@ -451,7 +451,7 @@ func refusedGesture(err error) error {
 	}
 	if errors.As(err, &r) || errors.As(err, &bad) || errors.Is(err, transcript.ErrNoEntry) || errors.Is(err, transcript.ErrNoDice) ||
 		errors.Is(err, transcript.ErrNoCandidate) || errors.Is(err, transcript.ErrNoAction) ||
-		errors.Is(err, transcript.ErrMatchOver) {
+		errors.Is(err, transcript.ErrMatchOver) || errors.Is(err, transcript.ErrNoDoubleHere) {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 	}
 	return err

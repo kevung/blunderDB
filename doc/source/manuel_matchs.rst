@@ -871,6 +871,14 @@ menu du navigateur n'est retiré que là. Ils n'ont pas de boutons ailleurs : un
 bouton qui agirait sur « l'action du curseur » viserait une cellule que l'on ne
 voit pas forcément, quand le clic droit désigne la sienne.
 
+Un double et sa prise oubliés se notent d'un seul geste : clic droit sur le coup
+que le doubleur a joué ensuite, « **Double, prise avant ce coup** ». Le joueur de
+ce coup double, son adversaire prend, et un seul *CTRL-Z* retire les deux. Leurs
+instants dans la vidéo restent inconnus. L'entrée est grisée là où ce joueur ne
+pouvait pas doubler : premier coup d'une partie, partie Crawford, videau chez
+l'adversaire, à son plafond ou déjà offert, partie qui lui donne le match sans
+doubler, action qui n'est pas un jet.
+
 Un jet oublié ou tapé deux fois, découvert plus tard, laisse toute la suite au
 mauvais joueur. Insérer le jet manquant ou supprimer celui de trop, puis clic
 droit sur l'action suivante et « **Changer de camp d'ici à la fin de la
