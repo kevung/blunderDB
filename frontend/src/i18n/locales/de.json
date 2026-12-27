@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "Ein Stein von {player}",
         "calibLight": "Helle Steine",
         "calibDark": "Dunkle Steine",
+        "calibColorFailed": "Steinfarbe nicht gelesen",
         "calibGhosts": "Geistersteine",
         "calibDelete": "Kalibrierung löschen",
         "calibOverlay": "Stream-Overlay einzeichnen",

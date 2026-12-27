@@ -144,7 +144,12 @@
     onMount(() => {
         measure();
         if (typeof ResizeObserver === 'undefined' || !box) return;
-        const ro = new ResizeObserver(measure);
+        const ro = new ResizeObserver(() => {
+            const { w, h } = size;
+            measure();
+            // The mouse has not moved, but what it pointed at has.
+            if (size.w !== w || size.h !== h) pointer = null;
+        });
         ro.observe(box);
         return () => ro.disconnect();
     });
@@ -325,11 +330,11 @@
     // Read whenever the ghosts are up: both are what a calibration is judged on.
     /** What the colour was read from: a renamed calibration keeps it. */
     const asked = $derived(ghosts && !capture && active?.corners && active.player1 ? JSON.stringify([active.corners, active.player1]) : null);
-    let color = $state(/** @type {{ of: string, seen: 'light' | 'dark' | null } | null} */ (null));
+    let color = $state(/** @type {{ of: string, seen: 'light' | 'dark' | 'failed' | null } | null} */ (null));
     $effect(() => {
         const of = asked;
         const src = video?.currentSrc;
-        if (!of || !src || untrack(() => color?.of) === of) return;
+        if (!of || !src || untrack(() => color?.of === of && color.seen !== 'failed')) return;
         const [corners, player1] = JSON.parse(of);
         const control = new AbortController();
         readCheckerColor({ src, corners, player1, signal: control.signal }).then(
@@ -337,7 +342,9 @@
                 if (!control.signal.aborted) color = { of, seen };
             },
             (error) => {
-                if (!control.signal.aborted) logger.error('reading the colour of the calibration checker:', error);
+                if (control.signal.aborted) return;
+                logger.error('reading the colour of the calibration checker:', error);
+                color = { of, seen: 'failed' };
             }
         );
         return () => control.abort();
@@ -430,6 +437,7 @@
     $effect(() => {
         if (!guiding || !capture || !root) return;
         const guide = { done: capture.length, homeRight: homeShown, refused };
+        void pane; // measured again whenever the pane changes size
         const r = root.getBoundingClientRect();
         const k = r.width / (root.offsetWidth || r.width) || 1;
         const b = toolbar?.getBoundingClientRect();
@@ -450,7 +458,7 @@
         const place = placeSchema(
             pane,
             schemaSize,
-            at,
+            at ? [at] : [],
             loupe,
             bar,
             untrack(() => schemaAt)
@@ -595,7 +603,9 @@
             {#if viewLost && active}
                 <span class="calib-lost" data-testid="calibration-lost" role="status">{$t('video.viewLost')}</span>
             {/if}
-            {#if judged?.seen}
+            {#if judged?.seen === 'failed'}
+                <span class="calib-lost" data-testid="calibration-color" data-color="failed" role="status">{$t('video.calibColorFailed')}</span>
+            {:else if judged?.seen}
                 {@const label = $t(judged.seen === 'light' ? 'video.calibLight' : 'video.calibDark')}
                 <span class="calib-step color" data-testid="calibration-color" data-color={judged.seen} role="status" title={label}>
                     <span class="disc {judged.seen}" role="img" aria-label={label}></span>{player || $t('transcription.player1')}

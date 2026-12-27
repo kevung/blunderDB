@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "Любая шашка: {player}",
         "calibLight": "Светлые шашки",
         "calibDark": "Тёмные шашки",
+        "calibColorFailed": "Цвет шашек не считан",
         "calibGhosts": "Призрачные шашки",
         "calibDelete": "Удалить калибровку",
         "calibOverlay": "Обвести оверлей трансляции",

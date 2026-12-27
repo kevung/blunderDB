@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "{player} のチェッカーを 1 つ",
         "calibLight": "明るいチェッカー",
         "calibDark": "暗いチェッカー",
+        "calibColorFailed": "チェッカーの色を読み取れません",
         "calibGhosts": "ゴーストチェッカー",
         "calibDelete": "校正を削除",
         "calibOverlay": "配信オーバーレイの範囲を描く",

@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "Un pion de {player}",
         "calibLight": "Pions clairs",
         "calibDark": "Pions foncés",
+        "calibColorFailed": "Couleur des pions non lue",
         "calibGhosts": "Pions fantômes",
         "calibDelete": "Supprimer la calibration",
         "calibOverlay": "Tracer l'overlay du stream",

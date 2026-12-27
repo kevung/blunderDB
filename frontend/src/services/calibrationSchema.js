@@ -43,32 +43,46 @@ const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h 
 const distance = (r, p) => Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.w), Math.max(r.y - p.y, 0, p.y - r.y - r.h));
 
 /**
- * Where the diagram goes: it stays put until the pointer or the loupe comes to it, then takes the
- * place furthest from the pointer.
+ * Where the diagram goes: it stays put until something to keep in sight or the loupe comes to it, then
+ * takes the place furthest from what is to be kept in sight.
  * @param {{ w: number, h: number }} pane
  * @param {{ w: number, h: number }} size the diagram on screen
- * @param {Spot | null} pointer
+ * @param {Spot[]} sight what it must not hide: the pointer, the corner expected
  * @param {Rect | null} loupe
  * @param {{ top: number, bottom: number }} inset kept for the bar
- * @param {Spot | null} [current]
+ * @param {Spot | null} [current] left as soon as it is no longer one of the pane's places
  * @returns {Spot}
  */
-export function placeSchema(pane, size, pointer, loupe, inset, current = null) {
-    const free = (/** @type {Spot} */ s) => !loupe || !overlap({ ...s, ...size }, loupe);
-    const away = (/** @type {Spot} */ s) => (pointer ? distance({ ...s, ...size }, pointer) : Infinity);
-    if (current && free(current) && away(current) >= REACH) return current;
-    const [left, right] = [8, Math.max(8, pane.w - size.w - 8)];
-    const [top, bottom] = [inset.top, Math.max(inset.top, pane.h - size.h - inset.bottom)];
-    const spots = [
+export function placeSchema(pane, { w, h }, sight, loupe, inset, current = null) {
+    const free = (/** @type {Spot} */ { x, y }) => !loupe || !overlap({ x, y, w, h }, loupe);
+    const away = (/** @type {Spot} */ { x, y }) => Math.min(...sight.map((p) => distance({ x, y, w, h }, p)));
+    const [left, right] = [8, Math.max(8, pane.w - w - 8)];
+    const [top, bottom] = [inset.top, Math.max(inset.top, pane.h - h - inset.bottom)];
+    const edges = [
         { x: left, y: bottom },
         { x: right, y: bottom },
         { x: left, y: top },
         { x: right, y: top }
     ];
     // A low pane: the loupe's side is taken from top to bottom, the diagram goes beside it.
-    if (loupe) spots.push({ x: loupe.x > pane.w / 2 ? loupe.x - size.w - 8 : loupe.x + loupe.w + 8, y: top });
-    const possible = spots.filter(free);
-    return (possible.length ? possible : spots).reduce((best, s) => (away(s) > away(best) ? s : best));
+    if (loupe) edges.push({ x: loupe.x > pane.w / 2 ? loupe.x - w - 8 : loupe.x + loupe.w + 8, y: top });
+    const [centre, middle] = [(left + right) / 2, (top + bottom) / 2];
+    // Over the picture's middle only when every corner of the pane hides something.
+    const inner = [
+        { x: centre, y: bottom },
+        { x: centre, y: top },
+        { x: left, y: middle },
+        { x: right, y: middle },
+        { x: centre, y: middle }
+    ];
+    if (current && free(current) && away(current) >= REACH && [...edges, ...inner].some((s) => Math.hypot(s.x - current.x, s.y - current.y) < 1)) return current;
+    const furthest = (/** @type {Spot[]} */ spots) => spots.reduce((best, s) => (away(s) > away(best) ? s : best));
+    for (const spots of [edges, inner]) {
+        const clear = spots.filter((s) => free(s) && away(s) > 0);
+        if (clear.length) return furthest(clear);
+    }
+    const possible = edges.filter(free);
+    return furthest(possible.length ? possible : edges);
 }
 
 /** Where each corner is likely to be in the pane, the bottom player bearing off on the right: a board takes most of the picture. */
@@ -87,9 +101,9 @@ export function placeAside(pane, home, { done, homeRight, pointer, loupe, bar },
     const inset = 36;
     const u = LIKELY[done];
     const corner = u === undefined ? null : { x: pane.x + pane.w * (homeRight ? u : 1 - u), y: pane.y + pane.h * (done < 4 ? 0.85 : 0.15) };
-    if ([pointer, corner].every((p) => !p || distance(home, p) >= REACH) && [loupe, bar].every((r) => !r || !overlap(home, r))) return null;
+    const sight = [pointer, corner].filter((p) => p !== null);
+    if (sight.every((p) => distance(home, p) >= REACH) && [loupe, bar].every((r) => !r || !overlap(home, r))) return null;
     const inPane = (/** @type {Spot} */ s) => ({ x: s.x - pane.x, y: s.y - pane.y });
-    const from = pointer ?? corner;
-    const at = placeSchema(pane, home, from && inPane(from), loupe && { ...loupe, ...inPane(loupe) }, { top: inset, bottom: inset }, current && inPane(current));
+    const at = placeSchema(pane, home, sight.map(inPane), loupe && { ...loupe, ...inPane(loupe) }, { top: inset, bottom: inset }, current && inPane(current));
     return { x: at.x + pane.x, y: at.y + pane.y };
 }

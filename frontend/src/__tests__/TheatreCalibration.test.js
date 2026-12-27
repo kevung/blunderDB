@@ -159,6 +159,36 @@ describe('a calibration in the theatre', () => {
         expect(r.getByTestId('calibration-schema').dataset.next).toBe('6');
     });
 
+    test('the pane resized, the board is placed anew without the mouse', async () => {
+        /** @type {(() => void)[]} */
+        const observers = [];
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                /** @param {() => void} f */
+                constructor(f) {
+                    observers.push(f);
+                }
+                observe() {}
+                disconnect() {}
+            }
+        );
+        try {
+            const r = open();
+            await fireEvent.click(r.getByTestId('calibration-start'));
+            await click(r, CORNERS[0]);
+            vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1000);
+            vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, PANE.h));
+            for (const f of observers) f();
+            await tick();
+            expect(must(get(calibrationGuideStore)).pane.w).toBe(1000);
+            // What the mouse pointed at is no longer there.
+            expect(must(get(calibrationGuideStore)).pointer).toBeNull();
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     test('unmounted in the middle, the calibration gives the board back', async () => {
         const r = open();
         await fireEvent.click(r.getByTestId('calibration-start'));
@@ -197,6 +227,17 @@ describe('the ninth click', () => {
         expect((await r.findByTestId('calibration-color')).dataset.color).toBe('none');
     });
 
+    test('a reading that fails is said, and tried again with the ghosts', async () => {
+        readCheckerColor.mockRejectedValueOnce(new Error('no worker'));
+        const r = open();
+        await calibrate(r);
+        await click(r, CHECKER);
+        expect((await r.findByTestId('calibration-color')).dataset.color).toBe('failed');
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
+        await fireEvent.click(r.getByTestId('calibration-ghosts'));
+        await vi.waitFor(() => expect(r.getByTestId('calibration-color').dataset.color).toBe('light'));
+    });
+
     test('a calibration deleted before the answer shows no colour', async () => {
         /** @type {(c: string) => void} */
         let answer = () => {};
@@ -231,11 +272,49 @@ describe('where the mini board goes', () => {
         expect(placeAside(pane, corner, { ...guide, done: 0, homeRight: false })).toBeNull();
     });
 
-    test('wherever the pointer is, it is not over it', () => {
-        for (let x = 10; x < 1280; x += 40)
-            for (let y = 40; y < 720; y += 40) {
-                const at = placeAside(pane, corner, { ...guide, pointer: { x, y } }) ?? corner;
-                expect(x > at.x && x < at.x + size.w && y > at.y && y < at.y + size.h, `${x},${y}`).toBe(false);
+    // The card at its three sizes, in a window of 1280 by 720 and in one of 1920 by 1080.
+    const cases = [
+        [1280, 688, 240, 186],
+        [1280, 688, 340, 264],
+        [1280, 688, 460, 357],
+        [1920, 1048, 340, 264],
+        [1920, 1048, 460, 357]
+    ].flatMap((c) => [true, false].map((homeRight) => [...c, homeRight]));
+
+    test.each(cases)('a pane of %i×%i, a board of %i×%i, bearing off on the right: %s', (w, h, bw, bh, homeRight) => {
+        const area = { x: 0, y: 32, w: Number(w), h: Number(h) };
+        const card = { w: Number(bw), h: Number(bh) };
+        /** @param {any} at @param {any} p */
+        const over = (at, p) => p.x >= at.x && p.x <= at.x + card.w && p.y >= at.y && p.y <= at.y + card.h;
+        const xs = [8, (area.w - card.w) / 2, area.w - card.w - 8];
+        const ys = [area.y + 36, area.y + (area.h - card.h) / 2, area.y + area.h - card.h - 36];
+        const homes = xs.flatMap((x) => ys.map((y) => ({ x, y, ...card })));
+        /** @type {string[]} */
+        const covered = [];
+        for (let done = 0; done <= 8; done++) {
+            const u = [0.85, 0.5, 0.5, 0.15, 0.15, 0.5, 0.5, 0.85][done];
+            const corner = done === 8 ? null : { x: area.w * (homeRight ? u : 1 - u), y: area.y + area.h * (done < 4 ? 0.85 : 0.15) };
+            const pointers = [null, corner, ...[0.05, 0.25, 0.5, 0.75, 0.95].flatMap((x) => [0.05, 0.25, 0.5, 0.75, 0.95].map((y) => ({ x: x * area.w, y: area.y + y * area.h })))];
+            for (const pointer of pointers) {
+                const left = pointer && (pointer.x > 160 || pointer.y > 160 + area.y);
+                const loupe = pointer && { x: left ? 8 : area.w - 132, y: area.y + 36, w: 124, h: 124 };
+                const bad = (/** @type {any} */ at) =>
+                    [pointer, corner].some((p) => p && over(at, p)) || (loupe && at.x < loupe.x + loupe.w && loupe.x < at.x + card.w && at.y < loupe.y + loupe.h && loupe.y < at.y + card.h);
+                if (!homes.some((at) => !bad(at))) continue;
+                for (const home of homes) {
+                    const at = placeAside(area, home, { done, homeRight: !!homeRight, pointer, loupe, bar: null }) ?? home;
+                    if (bad(at)) covered.push(`${done} home ${home.x},${home.y} pointer ${pointer?.x},${pointer?.y} -> ${at.x},${at.y}`);
+                }
             }
+        }
+        expect(covered.slice(0, 5)).toEqual([]);
+    });
+
+    test('a pane that changes size takes it back to an edge', () => {
+        const small = { x: 0, y: 32, w: 800, h: 500 };
+        const at = placeAside(small, { x: 452, y: 200, ...size }, { ...guide, done: 0 }, { x: 1200, y: 600 });
+        expect(at).not.toBeNull();
+        expect(must(at).x + size.w).toBeLessThanOrEqual(small.w);
+        expect(must(at).y + size.h).toBeLessThanOrEqual(small.y + small.h);
     });
 });

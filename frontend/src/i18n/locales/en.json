@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "A checker of {player}",
         "calibLight": "Light checkers",
         "calibDark": "Dark checkers",
+        "calibColorFailed": "Checker colour not read",
         "calibGhosts": "Ghost checkers",
         "calibDelete": "Delete the calibration",
         "calibOverlay": "Trace the stream overlay",

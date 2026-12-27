@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "Jokin nappula: {player}",
         "calibLight": "Vaaleat nappulat",
         "calibDark": "Tummat nappulat",
+        "calibColorFailed": "Nappuloiden väriä ei luettu",
         "calibGhosts": "Haamunappulat",
         "calibDelete": "Poista kalibrointi",
         "calibOverlay": "Piirrä streamin overlay",

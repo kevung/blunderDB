@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "Una ficha de {player}",
         "calibLight": "Fichas claras",
         "calibDark": "Fichas oscuras",
+        "calibColorFailed": "Color de las fichas no leído",
         "calibGhosts": "Fichas fantasma",
         "calibDelete": "Eliminar la calibración",
         "calibOverlay": "Trazar el overlay del stream",

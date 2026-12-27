@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "Una pedina di {player}",
         "calibLight": "Pedine chiare",
         "calibDark": "Pedine scure",
+        "calibColorFailed": "Colore delle pedine non letto",
         "calibGhosts": "Pedine fantasma",
         "calibDelete": "Elimina la calibrazione",
         "calibOverlay": "Traccia l'overlay dello stream",

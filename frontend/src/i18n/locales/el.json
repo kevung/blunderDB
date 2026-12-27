@@ -3681,6 +3681,7 @@
         "calibCheckerOf": "Ένας πεσσός: {player}",
         "calibLight": "Ανοιχτόχρωμοι πεσσοί",
         "calibDark": "Σκουρόχρωμοι πεσσοί",
+        "calibColorFailed": "Το χρώμα των πεσσών δεν διαβάστηκε",
         "calibGhosts": "Πεσσοί-φαντάσματα",
         "calibDelete": "Διαγραφή βαθμονόμησης",
         "calibOverlay": "Σχεδίαση του overlay του stream",

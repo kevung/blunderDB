@@ -189,6 +189,22 @@ for (const zoom of [1, 1.25])
         for (const k of /** @type {const} */ (['x', 'y', 'width', 'height'])) expect(Math.abs((back?.[k] ?? 0) - (home?.[k] ?? 0))).toBeLessThan(2);
     });
 
+test('F11 en pleine calibration : le petit plateau se range dans le nouveau volet sans attendre la souris', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('blunderdb.theatre.board', JSON.stringify({ x: 0, y: 1, size: 'm' })));
+    await open(page);
+    for (const c of CORNERS.slice(0, 3)) await click(page, c);
+    await page.keyboard.press('F11');
+    const board = byId(page, 'theatre-board');
+    await expect(byId(page, 'theatre-board-calibration')).toHaveAttribute('data-next', '12');
+    // Its place, bottom left, is over the corner of point 12.
+    const [x] = await onScreen(page, CORNERS[3]);
+    await expect.poll(async () => (await board.boundingBox())?.x ?? 0).toBeGreaterThan(x);
+    const [box, view] = [await board.boundingBox(), page.viewportSize()];
+    if (!box || !view) throw new Error('the mini board is on screen');
+    expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+});
+
 test('image du manuel', async ({ page }) => {
     test.skip(!process.env.SCREENSHOT, 'Capture documentaire : lancer avec SCREENSHOT=1');
     await open(page);
