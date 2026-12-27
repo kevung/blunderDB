@@ -12,6 +12,7 @@
     import CalibrationSchema from './CalibrationSchema.svelte';
     import { SCHEMA, clickedHomeOnRight, placeSchema, schemaScale } from '../services/calibrationSchema.js';
     import { closeOnEscape } from '../services/escapeService.js';
+    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
     import {
         loadCalibrations,
         saveCalibrations,
@@ -74,8 +75,11 @@
     let ghosts = $state(false);
     /** Ghosts shown to judge a calibration just made: they leave when the video plays. */
     let judging = $state(false);
-    /** Which way the diagram is drawn until the corners tell. */
-    let homeRight = $state(true);
+    /**
+     * Which way the diagram is drawn until the corners tell: as the boards on screen, which the user
+     * turns to match the video, unless turned here. Turning the boards again takes over.
+     */
+    let homeRight = $derived($boardOrientationStore === 'right');
     /** @type {{ x: number, y: number } | null} */
     let schemaAt = $state(null);
     /** @type {HTMLDivElement | null} */
@@ -146,6 +150,7 @@
         // Every corner and the checker are clicked on one frame, whose instant is kept.
         video?.pause();
         capture = [];
+        homeRight = $boardOrientationStore === 'right';
         failed = '';
         overlayTooSmall = false;
         pointer = null;

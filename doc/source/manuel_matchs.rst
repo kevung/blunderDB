@@ -1091,8 +1091,8 @@ Les huit premiers clics sont les coins des deux tables, dans la numérotation du
 7 et 12 le long du bord du bas, puis 13, 18, 19 et 24 le long du bord du haut, en sens inverse. Un coin
 se clique là où la surface de jeu touche la bande, à la base de la flèche, et non sur le bord extérieur
 du coffret. Les coins 6 et 7 sont de part et d'autre de la barre, comme 18 et 19. En position de départ,
-le point 1 est le coin du bas du côté des paires de pions isolées ; le bouton ⇄ retourne le schéma si le
-jan est à gauche.
+le point 1 est le coin du bas du côté des paires de pions isolées. Le schéma a le sens du plateau affiché, que
+*CTRL-GAUCHE* et *CTRL-DROITE* changent ; le bouton ⇄ ne retourne que le schéma.
 
 Le neuvième clic désigne un pion du joueur 1 posé sur une flèche, n'importe lequel : l'assistant lit sa
 couleur dans la vidéo.
