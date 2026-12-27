@@ -131,6 +131,22 @@ describe('dice pass', () => {
         expect(TIMES.every((_, i) => cache.peaks[i * 24] === i)).toBe(true);
     });
 
+    it('an instant the video does not give is neither black nor the end, and only the next pass asks for it again', async () => {
+        const capture = fakeCapture();
+        const refused = TIMES[701];
+        capture.before = (ms) => {
+            if (ms === refused) throw new BlackFrameError(ms, 'unreadable');
+        };
+        const cache = await run({ capture, createWorker: fakeWorkers(capture).create });
+        expect(Array.from(cache.ms)).toEqual(TIMES.filter((ms) => ms !== refused));
+        expect([cache.black, cache.endMs]).toEqual([[], null]);
+
+        const again = fakeCapture();
+        const whole = await run({ capture: again, createWorker: fakeWorkers(again).create });
+        expect(again.grabbed).toEqual([refused]);
+        expect(Array.from(whole.ms)).toEqual(TIMES);
+    });
+
     it('stopped while it prepares, it keeps the slices whose background is made', async () => {
         const cut = fakeCapture();
         let background = false;

@@ -184,15 +184,16 @@ describe('frame capture, when the element breaks', () => {
     beforeEach(() => void vi.useFakeTimers());
     afterEach(() => void vi.useRealTimers());
 
-    /** A capture over a series of elements, the last one serving from then on. @param {Parameters<typeof open>[0][]} series */
+    /** A capture over a series of elements, others like the last one coming after it. @param {Parameters<typeof open>[0][]} series */
     function openSeries(...series) {
-        const videos = series.map((options) => fakeBenchVideo({ width: 1280, height: 720, duration: 60, ...options }));
+        const make = (/** @type {Parameters<typeof open>[0]} */ options) => fakeBenchVideo({ width: 1280, height: 720, duration: 60, ...options });
+        const videos = series.map(make);
         /** @type {any[]} */
         const causes = [];
         const renew = vi.fn(async (/** @type {unknown} */ cause, /** @type {AbortSignal | undefined} */ signal) => {
             signal?.throwIfAborted();
             causes.push(cause);
-            return videos[Math.min(causes.length, videos.length - 1)];
+            return (videos[causes.length] ??= make(series[series.length - 1]));
         });
         return { videos, causes, renew, capture: createFrameCapture(videos[0], { createCanvas: recordingCanvas().create, renew }) };
     }
@@ -212,7 +213,7 @@ describe('frame capture, when the element breaks', () => {
         const refused = await outcome(capture.grab(250));
         expect(refused).toBeInstanceOf(VideoFailedError);
         expect(refused).not.toBeInstanceOf(BlackFrameError);
-        expect(renew).toHaveBeenCalledTimes(3);
+        expect(renew).toHaveBeenCalledTimes(4);
     });
 
     it('elements that break one after the other, each after a while, do not stop the reading', async () => {
@@ -245,5 +246,33 @@ describe('frame capture, when the element breaks', () => {
         expect(await image).toMatchObject({ message: 'enough' });
         expect(await outcome(capture.grab(250))).toBeCloseTo(0.312, 9);
         expect(videos[1].seeks).toEqual([0.312]);
+    });
+
+    it('requests stopped while another element loads leave the next one all its elements', async () => {
+        const { renew, capture } = openSeries({ diesAt: 1 }, {});
+        renew.mockImplementation((_cause, signal) => new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason))));
+        for (let n = 1; n <= 3; n++) {
+            const ac = new AbortController();
+            const image = outcome(capture.grab(250, ac.signal));
+            await vi.waitFor(() => expect(renew).toHaveBeenCalledTimes(n));
+            ac.abort(new Error('enough'));
+            await image;
+        }
+        renew.mockImplementation(async () => /** @type {any} */ (fakeBenchVideo({ width: 1280, height: 720, duration: 60 })));
+        expect(await outcome(capture.grab(250))).toBeCloseTo(0.312, 9);
+    });
+
+    it('an instant no element can read, others being read, is set aside as such; a whole stretch is a failure', async () => {
+        const { capture } = openSeries({ stuckFrom: 1, stuckTo: 1.5 });
+        expect(await outcome(capture.grab(750))).toBeCloseTo(0.812, 9);
+        for (const ms of [1000, 1250]) expect(await outcome(capture.grab(ms))).toMatchObject({ name: 'BlackFrameError', ms, reason: 'unreadable' });
+        expect(await outcome(capture.grab(1500))).toBeCloseTo(1.562, 9);
+
+        const { capture: cut } = openSeries({ stuckFrom: 1 });
+        await outcome(cut.grab(0));
+        const refused = [];
+        for (let ms = 1000; ms < 4000; ms += 250) refused.push(await outcome(cut.grab(ms)));
+        expect(refused[0]).toMatchObject({ reason: 'unreadable' });
+        expect(refused.at(-1)).toBeInstanceOf(VideoFailedError);
     });
 });

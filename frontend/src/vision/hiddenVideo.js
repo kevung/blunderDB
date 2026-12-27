@@ -3,6 +3,8 @@
  * pour elle.
  */
 
+import { VideoFailedError } from './frameCapture.js';
+
 const METADATA_TIMEOUT_MS = 15000;
 
 /** L'adresse que `internal/gui/media.go` sert à qui enchaîne les sauts. @param {string} src */
@@ -41,7 +43,7 @@ export function metadata(video, signal) {
             then();
         };
         const loaded = () => settle(resolve);
-        const failed = () => settle(() => reject(new Error(`vision: the video does not load${video.error ? ` (${video.error.code}: ${video.error.message})` : ''}`)));
+        const failed = () => settle(() => reject(new VideoFailedError('the video does not load', video)));
         const stopped = () => settle(() => reject(signal?.reason));
         const timer = setTimeout(failed, METADATA_TIMEOUT_MS);
         video.addEventListener('loadedmetadata', loaded);

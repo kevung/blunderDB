@@ -118,10 +118,13 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
         signal?.addEventListener('abort', stop, { once: true });
         /** @type {Set<number>} */
         const ended = new Set();
+        /** Ce que la vidéo ne laisse pas lire : ni noir ni gardé, une prochaine passe le redemandera. @type {Set<number>} */
+        const unreadable = new Set();
         const grab = (/** @type {number} */ ms) =>
             capture.grab(ms, signal).catch((err) => {
                 if (err instanceof BlackFrameError && err.reason === 'ended') ended.add(ms);
                 else ended.delete(ms);
+                if (err instanceof BlackFrameError && err.reason === 'unreadable') unreadable.add(ms);
                 throw err;
             });
         const context = { lanes, grab, signal };
@@ -139,8 +142,9 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
             // The second round seeks again what an earlier pass took for past the last picture, when
             // this one found a picture further on. Still contradicted, an instant stays unread.
             for (let round = 0; round < 2 && unread.length > 0; round++) {
-                await readAll(context, unread, head.radius, head.backgrounds, { store, ended }, times.length, onProgress);
+                await readAll(context, unread, head.radius, head.backgrounds, { store, ended, unreadable }, times.length, onProgress);
                 ({ rows, endMs, unread } = review(head, await store.readings(), times));
+                unread = unread.filter((ms) => !unreadable.has(ms));
             }
         } catch (err) {
             signal?.throwIfAborted();
@@ -244,11 +248,11 @@ async function takeBackgrounds(context, times, head, store, onProgress) {
 /**
  * @param {Context} context @param {number[]} missing @param {number} radius
  * @param {[number, Float32Array][]} backgrounds
- * @param {{ store: DiceStore, ended: Set<number> }} out `ended` : les instants après la dernière image
+ * @param {{ store: DiceStore, ended: Set<number>, unreadable: Set<number> }} out `ended` : les instants après la dernière image
  * @param {number} total
  * @param {(p: DiceProgress) => void} onProgress
  */
-async function readAll(context, missing, radius, backgrounds, { store, ended }, total, onProgress) {
+async function readAll(context, missing, radius, backgrounds, { store, ended, unreadable }, total, onProgress) {
     await Promise.all(context.lanes.map((lane) => lane.ask({ kind: 'prepare', radius, backgrounds })));
     const nearest = (/** @type {number} */ slice) => backgrounds.reduce((best, [k]) => (Math.abs(k - slice) < Math.abs(best - slice) ? k : best), backgrounds[0][0]);
     /** @type {StoredReading[]} */
@@ -270,7 +274,7 @@ async function readAll(context, missing, radius, backgrounds, { store, ended }, 
                     const [message, transfer] = send(image);
                     reading = await lane.ask({ kind: 'read', slice: nearest(Math.floor(ms / SLICE_MS)), ...message }, transfer);
                 }
-                pending.push({ ms, peaks: reading.peaks, logp: reading.logp, ended: !image && ended.has(ms) });
+                if (!unreadable.has(ms)) pending.push({ ms, peaks: reading.peaks, logp: reading.logp, ended: !image && ended.has(ms) });
                 onProgress({ stage: 'read', done: ++done, total });
                 if (pending.length >= BATCH) await flush();
             }

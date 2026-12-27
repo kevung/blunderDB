@@ -44,16 +44,26 @@ const BLACK_LEVEL = 8;
 const RENEWALS = 3;
 /** Images rendues d'affilée qui font d'une panne une affaire close : la suivante est une autre. */
 const SETTLED_IMAGES = 10;
+/** Instants illisibles de suite au-delà desquels la vidéo ne se lit plus. */
+const UNREADABLE_RUN = 8;
 
 /**
  * Aucune image à cet instant. `reason` dit si c'est un fait de la vidéo, que l'appelant peut mettre
  * de côté (`black` : elle est noire ; `ended` : ses images s'arrêtent avant, le son durant plus
- * longtemps), ou une panne (`unpainted` : le navigateur n'a rien peint).
+ * longtemps ; `unreadable` : aucun élément n'arrive à le lire, alors qu'ils en lisent d'autres), ou une
+ * panne (`unpainted` : le navigateur n'a rien peint).
  */
 export class BlackFrameError extends Error {
-    /** @param {number} ms @param {'black' | 'ended' | 'unpainted'} reason */
+    /** @param {number} ms @param {'black' | 'ended' | 'unreadable' | 'unpainted'} reason */
     constructor(ms, reason) {
-        super({ black: `vision: the video is black at ${ms} ms`, ended: `vision: the video has no frame left at ${ms} ms`, unpainted: `vision: no frame was painted at ${ms} ms` }[reason]);
+        super(
+            {
+                black: `vision: the video is black at ${ms} ms`,
+                ended: `vision: the video has no frame left at ${ms} ms`,
+                unreadable: `vision: the video cannot be read at ${ms} ms`,
+                unpainted: `vision: no frame was painted at ${ms} ms`
+            }[reason]
+        );
         this.name = 'BlackFrameError';
         this.ms = ms;
         this.reason = reason;
@@ -81,6 +91,9 @@ export class VideoFailedError extends Error {
         this.name = 'VideoFailedError';
     }
 }
+
+/** La vidéo ne se laisse pas lire, par opposition à ce qui se fait de ses images. @param {unknown} err */
+export const isVideoFailure = (err) => err instanceof VideoFailedError || err instanceof VideoBusyError || err instanceof BlackFrameError;
 
 /**
  * Taille des images lues : le petit côté à 480, l'autre à l'échelle, arrondi au pair comme ffmpeg
@@ -232,6 +245,9 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
     let broken = null;
     let renewals = 0;
     let images = 0;
+    /** Le dernier instant rendu. @type {number | null} */
+    let lastRead = null;
+    let unreadable = 0;
 
     /** Un élément neuf. @param {unknown} cause @param {AbortSignal} [signal] */
     async function replace(cause, signal) {
@@ -244,6 +260,8 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
                 broken = null;
                 return;
             } catch (err) {
+                // Stopped by the caller, the opening says nothing of the video.
+                if (signal?.aborted) renewals--;
                 signal?.throwIfAborted();
                 broken = err;
             }
@@ -358,6 +376,31 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
         }
     }
 
+    /**
+     * `take`, une panne qui tient à l'instant n'étant pas celle de la vidéo : un autre instant se lit,
+     * et celui-là, redemandé, met de nouveau en panne tous les éléments.
+     * @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>}
+     */
+    async function read(ms, signal) {
+        for (let again = false; ; again = true) {
+            try {
+                const image = await take(ms, signal);
+                lastRead = ms;
+                unreadable = 0;
+                return image;
+            } catch (err) {
+                signal?.throwIfAborted();
+                if (!renew || !(err instanceof VideoFailedError)) throw err;
+                if (again && ++unreadable <= UNREADABLE_RUN) throw new BlackFrameError(ms, 'unreadable');
+                if (again) throw err;
+                const elsewhere = lastRead ?? (ms < duration * 500 ? duration * 500 : 0);
+                // One new element tells: a video that no longer reads anywhere is not to be waited for twice.
+                renewals = RENEWALS - 1;
+                if (!(await anyPainted([elsewhere], signal).catch(() => false))) throw err;
+            }
+        }
+    }
+
     return {
         width,
         height,
@@ -371,7 +414,7 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
          * @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>}
          */
         grab(ms, signal) {
-            const image = last.then(() => take(ms, signal));
+            const image = last.then(() => read(ms, signal));
             last = image.catch(() => {});
             return image;
         }

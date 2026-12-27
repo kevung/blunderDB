@@ -115,6 +115,7 @@
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
     import { afterUserActions, bareAction, isWhollyProposed } from '../services/transcriptionAssist.js';
     import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
+    import { isVideoFailure } from '../vision/frameCapture.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -1055,7 +1056,7 @@
                 (err) => {
                     if (control.signal.aborted) return;
                     logger.error('reading the video for the assistant failed:', err);
-                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : 'video' });
+                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? 'video' : 'failed' });
                 }
             );
         };

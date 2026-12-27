@@ -15,9 +15,24 @@ import { vi } from 'vitest';
  *   that older frame is announced once more when the seek begins
  * @param {number} [o.seekMs] how long a seek takes
  * @param {number} [o.stuckAt] a seek to this instant never ends
+ * @param {number} [o.stuckFrom] @param {number} [o.stuckTo] neither does one in between
  * @param {number} [o.diesAt] the n-th seek breaks the element for good: `error`, then no answer at all
  */
-export function fakeBenchVideo({ width, height, duration, currentTime = 0, failAt = NaN, look = () => 'ok', presents = true, late = false, seekMs = 0, stuckAt = NaN, diesAt = NaN }) {
+export function fakeBenchVideo({
+    width,
+    height,
+    duration,
+    currentTime = 0,
+    failAt = NaN,
+    look = () => 'ok',
+    presents = true,
+    late = false,
+    seekMs = 0,
+    stuckAt = NaN,
+    stuckFrom = NaN,
+    stuckTo = Infinity,
+    diesAt = NaN
+}) {
     const target = new EventTarget();
     let t = currentTime;
     let pending = 0;
@@ -64,7 +79,7 @@ export function fakeBenchVideo({ width, height, duration, currentTime = 0, failA
                 t = v;
                 const seek = video.seeks.push(Math.round(v * 1000) / 1000);
                 pending++;
-                if (Math.abs(v - stuckAt) < 1e-9 || seek > diesAt) return;
+                if (Math.abs(v - stuckAt) < 1e-9 || (v >= stuckFrom && v < stuckTo) || seek > diesAt) return;
                 if (seek === diesAt) {
                     video.error = { code: 2, message: 'disk full' };
                     setTimeout(() => target.dispatchEvent(new Event('error')), 0);

@@ -11,13 +11,14 @@
 
 {#if progress?.problem === 'color'}
     <button type="button" class="assist-progress" onclick={oncalibrate} data-testid="assist-progress" data-state="color">{$t('transcription.assist.move.problem.color')}</button>
-{:else if progress?.problem === 'video'}
-    <span class="assist-progress" title={$t('transcription.assist.progress.videoFailed')} data-testid="assist-progress" data-state="video">{$t('transcription.assist.progress.videoFailed')}</span>
-    <button type="button" class="assist-progress" onclick={onresume} data-testid="assist-resume">{$t('transcription.assist.progress.resume')}</button>
 {:else if progress?.problem === 'noRepere'}
     <span class="assist-progress" title={$t('transcription.assist.progress.noRepereTooltip')} data-testid="assist-progress" data-state="noRepere">{$t('transcription.assist.progress.noRepere')}</span>
 {:else if progress?.problem}
-    <span class="assist-progress" data-testid="assist-progress" data-state="failed">{$t('transcription.assist.decodingFailed')}</span>
+    {@const label = $t(progress.problem === 'video' ? 'transcription.assist.progress.videoFailed' : 'transcription.assist.decodingFailed')}
+    <span class="assist-progress" title={label} data-testid="assist-progress" data-state={progress.problem}>{label}</span>
+    {#if progress.stage !== 'decoding'}
+        <button type="button" class="assist-progress" onclick={onresume} data-testid="assist-resume">{$t('transcription.assist.progress.resume')}</button>
+    {/if}
 {:else if progress}
     <span class="assist-progress" role="status" data-testid="assist-progress" data-state={progress.stage}>
         {#if progress.stage === 'dice'}
