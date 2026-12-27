@@ -305,7 +305,7 @@ Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
 | Neutres | 998 | 114 | 85 | 82 | 720 puis 720 (72 %) | 11 puis 13 (1,8 %) | 1,0-3,1 | 0,890 | 0,072 (0,101) |
 | **Tous** | 1943 | 213 | 203 | 168 | 1368 puis 1360 (70 %) | 17 puis 18 (1,3 %) | 0,8-2,1 | 0,895 | 0,070 (0,098) |
 
-**Règle tenue, carte embarquée** (`prior` : `grebe-483a344b-d6bd25f1`, seuil 0,0878). Au-dessus de 2 % en valeur observée : N291
+**Règle tenue, carte embarquée** (`prior` : `grebe-483a344b-d6bd25f1` et les réglages de l'a priori, seuil 0,0878). Au-dessus de 2 % en valeur observée : N291
 (6 sur 186). Sur les neutres, l'observé (1,8 %) est sous la cible sans que l'intervalle l'exclue au-dessus.
 
 - **Limite.** Quatrième lecture des mêmes huit matchs ; seul un match neuf donnera un taux sans biais.
@@ -331,9 +331,13 @@ Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
   336 s pour les huit matchs (+42 %, soit 12 s par match, de +28 % à +74 %) ; N297, 18 s puis 30 s. L'a priori de Grebe étant plus
   rapide, le second décodage, qui n'en a pas, pèse plus que sous gammonNet (+12 %) ; la carte ne vaut pas sans lui. Premier lot
   après 0,5 à 5 s ; plus longue attente entre deux lots 7,8 s (N299), contre 3,9 s sans lui.
-- **Reste** : `manuel_matchs.rst` dit encore qu'aucune proposition n'est annoncée sûre ; le texte et ses huit traductions sont prêts
-  (`~/bkgm/bancs/assist-p6-4/manuel`), à appliquer avec `make help`, qui écrit dans `frontend/public/help`. Le commentaire de `READ_STATE`
-  (`assistPick.js`) donne un motif périmé ; l'état reste juste, la carte ne juge pas ce coup-là.
+- **Reste muet : un jet retiré par l'a priori quand aucune Proposition ne suit l'ancre** (règle 4 de l'ADR-0126). L'état se dit sur
+  une Proposition ; s'il n'y en a aucune entre l'ancre et la fin de la vidéo, ou le jet suivant de l'utilisateur, rien ne le
+  porte. Reproduit : ancre après le premier jet, un seul événement hésitant ensuite, 0 coup avec l'a priori, 1 sans, et
+  `Decode` ne rend rien. Le dire demande un changement de contrat, à décider : `Decode` rend, à la fin, l'instant du premier jet
+  retiré que rien ne porte ; le dernier lot (`AssistBatch`, `done`) gagne un champ facultatif, par exemple `leftOutMs` (`/v1`,
+  `call`, `openapi.yaml`, `mode_headless.rst` et ses `.po`) ; le panneau le montre comme une douteuse qui mène à cet instant.
+  Rejeté : écrire le jet vu comme une Proposition, ce que le décodeur n'a pas choisi et que la carte n'a pas mesuré.
 - Traits, cartes, rapports et binaires de mesure : `~/bkgm/bancs/assist-p6-4` ; ajustement : vision-proto `fae9b68`.
 
 ### P7 — Activation complète (blunderDB, Sonnet, M) — LIVRÉE, derrière le réglage expérimental

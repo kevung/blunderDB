@@ -30,8 +30,11 @@ type proposition struct {
 	// Omitted says, on the "trusted" path, that something was done just before this play
 	// that no play tells: it is right, what it follows is not. Without traits, it is the
 	// end of a game.
-	Omitted bool  `json:"omitted,omitempty"`
-	State   Doubt `json:"state"`
+	Omitted bool `json:"omitted,omitempty"`
+	// Unsaid counts, on the "trusted" path, what was played after the last play shown:
+	// nothing tells it. The record is no play, its State that of the last thing shown.
+	Unsaid int   `json:"unsaid,omitempty"`
+	State  Doubt `json:"state"`
 	// Traits are traitNames', null where one does not apply.
 	Traits []*float64 `json:"traits"`
 }
@@ -91,6 +94,19 @@ func (o *oracle) key(p int) int {
 func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) (corrected int) {
 	t.Helper()
 	i0, p, noNewGame := 0, 0, false
+	last, games, beyond := Uncertain, 0, 0
+	defer func() {
+		unsaid := 0
+		for ; p < len(a.Sequence); p++ {
+			if a.Sequence[p].Play != nil {
+				unsaid++
+			}
+		}
+		if unsaid > 0 {
+			shown(proposition{Event: len(d.dice), Turn: corrected, State: last, Unsaid: unsaid})
+		}
+		t.Logf("%d corrections, %d stops at a new game, %d past the end of the match, %d plays unsaid at the end, after one that is %s", corrected, games, beyond, unsaid, last)
+	}()
 	beam := []*hypothesis{startAt(0, openingBoard, player1), startAt(0, openingBoard, player2)}
 	for {
 		stopped := false
@@ -108,11 +124,15 @@ func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) 
 				// The game ended on something no play tells; its end alone, supposed, is to look at.
 				shown(proposition{Event: s.event, Turn: corrected, State: Uncertain, Omitted: true})
 			}
+			last = state
 			if found >= 0 && !(omitted && state != Sure) {
 				p = max(p, found+1)
 				return true
 			}
 			if stopped = state != Sure; stopped {
+				if s.kind == newGame {
+					games++
+				}
 				return false
 			}
 			// It stands for what was played then, and hides what was before.
@@ -131,6 +151,9 @@ func (a *assisted) trusted(t *testing.T, d *decoder, shown func(p proposition)) 
 			t.Fatal(err)
 		}
 		if !stopped || p >= len(a.Sequence) {
+			if stopped {
+				beyond++
+			}
 			return corrected
 		}
 		corrected++

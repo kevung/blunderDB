@@ -43,8 +43,8 @@ type doubtModel struct {
 	Bias    float64   `json:"bias"`
 	// Threshold is the highest chance of being wrong a sure play may have.
 	Threshold float64 `json:"threshold"`
-	// Prior is the version of the engine whose prior was on when the map was
-	// fitted. Under another one the map says nothing, and no play is sure.
+	// Prior is the priorVersion that was on when the map was fitted: the engine and
+	// the settings of the prior. Under another one the map says nothing, and no play is sure.
 	Prior string `json:"prior"`
 }
 
