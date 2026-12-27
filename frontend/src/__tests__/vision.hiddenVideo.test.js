@@ -12,6 +12,16 @@ test('stopped while the video loads, or before, it rejects at once with the reas
     await expect(metadata(video, control.signal)).rejects.toThrow('off');
 });
 
+// The local media server paces what it sends to a reader that seeks; no other address is touched.
+test.each([
+    ['http://127.0.0.1:42463/media/9316ac', 'http://127.0.0.1:42463/media/9316ac?seeks'],
+    ['https://example.org/media/v.mp4?sig=1', 'https://example.org/media/v.mp4?sig=1']
+])('%s is asked for as %s', (src, asked) => {
+    const video = hiddenVideo(src);
+    expect(video.src).toBe(asked);
+    video.remove();
+});
+
 test('loaded, or refused, it says so', async () => {
     const video = document.createElement('video');
     const loaded = metadata(video);

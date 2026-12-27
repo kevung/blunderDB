@@ -5,6 +5,9 @@
 
 const METADATA_TIMEOUT_MS = 15000;
 
+/** L'adresse que `internal/gui/media.go` sert à qui enchaîne les sauts. @param {string} src */
+const forSeeks = (src) => (/^http:\/\/127\.0\.0\.1:\d+\/media\/\w+$/.test(src) ? `${src}?seeks` : src);
+
 /**
  * Le `<video>` de la passe. WebKitGTK ne peint que ce qui est dans la fenêtre et n'est pas en
  * `display: none` : il y est, transparent à la souris et invisible.
@@ -21,7 +24,7 @@ export function hiddenVideo(src) {
     video.setAttribute('aria-hidden', 'true');
     video.dataset.testid = 'assist-video';
     video.style.cssText = 'position:fixed;left:0;bottom:0;width:160px;height:90px;visibility:hidden;pointer-events:none;z-index:-1';
-    video.src = src;
+    video.src = forSeeks(src);
     document.body.appendChild(video);
     return video;
 }
