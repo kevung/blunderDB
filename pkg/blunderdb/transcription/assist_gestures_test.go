@@ -397,6 +397,15 @@ func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
 			x.does(transcript.Gesture{Kind: transcript.GestureDoubleTakeBefore, At: 4})
 			x.decode(6)
 		}, 4},
+		// A correction further back decodes the rolls around it again: it stays before its own.
+		"insertedThenCorrected": {2, func(x *exchange) {
+			x.does(transcript.Gesture{Kind: transcript.GestureDoubleTakeBefore, At: 6})
+			x.decode(8)
+			x.does(transcript.Gesture{Kind: transcript.GestureCursorTo, At: 3})
+			x.picks(x.plays()[3].Steps)
+			x.does(transcript.Gesture{Kind: transcript.GestureValidate})
+			x.decode(4)
+		}, 6},
 		// On a Proposition, the double comes after the play it confirms.
 		"onAProposition": {2, func(x *exchange) {
 			x.does(to4, cube(double, 0), cube(take, 58500))
@@ -431,7 +440,7 @@ func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
 				}
 				got = slices.Delete(slices.Clone(got), story.at, story.at+2)
 			}
-			if name != "insertedPass" {
+			if name != "insertedPass" && name != "insertedThenCorrected" {
 				sameFacts(t, got, doc.Actions[:8])
 			}
 			out[name] = x.steps
@@ -440,6 +449,28 @@ func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
 	if !t.Failed() {
 		keepFixture(t, "assist-doubles.json", out)
 	}
+}
+
+// Where an Action stands in the video, the frontend reads as the engine does.
+func TestAssist_WhereAnActionStands(t *testing.T) {
+	type stands struct {
+		Action transcript.Action `json:"action"`
+		MS     *int64            `json:"ms"`
+	}
+	roll, tick := int64(1000), int64(2000)
+	var all []stands
+	for _, k := range []transcript.Kind{transcript.KindChecker, transcript.KindDance, transcript.KindUnrecorded, transcript.KindDouble,
+		transcript.KindTake, transcript.KindPass, transcript.KindResign, transcript.KindForfeit} {
+		for _, a := range []transcript.Action{{RollTickMS: &roll, TickMS: &tick}, {RollTickMS: &roll}, {TickMS: &tick}, {}} {
+			a.Kind = k
+			s := stands{Action: a}
+			if ms, ok := a.Repere(); ok {
+				s.MS = &ms
+			}
+			all = append(all, s)
+		}
+	}
+	keepFixture(t, "assist-reperes.json", all)
 }
 
 // The user types a proposed roll again as it was while the batch that would replace it

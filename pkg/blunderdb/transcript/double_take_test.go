@@ -158,3 +158,65 @@ func TestDoubleTakeBeforeWhereTheSideMayDouble(t *testing.T) {
 		}
 	}
 }
+
+// TestDoubleTakeBeforeFollowsItsRoll: the two cube Actions keep the instant of the roll they
+// were written before, and follow it when it is timed again; a roll without an instant gives
+// none. Neither the ActionInfo nor the Match shows it, and an instant the user gives the
+// double wins.
+func TestDoubleTakeBeforeFollowsItsRoll(t *testing.T) {
+	at := func(a Action) int64 {
+		ms, ok := a.Repere()
+		if !ok {
+			return -1
+		}
+		return ms
+	}
+	doc := New(7)
+	doc.Actions = timedMatch(t)[:6]
+	roll := at(doc.Actions[3])
+	e := NewEditor(doc)
+	was := e.Doc.clone()
+	applyAll(t, e, doubleTakeAt(3))
+	want := func(double, take, roll int64) {
+		t.Helper()
+		as := e.Doc.Actions
+		if got := [3]int64{at(as[3]), at(as[4]), at(as[5])}; got != [3]int64{double, take, roll} {
+			t.Errorf("placed at %v, want %v", got, [3]int64{double, take, roll})
+		}
+	}
+	want(roll, roll, roll)
+	for _, info := range Replay(e.Doc, 0).Actions[3:5] {
+		if info.RollTickMS != nil || info.TickMS != nil || info.DecisionMS != nil {
+			t.Errorf("an instant is shown on a %s: %+v", info.Kind, info)
+		}
+	}
+	for _, moves := range Build(e.Doc).Moves {
+		for _, mv := range moves {
+			if mv.MoveType == "cube" && (mv.RollTickMS != nil || mv.TickMS != nil) {
+				t.Errorf("the Match carries an instant on %s", mv.CubeAction)
+			}
+		}
+	}
+
+	to := func(at int) Gesture { return Gesture{Kind: GestureCursorTo, At: at} }
+	applyAll(t, e, to(5), Gesture{Kind: GestureSetTimecode, HasRollTick: true, RollTickMS: roll + 300})
+	want(roll+300, roll+300, roll+300)
+	if !e.Undo() || at(e.Doc.Actions[3]) != roll {
+		t.Errorf("undone, the double is placed at %d, want %d", at(e.Doc.Actions[3]), roll)
+	}
+	applyAll(t, e, to(3), Gesture{Kind: GestureSetTimecode, HasTick: true, TickMS: roll - 500})
+	want(roll-500, roll, roll)
+	// The take turned into a pass stands where it stood; a roll in its place is not timed by it.
+	applyAll(t, e, to(4), Gesture{Kind: GesturePass})
+	want(roll-500, roll, roll)
+	for e.Undo() {
+	}
+	if !sameDoc(e.Doc, was) {
+		t.Errorf("undone to %s, want %s", dump(e.Doc), dump(was))
+	}
+
+	doc.Actions[3].RollTickMS, doc.Actions[3].TickMS = nil, nil
+	e = NewEditor(doc)
+	applyAll(t, e, doubleTakeAt(3))
+	want(-1, -1, -1)
+}

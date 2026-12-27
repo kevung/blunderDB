@@ -605,7 +605,8 @@ mauvais joueur. Repères et propositions y restent.
 ``delete`` retire l'action du curseur ; ``delete_many`` retire d'un seul geste, donc
 d'une seule annulation, les actions dont ``Slots`` donne les rangs.
 ``double_take_before`` écrit de même, devant le jet de rang ``At``, le double de son
-joueur et la prise de l'autre, sans repère ; il est refusé là où l'action annotée ne
+joueur et la prise de l'autre, sans repère : leur ``roll_tick_ms`` dans le document est
+l'instant de ce jet, qui les y tient, jamais le leur ; il est refusé là où l'action annotée ne
 porte pas ``may_double``. Une insertion
 validée au milieu du document rouvre une saisie (``annotated.entry``, ``replacing``
 à ``false``) devant l'action suivante, jusqu'à la fin de la partie ou un pas du

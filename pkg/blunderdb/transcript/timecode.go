@@ -41,8 +41,12 @@ func timeActions(actions []Action, infos []ActionInfo) {
 	for i := 0; i < n; i++ {
 		a, info := actions[i], &infos[i]
 		info.DecisionMS, info.CubeDecisionMS = a.DecisionMS, a.CubeDecisionMS
-		info.RollTickMS, info.TickMS = a.RollTickMS, a.TickMS
-		if a.RollTickMS != nil && rolls(a.Kind) {
+		// On a cube action it only says where the action stands, not when it was done.
+		if rolls(a.Kind) {
+			info.RollTickMS = a.RollTickMS
+		}
+		info.TickMS = a.TickMS
+		if info.RollTickMS != nil {
 			marks = append(marks, repere{action: i, ms: *a.RollTickMS})
 		}
 		if a.TickMS != nil {

@@ -21,7 +21,7 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 }));
 
 import { StartTranscriptionAssist, CancelTranscriptionAssist } from '../../wailsjs/go/gui/App.js';
-import { anchorSlot, decodeDraft, QUIET_MS } from '../services/assistDecoding.js';
+import { anchorSlot, decodeDraft, QUIET_MS, repereOf } from '../services/assistDecoding.js';
 
 /** @type {{before: any, runs: {at: number, batches: any[], after: any[]}[]}} */
 const said = JSON.parse(readFileSync('src/__tests__/fixtures/assist-resume.json', 'utf8'));
@@ -375,4 +375,11 @@ describe('the anchor', () => {
         expect(anchorSlot(request, [])).toBe(0);
         expect(anchorSlot(request, [roll(1000, CHECK)])).toBe(0);
     });
+});
+
+test('where an action stands in the video is what the engine says', () => {
+    // Written by TestAssist_WhereAnActionStands.
+    const cases = JSON.parse(readFileSync('src/__tests__/fixtures/assist-reperes.json', 'utf8'));
+    expect(cases.length).toBeGreaterThan(0);
+    for (const { action, ms } of cases) expect(repereOf(action), JSON.stringify(action)).toBe(ms);
 });

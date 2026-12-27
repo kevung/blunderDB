@@ -300,6 +300,7 @@ describe('a correction, against the engine and the decoder of Go', () => {
     test.each([
         ['inserted, taken', 'insertedTake'],
         ['inserted with its take by one entry of the menu', 'insertedTogether'],
+        ['inserted, then a play corrected before it', 'insertedThenCorrected'],
         ['inserted, passed', 'insertedPass'],
         ['on a Proposition', 'onAProposition'],
         ['at the end', 'atTheEnd'],
