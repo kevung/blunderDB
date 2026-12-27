@@ -105,12 +105,11 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    plan. Les actions écrites sans être vues (fin de partie avant la sortie des pions, supposée
    double refusé) sont incertaines. Le panneau compte les douteuses, le compte se clique, deux
    touches vont à la précédente et à la suivante.
-   La carte ne vaut qu'avec l'a priori sous lequel elle a été ajustée, et le nomme (`prior`). Celle
-   qui est embarquée l'a été sous gammonNet ; l'a priori est depuis celui de Grebe, à 0-ply et aux
-   mêmes réglages : tant qu'elle n'est pas refaite, aucune Proposition n'est sûre. Le coup lu
-   pendant la saisie n'y échappe pas : lu nettement, il est choisi dans la liste et s'écrit *à
-   vérifier*. L'acceptation en bloc du panneau ne prend que des sûres : sans aucune, elle n'est pas
-   offerte.
+   La carte ne vaut qu'avec l'a priori sous lequel elle a été ajustée, et le nomme (`prior`) : celle
+   qui est embarquée l'a été sous Grebe, à 0-ply. Un autre moteur, ou une autre version du même, et
+   aucune Proposition n'est sûre tant qu'elle n'est pas refaite. Elle ne juge pas le coup lu
+   pendant la saisie : lu nettement, il est choisi dans la liste et s'écrit *à vérifier*.
+   L'acceptation en bloc du panneau ne prend que des sûres : sans aucune, elle n'est pas offerte.
 8. **Activer, désactiver, annuler, dans le panneau actuel.** L'interrupteur « Assistant » est
    sur la barre du panneau ; il n'existe que si la case « Assistant de transcription (expérimental) »
    des réglages est cochée. Elle est décochée par défaut, retenue sur le poste et prend effet

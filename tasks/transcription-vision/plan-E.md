@@ -378,6 +378,30 @@ Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
 - **Usage confiant** : information, hors de la règle, coups omis comptés, comme à la troisième mesure.
 - Il n'y a plus de compte Python à égaler, l'a priori de Python étant gammonNet : le décodeur est tenu par le match synthétique.
 
+**Résultats** (2026-12-27), une seule passe. « Avant » est la troisième mesure, sous gammonNet.
+
+| Match | Coups | Faux | Incertains | Basculés | Sûrs, avant puis après | Sûrs faux, avant puis après | IC, après | AUC | Brier (constante) |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 | 215 | 17 | 28 | 15 | 166 puis 166 (77 %) | 0 puis 0 (0,0 %) | 0,0-2,2 | 0,957 | 0,047 (0,073) |
+| R2 | 314 | 50 | 63 | 45 | 162 puis 161 (51 %) | 3 puis 3 (1,9 %) | 0,4-5,3 | 0,858 | 0,106 (0,134) |
+| R3 | 179 | 15 | 18 | 14 | 127 puis 126 (70 %) | 0 puis 0 (0,0 %) | 0,0-2,9 | 0,919 | 0,058 (0,077) |
+| R4 | 237 | 17 | 9 | 12 | 193 puis 187 (79 %) | 3 puis 2 (1,1 %) | 0,1-3,8 | 0,887 | 0,044 (0,067) |
+| N291 | 304 | 43 | 34 | 39 | 183 puis 186 (61 %) | 3 puis 6 (3,2 %) | 1,2-6,9 | 0,865 | 0,098 (0,121) |
+| N293 | 294 | 32 | 19 | 21 | 233 puis 232 (79 %) | 4 puis 4 (1,7 %) | 0,5-4,4 | 0,866 | 0,073 (0,097) |
+| N297 | 183 | 15 | 15 | 7 | 132 puis 132 (72 %) | 0 puis 0 (0,0 %) | 0,0-2,8 | 0,965 | 0,045 (0,075) |
+| N299 | 217 | 24 | 17 | 15 | 172 puis 170 (78 %) | 4 puis 3 (1,8 %) | 0,4-5,1 | 0,938 | 0,058 (0,098) |
+| Réglage | 945 | 99 | 118 | 86 | 648 puis 640 (68 %) | 6 puis 5 (0,8 %) | 0,3-1,8 | 0,903 | 0,068 (0,094) |
+| Neutres | 998 | 114 | 85 | 82 | 720 puis 720 (72 %) | 11 puis 13 (1,8 %) | 1,0-3,1 | 0,890 | 0,072 (0,101) |
+| **Tous** | 1943 | 213 | 203 | 168 | 1368 puis 1360 (70 %) | 17 puis 18 (1,3 %) | 0,8-2,1 | 0,895 | 0,070 (0,098) |
+
+**Règle tenue, carte embarquée** (`prior` : `grebe-483a344b-d6bd25f1`, seuil 0,0878). Au-dessus de 2 % en valeur observée : N291
+(6 sur 186). Sur les neutres, l'observé (1,8 %) est sous la cible sans que l'intervalle l'exclue au-dessus.
+
+- **Limite.** Quatrième lecture des mêmes huit matchs ; seul un match neuf donnera un taux sans biais.
+- **Sans correction** (décodage complet, information) : 76 sûrs faux sur 1312, 5,8 % [4,6-7,2] ; N293 10,4 %, R2 9,2 %, N299 9,0 %,
+  N291 6,7 %, R3 5,6 %, R1 1,9 %, R4 1,6 %, N297 0,0 %.
+- Traits, cartes, rapports et binaires de mesure : `~/bkgm/bancs/assist-p6-4` ; ajustement : vision-proto `fae9b68`.
+
 ### P7 — Activation complète (blunderDB, Sonnet, M) — LIVRÉE, derrière le réglage expérimental
 
 - Livre : assistant activé en cours de transcription → `services/assistTrace.js` lit la vidéo une fois (dés, événements par

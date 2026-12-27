@@ -51,8 +51,8 @@ type doubtModel struct {
 // The map was fitted on the matches of the campaign by vision-proto's doubt/fit.py,
 // with the engine's prior on, a transcriber correcting each first error: two sure
 // plays in a hundred at most are wrong when all that precedes them is right. After
-// an error left there, more are. That engine was gammonNet: the map names none, so
-// that nothing is sure until it is fitted again on the prior in use.
+// an error left there, more are. It names the engine it was fitted under: when that
+// one changes, nothing is sure until the map is fitted again.
 //
 //go:embed doubt.json
 var doubtJSON []byte

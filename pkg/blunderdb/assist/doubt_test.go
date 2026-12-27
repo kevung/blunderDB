@@ -94,10 +94,15 @@ func TestDoubtOf_NeverSureWhereNothingBacksIt(t *testing.T) {
 		return &x
 	}
 	on, off := &decoder{prior: true}, &decoder{}
+	if fitted.Prior != priorVersion {
+		t.Errorf("the embedded map was fitted under the prior of %q, the one in use is %s: fit it again", fitted.Prior, priorVersion)
+	}
+	fittedOnPrior(t)
+	fitted.Prior = "another"
 	if got, p := on.doubtOf(with("")); got != Check {
 		t.Errorf("a map fitted on another prior: %s at %v, want %s", got, p, Check)
 	}
-	fittedOnPrior(t)
+	fitted.Prior = priorVersion
 	for _, c := range []struct {
 		name string
 		d    *decoder
