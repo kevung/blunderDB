@@ -493,8 +493,9 @@ une insertion ouvre une cellule entre ses deux voisines, et le camp se lit à la
 colonne. Rien n'est enregistré avant la validation.
 
 Une insertion au milieu du document rouvre une cellule vide à la suite tant qu'un
-tour manque devant la décision suivante ; sinon le curseur se pose sur celle-ci.
-Un chiffre tapé au lieu d'ENTREE insère encore un jet.
+tour manque devant la décision suivante ; sinon le curseur se pose sur celle-ci,
+en simple contour, et ce qui est tapé aussitôt s'insère encore devant elle. Un
+clic sur elle permet de la corriger.
 
 Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état :
 « rien à annuler » sur une pile vide, « aucune action sous le curseur » en bout

@@ -5,6 +5,7 @@
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { get } from 'svelte/store';
 import { tick } from 'svelte';
 
 const engine = vi.hoisted(() => ({ sent: /** @type {any[]} */ ([]), state: /** @type {any} */ (null) }));
@@ -35,6 +36,8 @@ vi.mock('../../wailsjs/go/gui/App.js', () => ({
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { setTranscription, clearTranscription } from '../stores/transcriptionStore.js';
+import { closeOnEscape } from '../services/escapeService.js';
+import { enterTheatre, exitTheatre, theatreStore } from '../services/transcriptionTheatre.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 
 const POSITION = (dice = [0, 0]) => ({
@@ -161,6 +164,49 @@ describe('selecting several decisions', () => {
         expect(kinds()).toEqual(['cursor_to']);
     });
 
+    test('Escape closes what opened over it first, whatever changed in the draft since', async () => {
+        await mount(draftState(4));
+        await click(2, { shiftKey: true });
+        const over = vi.fn();
+        const off = closeOnEscape(over);
+        setTranscription(draftState(4));
+        await settle();
+        await press({ key: 'Escape' });
+        off();
+        expect(over).toHaveBeenCalledTimes(1);
+        expect(picked()).toEqual([2, 3]);
+    });
+
+    test("Escape in a field out of the panel is that field's", async () => {
+        await mount(draftState(4));
+        await click(2, { shiftKey: true });
+        const field = document.body.appendChild(document.createElement('input'));
+        const seen = vi.fn();
+        field.addEventListener('keydown', seen);
+        field.focus();
+        await press({ key: 'Escape' });
+        field.remove();
+        expect(seen).toHaveBeenCalledTimes(1);
+        expect(picked()).toEqual([2, 3]);
+    });
+
+    test('the theatre lifts it: Delete there never removes what nobody sees', async () => {
+        const state = draftState(4);
+        Object.assign(state.annotated.document.header, { video_source: '/tmp/match.mp4' });
+        await mount(state);
+        activeTabStore.set('transcription');
+        await settle();
+        await click(2, { shiftKey: true });
+        await enterTheatre();
+        await settle();
+        expect(get(theatreStore)).toBe(true);
+        expect(picked()).toEqual([]);
+        await fireEvent.keyDown(/** @type {Element} */ (document.querySelector('#transcriptionPanel')), { key: 'Delete' });
+        await settle();
+        expect(kinds()).not.toContain('delete_many');
+        await exitTheatre();
+    });
+
     test('decisions that changed under it lift it, and nothing is deleted for it', async () => {
         await mount(draftState(4));
         await click(2, { shiftKey: true });
@@ -205,6 +251,20 @@ describe('beside an open insertion', () => {
         await settle();
         expect(kinds()).toEqual(['cursor_to', 'delete']);
         expect(engine.sent[0].At).toBe(2);
+    });
+
+    test('f, on the decision an insertion left the Cursor on, types a roll and validates nothing', async () => {
+        const state = draftState(2);
+        const info = state.annotated.actions[2];
+        info.before.board.points[25] = { checkers: 1, color: 0 };
+        /** @type {any} */ (state.annotated).entry = { at: 2, side: 0, replacing: true, selected: true, review: false, dice: [3, 4], notation: '8/5 6/5', kind: 'checker' };
+        /** @type {any} */ (state.annotated).inserts = true;
+        await mount(state);
+        /** @type {HTMLElement} */ (document.querySelector('#transcriptionPanel')).focus();
+        await press({ key: 'f', code: 'KeyF' });
+        await settle();
+        expect(kinds().slice(0, 2)).toEqual(['enter_die', 'enter_die']);
+        expect(kinds()).not.toContain('validate');
     });
 
     test('the menu of the insertion abandons it, and a click there stays on it', async () => {

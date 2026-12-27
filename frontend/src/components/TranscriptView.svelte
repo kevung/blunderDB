@@ -695,7 +695,7 @@
                 type="button"
                 class="cell"
                 class:cursor={framed}
-                class:chosen={framed && annotated?.entry?.replacing === true && !annotated.shown}
+                class:chosen={framed && annotated?.entry?.replacing === true && !annotated.shown && !annotated.inserts}
                 class:pending={c.kind === 'pending'}
                 class:flawed={flaws.length > 0}
                 data-index={c.index}

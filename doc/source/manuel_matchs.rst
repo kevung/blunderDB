@@ -846,8 +846,8 @@ Une **insertion au milieu du document continue tant qu'il manque un tour** :
 après la validation, une cellule vide s'ouvre à la suite si le même camp jouait
 sinon deux fois, si un double attend sa réponse, ou si la partie reprise n'est
 pas finie ; rien de ce qui suit n'est écrasé. Une fois l'alternance rétablie, le
-curseur se pose sur la décision suivante. Taper un chiffre au lieu d'ENTREE
-valide le coup et insère encore un jet derrière lui.
+curseur se pose sur la décision suivante, en simple contour : ce qui est tapé
+aussitôt s'insère encore devant elle. Un clic sur elle permet de la corriger.
 
 **Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la
 précédente, prête à être corrigée : sur une cellule écrite, l'action disparaît ;

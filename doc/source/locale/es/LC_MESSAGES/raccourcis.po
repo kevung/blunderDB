@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:18+0100\n"
+"POT-Creation-Date: 2026-12-27 01:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -2438,14 +2438,16 @@ msgstr ""
 msgid ""
 "Une insertion au milieu du document rouvre une cellule vide à la suite "
 "tant qu'un tour manque devant la décision suivante ; sinon le curseur se "
-"pose sur celle-ci. Un chiffre tapé au lieu d'ENTREE insère encore un jet."
+"pose sur celle-ci, en simple contour, et ce qui est tapé aussitôt "
+"s'insère encore devant elle. Un clic sur elle permet de la corriger."
 msgstr ""
 "Una inserción en medio del documento vuelve a abrir una celda vacía a "
 "continuación mientras falte un turno antes de la decisión siguiente; si "
-"no, el cursor se coloca en esta. Una cifra tecleada en lugar de INTRO "
-"inserta otra tirada."
+"no, el cursor se coloca en esta, solo con un contorno, y lo que se teclea"
+" enseguida se sigue insertando delante de ella. Un clic en ella permite "
+"corregirla."
 
-#: ../../source/raccourcis.rst:499
+#: ../../source/raccourcis.rst:500
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2457,7 +2459,7 @@ msgstr ""
 "cursor» al final del documento. La frase se borra sola y devuelve el "
 "sitio a la acción esperada."
 
-#: ../../source/raccourcis.rst:504
+#: ../../source/raccourcis.rst:505
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2477,7 +2479,7 @@ msgstr ""
 "y la jugada se marca «por revisar» hasta la validación. Avanzar o "
 "retroceder el cursor tras cambiar algo registra la corrección de paso."
 
-#: ../../source/raccourcis.rst:512
+#: ../../source/raccourcis.rst:513
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2503,7 +2505,7 @@ msgstr ""
 " tirada tecleada allí se inserta para el bando al que le faltaba. La pila"
 " de deshacer vive en memoria: se pierde al cerrar el borrador."
 
-#: ../../source/raccourcis.rst:523
+#: ../../source/raccourcis.rst:524
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2513,7 +2515,7 @@ msgstr ""
 "transcripción y la barra del borrador — se describe en "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:530
+#: ../../source/raccourcis.rst:531
 msgid "Planche-contact"
 msgstr "Hoja de contactos"
 
@@ -2561,7 +2563,7 @@ msgstr "Abrir la posición en el tablero y cerrar la hoja."
 msgid "Refermer la planche."
 msgstr "Cerrar la hoja."
 
-#: ../../source/raccourcis.rst:547
+#: ../../source/raccourcis.rst:548
 msgid "Planche de vérification (import de document)"
 msgstr "Hoja de verificación (importación de documento)"
 
@@ -2779,7 +2781,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Abrir la ayuda sobre estos atajos, por encima del asistente."
 
-#: ../../source/raccourcis.rst:583
+#: ../../source/raccourcis.rst:584
 msgid "Panneau d'aide"
 msgstr "Panel de ayuda"
 

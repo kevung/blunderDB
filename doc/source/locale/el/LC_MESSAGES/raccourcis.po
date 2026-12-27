@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:17+0100\n"
+"POT-Creation-Date: 2026-12-27 01:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -2458,14 +2458,16 @@ msgstr ""
 msgid ""
 "Une insertion au milieu du document rouvre une cellule vide à la suite "
 "tant qu'un tour manque devant la décision suivante ; sinon le curseur se "
-"pose sur celle-ci. Un chiffre tapé au lieu d'ENTREE insère encore un jet."
+"pose sur celle-ci, en simple contour, et ce qui est tapé aussitôt "
+"s'insère encore devant elle. Un clic sur elle permet de la corriger."
 msgstr ""
 "Μια εισαγωγή στη μέση του εγγράφου ανοίγει ξανά ένα κενό κελί στη "
 "συνέχεια όσο λείπει μια σειρά πριν από την επόμενη απόφαση· αλλιώς ο "
-"δρομέας πηγαίνει σε αυτήν. Ένα ψηφίο αντί για ENTER εισάγει ακόμη μία "
-"ζαριά."
+"δρομέας πηγαίνει σε αυτήν, μόνο με περίγραμμα, και ό,τι πληκτρολογηθεί "
+"αμέσως μετά εισάγεται και πάλι πριν από αυτήν. Ένα κλικ σε αυτήν "
+"επιτρέπει τη διόρθωσή της."
 
-#: ../../source/raccourcis.rst:499
+#: ../../source/raccourcis.rst:500
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2477,7 +2479,7 @@ msgstr ""
 " από τον δρομέα» στο τέλος του εγγράφου. Η φράση σβήνεται μόνη της και "
 "δίνει τη θέση της στην αναμενόμενη ενέργεια."
 
-#: ../../source/raccourcis.rst:504
+#: ../../source/raccourcis.rst:505
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2498,7 +2500,7 @@ msgstr ""
 "επικύρωση. Η μετακίνηση του δείκτη μπρος ή πίσω μετά από κάποια αλλαγή "
 "καταγράφει τη διόρθωση παρεμπιπτόντως."
 
-#: ../../source/raccourcis.rst:512
+#: ../../source/raccourcis.rst:513
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2526,7 +2528,7 @@ msgstr ""
 "οποία έλειπε. Η στοίβα αναιρέσεων ζει στη μνήμη: χάνεται με το κλείσιμο "
 "του πρόχειρου."
 
-#: ../../source/raccourcis.rst:523
+#: ../../source/raccourcis.rst:524
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2536,7 +2538,7 @@ msgstr ""
 "καταγραφή και η γραμμή του προσχεδίου — περιγράφεται στο "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:530
+#: ../../source/raccourcis.rst:531
 msgid "Planche-contact"
 msgstr "Φύλλο επαφής"
 
@@ -2584,7 +2586,7 @@ msgstr "Άνοιγμα της θέσης στο ταμπλό και κλείσι
 msgid "Refermer la planche."
 msgstr "Κλείσιμο του φύλλου."
 
-#: ../../source/raccourcis.rst:547
+#: ../../source/raccourcis.rst:548
 msgid "Planche de vérification (import de document)"
 msgstr "Φύλλο ελέγχου (εισαγωγή εγγράφου)"
 
@@ -2807,7 +2809,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Άνοιγμα της βοήθειας για αυτές τις συντομεύσεις, πάνω από τον οδηγό."
 
-#: ../../source/raccourcis.rst:583
+#: ../../source/raccourcis.rst:584
 msgid "Panneau d'aide"
 msgstr "Πίνακας βοήθειας"
 

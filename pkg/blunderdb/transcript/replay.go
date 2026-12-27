@@ -242,6 +242,9 @@ type Annotated struct {
 	Cursor int `json:"cursor"`
 	// Shown says the Action under the Cursor is only shown ([Document.Shown]).
 	Shown bool `json:"shown,omitempty"`
+	// Inserts says the next roll, play or cube action goes in front of the Action under the
+	// Cursor ([Document.Inserts]).
+	Inserts bool `json:"inserts,omitempty"`
 
 	// ResignSide is the side a resignation made now would be given to: the one that
 	// rolled while its play is not validated.
@@ -329,6 +332,7 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 	}
 	resignedRolls(out.Actions)
 	out.Next = s.next(doc.NextScore)
+	out.Inserts = doc.Inserts
 	out.Shown, out.ResignSide = doc.Shown, resignSide(doc, out.Next.Side)
 	if e := doc.Entry; e != nil {
 		out.Entry = &EntryInfo{

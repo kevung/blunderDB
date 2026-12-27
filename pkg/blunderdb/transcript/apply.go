@@ -241,11 +241,17 @@ func Apply(doc Document, g Gesture) (Document, error) {
 	if doc.Shown && leavesShown(g.Kind) {
 		doc = atEnd(doc)
 	}
+	if insertsNext(doc, g.Kind) {
+		openHole(&doc, doc.Cursor)
+	}
 	out, err := apply(doc, g)
 	if err != nil {
 		return was, err
 	}
 	out.Shown = was.Shown && keepsShown(g.Kind) && out.Cursor < len(out.Actions)
+	if was.Inserts && keepsShown(g.Kind) && g.Kind != GestureValidate && out.Cursor < len(out.Actions) {
+		out.Inserts = true
+	}
 	if err == nil && movesOnly(g.Kind) && !out.HasTouched {
 		// A gesture that wrote nothing leaves the Cursor where it put it:
 		// jumping to the first Inconsistency would make every one a wall
@@ -275,6 +281,12 @@ func leavesShown(k GestureKind) bool {
 		return true
 	}
 	return false
+}
+
+// insertsNext reports whether a gesture is content typed right after an insertion: it goes
+// in front of the decision the Cursor was left on ([Document.Inserts]).
+func insertsNext(doc Document, k GestureKind) bool {
+	return doc.Inserts && (leavesShown(k) || k == GestureEnterPlay)
 }
 
 // keepsShown reports whether a gesture says nothing of the Action under the Cursor,
@@ -321,7 +333,7 @@ func apply(doc Document, g Gesture) (Document, error) {
 	// Touched describes the LAST gesture and nothing else: it is cleared here and
 	// set again only by the paths that write an Action, so that walking the
 	// Cursor never leaves a stale index behind for the next Replay to start from.
-	out.HasTouched, out.HoldCursor = false, false
+	out.HasTouched, out.HoldCursor, out.Inserts = false, false, false
 	if writesAction(g.Kind) && pastMatchEnd(out) {
 		return doc, ErrMatchOver
 	}
@@ -1025,10 +1037,10 @@ func turnMissing(doc Document, at int) bool {
 	switch {
 	case a.Score != nil:
 		return true
-	case a.Kind == KindResign || a.Kind == KindForfeit:
-		return false
 	case prev.Kind == KindDouble:
 		return !answers
+	case a.Kind == KindResign || a.Kind == KindForfeit:
+		return false
 	case answers:
 		return true
 	case prev.Kind == KindTake:
@@ -1342,6 +1354,7 @@ func record(doc Document, a Action) Document {
 			openHole(&doc, doc.Cursor)
 			return doc
 		}
+		doc.Inserts = true
 	}
 	// Loaded as a walk would load it, so that what the keyboard shows there is what a
 	// digit corrects; at the end there is nothing to load.
@@ -1366,6 +1379,8 @@ func resignsOnRoll(doc Document, g Gesture) bool {
 func resignSide(doc Document, next int) int {
 	e := doc.Entry
 	switch {
+	case doc.Inserts:
+		return proposedSide(doc, doc.Cursor)
 	case doc.Shown || e == nil:
 		return next
 	case resignsOnRoll(doc, Gesture{}):

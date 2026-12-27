@@ -71,7 +71,7 @@ func (e *Editor) From() int {
 // the Replay's jump to the session's document. An Action only shown there is chosen.
 func (e *Editor) SeekCursor(at int) {
 	was := e.Doc
-	e.Doc.Shown = false
+	e.Doc.Shown, e.Doc.Inserts = false, false
 	if at < 0 {
 		at = 0
 	}
@@ -90,9 +90,12 @@ func (e *Editor) SeekCursor(at int) {
 // the video: the Action it lands on is only shown ([Document.Shown]). The one it is
 // already on stays as it was, shown or chosen.
 func (e *Editor) ShowCursor(at int) {
-	was, shown := e.Doc.Cursor, e.Doc.Shown
+	was, shown, inserts := e.Doc.Cursor, e.Doc.Shown, e.Doc.Inserts
 	e.SeekCursor(at)
 	e.Doc.Shown = e.Doc.Cursor < len(e.Doc.Actions) && (shown || e.Doc.Cursor != was)
+	if e.Doc.Cursor == was && inserts {
+		e.Doc.Inserts, e.Doc.Shown = true, false
+	}
 }
 
 // CanUndo reports whether there is a step to undo.
@@ -214,7 +217,7 @@ func (e *Editor) playedFirst(was Document, g Gesture) *Document {
 		return nil
 	}
 	resigns := g.Kind == GestureResign || g.Kind == GestureForfeit
-	if en := was.Entry; en == nil || !en.Selected || resigns && resignsOnRoll(was, g) {
+	if en := was.Entry; insertsNext(was, g.Kind) || en == nil || !en.Selected || resigns && resignsOnRoll(was, g) {
 		return nil
 	}
 	played, err := Apply(was, Gesture{Kind: GestureValidate})
@@ -380,7 +383,7 @@ func sameTyping(a, b Document) bool {
 		return *doc.Entry
 	}
 	x, y := entry(a), entry(b)
-	return a.Cursor == b.Cursor && a.Shown == b.Shown && x.At == y.At && x.Mode == y.Mode && x.Side == y.Side &&
+	return a.Cursor == b.Cursor && a.Shown == b.Shown && a.Inserts == b.Inserts && x.At == y.At && x.Mode == y.Mode && x.Side == y.Side &&
 		x.Dice == y.Dice && x.Selected == y.Selected && slices.Equal(x.Steps, y.Steps) && sameBoard(a.pendingBoard, b.pendingBoard)
 }
 

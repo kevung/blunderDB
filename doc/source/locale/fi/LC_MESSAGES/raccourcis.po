@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:17+0100\n"
+"POT-Creation-Date: 2026-12-27 01:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -2407,13 +2407,15 @@ msgstr ""
 msgid ""
 "Une insertion au milieu du document rouvre une cellule vide à la suite "
 "tant qu'un tour manque devant la décision suivante ; sinon le curseur se "
-"pose sur celle-ci. Un chiffre tapé au lieu d'ENTREE insère encore un jet."
+"pose sur celle-ci, en simple contour, et ce qui est tapé aussitôt "
+"s'insère encore devant elle. Un clic sur elle permet de la corriger."
 msgstr ""
 "Lisäys asiakirjan keskellä avaa perään uuden tyhjän solun niin kauan kuin"
-" seuraavan päätöksen edestä puuttuu vuoro; muuten kursori asettuu siihen."
-" ENTERin sijasta näppäilty numero lisää vielä yhden heiton."
+" seuraavan päätöksen edestä puuttuu vuoro; muuten kursori asettuu siihen "
+"pelkkänä ääriviivana, ja heti sen jälkeen näppäilty lisätään yhä sen "
+"eteen. Napsautus siihen antaa korjata sen."
 
-#: ../../source/raccourcis.rst:499
+#: ../../source/raccourcis.rst:500
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2425,7 +2427,7 @@ msgstr ""
 "asiakirjan lopussa. Lause pyyhkiytyy itsestään ja antaa paikan takaisin "
 "odotetulle toiminnolle."
 
-#: ../../source/raccourcis.rst:504
+#: ../../source/raccourcis.rst:505
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2446,7 +2448,7 @@ msgstr ""
 "siirtäminen eteen- tai taaksepäin muutoksen jälkeen tallentaa korjauksen "
 "samalla."
 
-#: ../../source/raccourcis.rst:512
+#: ../../source/raccourcis.rst:513
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2473,7 +2475,7 @@ msgstr ""
 " lisätään sille puolelle, jolta se puuttui. Kumoamispino elää muistissa: "
 "se menetetään, kun luonnos suljetaan."
 
-#: ../../source/raccourcis.rst:523
+#: ../../source/raccourcis.rst:524
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2482,7 +2484,7 @@ msgstr ""
 "Paneeli itse — luonnosten luettelo, luonti, syöttö, siirtoluettelo ja "
 "luonnospalkki — kuvataan kohdassa :ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:530
+#: ../../source/raccourcis.rst:531
 msgid "Planche-contact"
 msgstr "Vedosarkki"
 
@@ -2530,7 +2532,7 @@ msgstr "Avaa asema laudalle ja sulje sarkki."
 msgid "Refermer la planche."
 msgstr "Sulje sarkki."
 
-#: ../../source/raccourcis.rst:547
+#: ../../source/raccourcis.rst:548
 msgid "Planche de vérification (import de document)"
 msgstr "Tarkistuslevy (asiakirjan tuonti)"
 
@@ -2746,7 +2748,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Avaa näiden pikanäppäinten ohje ohjatun toiminnon päälle."
 
-#: ../../source/raccourcis.rst:583
+#: ../../source/raccourcis.rst:584
 msgid "Panneau d'aide"
 msgstr "Ohjepaneeli"
 

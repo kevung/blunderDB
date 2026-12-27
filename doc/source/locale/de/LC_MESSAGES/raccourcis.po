@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:18+0100\n"
+"POT-Creation-Date: 2026-12-27 01:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -2459,14 +2459,16 @@ msgstr ""
 msgid ""
 "Une insertion au milieu du document rouvre une cellule vide à la suite "
 "tant qu'un tour manque devant la décision suivante ; sinon le curseur se "
-"pose sur celle-ci. Un chiffre tapé au lieu d'ENTREE insère encore un jet."
+"pose sur celle-ci, en simple contour, et ce qui est tapé aussitôt "
+"s'insère encore devant elle. Un clic sur elle permet de la corriger."
 msgstr ""
 "Eine Einfügung mitten im Dokument öffnet dahinter erneut eine leere "
 "Zelle, solange vor der nächsten Entscheidung ein Zug fehlt; andernfalls "
-"steht der Cursor auf dieser. Eine Ziffer statt EINGABE fügt einen "
-"weiteren Wurf ein."
+"steht der Cursor auf dieser, nur als Umriss, und was unmittelbar danach "
+"getippt wird, wird weiterhin davor eingefügt. Ein Klick darauf erlaubt, "
+"sie zu korrigieren."
 
-#: ../../source/raccourcis.rst:499
+#: ../../source/raccourcis.rst:500
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2478,7 +2480,7 @@ msgstr ""
 "Cursor“ am Ende des Dokuments. Der Satz verschwindet von selbst und gibt "
 "den Platz an die erwartete Aktion zurück."
 
-#: ../../source/raccourcis.rst:504
+#: ../../source/raccourcis.rst:505
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2499,7 +2501,7 @@ msgstr ""
 "bestätigt wird. Das Vor- oder Zurückbewegen des Cursors nach einer "
 "Änderung speichert die Korrektur nebenbei."
 
-#: ../../source/raccourcis.rst:512
+#: ../../source/raccourcis.rst:513
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2527,7 +2529,7 @@ msgstr ""
 " der er fehlte. Der Rückgängig-Stapel liegt im Arbeitsspeicher: Er geht "
 "verloren, sobald der Entwurf geschlossen wird."
 
-#: ../../source/raccourcis.rst:523
+#: ../../source/raccourcis.rst:524
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2537,7 +2539,7 @@ msgstr ""
 "Transkript und die Entwurfsleiste — wird in :ref:`panneau_transcription` "
 "beschrieben."
 
-#: ../../source/raccourcis.rst:530
+#: ../../source/raccourcis.rst:531
 msgid "Planche-contact"
 msgstr "Kontaktbogen"
 
@@ -2585,7 +2587,7 @@ msgstr "Die Position auf dem Brett öffnen und den Bogen schließen."
 msgid "Refermer la planche."
 msgstr "Den Bogen schließen."
 
-#: ../../source/raccourcis.rst:547
+#: ../../source/raccourcis.rst:548
 msgid "Planche de vérification (import de document)"
 msgstr "Prüfbogen (Dokumentimport)"
 
@@ -2810,7 +2812,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Die Hilfe zu diesen Tastenkürzeln über dem Assistenten öffnen."
 
-#: ../../source/raccourcis.rst:583
+#: ../../source/raccourcis.rst:584
 msgid "Panneau d'aide"
 msgstr "Hilfe-Fenster"
 

@@ -133,6 +133,7 @@ func (m *gestureModel) apply(g Gesture) error {
 		return err
 	}
 	m.checkPick(g, before)
+	m.checkInserted(g, before)
 	if g.Kind == GestureSelectCandidate && g.Assist != nil && len(m.ed.past) != len(m.past) {
 		m.fail("the assistant's pick moved the undo stack")
 	}
@@ -185,6 +186,31 @@ func (m *gestureModel) checkPick(g Gesture, before Document) {
 		if want, got := e.Assist != nil && !g.Confirmed, m.ed.Doc.Actions[e.At].Assist != nil; want != got {
 			m.fail("%s (confirmed %v) on a pick of the assistant (%v) wrote a Proposition: %v", g.Kind, g.Confirmed, e.Assist != nil, got)
 		}
+	}
+}
+
+// checkInserted holds that what is typed in an insertion, or right after one, neither
+// removes nor changes a decision already there.
+func (m *gestureModel) checkInserted(g Gesture, before Document) {
+	m.t.Helper()
+	slot := before.Entry != nil && before.Entry.Mode == EntryNew
+	switch g.Kind {
+	case GestureEnterDie, GestureEnterPlay, GestureDance, GestureDouble, GestureTake, GesturePass, GestureResign, GestureForfeit:
+		if !slot && !before.Inserts {
+			return
+		}
+	case GestureValidate, GestureSelectCandidate, GestureClearDice, GestureCursorBack, GestureCursorForward, GestureCursorTo:
+		if !slot {
+			return
+		}
+	default:
+		return
+	}
+	if !keptIn(before.Actions, m.ed.Doc.Actions) {
+		m.fail("%s after an insertion turned %s into %s", g.Kind, dump(before), dump(m.ed.Doc))
+	}
+	if e := m.ed.Doc.Entry; before.Inserts && g.Kind == GestureEnterDie && (e == nil || e.Mode != EntryNew) {
+		m.fail("a die after an insertion corrects the decision: %+v", e)
 	}
 }
 

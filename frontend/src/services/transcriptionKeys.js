@@ -233,7 +233,8 @@ export function cursorDelta(event) {
  * Le geste qui pose le Cursor sur l'Action `index` (sur le trou devant elle si
  * `hole`), aucun s'il y est déjà. Un seul geste quelle que soit la distance :
  * un pas par Action ferait un aller-retour et un rendu du plateau chacun. Une
- * Action seulement montrée par la vidéo se choisit par le même geste, sur place.
+ * Action seulement montrée par la vidéo, ou devant laquelle la saisie s'insère, se choisit par
+ * le même geste, sur place.
  *
  * @param {any} annotated
  * @param {number} index
@@ -241,7 +242,7 @@ export function cursorDelta(event) {
  * @returns {{kind: string, index?: number, hole?: boolean}[]}
  */
 export function cursorCommands(annotated, index, hole = false) {
-    if (!annotated?.shown && currentStop(annotated) === cursorStop(annotated, index, hole)) return [];
+    if (!annotated?.shown && !annotated?.inserts && currentStop(annotated) === cursorStop(annotated, index, hole)) return [];
     return [{ kind: COMMAND.CURSOR_TO, index, hole }];
 }
 
@@ -332,16 +333,17 @@ const clamp = (n, max) => Math.min(Math.max(n, 0), max);
 /**
  * @param {KeyState} state - l'état rendu par `initialKeyState` ou par un appel précédent
  * @param {KeyboardEvent} event
- * @param {{expects?: string, mode?: string, editing?: boolean, shown?: boolean, inserting?: boolean}} context -
+ * @param {{expects?: string, mode?: string, editing?: boolean, shown?: boolean, inserts?: boolean}} context -
  *   `expects` : la sorte d'Action attendue au Cursor, vide après le match (`annotated.entry.kind`,
  *   à défaut `annotated.next.expects`) ; `mode` : [MODE] au Cursor
  *   ([transcriptionMode]) ; `editing` : le Cursor tient une cellule sans dé
  *   tapé ; `shown` : l'Action sous le Cursor est seulement montrée par la vidéo,
  *   le reste du contexte étant celui du bout du document, où va ce qui est tapé ;
- *   `inserting` : une insertion est ouverte devant une Action existante.
+ *   `inserts` : une insertion a laissé le Cursor sur l'Action qui la suit, et le moteur insère
+ *   devant elle le jet tapé, celui de la cellule n'étant pas en cours de saisie.
  * @returns {KeyResult}
  */
-export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY, editing = false, shown = false, inserting = false } = {}) {
+export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY, editing = false, shown = false, inserts = false } = {}) {
     // PHASE.RESIGN capte tout jusqu'à son niveau : les chiffres y sont des
     // niveaux, pas des dés.
     if (state.phase === PHASE.RESIGN) return resignLevel(state, event);
@@ -415,7 +417,7 @@ export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY,
     if (!DICE_KINDS.has(expects)) return ignored(state);
 
     const die = dieOf(event);
-    if (die > 0) return enterDie(shown ? initialKeyState() : state, die, mode, inserting);
+    if (die > 0) return enterDie(shown || inserts ? initialKeyState() : state, die, mode);
 
     if (event.key === 'Enter') {
         // Entrée valide seule : le dernier coup d'une partie n'a pas de tour
@@ -536,17 +538,14 @@ export function menuCommands(annotated, index, kind) {
  *
  * Sur un jet déjà saisi : en Saisie il valide puis ouvre le jet suivant ; sur
  * une décision existante il recommence son jet sur place, Entrée validant
- * (ADR-0092). Dans une insertion, le jet suivant s'insère lui aussi : une fois
- * l'alternance rétablie, le moteur pose le Cursor sur la décision qui suit, et
- * ce chiffre en retaperait les dés.
+ * (ADR-0092).
  *
  * @param {KeyState} state
  * @param {number} die
  * @param {string} [mode]
- * @param {boolean} [inserting]
  * @returns {KeyResult}
  */
-function enterDie(state, die, mode = MODE.ENTRY, inserting = false) {
+function enterDie(state, die, mode = MODE.ENTRY) {
     switch (state.phase) {
         case PHASE.DICE:
             return {
@@ -568,8 +567,7 @@ function enterDie(state, die, mode = MODE.ENTRY, inserting = false) {
         case PHASE.CANDIDATE: {
             // Décision existante : recommencer sur place (le moteur repart de zéro, rien
             // n'est validé, Entrée seule valide). Saisie : valider d'abord.
-            const roll = { kind: COMMAND.DIE, value: die };
-            const commands = mode === MODE.EDIT ? [roll] : [{ kind: COMMAND.VALIDATE }, ...(inserting ? [{ kind: COMMAND.INSERT_BEFORE }] : []), roll];
+            const commands = mode === MODE.EDIT ? [{ kind: COMMAND.DIE, value: die }] : [{ kind: COMMAND.VALIDATE }, { kind: COMMAND.DIE, value: die }];
             return {
                 handled: true,
                 state: { ...initialKeyState(), phase: PHASE.DIE1, dice: [die, 0] },
@@ -650,11 +648,11 @@ export function applyCandidates(state, count) {
  * @param {KeyState} state
  * @param {number} d1 - le dé fort, celui que porte l'étiquette de la case
  * @param {number} d2
- * @param {{expects?: string, mode?: string, shown?: boolean, inserting?: boolean}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
+ * @param {{expects?: string, mode?: string, shown?: boolean, inserts?: boolean}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
  * @returns {{state: KeyState, commands: KeyCommand[]}}
  */
-export function enterDicePair(state, d1, d2, { mode = MODE.ENTRY, shown = false, inserting = false } = {}) {
-    const first = enterDie(shown ? initialKeyState() : state, d1, mode, inserting);
+export function enterDicePair(state, d1, d2, { mode = MODE.ENTRY, shown = false, inserts = false } = {}) {
+    const first = enterDie(shown || inserts ? initialKeyState() : state, d1, mode);
     const second = enterDie(first.state, d2, mode);
     return { state: second.state, commands: [...first.commands, ...second.commands] };
 }
@@ -665,10 +663,10 @@ export function enterDicePair(state, d1, d2, { mode = MODE.ENTRY, shown = false,
  *
  * @param {KeyState} state
  * @param {number} die
- * @param {{expects?: string, mode?: string, shown?: boolean, inserting?: boolean}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
+ * @param {{expects?: string, mode?: string, shown?: boolean, inserts?: boolean}} context - `expects` est lu par `pressKey` ; un clic ne s’en sert pas
  * @returns {{state: KeyState, commands: KeyCommand[]}}
  */
-export function enterSingleDie(state, die, { mode = MODE.ENTRY, shown = false, inserting = false } = {}) {
-    const result = enterDie(shown ? initialKeyState() : state, die, mode, inserting);
+export function enterSingleDie(state, die, { mode = MODE.ENTRY, shown = false, inserts = false } = {}) {
+    const result = enterDie(shown || inserts ? initialKeyState() : state, die, mode);
     return { state: result.state, commands: result.commands };
 }

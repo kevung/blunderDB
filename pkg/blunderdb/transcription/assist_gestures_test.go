@@ -29,6 +29,8 @@ type said struct {
 	Actions []transcript.Action `json:"actions"`
 	// Plays are the notations of the Actions.
 	Plays []string `json:"plays"`
+	// Inserts says what is typed next goes in front of the Action under the Cursor.
+	Inserts bool `json:"inserts,omitempty"`
 }
 
 // saidOf keeps of the gesture the fields it sets, as the panel sends it.
@@ -52,7 +54,7 @@ func saidOf(t *testing.T, g *transcript.Gesture, st *State) said {
 	for i, a := range st.Annotated.Actions {
 		plays[i] = a.Notation
 	}
-	return said{sent, st.Revision, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, string(st.Annotated.Next.Expects), st.Annotated.Next.Side, st.Annotated.Document.Actions, plays}
+	return said{sent, st.Revision, st.Moved, st.Annotated.Cursor, st.Annotated.Entry, string(st.Annotated.Next.Expects), st.Annotated.Next.Side, st.Annotated.Document.Actions, plays, st.Annotated.Inserts}
 }
 
 // The gestures a decoding meets, on a draft of two rolls typed and six proposed, and the
@@ -133,6 +135,8 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		"deleteProposed":  {full, []transcript.Gesture{to(3), kind(transcript.GestureDelete), undo, redo}},
 		"deleteTyped":     {full, []transcript.Gesture{{Kind: transcript.GestureDeleteMany, Slots: []int{0, 1}}, undo, redo}},
 		"deleteMixed":     {full, []transcript.Gesture{{Kind: transcript.GestureDeleteMany, Slots: []int{4, 1, 3}}, undo, redo}},
+		"deleteCorrected": {full, []transcript.Gesture{to(3), pick(4), {Kind: transcript.GestureDeleteMany, Slots: []int{1}}}},
+		"deleteBehind":    {full, []transcript.Gesture{to(0), pick(4), {Kind: transcript.GestureDeleteMany, Slots: []int{1}}}},
 		"firstLot":        {m[:2], []transcript.Gesture{lot(2, 2, 6), lot(6, 6, 8), undo, undo, redo}},
 		"sameStart":       {full, []transcript.Gesture{lot(2, 2, 4), lot(4, 4, 8), undo, undo}},
 		"sameWhole":       {full, []transcript.Gesture{lot(2, 2, 8)}},

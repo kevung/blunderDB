@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:17+0100\n"
+"POT-Creation-Date: 2026-12-27 01:48+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -2390,14 +2390,16 @@ msgstr ""
 msgid ""
 "Une insertion au milieu du document rouvre une cellule vide à la suite "
 "tant qu'un tour manque devant la décision suivante ; sinon le curseur se "
-"pose sur celle-ci. Un chiffre tapé au lieu d'ENTREE insère encore un jet."
+"pose sur celle-ci, en simple contour, et ce qui est tapé aussitôt "
+"s'insère encore devant elle. Un clic sur elle permet de la corriger."
 msgstr ""
 "An insertion in the middle of the document opens an empty cell again next"
 " to it as long as a turn is missing before the next decision; otherwise "
-"the cursor lands on that decision. A digit typed instead of ENTER inserts"
-" one more roll."
+"the cursor lands on that decision, as a mere outline, and what is typed "
+"right away is still inserted before it. A click on it lets you correct "
+"it."
 
-#: ../../source/raccourcis.rst:499
+#: ../../source/raccourcis.rst:500
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2409,7 +2411,7 @@ msgstr ""
 " the document. The sentence clears itself and gives the place back to the"
 " expected action."
 
-#: ../../source/raccourcis.rst:504
+#: ../../source/raccourcis.rst:505
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2429,7 +2431,7 @@ msgstr ""
 " flagged “to review” until it is validated. Moving the cursor forward or "
 "back after changing something records the correction on the way."
 
-#: ../../source/raccourcis.rst:512
+#: ../../source/raccourcis.rst:513
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2455,7 +2457,7 @@ msgstr ""
 " a roll typed there is inserted for the side it was missing from. The "
 "undo stack lives in memory: it is lost when the draft is closed."
 
-#: ../../source/raccourcis.rst:523
+#: ../../source/raccourcis.rst:524
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2465,7 +2467,7 @@ msgstr ""
 "transcript and the draft bar — is described in "
 ":ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:530
+#: ../../source/raccourcis.rst:531
 msgid "Planche-contact"
 msgstr "Contact sheet"
 
@@ -2513,7 +2515,7 @@ msgstr "Open the position on the board and close the sheet."
 msgid "Refermer la planche."
 msgstr "Close the sheet."
 
-#: ../../source/raccourcis.rst:547
+#: ../../source/raccourcis.rst:548
 msgid "Planche de vérification (import de document)"
 msgstr "Verification sheet (document import)"
 
@@ -2727,7 +2729,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Open the help on these shortcuts, over the wizard."
 
-#: ../../source/raccourcis.rst:583
+#: ../../source/raccourcis.rst:584
 msgid "Panneau d'aide"
 msgstr "Help Panel"
 

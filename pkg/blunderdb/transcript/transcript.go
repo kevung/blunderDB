@@ -256,6 +256,10 @@ type Document struct {
 	// roll or a cube action typed then is written at the end of the document, never
 	// over that Action. Any gesture that chooses an Action clears it.
 	Shown bool `json:"-"`
+	// Inserts says an insertion left the Cursor on the decision that follows it, nobody having
+	// walked there or asked to correct it: the next content typed is inserted in front of that
+	// decision, never over it. Like Shown it is the session's, and is not written.
+	Inserts bool `json:"-"`
 
 	// pendingBoard is the board a hand-entered play left, held until validation
 	// decides whether the play was legal — a legal play's board is derived, and only

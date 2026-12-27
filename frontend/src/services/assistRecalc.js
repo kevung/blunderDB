@@ -49,9 +49,10 @@ function newFact(before, after) {
  * @param {string | undefined} moved ce que le moteur dit qu'une annulation ou un rétablissement a passé
  * @param {any[]} before
  * @param {any[]} after
+ * @param {number[]} [slots] les rangs que `delete_many` a retirés
  * @returns {Change}
  */
-export function changeOf(kind, moved, before, after) {
+export function changeOf(kind, moved, before, after, slots) {
     if (kind === 'undo' && moved === 'assist_propose') return { kind: 'stop', lot: -1 };
     const at = firstChange(before, after);
     // The same plays proposed again: only what is said of them may have changed, and that is a step to undo.
@@ -80,8 +81,11 @@ export function changeOf(kind, moved, before, after) {
         case 'delete':
             return isWhollyProposed(before[at]) ? { kind: 'stop' } : { kind: 'edit', at };
         case 'delete_many':
-            // One Proposition among them is enough: decoded again, it would come back.
-            return after.filter(isWhollyProposed).length < before.filter(isWhollyProposed).length ? { kind: 'stop' } : { kind: 'edit', at };
+            // One Proposition among them is enough: decoded again, it would come back. A correction
+            // under way, written first, is a fact of the user like any other. A redo does not say what
+            // it removed, and needs not: the decoding its first time stopped still is.
+            if (slots?.some((i) => isWhollyProposed(before[i]))) return { kind: 'stop' };
+            return { kind: 'edit', at: slots && at < Math.min(...slots) ? at + 1 : at };
         case 'set_timecode':
             // The Repère the user put on a Proposition holds: the rest is decoded after it.
             return { kind: 'edit', at: at + 1, timing: true };

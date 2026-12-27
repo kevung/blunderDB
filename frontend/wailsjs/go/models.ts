@@ -13448,6 +13448,7 @@ export namespace transcript {
 	    score: number[];
 	    cursor: number;
 	    shown?: boolean;
+	    inserts?: boolean;
 	    resign_side: number;
 	
 	    static createFrom(source: any = {}) {
@@ -13466,6 +13467,7 @@ export namespace transcript {
 	        this.score = source["score"];
 	        this.cursor = source["cursor"];
 	        this.shown = source["shown"];
+	        this.inserts = source["inserts"];
 	        this.resign_side = source["resign_side"];
 	    }
 	
