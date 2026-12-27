@@ -151,6 +151,7 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		"restated":        {full, []transcript.Gesture{restated, undo}},
 		"deletePlayOnly":  {playOnly, []transcript.Gesture{to(2), kind(transcript.GestureDelete)}},
 		"accepts":         {full, []transcript.Gesture{to(7), {Kind: transcript.GestureAssistAccept, To: 5}, to(5)}},
+		"deleteAccepted":  {full, []transcript.Gesture{to(7), {Kind: transcript.GestureAssistAccept, To: 5}, to(5), to(4), kind(transcript.GestureDelete), kind(transcript.GestureDelete), undo}},
 	}
 	out := map[string][]said{}
 	for name, story := range stories {

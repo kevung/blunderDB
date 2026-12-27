@@ -10,7 +10,7 @@ import { said } from './helpers/assistGestures.js';
 /** @param {string} story @param {number} [step] the gesture, the last one by default */
 function changeIn(story, step = said[story].length - 1) {
     const { gesture, moved, actions } = said[story][step];
-    return changeOf(gesture.Kind, moved, said[story][step - 1].actions, actions, gesture.Slots);
+    return changeOf(gesture.Kind, moved, said[story][step - 1].actions, actions);
 }
 
 describe('changeOf', () => {
@@ -29,14 +29,18 @@ describe('changeOf', () => {
         expect(changeIn('userTime')).toMatchObject({ kind: 'edit', at: 2 });
     });
 
-    test('an action of the user removed: decoded again from where it was', () => {
-        expect(changeIn('deleteUser', 2)).toEqual({ kind: 'edit', at: 1 });
-        expect(changeIn('deleteTyped', 1)).toEqual({ kind: 'edit', at: 0 });
-        // A Proposition corrected and not validated is written first: it is not one of those removed.
-        expect(changeIn('deleteCorrected')).toEqual({ kind: 'edit', at: 1 });
-        expect(changeIn('deleteBehind')).toEqual({ kind: 'edit', at: 1 });
-        // Only its play was proposed: the roll was the user's.
-        expect(changeIn('deletePlayOnly')).toEqual({ kind: 'edit', at: 2 });
+    test.each([
+        ['one of the user, and undone', 'deleteUser', 2],
+        ['that deletion undone', 'deleteUser', 3],
+        ['a group of the user', 'deleteTyped', 1],
+        ['the group redone', 'deleteTyped', 3],
+        ['a Proposition corrected first', 'deleteCorrected', 3],
+        ['behind the line looked at', 'deleteBehind', 3],
+        ['a roll of the user with a proposed play', 'deletePlayOnly', 2],
+        ['one accepted', 'deleteAccepted', 5],
+        ['the next accepted', 'deleteAccepted', 6]
+    ])('a deletion stops, whoever wrote what is deleted: %s', (_, story, step) => {
+        expect(changeIn(story, step)).toEqual({ kind: 'stop' });
     });
 
     test('confirming, one at a time or in bulk, undone and redone: nothing', () => {

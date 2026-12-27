@@ -1,7 +1,8 @@
 /**
  * assistRecalc.js — ce qu'un geste fait au décodage de la vidéo (ADR-0126). Le décodeur est une
  * chaîne : une correction ou une insertion avant des Propositions les périme, et la suite se décode à
- * nouveau depuis elle ; en retirer une ou annuler un lot arrête tout jusqu'à une nouvelle demande ; en
+ * nouveau depuis elle ; supprimer (une décision ou un groupe), retirer une Proposition ou annuler un
+ * lot arrête tout jusqu'à une nouvelle demande, car redécoder remplacerait ce qui reste écrit ; en
  * confirmer une ne change ni les rangs ni les plateaux et ne relance rien.
  *
  * La cause vient du geste envoyé, et d'une annulation par ce que le moteur dit avoir défait : deux
@@ -14,7 +15,7 @@ import { bareAction, isWhollyProposed } from './transcriptionAssist.js';
 
 /**
  * - `none` : rien pour le décodage ; `lot` compte les lots posés (1) ou défaits (-1) quand c'en est un
- * - `stop` : l'utilisateur ne veut pas de ce qui est proposé
+ * - `stop` : l'utilisateur retire quelque chose ; ce qui suit reste écrit tel quel
  * - `edit` : ce qui suit le rang `at` ne vaut plus. `restart` : le décodage en route ne le verra pas
  *   de lui-même ; `moved` : par une annulation ou un rétablissement ; `timing` : un Repère seul
  *
@@ -49,10 +50,9 @@ function newFact(before, after) {
  * @param {string | undefined} moved ce que le moteur dit qu'une annulation ou un rétablissement a passé
  * @param {any[]} before
  * @param {any[]} after
- * @param {number[]} [slots] les rangs que `delete_many` a retirés
  * @returns {Change}
  */
-export function changeOf(kind, moved, before, after, slots) {
+export function changeOf(kind, moved, before, after) {
     if (kind === 'undo' && moved === 'assist_propose') return { kind: 'stop', lot: -1 };
     const at = firstChange(before, after);
     // The same plays proposed again: only what is said of them may have changed, and that is a step to undo.
@@ -63,7 +63,8 @@ export function changeOf(kind, moved, before, after, slots) {
         case 'undo':
             // The Propositions come back; what stopped with them does not start again.
             if (moved === 'assist_withdraw') return { kind: 'none' };
-            if (moved === 'swap_players') return { kind: 'stop' };
+            // What a deletion left was not decoded again; giving it back asks for nothing more.
+            if (moved === 'swap_players' || moved === 'delete' || moved === 'delete_many') return { kind: 'stop' };
             return { kind: 'edit', at: isWhollyProposed(after[at]) || !after[at] ? at : at + 1, moved: 'undo' };
         case 'redo': {
             const again = changeOf(moved ?? '', undefined, before, after);
@@ -74,18 +75,12 @@ export function changeOf(kind, moved, before, after, slots) {
             return typed < 0 ? { kind: 'none', lot: 1 } : { kind: 'edit', at: typed + 1, restart: true };
         }
         case 'assist_withdraw':
+        case 'delete':
+        case 'delete_many':
             return { kind: 'stop' };
         case 'swap_players':
             // The calibration says which checkers are player 1's: read on, the video would be read the wrong way.
             return { kind: 'stop' };
-        case 'delete':
-            return isWhollyProposed(before[at]) ? { kind: 'stop' } : { kind: 'edit', at };
-        case 'delete_many':
-            // One Proposition among them is enough: decoded again, it would come back. A correction
-            // under way, written first, is a fact of the user like any other. A redo does not say what
-            // it removed, and needs not: the decoding its first time stopped still is.
-            if (slots?.some((i) => isWhollyProposed(before[i]))) return { kind: 'stop' };
-            return { kind: 'edit', at: slots && at < Math.min(...slots) ? at + 1 : at };
         case 'set_timecode':
             // The Repère the user put on a Proposition holds: the rest is decoded after it.
             return { kind: 'edit', at: at + 1, timing: true };

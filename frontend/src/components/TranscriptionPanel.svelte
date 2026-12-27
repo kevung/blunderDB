@@ -1088,22 +1088,21 @@
 
     /**
      * What a gesture does to the decoding: a correction or an insertion before the Propositions decodes the
-     * rest again from it, taking one back or undoing a batch stops everything until a new request,
+     * rest again from it, deleting, taking a Proposition back or undoing a batch stops everything until a new request,
      * confirming one changes nothing. Turned off, the assistant still learns where it will start again.
      *
      * @param {number} id
      * @param {string} kind '' when another writer changed the draft
      * @param {string | undefined} moved
      * @param {any[]} before
-     * @param {number[]} [slots] what `delete_many` removed
      */
-    function followGesture(id, kind, moved, before, slots) {
+    function followGesture(id, kind, moved, before) {
         const held = get(transcriptionDecodingStore);
         const request = held?.id === id ? held : null;
         const { actions } = decodedDraft();
         // Without the assistant a gesture has nothing to follow, and the documents are not compared.
         if (!$assistAvailableStore && !request && !actions.some(isWhollyProposed)) return;
-        const change = changeOf(kind, moved, before, actions, slots);
+        const change = changeOf(kind, moved, before, actions);
         if (request) {
             const { stale, lots } = get(transcriptionSuiteStore);
             const next = follow({ request, stale, lots }, change, actions);
@@ -1311,7 +1310,7 @@
         if (gesture.Kind === 'enter_die') retyped = at?.replacing && !next.conflict ? at.at : null;
         else if (!KEEPS_ROLL.has(gesture.Kind)) retyped = null;
         setTranscription(next);
-        followGesture(id, next?.conflict ? '' : gesture.Kind, next?.moved, before, gesture.Slots);
+        followGesture(id, next?.conflict ? '' : gesture.Kind, next?.moved, before);
         if (!next?.conflict) return true;
         // Another writer changed the draft: the gesture was not recorded and the
         // draft is redrawn as it now stands.

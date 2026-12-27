@@ -1134,9 +1134,10 @@ sans l'interdire : elles passent dans le match telles quelles.
 
 **Corriger en cours de route.** Corriger ou insérer une action avant des propositions décode de
 nouveau la suite : les anciennes se grisent jusqu'aux nouvelles. Accepter une proposition ne relance
-rien ; en retirer une arrête le décodage jusqu'à la prochaine saisie. *Double sans réponse* attend
-que la prise ou le refus soit saisi. *Jet sans repère* désigne un jet saisi hors de la vidéo : le
-curseur sur ce jet, *MAJ-V* lui donne son instant.
+rien. En retirer une, ou supprimer une ou plusieurs décisions, arrête le décodage : ce qui suit
+reste écrit jusqu'à la prochaine correction, ou jusqu'à ce que l'assistant soit rallumé. *Double
+sans réponse* attend que la prise ou le refus soit saisi. *Jet sans repère* désigne un jet saisi
+hors de la vidéo : le curseur sur ce jet, *MAJ-V* lui donne son instant.
 
 **Le coup lu pendant la saisie.** Quand un jet est saisi à la main pendant la lecture, l'assistant
 cherche son coup dans l'image, parmi les seuls coups légaux, et l'affiche à côté de son bouton. Un

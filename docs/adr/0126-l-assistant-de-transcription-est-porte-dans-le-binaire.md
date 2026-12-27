@@ -119,7 +119,10 @@ décode aucune vidéo sans CGO (`cmd/serve` est en Go pur) ; la webview, elle, l
    perdue, incrustation), qui manque la plupart des lancers, restent réservés au développement.
    Activé, l'assistant
    propose après la dernière action et se recale depuis toute correction ou insertion de
-   l'utilisateur placée avant des Propositions. Désactivé, plus rien n'est calculé ni proposé ;
+   l'utilisateur placée avant des Propositions. Supprimer une décision ou un groupe, de qui que
+   ce soit, retirer une Proposition ou annuler un lot l'arrête, comme annuler ou rétablir une
+   suppression : ce qui suit reste écrit et rien n'est décodé à nouveau avant une nouvelle demande
+   (le rallumer, ou une correction). Désactivé, plus rien n'est calculé ni proposé ;
    les Propositions écrites restent marquées jusqu'à leur retrait ou leur acceptation, et un
    brouillon sans Proposition se comporte exactement comme aujourd'hui. `Ctrl+Z` défait un lot
    comme tout geste ; après réouverture, `assist_withdraw` reste. Terminer avec des douteuses

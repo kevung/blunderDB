@@ -342,18 +342,36 @@ describe('a change of the document once everything is proposed', () => {
         expect(stale()).toEqual([4, 5, 6, 7]);
     });
 
-    test('an action of the user removed decodes again from where it was, and once undone from there too', async () => {
+    test('an action of the user removed stops, also once undone', async () => {
         await decoded('deleteUser');
         await click(cell(1));
         await key('KeyX');
-        expect(asked()).toEqual([2, 1]);
+        expect(get(transcriptionDecodingStore)?.stopped).toBe(true);
         await history('undo');
-        // Decoded for the draft without it, the lot is refused, and it starts over by itself.
-        await batch({ at: 1, actions: said.deleteUser[0].actions.slice(2, 4) });
         await quiet();
-        expect(asked()).toEqual([2, 1, 1]);
-        expect(get(transcriptionDecodingStore)?.stopped).toBeFalsy();
+        expect(asked()).toEqual([2]);
     });
+
+    test('accepted decisions deleted one by one leave the Propositions behind them, and nothing is decoded again', async () => {
+        const { engine } = await decoded('deleteAccepted');
+        await click(cell(7));
+        await click(button('assist-accept-upto'));
+        await click(cell(4));
+        await key('KeyX');
+        await quiet();
+        expect(engine.now().actions).toHaveLength(7);
+        await key('KeyX');
+        await quiet();
+        expect(asked()).toEqual([2]);
+        expect(engine.now().actions).toHaveLength(6);
+        const left = () => [...document.querySelectorAll('#transcriptionPanel .cell[data-assist]')].length;
+        expect(left()).toBe(3);
+        await history('undo');
+        await quiet();
+        expect(engine.left()).toBe(0);
+        expect(asked()).toEqual([2]);
+        expect(left()).toBe(3);
+    }, 15000); // three quiet delays of the decoder outlast the default timeout
 
     test('a Repère moved decodes again after it', async () => {
         await decoded('userTime');
