@@ -1102,8 +1102,13 @@ du coffret. Les coins 6 et 7 sont de part et d'autre de la barre, comme 18 et 19
 le point 1 est le coin du bas du côté des paires de pions isolées. Le schéma a le sens du plateau affiché, que
 *CTRL-GAUCHE* et *CTRL-DROITE* changent ; le bouton ⇄ ne retourne que le schéma.
 
-Le neuvième clic désigne un pion du joueur 1 posé sur une flèche, n'importe lequel : l'assistant lit sa
-couleur dans la vidéo.
+En mode théâtre, le petit plateau tient lieu de schéma : il montre la position de départ et le coin
+attendu, se déplie s'il était replié et s'écarte de la souris, puis reprend son état et sa place. Le
+brouillon n'est pas touché.
+
+Le neuvième clic désigne un pion du joueur 1, que la consigne nomme, n'importe lequel pourvu qu'il soit
+sur une flèche : le schéma met alors en avant un pion par pile. L'assistant lit sa couleur dans la vidéo,
+et une pastille claire ou foncée la montre à côté du nom, avec les pions fantômes.
 
 Une marge entoure l'image : un coin hors du cadre s'y clique. Les points cliqués sont numérotés et reliés
 dans l'ordre ; *↶* défait le dernier, y compris après un échec, où les numéros montrent le coin mal

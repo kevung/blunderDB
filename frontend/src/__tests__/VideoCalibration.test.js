@@ -415,7 +415,7 @@ describe('the diagram and the marks on the picture', () => {
             for (let x = 5; x < w; x += 10) {
                 const left = x > 160 || y > 160;
                 const loupe = { x: left ? 8 : w - 132, y: 36, w: 124, h: 124 };
-                at = placeSchema({ w, h }, size, { x, y }, loupe, { top: 36, bottom: 8 }, at);
+                at = placeSchema({ w, h }, size, [{ x, y }], loupe, { top: 36, bottom: 8 }, at);
                 const where = `${x},${y}`;
                 expect(x > at.x && x < at.x + size.w && y > at.y && y < at.y + size.h, `pointer ${where}`).toBe(false);
                 expect(at.x < loupe.x + loupe.w && loupe.x < at.x + size.w && at.y < loupe.y + loupe.h && loupe.y < at.y + size.h, `loupe ${where}`).toBe(false);

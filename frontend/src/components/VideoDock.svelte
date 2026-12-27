@@ -20,6 +20,7 @@
      *   onrelocate?: (path: string) => void,
      *   onended?: () => void,
      *   calibrationKey?: string | number | null,
+     *   calibrationPlayer?: string,
      *   viewLost?: boolean,
      *   oncalibration?: (c: any) => void,
      *   markers?: { type: string, mediaTime: number, state: string, shape: string }[],
@@ -42,6 +43,7 @@
         onrelocate = undefined,
         onended = undefined,
         calibrationKey = null,
+        calibrationPlayer = '',
         viewLost = false,
         oncalibration = undefined,
         markers = [],
@@ -187,7 +189,7 @@
             </button>
         </div>
     {/if}
-    <div class="video-dock-stage"><VideoPane bind:this={pane} {source} {startMs} {rotation} {onrelocate} {onended} {calibrationKey} {viewLost} {oncalibration} /></div>
+    <div class="video-dock-stage"><VideoPane bind:this={pane} {source} {startMs} {rotation} {onrelocate} {onended} {calibrationKey} {calibrationPlayer} {viewLost} {oncalibration} /></div>
     {#if $assistAvailableStore && markers.length > 0 && onjump}
         <VideoTimeline {markers} durationMs={() => pane?.durationMs?.() ?? null} nowMs={() => pane?.currentTimeMs?.() ?? null} {onjump} />
     {/if}

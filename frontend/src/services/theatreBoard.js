@@ -12,6 +12,8 @@ import { boardIsMirrored, labelsFlipped } from './boardOrientation.js';
 import { diceShade, orderedDice } from './boardMove.js';
 import { arrowsHiddenBy } from './boardMoveInput.js';
 import { screenMoves } from './transcribedArrows.js';
+import { stackSlotCenter } from '../utils/boardScene.js';
+import { OPENING } from './videoCalibration.js';
 
 /**
  * `armed` : le coup au plateau suit la grammaire d'ADR-0086 ; ses dés se dessinent alors dans
@@ -65,4 +67,34 @@ export function theatreHit(x, y, scene, { width, height, orientation }) {
 export function dropTarget(hit) {
     if (hit.kind === 'point') return hit.point;
     return hit.kind === 'off' ? OFF : null;
+}
+
+/** La position de départ, vue du joueur du bas : ce que le mini-plateau montre pendant la calibration. */
+export const OPENING_POSITION = Object.freeze({
+    board: {
+        points: Array.from({ length: 26 }, (_, n) => (OPENING[n] ? { checkers: OPENING[n][1], color: OPENING[n][0] === 'near' ? 0 : 1 } : { checkers: 0, color: -1 })),
+        bearoff: [0, 0]
+    }
+});
+
+/** Repères du même trait que le schéma, sur un dessin plus grand : leur échelle dans celui-ci. */
+export const MARKS_SCALE = 1.7;
+
+/**
+ * Où les repères de calibration (CalibrationMarks.svelte) se posent sur le mini-plateau, dans
+ * leurs unités : MARKS_SCALE les ramène à celles du dessin.
+ * @param {{ width: number, height: number, orientation: 'left' | 'right' }} drawing
+ */
+export function calibrationMarks({ width, height, orientation }) {
+    const cfg = { ...defaultBoardConfig(), orientation };
+    const geom = boardMetrics(width, height, cfg.widthFactor);
+    const k = MARKS_SCALE;
+    return {
+        box: { x: (geom.originX - geom.boardWidth / 2) / k, y: (geom.originY - geom.boardHeight / 2) / k, w: geom.boardWidth / k, h: geom.boardHeight / k },
+        checkers: Object.entries(OPENING).map(([n, [, count]]) => {
+            const { x, y } = /** @type {{ x: number, y: number }} */ (stackSlotCenter(geom, cfg, Number(n), count - 1));
+            return { x: x / k, y: y / k };
+        }),
+        radius: (cfg.checker.sizeFactor * geom.checkerSize) / 2 / k
+    };
 }

@@ -3178,6 +3178,7 @@
                             startMs={videoStart}
                             rotation={videoRotation}
                             calibrationKey={draftId}
+                            calibrationPlayer={annotated?.document?.header?.player1 ?? ''}
                             oncalibration={onCalibration}
                             viewLost={boardOutOfView}
                             {markers}
