@@ -14,6 +14,7 @@ import { tick } from 'svelte';
 import { calibrateBoard } from '../vision/geometry/index.js';
 import { SCHEMA, clickedHomeOnRight, placeSchema, schemaScale } from '../services/calibrationSchema.js';
 import { closeOnEscape } from '../services/escapeService.js';
+import { boardOrientationStore } from '../stores/boardOrientationStore.js';
 import VideoCalibration from '../components/VideoCalibration.svelte';
 
 // The pane is 400x200 and its centre (200, 100) on screen. A video turned by 90 or 270 degrees
@@ -342,6 +343,32 @@ describe('the diagram and the marks on the picture', () => {
         expect(r.getByTestId('calibration-schema-checker')).toBeTruthy();
         await click(r.getByTestId('calibration-capture'), onCapture(CHECKER));
         expect(r.queryByTestId('calibration-schema')).toBeNull();
+    });
+
+    test('the diagram is drawn the way round of the boards on screen, until turned here or told by the corners', async () => {
+        boardOrientationStore.set('left');
+        try {
+            const r = render(VideoCalibration, { props: { calibrationKey: 1, video: /** @type {any} */ (video) } });
+            const home = () => r.getByTestId('calibration-schema').dataset.home;
+            await fireEvent.click(r.getByTestId('calibration-start'));
+            expect(home()).toBe('left');
+            boardOrientationStore.set('right');
+            await tick();
+            expect(home()).toBe('right');
+            await fireEvent.click(r.getByTestId('calibration-flip'));
+            expect(home()).toBe('left');
+            // What was turned for one capture is not kept for the next.
+            await fireEvent.click(r.getByTestId('calibration-cancel'));
+            await fireEvent.click(r.getByTestId('calibration-start'));
+            expect(home()).toBe('right');
+            // The boards say left, the board in the video right: the corners have the last word.
+            boardOrientationStore.set('left');
+            await tick();
+            for (const p of RIGHT.slice(0, 2)) await click(r.getByTestId('calibration-capture'), onCapture(p));
+            expect(home()).toBe('right');
+        } finally {
+            boardOrientationStore.set('right');
+        }
     });
 
     test('the clicks are numbered as the points and joined in order, closed once round', async () => {
