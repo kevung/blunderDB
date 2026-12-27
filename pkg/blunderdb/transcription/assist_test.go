@@ -3,8 +3,11 @@ package transcription
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -390,6 +393,88 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 				t.Errorf("decoded again without the prior, action %d: %v, %+v", i, a.Steps, a.Assist)
 			}
 		}
+	}
+}
+
+// The prior also adds rolls and takes some away: the play beside one is to look at
+// again, even where the pictures would have chosen no other for its roll.
+func TestAssist_SaysWhereThePriorChangedTheRolls(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "assist", "testdata", "synthetic.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var drawn struct{ Trace assist.Trace }
+	if err := json.Unmarshal(raw, &drawn); err != nil {
+		t.Fatal(err)
+	}
+	doc, _ := filmed(t, 3)
+	svc := New(newStore(t), Options{})
+	beside := 0
+	for b, err := range svc.Assist(context.Background(), "", draft(t, svc, doc.Header, nil).ID, AssistRequest{Trace: drawn.Trace}, assist.OnCores(cores.Process())) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, a := range b.Actions {
+			told := slices.ContainsFunc(b.Seen, func(s AssistSeen) bool { return s.Index == i })
+			if told != (a.Assist.Seen != "") {
+				t.Errorf("action %d: %+v, seen %+v", i, a.Assist, b.Seen)
+			}
+			if a.Assist.Reason == transcript.AssistReasonPrior && !told {
+				beside++
+			}
+		}
+	}
+	if beside == 0 {
+		t.Error("no play says that the prior changed the rolls beside it")
+	}
+}
+
+// The prior leaves a roll out just before one the user typed: no Proposition comes after
+// to tell it, the last one before does.
+func TestAssist_SaysWhatThePriorLeftOutBeforeTheUsersRoll(t *testing.T) {
+	doc, _ := filmed(t, 3)
+	svc := New(newStore(t), Options{})
+	legal := func(b domain.Board, side int, dice [2]int) []domain.LegalPlay {
+		return domain.LegalMoves(&domain.Position{Board: b, PlayerOnRoll: side, DecisionType: domain.CheckerAction, Dice: dice})
+	}
+	start := domain.InitializePosition().Board
+	first := legal(start, domain.Black, [2]int{3, 1})
+	book := first[slices.IndexFunc(first, func(p domain.LegalPlay) bool { return p.Notation == "8/5 6/5" })].Result.Board
+	replies := legal(book, domain.White, [2]int{4, 2})
+	leftOut := 0
+	for k := 0; k < len(replies); k += max(1, len(replies)/7) {
+		blunder, six := replies[k].Result.Board, [2]int{6, 5}
+		after, leaning := legal(book, domain.White, six)[0].Result.Board, legal(blunder, domain.Black, six)[0].Result.Board
+		var trace assist.Trace
+		if err := trace.UnmarshalJSON(assisttest.Trace([]assisttest.Roll{
+			{MS: assisttest.EveryMS, Dice: [2]int{3, 1}, Before: start},
+			{MS: 2 * assisttest.EveryMS, Dice: [2]int{4, 2}, Before: book, LeaningDice: [2]int{6, 2}},
+			{MS: 12 * assisttest.EveryMS, Dice: six, Before: book, Leaning: &blunder},
+			{MS: 24 * assisttest.EveryMS, Dice: [2]int{4, 3}, Before: after, Leaning: &leaning},
+		})); err != nil {
+			t.Fatal(err)
+		}
+		at := int64(12 * assisttest.EveryMS)
+		st := draft(t, svc, doc.Header, []transcript.Action{{Side: domain.White, Kind: transcript.KindDance, Dice: six, RollTickMS: &at}})
+		var got [2][]transcript.Action
+		for n, noPrior := range []bool{false, true} {
+			for b, err := range svc.Assist(context.Background(), "", st.ID, AssistRequest{Trace: trace, NoPrior: noPrior}, assist.OnCores(cores.Process())) {
+				if err != nil {
+					t.Fatal(err)
+				}
+				got[n] = append(got[n], b.Actions...)
+			}
+		}
+		if len(got[0]) == 0 || len(got[0]) >= len(got[1]) {
+			continue
+		}
+		leftOut++
+		if a := got[0][len(got[0])-1].Assist; a.Reason != transcript.AssistReasonPrior || a.State == transcript.AssistSure {
+			t.Errorf("%s left out: the last Proposition says %+v", replies[k].Notation, *a)
+		}
+	}
+	if leftOut == 0 {
+		t.Error("the prior left no roll out")
 	}
 }
 

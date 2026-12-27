@@ -258,9 +258,9 @@ sont réajustés comme avant.
   R1 3,5 % ; R2 8,4 % ; R3 5,6 % ; R4 1,6 % ; N291 4,8 % ; N293 10,8 % ; N297 0,0 % ; N299 7,9 %.
   Première mesure : 66 sur 1199, 5,5 % [4,3-7,0]. Les 2 % ne valent donc que pour un coup dont tout ce qui précède est juste. Après une
   erreur non corrigée, le décodeur se trompe avec assurance.
-- **Reste hors de la comparaison** : l'a priori qui change la *suite d'événements* (un jet manqué ajouté ou retiré avant le coup), et
-  non le jet ou le coup d'un même événement. Décodés aussi sans a priori, les huit matchs en montrent un seul parmi les sûrs
-  partis du même plateau : R4, événement 254, sûr et juste. Le trouver toujours demande un second décodage : à décider avant P7.
+- **Restait hors de la comparaison** : l'a priori qui change la *suite d'événements* (un jet manqué ajouté ou retiré avant le coup), et
+  non le jet ou le coup d'un même événement. Parmi les sûrs partis du même plateau dans les deux décodages, quatre étaient
+  touchés : R4, événements 125 et 254 ; N293, 214 et 251. Traité par la troisième mesure.
 - **L'utilisateur qui se fie aux sûrs** (information, hors de la règle ; `TestWholeMatches_TrustedWhereSure`, `doubt/trusted.py`).
   Il corrige un coup faux s'il est à vérifier ou incertain, et le décodeur repart de là ; une erreur sûre reste en place et la
   suite se décode par-dessus. Chaque match est jugé par la carte ajustée sans lui :
@@ -277,6 +277,7 @@ sont réajustés comme avant.
   | N299 | 23 | 169 | 4 (2,4 %) | 0,6-5,9 |
   | **Tous** | 174 | 1289 | 19 (1,5 %) | 0,9-2,3 |
 
+  Ce compte saute les coups omis : 19 est un minimum, la troisième mesure les compte.
   Une erreur sûre se propage donc peu : la suite fausse devient vite douteuse, et la première correction remet le bon plateau.
   Cela suppose un utilisateur qui regarde chaque douteux, dans l'ordre, et rétablit alors le vrai plateau, même si une erreur
   d'avant reste.
@@ -290,6 +291,92 @@ sont réajustés comme avant.
   `tools/vision/synthetic_reference.py`. Usage confiant : `BLUNDERDB_ASSIST_DOUBTS=<cartes>` en plus, `-run TrustedWhereSure`, puis
   `doubt/trusted.py <dossier>`. Traits et rapports : `~/bkgm/bancs/assist-p6` (première mesure),
   `assist-p6-2` (deuxième).
+
+#### Suite d'événements changée par l'a priori : règle choisie avant la troisième mesure
+
+Écrit avant tout chiffre de cette mesure : ni compte de sûrs, ni erreurs.
+
+- **Comparaison.** Un second décodage, a priori éteint, avance avec le premier. Un coup est *changé par l'a priori*, donc
+  à vérifier, si l'étape suivante du second n'est pas exactement la même : événement, jet vu ou manqué, joueur, dés,
+  plateau d'arrivée. La comparaison par images sur le seul coup (`seenAlone`) reste : l'une ou l'autre suffit.
+- **Fautes sans coup.** Un jet que l'a priori retire est imputé au coup suivant, ou au dernier coup s'il n'y en a pas ; un
+  début de partie changé, au premier coup de la partie, comme dans la règle d'acceptation.
+- **Plateaux différents : le second décodage repart du coup écrit.** À chaque écart, il repart du plateau que le premier
+  vient d'écrire, avec ce que les images ont montré jusque-là. Deux étapes comparées partent donc toujours du même plateau.
+- **Pourquoi.** « Sûr » se dit déjà d'un coup dont tout ce qui précède est juste. L'écart lui-même est à vérifier ; vérifié,
+  le plateau d'où part la suite est un fait, et la question redevient celle de l'ADR : *de ce plateau*, les images seules
+  auraient-elles choisi autre chose ? Si le plateau était faux, l'utilisateur corrige et tout est décodé à nouveau.
+- **Écartée : tout coup parti d'un autre plateau est à vérifier.** Plus simple à dire, mais elle désigne la mauvaise chose.
+  Sans a priori, un décodage qui a perdu le fil le reste souvent jusqu'à la partie suivante : des dizaines de coups que
+  l'a priori n'a pas changés seraient marqués pour une seule bascule, et la liste « a priori » (P8) n'en serait plus une.
+  Coût connu d'avance : les 13 % de sûrs qui ne partent pas du même plateau.
+- **Écartée aussi : tenir ces coups pour inchangés**, faute de comparaison. Contraire à la règle 4 de l'ADR-0126.
+- **Au fil de l'eau.** Un coup n'est rendu que lorsque les deux décodages sont fixés sur lui : son état ne change plus.
+
+#### Troisième mesure de P6 (2026-12-21), sur les mêmes huit matchs
+
+Même règle d'acceptation, dont rien n'a changé ; seul le trait « coup changé par l'a priori » a bougé, par la règle ci-dessus.
+Carte et seuils réajustés comme avant. « Avant » est la deuxième mesure.
+
+| Match | Usage | Coups | Faux | Incertains | Basculés, avant puis après | Sûrs, avant puis après | Sûrs faux, avant | Sûrs faux, après | IC, après | AUC | Brier (constante) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | réglage | 215 | 17 | 30 | 4 puis 15 | 120 puis 166 (77 %) | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,2 | 0,955 | 0,046 (0,073) |
+| R2 | réglage | 314 | 49 | 62 | 22 puis 45 | 148 puis 162 (52 %) | 3 (2,0 %) | 3 (1,9 %) | 0,4-5,3 | 0,860 | 0,105 (0,132) |
+| R3 | réglage | 179 | 15 | 18 | 6 puis 13 | 126 puis 127 (71 %) | 1 (0,8 %) | 0 (0,0 %) | 0,0-2,9 | 0,912 | 0,060 (0,077) |
+| R4 | réglage | 237 | 17 | 9 | 6 puis 12 | 191 puis 193 (81 %) | 3 (1,6 %) | 3 (1,6 %) | 0,3-4,5 | 0,887 | 0,044 (0,067) |
+| N291 | neutre | 304 | 43 | 34 | 32 puis 39 | 173 puis 183 (60 %) | 2 (1,2 %) | 3 (1,6 %) | 0,3-4,7 | 0,864 | 0,097 (0,121) |
+| N293 | neutre | 294 | 31 | 19 | 11 puis 23 | 238 puis 233 (79 %) | 6 (2,5 %) | 4 (1,7 %) | 0,5-4,3 | 0,889 | 0,068 (0,094) |
+| N297 | neutre | 183 | 15 | 15 | 4 puis 6 | 131 puis 132 (72 %) | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,8 | 0,960 | 0,047 (0,075) |
+| N299 | neutre | 217 | 24 | 16 | 6 puis 14 | 169 puis 172 (79 %) | 2 (1,2 %) | 4 (2,3 %) | 0,6-5,8 | 0,937 | 0,060 (0,098) |
+| Réglage |  | 945 | 98 | 119 | 38 puis 85 | 585 puis 648 (69 %) | 7 (1,2 %) | 6 (0,9 %) | 0,3-2,0 | 0,902 | 0,068 (0,093) |
+| Neutres |  | 998 | 113 | 84 | 53 puis 82 | 711 puis 720 (72 %) | 10 (1,4 %) | 11 (1,5 %) | 0,8-2,7 | 0,898 | 0,072 (0,100) |
+| **Tous** |  | 1943 | 211 | 203 | 91 puis 167 | 1296 puis 1368 (70 %) | 17 (1,3 %) | 17 (1,2 %) | 0,7-2,0 | 0,900 | 0,070 (0,097) |
+
+**Règle tenue.** Au-dessus de 2 % en valeur observée : N299 (4 sur 172). Des 76 coups basculés en plus, 32 étaient faux.
+
+- **Coût.** Sous la carte de la deuxième mesure, 14 sûrs sur 1296 (1,1 %) deviennent « à vérifier » : R3/156 ; R4/125, 167, 254,
+  304 ; N291/58 ; N293/152, 162, 214 et deux coups à 251 ; N299/25, 162, 167. Quatre étaient faux. La règle écartée en aurait pris
+  environ 170. Après réajustement, il y a plus de sûrs qu'avant : le trait sépare mieux et le seuil remonte.
+- **Limite.** C'est la troisième lecture des mêmes matchs, et la règle a été choisie en connaissant quatre cas de R4 et N293.
+- **Sans correction** (décodage complet, information) : 79 sûrs faux sur 1327, 6,0 % [4,7-7,4] ; N293 11,1 %, N299 10,0 %,
+  R2 7,7 %, N291 6,2 %, R3 5,6 %, R1 2,5 %, R4 2,1 %, N297 0,0 %.
+- **L'utilisateur qui se fie aux sûrs** (information, hors de la règle). Le rejeu compte maintenant les coups omis, sautés sans
+  bruit auparavant : un sûr qui en suit un compte comme faux ; un coup omis en fin de partie est compté à part, parce que la fin
+  supposée est incertaine et que l'utilisateur la regarde. « Avant » est la deuxième mesure recomptée ainsi, qui annonçait 19 (1,5 %).
+
+  | Match | Corrections, avant puis après | Sûrs, avant puis après | Sûrs faux, avant | Sûrs faux, après | IC, après | Omis en fin de partie |
+  |---|---|---|---|---|---|---|
+  | R1 | 14 puis 14 | 120 puis 166 | 1 (0,8 %) | 1 (0,6 %) | 0,0-3,3 | 0 |
+  | R2 | 37 puis 37 | 146 puis 159 | 4 (2,7 %) | 4 (2,5 %) | 0,7-6,3 | 4 |
+  | R3 | 12 puis 12 | 127 puis 129 | 1 (0,8 %) | 1 (0,8 %) | 0,0-4,2 | 1 |
+  | R4 | 15 puis 14 | 189 puis 191 | 3 (1,6 %) | 5 (2,6 %) | 0,9-6,0 | 0 |
+  | N291 | 36 puis 35 | 172 puis 182 | 1 (0,6 %) | 2 (1,1 %) | 0,1-3,9 | 2 |
+  | N293 | 24 puis 24 | 235 puis 232 | 7 (3,0 %) | 7 (3,0 %) | 1,2-6,1 | 3 |
+  | N297 | 13 puis 13 | 131 puis 132 | 0 (0,0 %) | 0 (0,0 %) | 0,0-2,8 | 0 |
+  | N299 | 23 puis 21 | 169 puis 174 | 4 (2,4 %) | 8 (4,6 %) | 2,0-8,9 | 0 |
+  | **Tous** | 174 puis 170 | 1289 puis 1365 | 21 (1,6 %) | 28 (2,1 %) | 1,4-3,0 | 10 |
+
+  Les 10 coups omis en fin de partie sont les mêmes avant et après : R2 (70 deux fois, 224 deux fois), R3/155, N291/157 et 173,
+  N293 (151 deux fois, 250). Les 4 sûrs qui suivent un coup omis viennent tous juste après un sûr faux : c'est peut-être la même faute
+  comptée deux fois, 24 (1,8 %) sans eux. **Cet usage passe donc un peu au-dessus de 2 %**, surtout par N299 : le seuil remonté donne
+  plus de sûrs, et une erreur laissée en place en entraîne d'autres. Les 2 % de la règle ne le couvrent pas.
+- **Temps et mémoire**, décodage complet de N297 sur 4 fils, états compris : 31 s puis 35 s (+12 %) ; mémoire inchangée, environ
+  240 Mo au plus haut ; 58 lots dans les deux cas, premier lot en moins de 1 s, plus longue attente entre deux lots 2,2 s.
+- **Reste hors de vue** : un jet retiré n'est dit que par le coup voisin, sans son jet ni son instant ; la raison est `prior`, sans `seen`.
+- Traits, cartes et rapports : `~/bkgm/bancs/assist-p6-3`.
+
+#### Quatrième mesure de P6 : sous l'a priori de Grebe (#1133, point 4) — écrit avant tout chiffre
+
+- **Pourquoi.** L'a priori est passé de gammonNet à Grebe (0-ply, mêmes température et part égale) : la carte ne nomme pas
+  son a priori, donc rien n'est sûr (ADR-0126, règle 7). Traits, « changé » et suites décodées changent ; tout est refait.
+- **Règle d'acceptation inchangée**, celle de P6 : matchs, population, traits, choix du seuil, conditions (a) à (d). Une seule
+  passe. Non tenue : la carte n'est pas embarquée, l'ancienne reste, sans `prior`.
+- **Paramètres du décodeur inchangés** : réglés sous gammonNet (R1-R4), ils ne sont pas réajustés ici.
+- **Code mesuré** : le second décodage de la troisième mesure, avec deux fautes sans coup que sa relecture a trouvées muettes : un jet
+  retiré avant une dernière nouvelle partie se dit sur le coup d'avant ; un jet retiré juste avant un jet saisi par
+  l'utilisateur, sur la dernière Proposition d'avant (hors du rejeu, qui n'en a pas).
+- **Usage confiant** : information, hors de la règle, coups omis comptés, comme à la troisième mesure.
+- Il n'y a plus de compte Python à égaler, l'a priori de Python étant gammonNet : le décodeur est tenu par le match synthétique.
 
 ### P7 — Activation complète (blunderDB, Sonnet, M) — LIVRÉE, derrière le réglage expérimental
 
