@@ -27,8 +27,8 @@
     // `rotation`: 0, 90, 180 or 270 degrees clockwise. The media turns inside the box (the
     // player's own controls with it); at 90 and 270 it takes the box's height as its width and
     // the reverse, so the picture stays whole.
-    /** @type {{ source: string, startMs?: number, rotation?: number, onrelocate?: (path: string) => void, onended?: () => void, calibrationKey?: string | number | null, viewLost?: boolean, oncalibration?: (c: any) => void }} */
-    let { source, startMs = 0, rotation = 0, onrelocate = undefined, onended = undefined, calibrationKey = null, viewLost = false, oncalibration = undefined } = $props();
+    /** @type {{ source: string, startMs?: number, rotation?: number, onrelocate?: (path: string) => void, onended?: () => void, calibrationKey?: string | number | null, calibrationPlayer?: string, viewLost?: boolean, oncalibration?: (c: any) => void }} */
+    let { source, startMs = 0, rotation = 0, onrelocate = undefined, onended = undefined, calibrationKey = null, calibrationPlayer = '', viewLost = false, oncalibration = undefined } = $props();
 
     /** @type {'' | 'file' | 'youtube' | 'url'} */
     let kind = $state('');
@@ -700,7 +700,7 @@
         ></iframe>
     {/if}
     {#if $assistAvailableStore && calibrationKey != null && kind === 'file' && src && status === 'ready'}
-        <VideoCalibration bind:this={calibrator} {calibrationKey} {video} {rotation} {viewLost} {oncalibration} onseek={seek} oncapture={(on) => (capturing = on)} />
+        <VideoCalibration bind:this={calibrator} {calibrationKey} {video} {rotation} player={calibrationPlayer} {viewLost} {oncalibration} onseek={seek} oncapture={(on) => (capturing = on)} />
     {/if}
     {#if status === 'ready' && rateFlash && !capturing}
         {#key rate}
