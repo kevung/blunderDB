@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -112,7 +113,11 @@ func (r rel) referencePlays(d1, d2 int) []play {
 }
 
 // TestPlaysMatchReference compares the two on every position of the corpus,
-// for each of the 36 rolls.
+// for each of the 36 rolls. Under the race detector, which sees nothing in
+// this single-goroutine arithmetic and slows it tenfold, each position takes
+// a quarter of the rolls, the quarter turning from one to the next; the
+// suite without -race (the nightly's) sweeps them all, as it does for an
+// external corpus.
 func TestPlaysMatchReference(t *testing.T) {
 	n := 0
 	docs := map[string]transcript.Document{}
@@ -131,14 +136,17 @@ func TestPlaysMatchReference(t *testing.T) {
 				continue
 			}
 			r := relOf(info[i].Before.Board, a.Side)
-			for d1 := 1; d1 <= 6; d1++ {
-				for d2 := 1; d2 <= 6; d2++ {
-					got, want := r.plays(d1, d2), r.referencePlays(d1, d2)
-					if !reflect.DeepEqual(got, want) {
-						t.Fatalf("%s: action %d, roll %d%d: plays differ", name, i, d1, d2)
-					}
-					n++
+			stride := 1
+			if raceEnabled && !strings.HasPrefix(name, "external") {
+				stride = 4
+			}
+			for k := i % stride; k < 36; k += stride {
+				d1, d2 := 1+k/6, 1+k%6
+				got, want := r.plays(d1, d2), r.referencePlays(d1, d2)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("%s: action %d, roll %d%d: plays differ", name, i, d1, d2)
 				}
+				n++
 			}
 		}
 	}
