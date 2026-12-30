@@ -77,3 +77,25 @@ A se fusionne si la suite est verte ; B attend la validation de l'utilisateur.
   les trois zones (ouvrier Opus).
 - `neural.Encode` et ses 5 tests gardés : référence de kernel_identity_test.go et du fuzz du
   réseau ; un commentaire dit pourquoi il reste (même passe que la porte).
+
+## Rapports des zones (2026-12-31)
+
+CI lancée par workflow_dispatch sur les seuls commits A, fusion si verte et plus rapide :
+
+| branche A | run | gain local (-race, machine chargée) |
+|---|---|---|
+| test/accel-rest-a (b7eec036a^) | 52861179291 | mcp 237→56, syncremote 469→292 |
+| test/accel-postgres-a (c68812774) | 52862959354 | storage/postgres 2 416→630 |
+| test/accel-transcription-a (f855e2f12) | 52863797987 | transcription 646→160, transcript 466→259 |
+
+Suppressions B, en attente de la validation de l'utilisateur :
+- b7eec036a TestPDFMultiMatchHasNoBlankPage (tenu par TestPDFSynthMatchesTogetherHaveNoBlankPage
+  et TestPDFGoNoBlankPageBetweenFullSheets) ;
+- 7d1e97ea6 TestCollectionTenantIsolation, TestAnalysisTenantIsolation (tenus par
+  storagetest/tenant_isolation.go:202 et :252) ;
+- f9a9e33c7 TestRandomGesturesUndoneAndRedone (tenu par TestTranscriptGesturesSeeded et le fuzz).
+
+Non retenu : le coût quadratique de Replay signalé par l'ouvrier n'est pas une régression
+(depuis bbcac79f0, septembre ; l'interface tient un Replayer incrémental).
+Si transcript reste > 300 s sous couverture : sortir -coverpkg de rest-transcript, ou
+TestLegalMatchHasNoInconsistency à 2 matchs (perd la partie de Crawford) — à arbitrer.
