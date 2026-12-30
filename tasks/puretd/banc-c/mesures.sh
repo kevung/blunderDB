@@ -1,7 +1,14 @@
 #!/bin/bash
 # Mesures de l'étude PureTD (#1151), une à la fois, mémoire bornée.
-# usage: mesures.sh vitesse|justesse   (depuis build-etude/)
+# usage: mesures.sh vitesse|justesse|noyau   (depuis build-etude/)
 set -u
+# Préparation de la variante sans FMA (une fois, depuis ~/src/puretd-amont) :
+#   sed -e 's/_mm512_fmadd_ps((a), (b), (c))/_mm512_add_ps(_mm512_mul_ps((a), (b)), (c))/' \
+#       -e 's/_mm256_fmadd_ps((a), (b), (c))/_mm256_add_ps(_mm256_mul_ps((a), (b)), (c))/' \
+#       c_api/backend_simd.c > c_api/backend_simdnofma.c
+#   backend_simdnofma.build.sh = celui de simd, BACKEND_CFLAGS="-std=gnu11 -ffp-contract=off"
+#   (cd c_api && OUT=../build-etude CFLAGS_EXTRA=-ffp-contract=off bash build.sh simdnofma)
+#   gcc ... ptd_banc.c -lpuretd_simd(nofma) -o build-etude/ptd_banc_simd(nofma)
 run() { systemd-run --user --scope -q -p MemoryMax=5G "$@"; }
 case "$1" in
 vitesse)
@@ -33,5 +40,28 @@ justesse)
     run ./ptd_banc $net.bin $pl 0.08 8 $net-$pl < ptd.txt > j_$net-$pl.jsonl; done; done
   run ./ptd_banc p5L.bin 0 0 8 p5L-0 < ptd.txt > j_p5L-0.jsonl
   run ./ptd_banc p5L.bin 1 0.08 8 p5L-1 < ptd.txt > j_p5L-1.jsonl
+  ;;
+noyau)
+  # Gain isolé de chaque optimisation interdite ou délicate chez nous, sur
+  # v_ptd.txt (mêmes 300 positions réelles), 5L cubeful et prob5, 0 et 1-ply :
+  #   fma+delta = amont tel quel ; nofma : _mm256_add_ps(_mm256_mul_ps) et
+  #   -ffp-contract=off ; delta=0 : BGC_SIMD_DELTA0=0 (couche 0 complète).
+  for net in cf5L p5L; do for pl in 0 1; do for th in 1 8; do
+    for v in simd simdnofma; do for d in 1 0; do
+      BGC_SIMD_DELTA0=$d run ./ptd_banc_$v $net.bin $pl 0.08 $th $net-$pl-$v-d$d-t$th \
+        < v_ptd.txt > k_$net-$pl-$v-d$d-t$th.jsonl
+    done; done
+    for f in k_$net-$pl-*-t$th.jsonl; do python3 -I compare.py k_$net-$pl-simd-d1-t$th.jsonl $f; done
+  done; done; done 2>&1 | tee k_temps.txt
+  # Écarts numériques (tous les candidats) et dépendance au nombre de fils.
+  for net in cf5L p5L; do for pl in 0 1; do
+    for v in simd simdnofma; do for d in 1 0; do for th in 1 8; do
+      PTD_ALLSCORES=1 BGC_SIMD_DELTA0=$d run ./ptd_banc_$v $net.bin $pl 0.08 $th x \
+        < v_ptd.txt > n_$net-$pl-$v-d$d-t$th.jsonl
+    done; done; done
+    for f in n_$net-$pl-*.jsonl; do python3 -I compare.py n_$net-$pl-simdnofma-d0-t1.jsonl $f; done
+    for v in simd simdnofma; do for d in 1 0; do
+      python3 -I compare.py n_$net-$pl-$v-d$d-t1.jsonl n_$net-$pl-$v-d$d-t8.jsonl; done; done
+  done; done 2>&1 | tee k_ecarts.txt
   ;;
 esac

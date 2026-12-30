@@ -59,8 +59,19 @@ static void *work(void *arg) {
                 hop(a, sizeof a, pl.moves[h].src, 1); hop(b, sizeof b, pl.moves[h].dst, 0);
                 size_t l = strlen(mv); snprintf(mv + l, sizeof mv - l, "%s%s/%s", h ? " " : "", a, b);
             }
-            snprintf(o, 512, "{\"id\":%d,\"engine\":\"%s\",\"move\":\"%s\",\"nd\":%.6f,\"sec\":%.9f%s}",
-                     it->id, name, mv, isnan(v) ? 0.0 : v, dt, k < 0 ? ",\"err\":\"pass\"" : "");
+            char all[3000] = "";
+            if (getenv("PTD_ALLSCORES") && k >= 0) {
+                /* every candidate's score at the same plies: numeric comparisons only, never timed */
+                float sc[MAX_PLAYS]; static __thread BoardState st[MAX_PLAYS];
+                int n = bgc_score_moves(e, &s, it->d1, it->d2, cubeful ? &cube : NULL, plies, sc, st);
+                size_t l = snprintf(all, sizeof all, ",\"eqs\":[");
+                for (int j = 0; j < n && l < sizeof all - 24; j++)
+                    l += snprintf(all + l, sizeof all - l, "%s%.9g", j ? "," : "", isnan(sc[j]) ? -99.0 : sc[j]);
+                snprintf(all + l, sizeof all - l, "]");
+            }
+            o = realloc(o, 4096);
+            snprintf(o, 4096, "{\"id\":%d,\"engine\":\"%s\",\"move\":\"%s\",\"nd\":%.9g,\"sec\":%.9f%s%s}",
+                     it->id, name, mv, isnan(v) ? 0.0 : v, dt, k < 0 ? ",\"err\":\"pass\"" : "", all);
         } else if (cubeful) {
             bgc_cube_eval ce;
             int r = bgc_offer_double(e, &s, &cube, plies, &ce);
@@ -68,13 +79,13 @@ static void *work(void *arg) {
             if (r < 0 || isnan(ce.v_no_double))
                 snprintf(o, 512, "{\"id\":%d,\"engine\":\"%s\",\"sec\":%.9f,\"err\":\"no cube access\"}", it->id, name, dt);
             else
-                snprintf(o, 512, "{\"id\":%d,\"engine\":\"%s\",\"nd\":%.6f,\"dt\":%.6f,\"dp\":1,\"sec\":%.9f}",
+                snprintf(o, 512, "{\"id\":%d,\"engine\":\"%s\",\"nd\":%.9g,\"dt\":%.9g,\"dp\":1,\"sec\":%.9f}",
                          it->id, name, ce.v_no_double, ce.v_double_take, dt);
         } else {
             float pr[5], eq;
             bgc_value_prob5(e, &s, pr, &eq);
             double dt = now() - t0;
-            snprintf(o, 512, "{\"id\":%d,\"engine\":\"%s\",\"cl\":%.7f,\"sec\":%.9f,\"err\":\"cubeless\"}", it->id, name, eq, dt);
+            snprintf(o, 512, "{\"id\":%d,\"engine\":\"%s\",\"cl\":%.9g,\"sec\":%.9f,\"err\":\"cubeless\"}", it->id, name, eq, dt);
         }
         outs[i] = o;
     }

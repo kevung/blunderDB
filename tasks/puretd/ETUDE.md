@@ -20,7 +20,15 @@ cités viennent de son dépôt public ; ceux marqués « mesuré » viennent de 
 - **Bloqué** : aucune mesure lourde (vitesse ni justesse) avant le feu vert de l'orchestrateur
   (une mesure vidéo occupe la machine). Ensuite : `cd build-etude && mesures.sh vitesse`, puis
   `mesures.sh justesse`, puis `./banc score items.jsonl j_grebe-Smart.jsonl j_*.jsonl`,
-  et remplir §4 et §7.3.
+  et remplir §4 et §7.3 ; puis `mesures.sh noyau` (il réutilise `v_ptd.txt` de `vitesse`)
+  et remplir §4 bis.
+- Étape 3 (demande de l'utilisateur, préparée, non lancée) : isoler FMA et couche 0 par
+  différences, §4 bis. Variante sans FMA de l'amont : `c_api/backend_simdnofma.c` (les deux
+  `VFMA` remplacés par mul puis add, `-ffp-contract=off`, 0 `vfmadd` dans la bibliothèque),
+  `c_api/backend_simdnofma.build.sh`, pilotes `ptd_banc_simd` et `ptd_banc_simdnofma` ;
+  couche 0 complète par `BGC_SIMD_DELTA0=0` ; `PTD_ALLSCORES=1` écrit le score de chaque
+  candidat (comparaisons, jamais chronométré) ; `banc-c/compare.py` donne temps, choix
+  différents, |Δ| max, identité au bit.
 - Reconstruire un binaire : le banc Go se construit dans le worktree, renommé en `.go`
   (`go build -o build-etude/banc ./tasks/puretd/banc`, `GOTMPDIR` hors /tmp) ; les variantes
   remplacent `grebe/puretd-prob5-512-512-256-256.bin` par l'export format 1 et passent
@@ -137,6 +145,59 @@ Premier relevé, non représentatif (10 décisions, un cœur, machine occupée) 
 où tous les candidats sont à égalité (le filtre à 0,08 les garde tous). Les premières
 décisions de Grebe en sortie remplissent une table bilatérale (plusieurs secondes) : la
 mesure donne la médiane à côté de la moyenne.
+
+## 4 bis. Les optimisations de calcul interdites ou délicates
+
+*Mesures en attente (`mesures.sh noyau`) : même 5L, mêmes 300 positions, 0 et 1-ply, 1 et 8
+fils, quatre variantes : (a) FMA seul, (b) couche 0 par différences seule, (c) les deux, et la
+référence sans l'un ni l'autre (l'arithmétique de blunderDB). Pour chacune : gain en %,
+choix différents, |Δ| max sur toutes les équités des candidats, identité au bit entre 1 et 8
+fils.*
+
+Ce qu'on sait sans mesurer :
+
+- **(a) FMA.** Une seule opération au lieu de deux, un arrondi au lieu de deux : l'écart
+  attendu est de l'ordre de l'ulp par somme, ~1e-6 sur une équité, très en dessous de tout
+  écart de décision (les quasi-égalités de l'amont se comptent à 1e-4). Le gain n'est pas
+  garanti : le noyau creux est surtout limité par la lecture des poids, pas par le calcul.
+  C'est exactement ce que la mesure dira.
+- **(b) Couche 0 par différences.** La valeur d'un successeur se calcule à partir de la
+  pré-activation de son *parent* plus les entrées changées. Le résultat dépend donc du chemin
+  qui a mené à la position (~1e-6, `c_api/README.md:52`), et non de la position seule.
+  L'amont n'a pas de cache et donne un moteur par fil : chez lui, le nombre de cœurs ne
+  change rien (la mesure 1 fil contre 8 fils le vérifiera). Chez nous, le cache de feuilles de
+  Grebe (`grebe/leaf.go:251`) suppose qu'une valeur ne dépend que du plateau et du camp au
+  trait. Une transposition atteinte par deux parents donnerait deux valeurs ; avec un cache
+  partagé entre les cœurs d'une décision fourchue (ADR-0093), celle qui s'inscrit la première
+  dépend de l'ordonnancement, donc le résultat dépendrait du nombre de cœurs. **Il est
+  acceptable seulement** si les valeurs calculées par différences ne vont jamais dans un
+  cache commun, ou si l'on ne met en cache que des valeurs complètes. L'amont s'en sert à
+  1-ply, où chaque réponse est la feuille d'un seul candidat : sans cache, (b) y est sûr.
+- **Option « FMA partout »** (fusion imposée sur toutes les plateformes, parité au bit gardée
+  entre elles) :
+  - *Processeurs exclus si on construit en `GOAMD64=v3`* : le binaire refuse de démarrer sur
+    tout x86-64 sans AVX2/FMA3. Cela concerne les Intel d'avant Haswell (2013), les AMD d'avant
+    Piledriver/Excavator (FMA3 chez AMD à partir de 2012, AVX2 à partir de 2015), et les
+    Pentium/Celeron/Atom sans AVX jusqu'aux cœurs Gracemont. arm64 a toujours le FMA (macOS
+    Apple Silicon, Linux arm64) : aucun processeur exclu de ce côté.
+  - *Sans exclure* : garder le binaire par défaut et écrire `math.FMA` dans les noyaux. Go la
+    compile en une instruction sur arm64 et en `GOAMD64=v3`. En v1, il fait un test de
+    processeur à l'exécution et prend le repli logiciel exact (même résultat au bit) quand le
+    FMA manque. Ce repli coûte des dizaines de ns par opération contre moins d'une : sur une
+    machine sans FMA, le réseau deviendrait de l'ordre de 50 à 100× plus lent. Analyse juste,
+    mais inutilisable en pratique sur ces machines. Les noyaux en assembleur (`tiles_amd64.s`)
+    prendraient `VFMADD231PS` derrière le même test, et il faudrait un noyau NEON `FMLA` sur
+    arm64.
+  - *À re-figer* : renverser `TestEngineEmitsNoFusedMultiplyAdd` (il exigerait la fusion dans
+    les noyaux et l'interdirait ailleurs, ou partout selon le périmètre choisi) ; re-figer
+    `TestEvaluationBitsMatchThePinnedDigest`, `kernel_identity_test.go`, les golds et les
+    tolérances de `grebe/reference_test.go`. Il faut aussi amender les ADR-0024 et 0106, et
+    donner une nouvelle version de moteur (les analyses stockées diffèrent dans les derniers
+    bits ; l'identité du moteur les sépare, ADR-0019).
+  - *Arbitrage* : ne vaut que si (a) mesure un gain net. Si le gain est faible, le noyau sans
+    fusion de Grebe reste le bon choix. Un moteur PureTD neuf peut alors commencer directement
+    avec l'arithmétique de blunderDB, et l'accord avec l'amont se juge à une tolérance de 1e-5,
+    comme Grebe aujourd'hui.
 
 ## 5. Match play avec un réseau cubeful money
 
