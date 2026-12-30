@@ -3,10 +3,12 @@ package printsheet_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -116,6 +118,57 @@ func openDB(t *testing.T, files ...string) (*database.Database, []int64) {
 	return db, ids
 }
 
+// realFiles are the analysed matches the real cases print.
+var realFiles = []string{"charlot1-charlot2_7p_2025-11-08-2305.xg", "Kev_GammonNetNormal_2026-10-06_7p.xg", "HsbtMarseille_main_ronde4_LamourDeCaslouGildas_UngerKevin_7p.xg"}
+
+var realLib struct {
+	once sync.Once
+	dir  string
+	db   *database.Database
+	ids  map[string]int64
+	err  error
+}
+
+// realMatches is one library holding realFiles, imported once for every test
+// that prints them: an analysed match takes seconds to import under the race
+// detector, and printing reads the library, never writes it.
+func realMatches(t *testing.T) (*database.Database, map[string]int64) {
+	t.Helper()
+	realLib.once.Do(func() {
+		if realLib.dir, realLib.err = os.MkdirTemp("", "printsheet-real"); realLib.err != nil {
+			return
+		}
+		realLib.db = database.NewDatabase()
+		if realLib.err = realLib.db.SetupDatabase(filepath.Join(realLib.dir, "t.db")); realLib.err != nil {
+			return
+		}
+		realLib.ids = map[string]int64{}
+		for _, f := range realFiles {
+			id, err := realLib.db.ImportXGMatch(filepath.Join(repoRoot, "testdata", f))
+			if err != nil {
+				realLib.err = fmt.Errorf("%s: %w", f, err)
+				return
+			}
+			realLib.ids[f] = id
+		}
+	})
+	if realLib.err != nil {
+		t.Fatal(realLib.err)
+	}
+	return realLib.db, realLib.ids
+}
+
+func TestMain(m *testing.M) {
+	code := m.Run()
+	if realLib.db != nil {
+		_ = realLib.db.Close()
+	}
+	if realLib.dir != "" {
+		_ = os.RemoveAll(realLib.dir)
+	}
+	os.Exit(code)
+}
+
 // render draws a case both ways: the HTML page the browser prints, and the
 // pure Go PDF with its report.
 func render(t *testing.T, c pdfCase, fonts pdfgo.Fonts) (page, pdf []byte, rep pdfgo.Report, took time.Duration) {
@@ -125,7 +178,8 @@ func render(t *testing.T, c pdfCase, fonts pdfgo.Fonts) (page, pdf []byte, rep p
 	var err error
 	switch {
 	case c.real != "":
-		db, ids := openDB(t, c.real)
+		db, all := realMatches(t)
+		ids := []int64{all[c.real]}
 		o := printsheet.DefaultMatchOptions()
 		o.Language = c.lang
 		start = time.Now()
@@ -344,8 +398,11 @@ func TestPDFMultiMatchHasNoBlankPage(t *testing.T) {
 // A PDF of the same matches printed together holds the pages of each printed
 // alone, none blank between them.
 func TestPDFRealMatchesTogetherHaveNoBlankPage(t *testing.T) {
-	files := []string{"charlot1-charlot2_7p_2025-11-08-2305.xg", "Kev_GammonNetNormal_2026-10-06_7p.xg", "HsbtMarseille_main_ronde4_LamourDeCaslouGildas_UngerKevin_7p.xg"}
-	db, ids := openDB(t, files...)
+	db, all := realMatches(t)
+	var ids []int64
+	for _, f := range realFiles {
+		ids = append(ids, all[f])
+	}
 	o := printsheet.DefaultMatchOptions()
 	alone := 0
 	for _, id := range ids {
