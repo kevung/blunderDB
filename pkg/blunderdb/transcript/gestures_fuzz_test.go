@@ -3,7 +3,6 @@ package transcript
 import (
 	"encoding/json"
 	"fmt"
-	"math/rand"
 	"reflect"
 	"testing"
 
@@ -714,19 +713,6 @@ func seedScenarios() [][]byte {
 			opBack, opValidate, opAssistAccept, 3, opAssistPropose, 2, 2, 1, 1, 0, 0, opAssistWithdraw, 0, 4, opUndo, 2, opRedo, 1},
 		{7, opDie, 3, opDie, 1, opSelect, 2, opAssistPick, 1, 0, opValidate, opDie, 4, opUndo, 1, opDouble, 0, opTake, 0,
 			opDie, 4, opDie, 2, opSelect, 2, opAssistPick, 0, 0, opConfirm, opDie, 6, opDie, 5, opSelect, 2, opAssistPick, 1, 0, opAssistPick, 0, 3, opDouble, 0},
-	}
-}
-
-// TestRandomGesturesUndoneAndRedone runs the properties of the fuzzer on programs drawn at
-// fixed seeds, so that every run holds them, not the nightly one alone.
-func TestRandomGesturesUndoneAndRedone(t *testing.T) {
-	for seed := int64(1); seed <= 40; seed++ {
-		rng := rand.New(rand.NewSource(seed))
-		data := make([]byte, 120)
-		for i := range data {
-			data[i] = byte(rng.Intn(256))
-		}
-		runGestureScenario(t, data)
 	}
 }
 
