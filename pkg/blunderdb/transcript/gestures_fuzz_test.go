@@ -758,7 +758,10 @@ func TestTranscriptGesturesSeeded(t *testing.T) {
 			x ^= x << 5
 			data[i] = byte(x)
 		}
-		t.Run(fmt.Sprint(seed), func(t *testing.T) { runGestureScenario(t, data) })
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			t.Parallel()
+			runGestureScenario(t, data)
+		})
 	}
 }
 

@@ -59,6 +59,7 @@ func walkTo(t *testing.T, doc Document, at int, hole bool) (Document, int) {
 }
 
 func TestCursorToLandsWhereTheWalkStops(t *testing.T) {
+	t.Parallel()
 	doc, hole := realMatch(t)
 	// Its first three games hold every place a walk can stop at — the hole, the bounds
 	// between games, both ends — and each step of the walk replays the whole document.

@@ -43,6 +43,7 @@ func gameBounds(doc Document, gi int) (first, last int) {
 // the next game reads as this one going on: the flip must stop where the game ends once
 // corrected, not where the wrong sides made it end.
 func TestForgottenRollIsRepairedByOneFlip(t *testing.T) {
+	t.Parallel()
 	for _, game := range flipGames {
 		whole := tournamentMatch(t)
 		first, last := gameBounds(whole, game)
@@ -74,6 +75,7 @@ func TestForgottenRollIsRepairedByOneFlip(t *testing.T) {
 // TestFlipOnwardStopsAtTheGame holds its range, and what it leaves alone: the Actions
 // before the Cursor, the next games, the Repères, the Propositions.
 func TestFlipOnwardStopsAtTheGame(t *testing.T) {
+	t.Parallel()
 	doc := tournamentMatch(t)
 	for i := range doc.Actions {
 		tick := int64(i) * 1000
@@ -211,6 +213,7 @@ func TestFlipOnwardMarksAndKeeps(t *testing.T) {
 // TestFlipOnwardTwiceIsIdentity: the second flip undoes the first, the score the first
 // declared on the next game included, from anywhere in any game.
 func TestFlipOnwardTwiceIsIdentity(t *testing.T) {
+	t.Parallel()
 	whole := tournamentMatch(t)
 	games := Replay(whole, 0).Games
 	for _, gi := range flipGames {
@@ -230,6 +233,7 @@ func TestFlipOnwardTwiceIsIdentity(t *testing.T) {
 // game on the wrong side; deleting the copy and flipping from there gives the match back,
 // from the game's first play as from its last ones, where the end is at stake.
 func TestDoubledRollIsRepairedByDeleteAndFlip(t *testing.T) {
+	t.Parallel()
 	whole := tournamentMatch(t)
 	games := Replay(whole, 0).Games
 	for _, gi := range flipGames {
