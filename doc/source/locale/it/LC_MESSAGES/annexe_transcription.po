@@ -1,0 +1,1039 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2024-2026, Kevin UNGER <blunderdb@proton.me>
+# This file is distributed under the same license as the blunderDB package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: blunderDB \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 23:08+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: it\n"
+"Language-Team: it <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/annexe_transcription.rst:4
+msgid "Annexe: Algorithme de l'assistant de transcription"
+msgstr "Appendice: Algoritmo dell'assistente di trascrizione"
+
+#: ../../source/annexe_transcription.rst:6
+msgid ""
+"Cette annexe décrit, étape par étape, ce que fait l':ref:`assistant de "
+"transcription <transcription_assistant>` entre la vidéo d'un match et les"
+" propositions qu'il écrit dans le brouillon : les hypothèses, les calculs"
+" et chaque seuil, avec les valeurs que le code emploie. Les seuils ont "
+"été réglés sur les matchs de mise au point de l'assistant et valent pour "
+"la version 0 de ses cinq réseaux."
+msgstr ""
+"Questa appendice descrive, passo per passo, ciò che fa l':ref:`assistente"
+" di trascrizione <transcription_assistant>` tra il video di un match e le"
+" proposte che scrive nella bozza: le ipotesi, i calcoli e ogni soglia, "
+"con i valori usati dal codice. Le soglie sono state regolate sui match di"
+" messa a punto dell'assistente e valgono per la versione 0 delle sue "
+"cinque reti."
+
+#: ../../source/annexe_transcription.rst:12
+msgid ""
+"Le travail se partage en deux. Ce qui lit des pixels tourne dans la "
+"webview, dans des *workers* JavaScript dont l'inférence est écrite à la "
+"main : capture des images, calibration, redressement, réseaux, recalage. "
+"Il produit une **trace d'observations**, faite de nombres. Ce qui ne lit "
+"que des nombres tourne en Go : événements, orientation, décodeur, carte "
+"de doute, propositions. Rien ne quitte le poste et rien n'est écrit en "
+"base : les lectures sont gardées dans IndexedDB, par brouillon et par "
+"vidéo."
+msgstr ""
+"Il lavoro si divide in due parti. Ciò che legge pixel viene eseguito "
+"nella webview, in *worker* JavaScript con inferenza scritta a mano: "
+"acquisizione delle immagini, calibrazione, raddrizzamento, reti, "
+"riallineamento. Produce una **traccia di osservazioni**, fatta di numeri."
+" Ciò che legge soltanto numeri viene eseguito in Go: eventi, "
+"orientamento, decodificatore, mappa del dubbio, proposte. Nulla lascia la"
+" macchina e nulla viene scritto nel database: le letture sono conservate "
+"in IndexedDB, per bozza e per video."
+
+#: ../../source/annexe_transcription.rst:20
+msgid "Hypothèses"
+msgstr "Ipotesi"
+
+#: ../../source/annexe_transcription.rst:22
+msgid ""
+"Une seule vidéo **locale**, filmée par une caméra **fixe** ; la caméra "
+"peut bouger un peu, son mouvement est rattrapé par un recalage (voir plus"
+" bas). Au-delà d'un facteur deux sur la surface du plateau, ou si le "
+"plateau passe derrière l'horizon, l'image n'est pas lue."
+msgstr ""
+"Un solo video **locale**, ripreso da una telecamera **fissa**; la "
+"telecamera può muoversi leggermente, il movimento viene compensato da un "
+"riallineamento (vedi oltre). Oltre un fattore due sulla superficie del "
+"tavoliere, o se il tavoliere passa dietro l'orizzonte, l'immagine non "
+"viene letta."
+
+#: ../../source/annexe_transcription.rst:25
+#, no-python-format
+msgid ""
+"Les deux tables, la barre et les huit coins extérieurs sont visibles sur "
+"une même image ; un coin peut sortir du cadre d'au plus 5 % de sa "
+"dimension."
+msgstr ""
+"Le due tavole, la barra e gli otto angoli esterni sono visibili in una "
+"stessa immagine; un angolo può uscire dall'inquadratura di al massimo il "
+"5 % della sua dimensione."
+
+#: ../../source/annexe_transcription.rst:27
+msgid ""
+"La taille des dés à l'image est à peu près constante : un seul rayon est "
+"choisi pour toute la vidéo."
+msgstr ""
+"La dimensione dei dadi nell'immagine è circa costante: si sceglie un solo"
+" raggio per tutto il video."
+
+#: ../../source/annexe_transcription.rst:29
+msgid "Une main couvre le plateau moins de la moitié du temps entre deux jets."
+msgstr "Una mano copre il tavoliere per meno della metà del tempo tra due lanci."
+
+#: ../../source/annexe_transcription.rst:30
+msgid ""
+"Le décodeur ne lit ni le videau, ni l'abandon, ni le score : il ne voit "
+"que des jets et des plateaux. La fin d'une partie se déduit de la mise en"
+" place suivante."
+msgstr ""
+"Il decodificatore non legge né il cubo, né l'abbandono, né il punteggio: "
+"vede soltanto lanci e tavolieri. La fine di una partita si deduce dalla "
+"disposizione iniziale successiva."
+
+#: ../../source/annexe_transcription.rst:34
+msgid "Calibration"
+msgstr "Calibrazione"
+
+#: ../../source/annexe_transcription.rst:36
+#, no-python-format
+msgid ""
+"Les neuf clics sont faits sur une même image (à 10 ms près ; sinon la "
+"vidéo y revient). Les huit premiers sont les coins extérieurs des flèches"
+" 1, 6, 7, 12, 13, 18, 19 et 24 dans la numérotation du joueur du bas ; "
+"ils sont gardés en fractions de l'image, avec une marge de 5 % hors "
+"cadre."
+msgstr ""
+"I nove clic vengono effettuati su una stessa immagine (entro 10 ms; "
+"altrimenti il video vi ritorna). I primi otto sono gli angoli esterni "
+"delle punte 1, 6, 7, 12, 13, 18, 19 e 24 nella numerazione del giocatore "
+"in basso; sono conservati come frazioni dell'immagine, con un margine del"
+" 5 % fuori inquadratura."
+
+#: ../../source/annexe_transcription.rst:41
+msgid ""
+"Le plateau est modélisé en diamètres de pion *d* : une flèche fait 5 *d* "
+"de long, chaque table 6 *d* de large, la barre 1 *d* ; le terrain fait 13"
+" *d* sur 13 *d*. Le signe de l'aire du quadrilatère des coins 1, 12, 13 "
+"et 24 dit si le jan est à droite."
+msgstr ""
+"Il tavoliere è modellato in diametri di pedina *d*: una punta è lunga 5 "
+"*d*, ogni tavola è larga 6 *d*, la barra 1 *d*; il campo misura 13 *d* "
+"per 13 *d*. Il segno dell'area del quadrilatero formato dagli angoli 1, "
+"12, 13 e 24 indica se la casa è a destra."
+
+#: ../../source/annexe_transcription.rst:45
+msgid ""
+"Les lecteurs utilisent une homographie par panneau : table de gauche (300"
+" pixels de large), barre (60 pixels, entre les coins intérieurs des "
+"tables) et table de droite (300 pixels), chacun redressé sur une hauteur "
+"de 520 pixels. Chaque homographie est une transformation linéaire directe"
+" (DLT) à quatre points, normalisée à la Hartley, résolue par élimination "
+"de Gauss avec pivot partiel ; ses coefficients sont arrondis en float32, "
+"comme OpenCV. Trois points alignés (sinus de l'angle sous 0,01), un "
+"quadrilatère non convexe ou une aire nulle refusent la calibration."
+msgstr ""
+"I lettori usano un'omografia per pannello: tavola di sinistra (larga 300 "
+"pixel), barra (60 pixel, tra gli angoli interni delle tavole) e tavola di"
+" destra (300 pixel), ciascuna raddrizzata su un'altezza di 520 pixel. "
+"Ogni omografia è una trasformazione lineare diretta (DLT) a quattro "
+"punti, normalizzata secondo Hartley, risolta per eliminazione di Gauss "
+"con pivoting parziale; i coefficienti sono arrotondati in float32, come "
+"in OpenCV. Tre punti allineati (seno dell'angolo inferiore a 0,01), un "
+"quadrilatero non convesso o un'area nulla fanno rifiutare la "
+"calibrazione."
+
+#: ../../source/annexe_transcription.rst:53
+msgid ""
+"Le neuvième clic désigne un pion du joueur 1 sur une flèche. L'image du "
+"clic est redressée, découpée en bandes et lue par le lecteur de pions "
+"(voir plus bas). La flèche cliquée compte si sa probabilité d'être vide "
+"est sous 0,5 ; la couleur du joueur 1 est alors celle, claire ou foncée, "
+"dont la probabilité sommée sur 0 à 15 pions est la plus grande. Sinon la "
+"calibration est refusée. Cette image sert aussi de référence au recalage."
+msgstr ""
+"Il nono clic indica una pedina del giocatore 1 su una punta. L'immagine "
+"del clic viene raddrizzata, ritagliata in strisce e letta dal lettore di "
+"pedine (vedi oltre). La punta cliccata vale se la sua probabilità di "
+"essere vuota è inferiore a 0,5; il colore del giocatore 1 è allora "
+"quello, chiaro o scuro, la cui probabilità sommata da 0 a 15 pedine è la "
+"maggiore. Altrimenti la calibrazione è rifiutata. Questa immagine serve "
+"anche da riferimento per il riallineamento."
+
+#: ../../source/annexe_transcription.rst:60
+msgid "Capture des images"
+msgstr "Acquisizione delle immagini"
+
+#: ../../source/annexe_transcription.rst:62
+msgid ""
+"La vidéo est lue par un élément ``<video>`` caché, une image à la fois. "
+"Les instants sont pris toutes les 250 ms (4 images par seconde), décalés "
+"de 62 ms, jusqu'à 10 ms avant la fin. Chaque image est réduite à 480 "
+"lignes, l'autre dimension arrondie au pair (1280×720 donne 854×480) : "
+"c'est l'entrée exacte sur laquelle les réseaux ont été entraînés, et une "
+"autre interpolation les ferait lire moins bien. Une image dont un pixel "
+"n'est pas opaque, ou dont aucun canal ne dépasse 8, est relue, jusqu'à "
+"six fois avec une attente qui double à partir de 100 ms."
+msgstr ""
+"Il video è letto da un elemento ``<video>`` nascosto, un'immagine alla "
+"volta. Gli istanti sono presi ogni 250 ms (4 immagini al secondo), "
+"sfasati di 62 ms, fino a 10 ms prima della fine. Ogni immagine è ridotta "
+"a 480 righe, con l'altra dimensione arrotondata a un numero pari "
+"(1280×720 dà 854×480): è l'ingresso esatto su cui sono state addestrate "
+"le reti, e un'interpolazione diversa le farebbe leggere peggio. "
+"Un'immagine con un pixel non opaco, o in cui nessun canale supera 8, "
+"viene riletta, fino a sei volte con un'attesa che raddoppia a partire da "
+"100 ms."
+
+#: ../../source/annexe_transcription.rst:69
+msgid ""
+"Les passes se suivent dans cet ordre : les dés sur toute la vidéo ; les "
+"événements, calculés en Go à partir des dés ; la couleur du joueur 1, "
+"relue ; enfin une image de repos avant chaque événement, lue comme "
+"plateau."
+msgstr ""
+"Le passate si susseguono in quest'ordine: i dadi su tutto il video; gli "
+"eventi, calcolati in Go a partire dai dadi; il colore del giocatore 1, "
+"riletto; infine un'immagine di riposo prima di ogni evento, letta come "
+"tavoliere."
+
+#: ../../source/annexe_transcription.rst:74
+msgid "Les dés"
+msgstr "I dadi"
+
+#: ../../source/annexe_transcription.rst:76
+msgid ""
+"**Le rayon.** Sur 80 images réparties dans la vidéo, chacun des treize "
+"rayons 12, 14, …, 34 et 38 pixels est essayé : l'image est mise à "
+"l'échelle 20/*r* pour qu'un pion y ait un rayon de 20 pixels, réduite de "
+"moitié en luminance, puis passée au détecteur. Le rayon retenu est celui "
+"dont le 75\\ :sup:`e` centile, sur ces images, de 1 − (plus forte "
+"probabilité de rejet des deux meilleurs pics) est le plus élevé."
+msgstr ""
+"**Il raggio.** Su 80 immagini distribuite nel video si prova ciascuno dei"
+" tredici raggi 12, 14, …, 34 e 38 pixel: l'immagine è scalata di 20/*r* "
+"affinché una pedina vi abbia un raggio di 20 pixel, dimezzata in "
+"luminanza e poi passata al rilevatore. Il raggio scelto è quello per cui "
+"il 75° percentile, su queste immagini, di 1 − (massima probabilità di "
+"rigetto dei due picchi migliori) è il più alto."
+
+#: ../../source/annexe_transcription.rst:82
+msgid ""
+"**Le fond.** Une image sur 40 (une toutes les 10 s) donne une carte de "
+"détection ; la médiane pixel par pixel de ces cartes, par tranche de 5 "
+"minutes, est le fond de la tranche. Une tranche de moins de 10 cartes "
+"prend le fond de la plus proche."
+msgstr ""
+"**Lo sfondo.** Un'immagine su 40 (una ogni 10 s) produce una mappa di "
+"rilevamento; la mediana pixel per pixel di queste mappe, per intervalli "
+"di 5 minuti, è lo sfondo dell'intervallo. Un intervallo con meno di 10 "
+"mappe prende lo sfondo di quello più vicino."
+
+#: ../../source/annexe_transcription.rst:86
+msgid ""
+"**Chaque image.** La carte du détecteur, moins le fond, est bornée à [0, "
+"1]. Huit pics y sont pris l'un après l'autre, chacun effaçant son "
+"voisinage 3×3 et placé au barycentre. Autour de chaque pic, une vignette "
+"de 32×32 pixels est lue par deux lecteurs de dés, dont les log-"
+"probabilités sont moyennées sans renormalisation ; elles portent sur sept"
+" classes : les faces 1 à 6 et « pas un dé ». L'image garde, par pic, sa "
+"position, sa hauteur et ces sept valeurs."
+msgstr ""
+"**Ogni immagine.** La mappa del rilevatore, sottratto lo sfondo, è "
+"limitata a [0, 1]. Vi si prendono otto picchi uno dopo l'altro, ciascuno "
+"dei quali cancella il proprio intorno 3×3 ed è posto nel baricentro. "
+"Attorno a ogni picco, un ritaglio di 32×32 pixel è letto da due lettori "
+"di dadi, le cui log-probabilità sono mediate senza rinormalizzazione; "
+"riguardano sette classi: le facce da 1 a 6 e «non è un dado». L'immagine "
+"conserva, per ogni picco, posizione, altezza e questi sette valori."
+
+#: ../../source/annexe_transcription.rst:93
+msgid "Les événements"
+msgstr "Gli eventi"
+
+#: ../../source/annexe_transcription.rst:95
+msgid ""
+"Un événement est un jet : l'intervalle pendant lequel deux dés immobiles "
+"sont vus ensemble."
+msgstr ""
+"Un evento è un lancio: l'intervallo durante il quale due dadi immobili "
+"sono visti insieme."
+
+#: ../../source/annexe_transcription.rst:97
+msgid ""
+"**Pistes.** Dans chaque image, les pics sont pris du plus haut au plus "
+"bas, jusqu'au premier sous 0,1. Un pic prolonge la piste vivante la plus "
+"proche à moins de 5 pixels (distance de Tchebychev), sinon il en ouvre "
+"une. Une piste meurt après 1,5 s sans être vue ; une piste de plus de 60 "
+"s fait partie du décor et est écartée."
+msgstr ""
+"**Tracce.** In ogni immagine i picchi sono presi dal più alto al più "
+"basso, fino al primo sotto 0,1. Un picco prolunga la traccia viva più "
+"vicina a meno di 5 pixel (distanza di Chebyshev), altrimenti ne apre una "
+"nuova. Una traccia muore dopo 1,5 s senza essere vista; una traccia di "
+"oltre 60 s fa parte dello scenario ed è scartata."
+
+#: ../../source/annexe_transcription.rst:102
+msgid ""
+"**Paires.** Deux pistes forment une paire candidate sur l'intervalle où "
+"elles vivent toutes les deux, s'il dure au moins 1 s et si leurs "
+"dernières positions sont à au moins 8 pixels. Son score est la somme, sur"
+" les images où les deux sont vues, du minimum des deux hauteurs ; il faut"
+" au moins quatre telles images et un score d'au moins 2."
+msgstr ""
+"**Coppie.** Due tracce formano una coppia candidata nell'intervallo in "
+"cui sono entrambe vive, se esso dura almeno 1 s e se le loro ultime "
+"posizioni distano almeno 8 pixel. Il suo punteggio è la somma, sulle "
+"immagini in cui sono viste entrambe, del minimo delle due altezze; "
+"servono almeno quattro immagini di questo tipo e un punteggio di almeno "
+"2."
+
+#: ../../source/annexe_transcription.rst:107
+msgid ""
+"**Segmentation.** Parmi les paires, le choix d'intervalles disjoints de "
+"score total maximal (ordonnancement pondéré d'intervalles) donne les "
+"événements. Deux jets égaux de suite restent deux événements. La valeur "
+"de chaque dé est la moyenne, sur les images communes, des log-"
+"probabilités des faces 1 à 6."
+msgstr ""
+"**Segmentazione.** Tra le coppie, la scelta di intervalli disgiunti di "
+"punteggio totale massimo (scheduling pesato di intervalli) produce gli "
+"eventi. Due lanci uguali consecutivi restano due eventi. Il valore di "
+"ciascun dado è la media, sulle immagini comuni, delle log-probabilità "
+"delle facce da 1 a 6."
+
+#: ../../source/annexe_transcription.rst:112
+msgid ""
+"**Vraisemblance des 21 jets.** Pour chaque dé *d*, ``q_d`` est la loi des"
+" six faces (softmax). Un dé peut être un leurre, un objet immobile pris "
+"pour un dé : ``share_d`` est la part des images de la vidéo qui montrent "
+"un pic d'au moins 0,1 à moins de 4 pixels de sa position médiane, et sa "
+"probabilité d'être un leurre est ``l_d = σ(4·ln(share_d + 0,001) − "
+"4·ln(0,031))``. Pour le jet (*a*, *b*), avec ``π`` la probabilité a "
+"priori du jet (1/36 pour un double, 2/36 sinon) :"
+msgstr ""
+"**Verosimiglianza dei 21 lanci.** Per ogni dado *d*, ``q_d`` è la "
+"distribuzione delle sei facce (softmax). Un dado può essere un falso "
+"bersaglio, un oggetto immobile scambiato per un dado: ``share_d`` è la "
+"quota di immagini del video che mostrano un picco di almeno 0,1 a meno di"
+" 4 pixel dalla sua posizione mediana, e la probabilità che sia un falso "
+"bersaglio è ``l_d = σ(4·ln(share_d + 0,001) − 4·ln(0,031))``. Per il "
+"lancio (*a*, *b*), con ``π`` la probabilità a priori del lancio (1/36 per"
+" un doppio, 2/36 altrimenti):"
+
+#: ../../source/annexe_transcription.rst:118
+msgid "``deux = q_0[a]·q_1[b] + q_0[b]·q_1[a]`` (un seul terme pour un double) ;"
+msgstr "``deux = q_0[a]·q_1[b] + q_0[b]·q_1[a]`` (un solo termine per un doppio);"
+
+#: ../../source/annexe_transcription.rst:119
+msgid ""
+"``premier = q_0[a] + q_0[b]``, ``second = q_1[a] + q_1[b]`` (un seul "
+"terme pour un double) ;"
+msgstr ""
+"``premier = q_0[a] + q_0[b]``, ``second = q_1[a] + q_1[b]`` (un solo "
+"termine per un doppio);"
+
+#: ../../source/annexe_transcription.rst:120
+msgid ""
+"``P = (1−l_0)(1−l_1)·deux + (1−l_0)·l_1·premier/6 + l_0·(1−l_1)·second/6 "
+"+ l_0·l_1·π`` ;"
+msgstr ""
+"``P = (1−l_0)(1−l_1)·deux + (1−l_0)·l_1·premier/6 + l_0·(1−l_1)·second/6 "
+"+ l_0·l_1·π``;"
+
+#: ../../source/annexe_transcription.rst:121
+msgid "``ln(0,97·P/ΣP + 0,03·π)`` est la log-vraisemblance du jet."
+msgstr "``ln(0,97·P/ΣP + 0,03·π)`` è la log-verosimiglianza del lancio."
+
+#: ../../source/annexe_transcription.rst:123
+msgid ""
+"Les zones sans image (au moins 250 ms entre deux images lues) sont notées"
+" ; une zone d'au moins 1 s avant un événement le marque *en trou*."
+msgstr ""
+"Le zone senza immagine (almeno 250 ms tra due immagini lette) vengono "
+"annotate; una zona di almeno 1 s prima di un evento lo contrassegna come "
+"*con buco*."
+
+#: ../../source/annexe_transcription.rst:127
+msgid "Le plateau au repos"
+msgstr "Il tavoliere a riposo"
+
+#: ../../source/annexe_transcription.rst:129
+msgid ""
+"**Choix de l'image.** Pour chaque événement, les instants candidats vont,"
+" toutes les 250 ms, de 0,5 s après la fin de l'événement précédent à 1,5 "
+"s avant le jet ; sans événement précédent, ou si cette fenêtre dure moins"
+" de 1 s, elle commence 4 s avant le jet. Chaque instant donne une "
+"vignette de 160×120 en luminance ; l'image retenue est celle dont la "
+"vignette est la plus proche (somme des écarts absolus) de la médiane "
+"pixel par pixel : une image réelle, non une image médiane."
+msgstr ""
+"**Scelta dell'immagine.** Per ogni evento gli istanti candidati vanno, "
+"ogni 250 ms, da 0,5 s dopo la fine dell'evento precedente a 1,5 s prima "
+"del lancio; senza evento precedente, o se questa finestra dura meno di 1 "
+"s, essa inizia 4 s prima del lancio. Ogni istante fornisce una miniatura "
+"160×120 in luminanza; l'immagine scelta è quella la cui miniatura è più "
+"vicina (somma degli scarti assoluti) alla mediana pixel per pixel: "
+"un'immagine reale, non un'immagine mediana."
+
+#: ../../source/annexe_transcription.rst:135
+msgid ""
+"**Recalage.** Toute image lue comme plateau est recalée sur l'image de "
+"calibration. Dans l'enveloppe convexe des huit coins agrandie de 12 %, "
+"jusqu'à 400 coins de Shi-Tomasi (qualité 0,01, espacement 7 pixels) sont "
+"suivis par Lucas-Kanade pyramidal (fenêtre 21, quatre niveaux, au plus 30"
+" itérations, ε = 0,01). Un point est gardé s'il revient à moins d'un "
+"pixel de son départ au suivi retour ; il en faut dix. Une similitude est "
+"cherchée par RANSAC (seuil 3 pixels, confiance 0,995, au plus 2000 "
+"tirages, générateur déterministe d'OpenCV), puis une homographie est "
+"ajustée aux points retenus par moindres carrés et au plus dix pas de "
+"Gauss-Newton. Moins de dix points retenus, un plateau envoyé derrière "
+"l'horizon ou une surface multipliée ou divisée par plus de deux, et "
+"l'image n'est pas lue."
+msgstr ""
+"**Riallineamento.** Ogni immagine letta come tavoliere è riallineata "
+"sull'immagine di calibrazione. Nell'inviluppo convesso degli otto angoli,"
+" ingrandito del 12 %, fino a 400 angoli di Shi-Tomasi (qualità 0,01, "
+"spaziatura 7 pixel) sono seguiti con Lucas-Kanade piramidale (finestra "
+"21, quattro livelli, al massimo 30 iterazioni, ε = 0,01). Un punto è "
+"conservato se, nel tracciamento a ritroso, torna a meno di un pixel dalla"
+" partenza; ne servono dieci. Una similitudine è cercata con RANSAC "
+"(soglia 3 pixel, confidenza 0,995, al massimo 2000 estrazioni, generatore"
+" deterministico di OpenCV), poi un'omografia è adattata ai punti "
+"conservati con i minimi quadrati e al massimo dieci passi di Gauss-"
+"Newton. Con meno di dieci punti conservati, un tavoliere mandato dietro "
+"l'orizzonte o una superficie moltiplicata o divisa per più di due, "
+"l'immagine non viene letta."
+
+#: ../../source/annexe_transcription.rst:145
+msgid ""
+"**Redressement.** L'image redressée fait 660×520 pixels (table, barre, "
+"table), par interpolation bilinéaire en float32 dans l'ordre de calcul "
+"d'OpenCV, noire hors du cadre. Chaque flèche est une bande de 80×260 "
+"pixels (la flèche et 15 pixels de chaque côté), réduite par moyenne de "
+"surface à 40×128 ; les bandes du bas sont retournées, pour que la bande "
+"commence toujours par le bord du plateau. La barre est une bande de "
+"80×520 réduite à 40×256. Pour chaque flèche, la part de la bande qui "
+"tombe dans le cadre est notée : une flèche vue à moins de 50 % ne compte "
+"pas."
+msgstr ""
+"**Raddrizzamento.** L'immagine raddrizzata misura 660×520 pixel (tavola, "
+"barra, tavola), ottenuta per interpolazione bilineare in float32 "
+"nell'ordine di calcolo di OpenCV, nera fuori dall'inquadratura. Ogni "
+"punta è una striscia di 80×260 pixel (la punta e 15 pixel su ciascun "
+"lato), ridotta per media d'area a 40×128; le strisce in basso sono "
+"capovolte, affinché la striscia inizi sempre dal bordo del tavoliere. La "
+"barra è una striscia di 80×520 ridotta a 40×256. Per ogni punta si annota"
+" la parte di striscia che cade nell'inquadratura: una punta vista per "
+"meno del 50 % non conta."
+
+#: ../../source/annexe_transcription.rst:153
+msgid "Les réseaux"
+msgstr "Le reti"
+
+#: ../../source/annexe_transcription.rst:155
+msgid ""
+"Les poids sont en float32 au format safetensors, servis avec "
+"l'application ; leurs noms et leurs formes sont vérifiés au chargement. "
+"Une convolution est 3×3, de même taille, suivie d'un ReLU ; un *pool* est"
+" un maximum 2×2 de pas 2."
+msgstr ""
+"I pesi sono in float32 nel formato safetensors, distribuiti con "
+"l'applicazione; nomi e forme sono verificati al caricamento. Una "
+"convoluzione è 3×3, a dimensione invariata, seguita da una ReLU; un "
+"*pool* è un massimo 2×2 di passo 2."
+
+#: ../../source/annexe_transcription.rst:163
+msgid "Réseau"
+msgstr "Rete"
+
+#: ../../source/annexe_transcription.rst:164
+msgid "Entrée"
+msgstr "Ingresso"
+
+#: ../../source/annexe_transcription.rst:165
+msgid "Couches et sortie"
+msgstr "Strati e uscita"
+
+#: ../../source/annexe_transcription.rst:166
+msgid "Pions"
+msgstr "Pedine"
+
+#: ../../source/annexe_transcription.rst:167
+msgid "bande 40×128 BGR, ``(x/255 − 0,45)/0,25``"
+msgstr "striscia 40×128 BGR, ``(x/255 − 0,45)/0,25``"
+
+#: ../../source/annexe_transcription.rst:168
+msgid ""
+"convolutions 3→24→24, *pool*, 24→48→48, *pool*, 48→64→64, *pool*, "
+"64→96→96, *pool* ; linéaire 1536→128 ; deux têtes : couleur (vide, foncé,"
+" clair) et « au moins *k* pions » pour *k* = 1 à 15 (sigmoïdes, cumul "
+"rendu monotone). Sortie : 48 log-probabilités, 3 couleurs × 0 à 15 pions."
+msgstr ""
+"convoluzioni 3→24→24, *pool*, 24→48→48, *pool*, 48→64→64, *pool*, "
+"64→96→96, *pool*; lineare 1536→128; due teste: colore (vuoto, scuro, "
+"chiaro) e «almeno *k* pedine» per *k* = da 1 a 15 (sigmoidi, cumulata "
+"resa monotona). Uscita: 48 log-probabilità, 3 colori × da 0 a 15 pedine."
+
+#: ../../source/annexe_transcription.rst:172
+msgid "Barre"
+msgstr "Barra"
+
+#: ../../source/annexe_transcription.rst:173
+msgid "bande 40×256"
+msgstr "striscia 40×256"
+
+#: ../../source/annexe_transcription.rst:174
+msgid ""
+"même tronc ; linéaire 3072→128 ; deux têtes de 5 classes (log-softmax). "
+"Sortie : foncé et clair, 0 à 4 pions chacun."
+msgstr ""
+"stesso tronco; lineare 3072→128; due teste a 5 classi (log-softmax). "
+"Uscita: scuro e chiaro, da 0 a 4 pedine ciascuno."
+
+#: ../../source/annexe_transcription.rst:176
+msgid "Détecteur de dés"
+msgstr "Rilevatore di dadi"
+
+#: ../../source/annexe_transcription.rst:177
+msgid "luminance à demi-échelle, pion de rayon 20"
+msgstr "luminanza a scala dimezzata, pedina di raggio 20"
+
+#: ../../source/annexe_transcription.rst:178
+msgid ""
+"convolutions 1→16 (pas 2), 16→24, 24→32 (pas 2), 32→48 (dilatation 2), "
+"48→48, 48→48 (dilatation 2), 1×1 48→1 puis sigmoïde. Sortie : une carte "
+"de probabilité de pas 4."
+msgstr ""
+"convoluzioni 1→16 (passo 2), 16→24, 24→32 (passo 2), 32→48 (dilatazione "
+"2), 48→48, 48→48 (dilatazione 2), 1×1 48→1 e poi sigmoide. Uscita: una "
+"mappa di probabilità di passo 4."
+
+#: ../../source/annexe_transcription.rst:180
+msgid "Lecteurs de dés A et B"
+msgstr "Lettori di dadi A e B"
+
+#: ../../source/annexe_transcription.rst:181
+msgid "vignette 32×32 en luminance"
+msgstr "ritaglio 32×32 in luminanza"
+
+#: ../../source/annexe_transcription.rst:182
+msgid ""
+"convolutions 1→16, *pool*, 16→32, *pool*, 32→64, 64→64 ; carte "
+"d'attention 1×1, moyenne pondérée par softmax ; linéaire 64→7, log-"
+"softmax. Sortie : faces 1 à 6 et « pas un dé »."
+msgstr ""
+"convoluzioni 1→16, *pool*, 16→32, *pool*, 32→64, 64→64; mappa di "
+"attenzione 1×1, media pesata con softmax; lineare 64→7, log-softmax. "
+"Uscita: facce da 1 a 6 e «non è un dado»."
+
+#: ../../source/annexe_transcription.rst:186
+msgid "Orientation"
+msgstr "Orientamento"
+
+#: ../../source/annexe_transcription.rst:188
+msgid ""
+"La couleur du joueur 1 vient de la calibration ; le décodeur doit encore "
+"savoir de quel côté est le jan et si le joueur 1 joue en bas ou en haut. "
+"Pour chacune de ces quatre orientations, chaque image de repos est "
+"comparée à la position de départ : sur chaque flèche vue, l'écart entre "
+"le nombre de pions lu (le plus probable) et celui du départ, par couleur."
+" Les dix images les plus proches du départ sont sommées ; l'orientation "
+"de plus petit total l'emporte. Une égalité, ou un jan placé à l'opposé de"
+" la calibration, et l'assistant ne décode pas."
+msgstr ""
+"Il colore del giocatore 1 viene dalla calibrazione; il decodificatore "
+"deve ancora sapere da che lato si trova la casa e se il giocatore 1 gioca"
+" in basso o in alto. Per ciascuno di questi quattro orientamenti, ogni "
+"immagine di riposo è confrontata con la posizione iniziale: su ogni punta"
+" vista, lo scarto tra il numero di pedine letto (il più probabile) e "
+"quello iniziale, per colore. Si sommano le dieci immagini più vicine alla"
+" posizione iniziale; vince l'orientamento con il totale minore. In caso "
+"di parità, o di casa posta dal lato opposto rispetto alla calibrazione, "
+"l'assistente non decodifica."
+
+#: ../../source/annexe_transcription.rst:195
+msgid ""
+"Pour le coup lu pendant la saisie, le plateau de la transcription est "
+"connu : les deux sens du joueur 1 sont comparés sur l'image, et "
+"l'orientation n'est retenue que si la lecture reste à moins de 22,6 du "
+"plafond (voir plus bas) et dépasse de 10 la meilleure lecture en miroir."
+msgstr ""
+"Per la mossa letta durante l'inserimento, il tavoliere della trascrizione"
+" è noto: i due versi del giocatore 1 sono confrontati sull'immagine, e "
+"l'orientamento è accettato solo se la lettura resta a meno di 22,6 dal "
+"tetto (vedi oltre) e supera di 10 la migliore lettura speculare."
+
+#: ../../source/annexe_transcription.rst:200
+msgid "Le décodeur"
+msgstr "Il decodificatore"
+
+#: ../../source/annexe_transcription.rst:202
+msgid ""
+"Le décodeur cherche la suite de pas la plus vraisemblable : à chaque "
+"événement, un jet et le plateau qu'il laisse, ou un faux événement ; "
+"entre deux événements, au plus un jet manqué ; et des mises en place "
+"d'une nouvelle partie. Le score d'un chemin est la somme des log-"
+"probabilités ci-dessous, toutes de poids 1."
+msgstr ""
+"Il decodificatore cerca la sequenza di passi più verosimile: a ogni "
+"evento, un lancio e il tavoliere che lascia, oppure un falso evento; tra "
+"due eventi, al massimo un lancio mancato; e le disposizioni iniziali di "
+"una nuova partita. Il punteggio di un percorso è la somma delle log-"
+"probabilità riportate sotto, tutte di peso 1."
+
+#: ../../source/annexe_transcription.rst:207
+msgid ""
+"**Lecture tempérée.** Le plateau a 26 places, les 24 flèches et les deux "
+"barres. Une place a 31 contenus : vide, ou de 1 à 15 pions de l'un ou "
+"l'autre joueur ; une barre n'en a que cinq, les autres valent −50. Les "
+"log-probabilités lues sont normalisées, divisées par 1,5, renormalisées, "
+"puis mélangées avec l'uniforme : ``ln(0,97·p + 0,03/K)``, *K* valant 31 "
+"pour une flèche, 5 pour une barre."
+msgstr ""
+"**Lettura temperata.** Il tavoliere ha 26 posti, le 24 punte e le due "
+"barre. Un posto ha 31 contenuti: vuoto, oppure da 1 a 15 pedine dell'uno "
+"o dell'altro giocatore; una barra ne ha soltanto cinque, gli altri "
+"valgono −50. Le log-probabilità lette sono normalizzate, divise per 1,5, "
+"rinormalizzate e poi mescolate con la distribuzione uniforme: ``ln(0,97·p"
+" + 0,03/K)``, con *K* pari a 31 per una punta e a 5 per una barra."
+
+#: ../../source/annexe_transcription.rst:213
+msgid ""
+"**Erreur persistante.** Un lecteur qui se trompe sur une place se trompe "
+"d'ordinaire tant que la place ne change pas. Un *séjour* est le contenu "
+"d'une place depuis l'image où il y est arrivé ; il est lu juste ou faux "
+"en entier. Sur les images d'un séjour, ``S[c]`` est la somme des lectures"
+" du contenu *c*, et le séjour vaut ``ln((1−a)·e^S[c] + a·e^S[rival])``, "
+"où le rival est le meilleur autre contenu et ``a = 0,0346``."
+msgstr ""
+"**Errore persistente.** Un lettore che sbaglia su un posto di solito "
+"continua a sbagliare finché il posto non cambia. Un *soggiorno* è il "
+"contenuto di un posto a partire dall'immagine in cui vi è arrivato; è "
+"letto correttamente o erroneamente per intero. Sulle immagini di un "
+"soggiorno, ``S[c]`` è la somma delle letture del contenuto *c*, e il "
+"soggiorno vale ``ln((1−a)·e^S[c] + a·e^S[rival])``, dove il rivale è il "
+"miglior altro contenuto e ``a = 0,0346``."
+
+#: ../../source/annexe_transcription.rst:219
+msgid ""
+"**Paramètres comptés.** Ils viennent des matchs de mise au point : faux "
+"événement 179/789, jet manqué 84/636 (6/18 pour le jet d'ouverture, 0,5 "
+"pour un événement en trou), nouvelle partie 15/789."
+msgstr ""
+"**Parametri contati.** Provengono dai match di messa a punto: falso "
+"evento 179/789, lancio mancato 84/636 (6/18 per il lancio di apertura, "
+"0,5 per un evento con buco), nuova partita 15/789."
+
+#: ../../source/annexe_transcription.rst:223
+msgid "**Un pas.** À chaque événement :"
+msgstr "**Un passo.** A ogni evento:"
+
+#: ../../source/annexe_transcription.rst:225
+msgid ""
+"chaque hypothèse reçoit ``ln(1 − 15/789)`` ; deux hypothèses de nouvelle "
+"partie sont ajoutées à partir de la meilleure, avec ``ln(15/789)``, "
+"position de départ, l'un ou l'autre joueur au départ ;"
+msgstr ""
+"ogni ipotesi riceve ``ln(1 − 15/789)``; a partire dalla migliore si "
+"aggiungono due ipotesi di nuova partita, con ``ln(15/789)``, posizione "
+"iniziale, l'uno o l'altro giocatore di turno;"
+
+#: ../../source/annexe_transcription.rst:228
+msgid "l'image de repos avant l'événement est comptée ;"
+msgstr "si conta l'immagine di riposo precedente l'evento;"
+
+#: ../../source/annexe_transcription.rst:229
+msgid "un faux événement ajoute ``ln(179/789)`` et laisse le plateau ;"
+msgstr "un falso evento aggiunge ``ln(179/789)`` e lascia il tavoliere invariato;"
+
+#: ../../source/annexe_transcription.rst:230
+msgid ""
+"un jet *r* ajoute ``ln(1 − 179/789) + ln(1 − p_manqué) + "
+"vraisemblance(r)``, plus ``ln(0,001)`` pour un double sur la position de "
+"départ ;"
+msgstr ""
+"un lancio *r* aggiunge ``ln(1 − 179/789) + ln(1 − p_manqué) + "
+"vraisemblance(r)``, più ``ln(0,001)`` per un doppio sulla posizione "
+"iniziale;"
+
+#: ../../source/annexe_transcription.rst:232
+msgid ""
+"chaque plateau légal *k* que ce jet laisse (règles de ``LegalMoves`` : le"
+" plus de dés possible, le plus grand quand un seul se joue ; sans coup, "
+"le plateau reste) ajoute l'a priori du moteur ``prior[k]`` s'il est "
+"allumé, et le trait passe ;"
+msgstr ""
+"ogni tavoliere legale *k* lasciato da questo lancio (regole di "
+"``LegalMoves``: il massimo numero di dadi possibile, il maggiore quando "
+"se ne può giocare uno solo; senza mosse, il tavoliere resta) aggiunge l'a"
+" priori del motore ``prior[k]`` se è attivo, e il turno passa;"
+
+#: ../../source/annexe_transcription.rst:235
+msgid ""
+"un jet manqué juste avant l'événement coûte ``ln(p_manqué) + ln(π) + "
+"prior[k]`` ; sur la position de départ les doubles en sont exclus et "
+"``ln(36/30)`` est ajouté. Les trois meilleurs peuvent ensuite jouer à "
+"l'événement."
+msgstr ""
+"un lancio mancato subito prima dell'evento costa ``ln(p_manqué) + ln(π) +"
+" prior[k]``; sulla posizione iniziale i doppi ne sono esclusi e si "
+"aggiunge ``ln(36/30)``. I tre migliori possono poi giocare nell'evento."
+
+#: ../../source/annexe_transcription.rst:239
+msgid ""
+"Les hypothèses de même plateau et même trait sont fusionnées ; les 64 "
+"meilleures, rangées en comptant l'image suivante, sont gardées. Un pas "
+"est écrit dès que toutes les hypothèses le partagent ; à la fin, le "
+"meilleur chemin l'emporte. Un décodage qui repart d'une correction part "
+"du plateau de la transcription, avec le joueur au trait, et oublie les "
+"séjours antérieurs."
+msgstr ""
+"Le ipotesi con lo stesso tavoliere e lo stesso turno sono fuse; si "
+"conservano le 64 migliori, ordinate tenendo conto dell'immagine "
+"successiva. Un passo è scritto non appena tutte le ipotesi lo "
+"condividono; alla fine prevale il percorso migliore. Una decodifica che "
+"riparte da una correzione parte dal tavoliere della trascrizione, con il "
+"giocatore di turno, e dimentica i soggiorni precedenti."
+
+#: ../../source/annexe_transcription.rst:244
+msgid ""
+"**L'a priori du moteur.** Grebe évalue à 0 ply l'équité de chaque plateau"
+" légal, comme dans un match en 9 points à 9-9, videau à 1 et centré, quel"
+" que soit le score réel. Avec ``E*`` la meilleure et *n* plateaux : ``w_k"
+" = exp(−(E* − E_k)/0,5)`` et ``prior[k] = ln(0,5·w_k/Σw + 0,5/n)``. Sur "
+"une partie finie, l'a priori vaut 0 pour chaque plateau."
+msgstr ""
+"**L'a priori del motore.** Grebe valuta a 0 ply l'equity di ogni "
+"tavoliere legale, come in un match a 9 punti sul 9-9, cubo a 1 e "
+"centrato, qualunque sia il punteggio reale. Con ``E*`` la migliore e *n* "
+"tavolieri: ``w_k = exp(−(E* − E_k)/0,5)`` e ``prior[k] = ln(0,5·w_k/Σw + "
+"0,5/n)``. In una partita conclusa, l'a priori vale 0 per ogni tavoliere."
+
+#: ../../source/annexe_transcription.rst:250
+msgid ""
+"**Le décodage sans a priori.** Un second décodage, a priori éteint, "
+"avance avec le premier. À chaque pas où ils diffèrent, le pas du premier "
+"est marqué *changé par l'a priori* et le second repart du plateau écrit. "
+"Pour un coup, le coup vu est aussi cherché directement : sur les images "
+"qui suivent l'événement, le jet et le plateau de meilleur score sans a "
+"priori ; s'il dépasse le coup choisi, il est noté comme *vu* et le coup "
+"est marqué changé."
+msgstr ""
+"**La decodifica senza a priori.** Una seconda decodifica, con l'a priori "
+"spento, avanza insieme alla prima. A ogni passo in cui differiscono, il "
+"passo della prima è contrassegnato come *cambiato dall'a priori* e la "
+"seconda riparte dal tavoliere scritto. Per una mossa, la mossa vista è "
+"cercata anche direttamente: sulle immagini che seguono l'evento, il "
+"lancio e il tavoliere con il punteggio migliore senza a priori; se supera"
+" la mossa scelta, è annotata come *vista* e la mossa è contrassegnata "
+"come cambiata."
+
+#: ../../source/annexe_transcription.rst:257
+msgid "La carte de doute"
+msgstr "La mappa del dubbio"
+
+#: ../../source/annexe_transcription.rst:259
+msgid ""
+"Chaque coup proposé reçoit seize traits, puis une probabilité d'être faux"
+" par régression logistique : ``z = biais + Σ w_i·(x_i − "
+"moyenne_i)/échelle_i``, ``p = 1/(1 + e^−z)`` ; un trait non défini prend "
+"une valeur de remplacement. Les coefficients sont embarqués dans le "
+"binaire (``pkg/blunderdb/assist/doubt.json``) ; le biais vaut −3,209 et "
+"le seuil 0,0878."
+msgstr ""
+"Ogni mossa proposta riceve sedici caratteristiche, poi una probabilità di"
+" essere errata tramite regressione logistica: ``z = biais + Σ w_i·(x_i − "
+"moyenne_i)/échelle_i``, ``p = 1/(1 + e^−z)``; una caratteristica non "
+"definita assume un valore sostitutivo. I coefficienti sono incorporati "
+"nel binario (``pkg/blunderdb/assist/doubt.json``); il bias vale −3,209 e "
+"la soglia 0,0878."
+
+#: ../../source/annexe_transcription.rst:264
+msgid ""
+"Les images du trait vont de l'événement du coup à celui du pas suivant "
+"(trois images s'il n'y en a pas). Le résidu d'un plateau sur une image "
+"est la somme, sur les places, de l'écart entre la meilleure lecture et "
+"celle du contenu du plateau."
+msgstr ""
+"Le immagini della caratteristica vanno dall'evento della mossa a quello "
+"del passo successivo (tre immagini se non c'è). Il residuo di un "
+"tavoliere su un'immagine è la somma, sui posti, dello scarto tra la "
+"lettura migliore e quella del contenuto del tavoliere."
+
+#: ../../source/annexe_transcription.rst:272
+msgid "Trait"
+msgstr "Caratteristica"
+
+#: ../../source/annexe_transcription.rst:273
+msgid "Définition"
+msgstr "Definizione"
+
+#: ../../source/annexe_transcription.rst:274
+msgid "``resid1``, ``resid``"
+msgstr "``resid1``, ``resid``"
+
+#: ../../source/annexe_transcription.rst:275
+msgid ""
+"résidu du plateau d'arrivée sur la première image, et en moyenne sur les "
+"images"
+msgstr ""
+"residuo del tavoliere di arrivo sulla prima immagine, e in media sulle "
+"immagini"
+
+#: ../../source/annexe_transcription.rst:276
+msgid "``before``"
+msgstr "``before``"
+
+#: ../../source/annexe_transcription.rst:277
+msgid ""
+"résidu de l'arrivée moins celui du départ, sur la première image, borné à"
+" ±12"
+msgstr ""
+"residuo dell'arrivo meno quello della partenza, sulla prima immagine, "
+"limitato a ±12"
+
+#: ../../source/annexe_transcription.rst:278
+msgid "``count``, ``dcount``"
+msgstr "``count``, ``dcount``"
+
+#: ../../source/annexe_transcription.rst:279
+msgid "écart entre les totaux de pions lus et tenus, puis entre leurs variations"
+msgstr "scarto tra i totali di pedine letti e tenuti, poi tra le loro variazioni"
+
+#: ../../source/annexe_transcription.rst:280
+msgid "``dice_rank``, ``dice_gap``, ``dice_logp``"
+msgstr "``dice_rank``, ``dice_gap``, ``dice_logp``"
+
+#: ../../source/annexe_transcription.rst:281
+msgid "rang du jet choisi parmi les 21, écart au meilleur, sa log-vraisemblance"
+msgstr ""
+"rango del lancio scelto tra i 21, scarto dal migliore, sua log-"
+"verosimiglianza"
+
+#: ../../source/annexe_transcription.rst:282
+msgid "``missed``, ``missed_near``"
+msgstr "``missed``, ``missed_near``"
+
+#: ../../source/annexe_transcription.rst:283
+msgid "jet manqué ; nombre de jets manqués à moins de cinq événements"
+msgstr "lancio mancato; numero di lanci mancati entro meno di cinque eventi"
+
+#: ../../source/annexe_transcription.rst:284
+msgid "``prior_gap``"
+msgstr "``prior_gap``"
+
+#: ../../source/annexe_transcription.rst:285
+msgid "écart entre le meilleur a priori et celui du coup"
+msgstr "scarto tra il miglior a priori e quello della mossa"
+
+#: ../../source/annexe_transcription.rst:286
+msgid "``margin_play``, ``margin_roll``"
+msgstr "``margin_play``, ``margin_roll``"
+
+#: ../../source/annexe_transcription.rst:287
+msgid ""
+"avance sur le meilleur autre plateau du même jet, et d'un autre jet, "
+"bornée à ±12"
+msgstr ""
+"vantaggio sul miglior altro tavoliere dello stesso lancio, e di un altro "
+"lancio, limitato a ±12"
+
+#: ../../source/annexe_transcription.rst:288
+msgid "``skipped``, ``unshown``, ``changed``"
+msgstr "``skipped``, ``unshown``, ``changed``"
+
+#: ../../source/annexe_transcription.rst:289
+msgid "événements sautés ; aucune image ; coup changé par l'a priori"
+msgstr "eventi saltati; nessuna immagine; mossa cambiata dall'a priori"
+
+#: ../../source/annexe_transcription.rst:291
+msgid ""
+"Un coup est **incertain** s'il est un jet manqué ou s'il n'a aucune image"
+" ; **à vérifier** s'il a été changé par l'a priori, si l'a priori est "
+"éteint, si la carte a été ajustée avec un autre moteur que celui du "
+"binaire, ou si sa probabilité dépasse le seuil ; **sûr** sinon. La carte "
+"vise au plus deux coups sûrs faux sur cent quand tout ce qui les précède "
+"est juste."
+msgstr ""
+"Una mossa è **incerta** se è un lancio mancato o se non ha alcuna "
+"immagine; **da verificare** se è stata cambiata dall'a priori, se l'a "
+"priori è spento, se la mappa è stata adattata con un motore diverso da "
+"quello del binario, o se la sua probabilità supera la soglia; **sicura** "
+"altrimenti. La mappa mira ad avere al massimo due mosse sicure errate su "
+"cento quando tutto ciò che le precede è corretto."
+
+#: ../../source/annexe_transcription.rst:297
+msgid "Des pas aux propositions"
+msgstr "Dai passi alle proposte"
+
+#: ../../source/annexe_transcription.rst:299
+msgid ""
+"**L'ancre.** Le décodage commence après la dernière action de "
+"l'utilisateur, sur le plateau de la transcription ; en début de partie, "
+"sur la position de départ, sans joueur au trait imposé."
+msgstr ""
+"**L'ancora.** La decodifica inizia dopo l'ultima azione dell'utente, sul "
+"tavoliere della trascrizione; all'inizio di una partita, sulla posizione "
+"iniziale, senza giocatore di turno imposto."
+
+#: ../../source/annexe_transcription.rst:302
+msgid ""
+"**Les jets saisis.** Un jet saisi à la main est apparié à un événement si"
+" son repère tombe entre 1,5 s avant et 5 s après le début de l'événement "
+"; les paires sont formées par écart croissant à « début + 2 s », une à "
+"une, et une paire qui remonte le temps est retirée. Le décodage s'arrête "
+"au premier jet saisi après le point de départ."
+msgstr ""
+"**I lanci inseriti.** Un lancio inserito a mano è associato a un evento "
+"se il suo segno cade tra 1,5 s prima e 5 s dopo l'inizio dell'evento; le "
+"coppie sono formate per scarto crescente da «inizio + 2 s», una alla "
+"volta, e una coppia che risale il tempo viene rimossa. La decodifica si "
+"ferma al primo lancio inserito dopo il punto di partenza."
+
+#: ../../source/annexe_transcription.rst:307
+msgid ""
+"**L'écriture.** Un coup vu prend le début de son événement pour repère ; "
+"un jet manqué, la fin de l'événement précédent. Un coup écrit après la "
+"fin d'une partie est ignoré."
+msgstr ""
+"**La scrittura.** Una mossa vista prende come segno l'inizio del suo "
+"evento; un lancio mancato, la fine dell'evento precedente. Una mossa "
+"scritta dopo la fine di una partita è ignorata."
+
+#: ../../source/annexe_transcription.rst:310
+msgid ""
+"**La fin de partie supposée.** Quand une nouvelle partie commence avant "
+"que la précédente soit finie, l'assistant écrit, dans cet ordre de "
+"préférence, un double du joueur au trait refusé par l'autre, puis un "
+"abandon simple de l'autre ; il garde la première fin que les règles "
+"acceptent. Ces actions sont incertaines."
+msgstr ""
+"**La fine di partita presunta.** Quando una nuova partita inizia prima "
+"che la precedente sia terminata, l'assistente scrive, in quest'ordine di "
+"preferenza, un raddoppio del giocatore di turno rifiutato dall'altro, poi"
+" un abbandono semplice dell'altro; conserva la prima fine accettata dalle"
+" regole. Queste azioni sono incerte."
+
+#: ../../source/annexe_transcription.rst:315
+msgid ""
+"**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
+"les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
+"avant l'assistant au même instant."
+msgstr ""
+"**La fusione.** Le proposte sostituiscono quelle che seguono l'ancora; le"
+" azioni dell'utente restano, ordinate per segno, con l'utente prima "
+"dell'assistente nello stesso istante."
+
+#: ../../source/annexe_transcription.rst:319
+msgid "Le coup lu pendant la saisie"
+msgstr "La mossa letta durante l'inserimento"
+
+#: ../../source/annexe_transcription.rst:321
+msgid ""
+"Quand un jet est saisi à la main, l'image de repos d'avant le jet "
+"(choisie parmi au plus douze instants) et des images prises toutes les "
+"0,5 s à partir de 1 s après le jet, une par fenêtre de 3 s, jusqu'au jet "
+"suivant (au plus 2 minutes), sont lues comme plateaux. Le score d'un "
+"plateau est la somme des lectures brutes de ses places vues, comparée au "
+"plafond, la somme des meilleures lectures. Les candidats sont les coups "
+"légaux du jet ; le rival est le meilleur de : second coup, coup à moitié "
+"joué, plateau d'avant le jet. Un coup est **lu nettement** s'il dépasse "
+"le rival de 6 (log naturel) et reste à moins de 22,6 du plafond ; il est "
+"alors choisi et écrit *à vérifier*. Une image où un plateau d'après la "
+"réponse de l'adversaire domine de 6 et reste à moins de 10 du plafond "
+"montre la suite du jeu ; quand deux telles images montrent la même "
+"réponse, la lecture s'arrête."
+msgstr ""
+"Quando un lancio è inserito a mano, l'immagine di riposo precedente il "
+"lancio (scelta tra al massimo dodici istanti) e le immagini prese ogni "
+"0,5 s a partire da 1 s dopo il lancio, una per finestra di 3 s, fino al "
+"lancio successivo (al massimo 2 minuti), sono lette come tavolieri. Il "
+"punteggio di un tavoliere è la somma delle letture grezze dei suoi posti "
+"visti, confrontata con il tetto, cioè la somma delle letture migliori. I "
+"candidati sono le mosse legali del lancio; il rivale è il migliore tra: "
+"seconda mossa, mossa giocata a metà, tavoliere precedente il lancio. Una "
+"mossa è **letta nettamente** se supera il rivale di 6 (logaritmo "
+"naturale) e resta a meno di 22,6 dal tetto; viene allora scelta e scritta"
+" come *da verificare*. Un'immagine in cui un tavoliere successivo alla "
+"risposta dell'avversario domina di 6 e resta a meno di 10 dal tetto "
+"mostra il seguito del gioco; quando due immagini di questo tipo mostrano "
+"la stessa risposta, la lettura si ferma."
+
+#: ../../source/annexe_transcription.rst:333
+msgid "Limites"
+msgstr "Limiti"
+
+#: ../../source/annexe_transcription.rst:335
+msgid ""
+"Les décisions de videau, les abandons et le score ne sont jamais lus à "
+"l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
+"est écrit, et toujours incertain."
+msgstr ""
+"Le decisioni di cubo, gli abbandoni e il punteggio non sono mai letti "
+"dall'immagine; vengono scritti soltanto il raddoppio rifiutato o "
+"l'abbandono della fine di partita presunta, sempre come incerti."
+
+#: ../../source/annexe_transcription.rst:337
+msgid ""
+"L'a priori suppose un score de 9-9 et un videau centré ; sa température "
+"et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
+msgstr ""
+"L'a priori presuppone un punteggio di 9-9 e un cubo centrato; la "
+"temperatura e la miscela sono state regolate sulle equity di gammonNet, "
+"non di Grebe."
+
+#: ../../source/annexe_transcription.rst:339
+msgid "Un seul jet manqué est envisagé entre deux événements."
+msgstr "Si considera un solo lancio mancato tra due eventi."
+
+#: ../../source/annexe_transcription.rst:340
+msgid "Une flèche porte au plus 15 pions lus, une barre 4."
+msgstr "Una punta porta al massimo 15 pedine lette, una barra 4."
+
+#: ../../source/annexe_transcription.rst:343
+msgid "Format de la trace"
+msgstr "Formato della traccia"
+
+#: ../../source/annexe_transcription.rst:345
+msgid ""
+"La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
+"ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "
+"``dice`` porte ``radius``, ``ms`` (instants des images lues), ``peaks`` "
+"(8 × (x, y, hauteur) par image), ``logp`` (8 × 7 par image), ``black`` "
+"(instants des images noires) et ``endMs`` ; ``view`` porte ``homeRight``,"
+" ``player1Bottom`` et ``player1Light`` ; chaque élément de ``rests`` "
+"porte ``previousEndMs``, ``rollMs``, ``ms``, ``points`` (24 × 48), "
+"``bar`` (10) et ``seen`` (24). Le bureau et le démon (``serve "
+"--transcription``, route ``/v1/transcriptions.assist``) décodent cette "
+"trace par le même code : une même trace donne les mêmes propositions."
+msgstr ""
+"La traccia è un oggetto JSON di versione 1; gli array sono float32 o "
+"int32 little-endian codificati in base64. ``durationMs`` è la durata; "
+"``dice`` contiene ``radius``, ``ms`` (istanti delle immagini lette), "
+"``peaks`` (8 × (x, y, altezza) per immagine), ``logp`` (8 × 7 per "
+"immagine), ``black`` (istanti delle immagini nere) ed ``endMs``; ``view``"
+" contiene ``homeRight``, ``player1Bottom`` e ``player1Light``; ogni "
+"elemento di ``rests`` contiene ``previousEndMs``, ``rollMs``, ``ms``, "
+"``points`` (24 × 48), ``bar`` (10) e ``seen`` (24). L'applicazione "
+"desktop e il demone (``serve --transcription``, percorso "
+"``/v1/transcriptions.assist``) decodificano questa traccia con lo stesso "
+"codice: una stessa traccia produce le stesse proposte."

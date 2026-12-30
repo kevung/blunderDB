@@ -46,6 +46,7 @@ Ce qui a changé d'une version à l'autre est dans l':ref:`historique`.
    annexe_windows_securite
    annexe_mac_securite
    annexe_db_scheme
+   annexe_transcription
    stats_parity
    historique
    a_propos
