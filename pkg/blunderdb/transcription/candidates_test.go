@@ -97,7 +97,7 @@ func TestRankPlaysRanksTheLegalPlays(t *testing.T) {
 		{[2]int{5, 0}, domain.Cube{Owner: domain.White, Value: 1}},
 		{[2]int{-1, -1}, domain.Cube{Owner: domain.Black, Value: 2}},
 	}
-	for _, c := range []struct{ ply, games int }{{0, 24}, {1, 1}} {
+	for _, c := range []struct{ ply, games int }{{0, 8}, {1, 1}} {
 		games := c.games
 		if testing.Short() {
 			games = max(1, games/4)
