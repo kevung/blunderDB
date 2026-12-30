@@ -23,7 +23,48 @@ Demande (2026-12-30) : vérifier les régressions des 172 commits co-signés Opu
 - Audit en lecture seule du delta hors transcript/transcription :
   `audit-delta-2026-12-30.md` (à venir).
 
+## Objectif précisé (utilisateur, 2026-12-30)
+
+Socle réduit au strict minimum, chaque test répond à une question ou à un problème précis, et
+la CI s'en trouve accélérée. Classer par coût en temps, pas seulement par lignes.
+
+## Plan
+
+1. Mesure globale par test : `go test -json ./...` et vitest par fichier. Durées CI par shard.
+2. Une zone par ouvrier Opus, en commençant par les plus lentes (transcript/transcription,
+   database, direction/service, document, cli, rollout, arkqr, grebe, storage/sqlite,
+   document/structure). Pour chaque test coûteux : la question à laquelle il répond. Le réduire
+   (fixture plus petite, graine, table) s'il garde sa question, sinon proposer de le retirer.
+3. Une branche par zone, sans fusion des suppressions dans main avant la validation de la liste.
+
+## Premiers chiffres (HEAD, sans -race, local)
+
+transcript 261 s, transcription 242 s ; 5 tests en font 280 s :
+TestAssistWithdrawKeepsTheTypedRolls 90, TestAssist_GesturesAPanelMeets 72,
+TestDoubledRollIsRepairedByDeleteAndFlip 43, TestFlipOnwardTwiceIsIdentity 40,
+TestAssist_ADoubleOfTheUserWaitsForItsAnswer 34.
+
 ## Règle
 
 Aucune suppression en masse sans liste validée par l'utilisateur. Accélérer un test sans
 perte de garde, ou réparer la CI, ne demande pas d'accord.
+
+## Correction de la mesure (2026-12-30)
+
+testdata/tournois/ (174 matchs) et testdata/Quiz.db ne sont pas suivis : les tests qui
+parcourent testdata mesurent localement autre chose que sur la CI (17 fichiers). Hors ces
+tests, transcript+transcription passent de 293 s à 677 s (local, -race) : nouveaux TestAssist_*
+(~250 s) et second décodage sans a priori (4e47ac008, voulu) qui double les tests existants.
+
+## Chemin critique CI (run vert 14db2d550)
+
+test-postgres (rest) 25 min (storage/postgres 1 446 s sur 1 800 de délai), test (rest) 20 min
+(arkqr 621, syncremote 410, mcp 358, direction/service 308, printsheet 270, capture 258),
+macos 18, rest-transcript 15 (pics > 20 : rouge).
+
+## Ouvriers lancés (Opus), commits A (accélération) et B (suppression) séparés
+
+- test/accel-transcription : transcript, transcription.
+- test/accel-postgres : storage/postgres.
+- test/accel-rest : arkqr, syncremote, mcp, direction/service, printsheet, capture.
+A se fusionne si la suite est verte ; B attend la validation de l'utilisateur.
