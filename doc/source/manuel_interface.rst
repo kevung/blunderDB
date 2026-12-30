@@ -713,9 +713,11 @@ le thème.
 *antihoraire* (plateaux de sortie à droite, par défaut) ou *horaire*
 (plateaux de sortie à gauche), vu du joueur du bas. Tous les plateaux le
 suivent, avec la numérotation des flèches, les clics et le glisser-déposer,
-ainsi que les diagrammes exportés par l'application. *CTRL-GAUCHE* /
-*CTRL-DROITE* et le clic droit sur le plateau changent ce même réglage, qui
-est conservé d'un lancement à l'autre. Seul l'affichage change.
+ainsi que les diagrammes dessinés dans l'interface ; les cartes Anki et les
+sorties de la ligne de commande et du démon gardent la sortie à droite.
+*CTRL-GAUCHE* / *CTRL-DROITE* et le clic droit sur le plateau changent ce
+même réglage, qui est conservé d'un lancement à l'autre. Seul l'affichage
+change.
 
 **Position collée** règle le dessin d'une position collée depuis XG, qui
 retient le côté où XG dessinait le joueur au trait : *comme dans la source*,
