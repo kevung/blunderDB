@@ -1,13 +1,244 @@
 # Étude : remplacer Grebe par PureTD 5L (#1151)
 
 Étude de faisabilité, sans code de production. L'évaluation externe qui a motivé
-l'issue est confidentielle : elle n'est ni citée ni chiffrée ici.
+l'issue est confidentielle : elle n'est ni citée ni chiffrée ici. Les chiffres de l'amont
+cités viennent de son dépôt public ; ceux marqués « mesuré » viennent de cette machine
+(Ryzen 7 PRO 6850U, 8 cœurs / 16 fils, AVX2 sans AVX-512).
 
 ## REPRISE
 
-- 2026-12-31, étape 1 (lecture) : amont cloné dans `~/src/puretd-amont` (HEAD `8761df7`),
-  bibliothèque C construite (`build-etude/`, backends `ref` et `simd`), poids 4L et 5L
-  exportés sans torch par `pt2bin.py` (lecteur `.pt` à dépickleur restreint, dans le
-  bloc-notes de la session ; il reproduit au bit le fichier de Grebe). Aucune mesure de
-  vitesse lancée : une mesure vidéo occupe la machine, attendre le feu vert.
-- Prochaine étape : lire la recherche et le match de Grebe, puis les mesures.
+- 2026-12-31, étape 1 (lecture) faite : §1 à §3, §5, §6 écrits.
+- Étape 2 (outils) faite : amont cloné dans `~/src/puretd-amont` (HEAD `8761df7`), bibliothèque
+  C construite dans `~/src/puretd-amont/build-etude/` (backends `ref`, `simd`) ; poids 4L et 5L
+  exportés sans torch (`outils/pt2bin.py.txt`, il reproduit au bit le fichier de Grebe) ;
+  banc Go `banc/main.go.txt`, pilote C `banc-c/ptd_banc.c`, script `banc-c/mesures.sh` ;
+  binaires `banc`, `banc-p5L`, `banc-p4Lnew` (Grebe dont on a remplacé le réseau, `tileWidth`
+  porté à 1024, hors dépôt) ; 1 200 décisions XG Roller++ de match tirées (graine 20261231) et
+  leurs 1 200 jumeaux money, dans `build-etude/items.jsonl` et `ptd.txt`.
+- Contrôle fait : Grebe avec le réseau 5L donne la même équité cubeless que l'amont C
+  (−0,1291490 contre −0,1291492 sur une position money).
+- **Bloqué** : aucune mesure lourde (vitesse ni justesse) avant le feu vert de l'orchestrateur
+  (une mesure vidéo occupe la machine). Ensuite : `cd build-etude && mesures.sh vitesse`, puis
+  `mesures.sh justesse`, puis `./banc score items.jsonl j_grebe-Smart.jsonl j_*.jsonl`,
+  et remplir §4 et §7.3.
+- Reconstruire un binaire : le banc Go se construit dans le worktree, renommé en `.go`
+  (`go build -o build-etude/banc ./tasks/puretd/banc`, `GOTMPDIR` hors /tmp) ; les variantes
+  remplacent `grebe/puretd-prob5-512-512-256-256.bin` par l'export format 1 et passent
+  `tileWidth` à 1024, puis `git checkout pkg/blunderdb/engine/grebe`.
+
+## 1. Ce que l'amont fournit
+
+Dépôt `alexstrehl/puretd`, licence MIT pour le code **et** les poids : `LICENSE` ; les
+exceptions de `README.md` (fin) ne concernent que des correctifs de gnubg et d'Open Sage pour
+les bancs, rien de ce qu'on embarquerait.
+
+**« 5L » = les deux réseaux « Wide 5L »** de `README.md:22` et `:24`, couches
+cachées `[768, 768, 256, 256, 256]`, ReLU, ~1,07 M paramètres, rangés dans
+`best_models/experimental/` (`README.md:17` : « evaluate better but run slower ») :
+
+| réseau | fichier | md5 | entrées | sorties |
+|---|---|---|---|---|
+| cubeful 5L | `cubeful_money_768_768_256_256_256.pt` | `16039ea7` | 200 = 196 Tesauro + 3 propriété du videau (centré / à moi / à lui) + `is_cube_action` (`README.md:59`) | 1, linéaire : équité **money** cubeful par unité de videau, du point de vue du joueur à agir (`README.md:61`) |
+| prob5 5L | `cubeless_prob5_768_768_256_256_256.pt` | `b8d4306c` | 196 | 5 sigmoïdes : P(gain), P(g gammon), P(g bg), P(p gammon), P(p bg), puis bornes d'emboîtement (`model.py:270`) |
+
+Faits établis sur les fichiers (lecture des `train_params` des points de contrôle) :
+
+- **Le cubeful est money seulement**, et entraîné **sous Jacoby** (`jacoby: True`, beavers et
+  raccoons aussi pour le 5L, pas pour le 4L). Sous Jacoby, une partie gagnée videau centré vaut 1
+  (`modes.py:203`) : la valeur apprise d'une position à videau centré est une valeur
+  *Jacoby*. Le réseau n'a aucune entrée Jacoby ni score ni niveau du videau. Il n'y a **aucun
+  modèle de match** dans l'amont (`README.md:3`, `:255`, `c_api/README.md:6` : « 2-ply, match
+  play … are out of scope »).
+- **Prob5 est cubeless money** (`README.md:128`), même encodage 196 que Grebe.
+- Grebe embarque le prob5 **4L** `ac95a983` (ancienne version, `best_models/history/`) : son
+  fichier est identique au bit à l'export format 1 de ce point de contrôle (md5 `88249ae3`).
+  Le 4L courant de l'amont est `1cbd8a17`, plus fort de 3,3 mEq/partie selon l'amont
+  (`best_models/experimental/README.md`).
+- Écart de force publié par l'amont (0-ply contre 0-ply, money) : 5L contre 4L de référence,
+  +19,8 mEq/partie en cubeful, +10,1 en prob5 ; coût par décision ×1,8 à ×2,3
+  (`experiments/capacity/README.md`, tableau « Results »).
+
+### Plis
+
+L'amont suit la numérotation de gnubg (`README.md`, Attribution) : **0-ply = le réseau seul sur
+chaque coup candidat ; 1-ply = chaque candidat est développé sur les 21 jets, chaque jet
+répondu par le meilleur coup adverse à 0-ply** (`c_api/puretd.c:731` `value1k`, `:956`
+`select1`). Grebe compte de même (`grebe/doc.go` : « 0 is the bare network »).
+
+| amont / gnubg / Grebe | XG | Grebe |
+|---|---|---|
+| 0-ply | 1-ply | Instant |
+| 1-ply | 2-ply | Quick (au contact ; 2-ply en course pure) |
+| 2-ply | 3-ply | Smart |
+
+Différences de recherche qui comptent pour la vitesse et la justesse :
+
+- **Filtre de racine** : l'amont garde les candidats à moins de 0,08 du meilleur à 0-ply
+  (`c_api/puretd.c:990` ; ce n'est pas le défaut de l'API, c'est le réglage de ses bancs),
+  5,7 candidats sur 20,5 en moyenne d'après l'amont (`c_api/README.md:143`). Grebe garde
+  les 8 premiers (`grebe/grebe.go:15`).
+- **Videau** : l'amont décide à 0 ou 1-ply avec le réseau cubeful (`puretd.c:1217`) ; Grebe
+  décide **toujours à 2-ply** (`grebe/grebe.go:25`, `cubePly = 2`), au Quick comme au Smart.
+- **Feuilles cubeful** : à 1-ply l'amont donne à l'adversaire sa décision de videau à chaque
+  feuille par le réseau lui-même (`puretd.c:912` `flush1`) ; Grebe la reconstruit par
+  Janowski (efficacités 0,76 / 0,66 / 0,70, `grebe/grebe.go:19-21`) sur les probabilités prob5,
+  pour chaque niveau de videau du sous-arbre.
+- **Tables** : l'amont n'a plus de table de sortie (« bearoff tables removed », commit
+  `5a91406`) ni de cache d'évaluation (`experiments/benchmarks/README.md:115`) ; Grebe a une
+  table unilatérale, une table bilatérale exacte et un cache de feuilles.
+
+## 2. Embarquer en Go : ce qui existe déjà
+
+Grebe a déjà porté de l'amont la passe avant tuilée creuse (`grebe/tiles.go`, depuis
+`nn_simd.c` : panneaux de 16 unités, seules les entrées non nulles d'une tuile sont visitées),
+l'encodage 196 et le format BGNN. Restent à porter pour PureTD :
+
+1. **Largeur 768** : `tileWidth = 512` (`grebe/tiles.go:29`) est une borne et un masque ; à
+   1024 le réseau 5L tourne dans Grebe et rend l'équité de l'amont à 2·10⁻⁷ près (contrôlé).
+2. **Réseau cubeful** : 200 entrées et sortie linéaire. `neural.Load` refuse tout ce qui n'est
+   pas prob5 à 196 entrées (`neural/network.go:116-125`) ; il faut un chargeur du format 2
+   (`BGNV`, nom d'encodeur) et la colonne de videau.
+3. **Couche 0 par différences** (NNUE, `c_api/README.md:52`) : l'amont calcule la couche 0
+   d'un successeur comme celle du parent plus les quelques entrées changées. Grebe ne le fait
+   pas. Gain attendu modéré (la couche 0 fait ~14 % des multiplications du 5L).
+4. **Arithmétique** : l'amont fusionne (FMA) ; blunderDB l'interdit (ADR-0106,
+   `engine/neural/CLAUDE.md`). Comme pour Grebe, l'accord sera « à la précision flottante
+   près » (tolérance 1e-5 sur les équités, celle des tests de parité de l'amont,
+   `c_api/README.md`, Parity), pas au bit. Sans CGO : rien n'empêche, Grebe le prouve.
+5. **Recherche** : `select0`, `select1`, `select1_root`, `flush1`, `value1_pair`,
+   `money_decision` — environ 600 lignes de `puretd.c` utiles, plus la génération des coups
+   (Grebe a la sienne, à recouper : même ensemble de coups attendu, ordre différent, donc
+   les égalités peuvent se départager autrement).
+6. **Multicœur** : l'amont n'a qu'un moteur par fil, sans fork intra-décision ; le fork de
+   Grebe (`parallel.go`, budget `cores`) se réutilise tel quel sur les candidats.
+
+## 3. Licence
+
+MIT, même auteur que la part PureTD déjà déclarée dans `THIRD_PARTY.md` et `NOTICE.grebe`.
+Les poids 5L (≈4,3 Mo chacun en float32, 8,6 Mo les deux) suivent la même licence. À ajouter :
+une ligne `THIRD_PARTY.md` pour les deux fichiers et leur md5 d'origine.
+
+## 4. D'où vient l'écart de vitesse
+
+*En attente des mesures (`mesures.sh vitesse`).* Hypothèses, par ordre d'importance attendu :
+
+1. **Le videau à 2-ply de Grebe.** Chaque position d'une partie analysée coûte à Grebe une
+   décision de videau 2-ply, même au Quick ; l'amont la prend à 1-ply (ou 0-ply).
+2. **Smart = 2-ply contre 1-ply** : un facteur ~21 × (réponses) par candidat.
+3. **Le filtre de racine** : 8 candidats fixes contre ~5,7 en moyenne.
+4. **La valeur par niveau de videau et Janowski** à chaque feuille dans Grebe : du calcul
+   scalaire, à mesurer.
+5. Le réseau lui-même : AVX2 ici des deux côtés ; FMA et couche 0 par différences côté amont.
+   Le 5L coûte ~2× le 4L : **embarquer le 5L ralentit le réseau**, le gain ne peut venir que
+   de la recherche.
+
+Premier relevé, non représentatif (10 décisions, un cœur, machine occupée) : Grebe Smart
+≈ 2,3 s par coup, l'amont cubeful 5L 1-ply ≈ 0,05 à 0,3 s, mais 1,3 s sur une course perdue
+où tous les candidats sont à égalité (le filtre à 0,08 les garde tous). Les premières
+décisions de Grebe en sortie remplissent une table bilatérale (plusieurs secondes) : la
+mesure donne la médiane à côté de la moyenne.
+
+## 5. Match play avec un réseau cubeful money
+
+Le réseau cubeful ne sait rien du score : ni des valeurs de gammon au score, ni du videau mort,
+ni de Crawford, ni de la MET. Il n'est **pas** utilisable tel quel en match (le relevé pilote
+le confirme : sur deux videaux de match, ses décisions money contredisent XG). Pistes :
+
+- **A. Machinerie de Grebe, réseau prob5 5L** (recommandée pour le match) : on garde la
+  recherche, Janowski au score et la MET Kazaross de Grebe, on remplace seulement le réseau
+  4L par le 5L. Coût : ~2× par évaluation. Mesurable aujourd'hui (`banc-p5L`). Ne satisfait
+  pas à la lettre l'exigence 3 (« décisions par le cubeful ») : en match, la valeur cubeful
+  vient du modèle de videau, pas d'un réseau.
+- **B. Efficacité de videau propre à la position** : en money, chercher le `x` de Janowski
+  pour lequel le prob5 5L redonne l'équité du cubeful 5L (sous Jacoby, puisqu'il a appris
+  ainsi), puis appliquer ce `x` dans la valeur de match de Grebe. Deux réseaux par feuille
+  (~2× le coût de A), une résolution scalaire. Non éprouvé : à mesurer contre A et XG.
+- **C. Janowski au score sans recherche Grebe** : 1-ply de l'amont avec, aux feuilles, la
+  valeur de match Janowski de Grebe à la place du réseau cubeful. Plus rapide que A (pas de
+  videau 2-ply) mais même modèle de videau que A à moindre profondeur.
+- **D. Réseau de match entraîné** : c'est le chantier annoncé de l'amont ; hors de portée ici
+  (entraînement GPU), à suivre.
+
+La justesse de A, B, C se mesure avec le même banc ; seule A est déjà construite.
+
+## 6. Partage cubeful / cubeless demandé
+
+- **Money** : décisions (tri des candidats, videau) par le cubeful 5L ; chances de gain par le
+  prob5 5L ; afficher l'équité cubeful (réseau cubeful) et l'équité cubeless (prob5). Coût :
+  le prob5 s'évalue seulement sur les coups affichés et à la racine du videau, pas dans la
+  recherche : marginal.
+- **Écueil Jacoby** : le cubeful a appris sous Jacoby. Une session money **sans** Jacoby
+  (`has_jacoby = 0`) recevrait des valeurs Jacoby à videau centré. Options : refuser le
+  cubeful hors Jacoby (repli sur A), ou mesurer l'écart. Les beavers sont dans
+  l'entraînement du 5L mais pas dans `money_decision` (`puretd.c:121`) : la réponse
+  « beaver » reste à dériver (seuil −0,5 sur l'équité, comme Grebe `UnderBeaver`).
+- **Match** : il n'existe pas de cubeful de match ; les décisions viennent de la piste
+  retenue au §5, et l'écart cubeful − cubeless reste affichable (cubeless : prob5 et MET).
+- **Échelle** : le cubeful donne une équité money par unité de videau, déjà l'échelle stockée
+  par blunderDB en money (ADR-0019) ; au score, l'échelle normalisée vient de la MET.
+
+## 7. Protocole de validation
+
+### 7.1 Base : la porte XG multi-moteurs
+
+On s'appuie sur la porte d'intégration contre XG qu'une autre session construit
+(`test/porte-xg-moteurs`, hors CI, ADR-0014 amendée) : un moteur en paramètre, critères
+ADR-0014 — aucun désaccord de coup qui coûte plus de 0,05 d'équité selon XG, aucune
+contradiction pas de double ↔ double-passe, au plus 5 % de coups choisis absents des
+candidats ; le premier passage de Grebe sert de base. Le moteur PureTD s'y branche par le
+registre `analyst` comme Grebe ; on ne la reconstruit pas. Le banc de cette étude
+(`banc/`) n'en est que le pilote.
+
+### 7.2 Ce qu'il faut y ajouter
+
+1. **Match par groupes de score** : rapporter chaque critère par groupe (DMP et Crawford et
+   après, 2-4 away, plus long) ; un moteur passe s'il ne fait pas pire que la base Grebe dans
+   **chaque** groupe, pas seulement en moyenne (un score ignoré se cache dans une moyenne).
+2. **Money** : le corpus n'a **aucune** décision money analysée par XG (constaté : 0 coup,
+   0 videau money à toute profondeur). Juge money : Grebe 2-ply (Smart), et si l'on veut un
+   juge indépendant, gnubg 2-ply en oracle de développement (THIRD_PARTY le permet). Positions :
+   les plateaux des décisions de match rejoués en money (jumeaux), avec et sans Jacoby.
+3. **Équités, pas seulement décisions** : pour chaque décision, |équité cubeful moteur −
+   équité XG| du coup joué et des trois équités du videau ; **et** |équité cubeless moteur −
+   cubeless XG| (XG stocke les deux). Le critère cubeless détecte un prob5 mal branché que les
+   décisions cubeful cacheraient.
+4. **Cohérence interne** : cubeful − cubeless (la valeur du videau) de même signe et du même
+   ordre que chez XG ; en money, équité cubeful centrée ≥ cubeless − ε (un videau à soi ne
+   coûte pas).
+5. **Parité de port** (avant tout le reste, comme ADR-0011) : sorties du réseau Go contre
+   l'amont C sur ≥ 10 000 positions, écart max 1e-5 ; décisions 0/1-ply identiques sauf
+   quasi-égalités (scores des deux choix à moins de 1e-4).
+
+### 7.3 Critères d'acceptation proposés
+
+Sur ≥ 1 000 coups et ≥ 1 000 videaux de match XG Roller++ (tirage fixe ; le corpus en a
+12 101 et 2 423) et autant de jumeaux money :
+
+| critère | match (juge XG) | money (juge Grebe 2-ply) |
+|---|---|---|
+| coups : perte moyenne | ≤ celle de Grebe Quick + 0,3 mill. (IC 95 % apparié) | ≤ 1,5 mill. |
+| coups : perte ≥ 0,05 | aucune de plus que Grebe | aucune |
+| videau : contradictions ND↔DP | 0 | 0 |
+| videau : accord du verdict | ≥ Grebe − 1 point dans chaque groupe de score | ≥ 95 % |
+| videau : erreurs ≥ 0,05 | ≤ Grebe | ≤ 1 % |
+| équité cubeless, écart moyen | ≤ Grebe | ≤ 10 mill. contre prob5 4L de Grebe |
+| vitesse (même machine, un cœur) | ≥ 3× Grebe Quick, à force égale | idem |
+
+Résultats du pilote : *en attente (`mesures.sh justesse`).*
+
+## 8. Plan en tranches
+
+*À compléter après les mesures.* Esquisse :
+
+1. **T1 — Réseau 5L dans Grebe (piste A)** : `tileWidth` 1024, prob5 5L embarqué, porte XG.
+   Petit, réversible, mesure seule l'apport du réseau.
+2. **T2 — Moteur PureTD money** : chargeur BGNV, réseau cubeful, recherche 0/1-ply et filtre
+   de racine portés de `puretd.c`, parité contre l'amont C ; moteur `analyst` séparé (ses
+   entrées stockées portent son identité, ADR-0019), money seulement, Jacoby seulement.
+3. **T3 — Affichage double équité** : cubeful et cubeless côte à côte dans l'analyse.
+4. **T4 — Match** : la piste du §5 retenue par les mesures, au même moteur.
+5. **T5 — Bascule du moteur par défaut**, après la porte en money et en match.
+
+Ce qui reste de Grebe dans tous les cas : tables de sortie unilatérale et bilatérale exacte
+(l'amont n'en a plus), rollouts (`engine/rollout/player_grebe.go`), l'a priori de l'assistant
+de transcription (`assist/prior.go`), la MET et le modèle de videau de match.

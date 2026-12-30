@@ -1,0 +1,81 @@
+# Torch-free export of a PureTD .pt to the BGNV format 2 file (export_weights.py layout).
+import pickle, struct, sys, zipfile, collections
+import numpy as np
+
+class Storage:
+    def __init__(s, key, dtype): s.key, s.dtype = key, dtype
+
+def rebuild_tensor_v2(storage, offset, size, stride, *a):
+    return ('T', storage, offset, tuple(size), tuple(stride))
+
+class FloatStorage: pass
+
+DT = {'FloatStorage': np.float32, 'LongStorage': np.int64, 'IntStorage': np.int32,
+      'DoubleStorage': np.float64, 'BoolStorage': np.bool_}
+SAFE = {('collections', 'OrderedDict'): collections.OrderedDict,
+        ('torch._utils', '_rebuild_tensor_v2'): rebuild_tensor_v2,
+        ('builtins', 'set'): set, ('builtins', 'dict'): dict, ('builtins', 'list'): list}
+
+class U(pickle.Unpickler):
+    def find_class(self, mod, name):
+        if (mod, name) in SAFE: return SAFE[(mod, name)]
+        if mod == 'torch' and name in DT: return name
+        if mod == 'numpy.core.multiarray' or mod.startswith('numpy'):
+            raise pickle.UnpicklingError(f'refused {mod}.{name}')
+        return ('CLS', mod, name)
+    def persistent_load(self, pid):
+        _, cls, key, loc, n = pid
+        return Storage(key, DT[cls])
+
+def load(path):
+    z = zipfile.ZipFile(path)
+    root = z.namelist()[0].split('/')[0]
+    obj = U(z.open(f'{root}/data.pkl')).load()
+    def arr(t):
+        _, st, off, size, stride = t
+        buf = np.frombuffer(z.read(f'{root}/data/{st.key}'), dtype=st.dtype)
+        n = int(np.prod(size)) if size else 1
+        a = buf[off:off + n * 1 if True else 0]
+        a = np.lib.stride_tricks.as_strided(buf[off:], shape=size,
+              strides=[s * buf.itemsize for s in stride]) if size else buf[off:off+1]
+        return np.array(a)
+    def walk(o):
+        if isinstance(o, tuple) and o and o[0] == 'T': return arr(o)
+        if isinstance(o, dict): return {k: walk(v) for k, v in o.items()}
+        if isinstance(o, list): return [walk(v) for v in o]
+        return o
+    return walk(obj)
+
+if __name__ == '__main__' and len(sys.argv) == 2:
+    d = load(sys.argv[1])
+    if len(sys.argv) == 2:
+        for k, v in d.items():
+            if isinstance(v, dict):
+                print(k, {kk: (vv.shape if hasattr(vv, 'shape') else vv) for kk, vv in list(v.items())[:40]})
+            else: print(k, repr(v)[:200])
+        sys.exit()
+
+def write(d, out, fmt=2):
+    sd = d['state_dict']
+    prob5 = d.get('model_type') == 'prob5'
+    if prob5:
+        ws = sorted({int(k.split('.')[1]) for k in sd if k.startswith('trunk.')})
+        layers = [(sd[f'trunk.{i}.weight'], sd[f'trunk.{i}.bias']) for i in ws] + [(sd['head.weight'], sd['head.bias'])]
+        mode = 2
+    else:
+        n = len(d['hidden_sizes'])
+        layers = [(sd[f'hidden_layers.{i}.weight'], sd[f'hidden_layers.{i}.bias']) for i in range(n)] + [(sd['fc_output.weight'], sd['fc_output.bias'])]
+        mode = {'probability': 0, 'equity': 1}[d['output_mode']]
+    act = {'relu': 0, 'sigmoid': 1, 'tanh': 2, 'leaky_relu': 3, 'hardsigmoid': 4}[d['activation']]
+    with open(out, 'wb') as f:
+        if fmt == 2:
+            f.write(b'BGNV'); f.write(struct.pack('<i', 2)); f.write(d['encoder_name'].encode().ljust(64, b'\0'))
+        else:
+            f.write(b'BGNN')
+        f.write(struct.pack('<iiii', len(d['hidden_sizes']), d['input_size'], act, mode))
+        for h in d['hidden_sizes']: f.write(struct.pack('<i', h))
+        for w, b in layers:
+            f.write(np.ascontiguousarray(w, dtype=np.float32).tobytes()); f.write(np.ascontiguousarray(b, dtype=np.float32).tobytes())
+
+if __name__ == '__main__' and len(sys.argv) >= 3:
+    write(load(sys.argv[1]), sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2)
