@@ -11,6 +11,7 @@ import { pageStepStore, PAGE_STEPS, PAGE_STEP_DEFAULT } from '../stores/uiStore.
 import { duelAnimationStore, duelClickValidateStore } from '../stores/duelStore.js';
 import { assistAvailableStore, setAssistAvailable, transcriptionPriorStore, setPriorOn } from '../stores/transcriptionStore.js';
 import { pasteOrientationStore } from '../services/pasteOrientationSetting.js';
+import { boardOrientationStore } from '../stores/boardOrientationStore.js';
 
 vi.mock('../../wailsjs/runtime/runtime.js', () => ({
     EventsOn: () => () => {},
@@ -246,6 +247,17 @@ describe('a', () => {
             expect(spy('main.Config', 'SavePasteOrientation')).toHaveBeenCalledWith('mover_bottom');
             expect(get(pasteOrientationStore)).toBe('mover_bottom');
             pasteOrientationStore.set('source');
+        });
+
+        test('the direction of play turns every board and is saved', async () => {
+            const { doc } = await mount();
+            const select = /** @type {HTMLSelectElement} */ (must(doc.getElementById('config-board-direction')));
+            expect(select.value).toBe('right');
+            await fireEvent.change(select, { target: { value: 'left' } });
+            await flush();
+            expect(spy('main.Config', 'SaveBearoffSide')).toHaveBeenCalledWith('left');
+            expect(get(boardOrientationStore)).toBe('left');
+            boardOrientationStore.set('right');
         });
 
         test('Escape closes the modal', async () => {

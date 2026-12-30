@@ -16,6 +16,7 @@ import { moverSideShownStore } from '../stores/onRollSideStore.js';
 import { duelBoardStore, duelFlightStore } from '../stores/duelStore.js';
 import { captureDoubtsStore } from '../stores/captureStore.js';
 import { rollPreviewStore } from '../stores/mapStore.js';
+import { boardOrientationStore } from '../stores/boardOrientationStore.js';
 
 /**
  * Les stores dont tout changement rend le plateau sale. Nommés, parce qu'un
@@ -52,7 +53,9 @@ export const BOARD_REDRAW_TRIGGERS = Object.freeze([
     // Les doutes d'une lecture de capture : les points et le videau cerclés.
     Object.freeze({ name: 'captureDoubts', store: captureDoubtsStore }),
     // Le jet choisi dans la carte des jets : ses dés et les flèches de son coup.
-    Object.freeze({ name: 'rollPreview', store: rollPreviewStore })
+    Object.freeze({ name: 'rollPreview', store: rollPreviewStore }),
+    // Sens de jeu : réglage, Ctrl+Gauche/Droite ou menu du plateau.
+    Object.freeze({ name: 'boardOrientation', store: boardOrientationStore })
 ]);
 
 /**

@@ -17,6 +17,7 @@
     import { statusBarModeStore, isAnyModalOpen, pipcountVisibleStore, activeTabStore } from '../stores/uiStore';
     import { subscribeBoardRedrawTriggers as subscribeSharedRedrawTriggers } from '../services/boardRedraw.js';
     import { boardOrientationStore, chooseMoverSide } from '../stores/boardOrientationStore.js';
+    import { setBoardDirection } from '../services/boardDirectionSetting.js';
     import { moverSideShownStore } from '../stores/onRollSideStore.js';
     import { boardIsMirrored, labelsFlipped, screenOfModelPoint, moverSideApplies } from '../services/boardOrientation.js';
     import { searchStructureModeStore, searchOfferedCubeStore } from '../stores/searchExcludePositionStore';
@@ -58,7 +59,6 @@
 
     // Partagée avec les diagrammes du rapport (utils/boardConfig.js) : une seule palette.
     let boardCfg = defaultBoardConfig();
-    boardCfg.orientation = get(boardOrientationStore);
 
     /** @typedef {import('../utils/boardGeometry.js').BoardPosition} BoardPosition */
     /** @typedef {import('../services/actionCatalog.js').MenuItem} MenuItem */
@@ -234,14 +234,6 @@
         logger.log('Two.js width: ', two.width, 'Two.js height: ', two.height);
     }
 
-    /** @param {'left' | 'right'} orientation */
-    function setBoardOrientation(orientation) {
-        boardOrientationStore.set(orientation);
-        boardCfg.orientation = orientation;
-        invalidateStaticLayer(); // labels and bearoff side move
-        scheduleRedraw();
-    }
-
     // A side chosen by hand holds for the session, over a pasted position's source orientation
     // too, until the paste-orientation setting changes (moverSideShownStore).
     /** @param {'bottom' | 'top'} side */
@@ -258,8 +250,8 @@
         return [
             { label: $t('board.menu.moverTop'), shortcut: 'Ctrl+↑', disabled: mover === 'top', onClick: () => setMoverSide('top'), separatorBefore: true },
             { label: $t('board.menu.moverBottom'), shortcut: 'Ctrl+↓', disabled: mover === 'bottom', onClick: () => setMoverSide('bottom') },
-            { label: $t('board.menu.bearoffLeft'), shortcut: 'Ctrl+←', disabled: trays === 'left', onClick: () => setBoardOrientation('left') },
-            { label: $t('board.menu.bearoffRight'), shortcut: 'Ctrl+→', disabled: trays === 'right', onClick: () => setBoardOrientation('right') }
+            { label: $t('board.menu.bearoffLeft'), shortcut: 'Ctrl+←', disabled: trays === 'left', onClick: () => setBoardDirection('left') },
+            { label: $t('board.menu.bearoffRight'), shortcut: 'Ctrl+→', disabled: trays === 'right', onClick: () => setBoardDirection('right') }
         ];
     }
 
@@ -271,9 +263,9 @@
         const isAnyModalOpenVal = get(isAnyModalOpen);
         if (isAnyModalOpenVal || showComment) return; // Disable orientation change when any modal or comment panel is open
         if (event.ctrlKey && event.key === 'ArrowLeft') {
-            setBoardOrientation('left');
+            setBoardDirection('left');
         } else if (event.ctrlKey && event.key === 'ArrowRight') {
-            setBoardOrientation('right');
+            setBoardDirection('right');
         } else if (event.ctrlKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
             setMoverSide(event.key === 'ArrowUp' ? 'top' : 'bottom');
         }
@@ -573,6 +565,7 @@
     /** @type {boolean | null} */
     let staticFlip = null; // the label side staticLayer was built for
     let staticLabels = ''; // the label kind staticLayer was built for
+    let staticSide = ''; // the bearoff side staticLayer was built for
 
     function invalidateStaticLayer() {
         staticLayer = null;
@@ -595,6 +588,7 @@
         staticLayer = fixed;
         dynamicLayer = dynamic;
         staticFlip = flip;
+        staticSide = boardCfg.orientation;
         return dynamic;
     }
 
@@ -603,6 +597,8 @@
 
     export function drawBoard() {
         if (!two) return; // Safety check
+        // Labels and bearoff tray move with the direction of play, whoever changes it.
+        boardCfg.orientation = get(boardOrientationStore);
 
         const geom = boardMetrics(width, height, boardCfg.widthFactor);
         const position = getDisplayPosition();
@@ -616,7 +612,10 @@
         const flip = isPlayer2Perspective(position);
         logger.log('drawBoard', width, height, 'decision_type:', position.decision_type);
 
-        const dynamic = !staticLayer || !dynamicLayer || staticFlip !== flip || staticLabels !== get(arkidDisplayStore).labels ? rebuildStaticLayers(two, geom, flip) : dynamicLayer;
+        const dynamic =
+            !staticLayer || !dynamicLayer || staticFlip !== flip || staticLabels !== get(arkidDisplayStore).labels || staticSide !== boardCfg.orientation
+                ? rebuildStaticLayers(two, geom, flip)
+                : dynamicLayer;
         const hovered = get(arkHighlightStore);
         dynamic.remove(dynamic.children);
         cubePosition = drawDynamicScene(layerOf(two, dynamic), geom, boardCfg, position, {

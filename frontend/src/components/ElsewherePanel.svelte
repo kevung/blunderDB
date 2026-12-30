@@ -25,6 +25,7 @@
     import { openDatabaseInNewGroup } from '../services/databaseService.js';
     import ExchangeBar from './ExchangeBar.svelte';
     import { renderPositionSVG } from '../services/diagramService.js';
+    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
     import { t } from '../i18n';
 
     const THUMB_WIDTH = 132;
@@ -89,7 +90,7 @@
     const isPinned = (group, positionId) => $elsewherePinStore?.group === group && $elsewherePinStore?.positionId === positionId;
 
     /** @param {any} position */
-    const thumb = (position) => renderPositionSVG(position, { width: THUMB_WIDTH, height: THUMB_HEIGHT, showPipcount: false });
+    const thumb = (position) => renderPositionSVG(position, { width: THUMB_WIDTH, height: THUMB_HEIGHT, showPipcount: false, orientation: $boardOrientationStore });
 
     /** @param {number} dst */
     async function copyTo(dst) {

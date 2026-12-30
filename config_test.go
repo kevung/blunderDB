@@ -716,6 +716,33 @@ func TestThemeAndImageExportSurviveReload(t *testing.T) {
 	}
 }
 
+// TestBearoffSideSurvivesReload: LoadConfig copies it field by field, and an
+// unknown value reads as the trays on the right, the default.
+func TestBearoffSideSurvivesReload(t *testing.T) {
+	isolateXDGConfig(t)
+
+	c := NewConfig()
+	if got := c.GetBearoffSide(); got != BearoffSideRight {
+		t.Errorf("GetBearoffSide() by default = %q, want %q", got, BearoffSideRight)
+	}
+	if err := c.SaveBearoffSide(BearoffSideLeft); err != nil {
+		t.Fatalf("SaveBearoffSide: %v", err)
+	}
+	loaded := &Config{}
+	if _, err := loaded.LoadConfig(); err != nil {
+		t.Fatalf("LoadConfig: %v", err)
+	}
+	if got := loaded.GetBearoffSide(); got != BearoffSideLeft {
+		t.Errorf("GetBearoffSide() after reload = %q, want %q", got, BearoffSideLeft)
+	}
+	if err := loaded.SaveBearoffSide("sideways"); err != nil {
+		t.Fatalf("SaveBearoffSide: %v", err)
+	}
+	if got := loaded.GetBearoffSide(); got != BearoffSideRight {
+		t.Errorf("GetBearoffSide() after an unknown value = %q, want %q", got, BearoffSideRight)
+	}
+}
+
 // TestPasteOrientationSurvivesReload: LoadConfig copies it field by field, and
 // an unknown value reads as the source's orientation, the default.
 func TestPasteOrientationSurvivesReload(t *testing.T) {

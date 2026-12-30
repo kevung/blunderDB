@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:02+0100\n"
+"POT-Creation-Date: 2026-12-30 23:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -471,16 +471,22 @@ msgid "CTRL-GAUCHE"
 msgstr "CTRL-VASEN"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à gauche."
-msgstr "Laudan suunta vasemmalle."
+msgid ""
+"Plateaux de sortie à gauche : le joueur du bas avance dans le sens "
+"horaire (réglage *Sens de jeu*)."
+msgstr ""
+"Poistolokerot vasemmalla: alempi pelaaja etenee myötäpäivään (asetus "
+"*Pelisuunta*)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-DROITE"
 msgstr "CTRL-OIKEA"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à droite."
-msgstr "Laudan suunta oikealle."
+msgid ""
+"Plateaux de sortie à droite : le joueur du bas avance dans le sens "
+"antihoraire (par défaut)."
+msgstr "Poistolokerot oikealla: alempi pelaaja etenee vastapäivään (oletus)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-HAUT"
@@ -3285,3 +3291,9 @@ msgstr "Sulje ohje."
 #~ "seuraavaan / edelliseen merkkiin, toisto "
 #~ "tai tauko säilyy. Kokeellinen, valitaan "
 #~ "asetuksissa (:ref:`lisätiedot <transcription_vision>`)."
+
+#~ msgid "Orientation du board à gauche."
+#~ msgstr "Laudan suunta vasemmalle."
+
+#~ msgid "Orientation du board à droite."
+#~ msgstr "Laudan suunta oikealle."

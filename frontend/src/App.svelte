@@ -66,6 +66,7 @@
     import { initPageStep } from './services/pageStepSetting.js';
     import { initImageExport } from './services/imageExportSetting.js';
     import { initPasteOrientation } from './services/pasteOrientationSetting.js';
+    import { initBoardDirection } from './services/boardDirectionSetting.js';
     import { followSourceOrientation } from './services/sourceOrientation.js';
     import { initArkIDDisplay } from './services/arkidSettings.js';
     import { initDuelBoardSettings } from './services/duelBoardSettings.js';
@@ -447,6 +448,7 @@
         initPageStep();
         initImageExport();
         initPasteOrientation();
+        initBoardDirection();
         initArkIDDisplay();
         initDuelBoardSettings();
         initRolloutChoice();

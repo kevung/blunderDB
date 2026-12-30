@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:02+0100\n"
+"POT-Creation-Date: 2026-12-30 23:06+0100\n"
 "PO-Revision-Date: 2025-11-01 23:50+0100\n"
 "Last-Translator: unger <kevin.unger@proton.me>\n"
 "Language: en\n"
@@ -467,16 +467,24 @@ msgid "CTRL-GAUCHE"
 msgstr "CTRL-LEFT"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à gauche."
-msgstr "Board orientation to the left."
+msgid ""
+"Plateaux de sortie à gauche : le joueur du bas avance dans le sens "
+"horaire (réglage *Sens de jeu*)."
+msgstr ""
+"Bearoff trays on the left: the bottom player moves clockwise (*Direction "
+"of play* setting)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-DROITE"
 msgstr "CTRL-RIGHT"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à droite."
-msgstr "Board orientation to the right."
+msgid ""
+"Plateaux de sortie à droite : le joueur du bas avance dans le sens "
+"antihoraire (par défaut)."
+msgstr ""
+"Bearoff trays on the right: the bottom player moves counterclockwise "
+"(default)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-HAUT"
@@ -3277,3 +3285,9 @@ msgstr "Close the help."
 #~ "keeping playback or pause. Experimental, "
 #~ "to be checked in the settings "
 #~ "(:ref:`details <transcription_vision>`)."
+
+#~ msgid "Orientation du board à gauche."
+#~ msgstr "Board orientation to the left."
+
+#~ msgid "Orientation du board à droite."
+#~ msgstr "Board orientation to the right."

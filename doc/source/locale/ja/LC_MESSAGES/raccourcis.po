@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:02+0100\n"
+"POT-Creation-Date: 2026-12-30 23:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -435,16 +435,20 @@ msgid "CTRL-GAUCHE"
 msgstr "CTRL-←"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à gauche."
-msgstr "ボードの向きを左にする。"
+msgid ""
+"Plateaux de sortie à gauche : le joueur du bas avance dans le sens "
+"horaire (réglage *Sens de jeu*)."
+msgstr "ベアオフトレイを左側に表示：手前のプレイヤーは時計回りに進みます（設定 *駒の進む向き*\\ ）。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-DROITE"
 msgstr "CTRL-→"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à droite."
-msgstr "ボードの向きを右にする。"
+msgid ""
+"Plateaux de sortie à droite : le joueur du bas avance dans le sens "
+"antihoraire (par défaut)."
+msgstr "ベアオフトレイを右側に表示：手前のプレイヤーは反時計回りに進みます（既定）。"
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-HAUT"
@@ -2875,3 +2879,9 @@ msgstr "ヘルプを閉じる。"
 #~ "動画の下のタイムラインで、次 / "
 #~ "前のマーカーへ移動します。再生と一時停止の状態は保たれます。実験的で、設定でチェックします (:ref:`詳細 "
 #~ "<transcription_vision>`)。"
+
+#~ msgid "Orientation du board à gauche."
+#~ msgstr "ボードの向きを左にする。"
+
+#~ msgid "Orientation du board à droite."
+#~ msgstr "ボードの向きを右にする。"

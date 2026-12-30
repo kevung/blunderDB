@@ -75,6 +75,8 @@
     import { IMAGE_EXPORT_MODES } from '../utils/exportPalette.js';
     import { imageExportStore, setImageExport } from '../services/imageExportSetting.js';
     import { pasteOrientationStore, setPasteOrientation, PASTE_ORIENTATIONS } from '../services/pasteOrientationSetting.js';
+    import { setBoardDirection, BEAROFF_SIDES } from '../services/boardDirectionSetting.js';
+    import { boardOrientationStore } from '../stores/boardOrientationStore.js';
     import { saveWatchSetting, refreshWatchStatus } from '../services/watchService.js';
     import { EventsOn } from '../../wailsjs/runtime/runtime.js';
     import { onDestroy } from 'svelte';
@@ -707,6 +709,14 @@
                     <select id="config-image-export" class="setting-select" value={$imageExportStore} onchange={(e) => setImageExport(e.currentTarget.value)}>
                         {#each IMAGE_EXPORT_MODES as mode (mode)}
                             <option value={mode}>{$t(`config.imageExport_${mode}`)}</option>
+                        {/each}
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="config-board-direction">{$t('config.boardDirection')}</label>
+                    <select id="config-board-direction" class="setting-select" value={$boardOrientationStore} onchange={(e) => setBoardDirection(e.currentTarget.value)}>
+                        {#each BEAROFF_SIDES as side (side)}
+                            <option value={side}>{$t(`config.boardDirection_${side}`)}</option>
                         {/each}
                     </select>
                 </div>

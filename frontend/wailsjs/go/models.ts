@@ -7131,6 +7131,7 @@ export namespace main {
 	    theme?: string;
 	    image_export?: string;
 	    paste_orientation?: string;
+	    bearoff_side?: string;
 	    watch_folder?: boolean;
 	    watch_folder_path?: string;
 	    watch_folder_interval_seconds?: number;
@@ -7198,6 +7199,7 @@ export namespace main {
 	        this.theme = source["theme"];
 	        this.image_export = source["image_export"];
 	        this.paste_orientation = source["paste_orientation"];
+	        this.bearoff_side = source["bearoff_side"];
 	        this.watch_folder = source["watch_folder"];
 	        this.watch_folder_path = source["watch_folder_path"];
 	        this.watch_folder_interval_seconds = source["watch_folder_interval_seconds"];

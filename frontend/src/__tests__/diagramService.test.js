@@ -10,6 +10,7 @@
 import { describe, test, expect } from 'vitest';
 import { renderPositionSVG, DIAGRAM_WIDTH } from '../services/diagramService.js';
 import { BOARD_BACKGROUND } from '../services/boardSnapshot.js';
+import { boardOrientationStore } from '../stores/boardOrientationStore.js';
 
 function startingPosition() {
     const points = Array.from({ length: 26 }, () => ({ checkers: 0, color: -1 }));
@@ -50,6 +51,18 @@ describe('le diagramme hors écran', () => {
         const before = document.body.childElementCount;
         renderPositionSVG(startingPosition());
         expect(document.body.childElementCount).toBe(before);
+    });
+
+    test('suit le sens de jeu choisi quand l’appelant n’en impose pas', () => {
+        const right = renderPositionSVG(startingPosition(), { orientation: 'right' });
+        const left = renderPositionSVG(startingPosition(), { orientation: 'left' });
+        boardOrientationStore.set('left');
+        const chosen = renderPositionSVG(startingPosition());
+        boardOrientationStore.set('right');
+        // two.js numérote ses éléments au fil des rendus : seuls les identifiants diffèrent.
+        const shape = (/** @type {string} */ svg) => svg.replace(/ id="[^"]*"/g, '');
+        expect(shape(left)).not.toBe(shape(right));
+        expect(shape(chosen)).toBe(shape(left));
     });
 
     test('respecte la taille demandée', () => {

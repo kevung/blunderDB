@@ -709,6 +709,14 @@ peint le plateau, le texte autour et la bande d'analyse aux couleurs du thème
 affiché ; *fond clair* les peint tous dans celles de *référence*, quel que soit
 le thème.
 
+**Sens de jeu** règle le sens dans lequel les pions circulent :
+*antihoraire* (plateaux de sortie à droite, par défaut) ou *horaire*
+(plateaux de sortie à gauche), vu du joueur du bas. Tous les plateaux le
+suivent, avec la numérotation des flèches, les clics et le glisser-déposer,
+ainsi que les diagrammes exportés par l'application. *CTRL-GAUCHE* /
+*CTRL-DROITE* et le clic droit sur le plateau changent ce même réglage, qui
+est conservé d'un lancement à l'autre. Seul l'affichage change.
+
 **Position collée** règle le dessin d'une position collée depuis XG, qui
 retient le côté où XG dessinait le joueur au trait : *comme dans la source*,
 par défaut, le dessine de ce côté ; *joueur au trait en bas* le met toujours en
