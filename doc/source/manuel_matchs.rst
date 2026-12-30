@@ -1090,6 +1090,8 @@ entier ou presque, et une calibration de neuf clics. Il se trompe : **tout ce qu
 relit**. Une proposition annoncée sûre est fausse une à deux fois sur cent quand tout ce qui la
 précède est juste, plus souvent après une erreur laissée en place. Rien ne quitte le poste.
 
+L'algorithme, ses hypothèses et ses seuils sont décrits dans l':ref:`annexe_transcription`.
+
 .. _transcription_vision:
 
 **Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la vidéo, met la lecture en

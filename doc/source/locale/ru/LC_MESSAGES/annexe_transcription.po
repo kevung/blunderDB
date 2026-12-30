@@ -1,0 +1,1025 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2024-2026, Kevin UNGER <blunderdb@proton.me>
+# This file is distributed under the same license as the blunderDB package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: blunderDB \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 23:08+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/annexe_transcription.rst:4
+msgid "Annexe: Algorithme de l'assistant de transcription"
+msgstr "Приложение: алгоритм помощника транскрипции"
+
+#: ../../source/annexe_transcription.rst:6
+msgid ""
+"Cette annexe décrit, étape par étape, ce que fait l':ref:`assistant de "
+"transcription <transcription_assistant>` entre la vidéo d'un match et les"
+" propositions qu'il écrit dans le brouillon : les hypothèses, les calculs"
+" et chaque seuil, avec les valeurs que le code emploie. Les seuils ont "
+"été réglés sur les matchs de mise au point de l'assistant et valent pour "
+"la version 0 de ses cinq réseaux."
+msgstr ""
+"В этом приложении шаг за шагом описано, что делает :ref:`помощник "
+"транскрипции <transcription_assistant>` между видео матча и "
+"предложениями, которые он записывает в черновик: допущения, вычисления и "
+"каждый порог со значениями, используемыми в коде. Пороги настроены на "
+"отладочных матчах помощника и действительны для версии 0 его пяти сетей."
+
+#: ../../source/annexe_transcription.rst:12
+msgid ""
+"Le travail se partage en deux. Ce qui lit des pixels tourne dans la "
+"webview, dans des *workers* JavaScript dont l'inférence est écrite à la "
+"main : capture des images, calibration, redressement, réseaux, recalage. "
+"Il produit une **trace d'observations**, faite de nombres. Ce qui ne lit "
+"que des nombres tourne en Go : événements, orientation, décodeur, carte "
+"de doute, propositions. Rien ne quitte le poste et rien n'est écrit en "
+"base : les lectures sont gardées dans IndexedDB, par brouillon et par "
+"vidéo."
+msgstr ""
+"Работа делится на две части. То, что читает пиксели, выполняется в "
+"webview, в JavaScript-*воркерах* с вручную написанным выводом сетей: "
+"захват кадров, калибровка, выпрямление, сети, совмещение. Они формируют "
+"**трассу наблюдений**, состоящую из чисел. То, что читает только числа, "
+"выполняется на Go: события, ориентация, декодер, карта сомнений, "
+"предложения. Ничто не покидает компьютер и ничто не записывается в базу: "
+"результаты чтения хранятся в IndexedDB отдельно для каждого черновика и "
+"видео."
+
+#: ../../source/annexe_transcription.rst:20
+msgid "Hypothèses"
+msgstr "Допущения"
+
+#: ../../source/annexe_transcription.rst:22
+msgid ""
+"Une seule vidéo **locale**, filmée par une caméra **fixe** ; la caméra "
+"peut bouger un peu, son mouvement est rattrapé par un recalage (voir plus"
+" bas). Au-delà d'un facteur deux sur la surface du plateau, ou si le "
+"plateau passe derrière l'horizon, l'image n'est pas lue."
+msgstr ""
+"Одно **локальное** видео, снятое **неподвижной** камерой; камера может "
+"немного смещаться, её движение компенсируется совмещением (см. ниже). "
+"Если площадь доски изменилась более чем вдвое или доска уходит за "
+"горизонт, кадр не читается."
+
+#: ../../source/annexe_transcription.rst:25
+#, no-python-format
+msgid ""
+"Les deux tables, la barre et les huit coins extérieurs sont visibles sur "
+"une même image ; un coin peut sortir du cadre d'au plus 5 % de sa "
+"dimension."
+msgstr ""
+"Оба стола, бар и восемь внешних углов видны на одном кадре; угол может "
+"выходить за кадр не более чем на 5 % его размера."
+
+#: ../../source/annexe_transcription.rst:27
+msgid ""
+"La taille des dés à l'image est à peu près constante : un seul rayon est "
+"choisi pour toute la vidéo."
+msgstr ""
+"Размер кубиков на изображении примерно постоянен: для всего видео "
+"выбирается один радиус."
+
+#: ../../source/annexe_transcription.rst:29
+msgid "Une main couvre le plateau moins de la moitié du temps entre deux jets."
+msgstr "Между двумя бросками рука закрывает доску менее половины времени."
+
+#: ../../source/annexe_transcription.rst:30
+msgid ""
+"Le décodeur ne lit ni le videau, ni l'abandon, ni le score : il ne voit "
+"que des jets et des plateaux. La fin d'une partie se déduit de la mise en"
+" place suivante."
+msgstr ""
+"Декодер не читает ни куб удвоения, ни сдачу, ни счёт: он видит только "
+"броски и доски. Конец партии выводится из следующей расстановки."
+
+#: ../../source/annexe_transcription.rst:34
+msgid "Calibration"
+msgstr "Калибровка"
+
+#: ../../source/annexe_transcription.rst:36
+#, no-python-format
+msgid ""
+"Les neuf clics sont faits sur une même image (à 10 ms près ; sinon la "
+"vidéo y revient). Les huit premiers sont les coins extérieurs des flèches"
+" 1, 6, 7, 12, 13, 18, 19 et 24 dans la numérotation du joueur du bas ; "
+"ils sont gardés en fractions de l'image, avec une marge de 5 % hors "
+"cadre."
+msgstr ""
+"Девять щелчков делаются на одном кадре (с точностью до 10 мс; иначе видео"
+" возвращается к нему). Первые восемь — внешние углы пунктов 1, 6, 7, 12, "
+"13, 18, 19 и 24 в нумерации нижнего игрока; они хранятся в долях "
+"изображения с запасом 5 % за пределами кадра."
+
+#: ../../source/annexe_transcription.rst:41
+msgid ""
+"Le plateau est modélisé en diamètres de pion *d* : une flèche fait 5 *d* "
+"de long, chaque table 6 *d* de large, la barre 1 *d* ; le terrain fait 13"
+" *d* sur 13 *d*. Le signe de l'aire du quadrilatère des coins 1, 12, 13 "
+"et 24 dit si le jan est à droite."
+msgstr ""
+"Доска моделируется в диаметрах шашки *d*: пункт имеет длину 5 *d*, каждый"
+" стол — ширину 6 *d*, бар — 1 *d*; игровое поле — 13 *d* на 13 *d*. Знак "
+"площади четырёхугольника из углов пунктов 1, 12, 13 и 24 показывает, "
+"находится ли дом справа."
+
+#: ../../source/annexe_transcription.rst:45
+msgid ""
+"Les lecteurs utilisent une homographie par panneau : table de gauche (300"
+" pixels de large), barre (60 pixels, entre les coins intérieurs des "
+"tables) et table de droite (300 pixels), chacun redressé sur une hauteur "
+"de 520 pixels. Chaque homographie est une transformation linéaire directe"
+" (DLT) à quatre points, normalisée à la Hartley, résolue par élimination "
+"de Gauss avec pivot partiel ; ses coefficients sont arrondis en float32, "
+"comme OpenCV. Trois points alignés (sinus de l'angle sous 0,01), un "
+"quadrilatère non convexe ou une aire nulle refusent la calibration."
+msgstr ""
+"Модули чтения используют отдельную гомографию для каждой панели: левый "
+"стол (ширина 300 пикселей), бар (60 пикселей, между внутренними углами "
+"столов) и правый стол (300 пикселей), каждый выпрямляется до высоты 520 "
+"пикселей. Каждая гомография — прямое линейное преобразование (DLT) по "
+"четырём точкам с нормализацией по Хартли, решаемое методом Гаусса с "
+"частичным выбором ведущего элемента; коэффициенты округляются до float32,"
+" как в OpenCV. Три точки на одной прямой (синус угла меньше 0,01), "
+"невыпуклый четырёхугольник или нулевая площадь приводят к отклонению "
+"калибровки."
+
+#: ../../source/annexe_transcription.rst:53
+msgid ""
+"Le neuvième clic désigne un pion du joueur 1 sur une flèche. L'image du "
+"clic est redressée, découpée en bandes et lue par le lecteur de pions "
+"(voir plus bas). La flèche cliquée compte si sa probabilité d'être vide "
+"est sous 0,5 ; la couleur du joueur 1 est alors celle, claire ou foncée, "
+"dont la probabilité sommée sur 0 à 15 pions est la plus grande. Sinon la "
+"calibration est refusée. Cette image sert aussi de référence au recalage."
+msgstr ""
+"Девятый щелчок указывает шашку игрока 1 на пункте. Кадр щелчка "
+"выпрямляется, разрезается на полосы и читается модулем чтения шашек (см. "
+"ниже). Выбранный пункт учитывается, если вероятность того, что он пуст, "
+"меньше 0,5; тогда цветом игрока 1 считается тот, светлый или тёмный, чья "
+"суммарная вероятность для количеств от 0 до 15 шашек больше. Иначе "
+"калибровка отклоняется. Этот кадр служит также опорным для совмещения."
+
+#: ../../source/annexe_transcription.rst:60
+msgid "Capture des images"
+msgstr "Захват кадров"
+
+#: ../../source/annexe_transcription.rst:62
+msgid ""
+"La vidéo est lue par un élément ``<video>`` caché, une image à la fois. "
+"Les instants sont pris toutes les 250 ms (4 images par seconde), décalés "
+"de 62 ms, jusqu'à 10 ms avant la fin. Chaque image est réduite à 480 "
+"lignes, l'autre dimension arrondie au pair (1280×720 donne 854×480) : "
+"c'est l'entrée exacte sur laquelle les réseaux ont été entraînés, et une "
+"autre interpolation les ferait lire moins bien. Une image dont un pixel "
+"n'est pas opaque, ou dont aucun canal ne dépasse 8, est relue, jusqu'à "
+"six fois avec une attente qui double à partir de 100 ms."
+msgstr ""
+"Видео читается скрытым элементом ``<video>`` по одному кадру. Моменты "
+"берутся каждые 250 мс (4 кадра в секунду) со сдвигом 62 мс, до отметки за"
+" 10 мс до конца. Каждый кадр уменьшается до 480 строк, другой размер "
+"округляется до чётного (из 1280×720 получается 854×480): это точно тот "
+"вход, на котором обучались сети, и при другой интерполяции они читали бы "
+"хуже. Кадр, в котором есть не полностью непрозрачный пиксель или ни один "
+"канал не превышает 8, читается повторно, до шести раз, с паузой, "
+"удваивающейся начиная со 100 мс."
+
+#: ../../source/annexe_transcription.rst:69
+msgid ""
+"Les passes se suivent dans cet ordre : les dés sur toute la vidéo ; les "
+"événements, calculés en Go à partir des dés ; la couleur du joueur 1, "
+"relue ; enfin une image de repos avant chaque événement, lue comme "
+"plateau."
+msgstr ""
+"Проходы выполняются в таком порядке: кубики по всему видео; события, "
+"вычисляемые на Go по кубикам; повторное чтение цвета игрока 1; наконец, "
+"по одному кадру покоя перед каждым событием, читаемому как доска."
+
+#: ../../source/annexe_transcription.rst:74
+msgid "Les dés"
+msgstr "Кубики"
+
+#: ../../source/annexe_transcription.rst:76
+msgid ""
+"**Le rayon.** Sur 80 images réparties dans la vidéo, chacun des treize "
+"rayons 12, 14, …, 34 et 38 pixels est essayé : l'image est mise à "
+"l'échelle 20/*r* pour qu'un pion y ait un rayon de 20 pixels, réduite de "
+"moitié en luminance, puis passée au détecteur. Le rayon retenu est celui "
+"dont le 75\\ :sup:`e` centile, sur ces images, de 1 − (plus forte "
+"probabilité de rejet des deux meilleurs pics) est le plus élevé."
+msgstr ""
+"**Радиус.** На 80 кадрах, распределённых по видео, проверяется каждый из "
+"тринадцати радиусов 12, 14, …, 34 и 38 пикселей: кадр масштабируется в "
+"20/*r* раз, чтобы шашка имела радиус 20 пикселей, уменьшается вдвое по "
+"яркости и передаётся детектору. Выбирается радиус, для которого 75-й "
+"процентиль по этим кадрам величины 1 − (наибольшая вероятность отклонения"
+" двух лучших пиков) максимален."
+
+#: ../../source/annexe_transcription.rst:82
+msgid ""
+"**Le fond.** Une image sur 40 (une toutes les 10 s) donne une carte de "
+"détection ; la médiane pixel par pixel de ces cartes, par tranche de 5 "
+"minutes, est le fond de la tranche. Une tranche de moins de 10 cartes "
+"prend le fond de la plus proche."
+msgstr ""
+"**Фон.** Один кадр из 40 (один каждые 10 с) даёт карту детекции; "
+"попиксельная медиана этих карт по 5-минутным отрезкам является фоном "
+"отрезка. Отрезок, в котором менее 10 карт, берёт фон ближайшего."
+
+#: ../../source/annexe_transcription.rst:86
+msgid ""
+"**Chaque image.** La carte du détecteur, moins le fond, est bornée à [0, "
+"1]. Huit pics y sont pris l'un après l'autre, chacun effaçant son "
+"voisinage 3×3 et placé au barycentre. Autour de chaque pic, une vignette "
+"de 32×32 pixels est lue par deux lecteurs de dés, dont les log-"
+"probabilités sont moyennées sans renormalisation ; elles portent sur sept"
+" classes : les faces 1 à 6 et « pas un dé ». L'image garde, par pic, sa "
+"position, sa hauteur et ces sept valeurs."
+msgstr ""
+"**Каждый кадр.** Из карты детектора вычитается фон, результат "
+"ограничивается отрезком [0, 1]. Из него по очереди берутся восемь пиков, "
+"каждый стирает свою окрестность 3×3 и располагается в центре масс. Вокруг"
+" каждого пика вырезается фрагмент 32×32 пикселя, который читают два "
+"модуля чтения кубиков; их логарифмы вероятностей усредняются без "
+"перенормировки; классов семь: грани от 1 до 6 и «не кубик». Для каждого "
+"пика кадр сохраняет его положение, высоту и эти семь значений."
+
+#: ../../source/annexe_transcription.rst:93
+msgid "Les événements"
+msgstr "События"
+
+#: ../../source/annexe_transcription.rst:95
+msgid ""
+"Un événement est un jet : l'intervalle pendant lequel deux dés immobiles "
+"sont vus ensemble."
+msgstr ""
+"Событие — это бросок: интервал, в течение которого видны вместе два "
+"неподвижных кубика."
+
+#: ../../source/annexe_transcription.rst:97
+msgid ""
+"**Pistes.** Dans chaque image, les pics sont pris du plus haut au plus "
+"bas, jusqu'au premier sous 0,1. Un pic prolonge la piste vivante la plus "
+"proche à moins de 5 pixels (distance de Tchebychev), sinon il en ouvre "
+"une. Une piste meurt après 1,5 s sans être vue ; une piste de plus de 60 "
+"s fait partie du décor et est écartée."
+msgstr ""
+"**Треки.** В каждом кадре пики обрабатываются от самого высокого к самому"
+" низкому, до первого ниже 0,1. Пик продолжает ближайший живой трек на "
+"расстоянии менее 5 пикселей (расстояние Чебышёва), иначе открывает новый."
+" Трек прекращается после 1,5 с без наблюдения; трек длиннее 60 с "
+"считается частью декорации и отбрасывается."
+
+#: ../../source/annexe_transcription.rst:102
+msgid ""
+"**Paires.** Deux pistes forment une paire candidate sur l'intervalle où "
+"elles vivent toutes les deux, s'il dure au moins 1 s et si leurs "
+"dernières positions sont à au moins 8 pixels. Son score est la somme, sur"
+" les images où les deux sont vues, du minimum des deux hauteurs ; il faut"
+" au moins quatre telles images et un score d'au moins 2."
+msgstr ""
+"**Пары.** Два трека образуют пару-кандидата на интервале, где живут оба, "
+"если он длится не менее 1 с и их последние положения отстоят не менее чем"
+" на 8 пикселей. Её оценка — сумма по кадрам, где видны оба, минимума двух"
+" высот; нужно не менее четырёх таких кадров и оценка не менее 2."
+
+#: ../../source/annexe_transcription.rst:107
+msgid ""
+"**Segmentation.** Parmi les paires, le choix d'intervalles disjoints de "
+"score total maximal (ordonnancement pondéré d'intervalles) donne les "
+"événements. Deux jets égaux de suite restent deux événements. La valeur "
+"de chaque dé est la moyenne, sur les images communes, des log-"
+"probabilités des faces 1 à 6."
+msgstr ""
+"**Сегментация.** Из пар выбираются непересекающиеся интервалы с "
+"максимальной суммарной оценкой (взвешенное планирование интервалов) — это"
+" и есть события. Два одинаковых броска подряд остаются двумя событиями. "
+"Значение каждого кубика — среднее по общим кадрам логарифмов вероятностей"
+" граней от 1 до 6."
+
+#: ../../source/annexe_transcription.rst:112
+msgid ""
+"**Vraisemblance des 21 jets.** Pour chaque dé *d*, ``q_d`` est la loi des"
+" six faces (softmax). Un dé peut être un leurre, un objet immobile pris "
+"pour un dé : ``share_d`` est la part des images de la vidéo qui montrent "
+"un pic d'au moins 0,1 à moins de 4 pixels de sa position médiane, et sa "
+"probabilité d'être un leurre est ``l_d = σ(4·ln(share_d + 0,001) − "
+"4·ln(0,031))``. Pour le jet (*a*, *b*), avec ``π`` la probabilité a "
+"priori du jet (1/36 pour un double, 2/36 sinon) :"
+msgstr ""
+"**Правдоподобие 21 броска.** Для каждого кубика *d* ``q_d`` — "
+"распределение шести граней (softmax). Кубик может быть ложным — "
+"неподвижным предметом, принятым за кубик: ``share_d`` — доля кадров "
+"видео, на которых есть пик не ниже 0,1 на расстоянии менее 4 пикселей от "
+"его медианного положения, а вероятность того, что он ложный, равна ``l_d "
+"= σ(4·ln(share_d + 0,001) − 4·ln(0,031))``. Для броска (*a*, *b*), где "
+"``π`` — априорная вероятность броска (1/36 для дубля, 2/36 иначе):"
+
+#: ../../source/annexe_transcription.rst:118
+msgid "``deux = q_0[a]·q_1[b] + q_0[b]·q_1[a]`` (un seul terme pour un double) ;"
+msgstr ""
+"``deux = q_0[a]·q_1[b] + q_0[b]·q_1[a]`` (для дубля только одно "
+"слагаемое);"
+
+#: ../../source/annexe_transcription.rst:119
+msgid ""
+"``premier = q_0[a] + q_0[b]``, ``second = q_1[a] + q_1[b]`` (un seul "
+"terme pour un double) ;"
+msgstr ""
+"``premier = q_0[a] + q_0[b]``, ``second = q_1[a] + q_1[b]`` (для дубля "
+"только одно слагаемое);"
+
+#: ../../source/annexe_transcription.rst:120
+msgid ""
+"``P = (1−l_0)(1−l_1)·deux + (1−l_0)·l_1·premier/6 + l_0·(1−l_1)·second/6 "
+"+ l_0·l_1·π`` ;"
+msgstr ""
+"``P = (1−l_0)(1−l_1)·deux + (1−l_0)·l_1·premier/6 + l_0·(1−l_1)·second/6 "
+"+ l_0·l_1·π``;"
+
+#: ../../source/annexe_transcription.rst:121
+msgid "``ln(0,97·P/ΣP + 0,03·π)`` est la log-vraisemblance du jet."
+msgstr "``ln(0,97·P/ΣP + 0,03·π)`` — логарифм правдоподобия броска."
+
+#: ../../source/annexe_transcription.rst:123
+msgid ""
+"Les zones sans image (au moins 250 ms entre deux images lues) sont notées"
+" ; une zone d'au moins 1 s avant un événement le marque *en trou*."
+msgstr ""
+"Участки без кадров (не менее 250 мс между двумя прочитанными кадрами) "
+"отмечаются; участок длиной не менее 1 с перед событием помечает его как "
+"*с разрывом*."
+
+#: ../../source/annexe_transcription.rst:127
+msgid "Le plateau au repos"
+msgstr "Доска в покое"
+
+#: ../../source/annexe_transcription.rst:129
+msgid ""
+"**Choix de l'image.** Pour chaque événement, les instants candidats vont,"
+" toutes les 250 ms, de 0,5 s après la fin de l'événement précédent à 1,5 "
+"s avant le jet ; sans événement précédent, ou si cette fenêtre dure moins"
+" de 1 s, elle commence 4 s avant le jet. Chaque instant donne une "
+"vignette de 160×120 en luminance ; l'image retenue est celle dont la "
+"vignette est la plus proche (somme des écarts absolus) de la médiane "
+"pixel par pixel : une image réelle, non une image médiane."
+msgstr ""
+"**Выбор кадра.** Для каждого события моменты-кандидаты идут каждые 250 мс"
+" от 0,5 с после конца предыдущего события до 1,5 с перед броском; если "
+"предыдущего события нет или это окно короче 1 с, оно начинается за 4 с до"
+" броска. Каждый момент даёт миниатюру 160×120 по яркости; выбирается "
+"кадр, миниатюра которого ближе всего (сумма абсолютных разностей) к "
+"попиксельной медиане: это реальный кадр, а не медианное изображение."
+
+#: ../../source/annexe_transcription.rst:135
+msgid ""
+"**Recalage.** Toute image lue comme plateau est recalée sur l'image de "
+"calibration. Dans l'enveloppe convexe des huit coins agrandie de 12 %, "
+"jusqu'à 400 coins de Shi-Tomasi (qualité 0,01, espacement 7 pixels) sont "
+"suivis par Lucas-Kanade pyramidal (fenêtre 21, quatre niveaux, au plus 30"
+" itérations, ε = 0,01). Un point est gardé s'il revient à moins d'un "
+"pixel de son départ au suivi retour ; il en faut dix. Une similitude est "
+"cherchée par RANSAC (seuil 3 pixels, confiance 0,995, au plus 2000 "
+"tirages, générateur déterministe d'OpenCV), puis une homographie est "
+"ajustée aux points retenus par moindres carrés et au plus dix pas de "
+"Gauss-Newton. Moins de dix points retenus, un plateau envoyé derrière "
+"l'horizon ou une surface multipliée ou divisée par plus de deux, et "
+"l'image n'est pas lue."
+msgstr ""
+"**Совмещение.** Каждый кадр, читаемый как доска, совмещается с кадром "
+"калибровки. Внутри выпуклой оболочки восьми углов, расширенной на 12 %, "
+"до 400 углов Ши — Томаси (качество 0,01, расстояние 7 пикселей) "
+"отслеживаются пирамидальным методом Лукаса — Канаде (окно 21, четыре "
+"уровня, не более 30 итераций, ε = 0,01). Точка сохраняется, если при "
+"обратном отслеживании возвращается менее чем на пиксель от начала; нужно "
+"десять таких. Преобразование подобия ищется с помощью RANSAC (порог 3 "
+"пикселя, доверие 0,995, не более 2000 выборок, детерминированный "
+"генератор OpenCV), затем по отобранным точкам подбирается гомография "
+"методом наименьших квадратов и не более чем десятью шагами Гаусса — "
+"Ньютона. Если отобрано менее десяти точек, доска ушла за горизонт или "
+"площадь увеличилась или уменьшилась более чем вдвое, кадр не читается."
+
+#: ../../source/annexe_transcription.rst:145
+msgid ""
+"**Redressement.** L'image redressée fait 660×520 pixels (table, barre, "
+"table), par interpolation bilinéaire en float32 dans l'ordre de calcul "
+"d'OpenCV, noire hors du cadre. Chaque flèche est une bande de 80×260 "
+"pixels (la flèche et 15 pixels de chaque côté), réduite par moyenne de "
+"surface à 40×128 ; les bandes du bas sont retournées, pour que la bande "
+"commence toujours par le bord du plateau. La barre est une bande de "
+"80×520 réduite à 40×256. Pour chaque flèche, la part de la bande qui "
+"tombe dans le cadre est notée : une flèche vue à moins de 50 % ne compte "
+"pas."
+msgstr ""
+"**Выпрямление.** Выпрямленное изображение имеет размер 660×520 пикселей "
+"(стол, бар, стол), строится билинейной интерполяцией во float32 в порядке"
+" вычислений OpenCV и чёрное вне кадра. Каждый пункт — полоса 80×260 "
+"пикселей (пункт и по 15 пикселей с каждой стороны), уменьшенная "
+"усреднением по площади до 40×128; нижние полосы переворачиваются, чтобы "
+"полоса всегда начиналась от края доски. Бар — полоса 80×520, уменьшенная "
+"до 40×256. Для каждого пункта отмечается доля полосы, попадающая в кадр: "
+"пункт, видимый менее чем на 50 %, не учитывается."
+
+#: ../../source/annexe_transcription.rst:153
+msgid "Les réseaux"
+msgstr "Сети"
+
+#: ../../source/annexe_transcription.rst:155
+msgid ""
+"Les poids sont en float32 au format safetensors, servis avec "
+"l'application ; leurs noms et leurs formes sont vérifiés au chargement. "
+"Une convolution est 3×3, de même taille, suivie d'un ReLU ; un *pool* est"
+" un maximum 2×2 de pas 2."
+msgstr ""
+"Веса хранятся во float32 в формате safetensors и поставляются с "
+"приложением; их имена и формы проверяются при загрузке. Свёртка имеет "
+"размер 3×3 с сохранением размера, за ней следует ReLU; *pool* — это "
+"максимум 2×2 с шагом 2."
+
+#: ../../source/annexe_transcription.rst:163
+msgid "Réseau"
+msgstr "Сеть"
+
+#: ../../source/annexe_transcription.rst:164
+msgid "Entrée"
+msgstr "Вход"
+
+#: ../../source/annexe_transcription.rst:165
+msgid "Couches et sortie"
+msgstr "Слои и выход"
+
+#: ../../source/annexe_transcription.rst:166
+msgid "Pions"
+msgstr "Шашки"
+
+#: ../../source/annexe_transcription.rst:167
+msgid "bande 40×128 BGR, ``(x/255 − 0,45)/0,25``"
+msgstr "полоса 40×128 BGR, ``(x/255 − 0,45)/0,25``"
+
+#: ../../source/annexe_transcription.rst:168
+msgid ""
+"convolutions 3→24→24, *pool*, 24→48→48, *pool*, 48→64→64, *pool*, "
+"64→96→96, *pool* ; linéaire 1536→128 ; deux têtes : couleur (vide, foncé,"
+" clair) et « au moins *k* pions » pour *k* = 1 à 15 (sigmoïdes, cumul "
+"rendu monotone). Sortie : 48 log-probabilités, 3 couleurs × 0 à 15 pions."
+msgstr ""
+"свёртки 3→24→24, *pool*, 24→48→48, *pool*, 48→64→64, *pool*, 64→96→96, "
+"*pool*; линейный слой 1536→128; две головы: цвет (пусто, тёмный, светлый)"
+" и «не менее *k* шашек» для *k* от 1 до 15 (сигмоиды, накопление сделано "
+"монотонным). Выход: 48 логарифмов вероятностей, 3 цвета × от 0 до 15 "
+"шашек."
+
+#: ../../source/annexe_transcription.rst:172
+msgid "Barre"
+msgstr "Бар"
+
+#: ../../source/annexe_transcription.rst:173
+msgid "bande 40×256"
+msgstr "полоса 40×256"
+
+#: ../../source/annexe_transcription.rst:174
+msgid ""
+"même tronc ; linéaire 3072→128 ; deux têtes de 5 classes (log-softmax). "
+"Sortie : foncé et clair, 0 à 4 pions chacun."
+msgstr ""
+"тот же ствол; линейный слой 3072→128; две головы по 5 классов (log-"
+"softmax). Выход: тёмные и светлые, от 0 до 4 шашек каждые."
+
+#: ../../source/annexe_transcription.rst:176
+msgid "Détecteur de dés"
+msgstr "Детектор кубиков"
+
+#: ../../source/annexe_transcription.rst:177
+msgid "luminance à demi-échelle, pion de rayon 20"
+msgstr "яркость в половинном масштабе, шашка радиусом 20"
+
+#: ../../source/annexe_transcription.rst:178
+msgid ""
+"convolutions 1→16 (pas 2), 16→24, 24→32 (pas 2), 32→48 (dilatation 2), "
+"48→48, 48→48 (dilatation 2), 1×1 48→1 puis sigmoïde. Sortie : une carte "
+"de probabilité de pas 4."
+msgstr ""
+"свёртки 1→16 (шаг 2), 16→24, 24→32 (шаг 2), 32→48 (расширение 2), 48→48, "
+"48→48 (расширение 2), 1×1 48→1, затем сигмоида. Выход: карта вероятностей"
+" с шагом 4."
+
+#: ../../source/annexe_transcription.rst:180
+msgid "Lecteurs de dés A et B"
+msgstr "Модули чтения кубиков A и B"
+
+#: ../../source/annexe_transcription.rst:181
+msgid "vignette 32×32 en luminance"
+msgstr "фрагмент 32×32 по яркости"
+
+#: ../../source/annexe_transcription.rst:182
+msgid ""
+"convolutions 1→16, *pool*, 16→32, *pool*, 32→64, 64→64 ; carte "
+"d'attention 1×1, moyenne pondérée par softmax ; linéaire 64→7, log-"
+"softmax. Sortie : faces 1 à 6 et « pas un dé »."
+msgstr ""
+"свёртки 1→16, *pool*, 16→32, *pool*, 32→64, 64→64; карта внимания 1×1, "
+"среднее с весами softmax; линейный слой 64→7, log-softmax. Выход: грани "
+"от 1 до 6 и «не кубик»."
+
+#: ../../source/annexe_transcription.rst:186
+msgid "Orientation"
+msgstr "Ориентация"
+
+#: ../../source/annexe_transcription.rst:188
+msgid ""
+"La couleur du joueur 1 vient de la calibration ; le décodeur doit encore "
+"savoir de quel côté est le jan et si le joueur 1 joue en bas ou en haut. "
+"Pour chacune de ces quatre orientations, chaque image de repos est "
+"comparée à la position de départ : sur chaque flèche vue, l'écart entre "
+"le nombre de pions lu (le plus probable) et celui du départ, par couleur."
+" Les dix images les plus proches du départ sont sommées ; l'orientation "
+"de plus petit total l'emporte. Une égalité, ou un jan placé à l'opposé de"
+" la calibration, et l'assistant ne décode pas."
+msgstr ""
+"Цвет игрока 1 берётся из калибровки; декодеру ещё нужно знать, с какой "
+"стороны дом и играет ли игрок 1 снизу или сверху. Для каждой из этих "
+"четырёх ориентаций каждый кадр покоя сравнивается с начальной позицией: "
+"на каждом видимом пункте — разница между прочитанным (самым вероятным) "
+"числом шашек и числом в начальной позиции, по цветам. Суммируются десять "
+"кадров, ближайших к начальной позиции; выбирается ориентация с наименьшей"
+" суммой. При равенстве или если дом оказывается напротив указанного при "
+"калибровке, помощник не декодирует."
+
+#: ../../source/annexe_transcription.rst:195
+msgid ""
+"Pour le coup lu pendant la saisie, le plateau de la transcription est "
+"connu : les deux sens du joueur 1 sont comparés sur l'image, et "
+"l'orientation n'est retenue que si la lecture reste à moins de 22,6 du "
+"plafond (voir plus bas) et dépasse de 10 la meilleure lecture en miroir."
+msgstr ""
+"Для хода, читаемого во время ввода, доска транскрипции известна: на кадре"
+" сравниваются оба направления игрока 1, и ориентация принимается, только "
+"если чтение отстоит от потолка менее чем на 22,6 (см. ниже) и превосходит"
+" лучшее зеркальное чтение на 10."
+
+#: ../../source/annexe_transcription.rst:200
+msgid "Le décodeur"
+msgstr "Декодер"
+
+#: ../../source/annexe_transcription.rst:202
+msgid ""
+"Le décodeur cherche la suite de pas la plus vraisemblable : à chaque "
+"événement, un jet et le plateau qu'il laisse, ou un faux événement ; "
+"entre deux événements, au plus un jet manqué ; et des mises en place "
+"d'une nouvelle partie. Le score d'un chemin est la somme des log-"
+"probabilités ci-dessous, toutes de poids 1."
+msgstr ""
+"Декодер ищет наиболее правдоподобную последовательность шагов: на каждом "
+"событии — бросок и доска, которую он оставляет, или ложное событие; между"
+" двумя событиями — не более одного пропущенного броска; а также "
+"расстановки новой партии. Оценка пути — сумма приведённых ниже логарифмов"
+" вероятностей, все с весом 1."
+
+#: ../../source/annexe_transcription.rst:207
+msgid ""
+"**Lecture tempérée.** Le plateau a 26 places, les 24 flèches et les deux "
+"barres. Une place a 31 contenus : vide, ou de 1 à 15 pions de l'un ou "
+"l'autre joueur ; une barre n'en a que cinq, les autres valent −50. Les "
+"log-probabilités lues sont normalisées, divisées par 1,5, renormalisées, "
+"puis mélangées avec l'uniforme : ``ln(0,97·p + 0,03/K)``, *K* valant 31 "
+"pour une flèche, 5 pour une barre."
+msgstr ""
+"**Чтение с температурой.** Доска имеет 26 мест: 24 пункта и два бара. У "
+"места 31 вариант содержимого: пусто или от 1 до 15 шашек одного из "
+"игроков; у бара их только пять, остальные равны −50. Прочитанные "
+"логарифмы вероятностей нормируются, делятся на 1,5, перенормируются и "
+"смешиваются с равномерным распределением: ``ln(0,97·p + 0,03/K)``, где "
+"*K* равно 31 для пункта и 5 для бара."
+
+#: ../../source/annexe_transcription.rst:213
+msgid ""
+"**Erreur persistante.** Un lecteur qui se trompe sur une place se trompe "
+"d'ordinaire tant que la place ne change pas. Un *séjour* est le contenu "
+"d'une place depuis l'image où il y est arrivé ; il est lu juste ou faux "
+"en entier. Sur les images d'un séjour, ``S[c]`` est la somme des lectures"
+" du contenu *c*, et le séjour vaut ``ln((1−a)·e^S[c] + a·e^S[rival])``, "
+"où le rival est le meilleur autre contenu et ``a = 0,0346``."
+msgstr ""
+"**Устойчивая ошибка.** Модуль чтения, ошибающийся на месте, обычно "
+"ошибается, пока место не изменится. *Пребывание* — это содержимое места "
+"начиная с кадра, на котором оно там появилось; оно читается целиком верно"
+" или целиком неверно. По кадрам пребывания ``S[c]`` — сумма чтений "
+"содержимого *c*, а пребывание оценивается как ``ln((1−a)·e^S[c] + "
+"a·e^S[rival])``, где rival — лучшее из других вариантов содержимого, а "
+"``a = 0,0346``."
+
+#: ../../source/annexe_transcription.rst:219
+msgid ""
+"**Paramètres comptés.** Ils viennent des matchs de mise au point : faux "
+"événement 179/789, jet manqué 84/636 (6/18 pour le jet d'ouverture, 0,5 "
+"pour un événement en trou), nouvelle partie 15/789."
+msgstr ""
+"**Подсчитанные параметры.** Они получены на отладочных матчах: ложное "
+"событие 179/789, пропущенный бросок 84/636 (6/18 для начального броска, "
+"0,5 для события с разрывом), новая партия 15/789."
+
+#: ../../source/annexe_transcription.rst:223
+msgid "**Un pas.** À chaque événement :"
+msgstr "**Шаг.** На каждом событии:"
+
+#: ../../source/annexe_transcription.rst:225
+msgid ""
+"chaque hypothèse reçoit ``ln(1 − 15/789)`` ; deux hypothèses de nouvelle "
+"partie sont ajoutées à partir de la meilleure, avec ``ln(15/789)``, "
+"position de départ, l'un ou l'autre joueur au départ ;"
+msgstr ""
+"каждая гипотеза получает ``ln(1 − 15/789)``; от лучшей добавляются две "
+"гипотезы новой партии с ``ln(15/789)``, начальной позицией и тем или "
+"другим игроком, начинающим партию;"
+
+#: ../../source/annexe_transcription.rst:228
+msgid "l'image de repos avant l'événement est comptée ;"
+msgstr "учитывается кадр покоя перед событием;"
+
+#: ../../source/annexe_transcription.rst:229
+msgid "un faux événement ajoute ``ln(179/789)`` et laisse le plateau ;"
+msgstr "ложное событие добавляет ``ln(179/789)`` и оставляет доску;"
+
+#: ../../source/annexe_transcription.rst:230
+msgid ""
+"un jet *r* ajoute ``ln(1 − 179/789) + ln(1 − p_manqué) + "
+"vraisemblance(r)``, plus ``ln(0,001)`` pour un double sur la position de "
+"départ ;"
+msgstr ""
+"бросок *r* добавляет ``ln(1 − 179/789) + ln(1 − p_manqué) + "
+"vraisemblance(r)``, плюс ``ln(0,001)`` для дубля в начальной позиции;"
+
+#: ../../source/annexe_transcription.rst:232
+msgid ""
+"chaque plateau légal *k* que ce jet laisse (règles de ``LegalMoves`` : le"
+" plus de dés possible, le plus grand quand un seul se joue ; sans coup, "
+"le plateau reste) ajoute l'a priori du moteur ``prior[k]`` s'il est "
+"allumé, et le trait passe ;"
+msgstr ""
+"каждая допустимая доска *k*, которую оставляет этот бросок (правила "
+"``LegalMoves``: как можно больше кубиков, больший, когда можно сыграть "
+"только один; если ходов нет, доска не меняется), добавляет априорную "
+"оценку движка ``prior[k]``, если она включена, и очередь хода переходит;"
+
+#: ../../source/annexe_transcription.rst:235
+msgid ""
+"un jet manqué juste avant l'événement coûte ``ln(p_manqué) + ln(π) + "
+"prior[k]`` ; sur la position de départ les doubles en sont exclus et "
+"``ln(36/30)`` est ajouté. Les trois meilleurs peuvent ensuite jouer à "
+"l'événement."
+msgstr ""
+"пропущенный бросок прямо перед событием стоит ``ln(p_manqué) + ln(π) + "
+"prior[k]``; в начальной позиции дубли из него исключены и добавляется "
+"``ln(36/30)``. Затем три лучших могут сделать ход на событии."
+
+#: ../../source/annexe_transcription.rst:239
+msgid ""
+"Les hypothèses de même plateau et même trait sont fusionnées ; les 64 "
+"meilleures, rangées en comptant l'image suivante, sont gardées. Un pas "
+"est écrit dès que toutes les hypothèses le partagent ; à la fin, le "
+"meilleur chemin l'emporte. Un décodage qui repart d'une correction part "
+"du plateau de la transcription, avec le joueur au trait, et oublie les "
+"séjours antérieurs."
+msgstr ""
+"Гипотезы с одинаковой доской и очередью хода объединяются; сохраняются 64"
+" лучшие, упорядоченные с учётом следующего кадра. Шаг записывается, как "
+"только он общий для всех гипотез; в конце побеждает лучший путь. "
+"Декодирование, возобновляемое после исправления, начинается с доски "
+"транскрипции с игроком, чья очередь хода, и забывает предыдущие "
+"пребывания."
+
+#: ../../source/annexe_transcription.rst:244
+msgid ""
+"**L'a priori du moteur.** Grebe évalue à 0 ply l'équité de chaque plateau"
+" légal, comme dans un match en 9 points à 9-9, videau à 1 et centré, quel"
+" que soit le score réel. Avec ``E*`` la meilleure et *n* plateaux : ``w_k"
+" = exp(−(E* − E_k)/0,5)`` et ``prior[k] = ln(0,5·w_k/Σw + 0,5/n)``. Sur "
+"une partie finie, l'a priori vaut 0 pour chaque plateau."
+msgstr ""
+"**Априорная оценка движка.** Grebe оценивает на 0 ply эквити каждой "
+"допустимой доски как в матче до 9 очков при счёте 9-9 с центральным кубом"
+" в положении 1, каков бы ни был реальный счёт. Пусть ``E*`` — лучшее "
+"значение, а досок *n*: ``w_k = exp(−(E* − E_k)/0,5)`` и ``prior[k] = "
+"ln(0,5·w_k/Σw + 0,5/n)``. Для завершённой партии априорная оценка равна 0"
+" для каждой доски."
+
+#: ../../source/annexe_transcription.rst:250
+msgid ""
+"**Le décodage sans a priori.** Un second décodage, a priori éteint, "
+"avance avec le premier. À chaque pas où ils diffèrent, le pas du premier "
+"est marqué *changé par l'a priori* et le second repart du plateau écrit. "
+"Pour un coup, le coup vu est aussi cherché directement : sur les images "
+"qui suivent l'événement, le jet et le plateau de meilleur score sans a "
+"priori ; s'il dépasse le coup choisi, il est noté comme *vu* et le coup "
+"est marqué changé."
+msgstr ""
+"**Декодирование без априорной оценки.** Второе декодирование с "
+"выключенной априорной оценкой идёт вместе с первым. На каждом шаге, где "
+"они расходятся, шаг первого помечается как *изменённый априорной "
+"оценкой*, а второе начинает заново с записанной доски. Для хода напрямую "
+"ищется и увиденный ход: на кадрах после события — бросок и доска с лучшей"
+" оценкой без априорной; если она превосходит выбранный ход, она "
+"записывается как *увиденный*, а ход помечается изменённым."
+
+#: ../../source/annexe_transcription.rst:257
+msgid "La carte de doute"
+msgstr "Карта сомнений"
+
+#: ../../source/annexe_transcription.rst:259
+msgid ""
+"Chaque coup proposé reçoit seize traits, puis une probabilité d'être faux"
+" par régression logistique : ``z = biais + Σ w_i·(x_i − "
+"moyenne_i)/échelle_i``, ``p = 1/(1 + e^−z)`` ; un trait non défini prend "
+"une valeur de remplacement. Les coefficients sont embarqués dans le "
+"binaire (``pkg/blunderdb/assist/doubt.json``) ; le biais vaut −3,209 et "
+"le seuil 0,0878."
+msgstr ""
+"Каждый предложенный ход получает шестнадцать признаков, а затем "
+"вероятность ошибки по логистической регрессии: ``z = biais + Σ w_i·(x_i −"
+" moyenne_i)/échelle_i``, ``p = 1/(1 + e^−z)``; неопределённый признак "
+"получает замещающее значение. Коэффициенты встроены в исполняемый файл "
+"(``pkg/blunderdb/assist/doubt.json``); смещение равно −3,209, порог — "
+"0,0878."
+
+#: ../../source/annexe_transcription.rst:264
+msgid ""
+"Les images du trait vont de l'événement du coup à celui du pas suivant "
+"(trois images s'il n'y en a pas). Le résidu d'un plateau sur une image "
+"est la somme, sur les places, de l'écart entre la meilleure lecture et "
+"celle du contenu du plateau."
+msgstr ""
+"Кадры признака идут от события хода до события следующего шага (три "
+"кадра, если его нет). Невязка доски на кадре — это сумма по местам "
+"разности между лучшим чтением и чтением содержимого доски."
+
+#: ../../source/annexe_transcription.rst:272
+msgid "Trait"
+msgstr "Признак"
+
+#: ../../source/annexe_transcription.rst:273
+msgid "Définition"
+msgstr "Определение"
+
+#: ../../source/annexe_transcription.rst:274
+msgid "``resid1``, ``resid``"
+msgstr "``resid1``, ``resid``"
+
+#: ../../source/annexe_transcription.rst:275
+msgid ""
+"résidu du plateau d'arrivée sur la première image, et en moyenne sur les "
+"images"
+msgstr "невязка конечной доски на первом кадре и в среднем по кадрам"
+
+#: ../../source/annexe_transcription.rst:276
+msgid "``before``"
+msgstr "``before``"
+
+#: ../../source/annexe_transcription.rst:277
+msgid ""
+"résidu de l'arrivée moins celui du départ, sur la première image, borné à"
+" ±12"
+msgstr ""
+"невязка конечной доски минус невязка исходной на первом кадре, "
+"ограниченная ±12"
+
+#: ../../source/annexe_transcription.rst:278
+msgid "``count``, ``dcount``"
+msgstr "``count``, ``dcount``"
+
+#: ../../source/annexe_transcription.rst:279
+msgid "écart entre les totaux de pions lus et tenus, puis entre leurs variations"
+msgstr ""
+"разница между прочитанным и учитываемым общим числом шашек, затем между "
+"их изменениями"
+
+#: ../../source/annexe_transcription.rst:280
+msgid "``dice_rank``, ``dice_gap``, ``dice_logp``"
+msgstr "``dice_rank``, ``dice_gap``, ``dice_logp``"
+
+#: ../../source/annexe_transcription.rst:281
+msgid "rang du jet choisi parmi les 21, écart au meilleur, sa log-vraisemblance"
+msgstr ""
+"место выбранного броска среди 21, отставание от лучшего, его логарифм "
+"правдоподобия"
+
+#: ../../source/annexe_transcription.rst:282
+msgid "``missed``, ``missed_near``"
+msgstr "``missed``, ``missed_near``"
+
+#: ../../source/annexe_transcription.rst:283
+msgid "jet manqué ; nombre de jets manqués à moins de cinq événements"
+msgstr ""
+"пропущенный бросок; число пропущенных бросков на расстоянии менее пяти "
+"событий"
+
+#: ../../source/annexe_transcription.rst:284
+msgid "``prior_gap``"
+msgstr "``prior_gap``"
+
+#: ../../source/annexe_transcription.rst:285
+msgid "écart entre le meilleur a priori et celui du coup"
+msgstr "разница между лучшей априорной оценкой и оценкой хода"
+
+#: ../../source/annexe_transcription.rst:286
+msgid "``margin_play``, ``margin_roll``"
+msgstr "``margin_play``, ``margin_roll``"
+
+#: ../../source/annexe_transcription.rst:287
+msgid ""
+"avance sur le meilleur autre plateau du même jet, et d'un autre jet, "
+"bornée à ±12"
+msgstr ""
+"преимущество над лучшей другой доской того же броска и другого броска, "
+"ограниченное ±12"
+
+#: ../../source/annexe_transcription.rst:288
+msgid "``skipped``, ``unshown``, ``changed``"
+msgstr "``skipped``, ``unshown``, ``changed``"
+
+#: ../../source/annexe_transcription.rst:289
+msgid "événements sautés ; aucune image ; coup changé par l'a priori"
+msgstr "пропущенные события; нет ни одного кадра; ход изменён априорной оценкой"
+
+#: ../../source/annexe_transcription.rst:291
+msgid ""
+"Un coup est **incertain** s'il est un jet manqué ou s'il n'a aucune image"
+" ; **à vérifier** s'il a été changé par l'a priori, si l'a priori est "
+"éteint, si la carte a été ajustée avec un autre moteur que celui du "
+"binaire, ou si sa probabilité dépasse le seuil ; **sûr** sinon. La carte "
+"vise au plus deux coups sûrs faux sur cent quand tout ce qui les précède "
+"est juste."
+msgstr ""
+"Ход считается **неуверенным**, если это пропущенный бросок или у него нет"
+" ни одного кадра; **требующим проверки**, если он изменён априорной "
+"оценкой, если априорная оценка выключена, если карта настроена на другом "
+"движке, чем движок исполняемого файла, или если его вероятность превышает"
+" порог; иначе — **уверенным**. Карта рассчитана не более чем на два "
+"неверных уверенных хода из ста, когда всё, что им предшествует, верно."
+
+#: ../../source/annexe_transcription.rst:297
+msgid "Des pas aux propositions"
+msgstr "От шагов к предложениям"
+
+#: ../../source/annexe_transcription.rst:299
+msgid ""
+"**L'ancre.** Le décodage commence après la dernière action de "
+"l'utilisateur, sur le plateau de la transcription ; en début de partie, "
+"sur la position de départ, sans joueur au trait imposé."
+msgstr ""
+"**Якорь.** Декодирование начинается после последнего действия "
+"пользователя с доски транскрипции; в начале партии — с начальной позиции "
+"без заданной очереди хода."
+
+#: ../../source/annexe_transcription.rst:302
+msgid ""
+"**Les jets saisis.** Un jet saisi à la main est apparié à un événement si"
+" son repère tombe entre 1,5 s avant et 5 s après le début de l'événement "
+"; les paires sont formées par écart croissant à « début + 2 s », une à "
+"une, et une paire qui remonte le temps est retirée. Le décodage s'arrête "
+"au premier jet saisi après le point de départ."
+msgstr ""
+"**Введённые броски.** Бросок, введённый вручную, сопоставляется с "
+"событием, если его метка времени попадает в интервал от 1,5 с до начала "
+"события до 5 с после него; пары образуются по возрастанию отклонения от "
+"«начало + 2 с», один к одному, а пара, идущая назад во времени, "
+"удаляется. Декодирование останавливается на первом введённом броске после"
+" точки старта."
+
+#: ../../source/annexe_transcription.rst:307
+msgid ""
+"**L'écriture.** Un coup vu prend le début de son événement pour repère ; "
+"un jet manqué, la fin de l'événement précédent. Un coup écrit après la "
+"fin d'une partie est ignoré."
+msgstr ""
+"**Запись.** Увиденный ход получает меткой времени начало своего события; "
+"пропущенный бросок — конец предыдущего события. Ход, записываемый после "
+"конца партии, игнорируется."
+
+#: ../../source/annexe_transcription.rst:310
+msgid ""
+"**La fin de partie supposée.** Quand une nouvelle partie commence avant "
+"que la précédente soit finie, l'assistant écrit, dans cet ordre de "
+"préférence, un double du joueur au trait refusé par l'autre, puis un "
+"abandon simple de l'autre ; il garde la première fin que les règles "
+"acceptent. Ces actions sont incertaines."
+msgstr ""
+"**Предполагаемый конец партии.** Когда новая партия начинается до "
+"окончания предыдущей, помощник записывает в таком порядке предпочтения: "
+"дубль игрока, чья очередь хода, отклонённый соперником, затем простую "
+"сдачу соперника; сохраняется первое окончание, допускаемое правилами. Эти"
+" действия помечаются неуверенными."
+
+#: ../../source/annexe_transcription.rst:315
+msgid ""
+"**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
+"les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
+"avant l'assistant au même instant."
+msgstr ""
+"**Слияние.** Предложения заменяют то, что следует за якорем; действия "
+"пользователя остаются и упорядочиваются по меткам времени, при равном "
+"моменте пользователь идёт раньше помощника."
+
+#: ../../source/annexe_transcription.rst:319
+msgid "Le coup lu pendant la saisie"
+msgstr "Ход, читаемый во время ввода"
+
+#: ../../source/annexe_transcription.rst:321
+msgid ""
+"Quand un jet est saisi à la main, l'image de repos d'avant le jet "
+"(choisie parmi au plus douze instants) et des images prises toutes les "
+"0,5 s à partir de 1 s après le jet, une par fenêtre de 3 s, jusqu'au jet "
+"suivant (au plus 2 minutes), sont lues comme plateaux. Le score d'un "
+"plateau est la somme des lectures brutes de ses places vues, comparée au "
+"plafond, la somme des meilleures lectures. Les candidats sont les coups "
+"légaux du jet ; le rival est le meilleur de : second coup, coup à moitié "
+"joué, plateau d'avant le jet. Un coup est **lu nettement** s'il dépasse "
+"le rival de 6 (log naturel) et reste à moins de 22,6 du plafond ; il est "
+"alors choisi et écrit *à vérifier*. Une image où un plateau d'après la "
+"réponse de l'adversaire domine de 6 et reste à moins de 10 du plafond "
+"montre la suite du jeu ; quand deux telles images montrent la même "
+"réponse, la lecture s'arrête."
+msgstr ""
+"Когда бросок введён вручную, кадр покоя перед броском (выбранный не более"
+" чем из двенадцати моментов) и кадры, взятые каждые 0,5 с начиная с 1 с "
+"после броска, по одному на окно в 3 с, до следующего броска (не более 2 "
+"минут), читаются как доски. Оценка доски — сумма необработанных чтений её"
+" видимых мест, сравниваемая с потолком, суммой лучших чтений. Кандидаты —"
+" допустимые ходы броска; соперник — лучший из: второй ход, наполовину "
+"сыгранный ход, доска до броска. Ход **прочитан отчётливо**, если "
+"превосходит соперника на 6 (натуральный логарифм) и отстоит от потолка "
+"менее чем на 22,6; тогда он выбирается и записывается как *требующий "
+"проверки*. Кадр, на котором доска после ответа соперника преобладает на 6"
+" и отстоит от потолка менее чем на 10, показывает продолжение игры; когда"
+" два таких кадра показывают один и тот же ответ, чтение прекращается."
+
+#: ../../source/annexe_transcription.rst:333
+msgid "Limites"
+msgstr "Ограничения"
+
+#: ../../source/annexe_transcription.rst:335
+msgid ""
+"Les décisions de videau, les abandons et le score ne sont jamais lus à "
+"l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
+"est écrit, et toujours incertain."
+msgstr ""
+"Решения о кубе, сдачи и счёт никогда не читаются с изображения; "
+"записывается только отклонённый дубль или сдача при предполагаемом конце "
+"партии, и всегда как неуверенные."
+
+#: ../../source/annexe_transcription.rst:337
+msgid ""
+"L'a priori suppose un score de 9-9 et un videau centré ; sa température "
+"et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
+msgstr ""
+"Априорная оценка предполагает счёт 9-9 и центральный куб; её температура "
+"и смешивание настроены на эквити gammonNet, а не Grebe."
+
+#: ../../source/annexe_transcription.rst:339
+msgid "Un seul jet manqué est envisagé entre deux événements."
+msgstr "Между двумя событиями рассматривается только один пропущенный бросок."
+
+#: ../../source/annexe_transcription.rst:340
+msgid "Une flèche porte au plus 15 pions lus, une barre 4."
+msgstr "На пункте читается не более 15 шашек, на баре — 4."
+
+#: ../../source/annexe_transcription.rst:343
+msgid "Format de la trace"
+msgstr "Формат трассы"
+
+#: ../../source/annexe_transcription.rst:345
+msgid ""
+"La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
+"ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "
+"``dice`` porte ``radius``, ``ms`` (instants des images lues), ``peaks`` "
+"(8 × (x, y, hauteur) par image), ``logp`` (8 × 7 par image), ``black`` "
+"(instants des images noires) et ``endMs`` ; ``view`` porte ``homeRight``,"
+" ``player1Bottom`` et ``player1Light`` ; chaque élément de ``rests`` "
+"porte ``previousEndMs``, ``rollMs``, ``ms``, ``points`` (24 × 48), "
+"``bar`` (10) et ``seen`` (24). Le bureau et le démon (``serve "
+"--transcription``, route ``/v1/transcriptions.assist``) décodent cette "
+"trace par le même code : une même trace donne les mêmes propositions."
+msgstr ""
+"Трасса — это JSON-объект версии 1; массивы — это float32 или int32 с "
+"порядком байтов little-endian в кодировке base64. ``durationMs`` — "
+"длительность; ``dice`` содержит ``radius``, ``ms`` (моменты прочитанных "
+"кадров), ``peaks`` (8 × (x, y, высота) на кадр), ``logp`` (8 × 7 на "
+"кадр), ``black`` (моменты чёрных кадров) и ``endMs``; ``view`` содержит "
+"``homeRight``, ``player1Bottom`` и ``player1Light``; каждый элемент "
+"``rests`` содержит ``previousEndMs``, ``rollMs``, ``ms``, ``points`` (24 "
+"× 48), ``bar`` (10) и ``seen`` (24). Настольное приложение и демон "
+"(``serve --transcription``, маршрут ``/v1/transcriptions.assist``) "
+"декодируют эту трассу одним и тем же кодом: одна и та же трасса даёт одни"
+" и те же предложения."

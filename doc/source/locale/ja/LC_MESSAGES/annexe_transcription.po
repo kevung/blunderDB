@@ -1,0 +1,892 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2024-2026, Kevin UNGER <blunderdb@proton.me>
+# This file is distributed under the same license as the blunderDB package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: blunderDB \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 23:08+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ja\n"
+"Language-Team: ja <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../../source/annexe_transcription.rst:4
+msgid "Annexe: Algorithme de l'assistant de transcription"
+msgstr "付録: 転記アシスタントのアルゴリズム"
+
+#: ../../source/annexe_transcription.rst:6
+msgid ""
+"Cette annexe décrit, étape par étape, ce que fait l':ref:`assistant de "
+"transcription <transcription_assistant>` entre la vidéo d'un match et les"
+" propositions qu'il écrit dans le brouillon : les hypothèses, les calculs"
+" et chaque seuil, avec les valeurs que le code emploie. Les seuils ont "
+"été réglés sur les matchs de mise au point de l'assistant et valent pour "
+"la version 0 de ses cinq réseaux."
+msgstr ""
+"この付録では、\\ :ref:`転記アシスタント <transcription_assistant>`\\ "
+"がマッチの動画から下書きに書き込む提案に至るまでに行う処理を、段階ごとに説明します。前提、計算、そして各しきい値を、コードが使う値とともに示します。しきい値はアシスタントの調整用マッチで決めたもので、5"
+" つのネットワークのバージョン 0 に対して有効です。"
+
+#: ../../source/annexe_transcription.rst:12
+msgid ""
+"Le travail se partage en deux. Ce qui lit des pixels tourne dans la "
+"webview, dans des *workers* JavaScript dont l'inférence est écrite à la "
+"main : capture des images, calibration, redressement, réseaux, recalage. "
+"Il produit une **trace d'observations**, faite de nombres. Ce qui ne lit "
+"que des nombres tourne en Go : événements, orientation, décodeur, carte "
+"de doute, propositions. Rien ne quitte le poste et rien n'est écrit en "
+"base : les lectures sont gardées dans IndexedDB, par brouillon et par "
+"vidéo."
+msgstr ""
+"作業は 2 つに分かれます。画素を読む処理は WebView 内の JavaScript *ワーカー*\\ "
+"で動き、その推論は手書きです。画像の取得、キャリブレーション、正面化、ネットワーク、位置合わせがこれにあたります。ここで数値からなる\\ "
+"**観測トレース**\\ が作られます。数値だけを読む処理は Go "
+"で動きます。イベント、向き、デコーダー、疑いマップ、提案です。データは端末の外に出ず、データベースには何も書き込まれません。読み取り結果は下書きと動画ごとに"
+" IndexedDB に保持されます。"
+
+#: ../../source/annexe_transcription.rst:20
+msgid "Hypothèses"
+msgstr "前提"
+
+#: ../../source/annexe_transcription.rst:22
+msgid ""
+"Une seule vidéo **locale**, filmée par une caméra **fixe** ; la caméra "
+"peut bouger un peu, son mouvement est rattrapé par un recalage (voir plus"
+" bas). Au-delà d'un facteur deux sur la surface du plateau, ou si le "
+"plateau passe derrière l'horizon, l'image n'est pas lue."
+msgstr ""
+"**固定**\\ カメラで撮影した\\ **ローカル**\\ の動画 1 "
+"本。カメラは少し動いてもよく、その動きは位置合わせで補正します（下記参照）。盤の面積の変化が 2 "
+"倍を超える場合や、盤が地平線の向こう側に回る場合、その画像は読みません。"
+
+#: ../../source/annexe_transcription.rst:25
+#, no-python-format
+msgid ""
+"Les deux tables, la barre et les huit coins extérieurs sont visibles sur "
+"une même image ; un coin peut sortir du cadre d'au plus 5 % de sa "
+"dimension."
+msgstr "両側のテーブル、バー、8 つの外側の角が同じ画像に写っていること。角は、画像の寸法の 5 % までならフレームからはみ出してもかまいません。"
+
+#: ../../source/annexe_transcription.rst:27
+msgid ""
+"La taille des dés à l'image est à peu près constante : un seul rayon est "
+"choisi pour toute la vidéo."
+msgstr "画像上のダイスの大きさはほぼ一定です。動画全体に対して半径を 1 つだけ選びます。"
+
+#: ../../source/annexe_transcription.rst:29
+msgid "Une main couvre le plateau moins de la moitié du temps entre deux jets."
+msgstr "2 回のロールの間に手が盤を覆っている時間は、その半分未満です。"
+
+#: ../../source/annexe_transcription.rst:30
+msgid ""
+"Le décodeur ne lit ni le videau, ni l'abandon, ni le score : il ne voit "
+"que des jets et des plateaux. La fin d'une partie se déduit de la mise en"
+" place suivante."
+msgstr "デコーダーはキューブ、投了、スコアを読みません。見るのはロールと盤面だけです。ゲームの終了は次の初期配置から推定します。"
+
+#: ../../source/annexe_transcription.rst:34
+msgid "Calibration"
+msgstr "キャリブレーション"
+
+#: ../../source/annexe_transcription.rst:36
+#, no-python-format
+msgid ""
+"Les neuf clics sont faits sur une même image (à 10 ms près ; sinon la "
+"vidéo y revient). Les huit premiers sont les coins extérieurs des flèches"
+" 1, 6, 7, 12, 13, 18, 19 et 24 dans la numérotation du joueur du bas ; "
+"ils sont gardés en fractions de l'image, avec une marge de 5 % hors "
+"cadre."
+msgstr ""
+"9 回のクリックは同じ画像上で行います（10 ms 以内。そうでない場合は動画がその画像に戻ります）。最初の 8 "
+"回は、下側のプレイヤーの番号付けでのポイント 1、6、7、12、13、18、19、24 "
+"の外側の角です。これらは画像に対する比率として保持し、フレーム外に 5 % の余裕を認めます。"
+
+#: ../../source/annexe_transcription.rst:41
+msgid ""
+"Le plateau est modélisé en diamètres de pion *d* : une flèche fait 5 *d* "
+"de long, chaque table 6 *d* de large, la barre 1 *d* ; le terrain fait 13"
+" *d* sur 13 *d*. Le signe de l'aire du quadrilatère des coins 1, 12, 13 "
+"et 24 dit si le jan est à droite."
+msgstr ""
+"盤はチェッカーの直径 *d* を単位としてモデル化します。ポイントの長さは 5 *d*\\ 、各テーブルの幅は 6 *d*\\ 、バーは 1 "
+"*d* で、プレイ面は 13 *d* × 13 *d* です。ポイント 1、12、13、24 "
+"の角がなす四角形の面積の符号で、ホームボードが右側にあるかどうかがわかります。"
+
+#: ../../source/annexe_transcription.rst:45
+msgid ""
+"Les lecteurs utilisent une homographie par panneau : table de gauche (300"
+" pixels de large), barre (60 pixels, entre les coins intérieurs des "
+"tables) et table de droite (300 pixels), chacun redressé sur une hauteur "
+"de 520 pixels. Chaque homographie est une transformation linéaire directe"
+" (DLT) à quatre points, normalisée à la Hartley, résolue par élimination "
+"de Gauss avec pivot partiel ; ses coefficients sont arrondis en float32, "
+"comme OpenCV. Trois points alignés (sinus de l'angle sous 0,01), un "
+"quadrilatère non convexe ou une aire nulle refusent la calibration."
+msgstr ""
+"読み取り器はパネルごとのホモグラフィーを使います。左テーブル（幅 300 画素）、バー（60 画素、テーブルの内側の角の間）、右テーブル（300 "
+"画素）で、それぞれ高さ 520 画素に正面化します。各ホモグラフィーは 4 点の直接線形変換（DLT）で、Hartley "
+"流に正規化し、部分ピボット選択付きのガウスの消去法で解きます。係数は OpenCV と同じく float32 に丸めます。3 "
+"点が一直線上にある（角度の正弦が 0.01 未満）場合、四角形が凸でない場合、面積がゼロの場合は、キャリブレーションを拒否します。"
+
+#: ../../source/annexe_transcription.rst:53
+msgid ""
+"Le neuvième clic désigne un pion du joueur 1 sur une flèche. L'image du "
+"clic est redressée, découpée en bandes et lue par le lecteur de pions "
+"(voir plus bas). La flèche cliquée compte si sa probabilité d'être vide "
+"est sous 0,5 ; la couleur du joueur 1 est alors celle, claire ou foncée, "
+"dont la probabilité sommée sur 0 à 15 pions est la plus grande. Sinon la "
+"calibration est refusée. Cette image sert aussi de référence au recalage."
+msgstr ""
+"9 回目のクリックは、プレイヤー 1 "
+"のチェッカーがあるポイントを指定します。クリックした画像を正面化して帯に切り分け、チェッカー読み取り器で読みます（下記参照）。クリックしたポイントは、空である確率が"
+" 0.5 未満なら有効です。その場合、0 個から 15 個までの確率の合計が大きい方の色（明るい色か暗い色）がプレイヤー 1 "
+"の色になります。そうでなければキャリブレーションは拒否されます。この画像は位置合わせの基準にもなります。"
+
+#: ../../source/annexe_transcription.rst:60
+msgid "Capture des images"
+msgstr "画像の取得"
+
+#: ../../source/annexe_transcription.rst:62
+msgid ""
+"La vidéo est lue par un élément ``<video>`` caché, une image à la fois. "
+"Les instants sont pris toutes les 250 ms (4 images par seconde), décalés "
+"de 62 ms, jusqu'à 10 ms avant la fin. Chaque image est réduite à 480 "
+"lignes, l'autre dimension arrondie au pair (1280×720 donne 854×480) : "
+"c'est l'entrée exacte sur laquelle les réseaux ont été entraînés, et une "
+"autre interpolation les ferait lire moins bien. Une image dont un pixel "
+"n'est pas opaque, ou dont aucun canal ne dépasse 8, est relue, jusqu'à "
+"six fois avec une attente qui double à partir de 100 ms."
+msgstr ""
+"動画は非表示の ``<video>`` 要素で 1 画像ずつ読みます。取得時刻は 250 ms ごと（毎秒 4 画像）で、62 ms "
+"ずらし、末尾の 10 ms 手前までです。各画像は 480 行に縮小し、もう一方の寸法は偶数に丸めます（1280×720 は 854×480 "
+"になります）。これはネットワークの学習に使った入力そのもので、別の補間方法では読み取り精度が落ちます。不透明でない画素がある画像や、どのチャンネルも"
+" 8 を超えない画像は、100 ms から始めて倍々に延ばす待ち時間を挟み、最大 6 回まで読み直します。"
+
+#: ../../source/annexe_transcription.rst:69
+msgid ""
+"Les passes se suivent dans cet ordre : les dés sur toute la vidéo ; les "
+"événements, calculés en Go à partir des dés ; la couleur du joueur 1, "
+"relue ; enfin une image de repos avant chaque événement, lue comme "
+"plateau."
+msgstr ""
+"パスは次の順で実行します。まず動画全体のダイス、次にダイスから Go で計算するイベント、次にプレイヤー 1 "
+"の色の再読み取り、最後に各イベントの前の静止画像を盤面として読み取ります。"
+
+#: ../../source/annexe_transcription.rst:74
+msgid "Les dés"
+msgstr "ダイス"
+
+#: ../../source/annexe_transcription.rst:76
+msgid ""
+"**Le rayon.** Sur 80 images réparties dans la vidéo, chacun des treize "
+"rayons 12, 14, …, 34 et 38 pixels est essayé : l'image est mise à "
+"l'échelle 20/*r* pour qu'un pion y ait un rayon de 20 pixels, réduite de "
+"moitié en luminance, puis passée au détecteur. Le rayon retenu est celui "
+"dont le 75\\ :sup:`e` centile, sur ces images, de 1 − (plus forte "
+"probabilité de rejet des deux meilleurs pics) est le plus élevé."
+msgstr ""
+"**半径。** 動画全体に分散させた 80 画像で、13 通りの半径 12、14、…、34、38 画素をそれぞれ試します。チェッカーの半径が 20"
+" 画素になるように画像を 20/\\ *r* 倍し、輝度で半分に縮小してから検出器にかけます。最良の 2 つのピークについて 1 "
+"−（最大の棄却確率）を求め、これらの画像にわたる 75 パーセンタイルが最も高い半径を採用します。"
+
+#: ../../source/annexe_transcription.rst:82
+msgid ""
+"**Le fond.** Une image sur 40 (une toutes les 10 s) donne une carte de "
+"détection ; la médiane pixel par pixel de ces cartes, par tranche de 5 "
+"minutes, est le fond de la tranche. Une tranche de moins de 10 cartes "
+"prend le fond de la plus proche."
+msgstr ""
+"**背景。** 40 画像に 1 枚（10 秒に 1 枚）から検出マップを作ります。5 "
+"分ごとの区間で、これらのマップの画素ごとの中央値がその区間の背景です。マップが 10 枚未満の区間は、最も近い区間の背景を使います。"
+
+#: ../../source/annexe_transcription.rst:86
+msgid ""
+"**Chaque image.** La carte du détecteur, moins le fond, est bornée à [0, "
+"1]. Huit pics y sont pris l'un après l'autre, chacun effaçant son "
+"voisinage 3×3 et placé au barycentre. Autour de chaque pic, une vignette "
+"de 32×32 pixels est lue par deux lecteurs de dés, dont les log-"
+"probabilités sont moyennées sans renormalisation ; elles portent sur sept"
+" classes : les faces 1 à 6 et « pas un dé ». L'image garde, par pic, sa "
+"position, sa hauteur et ces sept valeurs."
+msgstr ""
+"**各画像。** 検出器のマップから背景を引き、[0, 1] に制限します。ピークを 1 つずつ 8 個取り出し、取り出すたびに 3×3 "
+"の近傍を消去して、位置は重心とします。各ピークの周囲の 32×32 画素の切り出しを 2 "
+"つのダイス読み取り器で読み、その対数確率を再正規化せずに平均します。クラスは 7 つで、目 1～6 "
+"と「ダイスではない」です。画像ごとに、各ピークの位置、高さ、この 7 つの値を保持します。"
+
+#: ../../source/annexe_transcription.rst:93
+msgid "Les événements"
+msgstr "イベント"
+
+#: ../../source/annexe_transcription.rst:95
+msgid ""
+"Un événement est un jet : l'intervalle pendant lequel deux dés immobiles "
+"sont vus ensemble."
+msgstr "イベントとはロールのことで、静止した 2 個のダイスが同時に見えている区間です。"
+
+#: ../../source/annexe_transcription.rst:97
+msgid ""
+"**Pistes.** Dans chaque image, les pics sont pris du plus haut au plus "
+"bas, jusqu'au premier sous 0,1. Un pic prolonge la piste vivante la plus "
+"proche à moins de 5 pixels (distance de Tchebychev), sinon il en ouvre "
+"une. Une piste meurt après 1,5 s sans être vue ; une piste de plus de 60 "
+"s fait partie du décor et est écartée."
+msgstr ""
+"**トラック。** 各画像でピークを高い順に処理し、0.1 未満の最初のピークで打ち切ります。ピークは、5 "
+"画素未満（チェビシェフ距離）にある最も近い存続中のトラックを延長し、なければ新しいトラックを開始します。1.5 "
+"秒間見えないトラックは終了します。60 秒を超えるトラックは背景の一部として除外します。"
+
+#: ../../source/annexe_transcription.rst:102
+msgid ""
+"**Paires.** Deux pistes forment une paire candidate sur l'intervalle où "
+"elles vivent toutes les deux, s'il dure au moins 1 s et si leurs "
+"dernières positions sont à au moins 8 pixels. Son score est la somme, sur"
+" les images où les deux sont vues, du minimum des deux hauteurs ; il faut"
+" au moins quatre telles images et un score d'au moins 2."
+msgstr ""
+"**ペア。** 2 つのトラックが両方存続している区間が 1 秒以上で、最後の位置が 8 "
+"画素以上離れていれば、その区間の候補ペアになります。スコアは、両方が見えている画像における 2 つの高さの小さい方の合計です。そのような画像が 4"
+" 枚以上あり、スコアが 2 以上必要です。"
+
+#: ../../source/annexe_transcription.rst:107
+msgid ""
+"**Segmentation.** Parmi les paires, le choix d'intervalles disjoints de "
+"score total maximal (ordonnancement pondéré d'intervalles) donne les "
+"événements. Deux jets égaux de suite restent deux événements. La valeur "
+"de chaque dé est la moyenne, sur les images communes, des log-"
+"probabilités des faces 1 à 6."
+msgstr ""
+"**区間分割。** "
+"ペアの中から、互いに重ならない区間の組でスコア合計が最大のもの（重み付き区間スケジューリング）を選ぶと、イベントが得られます。同じロールが 2 "
+"回続いても 2 つのイベントのままです。各ダイスの値は、共通の画像にわたる目 1～6 の対数確率の平均です。"
+
+#: ../../source/annexe_transcription.rst:112
+msgid ""
+"**Vraisemblance des 21 jets.** Pour chaque dé *d*, ``q_d`` est la loi des"
+" six faces (softmax). Un dé peut être un leurre, un objet immobile pris "
+"pour un dé : ``share_d`` est la part des images de la vidéo qui montrent "
+"un pic d'au moins 0,1 à moins de 4 pixels de sa position médiane, et sa "
+"probabilité d'être un leurre est ``l_d = σ(4·ln(share_d + 0,001) − "
+"4·ln(0,031))``. Pour le jet (*a*, *b*), avec ``π`` la probabilité a "
+"priori du jet (1/36 pour un double, 2/36 sinon) :"
+msgstr ""
+"**21 通りのロールの尤度。** 各ダイス *d* について、\\ ``q_d`` は 6 "
+"つの目の分布（softmax）です。ダイスは囮、つまりダイスと誤認した静止物の可能性があります。\\ ``share_d`` "
+"は、そのダイスの中央位置から 4 画素未満に 0.1 以上のピークがある画像が動画全体に占める割合で、囮である確率は ``l_d = "
+"σ(4·ln(share_d + 0,001) − 4·ln(0,031))`` です。ロール（\\ *a*\\ , *b*\\ ）について、\\"
+" ``π`` をロールの事前確率（ゾロ目は 1/36、それ以外は 2/36）とすると:"
+
+#: ../../source/annexe_transcription.rst:118
+msgid "``deux = q_0[a]·q_1[b] + q_0[b]·q_1[a]`` (un seul terme pour un double) ;"
+msgstr "``deux = q_0[a]·q_1[b] + q_0[b]·q_1[a]``\\ （ゾロ目では 1 項のみ）。"
+
+#: ../../source/annexe_transcription.rst:119
+msgid ""
+"``premier = q_0[a] + q_0[b]``, ``second = q_1[a] + q_1[b]`` (un seul "
+"terme pour un double) ;"
+msgstr ""
+"``premier = q_0[a] + q_0[b]``\\ 、\\ ``second = q_1[a] + q_1[b]``\\ （ゾロ目では"
+" 1 項のみ）。"
+
+#: ../../source/annexe_transcription.rst:120
+msgid ""
+"``P = (1−l_0)(1−l_1)·deux + (1−l_0)·l_1·premier/6 + l_0·(1−l_1)·second/6 "
+"+ l_0·l_1·π`` ;"
+msgstr ""
+"``P = (1−l_0)(1−l_1)·deux + (1−l_0)·l_1·premier/6 + l_0·(1−l_1)·second/6 "
+"+ l_0·l_1·π``\\ 。"
+
+#: ../../source/annexe_transcription.rst:121
+msgid "``ln(0,97·P/ΣP + 0,03·π)`` est la log-vraisemblance du jet."
+msgstr "``ln(0,97·P/ΣP + 0,03·π)`` がロールの対数尤度です。"
+
+#: ../../source/annexe_transcription.rst:123
+msgid ""
+"Les zones sans image (au moins 250 ms entre deux images lues) sont notées"
+" ; une zone d'au moins 1 s avant un événement le marque *en trou*."
+msgstr ""
+"画像のない区間（読み取った 2 画像の間が 250 ms 以上）は記録します。イベントの前に 1 秒以上の区間があると、そのイベントに\\ "
+"*欠落あり*\\ の印を付けます。"
+
+#: ../../source/annexe_transcription.rst:127
+msgid "Le plateau au repos"
+msgstr "静止時の盤面"
+
+#: ../../source/annexe_transcription.rst:129
+msgid ""
+"**Choix de l'image.** Pour chaque événement, les instants candidats vont,"
+" toutes les 250 ms, de 0,5 s après la fin de l'événement précédent à 1,5 "
+"s avant le jet ; sans événement précédent, ou si cette fenêtre dure moins"
+" de 1 s, elle commence 4 s avant le jet. Chaque instant donne une "
+"vignette de 160×120 en luminance ; l'image retenue est celle dont la "
+"vignette est la plus proche (somme des écarts absolus) de la médiane "
+"pixel par pixel : une image réelle, non une image médiane."
+msgstr ""
+"**画像の選択。** 各イベントの候補時刻は、前のイベントの終了の 0.5 秒後からロールの 1.5 秒前まで、250 ms "
+"ごとです。前のイベントがない場合や、この区間が 1 秒未満の場合は、ロールの 4 秒前から始めます。各時刻で輝度の 160×120 "
+"の縮小画像を作り、画素ごとの中央値に最も近い（絶対差の合計が最小の）画像を採用します。中央値画像ではなく、実在する画像です。"
+
+#: ../../source/annexe_transcription.rst:135
+msgid ""
+"**Recalage.** Toute image lue comme plateau est recalée sur l'image de "
+"calibration. Dans l'enveloppe convexe des huit coins agrandie de 12 %, "
+"jusqu'à 400 coins de Shi-Tomasi (qualité 0,01, espacement 7 pixels) sont "
+"suivis par Lucas-Kanade pyramidal (fenêtre 21, quatre niveaux, au plus 30"
+" itérations, ε = 0,01). Un point est gardé s'il revient à moins d'un "
+"pixel de son départ au suivi retour ; il en faut dix. Une similitude est "
+"cherchée par RANSAC (seuil 3 pixels, confiance 0,995, au plus 2000 "
+"tirages, générateur déterministe d'OpenCV), puis une homographie est "
+"ajustée aux points retenus par moindres carrés et au plus dix pas de "
+"Gauss-Newton. Moins de dix points retenus, un plateau envoyé derrière "
+"l'horizon ou une surface multipliée ou divisée par plus de deux, et "
+"l'image n'est pas lue."
+msgstr ""
+"**位置合わせ。** 盤面として読む画像はすべて、キャリブレーション画像に位置合わせします。8 つの角の凸包を 12 % 拡大した範囲内で、最大 "
+"400 個の Shi-Tomasi コーナー（品質 0.01、間隔 7 画素）を、ピラミッド型 Lucas-Kanade 法（ウィンドウ 21、4"
+" レベル、最大 30 反復、ε = 0.01）で追跡します。逆方向の追跡で出発点から 1 画素未満に戻る点を残します。10 "
+"点必要です。RANSAC（しきい値 3 画素、信頼度 0.995、最大 2000 回の抽出、OpenCV "
+"の決定論的生成器）で相似変換を求め、次に残した点に最小二乗法と最大 10 回のガウス・ニュートン反復でホモグラフィーを当てはめます。残った点が "
+"10 未満の場合、盤が地平線の向こう側に飛んだ場合、面積が 2 倍を超えて拡大・縮小した場合は、その画像を読みません。"
+
+#: ../../source/annexe_transcription.rst:145
+msgid ""
+"**Redressement.** L'image redressée fait 660×520 pixels (table, barre, "
+"table), par interpolation bilinéaire en float32 dans l'ordre de calcul "
+"d'OpenCV, noire hors du cadre. Chaque flèche est une bande de 80×260 "
+"pixels (la flèche et 15 pixels de chaque côté), réduite par moyenne de "
+"surface à 40×128 ; les bandes du bas sont retournées, pour que la bande "
+"commence toujours par le bord du plateau. La barre est une bande de "
+"80×520 réduite à 40×256. Pour chaque flèche, la part de la bande qui "
+"tombe dans le cadre est notée : une flèche vue à moins de 50 % ne compte "
+"pas."
+msgstr ""
+"**正面化。** 正面化した画像は 660×520 画素（テーブル、バー、テーブル）で、OpenCV の計算順による float32 "
+"のバイリニア補間で作り、フレーム外は黒です。各ポイントは 80×260 画素の帯（ポイントと両側 15 画素ずつ）で、面積平均により 40×128"
+" に縮小します。下側の帯は反転し、帯が常に盤の縁から始まるようにします。バーは 80×520 の帯を 40×256 "
+"に縮小します。各ポイントについて、帯のうちフレーム内に入る割合を記録します。見えている割合が 50 % 未満のポイントは数えません。"
+
+#: ../../source/annexe_transcription.rst:153
+msgid "Les réseaux"
+msgstr "ネットワーク"
+
+#: ../../source/annexe_transcription.rst:155
+msgid ""
+"Les poids sont en float32 au format safetensors, servis avec "
+"l'application ; leurs noms et leurs formes sont vérifiés au chargement. "
+"Une convolution est 3×3, de même taille, suivie d'un ReLU ; un *pool* est"
+" un maximum 2×2 de pas 2."
+msgstr ""
+"重みは safetensors 形式の float32 で、アプリケーションとともに配布します。名前と形状は読み込み時に検証します。畳み込みは "
+"3×3 で出力サイズは同じ、直後に ReLU が続きます。\\ *pool* はストライド 2 の 2×2 最大値プーリングです。"
+
+#: ../../source/annexe_transcription.rst:163
+msgid "Réseau"
+msgstr "ネットワーク"
+
+#: ../../source/annexe_transcription.rst:164
+msgid "Entrée"
+msgstr "入力"
+
+#: ../../source/annexe_transcription.rst:165
+msgid "Couches et sortie"
+msgstr "層と出力"
+
+#: ../../source/annexe_transcription.rst:166
+msgid "Pions"
+msgstr "チェッカー"
+
+#: ../../source/annexe_transcription.rst:167
+msgid "bande 40×128 BGR, ``(x/255 − 0,45)/0,25``"
+msgstr "40×128 の BGR の帯、\\ ``(x/255 − 0,45)/0,25``"
+
+#: ../../source/annexe_transcription.rst:168
+msgid ""
+"convolutions 3→24→24, *pool*, 24→48→48, *pool*, 48→64→64, *pool*, "
+"64→96→96, *pool* ; linéaire 1536→128 ; deux têtes : couleur (vide, foncé,"
+" clair) et « au moins *k* pions » pour *k* = 1 à 15 (sigmoïdes, cumul "
+"rendu monotone). Sortie : 48 log-probabilités, 3 couleurs × 0 à 15 pions."
+msgstr ""
+"畳み込み 3→24→24、\\ *pool*\\ 、24→48→48、\\ *pool*\\ 、48→64→64、\\ *pool*\\ "
+"、64→96→96、\\ *pool*\\ 。全結合 1536→128。2 つのヘッド: 色（空、暗、明）と、\\ *k* = 1～15 "
+"の「チェッカーが *k* 個以上」（シグモイド、累積は単調化）。出力: 48 個の対数確率、3 色 × 0～15 個。"
+
+#: ../../source/annexe_transcription.rst:172
+msgid "Barre"
+msgstr "バー"
+
+#: ../../source/annexe_transcription.rst:173
+msgid "bande 40×256"
+msgstr "40×256 の帯"
+
+#: ../../source/annexe_transcription.rst:174
+msgid ""
+"même tronc ; linéaire 3072→128 ; deux têtes de 5 classes (log-softmax). "
+"Sortie : foncé et clair, 0 à 4 pions chacun."
+msgstr "同じ共通部。全結合 3072→128。5 クラスのヘッド 2 つ（log-softmax）。出力: 暗と明、それぞれ 0～4 個。"
+
+#: ../../source/annexe_transcription.rst:176
+msgid "Détecteur de dés"
+msgstr "ダイス検出器"
+
+#: ../../source/annexe_transcription.rst:177
+msgid "luminance à demi-échelle, pion de rayon 20"
+msgstr "半分に縮小した輝度画像、チェッカー半径 20"
+
+#: ../../source/annexe_transcription.rst:178
+msgid ""
+"convolutions 1→16 (pas 2), 16→24, 24→32 (pas 2), 32→48 (dilatation 2), "
+"48→48, 48→48 (dilatation 2), 1×1 48→1 puis sigmoïde. Sortie : une carte "
+"de probabilité de pas 4."
+msgstr ""
+"畳み込み 1→16（ストライド 2）、16→24、24→32（ストライド 2）、32→48（拡張率 2）、48→48、48→48（拡張率 "
+"2）、1×1 の 48→1、続いてシグモイド。出力: ストライド 4 の確率マップ。"
+
+#: ../../source/annexe_transcription.rst:180
+msgid "Lecteurs de dés A et B"
+msgstr "ダイス読み取り器 A と B"
+
+#: ../../source/annexe_transcription.rst:181
+msgid "vignette 32×32 en luminance"
+msgstr "32×32 の輝度の切り出し"
+
+#: ../../source/annexe_transcription.rst:182
+msgid ""
+"convolutions 1→16, *pool*, 16→32, *pool*, 32→64, 64→64 ; carte "
+"d'attention 1×1, moyenne pondérée par softmax ; linéaire 64→7, log-"
+"softmax. Sortie : faces 1 à 6 et « pas un dé »."
+msgstr ""
+"畳み込み 1→16、\\ *pool*\\ 、16→32、\\ *pool*\\ 、32→64、64→64。1×1 のアテンションマップによる "
+"softmax 重み付き平均。全結合 64→7、log-softmax。出力: 目 1～6 と「ダイスではない」。"
+
+#: ../../source/annexe_transcription.rst:186
+msgid "Orientation"
+msgstr "向き"
+
+#: ../../source/annexe_transcription.rst:188
+msgid ""
+"La couleur du joueur 1 vient de la calibration ; le décodeur doit encore "
+"savoir de quel côté est le jan et si le joueur 1 joue en bas ou en haut. "
+"Pour chacune de ces quatre orientations, chaque image de repos est "
+"comparée à la position de départ : sur chaque flèche vue, l'écart entre "
+"le nombre de pions lu (le plus probable) et celui du départ, par couleur."
+" Les dix images les plus proches du départ sont sommées ; l'orientation "
+"de plus petit total l'emporte. Une égalité, ou un jan placé à l'opposé de"
+" la calibration, et l'assistant ne décode pas."
+msgstr ""
+"プレイヤー 1 の色はキャリブレーションで決まります。デコーダーはさらに、ホームボードがどちら側か、プレイヤー 1 "
+"が下側か上側かを知る必要があります。この 4 "
+"通りの向きそれぞれについて、各静止画像を初期配置と比較します。見えている各ポイントで、読み取ったチェッカー数（最も確からしい値）と初期配置の数の差を色ごとに求めます。初期配置に最も近い"
+" 10 "
+"画像を合計し、合計が最小の向きを採用します。同点の場合や、ホームボードがキャリブレーションと反対側になる場合、アシスタントはデコードしません。"
+
+#: ../../source/annexe_transcription.rst:195
+msgid ""
+"Pour le coup lu pendant la saisie, le plateau de la transcription est "
+"connu : les deux sens du joueur 1 sont comparés sur l'image, et "
+"l'orientation n'est retenue que si la lecture reste à moins de 22,6 du "
+"plafond (voir plus bas) et dépasse de 10 la meilleure lecture en miroir."
+msgstr ""
+"入力中に読み取る手では、転記の盤面が既知です。プレイヤー 1 の 2 通りの方向を画像上で比較し、読み取りが上限から 22.6 "
+"以内（下記参照）で、かつ鏡像の最良の読み取りを 10 上回る場合にのみ、その向きを採用します。"
+
+#: ../../source/annexe_transcription.rst:200
+msgid "Le décodeur"
+msgstr "デコーダー"
+
+#: ../../source/annexe_transcription.rst:202
+msgid ""
+"Le décodeur cherche la suite de pas la plus vraisemblable : à chaque "
+"événement, un jet et le plateau qu'il laisse, ou un faux événement ; "
+"entre deux événements, au plus un jet manqué ; et des mises en place "
+"d'une nouvelle partie. Le score d'un chemin est la somme des log-"
+"probabilités ci-dessous, toutes de poids 1."
+msgstr ""
+"デコーダーは最も確からしいステップの列を探します。各イベントでは、ロールとそれが残す盤面、または偽のイベントです。2 "
+"つのイベントの間には、見落としたロールが多くても 1 "
+"つ、そして新しいゲームの初期配置があります。経路のスコアは以下の対数確率の合計で、重みはすべて 1 です。"
+
+#: ../../source/annexe_transcription.rst:207
+msgid ""
+"**Lecture tempérée.** Le plateau a 26 places, les 24 flèches et les deux "
+"barres. Une place a 31 contenus : vide, ou de 1 à 15 pions de l'un ou "
+"l'autre joueur ; une barre n'en a que cinq, les autres valent −50. Les "
+"log-probabilités lues sont normalisées, divisées par 1,5, renormalisées, "
+"puis mélangées avec l'uniforme : ``ln(0,97·p + 0,03/K)``, *K* valant 31 "
+"pour une flèche, 5 pour une barre."
+msgstr ""
+"**温度付き読み取り。** 盤面には 26 の位置（24 ポイントと 2 つのバー）があります。1 つの位置の内容は 31 "
+"通りで、空、またはいずれかのプレイヤーのチェッカー 1～15 個です。バーは 5 通りのみで、他は −50 "
+"とします。読み取った対数確率は正規化し、1.5 で割り、再正規化してから一様分布と混合します。\\ ``ln(0,97·p + 0,03/K)``"
+" で、\\ *K* はポイントでは 31、バーでは 5 です。"
+
+#: ../../source/annexe_transcription.rst:213
+msgid ""
+"**Erreur persistante.** Un lecteur qui se trompe sur une place se trompe "
+"d'ordinaire tant que la place ne change pas. Un *séjour* est le contenu "
+"d'une place depuis l'image où il y est arrivé ; il est lu juste ou faux "
+"en entier. Sur les images d'un séjour, ``S[c]`` est la somme des lectures"
+" du contenu *c*, et le séjour vaut ``ln((1−a)·e^S[c] + a·e^S[rival])``, "
+"où le rival est le meilleur autre contenu et ``a = 0,0346``."
+msgstr ""
+"**持続する誤り。** ある位置を誤読する読み取り器は、通常、その位置が変化しない間は誤り続けます。\\ *滞在*\\ "
+"とは、ある内容がその位置に現れた画像以降の、その位置の内容です。滞在全体が正しく読まれるか、誤って読まれるかのどちらかです。滞在の画像にわたって、\\"
+" ``S[c]`` は内容 *c* の読み取りの合計で、滞在の値は ``ln((1−a)·e^S[c] + a·e^S[rival])`` "
+"です。rival は他の内容のうち最良のもので、\\ ``a = 0,0346`` です。"
+
+#: ../../source/annexe_transcription.rst:219
+msgid ""
+"**Paramètres comptés.** Ils viennent des matchs de mise au point : faux "
+"événement 179/789, jet manqué 84/636 (6/18 pour le jet d'ouverture, 0,5 "
+"pour un événement en trou), nouvelle partie 15/789."
+msgstr ""
+"**数え上げたパラメーター。** 調整用マッチから得たものです。偽のイベント 179/789、見落としたロール 84/636（オープニングロールは"
+" 6/18、欠落ありのイベントは 0.5）、新しいゲーム 15/789。"
+
+#: ../../source/annexe_transcription.rst:223
+msgid "**Un pas.** À chaque événement :"
+msgstr "**1 ステップ。** 各イベントで:"
+
+#: ../../source/annexe_transcription.rst:225
+msgid ""
+"chaque hypothèse reçoit ``ln(1 − 15/789)`` ; deux hypothèses de nouvelle "
+"partie sont ajoutées à partir de la meilleure, avec ``ln(15/789)``, "
+"position de départ, l'un ou l'autre joueur au départ ;"
+msgstr ""
+"各仮説に ``ln(1 − 15/789)`` を加えます。最良の仮説から、新しいゲームの仮説を 2 つ追加します。\\ "
+"``ln(15/789)``\\ 、初期配置で、どちらかのプレイヤーが先手です。"
+
+#: ../../source/annexe_transcription.rst:228
+msgid "l'image de repos avant l'événement est comptée ;"
+msgstr "イベント前の静止画像を加算します。"
+
+#: ../../source/annexe_transcription.rst:229
+msgid "un faux événement ajoute ``ln(179/789)`` et laisse le plateau ;"
+msgstr "偽のイベントは ``ln(179/789)`` を加え、盤面はそのままです。"
+
+#: ../../source/annexe_transcription.rst:230
+msgid ""
+"un jet *r* ajoute ``ln(1 − 179/789) + ln(1 − p_manqué) + "
+"vraisemblance(r)``, plus ``ln(0,001)`` pour un double sur la position de "
+"départ ;"
+msgstr ""
+"ロール *r* は ``ln(1 − 179/789) + ln(1 − p_manqué) + vraisemblance(r)`` "
+"を加え、初期配置でのゾロ目にはさらに ``ln(0,001)`` を加えます。"
+
+#: ../../source/annexe_transcription.rst:232
+msgid ""
+"chaque plateau légal *k* que ce jet laisse (règles de ``LegalMoves`` : le"
+" plus de dés possible, le plus grand quand un seul se joue ; sans coup, "
+"le plateau reste) ajoute l'a priori du moteur ``prior[k]`` s'il est "
+"allumé, et le trait passe ;"
+msgstr ""
+"そのロールが残す合法な盤面 *k* のそれぞれは（\\ ``LegalMoves`` の規則: できるだけ多くのダイスを使い、1 "
+"個しか使えない場合は大きい方。動かせない場合は盤面はそのまま）、有効であればエンジンの事前確率 ``prior[k]`` を加え、手番が移ります。"
+
+#: ../../source/annexe_transcription.rst:235
+msgid ""
+"un jet manqué juste avant l'événement coûte ``ln(p_manqué) + ln(π) + "
+"prior[k]`` ; sur la position de départ les doubles en sont exclus et "
+"``ln(36/30)`` est ajouté. Les trois meilleurs peuvent ensuite jouer à "
+"l'événement."
+msgstr ""
+"イベント直前の見落としたロールのコストは ``ln(p_manqué) + ln(π) + prior[k]`` "
+"です。初期配置ではゾロ目を除き、\\ ``ln(36/30)`` を加えます。その後、上位 3 つがイベントで手を指せます。"
+
+#: ../../source/annexe_transcription.rst:239
+msgid ""
+"Les hypothèses de même plateau et même trait sont fusionnées ; les 64 "
+"meilleures, rangées en comptant l'image suivante, sont gardées. Un pas "
+"est écrit dès que toutes les hypothèses le partagent ; à la fin, le "
+"meilleur chemin l'emporte. Un décodage qui repart d'une correction part "
+"du plateau de la transcription, avec le joueur au trait, et oublie les "
+"séjours antérieurs."
+msgstr ""
+"盤面と手番が同じ仮説は統合します。次の画像を加味して順位付けした上位 64 "
+"個を残します。すべての仮説が共有するステップはその時点で書き出し、最後は最良の経路を採用します。修正から再開するデコードは、手番のプレイヤーとともに転記の盤面から始め、それ以前の滞在は忘れます。"
+
+#: ../../source/annexe_transcription.rst:244
+msgid ""
+"**L'a priori du moteur.** Grebe évalue à 0 ply l'équité de chaque plateau"
+" légal, comme dans un match en 9 points à 9-9, videau à 1 et centré, quel"
+" que soit le score réel. Avec ``E*`` la meilleure et *n* plateaux : ``w_k"
+" = exp(−(E* − E_k)/0,5)`` et ``prior[k] = ln(0,5·w_k/Σw + 0,5/n)``. Sur "
+"une partie finie, l'a priori vaut 0 pour chaque plateau."
+msgstr ""
+"**エンジンの事前確率。** Grebe は、実際のスコアにかかわらず、9 ポイントマッチの 9-9、値 1 "
+"で中央のキューブとして、合法な各盤面のエクイティを 0 ply で評価します。最良の値を ``E*``\\ 、盤面の数を *n* とすると、\\ "
+"``w_k = exp(−(E* − E_k)/0,5)``\\ 、\\ ``prior[k] = ln(0,5·w_k/Σw + "
+"0,5/n)`` です。ゲームが終了した盤面では、事前確率はどの盤面でも 0 です。"
+
+#: ../../source/annexe_transcription.rst:250
+msgid ""
+"**Le décodage sans a priori.** Un second décodage, a priori éteint, "
+"avance avec le premier. À chaque pas où ils diffèrent, le pas du premier "
+"est marqué *changé par l'a priori* et le second repart du plateau écrit. "
+"Pour un coup, le coup vu est aussi cherché directement : sur les images "
+"qui suivent l'événement, le jet et le plateau de meilleur score sans a "
+"priori ; s'il dépasse le coup choisi, il est noté comme *vu* et le coup "
+"est marqué changé."
+msgstr ""
+"**事前確率なしのデコード。** 事前確率を無効にした 2 つ目のデコードが、1 つ目と並行して進みます。両者が異なるステップごとに、1 "
+"つ目のステップに\\ *事前確率により変更*\\ の印を付け、2 "
+"つ目は書き出した盤面から再開します。指し手については、実際に見えた手も直接探します。イベントに続く画像で、事前確率なしのスコアが最良のロールと盤面を求めます。それが選んだ手を上回る場合は\\"
+" *見えた*\\ 手として記録し、その手に変更の印を付けます。"
+
+#: ../../source/annexe_transcription.rst:257
+msgid "La carte de doute"
+msgstr "疑いマップ"
+
+#: ../../source/annexe_transcription.rst:259
+msgid ""
+"Chaque coup proposé reçoit seize traits, puis une probabilité d'être faux"
+" par régression logistique : ``z = biais + Σ w_i·(x_i − "
+"moyenne_i)/échelle_i``, ``p = 1/(1 + e^−z)`` ; un trait non défini prend "
+"une valeur de remplacement. Les coefficients sont embarqués dans le "
+"binaire (``pkg/blunderdb/assist/doubt.json``) ; le biais vaut −3,209 et "
+"le seuil 0,0878."
+msgstr ""
+"提案した各手には 16 の特徴量を与え、ロジスティック回帰で誤りである確率を求めます。\\ ``z = biais + Σ w_i·(x_i − "
+"moyenne_i)/échelle_i``\\ 、\\ ``p = 1/(1 + e^−z)``\\ "
+"。定義できない特徴量には代替値を使います。係数はバイナリに埋め込みます（\\ "
+"``pkg/blunderdb/assist/doubt.json``\\ ）。バイアスは −3.209、しきい値は 0.0878 です。"
+
+#: ../../source/annexe_transcription.rst:264
+msgid ""
+"Les images du trait vont de l'événement du coup à celui du pas suivant "
+"(trois images s'il n'y en a pas). Le résidu d'un plateau sur une image "
+"est la somme, sur les places, de l'écart entre la meilleure lecture et "
+"celle du contenu du plateau."
+msgstr ""
+"特徴量の画像は、その手のイベントから次のステップのイベントまでです（次がない場合は 3 "
+"画像）。ある画像に対する盤面の残差は、各位置について、最良の読み取りと盤面の内容の読み取りとの差を合計したものです。"
+
+#: ../../source/annexe_transcription.rst:272
+msgid "Trait"
+msgstr "特徴量"
+
+#: ../../source/annexe_transcription.rst:273
+msgid "Définition"
+msgstr "定義"
+
+#: ../../source/annexe_transcription.rst:274
+msgid "``resid1``, ``resid``"
+msgstr "``resid1``\\ 、\\ ``resid``"
+
+#: ../../source/annexe_transcription.rst:275
+msgid ""
+"résidu du plateau d'arrivée sur la première image, et en moyenne sur les "
+"images"
+msgstr "到達盤面の残差（最初の画像、および画像全体の平均）"
+
+#: ../../source/annexe_transcription.rst:276
+msgid "``before``"
+msgstr "``before``"
+
+#: ../../source/annexe_transcription.rst:277
+msgid ""
+"résidu de l'arrivée moins celui du départ, sur la première image, borné à"
+" ±12"
+msgstr "到達盤面の残差から出発盤面の残差を引いた値（最初の画像、±12 に制限）"
+
+#: ../../source/annexe_transcription.rst:278
+msgid "``count``, ``dcount``"
+msgstr "``count``\\ 、\\ ``dcount``"
+
+#: ../../source/annexe_transcription.rst:279
+msgid "écart entre les totaux de pions lus et tenus, puis entre leurs variations"
+msgstr "読み取ったチェッカー総数と保持している総数の差、およびその変化量どうしの差"
+
+#: ../../source/annexe_transcription.rst:280
+msgid "``dice_rank``, ``dice_gap``, ``dice_logp``"
+msgstr "``dice_rank``\\ 、\\ ``dice_gap``\\ 、\\ ``dice_logp``"
+
+#: ../../source/annexe_transcription.rst:281
+msgid "rang du jet choisi parmi les 21, écart au meilleur, sa log-vraisemblance"
+msgstr "選んだロールの 21 通り中の順位、最良との差、その対数尤度"
+
+#: ../../source/annexe_transcription.rst:282
+msgid "``missed``, ``missed_near``"
+msgstr "``missed``\\ 、\\ ``missed_near``"
+
+#: ../../source/annexe_transcription.rst:283
+msgid "jet manqué ; nombre de jets manqués à moins de cinq événements"
+msgstr "見落としたロールかどうか。前後 5 イベント未満にある見落としたロールの数"
+
+#: ../../source/annexe_transcription.rst:284
+msgid "``prior_gap``"
+msgstr "``prior_gap``"
+
+#: ../../source/annexe_transcription.rst:285
+msgid "écart entre le meilleur a priori et celui du coup"
+msgstr "最良の事前確率とその手の事前確率の差"
+
+#: ../../source/annexe_transcription.rst:286
+msgid "``margin_play``, ``margin_roll``"
+msgstr "``margin_play``\\ 、\\ ``margin_roll``"
+
+#: ../../source/annexe_transcription.rst:287
+msgid ""
+"avance sur le meilleur autre plateau du même jet, et d'un autre jet, "
+"bornée à ±12"
+msgstr "同じロールの他の最良の盤面、および他のロールに対する優位（±12 に制限）"
+
+#: ../../source/annexe_transcription.rst:288
+msgid "``skipped``, ``unshown``, ``changed``"
+msgstr "``skipped``\\ 、\\ ``unshown``\\ 、\\ ``changed``"
+
+#: ../../source/annexe_transcription.rst:289
+msgid "événements sautés ; aucune image ; coup changé par l'a priori"
+msgstr "飛ばしたイベント、画像なし、事前確率により変更された手"
+
+#: ../../source/annexe_transcription.rst:291
+msgid ""
+"Un coup est **incertain** s'il est un jet manqué ou s'il n'a aucune image"
+" ; **à vérifier** s'il a été changé par l'a priori, si l'a priori est "
+"éteint, si la carte a été ajustée avec un autre moteur que celui du "
+"binaire, ou si sa probabilité dépasse le seuil ; **sûr** sinon. La carte "
+"vise au plus deux coups sûrs faux sur cent quand tout ce qui les précède "
+"est juste."
+msgstr ""
+"手は、見落としたロールであるか、画像が 1 枚もない場合は\\ **不確実**\\ "
+"です。事前確率により変更された場合、事前確率が無効な場合、マップがバイナリとは別のエンジンで調整された場合、または確率がしきい値を超える場合は\\"
+" **要確認**\\ です。それ以外は\\ **確実**\\ です。このマップは、それより前がすべて正しいとき、確実とした手の誤りが 100 手中"
+" 2 手以下になることを目標とします。"
+
+#: ../../source/annexe_transcription.rst:297
+msgid "Des pas aux propositions"
+msgstr "ステップから提案へ"
+
+#: ../../source/annexe_transcription.rst:299
+msgid ""
+"**L'ancre.** Le décodage commence après la dernière action de "
+"l'utilisateur, sur le plateau de la transcription ; en début de partie, "
+"sur la position de départ, sans joueur au trait imposé."
+msgstr "**アンカー。** デコードは、ユーザーの最後の操作の後から、転記の盤面で始めます。ゲームの開始時は初期配置から、手番を指定せずに始めます。"
+
+#: ../../source/annexe_transcription.rst:302
+msgid ""
+"**Les jets saisis.** Un jet saisi à la main est apparié à un événement si"
+" son repère tombe entre 1,5 s avant et 5 s après le début de l'événement "
+"; les paires sont formées par écart croissant à « début + 2 s », une à "
+"une, et une paire qui remonte le temps est retirée. Le décodage s'arrête "
+"au premier jet saisi après le point de départ."
+msgstr ""
+"**入力されたロール。** 手で入力したロールは、そのタイムスタンプがイベント開始の 1.5 秒前から 5 "
+"秒後の間にあれば、そのイベントに対応付けます。ペアは「開始 + 2 秒」との差が小さい順に 1 対 1 "
+"で作り、時間が逆行するペアは取り除きます。デコードは、出発点より後の最初の入力済みロールで停止します。"
+
+#: ../../source/annexe_transcription.rst:307
+msgid ""
+"**L'écriture.** Un coup vu prend le début de son événement pour repère ; "
+"un jet manqué, la fin de l'événement précédent. Un coup écrit après la "
+"fin d'une partie est ignoré."
+msgstr "**書き込み。** 見えた手のタイムスタンプはイベントの開始、見落としたロールは前のイベントの終了です。ゲーム終了後に書かれる手は無視します。"
+
+#: ../../source/annexe_transcription.rst:310
+msgid ""
+"**La fin de partie supposée.** Quand une nouvelle partie commence avant "
+"que la précédente soit finie, l'assistant écrit, dans cet ordre de "
+"préférence, un double du joueur au trait refusé par l'autre, puis un "
+"abandon simple de l'autre ; il garde la première fin que les règles "
+"acceptent. Ces actions sont incertaines."
+msgstr ""
+"**推定したゲーム終了。** "
+"前のゲームが終わらないうちに新しいゲームが始まる場合、アシスタントは優先順に、手番のプレイヤーのダブルと相手のパス、次に相手のシングルの投了を書き込みます。規則が受け付ける最初の終了を採用します。これらの操作は不確実です。"
+
+#: ../../source/annexe_transcription.rst:315
+msgid ""
+"**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
+"les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
+"avant l'assistant au même instant."
+msgstr ""
+"**統合。** "
+"提案はアンカーより後の内容を置き換えます。ユーザーの操作は残り、タイムスタンプ順に並びます。同時刻ではユーザーがアシスタントより前です。"
+
+#: ../../source/annexe_transcription.rst:319
+msgid "Le coup lu pendant la saisie"
+msgstr "入力中に読み取る手"
+
+#: ../../source/annexe_transcription.rst:321
+msgid ""
+"Quand un jet est saisi à la main, l'image de repos d'avant le jet "
+"(choisie parmi au plus douze instants) et des images prises toutes les "
+"0,5 s à partir de 1 s après le jet, une par fenêtre de 3 s, jusqu'au jet "
+"suivant (au plus 2 minutes), sont lues comme plateaux. Le score d'un "
+"plateau est la somme des lectures brutes de ses places vues, comparée au "
+"plafond, la somme des meilleures lectures. Les candidats sont les coups "
+"légaux du jet ; le rival est le meilleur de : second coup, coup à moitié "
+"joué, plateau d'avant le jet. Un coup est **lu nettement** s'il dépasse "
+"le rival de 6 (log naturel) et reste à moins de 22,6 du plafond ; il est "
+"alors choisi et écrit *à vérifier*. Une image où un plateau d'après la "
+"réponse de l'adversaire domine de 6 et reste à moins de 10 du plafond "
+"montre la suite du jeu ; quand deux telles images montrent la même "
+"réponse, la lecture s'arrête."
+msgstr ""
+"ロールを手で入力すると、ロール前の静止画像（最大 12 の時刻から選択）と、ロールの 1 秒後から 0.5 秒ごとに取り 3 秒の区間につき 1 "
+"枚とした画像を、次のロールまで（最大 2 "
+"分）盤面として読み取ります。盤面のスコアは、見えている位置の生の読み取りの合計で、上限（最良の読み取りの合計）と比較します。候補はそのロールの合法な手です。競合候補は、2"
+" 番目の手、半分だけ指した手、ロール前の盤面のうち最良のものです。手が競合候補を 6（自然対数）上回り、上限から 22.6 以内にあれば\\ "
+"**明瞭に読めた**\\ と判断し、その手を選んで\\ *要確認*\\ として書き込みます。相手の応手後の盤面が 6 の差で優勢で、上限から 10"
+" 以内にある画像は、ゲームの続きを示します。そのような画像 2 枚が同じ応手を示すと、読み取りを終了します。"
+
+#: ../../source/annexe_transcription.rst:333
+msgid "Limites"
+msgstr "制限事項"
+
+#: ../../source/annexe_transcription.rst:335
+msgid ""
+"Les décisions de videau, les abandons et le score ne sont jamais lus à "
+"l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
+"est écrit, et toujours incertain."
+msgstr "キューブの判断、投了、スコアは画像から読み取りません。推定したゲーム終了のダブルのパスまたは投了のみを書き込み、常に不確実とします。"
+
+#: ../../source/annexe_transcription.rst:337
+msgid ""
+"L'a priori suppose un score de 9-9 et un videau centré ; sa température "
+"et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
+msgstr "事前確率はスコア 9-9 と中央のキューブを仮定します。その温度と混合率は、Grebe ではなく gammonNet のエクイティで調整しました。"
+
+#: ../../source/annexe_transcription.rst:339
+msgid "Un seul jet manqué est envisagé entre deux événements."
+msgstr "2 つのイベントの間に想定する見落としたロールは 1 つだけです。"
+
+#: ../../source/annexe_transcription.rst:340
+msgid "Une flèche porte au plus 15 pions lus, une barre 4."
+msgstr "読み取るチェッカーは、ポイントでは最大 15 個、バーでは最大 4 個です。"
+
+#: ../../source/annexe_transcription.rst:343
+msgid "Format de la trace"
+msgstr "トレースの形式"
+
+#: ../../source/annexe_transcription.rst:345
+msgid ""
+"La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
+"ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "
+"``dice`` porte ``radius``, ``ms`` (instants des images lues), ``peaks`` "
+"(8 × (x, y, hauteur) par image), ``logp`` (8 × 7 par image), ``black`` "
+"(instants des images noires) et ``endMs`` ; ``view`` porte ``homeRight``,"
+" ``player1Bottom`` et ``player1Light`` ; chaque élément de ``rests`` "
+"porte ``previousEndMs``, ``rollMs``, ``ms``, ``points`` (24 × 48), "
+"``bar`` (10) et ``seen`` (24). Le bureau et le démon (``serve "
+"--transcription``, route ``/v1/transcriptions.assist``) décodent cette "
+"trace par le même code : une même trace donne les mêmes propositions."
+msgstr ""
+"トレースはバージョン 1 の JSON オブジェクトです。配列は、base64 で符号化したリトルエンディアンの float32 または "
+"int32 です。\\ ``durationMs`` は長さです。\\ ``dice`` は ``radius``\\ 、\\ ``ms``\\ "
+"（読み取った画像の時刻）、\\ ``peaks``\\ （画像ごとに 8 × (x, y, 高さ)）、\\ ``logp``\\ （画像ごとに 8"
+" × 7）、\\ ``black``\\ （黒い画像の時刻）、\\ ``endMs`` を持ちます。\\ ``view`` は "
+"``homeRight``\\ 、\\ ``player1Bottom``\\ 、\\ ``player1Light`` を持ちます。\\ "
+"``rests`` の各要素は ``previousEndMs``\\ 、\\ ``rollMs``\\ 、\\ ``ms``\\ 、\\ "
+"``points``\\ （24 × 48）、\\ ``bar``\\ （10）、\\ ``seen``\\ "
+"（24）を持ちます。デスクトップ版とデーモン（\\ ``serve --transcription``\\ 、ルート "
+"``/v1/transcriptions.assist``\\ "
+"）は同じコードでこのトレースをデコードします。同じトレースからは同じ提案が得られます。"
