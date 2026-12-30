@@ -17,6 +17,8 @@ export function GetBearoffCores():Promise<number>;
 
 export function GetBearoffRate():Promise<number>;
 
+export function GetBearoffSide():Promise<string>;
+
 export function GetBearoffTSPath():Promise<string>;
 
 export function GetBoardColors():Promise<main.BoardColors>;
@@ -100,6 +102,8 @@ export function SaveAssistant(arg1:main.AssistantSettings):Promise<void>;
 export function SaveBearoffCores(arg1:number):Promise<void>;
 
 export function SaveBearoffRate(arg1:number):Promise<void>;
+
+export function SaveBearoffSide(arg1:string):Promise<void>;
 
 export function SaveBearoffTSPath(arg1:string):Promise<void>;
 

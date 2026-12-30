@@ -30,6 +30,10 @@ export function GetBearoffRate() {
   return window['go']['main']['Config']['GetBearoffRate']();
 }
 
+export function GetBearoffSide() {
+  return window['go']['main']['Config']['GetBearoffSide']();
+}
+
 export function GetBearoffTSPath() {
   return window['go']['main']['Config']['GetBearoffTSPath']();
 }
@@ -196,6 +200,10 @@ export function SaveBearoffCores(arg1) {
 
 export function SaveBearoffRate(arg1) {
   return window['go']['main']['Config']['SaveBearoffRate'](arg1);
+}
+
+export function SaveBearoffSide(arg1) {
+  return window['go']['main']['Config']['SaveBearoffSide'](arg1);
 }
 
 export function SaveBearoffTSPath(arg1) {

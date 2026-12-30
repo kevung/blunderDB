@@ -100,8 +100,8 @@ Affichage
    :widths: 7, 20
    :align: center
 
-   "CTRL-GAUCHE", "Orientation du board à gauche."
-   "CTRL-DROITE", "Orientation du board à droite."
+   "CTRL-GAUCHE", "Plateaux de sortie à gauche : le joueur du bas avance dans le sens horaire (réglage *Sens de jeu*)."
+   "CTRL-DROITE", "Plateaux de sortie à droite : le joueur du bas avance dans le sens antihoraire (par défaut)."
    "CTRL-HAUT", "Joueur au trait en haut du board, pour les positions de la bibliothèque, collées depuis XG comprises, jusqu'au prochain changement du réglage Position collée ; sans effet en match, en duel, en transcription, en édition et dans le panneau Eval."
    "CTRL-BAS", "Joueur au trait en bas du board (par défaut). Le menu du clic droit sur le board offre ces quatre choix d'orientation."
    "CTRL-+ / CTRL-=", "Agrandir l'interface d'un pas de 10 % (200 % au plus), y compris depuis un champ de saisie ; le niveau s'affiche dans la barre d'état."

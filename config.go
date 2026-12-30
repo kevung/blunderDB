@@ -292,6 +292,10 @@ type Config struct {
 	// PasteOrientation is where a position pasted from XG draws its player
 	// on roll: "source" (as XG drew it, the default) or "mover_bottom".
 	PasteOrientation string `json:"paste_orientation,omitempty"`
+	// BearoffSide is the side of the board's bearoff trays, which sets the way
+	// the checkers travel: "right" (counterclockwise for the player at the
+	// bottom, the default) or "left" (clockwise). Display only.
+	BearoffSide string `json:"bearoff_side,omitempty"`
 
 	// Watched folder: files appearing in it are imported while blunderDB
 	// runs. Off by default. An interval of 0 means watch.DefaultInterval;
@@ -591,6 +595,7 @@ func (c *Config) LoadConfig() (*Config, error) {
 	c.AssistantWrite = config.AssistantWrite
 	c.SyncServer, c.SyncAuto = config.SyncServer, config.SyncAuto
 	c.Theme, c.ImageExport, c.PasteOrientation = config.Theme, config.ImageExport, config.PasteOrientation
+	c.BearoffSide = config.BearoffSide
 	c.ConfigVersion = config.ConfigVersion
 
 	if migrating {
@@ -1269,6 +1274,30 @@ func (c *Config) SavePasteOrientation(mode string) error {
 	c.PasteOrientation = PasteOrientationSource
 	if mode == PasteOrientationMoverBottom {
 		c.PasteOrientation = PasteOrientationMoverBottom
+	}
+	return c.SaveConfig(c)
+}
+
+// Sides of the bearoff trays; anything else reads as BearoffSideRight.
+const (
+	BearoffSideRight = "right"
+	BearoffSideLeft  = "left"
+)
+
+// GetBearoffSide returns the side of the board's bearoff trays.
+func (c *Config) GetBearoffSide() string {
+	if c.BearoffSide == BearoffSideLeft {
+		return BearoffSideLeft
+	}
+	return BearoffSideRight
+}
+
+// SaveBearoffSide persists the side of the bearoff trays, coerced to a known
+// value.
+func (c *Config) SaveBearoffSide(side string) error {
+	c.BearoffSide = BearoffSideRight
+	if side == BearoffSideLeft {
+		c.BearoffSide = BearoffSideLeft
 	}
 	return c.SaveConfig(c)
 }

@@ -5,6 +5,7 @@ import { boardMetrics } from '../utils/boardGeometry.js';
 import { layerOf, drawStaticScene, drawDynamicScene, drawFrame, drawBackground, drawTriangles, drawBar, drawCheckers } from '../utils/boardScene.js';
 import { defaultBoardConfig, applyPalette } from '../utils/boardConfig.js';
 import { boardColorsStore } from '../stores/boardColorsStore.js';
+import { boardOrientationStore } from '../stores/boardOrientationStore.js';
 import { BOARD_BACKGROUND, BOARD_PAGE_INK } from './boardSnapshot.js';
 
 // Dessiner une position quelconque hors écran (diagrammes du rapport) : une
@@ -31,7 +32,7 @@ function between(a, b) {
  *   `moves` : les flèches, en points affichés ; `flip` : la numérotation, par défaut celle du camp au trait ;
  *   `onScreen` : un plateau posé dans l'interface, qui suit le thème (encre, flèches, pas de fond de page) ;
  *   sans lui, une page claire autonome, ce que veulent les rapports et les exports ;
- *   `orientation` : le côté des plateaux de sortie ; `diceUsed` : les dés grisés d'un coup en cours ;
+ *   `orientation` : le côté des plateaux de sortie, par défaut celui du réglage ; `diceUsed` : les dés grisés d'un coup en cours ;
  *   `bare` : le damier seul, sans numéro, videau, dé ni score, les pions des deux camps d'une même teinte.
  * @returns {string} Le SVG sérialisé, fond compris.
  */
@@ -44,7 +45,7 @@ export function renderPositionSVG(
         moves = [],
         arrowTone = 'candidate',
         flip = position?.player_on_roll === 1,
-        orientation = 'right',
+        orientation = get(boardOrientationStore),
         diceUsed = null,
         onScreen = false,
         bare = false

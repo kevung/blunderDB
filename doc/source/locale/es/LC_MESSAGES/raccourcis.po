@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:02+0100\n"
+"POT-Creation-Date: 2026-12-30 23:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -478,16 +478,24 @@ msgid "CTRL-GAUCHE"
 msgstr "CTRL-IZQUIERDA"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à gauche."
-msgstr "Orientación del tablero hacia la izquierda."
+msgid ""
+"Plateaux de sortie à gauche : le joueur du bas avance dans le sens "
+"horaire (réglage *Sens de jeu*)."
+msgstr ""
+"Bandejas de salida a la izquierda: el jugador de abajo avanza en sentido "
+"horario (ajuste *Sentido de juego*)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-DROITE"
 msgstr "CTRL-DERECHA"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à droite."
-msgstr "Orientación del tablero hacia la derecha."
+msgid ""
+"Plateaux de sortie à droite : le joueur du bas avance dans le sens "
+"antihoraire (par défaut)."
+msgstr ""
+"Bandejas de salida a la derecha: el jugador de abajo avanza en sentido "
+"antihorario (por defecto)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-HAUT"
@@ -3343,3 +3351,9 @@ msgstr "Cerrar la ayuda."
 #~ "vídeo, conservando la reproducción o la"
 #~ " pausa. Experimental, se marca en los"
 #~ " ajustes (:ref:`detalle <transcription_vision>`)."
+
+#~ msgid "Orientation du board à gauche."
+#~ msgstr "Orientación del tablero hacia la izquierda."
+
+#~ msgid "Orientation du board à droite."
+#~ msgstr "Orientación del tablero hacia la derecha."

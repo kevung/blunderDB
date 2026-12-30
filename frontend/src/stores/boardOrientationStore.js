@@ -1,8 +1,8 @@
 import { writable } from 'svelte/store';
 
 /**
- * Side of the bearoff trays on the board ('left' | 'right'), changed by Ctrl+Left / Ctrl+Right.
- * One source for every board drawn on screen, so the theatre's mini board follows the main one.
+ * Side of the bearoff trays on the board ('left' | 'right'), i.e. the way the checkers travel.
+ * One source for every board drawn, set and persisted by services/boardDirectionSetting.js.
  * @type {import('svelte/store').Writable<'left' | 'right'>}
  */
 export const boardOrientationStore = writable('right');

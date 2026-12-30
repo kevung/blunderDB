@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:02+0100\n"
+"POT-Creation-Date: 2026-12-30 23:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -473,16 +473,24 @@ msgid "CTRL-GAUCHE"
 msgstr "CTRL-ВЛЕВО"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à gauche."
-msgstr "Ориентация доски влево."
+msgid ""
+"Plateaux de sortie à gauche : le joueur du bas avance dans le sens "
+"horaire (réglage *Sens de jeu*)."
+msgstr ""
+"Лотки выброса слева: нижний игрок движется по часовой стрелке (настройка "
+"*Направление игры*)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-DROITE"
 msgstr "CTRL-ВПРАВО"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à droite."
-msgstr "Ориентация доски вправо."
+msgid ""
+"Plateaux de sortie à droite : le joueur du bas avance dans le sens "
+"antihoraire (par défaut)."
+msgstr ""
+"Лотки выброса справа: нижний игрок движется против часовой стрелки (по "
+"умолчанию)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-HAUT"
@@ -3271,3 +3279,9 @@ msgstr "Закрыть справку."
 #~ "сохранением воспроизведения или паузы. "
 #~ "Экспериментально, включается в настройках "
 #~ "(:ref:`подробности <transcription_vision>`)."
+
+#~ msgid "Orientation du board à gauche."
+#~ msgstr "Ориентация доски влево."
+
+#~ msgid "Orientation du board à droite."
+#~ msgstr "Ориентация доски вправо."

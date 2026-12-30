@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:02+0100\n"
+"POT-Creation-Date: 2026-12-30 23:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -477,16 +477,24 @@ msgid "CTRL-GAUCHE"
 msgstr "CTRL-ΑΡΙΣΤΕΡΆ"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à gauche."
-msgstr "Προσανατολισμός του ταμπλό προς τα αριστερά."
+msgid ""
+"Plateaux de sortie à gauche : le joueur du bas avance dans le sens "
+"horaire (réglage *Sens de jeu*)."
+msgstr ""
+"Θήκες μαζέματος αριστερά: ο κάτω παίκτης κινείται δεξιόστροφα (ρύθμιση "
+"*Φορά παιχνιδιού*)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-DROITE"
 msgstr "CTRL-ΔΕΞΙΆ"
 
 #: ../../source/raccourcis.rst:1
-msgid "Orientation du board à droite."
-msgstr "Προσανατολισμός του ταμπλό προς τα δεξιά."
+msgid ""
+"Plateaux de sortie à droite : le joueur du bas avance dans le sens "
+"antihoraire (par défaut)."
+msgstr ""
+"Θήκες μαζέματος δεξιά: ο κάτω παίκτης κινείται αριστερόστροφα "
+"(προεπιλογή)."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-HAUT"
@@ -3383,3 +3391,9 @@ msgstr "Κλείσιμο της βοήθειας."
 #~ " ή της παύσης. Πειραματικό, επιλέγεται "
 #~ "στις ρυθμίσεις (:ref:`λεπτομέρειες "
 #~ "<transcription_vision>`)."
+
+#~ msgid "Orientation du board à gauche."
+#~ msgstr "Προσανατολισμός του ταμπλό προς τα αριστερά."
+
+#~ msgid "Orientation du board à droite."
+#~ msgstr "Προσανατολισμός του ταμπλό προς τα δεξιά."
