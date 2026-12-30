@@ -18,7 +18,7 @@ import (
 // only what it wrote, and purging one tenant leaves the other's labels.
 func TestActionLabelIsTenantScoped(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)

@@ -22,7 +22,7 @@ import (
 // or not: each tenant finds the same positions both ways, and only its own.
 func TestMatchRestReadUnderRLS(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	admin, err := pg.Open(ctx, dsn, &storage.Options{EnableRLS: true})
 	if err != nil {
 		t.Fatalf("Open: %v", err)

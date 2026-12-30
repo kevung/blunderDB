@@ -21,8 +21,7 @@ import (
 // (position Zobrist, filter name) does not collide across tenants.
 func TestTenantIsolation(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
-	resetPublicSchema(t, dsn)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -99,8 +98,7 @@ func TestTenantIsolation(t *testing.T) {
 // tenant are not visible (List, Get) from another tenant.
 func TestCollectionTenantIsolation(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
-	resetPublicSchema(t, dsn)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -135,8 +133,7 @@ func TestCollectionTenantIsolation(t *testing.T) {
 // under one tenant is not readable from another tenant.
 func TestAnalysisTenantIsolation(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
-	resetPublicSchema(t, dsn)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -179,8 +176,7 @@ func TestAnalysisTenantIsolation(t *testing.T) {
 // and PurgeTenant returns ErrInvalidTenant and deletes nothing.
 func TestTenantIsolationNamedScope(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
-	resetPublicSchema(t, dsn)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -208,10 +204,8 @@ func TestTenantIsolationNamedScope(t *testing.T) {
 // — tenant a writes a row, tenant b must see none of it — against a real
 // PostgreSQL database; see storagetest/tenant_isolation.go.
 func TestTenantIsolation_AllFamilies(t *testing.T) {
-	dsn := startPostgres(t)
 	storagetest.RunTenantIsolationTests(t, func() storage.Storage {
-		resetPublicSchema(t, dsn)
-		s, err := pg.Open(context.Background(), dsn, nil)
+		s, err := pg.Open(context.Background(), casePostgres(t), nil)
 		if err != nil {
 			t.Fatalf("Open: %v", err)
 		}
@@ -226,8 +220,7 @@ func TestTenantIsolation_AllFamilies(t *testing.T) {
 // such keys.
 func TestCompositeForeignKeyRejectsCrossTenant(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
-	resetPublicSchema(t, dsn)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -271,10 +264,8 @@ func TestCompositeForeignKeyRejectsCrossTenant(t *testing.T) {
 // multi-tenant database: tenants 201 and 202 are read, 203 holds rows of its
 // own and is left out of the set.
 func TestReadAcross_Postgres(t *testing.T) {
-	dsn := startPostgres(t)
 	storagetest.RunReadAcrossTests(t, func() storage.Storage {
-		resetPublicSchema(t, dsn)
-		s, err := pg.Open(context.Background(), dsn, nil)
+		s, err := pg.Open(context.Background(), casePostgres(t), nil)
 		if err != nil {
 			t.Fatalf("Open: %v", err)
 		}

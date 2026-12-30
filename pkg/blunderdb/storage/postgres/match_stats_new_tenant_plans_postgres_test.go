@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kevung/blunderdb/internal/pgtest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/ingest"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
@@ -34,9 +35,12 @@ type executedNode struct {
 // statements s sends.
 func rlsLibrary(t *testing.T) (ctx context.Context, admin *pgxpool.Pool, pool *pgxpool.Pool, s *Storage, rec *stmtRecorder) {
 	t.Helper()
-	ctx = context.Background()
-	dsn := purgeTestDB(t)
+	return rlsLibraryOn(t, NewMigratedTestDatabase(t))
+}
 
+func rlsLibraryOn(t *testing.T, dsn string) (ctx context.Context, admin *pgxpool.Pool, pool *pgxpool.Pool, s *Storage, rec *stmtRecorder) {
+	t.Helper()
+	ctx = context.Background()
 	var err error
 	admin, err = pgxpool.New(ctx, dsn)
 	if err != nil {
@@ -51,7 +55,8 @@ func rlsLibrary(t *testing.T) (ctx context.Context, admin *pgxpool.Pool, pool *p
 		t.Fatal(err)
 	}
 	for _, stmt := range []string{
-		`CREATE ROLE stats_app LOGIN PASSWORD 'app'`,
+		// The role outlives a database: another library may have created it.
+		`DO $$ BEGIN CREATE ROLE stats_app LOGIN PASSWORD 'app'; EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
 		`GRANT USAGE, CREATE ON SCHEMA public TO stats_app`,
 		`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO stats_app`,
 		`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO stats_app`,
@@ -77,33 +82,47 @@ func rlsLibrary(t *testing.T) (ctx context.Context, admin *pgxpool.Pool, pool *p
 	return ctx, admin, pool, s, rec
 }
 
-// newTenantLibrary builds a library of 39 tenants (2 to 40) with RLS applied
-// and analyzed, autovacuum off, and returns a store bound as a role the
-// policies bind, whose statements rec records; importAll(1) then makes tenant 1
-// the new tenant the statistics do not know.
+// newTenantLibrary returns a library of 39 tenants (2 to 40) with RLS applied
+// and analyzed, autovacuum off, and a store bound as a role the policies bind,
+// whose statements rec records; importAll(1) then makes tenant 1 the new
+// tenant the statistics do not know. The library is built once and copied:
+// a copy keeps its rows, statistics and storage parameters.
 func newTenantLibrary(t *testing.T) (ctx context.Context, admin *pgxpool.Pool, pool *pgxpool.Pool, s *Storage, rec *stmtRecorder, importAll func(int64), files []string) {
 	t.Helper()
-	ctx, admin, pool, s, rec = rlsLibrary(t)
-
 	files = []string{"test.xg", "HsbtMarseille_main_ronde4_LamourDeCaslouGildas_UngerKevin_7p.xg",
 		"Kev_GammonNetNormal_2026-10-06_7p.xg", "charlot1-charlot2_7p_2025-11-08-2305.xg"}
-	importAll = func(tenant int64) {
-		tctx := storage.WithTenant(ctx, tenant)
-		for _, f := range files {
-			src := ingest.Source{Path: filepath.Join("..", "..", "..", "..", "testdata", f)}
-			if _, err := (ingest.XGImporter{S: s}).Import(tctx, strconv.FormatInt(tenant, 10), src, nil); err != nil {
-				t.Fatal(err)
+	importer := func(ctx context.Context, s *Storage) func(int64) {
+		return func(tenant int64) {
+			tctx := storage.WithTenant(ctx, tenant)
+			for _, f := range files {
+				src := ingest.Source{Path: filepath.Join("..", "..", "..", "..", "testdata", f)}
+				if _, err := (ingest.XGImporter{S: s}).Import(tctx, strconv.FormatInt(tenant, 10), src, nil); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
 	}
-	importAll(2)
-	copyTenant(ctx, t, admin, 2, 3, 40)
-	for _, table := range []string{"position", "move", "analysis", "game", "match", "match_stats"} {
-		if _, err := admin.Exec(ctx, fmt.Sprintf(`ANALYZE %[1]s; ALTER TABLE %[1]s SET (autovacuum_enabled = false)`, table)); err != nil {
-			t.Fatal(err)
+	dsn := pgtest.NewDatabaseFrom(t, "blunderdb_new_tenant", func(dsn string) error {
+		ctx, admin, pool, s, _ := rlsLibraryOn(t, dsn)
+		defer admin.Close()
+		defer pool.Close()
+		importer(ctx, s)(2)
+		copyTenant(ctx, t, admin, 2, 3, 40)
+		for _, table := range []string{"position", "move", "analysis", "game", "match", "match_stats"} {
+			if _, err := admin.Exec(ctx, fmt.Sprintf(`ANALYZE %[1]s; ALTER TABLE %[1]s SET (autovacuum_enabled = false)`, table)); err != nil {
+				return err
+			}
 		}
+		return nil
+	})
+	ctx, admin, pool, s, rec = rlsLibraryOn(t, dsn)
+	// Without the statistics of the other tenants the plans are not the ones
+	// a new tenant meets.
+	var analyzed int
+	if err := admin.QueryRow(ctx, `SELECT count(*) FROM pg_stats WHERE schemaname = 'public' AND tablename = 'position'`).Scan(&analyzed); err != nil || analyzed == 0 {
+		t.Fatalf("the copied library has no statistics on position (%d columns, %v)", analyzed, err)
 	}
-	return ctx, admin, pool, s, rec, importAll, files
+	return ctx, admin, pool, s, rec, importer(ctx, s), files
 }
 
 // The first import of a tenant into a library whose statistics predate it, as

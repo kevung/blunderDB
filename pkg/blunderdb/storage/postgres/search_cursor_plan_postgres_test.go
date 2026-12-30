@@ -23,7 +23,7 @@ import (
 // rereads every page before it, which is what the cursor exists to avoid.
 func TestSearchCursorPageStartsAtItsAnchor(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 
 	rec := &stmtRecorder{}
 	cfg, err := pgxpool.ParseConfig(dsn)
@@ -125,7 +125,7 @@ func TestSearchCursorPageStartsAtItsAnchor(t *testing.T) {
 // candidate of the tenant (1.5 s on 8 M positions) before keeping 5001 of them.
 func TestMoveErrorProbeStopsInEachBranch(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 	rec := &stmtRecorder{}
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {

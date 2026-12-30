@@ -18,7 +18,7 @@ import (
 // study decks are never listed against another's position.
 func TestListFieldsUnderRLS(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	admin, err := pg.Open(ctx, dsn, &storage.Options{EnableRLS: true})
 	if err != nil {
 		t.Fatalf("Open: %v", err)

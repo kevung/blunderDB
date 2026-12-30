@@ -17,7 +17,7 @@ import (
 // A start must not queue behind a long query: every later request would queue behind it.
 func TestApplyRLSNeverWaitsOnAPolicedTable(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)

@@ -6,9 +6,7 @@
 //
 //	go test -tags postgres ./pkg/blunderdb/storage/postgres/... -run TestPurgeTenant -v
 //
-// This file is `package postgres` (white-box: purgeSeedRows needs s.pool), so
-// postgres_test.go's helpers are unreachable and purgeTestDB/purgeResetSchema
-// are local equivalents.
+// This file is `package postgres` (white-box: purgeSeedRows needs s.pool).
 package postgres
 
 import (
@@ -19,49 +17,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/testcontainers/testcontainers-go"
-	tcpg "github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 )
-
-// purgeTestDB boots a throwaway PostgreSQL 16 container and returns its DSN.
-// The test is skipped (not failed) when Docker is unavailable.
-func purgeTestDB(t *testing.T) string {
-	t.Helper()
-	ctx := context.Background()
-	container, err := tcpg.Run(ctx, "postgres:16-alpine",
-		tcpg.WithDatabase("blunderdb"),
-		tcpg.WithUsername("test"),
-		tcpg.WithPassword("test"),
-		tcpg.BasicWaitStrategies(),
-	)
-	if err != nil {
-		t.Skipf("postgres container unavailable (Docker required): %v", err)
-	}
-	t.Cleanup(func() { _ = testcontainers.TerminateContainer(container) })
-
-	dsn, err := container.ConnectionString(ctx, "sslmode=disable")
-	if err != nil {
-		t.Fatalf("connection string: %v", err)
-	}
-	return dsn
-}
-
-// purgeResetSchema drops every object in the public schema, giving the next
-// Open a fresh database to bootstrap.
-func purgeResetSchema(t *testing.T, dsn string) {
-	t.Helper()
-	ctx := context.Background()
-	conn, err := pgx.Connect(ctx, dsn)
-	if err != nil {
-		t.Fatalf("reset connect: %v", err)
-	}
-	defer conn.Close(ctx)
-	if _, err := conn.Exec(ctx, `DROP SCHEMA public CASCADE; CREATE SCHEMA public`); err != nil {
-		t.Fatalf("reset schema: %v", err)
-	}
-}
 
 // purgeSeedRows inserts exactly one row per tenant-scoped table for tenantID,
 // respecting every FK constraint — parents before children, the mirror image
@@ -198,8 +156,7 @@ func purgeTenantTables(t *testing.T, pool *pgxpool.Pool) []string {
 // a second time (idempotency: no error, zero rows affected either time).
 func TestPurgeTenant(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
-	purgeResetSchema(t, dsn)
+	dsn := NewMigratedTestDatabase(t)
 	s, err := Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -321,8 +278,7 @@ func TestPurgeTenant(t *testing.T) {
 // provisioned) succeeds without error.
 func TestPurgeTenantEmpty(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
-	purgeResetSchema(t, dsn)
+	dsn := NewMigratedTestDatabase(t)
 	s, err := Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -345,8 +301,7 @@ func TestPurgeTenantEmpty(t *testing.T) {
 //     RLS, whatever its migration installed where RLS already existed.
 func TestTenantTablesSchemaGuards(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
-	purgeResetSchema(t, dsn)
+	dsn := NewMigratedTestDatabase(t)
 	s, err := Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)

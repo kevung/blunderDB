@@ -23,7 +23,7 @@ import (
 // that pass (20 s cut-off on 15.6 M positions).
 func TestRareBlotSearchReadsItsPartialIndex(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 
 	rec := &stmtRecorder{}
 	cfg, err := pgxpool.ParseConfig(dsn)
