@@ -62,7 +62,7 @@ Faits établis sur les fichiers (lecture des `train_params` des points de contr�
 
 L'amont suit la numérotation de gnubg (`README.md`, Attribution) : **0-ply = le réseau seul sur
 chaque coup candidat ; 1-ply = chaque candidat est développé sur les 21 jets, chaque jet
-répondu par le meilleur coup adverse à 0-ply** (`c_api/puretd.c:731` `value1k`, `:956`
+répondu par le meilleur coup adverse à 0-ply** (`c_api/puretd.c:731` `value1k`, `:953`
 `select1`). Grebe compte de même (`grebe/doc.go` : « 0 is the bare network »).
 
 | amont / gnubg / Grebe | XG | Grebe |
