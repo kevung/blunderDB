@@ -99,3 +99,8 @@ Non retenu : le coût quadratique de Replay signalé par l'ouvrier n'est pas une
 (depuis bbcac79f0, septembre ; l'interface tient un Replayer incrémental).
 Si transcript reste > 300 s sous couverture : sortir -coverpkg de rest-transcript, ou
 TestLegalMatchHasNoInconsistency à 2 matchs (perd la partie de Crawford) — à arbitrer.
+
+Validation de l'utilisateur (2026-12-31) : les quatre suppressions B sont acceptées. Les
+branches complètes (A+B) passent vet et golangci-lint. Fusion des branches complètes dans main
+quand la CI de leur branche A est verte ; prévenir la session « État d'avancement » avant,
+et lui signaler test/accel-transcription dans main dès que c'est fait (sa file en dépend).
