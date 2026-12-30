@@ -88,6 +88,7 @@ func TestRankCandidatesPassesPlyToTheRanker(t *testing.T) {
 // over random games: every play once, none besides, all with an evaluation. A play
 // missing would be offered without a rank, and the one played may be it.
 func TestRankPlaysRanksTheLegalPlays(t *testing.T) {
+	t.Parallel()
 	stakes := []struct {
 		score [2]int
 		cube  domain.Cube
