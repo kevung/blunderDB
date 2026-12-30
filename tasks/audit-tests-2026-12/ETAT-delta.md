@@ -68,3 +68,12 @@ macos 18, rest-transcript 15 (pics > 20 : rouge).
 - test/accel-postgres : storage/postgres.
 - test/accel-rest : arkqr, syncremote, mcp, direction/service, printsheet, capture.
 A se fusionne si la suite est verte ; B attend la validation de l'utilisateur.
+
+## Décisions de l'utilisateur (2026-12-31)
+
+- Porte d'intégration contre XG (ADR-0014) : reconstruite, paramétrée par le moteur (Grebe
+  maintenant, PureTD 5L de #1151 ensuite), hors CI comme avant ; ADR amendée, pas caduque ;
+  premier passage de Grebe = base, échecs consignés, jamais de seuil assoupli. À lancer APRÈS
+  les trois zones (ouvrier Opus).
+- `neural.Encode` et ses 5 tests gardés : référence de kernel_identity_test.go et du fuzz du
+  réseau ; un commentaire dit pourquoi il reste (même passe que la porte).
