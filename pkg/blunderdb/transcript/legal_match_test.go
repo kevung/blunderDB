@@ -2,6 +2,7 @@ package transcript
 
 import (
 	"math/rand"
+	"sync"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -11,7 +12,29 @@ import (
 // opening rolls in player order, plays picked or entered by their steps, dances,
 // doubles answered both ways in and out of the Crawford game. Nothing it records
 // breaks a rule, so a Replay must find no Inconsistency in it.
+//
+// Typing a match replays the whole document at every gesture, the longest part of
+// the tests that need one, so each match is typed once per run and shared: callers
+// read its Doc and clone what they change.
 func playLegalMatch(t *testing.T, seed int64, length int) *Editor {
+	t.Helper()
+	legalMatchesMu.Lock()
+	defer legalMatchesMu.Unlock()
+	key := [2]int64{seed, int64(length)}
+	if ed, ok := legalMatches[key]; ok {
+		return ed
+	}
+	ed := typeLegalMatch(t, seed, length)
+	legalMatches[key] = ed
+	return ed
+}
+
+var (
+	legalMatchesMu sync.Mutex
+	legalMatches   = map[[2]int64]*Editor{}
+)
+
+func typeLegalMatch(t *testing.T, seed int64, length int) *Editor {
 	t.Helper()
 	rng := rand.New(rand.NewSource(seed))
 	ed := NewEditor(New(length))
@@ -71,6 +94,17 @@ func playLegalMatch(t *testing.T, seed int64, length int) *Editor {
 	return ed
 }
 
+// borneOffMatch is the first one-point legal match won by its last checker borne off.
+func borneOffMatch(t *testing.T) Document {
+	t.Helper()
+	for seed := int64(1); ; seed++ {
+		doc := playLegalMatch(t, seed, 1).Doc
+		if doc.Actions[len(doc.Actions)-1].Kind == KindChecker {
+			return doc.clone()
+		}
+	}
+}
+
 func requireConsistent(t *testing.T, seed int64, what string, ann Annotated) {
 	t.Helper()
 	for i, info := range ann.Actions {
@@ -83,14 +117,20 @@ func requireConsistent(t *testing.T, seed int64, what string, ann Annotated) {
 }
 
 // TestLegalMatchHasNoInconsistency: a rule that marks a legal match is a false
-// alarm. Each match replays the whole document at every die (quadratic), so a few
-// seeds run here and FuzzTranscriptGestures explores the rest.
+// alarm. Each match replays the whole document at every die (quadratic), so three
+// short ones run here, the matches the other tests share, and
+// FuzzTranscriptGestures explores the rest. Between them: a game won by the last
+// checker borne off, games passed, doubles taken and redoubled, a Crawford game,
+// dances.
 func TestLegalMatchHasNoInconsistency(t *testing.T) {
 	if testing.Short() {
 		t.Skip("plays whole matches through the gestures")
 	}
-	for seed := int64(1); seed <= 4; seed++ {
-		length := []int{3, 5}[seed%2]
+	for _, m := range []struct {
+		seed   int64
+		length int
+	}{{2, 1}, {7, 3}, {8, 2}} {
+		seed, length := m.seed, m.length
 		ed := playLegalMatch(t, seed, length)
 		requireConsistent(t, seed, "typed", ed.Replay(0))
 		requireConsistent(t, seed, "replayed in full", Replay(ed.Doc, 0))
