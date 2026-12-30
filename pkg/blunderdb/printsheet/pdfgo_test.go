@@ -242,14 +242,19 @@ func TestPDFGoNothingOffPage(t *testing.T) {
 }
 
 // TestPDFGoArchiveRoundTrip: the codes the pure Go PDF draws read back
-// through the import of a scanned archive — the PDF rasterised at 300 dpi,
-// each page a PNG — into a library that did not hold the matches.
+// through the import of a scanned archive — the PDF rasterised at 200 dpi,
+// a scanner's lowest setting and the hardest to read, each page a PNG —
+// into a library that did not hold the matches.
 func TestPDFGoArchiveRoundTrip(t *testing.T) {
 	if _, err := exec.LookPath("pdftoppm"); err != nil {
 		t.Skip("pdftoppm not installed")
 	}
-	files := []string{"test.xg", "match_with_comment.xg", "charlot1-charlot2_7p_2025-11-08-2305.xg"}
-	src, ids := openDB(t, files...)
+	files := realFiles
+	src, all := realMatches(t)
+	var ids []int64
+	for _, f := range files {
+		ids = append(ids, all[f])
+	}
 	scan := func(t *testing.T, pdf []byte, dpi string) []string {
 		dir := t.TempDir()
 		in := filepath.Join(dir, "sheet.pdf")
@@ -289,7 +294,7 @@ func TestPDFGoArchiveRoundTrip(t *testing.T) {
 			t.Fatal(err)
 		}
 		dst, _ := openDB(t)
-		imp, err := dst.ImportPaperArchive(scan(t, pdf, "300"))
+		imp, err := dst.ImportPaperArchive(scan(t, pdf, "200"))
 		if err != nil || len(imp.Imported) != 1 || len(imp.Missing) != 0 {
 			t.Fatalf("scan import: %+v (%v)", imp, err)
 		}
@@ -301,7 +306,7 @@ func TestPDFGoArchiveRoundTrip(t *testing.T) {
 			t.Fatal(err)
 		}
 		dst, _ := openDB(t)
-		imp, err := dst.ImportPaperArchive(scan(t, pdf, "300"))
+		imp, err := dst.ImportPaperArchive(scan(t, pdf, "200"))
 		if err != nil || imp.Positions+imp.KnownPositions != 330 || len(imp.Missing) != 0 {
 			t.Fatalf("scan import: %+v (%v)", imp, err)
 		}
