@@ -27,28 +27,60 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/mcp"
 )
 
-// demoServer opens a private copy of the demo database (fictional players,
-// three analysed matches, collections, a study deck) behind the /v1 engine.
-func demoServer(t *testing.T, o internalserver.Options) *internalserver.Server {
-	t.Helper()
+// demoLibrary is the demo database brought to the current schema, built once:
+// the migration runs the SQLite engine, which the race detector slows tenfold,
+// and its result is the same file for every test.
+var demoLibrary = sync.OnceValues(func() ([]byte, error) {
 	src, err := os.Open(filepath.Join("..", "..", "..", "testdata", "library.db.gz"))
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
 	defer src.Close()
 	zr, err := gzip.NewReader(src)
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
-	path := filepath.Join(t.TempDir(), "demo.db")
+	dir, err := os.MkdirTemp("", "mcp-demo")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "demo.db")
 	dst, err := os.Create(path)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := io.Copy(dst, zr); err != nil {
+		return nil, err
+	}
+	dst.Close()
+	ctx := context.Background()
+	st, err := internalserver.OpenStorage(ctx, "sqlite", path, false)
+	if err != nil {
+		return nil, err
+	}
+	if err := st.Migrate(ctx); err != nil {
+		st.Close()
+		return nil, err
+	}
+	if err := st.Close(); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(path)
+})
+
+// demoServer opens a private copy of the demo database (fictional players,
+// three analysed matches, collections, a study deck) behind the /v1 engine.
+func demoServer(t *testing.T, o internalserver.Options) *internalserver.Server {
+	t.Helper()
+	img, err := demoLibrary()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := io.Copy(dst, zr); err != nil {
+	path := filepath.Join(t.TempDir(), "demo.db")
+	if err := os.WriteFile(path, img, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	dst.Close()
 
 	ctx := context.Background()
 	st, err := internalserver.OpenStorage(ctx, "sqlite", path, false)
