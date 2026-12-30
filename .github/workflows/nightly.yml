@@ -598,9 +598,10 @@ jobs:
 
           /tmp/blunderdb create --db "$work/nb.db"
           /tmp/blunderdb import --db "$work/nb.db" --type match --file testdata/test.mat
-          # 0-ply: the notebook needs analyses to exist, not to be deep, and a
-          # 2-ply sweep of 341 positions is minutes this job should not spend.
-          /tmp/blunderdb analyze --db "$work/nb.db" --ply 0
+          # 1-ply, Grebe's shallowest level: the notebook needs analyses to
+          # exist, not to be deep, and a 2-ply sweep of 341 positions is
+          # minutes this job should not spend.
+          /tmp/blunderdb analyze --db "$work/nb.db" --ply 1
           for kind in positions moves analyses; do
             /tmp/blunderdb list --db "$work/nb.db" --type "$kind" --format csv > "$work/$kind.csv"
           done

@@ -1,0 +1,70 @@
+# Audit du delta de tests (23-27 décembre) : état de reprise
+
+Branche `test/nettoyage-delta`, worktree `../blunderDB-tests-delta`.
+Demande (2026-12-30) : vérifier les régressions des 172 commits co-signés Opus 5.6
+(6f9fbd3c4..1c75a7cda), puis nettoyer les tests pour un socle optimal.
+
+## Constats
+
+- CI build rouge sur main (1c75a7cda) : shard `rest-transcript` au délai de 20 min
+  (`-race`, couverture atomique). Durées CI des paquets : transcript 658 s → 835 s → délai,
+  transcription 310 s → 883 s → délai, du 21 au 27 décembre.
+- Nightly `notebook` rouge depuis le 25 : `analyze --ply 0` refusé par Grebe (1-ply et 2-ply
+  seulement, changement voulu et documenté). Corrigé ici : `--ply 1`, à vérifier en local.
+  `rolls` et `scoremap` acceptent toujours `--ply 0` (vérifié sur le binaire).
+- Local, `go test ./...` : tout vert sauf `document/structure` au délai par défaut de 10 min
+  sous charge (sur la CI, 400-660 s dans son shard, non touché par le delta).
+- vitest : 6 203 verts, 1 échec `MatchPanel.budget` (délai de 5 s sous charge, à relancer seul).
+  lint et prettier verts.
+
+## En cours
+
+- Mesure test par test, `-race`, HEAD contre 6f9fbd3c4 : scratchpad `new.json` et `old.json`.
+- Audit en lecture seule du delta hors transcript/transcription :
+  `audit-delta-2026-12-30.md` (à venir).
+
+## Objectif précisé (utilisateur, 2026-12-30)
+
+Socle réduit au strict minimum, chaque test répond à une question ou à un problème précis, et
+la CI s'en trouve accélérée. Classer par coût en temps, pas seulement par lignes.
+
+## Plan
+
+1. Mesure globale par test : `go test -json ./...` et vitest par fichier. Durées CI par shard.
+2. Une zone par ouvrier Opus, en commençant par les plus lentes (transcript/transcription,
+   database, direction/service, document, cli, rollout, arkqr, grebe, storage/sqlite,
+   document/structure). Pour chaque test coûteux : la question à laquelle il répond. Le réduire
+   (fixture plus petite, graine, table) s'il garde sa question, sinon proposer de le retirer.
+3. Une branche par zone, sans fusion des suppressions dans main avant la validation de la liste.
+
+## Premiers chiffres (HEAD, sans -race, local)
+
+transcript 261 s, transcription 242 s ; 5 tests en font 280 s :
+TestAssistWithdrawKeepsTheTypedRolls 90, TestAssist_GesturesAPanelMeets 72,
+TestDoubledRollIsRepairedByDeleteAndFlip 43, TestFlipOnwardTwiceIsIdentity 40,
+TestAssist_ADoubleOfTheUserWaitsForItsAnswer 34.
+
+## Règle
+
+Aucune suppression en masse sans liste validée par l'utilisateur. Accélérer un test sans
+perte de garde, ou réparer la CI, ne demande pas d'accord.
+
+## Correction de la mesure (2026-12-30)
+
+testdata/tournois/ (174 matchs) et testdata/Quiz.db ne sont pas suivis : les tests qui
+parcourent testdata mesurent localement autre chose que sur la CI (17 fichiers). Hors ces
+tests, transcript+transcription passent de 293 s à 677 s (local, -race) : nouveaux TestAssist_*
+(~250 s) et second décodage sans a priori (4e47ac008, voulu) qui double les tests existants.
+
+## Chemin critique CI (run vert 14db2d550)
+
+test-postgres (rest) 25 min (storage/postgres 1 446 s sur 1 800 de délai), test (rest) 20 min
+(arkqr 621, syncremote 410, mcp 358, direction/service 308, printsheet 270, capture 258),
+macos 18, rest-transcript 15 (pics > 20 : rouge).
+
+## Ouvriers lancés (Opus), commits A (accélération) et B (suppression) séparés
+
+- test/accel-transcription : transcript, transcription.
+- test/accel-postgres : storage/postgres.
+- test/accel-rest : arkqr, syncremote, mcp, direction/service, printsheet, capture.
+A se fusionne si la suite est verte ; B attend la validation de l'utilisateur.

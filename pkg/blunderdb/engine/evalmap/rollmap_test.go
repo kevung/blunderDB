@@ -1,6 +1,8 @@
 package evalmap
 
 import (
+	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -68,6 +70,20 @@ func TestPositionAfterPlay_RefusesAMisreadHit(t *testing.T) {
 	for _, move := range []string{"6/2 2/1", "6/5* 5/1"} {
 		if _, err := PositionAfterPlay(pos, 4, 1, move); err == nil {
 			t.Errorf("%q was accepted", move)
+		}
+	}
+}
+
+// An equity of exactly 0 is an answer, not an absence: the panel and the CLI's
+// JSON would otherwise show an even position as one never valued.
+func TestMaps_ZeroEquityIsSerialised(t *testing.T) {
+	for _, v := range []any{ScoreMapCell{}, RollMapRow{}} {
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), `"equity":0`) {
+			t.Errorf("%T: %s has no equity", v, b)
 		}
 	}
 }
