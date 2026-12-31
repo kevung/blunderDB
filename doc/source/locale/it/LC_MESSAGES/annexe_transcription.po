@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:08+0100\n"
+"POT-Creation-Date: 2026-12-31 15:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -920,20 +920,27 @@ msgstr ""
 "scritta dopo la fine di una partita è ignorata."
 
 #: ../../source/annexe_transcription.rst:310
+#, no-python-format
 msgid ""
 "**La fin de partie supposée.** Quand une nouvelle partie commence avant "
-"que la précédente soit finie, l'assistant écrit, dans cet ordre de "
-"préférence, un double du joueur au trait refusé par l'autre, puis un "
-"abandon simple de l'autre ; il garde la première fin que les règles "
-"acceptent. Ces actions sont incertaines."
+"que la précédente soit finie, Grebe lit le dernier plateau, sans videau "
+"ni score. Si le joueur au trait a moins de 40 % de chances de gagner, il "
+"abandonne. Sinon l'assistant écrit, dans cet ordre de préférence, un "
+"double du joueur au trait refusé par l'autre, puis un abandon de l'autre "
+"; il garde la première fin que les règles acceptent. Le niveau de "
+"l'abandon est gammon ou backgammon quand Grebe le donne à plus d'une "
+"chance sur deux, simple sinon. Ces actions sont incertaines."
 msgstr ""
-"**La fine di partita presunta.** Quando una nuova partita inizia prima "
-"che la precedente sia terminata, l'assistente scrive, in quest'ordine di "
+"**La fine partita presunta.** Quando una nuova partita comincia prima che"
+" la precedente sia finita, Grebe legge l'ultima posizione, senza cubo né "
+"punteggio. Se il giocatore di turno ha meno del 40 % di probabilità di "
+"vincere, abbandona. Altrimenti l'assistente scrive, in quest'ordine di "
 "preferenza, un raddoppio del giocatore di turno rifiutato dall'altro, poi"
-" un abbandono semplice dell'altro; conserva la prima fine accettata dalle"
-" regole. Queste azioni sono incerte."
+" un abbandono dell'altro; tiene la prima fine che le regole accettano. "
+"L'abbandono è gammon o backgammon quando Grebe gli dà più di una "
+"probabilità su due, semplice altrimenti. Queste azioni sono incerte."
 
-#: ../../source/annexe_transcription.rst:315
+#: ../../source/annexe_transcription.rst:317
 msgid ""
 "**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
 "les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
@@ -943,11 +950,11 @@ msgstr ""
 " azioni dell'utente restano, ordinate per segno, con l'utente prima "
 "dell'assistente nello stesso istante."
 
-#: ../../source/annexe_transcription.rst:319
+#: ../../source/annexe_transcription.rst:321
 msgid "Le coup lu pendant la saisie"
 msgstr "La mossa letta durante l'inserimento"
 
-#: ../../source/annexe_transcription.rst:321
+#: ../../source/annexe_transcription.rst:323
 msgid ""
 "Quand un jet est saisi à la main, l'image de repos d'avant le jet "
 "(choisie parmi au plus douze instants) et des images prises toutes les "
@@ -978,11 +985,11 @@ msgstr ""
 "mostra il seguito del gioco; quando due immagini di questo tipo mostrano "
 "la stessa risposta, la lettura si ferma."
 
-#: ../../source/annexe_transcription.rst:333
+#: ../../source/annexe_transcription.rst:335
 msgid "Limites"
 msgstr "Limiti"
 
-#: ../../source/annexe_transcription.rst:335
+#: ../../source/annexe_transcription.rst:337
 msgid ""
 "Les décisions de videau, les abandons et le score ne sont jamais lus à "
 "l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
@@ -992,7 +999,7 @@ msgstr ""
 "dall'immagine; vengono scritti soltanto il raddoppio rifiutato o "
 "l'abbandono della fine di partita presunta, sempre come incerti."
 
-#: ../../source/annexe_transcription.rst:337
+#: ../../source/annexe_transcription.rst:339
 msgid ""
 "L'a priori suppose un score de 9-9 et un videau centré ; sa température "
 "et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
@@ -1001,19 +1008,19 @@ msgstr ""
 "temperatura e la miscela sono state regolate sulle equity di gammonNet, "
 "non di Grebe."
 
-#: ../../source/annexe_transcription.rst:339
+#: ../../source/annexe_transcription.rst:341
 msgid "Un seul jet manqué est envisagé entre deux événements."
 msgstr "Si considera un solo lancio mancato tra due eventi."
 
-#: ../../source/annexe_transcription.rst:340
+#: ../../source/annexe_transcription.rst:342
 msgid "Une flèche porte au plus 15 pions lus, une barre 4."
 msgstr "Una punta porta al massimo 15 pedine lette, una barra 4."
 
-#: ../../source/annexe_transcription.rst:343
+#: ../../source/annexe_transcription.rst:345
 msgid "Format de la trace"
 msgstr "Formato della traccia"
 
-#: ../../source/annexe_transcription.rst:345
+#: ../../source/annexe_transcription.rst:347
 msgid ""
 "La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
 "ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "

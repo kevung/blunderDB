@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"iter"
 	"slices"
+	"sync"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+	"github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
@@ -131,7 +133,7 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	}
 	// The Propositions from the slot on are replaced whatever is found.
 	doc.Actions = transcript.MergeProposed(doc.Actions, r.At, nil)
-	p := &proposer{doc: doc, at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart}
+	p := &proposer{doc: doc, at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart, chances: gameChances}
 	from, until, ok := p.bounds()
 	if !ok {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrNoRepere)
@@ -210,6 +212,8 @@ type proposer struct {
 	// it is known which of them is his.
 	guesses []assist.Play
 	noPrior bool
+	// chances are a side's chances on a board, gameChances unless a test says otherwise.
+	chances func(pos domain.Position, side int) (grebe.Probs, bool)
 }
 
 // end yields the last batch.
@@ -521,14 +525,12 @@ func (p *proposer) replay(e int) transcript.Annotated {
 }
 
 // closeGame ends the game the video leaves unfinished when the board is set up
-// again before event e: the side to play doubled and the other passed, the usual
-// way; the other resigned where the rules forbid that double. Nobody saw it.
+// again before event e. Nobody saw how: the side Grebe sees ahead is taken for the
+// winner, the endings of gameEndings tried in turn.
 func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) transcript.Annotated {
 	side := ann.Next.Side
-	endings := [][]transcript.Action{
-		{{Side: side, Kind: transcript.KindDouble}, {Side: 1 - side, Kind: transcript.KindPass}},
-		{{Side: 1 - side, Kind: transcript.KindResign, Level: 1}},
-	}
+	c, ok := p.chances(ann.Next.Position, side)
+	endings := gameEndings(side, c, ok)
 	if ann.Next.Expects == transcript.KindTake {
 		endings = [][]transcript.Action{{{Side: side, Kind: transcript.KindPass}}}
 	}
@@ -555,4 +557,80 @@ func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) tr
 		}
 	}
 	return ann
+}
+
+// gameEndings are the ways a game left unfinished with side to play may have
+// ended, the likeliest first, given side's chances c (ok false: unknown).
+//
+// A player doubles before rolling, never after, and only while ahead: the side to
+// play that is clearly behind resigned, whether it had rolled or not. Otherwise it
+// doubled and the other passed, the usual way, or the other resigned where the rules
+// forbid the double. Near even, the usual way is kept: a game is seldom given up
+// there, and a new game the decoder saw by mistake is closed as before. The level is
+// the likeliest result of the game played out.
+func gameEndings(side int, c grebe.Probs, ok bool) [][]transcript.Action {
+	if ok && c[chanceWin] < behind {
+		return [][]transcript.Action{{{Side: side, Kind: transcript.KindResign, Level: resignLevel(c[chanceLoseGammon], c[chanceLoseBackgammon])}}}
+	}
+	level := 1
+	if ok {
+		level = resignLevel(c[chanceWinGammon], c[chanceWinBackgammon])
+	}
+	return [][]transcript.Action{
+		{{Side: side, Kind: transcript.KindDouble}, {Side: 1 - side, Kind: transcript.KindPass}},
+		{{Side: 1 - side, Kind: transcript.KindResign, Level: level}},
+	}
+}
+
+// behind is the chance to win under which the side to play is taken for the loser.
+const behind = 0.4
+
+// The places of grebe.Probs.
+const (
+	chanceWin = iota
+	chanceWinGammon
+	chanceWinBackgammon
+	chanceLoseGammon
+	chanceLoseBackgammon
+)
+
+func resignLevel(gammon, backgammon float32) int {
+	switch {
+	case backgammon >= 0.5:
+		return 3
+	case gammon >= 0.5:
+		return 2
+	}
+	return 1
+}
+
+// endEvaluators serve gameChances to the decodings of the process.
+var endEvaluators = sync.Pool{New: func() any {
+	e, err := grebe.NewEvaluator()
+	if err != nil {
+		return err
+	}
+	return e
+}}
+
+// gameChances are side's chances on pos at Grebe's instant tier, cube and score
+// aside: who is ahead, and by how much, is all closeGame asks.
+func gameChances(pos domain.Position, side int) (grebe.Probs, bool) {
+	e, ok := endEvaluators.Get().(*grebe.Evaluator)
+	if !ok {
+		return grebe.Probs{}, false
+	}
+	defer endEvaluators.Put(e)
+	pos.PlayerOnRoll = side
+	pos.Score = [2]int{-1, -1}
+	pos.Cube = domain.Cube{Owner: domain.None}
+	at, err := grebe.FromDomain(&pos)
+	if err != nil {
+		return grebe.Probs{}, false
+	}
+	w, err := e.Worth(&at, 0)
+	if err != nil {
+		return grebe.Probs{}, false
+	}
+	return w.Probs, true
 }

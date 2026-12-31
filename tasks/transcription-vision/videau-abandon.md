@@ -75,3 +75,59 @@ fins où la règle propose quelque chose :
 Le seul écart (R4 P3, 38 % au trait, qui double et voit passer) est une erreur du décodage avant la fin. Le niveau lu
 dans les chances de gammon (≥ 50 %) est juste sur les 7 abandons (tous 1) et sur la fin aux dés de R2 P1 (gammon,
 chance de gammon 1,00).
+
+## Correctif de la règle
+
+`closeGame` (`transcription/assist.go`) demande à Grebe, à 0 coup, sans videau ni score, les chances du camp au
+trait sur le dernier plateau (`gameEndings`) :
+
+- moins de 40 % de gain : **le camp au trait abandonne**, jamais de double ; c'est le seul cas où un joueur à qui
+  revient le jet perd la partie, qu'il ait lancé ou non ;
+- sinon : double du camp au trait et passe, ou, si les règles l'interdisent (Crawford, videau à l'autre), abandon de
+  l'autre, comme avant ;
+- niveau : gammon ou backgammon du gagnant à 50 % ou plus, simple sinon ; toujours incertain (`gameEnd`) ;
+- sans réponse du moteur (plateau illisible), la règle d'avant.
+
+Le seuil de 40 % (et non 50 %) garde la règle d'avant près de l'égalité : on n'abandonne pas une partie à 45 %, et
+les parties fantômes, décodées sur l'ouverture refaite, sont toutes entre 46 et 55 %. Il a été **choisi après avoir
+vu la mesure** : sur les 36 fins, 0,40 donne 35 justes (R4 P3, à 38 %, devient faux ; R1 P5 et N291 P4, à 36 %,
+deviennent justes), comme 0,50. Un seuil entre 0,36 et 0,38 en donnerait 36 : c'est du sur-mesure, écarté.
+
+Tests : `TestCloseGame_EndsAsTheBoardSays` (en avance, à égalité, en retard simple, gammon, backgammon ; videau à
+l'autre en avance et en retard ; Crawford en avance et en retard ; abandon gammon qui finit le match à 5-5 en 7),
+`TestGameEndings_WithoutChances`, `TestGameChances_ReadTheBoardForEitherSide` (Grebe réel, les deux camps).
+
+**Porte de fidélité.** Le décodeur ne lit rien du brouillon une fois lancé (l'ancre ne porte que plateau et camp,
+l'a priori suppose 9-9 et un videau centré) : les coups de pions, leur doute et donc faux, sûrs et sûrs faux des
+huit matchs sont inchangés par construction. Les seules propositions qui changent sont les fins de partie, toutes
+incertaines. Sur les huit, le gagnant proposé passe de 24 à 35 justes sur 36.
+
+## Ce qui reste hors de portée de la règle
+
+- **Le jet de l'abandon** : le décodeur le joue (N299 P3, coup inventé, puis une partie fantôme) ou en fait
+  l'ouverture de la partie suivante (N291 P6). La règle ne sait pas qu'un jet a précédé : c'est au décodeur de
+  le signaler (un jet vu sur l'ancien plateau, sans coup). La mesure ne permet pas de le distinguer des jets
+  d'ouverture refaits (10 passes sur 24 en montrent un aussi).
+- **Le score** : 27 parties sur 49 ont un videau à 2 ou plus, jamais vu ; le score de toutes ces parties reste faux,
+  et la passe d'un redouble vaut 1 au lieu de 2 (7 cas).
+- **La dernière partie** : la vidéo s'arrête, le match reste ouvert (8 matchs sur 8 ; 4 finissent par un abandon,
+  dont trois de gammon ou backgammon).
+- **Les parties fantômes** (13) : closes comme avant, chacune par un double et une passe.
+
+## Questions pour l'utilisateur
+
+1. Après un jet, qui abandonne ? Les 11 abandons mesurés sont tous du camp au trait (celui qui lance). La règle ne
+   propose jamais l'abandon de l'autre (qui verrait un jet décisif de l'adversaire) quand le lanceur est devant :
+   elle propose alors double et passe, impossible après un jet. Faut-il proposer, devant, l'abandon de l'autre en
+   premier ?
+2. Le seuil de 40 % convient-il, ou préférez-vous 50 % (même résultat sur les huit matchs) ?
+3. Fermer le match en fin de vidéo (dernière partie non finie) par la même règle ?
+
+## Avis sur la lecture de la place du videau (c)
+
+C'est le plus gros gisement restant : 31 doubles acceptés, 27 parties sur 49 au score faux, contre 7 abandons dont
+le gagnant est désormais juste. Lire le videau au repos (centre, côté d'un joueur, valeur) donnerait la valeur et le
+propriétaire, donc le score de chaque partie et la bonne fin (redouble refusé, abandon quand le double est
+interdit), et l'a priori pourrait cesser de supposer un videau centré. À mesurer d'abord sur les images de repos des
+huit matchs : si la place se lit à plus de 95 %, le chantier vaut d'être ouvert ; la valeur (2, 4, 8 sur la face)
+est plus difficile et moins utile, la suite des doubles la donne.

@@ -308,9 +308,11 @@ premier jet saisi après le point de départ.
 l'événement précédent. Un coup écrit après la fin d'une partie est ignoré.
 
 **La fin de partie supposée.** Quand une nouvelle partie commence avant que la précédente soit
-finie, l'assistant écrit, dans cet ordre de préférence, un double du joueur au trait refusé par
-l'autre, puis un abandon simple de l'autre ; il garde la première fin que les règles acceptent.
-Ces actions sont incertaines.
+finie, Grebe lit le dernier plateau, sans videau ni score. Si le joueur au trait a moins de 40 %
+de chances de gagner, il abandonne. Sinon l'assistant écrit, dans cet ordre de préférence, un
+double du joueur au trait refusé par l'autre, puis un abandon de l'autre ; il garde la première
+fin que les règles acceptent. Le niveau de l'abandon est gammon ou backgammon quand Grebe le donne
+à plus d'une chance sur deux, simple sinon. Ces actions sont incertaines.
 
 **La fusion.** Les propositions remplacent celles qui suivent l'ancre ; les actions de
 l'utilisateur restent, rangées par repère, l'utilisateur avant l'assistant au même instant.
