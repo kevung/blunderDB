@@ -286,3 +286,25 @@ Durées, en secondes (charge au début → à la fin) :
 
 Le décodage pèse peu : 0,6 à 3 s jusqu'au premier lot, 18 à 47 s en tout. Les premières propositions attendent la trace
 entière : dés 75 à 80 %, repos 14 à 24 %.
+
+### Étape 2 : Winograd en WebAssembly SIMD float32 (c26ca7213)
+
+Charge 10 à 18 pendant toute la série. Qualité :
+
+| Match | Coups | Faux | Incertains | Basculés | Sûrs | Sûrs faux | IC 95 % | AUC |
+|---|---|---|---|---|---|---|---|---|
+| R1 | 215 | 20 | 17 | 16 | 168 | 0 | 0,0-2,2 | 0,947 |
+| R3 | 181 | 16 | 21 | 8 | 137 | 4 | 0,8-7,3 | 0,842 |
+| N291 | 304 | 28 | 26 | 43 | 200 (201) | 1 | 0,0-2,8 | 0,871 |
+| N293 | 293 | 33 | 20 | 21 | 226 (227) | 5 | 0,7-5,1 | 0,856 |
+| N297 | 182 | 13 | 13 | 8 | 132 | 1 | 0,0-4,1 | 0,958 |
+| **Tous** | 1175 | 110 | 97 | | 863 (865) | 11 | 0,6-2,3 | 0,879 |
+
+**Porte non tenue à la lettre** : faux et sûrs faux égaux, mais deux sûrs de moins (N291 et N293, un chacun, devenus
+incertains). Écart des log-probabilités en float32 ; à décider : accepter, ou sommes en f64 (`multiply()` f64, bit à bit
+selon le prototype, moins rapide).
+
+Durées (s) : total 20 901 contre 25 093 ; lecture des dés 16 194 contre 19 636 ; rayon et fond 656 contre 1047 ; repos
+3908 contre 4251. La référence a tourné sous des charges de 5 à 60, celle-ci de 10 à 18 : l'écart n'est pas un gain
+mesuré. Il faut relancer la référence au même régime (elle doit aussi redonner ses propres résultats, contrôle de
+déterminisme).
