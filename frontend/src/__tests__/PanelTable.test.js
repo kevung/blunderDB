@@ -414,6 +414,19 @@ describe('PanelTable — double-click across a reflow', () => {
         expect(activated()).toEqual([1]);
     });
 
+    test('the first row gone from the DOM in between still takes the gesture', async () => {
+        const onActivate = vi.fn();
+        const { container, rerender } = mount({ onSelect: vi.fn(), onActivate });
+        const first = container.querySelector('tbody tr');
+        await press(must(first), 1);
+        await rerender({ rows: ROWS.slice(1) });
+        expect(must(first).isConnected).toBe(false);
+        const under = must(container.querySelector('tbody tr'));
+        await press(under, 2);
+        await fireEvent.dblClick(under, { detail: 2 });
+        expect(onActivate.mock.calls.map((c) => c[0].id)).toEqual([1]);
+    });
+
     test('the second click outside the list reaches nothing else', async () => {
         const { rows, activated } = setup();
         const pane = document.body.appendChild(document.createElement('button'));

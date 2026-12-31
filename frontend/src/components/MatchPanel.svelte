@@ -872,6 +872,7 @@
         flex-direction: column;
     }
 
+    /* No `#nnn` in <style>: colorTokens.sync.test.js reads it as a hex colour. */
     .match-list-pane.has-detail {
         flex: 1 1 0;
     }
