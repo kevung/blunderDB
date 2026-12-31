@@ -696,8 +696,41 @@
             noticeTranscription('transcription.notice.noRollToTime');
             return;
         }
-        sendGesture(roll ? { Kind: 'set_timecode', RollTickMS: now, HasRollTick: true } : { Kind: 'set_timecode', TickMS: now, HasTick: true });
+        // The follower is set aside until the engine holds the new Repère.
+        byHand(Promise.resolve(sendGesture(roll ? { Kind: 'set_timecode', RollTickMS: now, HasRollTick: true } : { Kind: 'set_timecode', TickMS: now, HasTick: true })));
+        repereHold = null;
         noticeTranscription(roll ? 'transcription.notice.rollTimed' : 'transcription.notice.actionTimed', { time: fmtClock(now) });
+    }
+
+    // A decision held to be retimed: until it is stamped or let go, the playback does not take
+    // the Cursor from it, however far the user searches the video.
+    let repereHold = $state(/** @type {{ draft: any, cursor: number } | null} */ (null));
+    let repereHeld = $derived(!!repereHold && !!videoSource && repereHold.draft === draftId && repereHold.cursor === annotated?.cursor);
+
+    // The Cursor placed elsewhere, or another draft or video: the hold does not come back with it.
+    $effect(() => {
+        if (repereHold && !repereHeld) repereHold = null;
+    });
+
+    $effect(() => {
+        if (!repereHeld) return;
+        return closeOnEscape(() => (repereHold = null));
+    });
+
+    /** `c` and the pin beside the Repère: holds the decision under the Cursor, or lets it go. */
+    function toggleRepereHold() {
+        if (!videoSource) return;
+        if (repereHeld) {
+            repereHold = null;
+            return;
+        }
+        const ann = get(transcriptionStore)?.annotated;
+        const cursor = ann?.cursor ?? -1;
+        if (!ann?.actions?.[cursor]) {
+            noticeTranscription('transcription.notice.noAction');
+            return;
+        }
+        repereHold = { draft: draftId, cursor };
     }
 
     // Moves of a Repère follow one another: each reads what the one before wrote.
@@ -813,7 +846,8 @@
             const active = document.activeElement;
             const rollTyped = typedRoll(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
             const quiet = (active instanceof Element && active.matches('input, textarea, select, [contenteditable]')) || isTyping(get(transcriptionStore)?.annotated, get(transcriptionKeyStore));
-            const target = follower.step(now, get(transcriptionStore)?.annotated, quiet, rollTyped);
+            // A held decision reads as typing: the follower watches and does not move.
+            const target = follower.step(now, get(transcriptionStore)?.annotated, quiet || repereHeld, rollTyped);
             if (target === null) return;
             moving = true;
             order()
@@ -887,6 +921,10 @@
         }
         if ((event.key === 'v' || event.key === 'V') && !event.ctrlKey) {
             stampCursor(event.key === 'V' || event.shiftKey);
+            return true;
+        }
+        if (isBareLetter(event, 'c')) {
+            toggleRepereHold();
             return true;
         }
         // Read by the character typed: `.` is shifted on AZERTY.
@@ -1218,6 +1256,15 @@
             owe(requestFrom({ id, trace: null, at }, at, actions));
         }
     }
+
+    // At rest, the draft is decoded to its end with the prior of then: the other one wakes it too.
+    $effect(() => {
+        const request = $transcriptionDecodingStore;
+        const noPrior = !$transcriptionPriorStore;
+        if (!assistResting || assistPaused || !request || request.stopped || request.id !== draftId || request.decoded === undefined || request.decoded === noPrior) return;
+        wasOff = false;
+        transcriptionAssistRestStore.set(null);
+    });
 
     // What there is to decode of the video is proposed from its anchor on; the engine's prior turned
     // on or off does it over from there, the decoding under way stopped.
@@ -2869,7 +2916,7 @@
         theatreCubeStore.set(cubeRowOpen ? { canAct: canCubeAct, canAnswer: canCubeAnswer, canResign: canAnnounce || canCubeResign, resigning, onGesture: sendCube, onResign: startResign } : null);
     });
     $effect(() => {
-        theatreRepereStore.set(cursorRepere === undefined ? null : { at: cursorRepere, onShift: shiftRepere, onStamp: () => stampCursor(false) });
+        theatreRepereStore.set(cursorRepere === undefined ? null : { at: cursorRepere, held: repereHeld, onShift: shiftRepere, onStamp: () => stampCursor(false), onHold: toggleRepereHold });
     });
     onDestroy(() => {
         theatreCubeStore.set(null);
@@ -3453,7 +3500,7 @@
                             />
                         {/if}
                         {#if cursorRepere !== undefined}
-                            <RepereNudge at={cursorRepere} onShift={shiftRepere} onStamp={() => stampCursor(false)} />
+                            <RepereNudge at={cursorRepere} held={repereHeld} onShift={shiftRepere} onStamp={() => stampCursor(false)} onHold={toggleRepereHold} />
                         {/if}
                         <!-- The theatre covers the row above: the same choice, over it. -->
                         <ResignLevelModal open={resigning && $theatreStore} player={playerName(resigner)} onLevel={pickResignLevel} onCancel={abortResign} />

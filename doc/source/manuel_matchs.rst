@@ -1027,7 +1027,12 @@ l'instant courant comme instant de l'action du curseur, *MAJ-V* comme instant
 du jet. Pour une décision mal placée, le curseur sur elle, *,* et *.* reculent
 ou avancent son repère — jet et action ensemble — de 0,25 seconde, et la
 vidéo montre le nouvel instant ; sous la rangée du videau, les boutons ◀ et ▶
-font de même, et ⌖ vaut *v*. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et
+font de même, et ⌖ vaut *v*. Pour chercher le bon instant ailleurs dans la
+vidéo, *c* — ou l'épingle à côté de ⌖ — tient la décision du curseur : la
+lecture et les sauts dans la vidéo ne déplacent plus le curseur, et l'épingle
+reste enfoncée. *v*, *MAJ-V* ou ⌖ posent alors l'instant et lâchent la
+décision ; *c*, l'épingle ou *ÉCHAP* abandonnent sans rien écrire, et placer le
+curseur ailleurs aussi. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et
 *MAJ-DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et
 *CTRL-MAJ-DROITE* d'une seconde. *[* ralentit la lecture et *]* l'accélère,
 par pas de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne propose que les

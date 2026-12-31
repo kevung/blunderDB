@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:19+0100\n"
+"POT-Creation-Date: 2026-12-31 16:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1256,7 +1256,7 @@ msgstr ""
 "παραμένουν δυνατές, αλλά κάθε τροποποίηση είναι απενεργοποιημένη και η "
 "γραμμή τίτλου εμφανίζει «[μόνο για ανάγνωση]»."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1248
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1253
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Ανατρέξτε στο :ref:`raccourcis` για τις διαθέσιμες συντομεύσεις."
 
@@ -2508,12 +2508,18 @@ msgid ""
 "le curseur sur elle, *,* et *.* reculent ou avancent son repère — jet et "
 "action ensemble — de 0,25 seconde, et la vidéo montre le nouvel instant ;"
 " sous la rangée du videau, les boutons ◀ et ▶ font de même, et ⌖ vaut "
-"*v*. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et *MAJ-"
-"DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et *CTRL-MAJ-"
-"DROITE* d'une seconde. *[* ralentit la lecture et *]* l'accélère, par pas"
-" de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne propose que les "
-"vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche dans le coin de"
-" la vidéo quand elle n'est pas de 1×, et une nouvelle source repart à 1×."
+"*v*. Pour chercher le bon instant ailleurs dans la vidéo, *c* — ou "
+"l'épingle à côté de ⌖ — tient la décision du curseur : la lecture et les "
+"sauts dans la vidéo ne déplacent plus le curseur, et l'épingle reste "
+"enfoncée. *v*, *MAJ-V* ou ⌖ posent alors l'instant et lâchent la décision"
+" ; *c*, l'épingle ou *ÉCHAP* abandonnent sans rien écrire, et placer le "
+"curseur ailleurs aussi. *ESPACE* lance ou met en pause la vidéo ; *MAJ-"
+"GAUCHE* et *MAJ-DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et "
+"*CTRL-MAJ-DROITE* d'une seconde. *[* ralentit la lecture et *]* "
+"l'accélère, par pas de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne "
+"propose que les vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche"
+" dans le coin de la vidéo quand elle n'est pas de 1×, et une nouvelle "
+"source repart à 1×."
 msgstr ""
 "Με βίντεο, κάθε **νέα** κίνηση φέρει **χρονοσημάνσεις**: τη στιγμή της "
 "ζαριάς, που ορίζεται από το πρώτο πλήκτρο ζαριών, και τη στιγμή της "
@@ -2533,15 +2539,21 @@ msgstr ""
 "και *.* μετακινούν πίσω ή εμπρός τη χρονοσήμανσή της — ζαριά και κίνηση "
 "μαζί — κατά 0,25 δευτερόλεπτα, και το βίντεο δείχνει τη νέα στιγμή· κάτω "
 "από τη σειρά του κύβου, τα κουμπιά ◀ και ▶ κάνουν το ίδιο, και το ⌖ "
-"ισοδυναμεί με *v*. Το *SPACE* ξεκινά ή σταματά το βίντεο· τα "
-"*SHIFT-ΑΡΙΣΤΕΡΆ* και *SHIFT-ΔΕΞΙΆ* το μετακινούν κατά 5 δευτερόλεπτα, τα "
-"*CTRL-SHIFT-ΑΡΙΣΤΕΡΆ* και *CTRL-SHIFT-ΔΕΞΙΆ* κατά ένα δευτερόλεπτο. Το "
-"*[* επιβραδύνει την αναπαραγωγή και το *]* την επιταχύνει, με βήμα 0,25 "
-"μεταξύ 0,25× και 4×· ένα βίντεο YouTube προσφέρει μόνο τις ταχύτητες του "
-"προγράμματος αναπαραγωγής του, έως 2×. Η ταχύτητα εμφανίζεται στη γωνία "
-"του βίντεο όταν δεν είναι 1×, και μια νέα πηγή ξεκινά ξανά από 1×."
+"ισοδυναμεί με *v*. Για να αναζητηθεί η σωστή στιγμή αλλού στο βίντεο, το "
+"*c* — ή η πινέζα δίπλα στο ⌖ — κρατά την απόφαση του δρομέα: η "
+"αναπαραγωγή και τα άλματα στο βίντεο δεν μετακινούν πια τον δρομέα, και η"
+" πινέζα μένει πατημένη. Τα *v*, *SHIFT-V* ή ⌖ ορίζουν τότε τη στιγμή και "
+"αφήνουν την απόφαση· το *c*, η πινέζα ή το *ESC* εγκαταλείπουν χωρίς να "
+"γράψουν τίποτα, όπως και η τοποθέτηση του δρομέα αλλού. Το *SPACE* ξεκινά"
+" ή σταματά το βίντεο· τα *SHIFT-ΑΡΙΣΤΕΡΆ* και *SHIFT-ΔΕΞΙΆ* το μετακινούν"
+" κατά 5 δευτερόλεπτα, τα *CTRL-SHIFT-ΑΡΙΣΤΕΡΆ* και *CTRL-SHIFT-ΔΕΞΙΆ* "
+"κατά ένα δευτερόλεπτο. Το *[* επιβραδύνει την αναπαραγωγή και το *]* την "
+"επιταχύνει, με βήμα 0,25 μεταξύ 0,25× και 4×· ένα βίντεο YouTube "
+"προσφέρει μόνο τις ταχύτητες του προγράμματος αναπαραγωγής του, έως 2×. Η"
+" ταχύτητα εμφανίζεται στη γωνία του βίντεο όταν δεν είναι 1×, και μια νέα"
+" πηγή ξεκινά ξανά από 1×."
 
-#: ../../source/manuel_matchs.rst:1037
+#: ../../source/manuel_matchs.rst:1042
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2556,7 +2568,7 @@ msgstr ""
 "βίντεο ενός αρχείου όπως και στο πλαίσιο YouTube. Η γωνία διατηρείται για"
 " το πρόχειρο, μόνο σε αυτόν τον υπολογιστή· δεν γράφεται στη βάση."
 
-#: ../../source/manuel_matchs.rst:1043
+#: ../../source/manuel_matchs.rst:1048
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2588,7 +2600,7 @@ msgstr ""
 "την κίνησή της αν η ζαριά δεν έχει στιγμή· ένας παίκτης σε παύση "
 "παραμένει σε παύση."
 
-#: ../../source/manuel_matchs.rst:1056
+#: ../../source/manuel_matchs.rst:1061
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2641,7 +2653,7 @@ msgstr ""
 "της, και μετά επιστρέφει στο τέλος του transcript: εκεί τα ψηφία ανοίγουν"
 " την επόμενη ρίψη, και η ένδειξη το λέει."
 
-#: ../../source/manuel_matchs.rst:1078
+#: ../../source/manuel_matchs.rst:1083
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2666,7 +2678,7 @@ msgstr ""
 "την επιλέγει, και ό,τι πληκτρολογείται όσο το βίντεο είναι πίσω δεν έχει "
 "σημάδι."
 
-#: ../../source/manuel_matchs.rst:1088
+#: ../../source/manuel_matchs.rst:1093
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -2676,7 +2688,7 @@ msgstr ""
 "εγγράφου και βάζει το βίντεο εκεί που ήταν πριν από την επισκόπηση, "
 "ειδάλλως στο τελευταίο σημάδι."
 
-#: ../../source/manuel_matchs.rst:1093
+#: ../../source/manuel_matchs.rst:1098
 msgid ""
 "**L'assistant de transcription (expérimental).** Il lit la vidéo et "
 "propose les jets et les coups d'un match, que l'utilisateur vérifie. Il "
@@ -2703,7 +2715,7 @@ msgstr ""
 "όσα προηγούνται είναι σωστά, και συχνότερα μετά από λάθος που έμεινε στη "
 "θέση του. Τίποτα δεν φεύγει από τον υπολογιστή."
 
-#: ../../source/manuel_matchs.rst:1102
+#: ../../source/manuel_matchs.rst:1107
 msgid ""
 "L'algorithme, ses hypothèses et ses seuils sont décrits dans "
 "l':ref:`annexe_transcription`."
@@ -2711,7 +2723,7 @@ msgstr ""
 "Ο αλγόριθμος, οι παραδοχές και τα κατώφλια του περιγράφονται στο "
 ":ref:`annexe_transcription`."
 
-#: ../../source/manuel_matchs.rst:1106
+#: ../../source/manuel_matchs.rst:1111
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
 "vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
@@ -2726,15 +2738,15 @@ msgstr ""
 "καρέ. Ένα σχήμα του ταμπλό, δίπλα στον μεγεθυντικό φακό, δείχνει τη γωνία"
 " που αναμένεται."
 
-#: ../../source/manuel_matchs.rst:1111
+#: ../../source/manuel_matchs.rst:1116
 msgid "Calibration en cours : le schéma montre le coin attendu"
 msgstr "Βαθμονόμηση σε εξέλιξη: το σχήμα δείχνει τη γωνία που αναμένεται"
 
-#: ../../source/manuel_matchs.rst:1115
+#: ../../source/manuel_matchs.rst:1120
 msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
 msgstr "Έγινε κλικ στα σημεία 1 και 6, αναμένεται η γωνία του σημείου 7."
 
-#: ../../source/manuel_matchs.rst:1117
+#: ../../source/manuel_matchs.rst:1122
 msgid ""
 "Les huit premiers clics sont les coins des deux tables, dans la "
 "numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
@@ -2757,7 +2769,7 @@ msgstr ""
 "εμφανίζεται, την οποία αλλάζουν τα *CTRL-ΑΡΙΣΤΕΡΆ* και *CTRL-ΔΕΞΙΆ*· το "
 "κουμπί ⇄ αναστρέφει μόνο το σχήμα."
 
-#: ../../source/manuel_matchs.rst:1124
+#: ../../source/manuel_matchs.rst:1129
 msgid ""
 "En mode théâtre, le petit plateau tient lieu de schéma : il montre la "
 "position de départ et le coin attendu, se déplie s'il était replié et "
@@ -2769,7 +2781,7 @@ msgstr ""
 " διπλωμένο και απομακρύνεται από το ποντίκι, έπειτα επιστρέφει στην "
 "κατάσταση και στη θέση του. Το πρόχειρο δεν αλλάζει."
 
-#: ../../source/manuel_matchs.rst:1128
+#: ../../source/manuel_matchs.rst:1133
 msgid ""
 "Le neuvième clic désigne un pion du joueur 1, que la consigne nomme, "
 "n'importe lequel pourvu qu'il soit sur une flèche : le schéma met alors "
@@ -2783,7 +2795,7 @@ msgstr ""
 "ανοιχτόχρωμος ή σκούρος δίσκος το δείχνει δίπλα στο όνομα, μαζί με τα "
 "πούλια-φαντάσματα."
 
-#: ../../source/manuel_matchs.rst:1132
+#: ../../source/manuel_matchs.rst:1137
 msgid ""
 "Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
 "cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
@@ -2801,7 +2813,7 @@ msgstr ""
 "πάνω στα σημεία, δίπλα στο πλαίσιο. Το κουμπί ◌ τα εμφανίζει ξανά. Οι "
 "βαθμονομήσεις παίρνουν όνομα και διατηρούνται για αυτό το πρόχειρο."
 
-#: ../../source/manuel_matchs.rst:1138
+#: ../../source/manuel_matchs.rst:1143
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Il "
@@ -2836,7 +2848,7 @@ msgstr ""
 "Οι προτάσεις φτάνουν μόνο μετά την ανάγνωση των ζαριών και των ταμπλό· "
 "καλύπτουν τη συνέχεια του αγώνα μετά την τελευταία ενέργεια του χρήστη."
 
-#: ../../source/manuel_matchs.rst:1149
+#: ../../source/manuel_matchs.rst:1154
 msgid ""
 "⏸ met la lecture en pause et ▶ la reprend où elle s'était arrêtée ; le "
 "temps restant s'arrête pendant la pause. ⏹ éteint l'assistant. Ce qui a "
@@ -2858,7 +2870,7 @@ msgstr ""
 "διόρθωση μιας ζαριάς ή μιας κίνησης στη συνέχεια τον ενεργοποιεί ξανά για"
 " να αποκωδικοποιήσει τη συνέχεια."
 
-#: ../../source/manuel_matchs.rst:1156
+#: ../../source/manuel_matchs.rst:1161
 msgid ""
 "Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne"
 " dure, *Lecture de la vidéo interrompue* s'affiche à côté du bouton ; "
@@ -2869,7 +2881,7 @@ msgstr ""
 "του βίντεο διακόπηκε*· το *Συνέχεια* συνεχίζει από το σημείο όπου "
 "σταμάτησε η ανάγνωση."
 
-#: ../../source/manuel_matchs.rst:1159
+#: ../../source/manuel_matchs.rst:1164
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2927,7 +2939,7 @@ msgstr ""
 "καταχωρίστηκε εκτός του βίντεο: με τον δρομέα σε αυτή τη ζαριά, το "
 "*SHIFT-V* της δίνει τη χρονική της στιγμή."
 
-#: ../../source/manuel_matchs.rst:1178
+#: ../../source/manuel_matchs.rst:1183
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2946,7 +2958,7 @@ msgstr ""
 "επιλογή γραμμής είναι καταχώριση του χρήστη και υπερισχύουν πάντα. Η "
 "τελευταία κίνηση μιας παρτίδας επικυρώνεται με *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1184
+#: ../../source/manuel_matchs.rst:1189
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2963,7 +2975,7 @@ msgstr ""
 "επιλέχθηκε και την κίνηση που φάνηκε· το κλικ στον αριθμό *a priori* "
 "περιορίζει το *u* και το *SHIFT-U* σε αυτές τις κινήσεις."
 
-#: ../../source/manuel_matchs.rst:1190
+#: ../../source/manuel_matchs.rst:1195
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2991,7 +3003,7 @@ msgstr ""
 "(το τελευταίο προέρχεται από το RPM Fusion) — βλ. "
 ":ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1202
+#: ../../source/manuel_matchs.rst:1207
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -3010,7 +3022,7 @@ msgstr ""
 "Fedora) και προτείνει το άνοιγμα του βίντεο σε εξωτερική εφαρμογή "
 "αναπαραγωγής."
 
-#: ../../source/manuel_matchs.rst:1209
+#: ../../source/manuel_matchs.rst:1214
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -3024,7 +3036,7 @@ msgstr ""
 "αναπαραγωγή ή σε παύση όπως πριν. Μετά από τρεις ανεπιτυχείς "
 "επαναφορτώσεις, το πλαίσιο το επισημαίνει και προτείνει νέα προσπάθεια."
 
-#: ../../source/manuel_matchs.rst:1214
+#: ../../source/manuel_matchs.rst:1219
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -3057,7 +3069,7 @@ msgstr ""
 "πρωτότυπο ούτε τροποποιείται ούτε διαγράφεται, και ένα υγιές αντίγραφο "
 "που υπάρχει ήδη χρησιμοποιείται χωρίς νέα επισκευή."
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1230
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3067,7 +3079,7 @@ msgstr ""
 "προβληματικές μεταβάσεις με την αιτία και την εντολή που επισκευάζει το "
 "αρχείο, έτοιμη προς αντιγραφή:"
 
-#: ../../source/manuel_matchs.rst:1232
+#: ../../source/manuel_matchs.rst:1237
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3079,7 +3091,7 @@ msgstr ""
 "εγκαταλείπει μετά τις τρεις επαναφορτώσεις του σε ένα ``.webm`` ή ένα "
 "``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1236
+#: ../../source/manuel_matchs.rst:1241
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3098,7 +3110,7 @@ msgstr ""
 "έναν άλλο εγκατεστημένο αποκωδικοποιητή H.264 (για παράδειγμα "
 "``openh264dec`` ή έναν αποκωδικοποιητή υλικού):"
 
-#: ../../source/manuel_matchs.rst:1246
+#: ../../source/manuel_matchs.rst:1251
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."
@@ -3383,3 +3395,4 @@ msgstr ""
 #~ " καταχωριστεί και οι προτάσεις που "
 #~ "έχουν ήδη τοποθετηθεί μένουν στο "
 #~ "προσχέδιο."
+
