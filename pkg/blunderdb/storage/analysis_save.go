@@ -169,6 +169,7 @@ func MergeSavedAnalysis(existing *domain.PositionAnalysis, analysis domain.Posit
 	}
 
 	analysis.CreationDate = existing.CreationDate
+	engine.KeepsMixedView(existing, &analysis)
 
 	// Computed before the merged view replaces the incoming moves: each
 	// source keeps its own evaluation, whichever wins the merge.

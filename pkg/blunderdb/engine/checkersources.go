@@ -3,6 +3,7 @@ package engine
 import (
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 )
@@ -28,8 +29,11 @@ func CheckerSourcesOf(moves []domain.CheckerMove) []domain.CheckerSourceAnalysis
 	}
 	src := domain.CheckerSourceAnalysis{AnalysisEngine: moves[0].AnalysisEngine, AnalysisDepth: moves[0].AnalysisDepth}
 	for _, m := range moves[1:] {
-		if m.AnalysisEngine != src.AnalysisEngine {
+		if !sameEngine(m.AnalysisEngine, src.AnalysisEngine) {
 			return nil
+		}
+		if src.AnalysisEngine == "" {
+			src.AnalysisEngine = m.AnalysisEngine
 		}
 		if domain.AnalysisDepthRank(m.AnalysisDepth) > domain.AnalysisDepthRank(src.AnalysisDepth) {
 			src.AnalysisDepth = m.AnalysisDepth
@@ -37,6 +41,22 @@ func CheckerSourcesOf(moves []domain.CheckerMove) []domain.CheckerSourceAnalysis
 	}
 	src.Moves = moves
 	return []domain.CheckerSourceAnalysis{src}
+}
+
+// sameEngine reports whether two move labels name one engine: labels differing
+// in case or in what follows the engine's name (its version) do, and so does a
+// missing label beside XG's at any version — XG pasted without its version
+// line, or imported by an early build (IsRetired). Beside another engine's, a
+// missing label stays unknown.
+func sameEngine(a, b string) bool {
+	name := func(label string) string {
+		name, _, _ := strings.Cut(strings.TrimSpace(label), " ")
+		return strings.ToLower(name)
+	}
+	if a == "" || b == "" {
+		return a == b || name(a+b) == "xg"
+	}
+	return name(a) == name(b)
 }
 
 // CheckerSources is every source's evaluation of a's candidate moves: the

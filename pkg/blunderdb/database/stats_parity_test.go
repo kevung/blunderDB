@@ -129,11 +129,12 @@ var tolXG = parityTolerances{
 //   - unstored: a bear-off XG counts as a decision while the stored candidates
 //     cover every legal play at one equity — XG judged it on evaluations the
 //     file does not keep.
-//   - unanalysed: XG stores ErrMove = -1000 for a play it never scored and
-//     leaves it out; xgparser's light API does not expose ErrMove, so
-//     blunderDB counts and scores the play from the stored candidates.
-//     One decision too many over 89 lowers the PR by itself: XG's own
-//     equity total over blunderDB's 90 decisions is 9.17, against 9.28.
+//   - unanalysed: XG marks the play InvalidM = 2, ErrMove 0, and leaves it out
+//     of its count; xgparser's light API exposes neither field, so blunderDB
+//     counts and scores the play from the stored candidates. Leaving it out as
+//     XG does needs that flag from xgparser first. One decision too many over
+//     89 lowers the PR by itself: XG's own equity total over blunderDB's 90
+//     decisions is 9.17, against 9.28.
 //   - checkerSum: the counts and the cube agree, the checker errors summed
 //     from the stored plays exceed XG's checker total by a few millipoints.
 type xgResidual struct {

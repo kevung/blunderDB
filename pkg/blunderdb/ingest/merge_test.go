@@ -1,6 +1,7 @@
 package ingest
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -408,5 +409,40 @@ func TestErrorOfASourceWhateverTheOrder(t *testing.T) {
 		if m == nil || m.EquityError == nil || *m.EquityError != 0.065 || moves[0].Move != "8/6 6/4" {
 			t.Errorf("%s: scored in %+v, want 0.065 from 8/6 6/4", name, moves)
 		}
+	}
+}
+
+// An import onto a view merged from several engines whose sources were not kept
+// leaves its plays as they are (ADR-0124 §5): the incoming evaluation could only
+// replace one of the view's or rank among them. Its played move still counts.
+func TestImportLeavesAMixedViewAsItIs(t *testing.T) {
+	mixed := func() *domain.PositionAnalysis {
+		return &domain.PositionAnalysis{AnalysisType: "CheckerMove", AnalysisEngineVersion: "XG",
+			CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+				{Move: "8/6 6/4", Equity: 0.5, AnalysisEngine: "XG", AnalysisDepth: "3-ply"},
+				{Move: "13/11 6/4", Equity: 0.3, AnalysisEngine: "GNUbg", AnalysisDepth: "2-ply", Index: 1},
+			}}}
+	}
+	incoming := domain.PositionAnalysis{AnalysisType: "CheckerMove", AnalysisEngineVersion: "Grebe x",
+		PlayedMoves: []string{"13/11 6/4"},
+		CheckerAnalysis: &domain.CheckerAnalysis{Moves: []domain.CheckerMove{
+			{Move: "13/11 6/4", Equity: 0.6, AnalysisEngine: "Grebe x", AnalysisDepth: "4-ply"},
+			{Move: "24/22 6/4", Equity: 0.4, AnalysisEngine: "Grebe x", AnalysisDepth: "4-ply", Index: 1},
+		}}}
+	for name, merge := range map[string]func(*domain.PositionAnalysis) domain.PositionAnalysis{
+		"merge":  func(e *domain.PositionAnalysis) domain.PositionAnalysis { return mergeAnalysis(e, incoming) },
+		"deepen": func(e *domain.PositionAnalysis) domain.PositionAnalysis { return *deepenAnalysis(e, incoming) },
+	} {
+		want := mixed()
+		got := merge(mixed())
+		if !reflect.DeepEqual(got.CheckerAnalysis, want.CheckerAnalysis) || got.AllCheckerAnalyses != nil {
+			t.Errorf("%s: plays %+v beside %+v, want %+v alone", name, got.CheckerAnalysis.Moves, got.AllCheckerAnalyses, want.CheckerAnalysis.Moves)
+		}
+		if got.AnalysisEngineVersion != "XG" {
+			t.Errorf("%s: row engine %q, want XG", name, got.AnalysisEngineVersion)
+		}
+	}
+	if got := mergeAnalysis(mixed(), incoming); !reflect.DeepEqual(got.PlayedMoves, []string{"13/11 6/4"}) {
+		t.Errorf("played %v, want the incoming play", got.PlayedMoves)
 	}
 }

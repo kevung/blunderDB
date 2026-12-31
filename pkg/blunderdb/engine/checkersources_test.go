@@ -2,6 +2,7 @@ package engine
 
 import (
 	"bytes"
+	"cmp"
 	"reflect"
 	"slices"
 	"testing"
@@ -154,5 +155,39 @@ func TestBlobVersionFollowsCheckerSources(t *testing.T) {
 	blob[1] = binFormatVersion
 	if _, err := DecodeAnalysisFromStorage(blob); err == nil {
 		t.Error("a version-1 blob carrying sources was accepted")
+	}
+}
+
+// A view one engine wrote under labels that differ only in spelling — an
+// unlabelled XG move, a lower-case GNUbg, two versions of one engine — is one
+// engine's: it gives a source, and no verdict is refused on it.
+func TestCheckerSourcesOfOneEngineUnderSeveralLabels(t *testing.T) {
+	for _, c := range []struct{ labels [2]string }{
+		{[2]string{"XG", ""}},
+		{[2]string{"", "XG"}},
+		{[2]string{"", "XG v2.19"}},
+		{[2]string{"GNUbg", "gnubg"}},
+		{[2]string{GammonNetVersion, GammonNet + " v1.8.0"}},
+	} {
+		moves := []domain.CheckerMove{
+			{Move: "a", AnalysisEngine: c.labels[0], AnalysisDepth: "3-ply", Equity: 0.3},
+			{Move: "b", AnalysisEngine: c.labels[1], AnalysisDepth: "3-ply", Equity: 0.2, Index: 1},
+		}
+		srcs := CheckerSourcesOf(moves)
+		if len(srcs) != 1 {
+			t.Errorf("%q: sources = %+v, want one", c.labels, srcs)
+			continue
+		}
+		if want := cmp.Or(c.labels[0], c.labels[1]); srcs[0].AnalysisEngine != want {
+			t.Errorf("%q: source labelled %q, want %q", c.labels, srcs[0].AnalysisEngine, want)
+		}
+		if MixesEngines(&domain.PositionAnalysis{CheckerAnalysis: &domain.CheckerAnalysis{Moves: moves}}) {
+			t.Errorf("%q: counted as mixed", c.labels)
+		}
+	}
+	// An unlabelled move beside another engine's than XG's stays unknown.
+	moves := []domain.CheckerMove{{Move: "a", AnalysisEngine: "GNUbg"}, {Move: "b", Index: 1}}
+	if srcs := CheckerSourcesOf(moves); srcs != nil {
+		t.Errorf("GNUbg beside an unlabelled move: sources = %+v, want none", srcs)
 	}
 }

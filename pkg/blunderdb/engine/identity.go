@@ -257,6 +257,22 @@ func MixesEngines(a *domain.PositionAnalysis) bool {
 	return len(mergedCheckerMoves(a)) > 0 && CheckerSources(a) == nil
 }
 
+// KeepsMixedView withholds incoming's evaluation of the plays from existing
+// when existing MixesEngines, and reports whether it did: the rule of a merge
+// (a saved, pasted or imported analysis) as Supersede is a verdict's. Whatever
+// the engine, its moves could only replace an evaluation of the view, or join
+// the moves the errors are measured in (ADR-0124). The row then keeps the type
+// and engine it was stored with; the cube, the plays and the rollouts incoming
+// brings still merge.
+func KeepsMixedView(existing *domain.PositionAnalysis, incoming *domain.PositionAnalysis) bool {
+	if existing == nil || len(mergedCheckerMoves(incoming)) == 0 && incoming.AllCheckerAnalyses == nil || !MixesEngines(existing) {
+		return false
+	}
+	incoming.CheckerAnalysis, incoming.AllCheckerAnalyses = nil, nil
+	incoming.AnalysisType, incoming.AnalysisEngineVersion = existing.AnalysisType, existing.AnalysisEngineVersion
+	return true
+}
+
 // leads is the one rule that says whether a verdict of this engine is a
 // position's main source, the one its errors are measured in: before names the
 // engines the position held, the main one first, and beside those of them that
