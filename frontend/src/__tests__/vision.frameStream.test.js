@@ -108,15 +108,15 @@ describe('frame conversion', () => {
         const convert = frameConverter(4, 2);
         expect([...(await convert(frame(16, [128, 128]))).data.slice(0, 4)]).toEqual([0, 0, 0, 255]);
         expect([...(await convert(frame(235, [128, 128]))).data.slice(0, 4)]).toEqual([255, 255, 255, 255]);
-        // BT.601: B = Y + 1.772 · 255/224 · (U − 128); BT.709 would give 1.8556.
+        // BT.601 as GStreamer rounds it: B = 1.164 (Y − 16) + 2.018 (U − 128); BT.709 would give 2.112.
         const blue = await convert(frame(126, [178, 178]));
-        expect(blue.data[2]).toBe(Math.round(((126 - 16) * 255) / 219 + 1.772 * (255 / 224) * 50));
+        expect(blue.data[2]).toBe(Math.round((126 - 16) * 1.164 + 2.018 * 50));
     });
 
     it('interpolates chroma between the sample sites, as the <video> renders it', async () => {
         const image = await convert4([128, 168]);
         const blue = [0, 1, 2, 3].map((x) => image.data[x * 4 + 2]);
-        const at = (/** @type {number} */ u) => Math.round(((126 - 16) * 255) / 219 + 1.772 * (255 / 224) * (u - 128));
+        const at = (/** @type {number} */ u) => Math.round((126 - 16) * 1.164 + 2.018 * (u - 128));
         expect(blue).toEqual([at(128), at(138), at(158), at(168)]);
     });
 

@@ -7,31 +7,24 @@
  */
 
 /**
- * Coefficients (Kr, Kb) de BT.601, pour toute vidéo : le `<video>` de WebKitGTK les applique aussi à
- * une vidéo marquée BT.709, et c'est ce qu'il montre que les réseaux lisent.
+ * Les coefficients de studio BT.601 à trois décimales de `glcolorconvert` (GStreamer), pour toute
+ * vidéo : le `<video>` de WebKitGTK passe par lui, y compris pour une vidéo marquée BT.709, et c'est
+ * ce qu'il montre que les réseaux lisent. Plus près de ses images que les coefficients exacts.
  */
-const KR = 0.299;
-const KB = 0.114;
+const STUDIO = { y: 1.164, rv: 1.596, gu: 0.391, gv: 0.813, bu: 2.018 };
 
 /**
  * La conversion : la luminance par table, la chroma par coefficients.
  * @param {boolean} fullRange
  */
 function tables(fullRange) {
-    const kr = KR;
-    const kb = KB;
-    const kg = 1 - kr - kb;
-    const yScale = fullRange ? 1 : 255 / 219;
-    const cScale = fullRange ? 1 : 255 / 224;
     const y = new Float32Array(256);
-    for (let i = 0; i < 256; i++) y[i] = (i - (fullRange ? 0 : 16)) * yScale;
-    return {
-        y,
-        rv: 2 * (1 - kr) * cScale,
-        bu: 2 * (1 - kb) * cScale,
-        gu: ((2 * (1 - kb) * kb) / kg) * cScale,
-        gv: ((2 * (1 - kr) * kr) / kg) * cScale
-    };
+    if (fullRange) {
+        for (let i = 0; i < 256; i++) y[i] = i;
+        return { y, rv: 1.402, gu: 0.344136, gv: 0.714136, bu: 1.772 };
+    }
+    for (let i = 0; i < 256; i++) y[i] = (i - 16) * STUDIO.y;
+    return { y, rv: STUDIO.rv, gu: STUDIO.gu, gv: STUDIO.gv, bu: STUDIO.bu };
 }
 
 /**
