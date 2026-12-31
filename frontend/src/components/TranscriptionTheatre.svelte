@@ -35,7 +35,14 @@
                 <span class="theatre-assist" data-testid="theatre-assist"><AssistProgress progress={$transcriptionAssistProgressStore} view={$assistAvancementStore} compact /></span>
             {/if}
             {#if $theatreRepereStore}
-                <RepereNudge at={$theatreRepereStore.at} onShift={$theatreRepereStore.onShift} onStamp={$theatreRepereStore.onStamp} dark />
+                <RepereNudge
+                    at={$theatreRepereStore.at}
+                    held={$theatreRepereStore.held}
+                    onShift={$theatreRepereStore.onShift}
+                    onStamp={$theatreRepereStore.onStamp}
+                    onHold={$theatreRepereStore.onHold}
+                    dark
+                />
             {/if}
             {#if $theatreCubeStore && !$theatreCubeStore.resigning}
                 <!-- Only the gestures that answer to something: the panel's row is covered. -->

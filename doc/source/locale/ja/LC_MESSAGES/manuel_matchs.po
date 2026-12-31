@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:29+0100\n"
+"POT-Creation-Date: 2026-12-31 14:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -964,7 +964,7 @@ msgstr ""
 "  **読み取り専用**\\ "
 "で開きます：ナビゲーション、検索、解析は引き続き可能ですが、あらゆる変更は無効になり、タイトルバーに「[読み取り専用]」と表示されます。"
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1248
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1253
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "利用可能なショートカットについては :ref:`raccourcis` を参照してください。"
 
@@ -1876,25 +1876,34 @@ msgid ""
 "le curseur sur elle, *,* et *.* reculent ou avancent son repère — jet et "
 "action ensemble — de 0,25 seconde, et la vidéo montre le nouvel instant ;"
 " sous la rangée du videau, les boutons ◀ et ▶ font de même, et ⌖ vaut "
-"*v*. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et *MAJ-"
-"DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et *CTRL-MAJ-"
-"DROITE* d'une seconde. *[* ralentit la lecture et *]* l'accélère, par pas"
-" de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne propose que les "
-"vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche dans le coin de"
-" la vidéo quand elle n'est pas de 1×, et une nouvelle source repart à 1×."
+"*v*. Pour chercher le bon instant ailleurs dans la vidéo, *c* — ou "
+"l'épingle à côté de ⌖ — tient la décision du curseur : la lecture et les "
+"sauts dans la vidéo ne déplacent plus le curseur, et l'épingle reste "
+"enfoncée. *v*, *MAJ-V* ou ⌖ posent alors l'instant et lâchent la décision"
+" ; *c*, l'épingle ou *ÉCHAP* abandonnent sans rien écrire, et placer le "
+"curseur ailleurs aussi. *ESPACE* lance ou met en pause la vidéo ; *MAJ-"
+"GAUCHE* et *MAJ-DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et "
+"*CTRL-MAJ-DROITE* d'une seconde. *[* ralentit la lecture et *]* "
+"l'accélère, par pas de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne "
+"propose que les vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche"
+" dans le coin de la vidéo quand elle n'est pas de 1×, et une nouvelle "
+"source repart à 1×."
 msgstr ""
 "動画がある場合、\\ **新しい**\\ アクションにはそれぞれ\\ **時刻マーク**\\ "
 "が付きます。ロールの時刻は最初のダイスキーで、アクションの時刻は確定で設定され、どちらも操作の瞬間に動画から読み取られます。その場での修正は時刻マークを変更しません。アクションの時刻を設定するのは明示的な確定だけです。*ENTER*、候補のダブルクリック、盤上で完了した手がそれに当たります。次のロールの数字やキューブ操作も手を確定しますが、時刻は設定しません。誤った時刻を受け取る代わりに、その手はアクションの時刻を持たないままになり、ステータスバーがそれを知らせます。事前にダイスを入力せずに盤上で完了した手には、ロールの時刻がありません。コマの判断に時刻を付けるには、手が映像で完了した時点で"
 " *ENTER* で確定します。*v* は後から現在の時刻をカーソルのアクションの時刻に、*SHIFT-V* "
 "はロールの時刻に設定します。位置のずれた判断は、カーソルを合わせて\\ *,*\\ と\\ *.*\\ "
 "を押すと、時刻マーク（ロールとアクションの両方）が 0.25 秒戻る、または進み、動画に新しい時刻が表示されます。キューブの列の下にある ◀ と "
-"▶ のボタンも同じ働きをし、⌖ は\\ *v*\\ と同じです。*SPACE*\\ で動画を再生・一時停止し、\\ *SHIFT-←*\\ と\\"
-" *SHIFT-→*\\ で 5 秒、\\ *CTRL-SHIFT-←*\\ と\\ *CTRL-SHIFT-→*\\ で 1 秒移動します。\\"
-" *[*\\ で再生を遅くし、\\  *]*\\ で速くします。刻みは 0.25 で、範囲は 0.25× から 4× です。YouTube "
-"の動画では、プレーヤーが提供する速度のみ、最大 2× まで使えます。速度が 1× でないときは動画の隅に表示され、新しいソースは 1× "
-"から始まります。"
+"▶ のボタンも同じ働きをし、⌖ は\\ *v*\\ と同じです。動画の別の場所で正しい時刻を探すには、\\ *c*\\ 、または ⌖ "
+"の横のピンで、カーソルの判断を固定します。再生や動画内の移動でカーソルは動かなくなり、ピンは押されたままになります。続いて\\ *v*\\ 、\\"
+" *SHIFT-V*\\ または ⌖ で時刻を設定すると固定が解除されます。\\ *c*\\ 、ピン、または\\ *ESC*\\ "
+"は何も書き込まずに中止します。カーソルを別の場所に移しても同じです。*SPACE*\\ で動画を再生・一時停止し、\\ *SHIFT-←*\\ "
+"と\\ *SHIFT-→*\\ で 5 秒、\\ *CTRL-SHIFT-←*\\ と\\ *CTRL-SHIFT-→*\\ で 1 "
+"秒移動します。\\ *[*\\ で再生を遅くし、\\  *]*\\ で速くします。刻みは 0.25 で、範囲は 0.25× から 4× "
+"です。YouTube の動画では、プレーヤーが提供する速度のみ、最大 2× まで使えます。速度が 1× "
+"でないときは動画の隅に表示され、新しいソースは 1× から始まります。"
 
-#: ../../source/manuel_matchs.rst:1037
+#: ../../source/manuel_matchs.rst:1042
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -1907,7 +1916,7 @@ msgstr ""
 "ずつ、0° から 270° まで回転します。ファイルの動画でも YouTube "
 "のフレームでも、画像は全体が表示されたままです。角度は下書きごとにこのコンピューターにのみ保存され、データベースには書き込まれません。"
 
-#: ../../source/manuel_matchs.rst:1043
+#: ../../source/manuel_matchs.rst:1048
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -1928,7 +1937,7 @@ msgstr ""
 " 12:34, 手 12:51, 17 s」)。分析パネルは、Duel "
 "で対局した試合と同様に、カーソルのアクションの所要時間を表示します。動画の順序に反する時刻マークは、他のマークが先へ進めるようできるだけ少なく選ばれ、他の不整合と同様に表示され、それに依存する所要時間は不明のままになります。セル上にカーソルを置く(手または所要時間のクリック、*h*、*l*)と、そのアクションのロールの1秒前に動画が移動します。ロールに時刻がない場合は、そのアクションの1秒前です。一時停止中のプレーヤーは一時停止のままです。"
 
-#: ../../source/manuel_matchs.rst:1056
+#: ../../source/manuel_matchs.rst:1061
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -1961,7 +1970,7 @@ msgstr ""
 " *v* "
 "を押すと、その手が時刻を受け取ります。終わりのない最後のアクションでは、ロールから10秒間そこに留まり、その後トランスクリプトの末尾に戻ります。そこでは数字キーが次のロールを開き、インジケーターがそれを示します。"
 
-#: ../../source/manuel_matchs.rst:1078
+#: ../../source/manuel_matchs.rst:1083
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -1979,7 +1988,7 @@ msgstr ""
 " "
 "もそれを選択し、入力した出目はその場でそれを訂正する。動画が進行中の挿入を離れることはない。ダブルクリックは選択するだけで、動画が戻っている間に入力したものにはタイムコードが付かない。"
 
-#: ../../source/manuel_matchs.rst:1088
+#: ../../source/manuel_matchs.rst:1093
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -1988,7 +1997,7 @@ msgstr ""
 "*End*、または **N 手目** "
 "のインジケーターのクリックは、文書の末尾へ戻し、動画を見直しの前の位置に戻す。それがなければ最後のタイムコードへ戻す。"
 
-#: ../../source/manuel_matchs.rst:1093
+#: ../../source/manuel_matchs.rst:1098
 msgid ""
 "**L'assistant de transcription (expérimental).** Il lit la vidéo et "
 "propose les jets et les coups d'un match, que l'utilisateur vérifie. Il "
@@ -2009,13 +2018,13 @@ msgstr ""
 "クリックの調整です。誤ることがあります。\\ **提案はすべて読み返してください**\\ 。確実と示された提案も、それより前がすべて正しい場合に "
 "100 回に 1、2 回は誤りで、残された誤りの後ではさらに多くなります。データはこの端末の外に出ません。"
 
-#: ../../source/manuel_matchs.rst:1102
+#: ../../source/manuel_matchs.rst:1107
 msgid ""
 "L'algorithme, ses hypothèses et ses seuils sont décrits dans "
 "l':ref:`annexe_transcription`."
 msgstr "アルゴリズム、前提、しきい値は\\ :ref:`annexe_transcription`\\ で説明しています。"
 
-#: ../../source/manuel_matchs.rst:1106
+#: ../../source/manuel_matchs.rst:1111
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
 "vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
@@ -2026,15 +2035,15 @@ msgstr ""
 "\\ **盤の調整。**\\ 動画内の調整バーの ⌖ ボタンは再生を一時停止し、画像上で 9 "
 "回のクリックを求めます。その間、プレーヤーの操作部は消えます。最初のクリックの前は、バーのスライダーで画像を選べます。ルーペの横にある盤の図が、次にクリックする角を示します。"
 
-#: ../../source/manuel_matchs.rst:1111
+#: ../../source/manuel_matchs.rst:1116
 msgid "Calibration en cours : le schéma montre le coin attendu"
 msgstr "調整の途中：図が次にクリックする角を示す"
 
-#: ../../source/manuel_matchs.rst:1115
+#: ../../source/manuel_matchs.rst:1120
 msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
 msgstr "ポイント 1 と 6 をクリック済み、次はポイント 7 の角。"
 
-#: ../../source/manuel_matchs.rst:1117
+#: ../../source/manuel_matchs.rst:1122
 msgid ""
 "Les huit premiers clics sont les coins des deux tables, dans la "
 "numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
@@ -2052,7 +2061,7 @@ msgstr ""
 "枚組のチェッカーがある側の下の角です。図の向きは表示中の盤と同じで、 *CTRL-←* と *CTRL-→* で変わります。⇄ "
 "ボタンは図だけを反転します。"
 
-#: ../../source/manuel_matchs.rst:1124
+#: ../../source/manuel_matchs.rst:1129
 msgid ""
 "En mode théâtre, le petit plateau tient lieu de schéma : il montre la "
 "position de départ et le coin attendu, se déplie s'il était replié et "
@@ -2060,7 +2069,7 @@ msgid ""
 "n'est pas touché."
 msgstr "シアターモードでは、小さな盤面が図の代わりになります。初期配置と次にクリックする角を示し、折りたたまれていれば開き、マウスを避けて動きます。終わると元の状態と位置に戻ります。下書きは変わりません。"
 
-#: ../../source/manuel_matchs.rst:1128
+#: ../../source/manuel_matchs.rst:1133
 msgid ""
 "Le neuvième clic désigne un pion du joueur 1, que la consigne nomme, "
 "n'importe lequel pourvu qu'il soit sur une flèche : le schéma met alors "
@@ -2072,7 +2081,7 @@ msgstr ""
 "のチェッカーを指します。プレイヤーの名前は指示に表示されます。ポイント上にあればどれでもかまいません。このとき図は、積み重なりごとにチェッカーを "
 "1 つ強調します。アシスタントがその色を動画から読み取り、明るい円または暗い円で、ゴーストチェッカーとともに名前の横に示します。"
 
-#: ../../source/manuel_matchs.rst:1132
+#: ../../source/manuel_matchs.rst:1137
 msgid ""
 "Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
 "cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
@@ -2086,7 +2095,7 @@ msgstr ""
 "は最後の点を取り消します。失敗した後も同じで、番号を見ればずれた角が分かります。最後に、初期配置のゴーストチェッカーが再生するまで表示されます。縁に接してポイントの上に重なっていれば、調整は合っています。◌"
 " ボタンで再び表示できます。調整には名前が付き、この下書きのために保存されます。"
 
-#: ../../source/manuel_matchs.rst:1138
+#: ../../source/manuel_matchs.rst:1143
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Il "
@@ -2110,7 +2119,7 @@ msgstr ""
 "）、各段階の所要時間で重み付けした全体の進捗、この動画で測った速度から求めた残り時間（信頼できるまでは\\ *推定中…*\\ "
 "）が表示され、続いて書き込まれた判断（○）と要確認の判断（◇）の数が表示されます。行をクリックすると段階の流れと読み取った動画の長さが開きます。シアターモードではその短い形が表示されます。別のタブでも読み取りは続きます。ステータスバーの表示が進捗を示し、クリックすると下書きに戻ります。提案はダイスと盤面を読み終えてから届き、ユーザーの最後の操作以降の試合の続きを扱います。"
 
-#: ../../source/manuel_matchs.rst:1149
+#: ../../source/manuel_matchs.rst:1154
 msgid ""
 "⏸ met la lecture en pause et ▶ la reprend où elle s'était arrêtée ; le "
 "temps restant s'arrête pendant la pause. ⏹ éteint l'assistant. Ce qui a "
@@ -2125,7 +2134,7 @@ msgstr ""
 "でアシスタントをオフにします。読み取った内容はこのコンピューターに残るため、アシスタントを再びオンにしても動画は読み直しません。オフにする、下書きを変える、チェックを外すと読み取りが止まります。入力済みの操作と配置済みの提案は下書きに残ります。動画を最後までデコードすると、行に\\"
 " *完了*\\ と表示され、アシスタントはオフになります。その後にロールや手を修正すると、続きをデコードするために再びオンになります。"
 
-#: ../../source/manuel_matchs.rst:1156
+#: ../../source/manuel_matchs.rst:1161
 msgid ""
 "Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne"
 " dure, *Lecture de la vidéo interrompue* s'affiche à côté du bouton ; "
@@ -2134,7 +2143,7 @@ msgstr ""
 "応答しなくなった動画は、同じ時点で開き直されます。不具合が続くと、ボタンの横に\\ *動画の読み取りが中断されました*\\ と表示されます。\\ "
 "*再開*\\ を押すと、読み取りが止まったところから続きます。"
 
-#: ../../source/manuel_matchs.rst:1159
+#: ../../source/manuel_matchs.rst:1164
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2161,7 +2170,7 @@ msgstr ""
 " *提案を取り下げる*\\ はすべてを取り下げ、\\ *CTRL-Z*\\ はまとまりを 1 つずつ元に戻します。\\ *完了*\\ "
 "は未確認の件数を知らせますが、完了を禁じはしません。それらはそのままマッチに入ります。"
 
-#: ../../source/manuel_matchs.rst:1171
+#: ../../source/manuel_matchs.rst:1176
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2177,7 +2186,7 @@ msgstr ""
 " *ダブルへの返答待ち*\\ は、テイクまたはパスが入力されるのを待ちます。\\ *マークのないロール*\\ "
 "は、動画の外で入力されたロールを示します。カーソルをそのロールに置いて\\ *SHIFT-V*\\ を押すと、その時刻が設定されます。"
 
-#: ../../source/manuel_matchs.rst:1178
+#: ../../source/manuel_matchs.rst:1183
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2191,7 +2200,7 @@ msgstr ""
 "再生中にロールを手で入力すると、アシスタントは合法なムーブだけの中から、画像上でそのムーブを探し、ボタンの横に表示します。はっきり読み取れたムーブは一覧で選ばれ、次のロールがそれを要確認の提案として記録します。そうでない場合は、クリックすると選べます。\\"
 " *ENTER*\\ と行の選択はユーザーの入力であり、常に優先されます。ゲームの最後のムーブは\\ *ENTER*\\ で確定します。"
 
-#: ../../source/manuel_matchs.rst:1184
+#: ../../source/manuel_matchs.rst:1189
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2205,7 +2214,7 @@ msgstr ""
 "のチェックボックスは、初期状態でオンです。オフにすると、画像とルールだけで決まります。画像だけでは得られなかったムーブは、そのことをツールチップに、選ばれたムーブと見えたムーブとともに表示します。\\"
 " *a priori*\\ の数をクリックすると、\\ *u*\\ と\\ *SHIFT-U*\\ がそれらのムーブに絞られます。"
 
-#: ../../source/manuel_matchs.rst:1190
+#: ../../source/manuel_matchs.rst:1195
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2229,7 +2238,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav``\\ (後者は RPM Fusion "
 "由来)です。:ref:`telecharge_install` を参照してください。"
 
-#: ../../source/manuel_matchs.rst:1202
+#: ../../source/manuel_matchs.rst:1207
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2245,7 +2254,7 @@ msgstr ""
 "はプレーヤーを表示する前にこのプラグインを確認します。見つからない場合、パネルはプレーヤーを表示せず、ディストリビューション（Arch、Debian"
 " とその派生、Fedora）のインストールコマンドを示し、外部プレーヤーで動画を開くことを提案します。"
 
-#: ../../source/manuel_matchs.rst:1209
+#: ../../source/manuel_matchs.rst:1214
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2257,7 +2266,7 @@ msgstr ""
 "秒後に再読み込みされ、指定した時点から同じ速度で、以前と同じく再生または一時停止の状態で再開します。3 "
 "回再読み込みしても効果がない場合は、パネルがその旨を表示し、再試行を提案します。"
 
-#: ../../source/manuel_matchs.rst:1214
+#: ../../source/manuel_matchs.rst:1219
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2283,7 +2292,7 @@ msgstr ""
 "のキャッシュフォルダー( "
 "``blunderDB/remux``)に書き込まれます。検証が済むと、ペインは同じ時点からコピーを再生し、コピーが試合または書き起こしの動画になります。元のファイルは変更も削除もされず、問題のないコピーがすでにあれば、修復し直さずにそれを使います。"
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1230
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2292,7 +2301,7 @@ msgstr ""
 "``ffmpeg`` "
 "がない場合、または修復に失敗した場合、ペインは問題のあるシークを、その理由と、ファイルを修復するコマンドとともに、コピーできる状態で表示します:"
 
-#: ../../source/manuel_matchs.rst:1232
+#: ../../source/manuel_matchs.rst:1237
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2302,7 +2311,7 @@ msgstr ""
 "このコマンドは同じコピーを元のファイルの隣に書き込みます。その後、コピーを試合または書き起こしに関連付けてください。 ``.webm`` や "
 "``.mkv`` で 3 回の再読み込みの後に諦めたときも、ペインは同じコマンドを提示します。"
 
-#: ../../source/manuel_matchs.rst:1236
+#: ../../source/manuel_matchs.rst:1241
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2317,7 +2326,7 @@ msgstr ""
 "が動画内のあらゆる移動(タイムバーのクリック、マーカーへのジャンプ)を失敗させ、再生が停止するか、位置が変わりません。回避するには、このデコーダーを除外してアプリケーションを起動します。GStreamer"
 " は、インストール済みの別の H.264 デコーダー(たとえば ``openh264dec`` やハードウェアデコーダー)を使用します:"
 
-#: ../../source/manuel_matchs.rst:1246
+#: ../../source/manuel_matchs.rst:1251
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

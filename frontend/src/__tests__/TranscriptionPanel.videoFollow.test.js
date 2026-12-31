@@ -399,3 +399,56 @@ describe('the YouTube field', () => {
         expect((await openField()).value).toBe('');
     });
 });
+
+describe('a decision held to be retimed', () => {
+    const held = () => /** @type {HTMLElement} */ (document.querySelector('[data-testid="repere-hold"]')).getAttribute('aria-pressed');
+    /** @param {string} key */
+    const press = async (key) => {
+        await fireEvent.keyDown(/** @type {Element} */ (document.getElementById('transcriptionPanel')), { key, code: `Key${key.toUpperCase()}`, bubbles: true, cancelable: true });
+        await settle(20);
+    };
+
+    test('`c` keeps the Cursor on it while the video is searched, and `v` stamps and lets go', async () => {
+        await openedPanel(0);
+        await playTo(12000);
+        await press('c');
+        expect(held()).toBe('true');
+        await playTo(21000);
+        await playTo(90000);
+        await playTo(2000);
+        await playTo(23000);
+        expect(seeksOfCursor()).toEqual([]);
+        await press('v');
+        expect(gestures().at(-1)).toEqual({ Kind: 'set_timecode', TickMS: 23000, HasTick: true });
+        expect(held()).toBe('false');
+        // Followed again from the next stretch on.
+        await playTo(31000);
+        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 3, Shown: true }]);
+    });
+
+    test('Escape lets it go without writing, and the video is followed again', async () => {
+        await openedPanel(0);
+        await playTo(12000);
+        await press('c');
+        await playTo(21000);
+        await fireEvent.keyDown(window, { key: 'Escape' });
+        await settle(20);
+        expect(held()).toBe('false');
+        expect(gestures().some((g) => g.Kind === 'set_timecode')).toBe(false);
+        await playTo(22000);
+        expect(seeksOfCursor()).toEqual([]);
+        await playTo(31000);
+        expect(seeksOfCursor()).toEqual([{ Kind: 'seek_cursor', At: 3, Shown: true }]);
+    });
+
+    test('the Cursor placed elsewhere drops the hold, and coming back does not take it up', async () => {
+        await openedPanel(0);
+        await fireEvent.click(/** @type {Element} */ (document.querySelector('[data-testid="repere-hold"]')));
+        await settle(20);
+        expect(held()).toBe('true');
+        await press('l');
+        expect(held()).toBe('false');
+        await press('h');
+        expect(held()).toBe('false');
+    });
+});
