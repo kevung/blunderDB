@@ -28,6 +28,23 @@ export const theatreRotateStore = writable(null);
 export const theatreEndStore = writable(null);
 
 /**
+ * @typedef {{ canAct: boolean, canAnswer: boolean, canResign: boolean, resigning: boolean, onGesture: (kind: string) => void, onResign: () => void }} TheatreCube
+ * @type {import('svelte/store').Writable<TheatreCube | null>} Les gestes de videau et d'abandon que le panneau
+ * offre à la barre du théâtre, qui ne montre que ceux qui répondent à quelque chose.
+ */
+export const theatreCubeStore = writable(null);
+
+/**
+ * @typedef {{ at: number | null, onShift: (deltaMs: number) => void, onStamp: () => void }} TheatreRepere
+ * @type {import('svelte/store').Writable<TheatreRepere | null>} Le Repère de la décision sous le Curseur et
+ * ses gestes, offerts à la barre du théâtre ; null sans vidéo ou sans décision sous le Curseur.
+ */
+export const theatreRepereStore = writable(null);
+
+/** How far `,`, `.` and the arrows of a Repère move it: a decision is rarely more than a few frames off. */
+export const REPERE_STEP_MS = 250;
+
+/**
  * @typedef {{ x: number, y: number, w: number, h: number }} WindowRect en pixels de la fenêtre
  * @typedef {{ done: number, homeRight: boolean, refused: boolean, pane: WindowRect, pointer: { x: number, y: number } | null, loupe: WindowRect | null, bar: WindowRect | null }} CalibrationGuide
  */

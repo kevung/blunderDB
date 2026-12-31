@@ -119,3 +119,13 @@ describe('la résignation demande son niveau', () => {
         expect(labels()).not.toContain('Take');
     });
 });
+
+describe('la rangée vive du théâtre', () => {
+    test.each([
+        [{ canAct: true }, ['Double', 'Resign']],
+        [{ canAnswer: true, canResign: true }, ['Take', 'Pass', 'Resign']]
+    ])('seuls les gestes qui répondent à quelque chose : %o', (props, expected) => {
+        render(CubeActionRow, { props: { ...props, live: true } });
+        expect(labels()).toEqual(expected);
+    });
+});
