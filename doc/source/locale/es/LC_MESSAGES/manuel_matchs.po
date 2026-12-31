@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:20+0100\n"
+"POT-Creation-Date: 2026-12-31 02:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1231,7 +1231,7 @@ msgstr ""
 "análisis siguen siendo posibles, pero toda modificación queda desactivada"
 " y la barra de título muestra « [solo lectura] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1247
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1248
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Consulte :ref:`raccourcis` para ver los atajos disponibles."
 
@@ -2756,9 +2756,11 @@ msgid ""
 "mesuré sur cette vidéo (*estimation…* tant qu'il n'est pas sûr) ; suivent"
 " le nombre de décisions écrites (○) et à vérifier (◇). Cliquer la ligne "
 "déplie la frise des étapes, avec la durée de vidéo lue. Le mode théâtre "
-"en montre la forme courte. Les propositions n'arrivent qu'après la "
-"lecture des dés et des plateaux ; elles couvrent la suite du match après "
-"la dernière action de l'utilisateur."
+"en montre la forme courte. La lecture continue sur un autre onglet : un "
+"témoin dans la barre d'état en donne l'avancement, et le cliquer ramène "
+"au brouillon. Les propositions n'arrivent qu'après la lecture des dés et "
+"des plateaux ; elles couvrent la suite du match après la dernière action "
+"de l'utilisateur."
 msgstr ""
 "**Encender el asistente.** El botón *Asistente* de la barra del panel lo "
 "enciende o lo apaga en cualquier momento; apagado, no propone nada. Se "
@@ -2770,11 +2772,13 @@ msgstr ""
 " ritmo medido en este vídeo (*estimando…* mientras no es fiable); siguen "
 "el número de decisiones escritas (○) y por verificar (◇). Hacer clic en "
 "la línea despliega la secuencia de etapas, con la duración de vídeo "
-"leída. El modo teatro muestra su forma corta. Las propuestas solo llegan "
-"tras la lectura de los dados y de los tableros; cubren el resto del match"
-" después de la última acción del usuario."
+"leída. El modo teatro muestra su forma corta. La lectura continúa en otra"
+" pestaña: un indicador en la barra de estado muestra su avance, y al "
+"hacer clic se vuelve al borrador. Las propuestas solo llegan tras la "
+"lectura de los dados y de los tableros; cubren el resto del match después"
+" de la última acción del usuario."
 
-#: ../../source/manuel_matchs.rst:1148
+#: ../../source/manuel_matchs.rst:1149
 msgid ""
 "⏸ met la lecture en pause et ▶ la reprend où elle s'était arrêtée ; le "
 "temps restant s'arrête pendant la pause. ⏹ éteint l'assistant. Ce qui a "
@@ -2794,7 +2798,7 @@ msgstr ""
 "*Terminado* y el asistente se apaga; corregir después una tirada o una "
 "jugada lo vuelve a encender para decodificar el resto."
 
-#: ../../source/manuel_matchs.rst:1155
+#: ../../source/manuel_matchs.rst:1156
 msgid ""
 "Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne"
 " dure, *Lecture de la vidéo interrompue* s'affiche à côté du bouton ; "
@@ -2804,7 +2808,7 @@ msgstr ""
 " el fallo persiste, aparece *Lectura del vídeo interrumpida* junto al "
 "botón; *Reanudar* continúa donde se detuvo la lectura."
 
-#: ../../source/manuel_matchs.rst:1158
+#: ../../source/manuel_matchs.rst:1159
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2838,7 +2842,7 @@ msgstr ""
 "los lotes uno a uno. *Terminar* anuncia cuántas no se han releído, sin "
 "prohibirlo: pasan al match tal cual."
 
-#: ../../source/manuel_matchs.rst:1170
+#: ../../source/manuel_matchs.rst:1171
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2859,7 +2863,7 @@ msgstr ""
 " designa una tirada introducida fuera del vídeo: con el cursor sobre esa "
 "tirada, *MAYÚS-V* le da su instante."
 
-#: ../../source/manuel_matchs.rst:1177
+#: ../../source/manuel_matchs.rst:1178
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2877,7 +2881,7 @@ msgstr ""
 " y cualquier elección de una línea son una entrada del usuario y siempre "
 "prevalecen. La última jugada de una partida se valida con *INTRO*."
 
-#: ../../source/manuel_matchs.rst:1183
+#: ../../source/manuel_matchs.rst:1184
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2894,7 +2898,7 @@ msgstr ""
 "vista; hacer clic en el número *a priori* restringe *u* y *MAYÚS-U* a "
 "esas jugadas."
 
-#: ../../source/manuel_matchs.rst:1189
+#: ../../source/manuel_matchs.rst:1190
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2921,7 +2925,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (este último procede de RPM Fusion) "
 "— véase :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1201
+#: ../../source/manuel_matchs.rst:1202
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2939,7 +2943,7 @@ msgstr ""
 "de instalación de la distribución (Arch, Debian y derivadas, Fedora) y "
 "propone abrir el vídeo en el reproductor externo."
 
-#: ../../source/manuel_matchs.rst:1208
+#: ../../source/manuel_matchs.rst:1209
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2953,7 +2957,7 @@ msgstr ""
 " en pausa como antes. Tras tres recargas sin efecto, el panel lo indica y"
 " propone reintentar."
 
-#: ../../source/manuel_matchs.rst:1213
+#: ../../source/manuel_matchs.rst:1214
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2985,7 +2989,7 @@ msgstr ""
 "transcripción. El original no se modifica ni se borra, y una copia sana "
 "ya presente se reutiliza sin nueva reparación."
 
-#: ../../source/manuel_matchs.rst:1224
+#: ../../source/manuel_matchs.rst:1225
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2995,7 +2999,7 @@ msgstr ""
 "defectuosos con el motivo y el comando que repara el archivo, listo para "
 "copiar:"
 
-#: ../../source/manuel_matchs.rst:1231
+#: ../../source/manuel_matchs.rst:1232
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3006,7 +3010,7 @@ msgstr ""
 "partido o a la transcripción. El panel ofrece el mismo comando cuando "
 "desiste tras sus tres recargas en un ``.webm`` o un ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1235
+#: ../../source/manuel_matchs.rst:1236
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3024,7 +3028,7 @@ msgstr ""
 "decodificador; GStreamer usa entonces otro decodificador H.264 instalado "
 "(por ejemplo ``openh264dec``, o un decodificador por hardware):"
 
-#: ../../source/manuel_matchs.rst:1245
+#: ../../source/manuel_matchs.rst:1246
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

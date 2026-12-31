@@ -1632,7 +1632,8 @@
                     "dice": "Noppien luku koko videosta",
                     "board": "Lauta ennen jokaista heittoa",
                     "moves": "Siirtojen dekoodaus"
-                }
+                },
+                "backTooltip": "Takaisin luonnokseen"
             }
         },
         "repere": {

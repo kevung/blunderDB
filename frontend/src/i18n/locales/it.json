@@ -1632,7 +1632,8 @@
                     "dice": "Lettura dei dadi su tutto il video",
                     "board": "Il tavoliere prima di ogni lancio",
                     "moves": "Decodifica delle mosse"
-                }
+                },
+                "backTooltip": "Torna alla bozza"
             }
         },
         "repere": {

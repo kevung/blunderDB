@@ -1632,7 +1632,8 @@
                     "dice": "Reading the dice over the whole video",
                     "board": "The board before each roll",
                     "moves": "Decoding the moves"
-                }
+                },
+                "backTooltip": "Back to the draft"
             }
         },
         "repere": {

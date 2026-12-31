@@ -1632,7 +1632,8 @@
                     "dice": "Lecture des dés sur toute la vidéo",
                     "board": "Le plateau avant chaque jet",
                     "moves": "Décodage des coups"
-                }
+                },
+                "backTooltip": "Revenir au brouillon"
             }
         },
         "repere": {

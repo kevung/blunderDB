@@ -1632,7 +1632,8 @@
                     "dice": "Lesen der Würfel im ganzen Video",
                     "board": "Das Brett vor jedem Wurf",
                     "moves": "Dekodieren der Züge"
-                }
+                },
+                "backTooltip": "Zurück zum Entwurf"
             }
         },
         "repere": {

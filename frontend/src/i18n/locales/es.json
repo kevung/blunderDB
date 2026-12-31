@@ -1632,7 +1632,8 @@
                     "dice": "Lectura de los dados en todo el vídeo",
                     "board": "El tablero antes de cada tirada",
                     "moves": "Decodificación de las jugadas"
-                }
+                },
+                "backTooltip": "Volver al borrador"
             }
         },
         "repere": {

@@ -166,14 +166,26 @@ describe('the assistant turned on in the middle of a transcription', () => {
         expect(button('assist-progress')).toBeNull();
     });
 
-    test('closing the draft stops the passes and the decoding', async () => {
+    test('leaving the panel keeps reading the video in the background; closing the draft stops it', async () => {
         const view = await opened(typed(3));
         const { signal } = passes.runs[0].options;
+        view.unmount();
+        await settle();
+        expect(signal.aborted).toBe(false);
+        render(TranscriptionPanel);
+        await settle();
+        expect(passes.runs).toHaveLength(1);
+        clearTranscription();
+        await settle();
+        expect(signal.aborted).toBe(true);
+    });
+
+    test('unmounted, the panel stops the decoding', async () => {
+        const view = await opened(typed(3));
         passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
         await settle();
         view.unmount();
         await settle();
-        expect(signal.aborted).toBe(true);
         expect(CancelTranscriptionAssist).toHaveBeenCalled();
     });
 

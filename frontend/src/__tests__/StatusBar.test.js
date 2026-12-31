@@ -316,3 +316,25 @@ describe('StatusBar — lien des blunders', () => {
         expect(screen.queryByTestId('count-blunders-list')).toBeNull();
     });
 });
+
+describe("StatusBar — témoin de l'assistant", () => {
+    afterEach(async () => {
+        cleanup();
+        const { transcriptionAssistProgressStore } = await import('../stores/transcriptionStore.js');
+        transcriptionAssistProgressStore.set(null);
+    });
+
+    test('hors de la Transcription, il dit où en est la lecture et y ramène', async () => {
+        const { activeTabStore } = await import('../stores/uiStore.js');
+        const { transcriptionAssistProgressStore } = await import('../stores/transcriptionStore.js');
+        activeTabStore.set('position');
+        transcriptionAssistProgressStore.set({ stage: 'dice', part: 'read', done: 50, total: 100, durationMs: 60_000, id: 1, key: 'k' });
+        render(StatusBar);
+        const chip = await waitFor(() => screen.getByTestId('status-assist'));
+        expect(chip.textContent).toMatch(/\d+ %/);
+        await fireEvent.click(chip);
+        expect(get(activeTabStore)).toBe('transcription');
+        await tick();
+        expect(screen.queryByTestId('status-assist')).toBeNull();
+    });
+});

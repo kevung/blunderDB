@@ -127,8 +127,7 @@
     import { anchorSlot, decodeDraft, NO_REPERE } from '../services/assistDecoding.js';
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
     import { afterUserActions, bareAction, isWhollyProposed } from '../services/transcriptionAssist.js';
-    import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
-    import { isVideoFailure } from '../vision/frameCapture.js';
+    import { assistReadingStore, startReading, stopReading as stopVideoReading } from '../services/assistReading.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -1080,12 +1079,13 @@
     $effect(() => {
         void videoTries;
         const key = readingKey;
-        if (!assistOn || assistPaused) {
+        const id = draftId;
+        if (!assistOn || assistPaused || id == null) {
             wasOff = true;
+            untrack(() => haltReading(id));
             return;
         }
-        if (key === null || draftId == null) return;
-        const id = draftId;
+        if (key === null) return;
         const again = wasOff;
         wasOff = false;
         const held = untrack(() => get(transcriptionDecodingStore));
@@ -1096,43 +1096,29 @@
         }
         if (held?.id === id && held.decoded === undefined) owe({ ...held, stopped: undefined });
         if (held) untrack(() => transcriptionDecodingStore.set(null));
-        const control = new AbortController();
-        const cal = calibration;
-        let tries = 0;
-        /** @param {import('../stores/transcriptionStore.js').AssistProgress} p */
-        const setProgress = (p) => transcriptionAssistProgressStore.set({ ...p, id, key });
-        setProgress({ stage: 'prepare' });
-        const begin = () => {
-            if (control.signal.aborted) return;
-            const src = videoPane?.videoElement?.()?.currentSrc;
-            if (!src) {
-                if (++tries < 20) setTimeout(begin, 250);
-                else setProgress({ stage: 'prepare', problem: 'video' });
-                return;
-            }
-            computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: setProgress }).then(
-                ({ trace, timings }) => {
-                    if (control.signal.aborted) return;
-                    logger.log('assistant passes (ms):', JSON.stringify(timings));
-                    const { actions } = decodedDraft();
-                    const at = afterUserActions(actions);
-                    const owed = owedTo(id);
-                    ask(requestFrom({ id, key, trace, at }, owed ? Math.min(at, anchorSlot(owed, actions)) : at, actions));
-                },
-                (err) => {
-                    if (control.signal.aborted) return;
-                    logger.error('reading the video for the assistant failed:', err);
-                    setProgress({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? 'video' : 'failed' });
-                }
-            );
-        };
-        begin();
-        return () => {
-            control.abort();
-            // In pause, or at its end, the bar keeps saying where the assistant stands.
-            transcriptionAssistProgressStore.update((p) => (p?.id === id && (p.stage === 'done' || untrack(() => get(transcriptionAssistPauseStore)) === id) ? p : null));
-        };
+        // The reading belongs to the application: leaving the tab does not stop it.
+        untrack(() => startReading({ id, key, passKey: `${id}|${videoSource}`, calibration, src: () => videoPane?.videoElement?.()?.currentSrc }));
     });
+
+    // The video read, its trace is decoded from the user's last action, or from what was owed before it.
+    $effect(() => {
+        const read = $assistReadingStore;
+        if (!read?.trace || read.key !== readingKey || read.id !== draftId || !assistOn || assistPaused) return;
+        untrack(() => {
+            const held = get(transcriptionDecodingStore);
+            if (held?.id === read.id && held.key === read.key) return;
+            const { actions } = decodedDraft();
+            const at = afterUserActions(actions);
+            const owed = owedTo(read.id);
+            ask(requestFrom({ id: read.id, key: read.key, trace: read.trace, at }, owed ? Math.min(at, anchorSlot(owed, actions)) : at, actions));
+        });
+    });
+
+    /** Stops the reading; in pause, or at its end, the bar keeps saying where the assistant stands. @param {number | null} id */
+    function haltReading(id) {
+        stopVideoReading();
+        transcriptionAssistProgressStore.update((p) => (p && p.id === id && (p.stage === 'done' || get(transcriptionAssistPauseStore) === id) ? p : null));
+    }
 
     /** Where the assistant stands on this draft: another draft's work is not this one's. */
     let assistProgress = $derived($transcriptionAssistProgressStore && ($transcriptionAssistProgressStore.id ?? draftId) === draftId ? $transcriptionAssistProgressStore : null);
