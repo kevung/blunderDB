@@ -134,10 +134,18 @@ func AssistCount(doc Document) (proposals, doubtful int) {
 
 // assistPropose is GestureAssistPropose: the Propositions at or after g.At are
 // replaced by g.Actions; every fact of the user there stays, in its order,
-// merged with the new ones by Repère.
+// merged with the new ones by Repère. With g.HasTo only those before g.To are
+// replaced: the ones from it on stay, as the user's facts do.
 func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	if g.At < 0 || g.At > len(out.Actions) {
 		return doc, badGesture("no slot %d in a document of %d actions", g.At, len(out.Actions))
+	}
+	to := len(out.Actions)
+	if g.HasTo {
+		if g.To < g.At || g.To > len(out.Actions) {
+			return doc, badGesture("no slots [%d, %d) in a document of %d actions", g.At, g.To, len(out.Actions))
+		}
+		to = g.To
 	}
 	proposed := make([]Action, len(g.Actions))
 	for i, a := range g.Actions {
@@ -149,13 +157,13 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	}
 	// A correction typed over a Proposition about to be replaced is the user's:
 	// it is written first, so it is kept with the other facts of the user.
-	if e := out.Entry; e != nil && e.Mode == EntryReplace && e.At >= g.At && e.At < len(out.Actions) &&
+	if e := out.Entry; e != nil && e.Mode == EntryReplace && e.At >= g.At && e.At < to &&
 		out.Actions[e.At].Assist != nil {
 		out = commitCorrection(out)
 	}
 
 	tail := out.Actions[g.At:]
-	merged, slotOf := mergeProposed(out.Actions, g.At, proposed)
+	merged, slotOf := mergeProposed(out.Actions, g.At, to, proposed)
 
 	remap := func(at int) int {
 		if at < g.At {
@@ -166,7 +174,7 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	out.Actions = merged
 	out.Cursor = remap(clampSlot(out.Cursor, len(tail)+g.At))
 	if e := out.Entry; e != nil {
-		replacing := e.Mode == EntryReplace && e.At >= g.At && e.At < g.At+len(tail)
+		replacing := e.Mode == EntryReplace && e.At >= g.At && e.At < to
 		if replacing && tail[e.At-g.At].WhollyProposed() {
 			// An unready correction of a replaced Proposition has nothing left
 			// to correct.
@@ -184,13 +192,19 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 // proposed, as [GestureAssistPropose] does: for a caller that follows what its
 // gestures will leave without paying for each one's Replay.
 func MergeProposed(actions []Action, at int, proposed []Action) []Action {
-	merged, _ := mergeProposed(actions, at, proposed)
+	return MergeProposedUntil(actions, at, len(actions), proposed)
+}
+
+// MergeProposedUntil is MergeProposed replacing only the Propositions in [at, to): those
+// from slot to on stay, as the user's facts do.
+func MergeProposedUntil(actions []Action, at, to int, proposed []Action) []Action {
+	merged, _ := mergeProposed(actions, at, to, proposed)
 	return merged
 }
 
 // mergeProposed also says where the slots from at on go: slotOf[i] for slot at+i,
 // the end being the last one.
-func mergeProposed(actions []Action, at int, proposed []Action) (merged []Action, slotOf []int) {
+func mergeProposed(actions []Action, at, to int, proposed []Action) (merged []Action, slotOf []int) {
 	tail := actions[at:]
 	merged = make([]Action, 0, len(actions)+len(proposed))
 	merged = append(merged, actions[:at]...)
@@ -198,7 +212,7 @@ func mergeProposed(actions []Action, at int, proposed []Action) (merged []Action
 	after := at // the slot right after the last fact of the user placed so far
 	i, j := 0, 0
 	for i < len(tail) || j < len(proposed) {
-		for i < len(tail) && tail[i].WhollyProposed() {
+		for i < len(tail) && at+i < to && tail[i].WhollyProposed() {
 			slotOf[i] = after
 			i++
 		}

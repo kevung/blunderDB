@@ -125,7 +125,7 @@
         REASON_PRIOR
     } from '../services/transcriptionAssist.js';
     import { databasePathStore } from '../stores/databaseStore.js';
-    import { anchorSlot, decodeDraft, NO_REPERE } from '../services/assistDecoding.js';
+    import { anchorSlot, decodeDraft, NO_REPERE, repereOf } from '../services/assistDecoding.js';
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
     import { afterUserActions, bareAction, isWhollyProposed, retypedAfter } from '../services/transcriptionAssist.js';
     import { assistReadingStore, startReading, stopReading as stopVideoReading } from '../services/assistReading.js';
@@ -1241,7 +1241,8 @@
         if (request) {
             const { stale, lots } = get(transcriptionSuiteStore);
             const next = follow({ request, stale, lots }, change, actions);
-            transcriptionSuiteStore.set({ stale: next.stale, lots: next.lots, owed: null });
+            const { reached } = get(transcriptionSuiteStore);
+            transcriptionSuiteStore.set({ stale: next.stale, lots: next.lots, owed: null, ...(next.request === request ? { reached } : {}) });
             if (next.request !== request) transcriptionDecodingStore.set(next.request);
             // Done, the assistant rests: a correction wakes it for the rest of the video, unless paused.
             if (next.request !== request && !next.request.stopped && !assistOn && !assistPaused && assistProgress?.stage === 'done') {
@@ -1256,12 +1257,31 @@
         }
     }
 
+    // At rest, the draft is decoded to its end with the prior of then: the other one wakes it too.
+    $effect(() => {
+        const request = $transcriptionDecodingStore;
+        const noPrior = !$transcriptionPriorStore;
+        if (!assistResting || assistPaused || !request || request.stopped || request.id !== draftId || request.decoded === undefined || request.decoded === noPrior) return;
+        wasOff = false;
+        transcriptionAssistRestStore.set(null);
+    });
+
     // What there is to decode of the video is proposed from its anchor on; the engine's prior turned
     // on or off does it over from there, the decoding under way stopped.
     let staleFrom = $derived.by(() => {
         const request = $transcriptionDecodingStore;
         if (!$transcriptionSuiteStore.stale || !request || request.id !== draftId) return null;
         return anchorSlot(request, annotated?.document?.actions ?? []);
+    });
+    // Past the first batch, a Proposition no batch has reached yet is still the old one: drawn aside
+    // as well, until one replaces it or the decoding is asked again.
+    let staleOf = $derived.by(() => {
+        const request = $transcriptionDecodingStore;
+        const { reached } = $transcriptionSuiteStore;
+        if (reached == null || !request || request.id !== draftId || request.decoded !== undefined) return null;
+        const actions = annotated?.document?.actions ?? [];
+        const from = anchorSlot(request, actions);
+        return (/** @type {number} */ i) => i >= from && isWhollyProposed(actions[i]) && (repereOf(actions[i]) ?? -Infinity) > reached;
     });
     $effect(() => {
         const request = $transcriptionDecodingStore;
@@ -1278,7 +1298,10 @@
                 else if (request.decoded !== undefined && !request.failed) finishAssist(request.id, key);
                 else transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' && !p.problem && untrack(() => get(transcriptionAssistPauseStore)) !== request.id ? null : p));
             },
-            onreach: (atMs) => transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' ? { ...p, atMs } : p)),
+            onreach: (atMs) => {
+                transcriptionSuiteStore.update((suite) => ({ ...suite, reached: atMs }));
+                transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' ? { ...p, atMs } : p));
+            },
             onerror: (reason) => {
                 // A roll nobody put a Repère on: the decoder cannot tell which one it is, and says it to the user.
                 const noMark = String(/** @type {any} */ (reason)?.message ?? reason).includes(NO_REPERE);
@@ -3550,6 +3573,7 @@
                         showAssist={assistShown}
                         unverifiedFrom={assistShown ? firstUnsure(annotated) : null}
                         staleFrom={assistShown ? staleFrom : null}
+                        staleOf={assistShown ? staleOf : null}
                         cursor={annotated?.cursor ?? 0}
                         players={[playerName(0), playerName(1)]}
                         {picked}

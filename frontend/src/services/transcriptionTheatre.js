@@ -35,7 +35,7 @@ export const theatreEndStore = writable(null);
 export const theatreCubeStore = writable(null);
 
 /**
- * @typedef {{ at: number | null, onShift: (deltaMs: number) => void, onStamp: () => void }} TheatreRepere
+ * @typedef {{ at: number | null, held?: boolean, onShift: (deltaMs: number) => void, onStamp: () => void, onHold: () => void }} TheatreRepere
  * @type {import('svelte/store').Writable<TheatreRepere | null>} Le Repère de la décision sous le Curseur et
  * ses gestes, offerts à la barre du théâtre ; null sans vidéo ou sans décision sous le Curseur.
  */

@@ -62,9 +62,9 @@ func TestMigrate_BestMoveBackfillRewritesNothingElse(t *testing.T) {
 	// 077 run again lists the tenants the backfill reads.
 	rerun077 := []string{`DELETE FROM schema_migrations WHERE version = '077_analysis_best_move'`}
 	execUnforced(t, conn, tables, append(append(seed, rerun077...),
-		// The generation the deployed libraries record: a binary that bumped
-		// it would run every pass again over them.
-		`UPDATE metadata SET value = '5' WHERE key = 'go_backfills'`))
+		// The generation this binary records: an older one would run every
+		// pass again, which rewrites rows and drops match_stats on purpose.
+		`UPDATE metadata SET value = '`+pg.GoBackfillsGeneration+`' WHERE key = 'go_backfills'`))
 
 	type state struct {
 		xmins          []string
@@ -159,8 +159,8 @@ func TestMigrate_BestMoveBackfillRewritesNothingElse(t *testing.T) {
 		        (SELECT value FROM metadata WHERE key = 'best_move_backfill_pending')`).Scan(&gen, &pendingCursor); err != nil {
 			t.Fatalf("read the backfill marks: %v", err)
 		}
-		if gen != "5" || pendingCursor != nil {
-			t.Errorf("%s: go_backfills %q, best_move_backfill_pending %v, want 5 and closed", m.who, gen, pendingCursor)
+		if gen != pg.GoBackfillsGeneration || pendingCursor != nil {
+			t.Errorf("%s: go_backfills %q, best_move_backfill_pending %v, want %s and closed", m.who, gen, pendingCursor, pg.GoBackfillsGeneration)
 		}
 	}
 

@@ -52,7 +52,8 @@ type paceTally struct {
 // value is ready, a nil one does nothing; safe for concurrent use.
 type Pace struct {
 	mu      sync.Mutex
-	since   time.Time // the clock runs from here, zero when stopped
+	now     func() time.Time // nil is time.Now
+	since   time.Time        // the clock runs from here, zero when stopped
 	worked  time.Duration
 	blocked int
 	left    map[Nature]int
@@ -65,6 +66,13 @@ type Pace struct {
 	saveCost         time.Duration // what the last writes took, recent ones weighing most
 }
 
+func (p *Pace) clock() time.Time {
+	if p.now == nil {
+		return time.Now()
+	}
+	return p.now()
+}
+
 // Plan starts the clock on the positions to go through, in place of those left
 // from before.
 func (p *Pace) Plan(positions []domain.Position) {
@@ -74,7 +82,7 @@ func (p *Pace) Plan(positions []domain.Position) {
 	left := Natures(positions)
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.left, p.blocked, p.since = left, 0, time.Now()
+	p.left, p.blocked, p.since = left, 0, p.clock()
 	p.planned, p.written, p.saving, p.saveCost = len(positions), 0, time.Time{}, 0
 	if p.done == nil {
 		p.done = map[Nature]paceTally{}
@@ -95,7 +103,7 @@ func (p *Pace) workedLocked() time.Duration {
 	if p.since.IsZero() {
 		return p.worked
 	}
-	return p.worked + time.Since(p.since)
+	return p.worked + p.clock().Sub(p.since)
 }
 
 // Took records one position evaluated in d by one goroutine.
@@ -127,12 +135,12 @@ func (p *Pace) Saving() (saved func()) {
 	if p == nil {
 		return func() {}
 	}
-	start := time.Now()
+	start := p.clock()
 	p.mu.Lock()
 	p.saving = start
 	p.mu.Unlock()
 	return func() {
-		d := time.Since(start)
+		d := p.clock().Sub(start)
 		p.mu.Lock()
 		defer p.mu.Unlock()
 		p.saving = time.Time{}
@@ -165,7 +173,7 @@ func (p *Pace) Held(yield func()) {
 		p.mu.Lock()
 		defer p.mu.Unlock()
 		if p.blocked--; p.blocked == 0 {
-			p.since = time.Now()
+			p.since = p.clock()
 		}
 	}()
 	yield()
@@ -232,7 +240,7 @@ func (p *Pace) Left() (perSecond float64, left time.Duration) {
 	// both the speed and the time left.
 	cost := p.saveCost
 	if !p.saving.IsZero() {
-		cost = max(cost, time.Since(p.saving))
+		cost = max(cost, p.clock().Sub(p.saving))
 	}
 	seconds = max(seconds, cost.Seconds()*float64(max(p.planned-p.written, 0)))
 	mean = max(mean, cost.Seconds())

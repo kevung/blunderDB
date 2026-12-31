@@ -195,16 +195,17 @@ var opaqueNotes = map[string]string{
 		"and player1Light; rests, one for each roll shown, hold previousEndMs, rollMs, ms, points (24 bands of 3 colours by 16 " +
 		"counts), bar (2 of 5) and seen (24). Arrays are little-endian float32 (ms: int32) in base64, log-probabilities natural.",
 	"transcription.AssistBatch": "a run of Propositions nothing later in the video can change, to record with assist_propose: " +
-		"revision the draft was read at, at, actions, seen (index, dice, steps and notation of the roll and play the pictures " +
+		"revision the draft was read at, at, to (the gesture's To, with HasTo: the Propositions from to on stay; " +
+		"absent, all from at on are replaced), actions, seen (index, dice, steps and notation of the roll and play the pictures " +
 		"alone show where the engine's prior changed them), ms reached of durationMs, done on the last one, until the slot of the user's roll that " +
-		"stopped it.",
+		"stopped it, in the draft once that last batch is recorded.",
 	"transcript.Action": "one act of the transcription, in the document's format (format_version 4). An Action " +
 		"carrying assist is a Proposition of an assistant: assist.state is sure, check or uncertain (the last two " +
 		"doubtful), assist.reason free text; without assist it is a fact of the user. accepted says how a former " +
 		"Proposition became one: one (validated on its own) or bulk (assist_accept).",
 	"transcript.Gesture": "Kind names the gesture; only the fields it reads are sent. assist_propose (At, Actions, " +
-		"each carrying assist) replaces the Propositions from At on and keeps the user's Actions there, merged by " +
-		"Repère; a proposed play giving only board_after gets the steps of the legal play reaching it. " +
+		"each carrying assist; To with HasTo) replaces the Propositions from At on, with HasTo those of [At, To) " +
+		"only, and keeps the user's Actions there, merged by Repère; a proposed play giving only board_after gets the steps of the legal play reaching it. " +
 		"assist_withdraw (At, To) removes the Propositions of [At, To). assist_accept (To) accepts in bulk every " +
 		"Proposition before To. delete_many (Slots) removes those Actions in one step to undo. double_take_before (At) writes the double of the side that rolls and the other side's take before that roll, in one step to undo, where annotated.actions[At].may_double is true. validate on a Proposition left as it is accepts it on its own.",
 	"transcription.Candidates": "side and dice of the roll being entered (dice high first) and candidates, every legal " +
