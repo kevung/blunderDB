@@ -100,16 +100,23 @@ func Analyze(ctx context.Context, d *Database, r AnalysisRun) (GammonNetBatchSum
 	return d.analyzeWork(ctx, gen, work, r)
 }
 
-// GatherAnalysis lists the positions Analyze would evaluate for scope now. It
+// GatherAnalysis lists the positions Analyze would evaluate for scope now, less
+// those it would refuse (batch.Work.Evaluates). It
 // reads the backend's own pool, without d.mu: a stale scan can last minutes, and
 // the read lock held for as long would stall every write.
 func GatherAnalysis(ctx context.Context, d *Database, scope batch.Scope, settings analyst.Settings) ([]int64, error) {
+	work, err := GatherAnalysisWork(ctx, d, scope, settings)
+	return work.Evaluates(), err
+}
+
+// GatherAnalysisWork is GatherAnalysis with the positions the batch would
+// refuse still in, for a caller that reports them.
+func GatherAnalysisWork(ctx context.Context, d *Database, scope batch.Scope, settings analyst.Settings) (batch.Work, error) {
 	st, err := d.openStore("analyses to run")
 	if err != nil {
-		return nil, err
+		return batch.Work{}, err
 	}
-	work, err := batch.Gather(ctx, st, "", scope, settings)
-	return work.IDs, err
+	return batch.Gather(ctx, st, "", scope, settings)
 }
 
 // HeldPositions is batch.Held on the open library.
@@ -255,10 +262,13 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 	refused := &d.gateLocked().refused
 	d.cancelMu.Unlock()
 
-	// 0/total at once: the first position of a deep batch can take minutes,
-	// and the caller shows the batch from its start.
-	if onProgress != nil {
-		onProgress(0, total)
+	// The progress counts what was announced (Work.Evaluates): the positions
+	// the batch refuses up front are reported apart, in the summary.
+	announced := len(work.Evaluates())
+	// 0/announced at once: the first position of a deep batch can take
+	// minutes, and the caller shows the batch from its start.
+	if onProgress != nil && announced > 0 {
+		onProgress(0, announced)
 	}
 
 	var next atomic.Int64
@@ -419,10 +429,13 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 		r.Pace.Wrote()
 
 		// Monotone over positions PROCESSED, failures and refusals included,
-		// so the progress bar reaches total.
+		// so the progress bar reaches what was announced.
+		if _, apart := work.Refuses(res.id); apart {
+			continue
+		}
 		done++
 		if onProgress != nil {
-			onProgress(done, total)
+			onProgress(done, announced)
 		}
 	}
 

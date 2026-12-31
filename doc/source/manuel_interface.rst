@@ -1110,7 +1110,8 @@ ajoute celles que XG, GNUbg, BGBlitz ou le moteur des versions précédentes ont
 Grebe n'a pas. À côté de XG, GNUbg ou BGBlitz, son analyse s'ajoute à la leur, qui reste celle des statistiques. Quand la leur n'avait pas
 listé le coup joué, l'analyse ajoutée le note, et la décision entre dans le PR. Une position
 dont l'analyse mêle plusieurs moteurs sans dire ce que chacun a dit reste telle quelle,
-comptée dans les refusées (*Sources mêlées*). Devant une analyse du moteur des versions précédentes, Grebe passe en premier : les
+comptée dans les refusées (*Sources mêlées*) mais pas dans le nombre annoncé ; une analyse
+collée ou importée n'en change pas non plus les coups. Devant une analyse du moteur des versions précédentes, Grebe passe en premier : les
 statistiques lisent la sienne, et l'ancienne reste à côté. Ce remplacement en tête ne se fait
 jamais de soi-même, seulement par cette case. Les deux
 nombres s'affichent, et chacun ouvre ses positions ; quand tout porte déjà une analyse, la case est

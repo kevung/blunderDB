@@ -68,6 +68,22 @@ func testVerdictOnMixedEngines(t *testing.T, s storage.Storage) {
 				if _, refused := work.Refuses(ids[1]); refused {
 					t.Errorf("%s: the batch refuses the cube", e)
 				}
+				if slices.Contains(work.Evaluates(), ids[0]) {
+					t.Errorf("%s: the mixed position is announced as work: %v", e, work.Evaluates())
+				}
+			}
+
+			// An analysis saved or pasted, whatever its engine, leaves the
+			// view as the verdicts do: it could only stand among the moves the
+			// errors are measured in, in place of an imported evaluation.
+			for _, label := range []string{analyst.GrebeIdentity.Version, engine.GammonNetVersion, "XG"} {
+				pasted := besideAnalyses(label, "4-ply", 0.15)[0]
+				if err := storage.SaveMergedAnalysis(ctx, s.Analyses(), "", ids[0], pasted); err != nil {
+					t.Fatal(err)
+				}
+				if got := stored(); !reflect.DeepEqual(got, row) {
+					t.Errorf("%s saved: the row is %+v, was %+v", label, got, row)
+				}
 			}
 
 			for _, label := range []string{analyst.GrebeIdentity.Version, engine.GammonNetVersion} {

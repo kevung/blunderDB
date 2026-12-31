@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"runtime"
@@ -151,21 +152,25 @@ func (cli *CLI) runAnalyze(args []string) error {
 		return cli.runAnalyzeCompare(settings, *jobs, *limit, text)
 	}
 
-	todo, err := database.GatherAnalysis(context.Background(), cli.db, scope, settings)
+	work, err := database.GatherAnalysisWork(context.Background(), cli.db, scope, settings)
 	if err != nil {
 		return fmt.Errorf("counting positions to analyze: %w", err)
 	}
-	total := len(todo)
+	// The positions the batch refuses up front are neither announced nor
+	// counted in the progress: no run changes them. They are reported apart.
+	total := len(work.Evaluates())
 	if total == 0 {
+		mixed := len(work.IDs)
 		if text {
 			if *stale {
 				fmt.Fprintln(cli.stdout(), "Nothing to do: no "+settings.Engine+" analysis is stale at this depth.")
 			} else {
 				fmt.Fprintf(cli.stdout(), "Nothing to do: every position%s already has an analysis%s.\n", describeReach(scope), describeCover(scope, settings))
 			}
+			printLeftMixed(cli.stdout(), mixed)
 			return nil
 		}
-		return cli.printJSON(analyzeResult{Jobs: *jobs}.with(settings, scope))
+		return cli.printJSON(analyzeResult{Refused: mixed, RefusedMixed: mixed, Jobs: *jobs}.with(settings, scope))
 	}
 	if *jobs < 1 {
 		*jobs = 1
@@ -255,9 +260,7 @@ func (cli *CLI) printAnalyzeSummary(summary database.GammonNetBatchSummary, reco
 	if n := summary.BuiltInMET; n > 0 {
 		fmt.Fprintf(cli.stdout(), "%d position(s) %s\n", n, builtInMETNotice(n))
 	}
-	if n := record.Tally().RefusedMixed; n > 0 {
-		fmt.Fprintf(cli.stdout(), "%d position(s) left as they are: their analyses mix several engines without saying which said what.\n", n)
-	}
+	printLeftMixed(cli.stdout(), record.Tally().RefusedMixed)
 	if n := summary.RefusedRange; n > 0 {
 		fmt.Fprintf(cli.stdout(), "%s refused %d position(s) at a score where the match is all but decided.\n", engineName, n)
 	}
@@ -542,4 +545,12 @@ func (cli *CLI) printAnalyzeUsage(analyzeCmd *flag.FlagSet) {
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --compare --limit 500")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout fast --query 'E>80'")
 	fmt.Fprintln(cli.stdout(), "  blunderdb analyze --db database.db --rollout 'standard,ply=1' --query 'c'")
+}
+
+// printLeftMixed says how many positions a batch leaves because their analyses
+// mix engines (analyst.ReasonMixed); nothing when there are none.
+func printLeftMixed(w io.Writer, n int) {
+	if n > 0 {
+		fmt.Fprintf(w, "%d position(s) left as they are: their analyses mix several engines without saying which said what.\n", n)
+	}
 }

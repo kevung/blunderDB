@@ -44,6 +44,7 @@ func mergeAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionAn
 
 	if existing != nil {
 		a.CreationDate = existing.CreationDate
+		engine.KeepsMixedView(existing, &a)
 
 		// Each source keeps its own evaluation, whichever wins the merge.
 		a.AllCheckerAnalyses = engine.MergeAnalysisCheckerSources(existing, &a)
@@ -149,6 +150,7 @@ func deepenAnalysis(existing *domain.PositionAnalysis, incoming domain.PositionA
 		a := mergeAnalysis(nil, incoming)
 		return &a
 	}
+	engine.KeepsMixedView(existing, &incoming)
 	rankIncoming(&incoming)
 	changed := false
 	a := *existing

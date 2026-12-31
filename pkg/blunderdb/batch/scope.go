@@ -105,6 +105,17 @@ func (w Work) Refuses(id int64) (analyst.Reason, bool) {
 	return "", false
 }
 
+// Evaluates is the positions of w the batch would evaluate: IDs less those it
+// Refuses, the count announced before a launch. A refused position stays in IDs
+// for the batch to report, but no launch changes it, so counted as work it
+// would keep a library that has nothing left to do from ever reading zero.
+func (w Work) Evaluates() []int64 {
+	return slices.DeleteFunc(slices.Clone(w.IDs), func(id int64) bool {
+		_, refused := w.Refuses(id)
+		return refused
+	})
+}
+
 // loadBatch bounds the analyses decoded at once.
 const loadBatch = 2000
 

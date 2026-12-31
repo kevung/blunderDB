@@ -2,7 +2,8 @@
 
 Statut : acceptée.
 Amende l'ADR-0113 : la vue fusionnée reste celle qu'il décrit, mais elle n'est plus lue pour
-noter un coup. L'ADR-0046 (seuils erreur/blunder) s'applique désormais à l'erreur définie ici.
+noter un coup ; et son §3 (fusion sans condition, source absente ajoutée) ne vaut plus sur une
+vue multi-moteurs sans sources (§5 ci-dessous). L'ADR-0046 (seuils erreur/blunder) s'applique désormais à l'erreur définie ici.
 
 ## Contexte
 
@@ -33,7 +34,8 @@ est silencieuse, les chiffres changent.
    refaite depuis les équités arrondies, qui la décaleraient d'un millième. Une source est donc
    classée quand elle arrive, avant d'être arrondie, et relue telle quelle ; seule une source
    qui ne porte pas les erreurs de son premier coup est classée à la lecture
-   (`RankCheckerMovesDepthFirst`). Une autre source n'y change rien, qu'elle vienne avant ou
+   (`RankCheckerMovesDepthFirst`). Deux coups ex æquo au millième sont donc classés sur leur
+   équité non arrondie, celle de la source à son arrivée. Une autre source n'y change rien, qu'elle vienne avant ou
    après. Une seule fonction la
    choisit, `engine.ScoringCheckerMoves` ; tout ce qui note un coup la lit :
    `best_move_equity_error`, `move.decision_error_mp`, les statistiques de match, les notes de
@@ -55,7 +57,15 @@ est silencieuse, les chiffres changent.
 5. **Vue fusionnée multi-moteurs sans sources** (écrite avant 2.58.0) : laissée telle quelle,
    faute de pouvoir reconstituer ce que chaque moteur a dit ; aucune n'a été mesurée. Le
    verdict d'un moteur embarqué n'y entre pas (`engine.MixesEngines`) : il ne pourrait se
-   ranger que parmi les coups où se mesurent les erreurs. Un lot la compte refusée.
+   ranger que parmi les coups où se mesurent les erreurs. Un lot la compte refusée, mais ne
+   l'annonce pas parmi les positions à analyser : aucun lancement ne la change.
+   La même garde vaut pour toute fusion, quel que soit le moteur — analyse enregistrée ou
+   collée (`storage.MergeSavedAnalysis`), import (`mergeAnalysis`, `deepenAnalysis` du paquet
+   `ingest`), par `engine.KeepsMixedView` : ses coups remplaceraient une
+   évaluation importée ou se rangeraient parmi celles où se mesurent les erreurs. Le cube, les
+   coups joués et les rollouts qu'elle apporte s'y ajoutent. Une vue n'est mêlée que si deux
+   moteurs y figurent : des étiquettes qui ne diffèrent que par la casse ou la version, et un
+   coup sans étiquette à côté de ceux de XG (à toute version), sont un seul moteur.
 6. **Recalcul** : le schéma 2.64.0 ne change aucune table. Son pas SQLite décode les analyses
    de pions et ne réécrit que celles qui gardent plusieurs sources : `best_move_equity_error`,
    les coups joués, et les `match_stats` des matchs dont un coup a changé. PostgreSQL fait le

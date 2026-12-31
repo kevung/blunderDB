@@ -1,7 +1,9 @@
 # Une analyse de pions garde chaque source, et le plancher de lecteur monte à la première écriture qui en porte
 
 Statut : acceptée. Amende l'ADR-0070 (règles 1 et 6). Amendée par l'ADR-0129 (§3) : le verdict d'un
-moteur embarqué posé à côté d'une autre source n'entre pas dans la vue fusionnée.
+moteur embarqué posé à côté d'une autre source n'entre pas dans la vue fusionnée. Amendée par
+l'ADR-0124 (§5) : sur une vue fusionnée multi-moteurs sans sources, aucune fusion n'ajoute ni ne
+remplace de coup, le §3 ne s'y applique plus.
 Voir aussi : ADR-0013 (fusion d'une base importée), ADR-0019 (une seule échelle d'équité),
 ADR-0096 (synchronisation par exports incrémentaux).
 
