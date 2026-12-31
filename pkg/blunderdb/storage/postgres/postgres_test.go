@@ -9,16 +9,11 @@ package postgres_test
 
 import (
 	"context"
-	"fmt"
-	"os"
 	"slices"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/testcontainers/testcontainers-go"
-	tcpg "github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage"
@@ -26,33 +21,25 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/storage/storagetest"
 )
 
-// startPostgres boots a throwaway PostgreSQL 16 container and returns its DSN.
-// The test is skipped when Docker is unavailable — unless BLUNDERDB_REQUIRE_PG=1
-// is set, in which case a missing container is a hard test failure. CI's
-// test-postgres job sets that variable so a broken/absent Docker daemon fails
-// the job loudly instead of silently skipping the whole PostgreSQL contract.
+// startPostgres returns the DSN of an empty database of its own on the
+// package's shared server (see NewTestDatabase).
 func startPostgres(t *testing.T) string {
 	t.Helper()
-	ctx := context.Background()
-	container, err := tcpg.Run(ctx, "postgres:16-alpine",
-		tcpg.WithDatabase("blunderdb"),
-		tcpg.WithUsername("test"),
-		tcpg.WithPassword("test"),
-		tcpg.BasicWaitStrategies(),
-	)
-	if err != nil {
-		if os.Getenv("BLUNDERDB_REQUIRE_PG") == "1" {
-			t.Fatalf("postgres container unavailable (BLUNDERDB_REQUIRE_PG=1 requires Docker): %v", err)
-		}
-		t.Skipf("postgres container unavailable (Docker required): %v", err)
-	}
-	t.Cleanup(func() { _ = testcontainers.TerminateContainer(container) })
+	return pg.NewTestDatabase(t)
+}
 
-	dsn, err := container.ConnectionString(ctx, "sslmode=disable")
-	if err != nil {
-		t.Fatalf("connection string: %v", err)
-	}
-	return dsn
+// casePostgres is migratedPostgres for a suite's factory, one database per
+// case (see NewCaseTestDatabase).
+func casePostgres(t *testing.T) string {
+	t.Helper()
+	return pg.NewCaseTestDatabase(t)
+}
+
+// migratedPostgres returns the DSN of a database of its own already
+// bootstrapped by pg.Open, for a test about a store rather than a bootstrap.
+func migratedPostgres(t *testing.T) string {
+	t.Helper()
+	return pg.NewMigratedTestDatabase(t)
 }
 
 // wantTables is the full table set, sorted (the v2.7.0 baseline plus the
@@ -241,15 +228,13 @@ func TestBackfillDeferredRebuildsAnInvalidIndex(t *testing.T) {
 }
 
 // TestContract_Postgres runs the backend-agnostic storage contract suite
-// against PostgreSQL. The factory drops and recreates the public schema before
-// each case so every case starts from a freshly bootstrapped database, the
-// same isolation an in-memory SQLite database gives for free.
+// against PostgreSQL. Each case gets a database of its own, copied from a
+// freshly bootstrapped one, the isolation an in-memory SQLite database gives
+// for free.
 func TestContract_Postgres(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
 	storagetest.RunContractTests(t, func() storage.Storage {
-		resetPublicSchema(t, dsn)
-		s, err := pg.Open(ctx, dsn, nil)
+		s, err := pg.Open(ctx, casePostgres(t), nil)
 		if err != nil {
 			t.Fatalf("Open: %v", err)
 		}
@@ -454,20 +439,8 @@ func TestMigrate_RepairsMatchStatsShape(t *testing.T) {
 // databases, one per library, as the SQLite suite holds it on separate files.
 func TestElsewhere_Postgres(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
-	n := 0
 	storagetest.RunElsewhereTests(t, func() storage.Storage {
-		n++
-		name := fmt.Sprintf("elsewhere_%d", n)
-		admin, err := pgx.Connect(ctx, dsn)
-		if err != nil {
-			t.Fatalf("connect: %v", err)
-		}
-		if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
-			t.Fatalf("create database: %v", err)
-		}
-		admin.Close(ctx)
-		s, err := pg.Open(ctx, strings.Replace(dsn, "/blunderdb?", "/"+name+"?", 1), nil)
+		s, err := pg.Open(ctx, migratedPostgres(t), nil)
 		if err != nil {
 			t.Fatalf("Open: %v", err)
 		}

@@ -23,7 +23,7 @@ var firstRowsTables = []struct{ table, idColumn string }{
 // tenant, a bound below, at and above the tenant's lowest row).
 func firstRowsFixture(ctx context.Context, t *testing.T) *pgx.Conn {
 	t.Helper()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
 		t.Fatal(err)

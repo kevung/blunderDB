@@ -18,10 +18,8 @@ import (
 // writing to tenant a's rows — with the application filter as the only guard
 // (row-level security off, the default).
 func TestTenantWriteIsolation(t *testing.T) {
-	dsn := startPostgres(t)
 	storagetest.RunTenantWriteIsolationTests(t, func() storage.Storage {
-		resetPublicSchema(t, dsn)
-		s, err := pg.Open(context.Background(), dsn, nil)
+		s, err := pg.Open(context.Background(), casePostgres(t), nil)
 		if err != nil {
 			t.Fatalf("Open: %v", err)
 		}
@@ -34,16 +32,14 @@ func TestTenantWriteIsolation(t *testing.T) {
 // when FORCEd), each scope's calls carrying its tenant in the context.
 func TestTenantWriteIsolation_RLS(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
-	u, err := url.Parse(dsn)
-	if err != nil {
-		t.Fatalf("parse dsn: %v", err)
-	}
-	u.User = url.UserPassword("rls_writer", "writer")
-	appDSN := u.String()
-
 	storagetest.RunTenantWriteIsolationTests(t, func() storage.Storage {
-		resetPublicSchema(t, dsn)
+		dsn := casePostgres(t)
+		u, err := url.Parse(dsn)
+		if err != nil {
+			t.Fatalf("parse dsn: %v", err)
+		}
+		u.User = url.UserPassword("rls_writer", "writer")
+		appDSN := u.String()
 		owner, err := pg.Open(ctx, dsn, nil)
 		if err != nil {
 			t.Fatalf("Open as owner: %v", err)

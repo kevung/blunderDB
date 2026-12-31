@@ -16,7 +16,7 @@ import (
 // Storage and the DSN (for raw inspection).
 func openMatchStore(t *testing.T) (*pg.Storage, string) {
 	t.Helper()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(context.Background(), dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)

@@ -26,7 +26,7 @@ import (
 // searches of tenant "1" send.
 func probeFixture(ctx context.Context, t *testing.T) (*Storage, *stmtRecorder, string) {
 	t.Helper()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 	rec := &stmtRecorder{}
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
@@ -136,10 +136,7 @@ func TestSearchAnswersTheSameThroughAProbe(t *testing.T) {
 	}
 
 	restore := sqlshared.SetIDWalkProbe(0)
-	want := make([]string, len(filters))
-	for i, f := range filters {
-		want[i] = searchAnswers(ctx, s, f)
-	}
+	want := answerAll(len(filters), func(i int) string { return searchAnswers(ctx, s, filters[i]) })
 	restore()
 	rec.mu.Lock()
 	for _, st := range rec.stmts {
@@ -160,10 +157,11 @@ func TestSearchAnswersTheSameThroughAProbe(t *testing.T) {
 			restoreSort = sqlshared.SetSortedReadMax(-1)
 		}
 		rec.record(fmt.Sprintf("probe %d", run.rows))
-		for i, f := range filters {
-			if got := searchAnswers(ctx, s, f); got != want[i] {
+		got := answerAll(len(filters), func(i int) string { return searchAnswers(ctx, s, filters[i]) })
+		for i := range filters {
+			if got[i] != want[i] {
 				t.Errorf("probe of %d rows, sorted read %v, %q (case %d):\n  got  %s\n  want %s",
-					run.rows, run.sorted, corpus.Cases[i/3].Command, i, got, want[i])
+					run.rows, run.sorted, corpus.Cases[i/3].Command, i, got[i], want[i])
 			}
 		}
 		restoreSort()

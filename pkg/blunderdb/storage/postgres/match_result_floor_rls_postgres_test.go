@@ -11,8 +11,7 @@ import (
 // TestMatchResultFloor_PostgresRLS: the restricted role raises the reader
 // floor when it stores the first match carrying its result.
 func TestMatchResultFloor_PostgresRLS(t *testing.T) {
-	dsn := startPostgres(t)
-	s := restrictedRLSStore(t, dsn, "rls_result")
+	s := restrictedRLSStore(t, "rls_result")
 	defer s.Close()
 	storagetest.CheckMatchResultFloorUnderRLS(t, s, "311")
 }

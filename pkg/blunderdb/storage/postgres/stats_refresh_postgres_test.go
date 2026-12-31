@@ -18,7 +18,7 @@ import (
 // ANALYZE alone would only warn and leave the quadratic plan in place.
 func TestRefreshStats_RefusesARoleThatMayNotAnalyze(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	owner, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
