@@ -104,3 +104,15 @@ Validation de l'utilisateur (2026-12-31) : les quatre suppressions B sont accept
 branches complètes (A+B) passent vet et golangci-lint. Fusion des branches complètes dans main
 quand la CI de leur branche A est verte ; prévenir la session « État d'avancement » avant,
 et lui signaler test/accel-transcription dans main dès que c'est fait (sa file en dépend).
+
+## Fusionné (2026-12-31)
+
+test/accel-transcription, test/accel-rest et test/accel-postgres sont dans main et poussés
+(origin/main 577d6b62e, avec #1113 et #1145/#1146 de l'autre session). CI des branches A :
+rest-transcript 9 min (transcript 835→535 s, transcription 883→505 s). Build macOS annulé
+faute de runner, sans étape lancée. Worktrees et branches retirés.
+
+## En cours
+
+Ouvrier Opus de la porte XG multi-moteurs, sur la branche test/porte-xg-moteurs. Il ajoute
+aussi le commentaire de neural.Encode et amende l'ADR-0014 et tasks/audit-tests.md.
