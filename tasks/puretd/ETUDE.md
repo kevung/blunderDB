@@ -7,32 +7,27 @@ cités viennent de son dépôt public ; ceux marqués « mesuré » viennent de 
 
 ## REPRISE
 
-- 2026-12-31, étape 1 (lecture) faite : §1 à §3, §5, §6 écrits.
-- Étape 2 (outils) faite : amont cloné dans `~/src/puretd-amont` (HEAD `8761df7`), bibliothèque
-  C construite dans `~/src/puretd-amont/build-etude/` (backends `ref`, `simd`) ; poids 4L et 5L
-  exportés sans torch (`outils/pt2bin.py.txt`, il reproduit au bit le fichier de Grebe) ;
-  banc Go `banc/main.go.txt`, pilote C `banc-c/ptd_banc.c`, script `banc-c/mesures.sh` ;
-  binaires `banc`, `banc-p5L`, `banc-p4Lnew` (Grebe dont on a remplacé le réseau, `tileWidth`
-  porté à 1024, hors dépôt) ; 1 200 décisions XG Roller++ de match tirées (graine 20261231) et
-  leurs 1 200 jumeaux money, dans `build-etude/items.jsonl` et `ptd.txt`.
-- Contrôle fait : Grebe avec le réseau 5L donne la même équité cubeless que l'amont C
-  (−0,1291490 contre −0,1291492 sur une position money).
-- **Bloqué** : aucune mesure lourde (vitesse ni justesse) avant le feu vert de l'orchestrateur
-  (une mesure vidéo occupe la machine). Ensuite : `cd build-etude && mesures.sh vitesse`, puis
-  `mesures.sh justesse`, puis `./banc score items.jsonl j_grebe-Smart.jsonl j_*.jsonl`,
-  et remplir §4 et §7.3 ; puis `mesures.sh noyau` (il réutilise `v_ptd.txt` de `vitesse`)
-  et remplir §4 bis.
-- Étape 3 (demande de l'utilisateur, préparée, non lancée) : isoler FMA et couche 0 par
-  différences, §4 bis. Variante sans FMA de l'amont : `c_api/backend_simdnofma.c` (les deux
-  `VFMA` remplacés par mul puis add, `-ffp-contract=off`, 0 `vfmadd` dans la bibliothèque),
-  `c_api/backend_simdnofma.build.sh`, pilotes `ptd_banc_simd` et `ptd_banc_simdnofma` ;
-  couche 0 complète par `BGC_SIMD_DELTA0=0` ; `PTD_ALLSCORES=1` écrit le score de chaque
-  candidat (comparaisons, jamais chronométré) ; `banc-c/compare.py` donne temps, choix
-  différents, |Δ| max, identité au bit.
-- Reconstruire un binaire : le banc Go se construit dans le worktree, renommé en `.go`
-  (`go build -o build-etude/banc ./tasks/puretd/banc`, `GOTMPDIR` hors /tmp) ; les variantes
-  remplacent `grebe/puretd-prob5-512-512-256-256.bin` par l'export format 1 et passent
-  `tileWidth` à 1024, puis `git checkout pkg/blunderdb/engine/grebe`.
+- 2026-12-31, ÉTAT : étude terminée, sauf les **temps du noyau à charge basse** (§4 bis).
+  - Faits : lecture (§1 à §3, §5, §6), vitesse (§4), justesse contre XG (§7.4) et contre gnubg
+    2-ply en money (§7.5), écarts du noyau (§4 bis), plan (§8).
+  - Reste : quand aucun `xvfb-run`, `wk.py` ou `WebKitWebProcess` ne tourne, lancer
+    `cd ~/src/puretd-amont/build-etude && NOYAU_TEMPS_SEUL=1 bash
+    ~/src/blunderDB-etude-puretd/tasks/puretd/banc-c/mesures.sh noyau`, noter la charge
+    (`charge.log`), copier `k_temps.txt` dans `noyau-temps-2026-12-31.txt` et compléter le
+    tableau des temps du §4 bis.
+- Matériel :
+  - amont dans `~/src/puretd-amont` (HEAD `8761df7`) ; bibliothèques C, binaires et résultats
+    dans `build-etude/` ;
+  - variante sans FMA : `c_api/backend_simdnofma.c`, construction décrite en tête de
+    `mesures.sh` ;
+  - banc Go : `banc/main.go.txt` (à renommer en `.go` pour le construire) ; pilote C
+    `banc-c/ptd_banc.c` ; juge gnubg `banc-c/juge_gnubg.py` ; statistiques
+    `banc-c/temps.py`, `compare.py`, `bootstrap.py` ;
+  - échantillon : 1 200 décisions XG Roller++ de match (graine 20261231) et leurs 1 200
+    jumeaux money.
+- Variantes de Grebe (hors dépôt) : on remplace `grebe/puretd-prob5-512-512-256-256.bin` par
+  l'export format 1 (`outils/pt2bin.py.txt`), on passe `tileWidth` à 1024, on construit, puis
+  `git checkout pkg/blunderdb/engine/grebe`.
 
 ## 1. Ce que l'amont fournit
 
@@ -170,11 +165,27 @@ deux ne passe à l'échelle au-delà de ×3.
 
 ## 4 bis. Les optimisations de calcul interdites ou délicates
 
-*Mesures en attente (`mesures.sh noyau`) : même 5L, mêmes 300 positions, 0 et 1-ply, 1 et 8
-fils, quatre variantes : (a) FMA seul, (b) couche 0 par différences seule, (c) les deux, et la
-référence sans l'un ni l'autre (l'arithmétique de blunderDB). Pour chacune : gain en %,
-choix différents, |Δ| max sur toutes les équités des candidats, identité au bit entre 1 et 8
-fils.*
+Mesuré le 2026-12-31 avec `mesures.sh noyau`, sur les mêmes 300 positions réelles, avec les
+5L cubeful et prob5, à 0 et 1-ply. La référence est l'arithmétique de blunderDB : sans FMA,
+couche 0 complète. Fichiers : `noyau-ecarts-2026-12-31.txt` pour les écarts,
+`noyau-temps-*.txt` pour les temps.
+
+**Écarts numériques** (scores de tous les candidats, `PTD_ALLSCORES=1`) :
+
+| variante | choix différents | \|Δ\| max sur une équité | identité au bit, 1 fil contre 8 fils |
+|---|---|---|---|
+| (a) FMA seul | 0 / 1 200 | 3,6e-6 (prob5 0-ply), 8,4e-7 (cubeful 1-ply) | oui, 300/300 partout |
+| (b) couche 0 par différences seule | 0 / 1 200 | 2,9e-6 | oui |
+| (c) FMA et différences | 0 / 1 200 | 3,3e-6 | oui |
+
+Ces écarts sont 30 fois sous le seuil de quasi-égalité de l'amont (1e-4) et 10 000 fois sous la
+plus petite erreur rapportée par une analyse (0,001). Chez l'amont, le nombre de fils ne change
+aucun bit, quelle que soit la variante. Chaque fil a son propre moteur et il n'y a pas de cache.
+
+**Temps** : *voir le tableau de reprise à charge basse ci-dessous ; la première passe a été
+faite sous une charge de 7 à 9 (`noyau-temps-charge-2026-12-31.txt`).* Ordre de grandeur de
+cette première passe : sans FMA, +17 à +24 % à 1-ply et +25 à +40 % à 0-ply. Les différences de
+couche 0 ont un effet de −3 à +10 %, dans le bruit.
 
 Ce qu'on sait sans mesurer :
 
@@ -389,17 +400,41 @@ Lecture :
 
 ## 8. Plan en tranches
 
-*À compléter après les mesures.* Esquisse :
+**Conclusion des mesures : ne pas remplacer Grebe par PureTD.** Les chiffres viennent du §4, du
+§7.4 et du §7.5 :
 
-1. **T1 — Réseau 5L dans Grebe (piste A)** : `tileWidth` 1024, prob5 5L embarqué, porte XG.
-   Petit, réversible, mesure seule l'apport du réseau.
-2. **T2 — Moteur PureTD money** : chargeur BGNV, réseau cubeful, recherche 0/1-ply et filtre
-   de racine portés de `puretd.c`, parité contre l'amont C ; moteur `analyst` séparé (ses
-   entrées stockées portent son identité, ADR-0019), money seulement, Jacoby seulement.
-3. **T3 — Affichage double équité** : cubeful et cubeless côte à côte dans l'analyse.
-4. **T4 — Match** : la piste du §5 retenue par les mesures, au même moteur.
-5. **T5 — Bascule du moteur par défaut**, après la porte en money et en match.
+- à profondeur égale, le code de l'amont n'est pas plus rapide que notre Grebe ;
+- le 0-ply de PureTD est nettement plus faible en money (juge gnubg) ;
+- le 1-ply de PureTD fait jeu égal sur les coups, est moins bon au videau, et ne sait pas jouer
+  en match.
 
-Ce qui reste de Grebe dans tous les cas : tables de sortie unilatérale et bilatérale exacte
-(l'amont n'en a plus), rollouts (`engine/rollout/player_grebe.go`), l'a priori de l'assistant
-de transcription (`assist/prior.go`), la MET et le modèle de videau de match.
+Ce qui vaut la peine d'être pris, dans l'ordre :
+
+1. **T1 — Réseau prob5 5L dans Grebe, au choix de l'utilisateur (piste A).** Le gain est
+   significatif sur les coups money (−0,5 mill. au Quick) et du même ordre en match contre XG.
+   Le coût est de ×2. `tileWidth` passe à 1024 et le poids est embarqué (+4,3 Mo). C'est un
+   moteur `analyst` distinct (« Grebe 5L »), car ses analyses diffèrent. Condition de sortie :
+   la porte XG multi-moteurs en match.
+2. **T2 — Régler le modèle de videau de Grebe pour le 5L.** La piste A dégrade le videau money
+   de +0,5 mill. (significatif). Il faut régler de nouveau les efficacités (0,76 / 0,66 / 0,70),
+   comme pour le 4L, contre XG, puis vérifier avec gnubg en money. T1 n'est proposé par défaut
+   qu'après T2.
+3. **T3 — Videau à 1-ply en option rapide.** Aujourd'hui, Grebe prend le videau à 2-ply
+   (33 ms) ; à 1-ply, il prendrait environ 9 ms. C'est le seul gain de vitesse structurel
+   observé. À mesurer en justesse avant de l'offrir. C'est une décision de produit
+   (« Grebe Rapide »).
+4. **T4 — FMA dans les noyaux, si l'utilisateur l'accepte.** Le gain est de 15 à 25 % à 1-ply
+   (à confirmer à charge basse), pour des écarts inférieurs à 4e-6 et aucune décision changée.
+   Cela suppose d'amender les ADR-0024 et 0106, de choisir entre `GOAMD64=v3` (processeurs
+   exclus) et `math.FMA` avec repli logiciel, puis de figer à nouveau le digest et les golds
+   (§4 bis). Pas de couche 0 par différences : elle n'apporte rien de mesurable et menace
+   l'invariant du cache (ADR-0093).
+5. **Pas de moteur PureTD cubeful** tant que l'amont n'a pas de réseau de match. À rouvrir
+   quand ce chantier de l'amont aboutira ; le banc de cette étude se rejoue tel quel.
+
+Ce qui reste de Grebe dans tous les cas : tout le moteur. Cela comprend les tables de sortie
+unilatérale et bilatérale exacte, les rollouts (`engine/rollout/player_grebe.go`), l'a priori de
+l'assistant de transcription (`assist/prior.go`), la MET et le modèle de videau de match. Sur
+l'affichage de l'équité cubeless à côté de la cubeful (exigence 3) : Grebe calcule déjà les
+deux (`CubelessEquity`, `CubefulEquity` de `Candidate`) ; afficher les deux côte à côte ne
+demande pas PureTD.
