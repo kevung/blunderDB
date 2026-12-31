@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:20+0100\n"
+"POT-Creation-Date: 2026-12-31 01:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -372,13 +372,16 @@ msgstr ""
 msgid ""
 "``--analysis <v1,v2>`` — Moteurs et profondeurs de l'analyse enregistrée "
 ": ``xg``, ``gnubg``, ``bgblitz``, ``hedgehog``, ``grebe``, ``gammonnet``,"
-" ``3ply``, ``3ply+``, ``book``, ``rollout`` (``ad:``)."
+" ``3ply``, ``3ply+``, ``book``, ``rollout`` (``ad:``). Seule l'analyse "
+"principale est lue : les autres sources gardées pour la même position ne "
+"sont pas cherchées."
 msgstr ""
 "``--analysis <v1,v2>`` — Tallennetun analyysin moottorit ja syvyydet: "
 "``xg``, ``gnubg``, ``bgblitz``, ``hedgehog``, ``grebe``, ``gammonnet``, "
-"``3ply``, ``3ply+``, ``book``, ``rollout`` (``ad:``)."
+"``3ply``, ``3ply+``, ``book``, ``rollout`` (``ad:``). Vain pääanalyysi "
+"luetaan: samalle asemalle säilytettyjä muita lähteitä ei haeta."
 
-#: ../../source/cli_bibliotheque.rst:115
+#: ../../source/cli_bibliotheque.rst:116
 msgid ""
 "``--cube-response <type>`` — Un seul type de décision de videau : "
 "``double`` (Double / No Double) ou ``takepass`` (Take / Pass)."
@@ -386,7 +389,7 @@ msgstr ""
 "``--cube-response <type>`` — Vain yksi tuplauskuution päätöstyyppi: "
 "``double`` (Double / No Double) tai ``takepass`` (Take / Pass)."
 
-#: ../../source/cli_bibliotheque.rst:119
+#: ../../source/cli_bibliotheque.rst:120
 msgid ""
 "``--error-min`` et ``--move-error-min`` ne mesurent pas la même chose et "
 "**ne prennent pas la même unité** : le facteur est mille. Le premier se "
@@ -402,11 +405,11 @@ msgstr ""
 "virheen”; ``--error-min`` vastaa kysymykseen ”mitkä asemat olivat "
 "hankalia”."
 
-#: ../../source/cli_bibliotheque.rst:126
+#: ../../source/cli_bibliotheque.rst:127
 msgid "**Ce que search imprime:**"
 msgstr "**Mitä search tulostaa:**"
 
-#: ../../source/cli_bibliotheque.rst:128
+#: ../../source/cli_bibliotheque.rst:129
 msgid ""
 "``--format table`` (le défaut) donne une ligne par position : "
 "l'identifiant, le score, la valeur du videau, le type de décision, le "
@@ -431,7 +434,7 @@ msgstr ""
 "**Collections**, kokoelmat, jotka sisältävät sen; **Decks**, "
 "opiskelupakat (Anki), joissa on aseman kortti."
 
-#: ../../source/cli_bibliotheque.rst:151
+#: ../../source/cli_bibliotheque.rst:152
 msgid ""
 "``--format json`` donne un tableau des mêmes positions. Les champs sont "
 "``id``, ``xgid``, ``score``, ``cube``, ``decision_type`` (``checker`` ou "
@@ -452,7 +455,7 @@ msgstr ""
 "``decks`` (nimet, tyhjä luettelo jos ei yhtään). Rivi ``Found n "
 "position(s)`` menee virhetulosteeseen: vakiotuloste sisältää vain JSONin."
 
-#: ../../source/cli_bibliotheque.rst:188
+#: ../../source/cli_bibliotheque.rst:189
 msgid ""
 "``--format xgid`` imprime un XGID par ligne, préfixé de ``XGID=``, et "
 "**rien d'autre** sur la sortie standard. Le XGID enregistré avec "
@@ -468,11 +471,11 @@ msgstr ""
 "``xgid``-kentässä. ``--format arkid`` tulostaa samoin yhden ArkID:n riviä"
 " kohti, ilman etuliitettä."
 
-#: ../../source/cli_bibliotheque.rst:194
+#: ../../source/cli_bibliotheque.rst:195
 msgid "**Le langage de requête:**"
 msgstr "**Kyselykieli:**"
 
-#: ../../source/cli_bibliotheque.rst:196
+#: ../../source/cli_bibliotheque.rst:197
 msgid ""
 "Les drapeaux ci-dessus couvrent une partie des filtres seulement. "
 "``--query`` donne accès au langage de requête de l'application — celui de"
@@ -486,7 +489,7 @@ msgstr ""
 "kommenttiteksti, lisäyspäivä, equity, poissuljetut heitot, vyöhykkeet ja "
 "blotit."
 
-#: ../../source/cli_bibliotheque.rst:202
+#: ../../source/cli_bibliotheque.rst:203
 msgid ""
 "La grammaire n'est écrite qu'à un seul endroit, :ref:`cmd_filter`. Sa "
 "table donne chaque jeton, sa forme, et le drapeau de ``search`` qui lui "
@@ -497,7 +500,7 @@ msgstr ""
 "``search``-valitsimen silloin kun sellainen on olemassa. Tämä sivu ei "
 "toista sitä."
 
-#: ../../source/cli_bibliotheque.rst:211
+#: ../../source/cli_bibliotheque.rst:212
 msgid ""
 "Le classement des voisines d'une position passe par la même grammaire : "
 "``--query 's like42'``, seul ou suivi d'autres jetons pour restreindre "
@@ -507,11 +510,11 @@ msgstr ""
 "'s like42'``, yksin tai muiden tunnusten seuraamana rajaamassa "
 "järjestettyä joukkoa."
 
-#: ../../source/cli_bibliotheque.rst:215
+#: ../../source/cli_bibliotheque.rst:216
 msgid "``--query-help`` en rappelle la liste sans ouvrir de base :"
 msgstr "``--query-help`` muistuttaa luettelosta avaamatta yhtään tietokantaa:"
 
-#: ../../source/cli_bibliotheque.rst:241
+#: ../../source/cli_bibliotheque.rst:242
 msgid ""
 "``--query`` remplace les drapeaux de filtre au lieu de s'y ajouter : les "
 "combiner est refusé, avec le nom du drapeau en cause. Les drapeaux qui "
@@ -524,7 +527,7 @@ msgstr ""
 "``--db``, ``--format``, ``--limit``, ``--offset``, ``--export`` — pysyvät"
 " voimassa."
 
-#: ../../source/cli_bibliotheque.rst:246
+#: ../../source/cli_bibliotheque.rst:247
 msgid ""
 "Un jeton que rien ne reconnaît fait échouer la commande plutôt que de "
 "réduire la recherche en silence. Deux limites tiennent à l'absence de "
@@ -544,25 +547,25 @@ msgstr ""
 "yhdisty niihin — esimerkiksi kuutiopäätökset, joissa pip-ero on vähintään"
 " 30 ja virhe vähintään 50 millipistettä:"
 
-#: ../../source/cli_bibliotheque.rst:259 ../../source/cli_bibliotheque.rst:467
-#: ../../source/cli_bibliotheque.rst:570 ../../source/cli_bibliotheque.rst:627
-#: ../../source/cli_bibliotheque.rst:689 ../../source/cli_bibliotheque.rst:745
+#: ../../source/cli_bibliotheque.rst:260 ../../source/cli_bibliotheque.rst:468
+#: ../../source/cli_bibliotheque.rst:571 ../../source/cli_bibliotheque.rst:628
+#: ../../source/cli_bibliotheque.rst:690 ../../source/cli_bibliotheque.rst:746
 msgid "**Exemples:**"
 msgstr "**Esimerkkejä:**"
 
-#: ../../source/cli_bibliotheque.rst:276
+#: ../../source/cli_bibliotheque.rst:277
 msgid "list — Lister le contenu"
 msgstr "list — Luettele sisältö"
 
-#: ../../source/cli_bibliotheque.rst:278
+#: ../../source/cli_bibliotheque.rst:279
 msgid "Affiche le contenu de la base de données."
 msgstr "Näytä tietokannan sisältö."
 
-#: ../../source/cli_bibliotheque.rst:284
+#: ../../source/cli_bibliotheque.rst:285
 msgid "**Types:**"
 msgstr "**Tyypit:**"
 
-#: ../../source/cli_bibliotheque.rst:286
+#: ../../source/cli_bibliotheque.rst:287
 msgid ""
 "``matches`` — Liste des matchs importés, avec leur résultat : score final"
 " et vainqueur, ou ``unfinished`` quand aucun joueur n'a atteint la "
@@ -572,7 +575,7 @@ msgstr ""
 "voittaja, tai ``unfinished``, kun kumpikaan pelaaja ei ole saavuttanut "
 "ottelun pituutta."
 
-#: ../../source/cli_bibliotheque.rst:289
+#: ../../source/cli_bibliotheque.rst:290
 msgid ""
 "``tournaments`` — Liste des tournois : nom, date, lieu, origine quand "
 "elle est connue et nombre de matchs."
@@ -580,7 +583,7 @@ msgstr ""
 "``tournaments`` — Luettelo turnauksista: nimi, päivämäärä, paikka, "
 "alkuperä kun se tunnetaan ja otteluiden määrä."
 
-#: ../../source/cli_bibliotheque.rst:290
+#: ../../source/cli_bibliotheque.rst:291
 msgid ""
 "``positions`` — Liste des positions (limité à 10 par défaut ; ``--offset "
 "<n>`` saute les *n* premières). Chaque position porte l'erreur de la "
@@ -600,7 +603,7 @@ msgstr ""
 "**taulukkovienti**: yksi rivi asemaa kohden, jossa on sen XGID, vaihe, "
 "tilanne, tuplauskuutio, pipit ja johdetut analyysisarakkeet."
 
-#: ../../source/cli_bibliotheque.rst:299
+#: ../../source/cli_bibliotheque.rst:300
 msgid ""
 "``imports`` — Liste des imports enregistrés, du plus récent au plus "
 "ancien : identifiant, date, format, source, matchs importés / ignorés / "
@@ -616,7 +619,7 @@ msgstr ""
 " analyysiä, kyseisen erän PR ja sen viisi huonointa päätöstä (katso "
 ":ref:`compte_rendu_import`)."
 
-#: ../../source/cli_bibliotheque.rst:305
+#: ../../source/cli_bibliotheque.rst:306
 msgid ""
 "``stats`` — Rapport de statistiques de performance : PR / Snowie ER / MWC"
 " (global, pions, videau), PR glissant sur les N dernières décisions, top "
@@ -628,7 +631,7 @@ msgstr ""
 "pahimmat virheet, jakauma kuutiotoiminnoittain ja virhesuuruuksien "
 "histogrammi."
 
-#: ../../source/cli_bibliotheque.rst:309
+#: ../../source/cli_bibliotheque.rst:310
 msgid ""
 "``players`` — Tableau comparatif, **une ligne par joueur** de la base : "
 "matchs, victoires/défaites, décisions comptées, PR global / pions / "
@@ -640,7 +643,7 @@ msgstr ""
 "nappulat / kuutio, Snowie ER, virheet, karkeat virheet ja tuuri. Tämä on "
 "tilastopaneelin Pelaajat-välilehden komentorivivastine."
 
-#: ../../source/cli_bibliotheque.rst:313
+#: ../../source/cli_bibliotheque.rst:314
 msgid ""
 "``moves`` — **Export tabulaire** des coups enregistrés, un par ligne, "
 "avec le match auquel ils appartiennent recopié sur chaque ligne : "
@@ -652,7 +655,7 @@ msgstr ""
 "päivämäärä, pelaajat, pituus, siirron numero ja tyyppi, asema, nopat, "
 "pelattu siirto, kuutiotoiminto, onni. ``--format csv`` vaaditaan."
 
-#: ../../source/cli_bibliotheque.rst:317
+#: ../../source/cli_bibliotheque.rst:318
 msgid ""
 "``analyses`` — **Export tabulaire** des analyses stockées, une par ligne "
 ": moteur, profondeur, meilleur coup et son équité, erreur du coup joué, "
@@ -664,7 +667,7 @@ msgstr ""
 " virhe, paras kuutiotoiminto ja sen virhe, kuusi voittoprosenttia. "
 "``--format csv`` vaaditaan."
 
-#: ../../source/cli_bibliotheque.rst:321
+#: ../../source/cli_bibliotheque.rst:322
 msgid ""
 "``tags`` — Vocabulaire de tags de la base : chaque ``#mot`` écrit dans un"
 " commentaire, avec le nombre de **positions** qui le portent, du plus "
@@ -678,7 +681,7 @@ msgstr ""
 "näytetään suositeltu sanasto tyhjän listan sijaan (katso :ref:`tags`). "
 "Hyväksyy ``--format json`` ja ``--format csv``."
 
-#: ../../source/cli_bibliotheque.rst:326
+#: ../../source/cli_bibliotheque.rst:327
 msgid ""
 "``study`` — Par plan de jeu, les positions distinctes révisées dans les "
 "paquets Anki sur les ``--days`` derniers jours (défaut : 30) et le PR des"
@@ -694,11 +697,11 @@ msgstr ""
 "rinnakkain, ei vaikutus: mikään ei ota huomioon vastustajia, muotoa tai "
 "noppia. Hyväksyy ``--format json`` ja ``--format csv``."
 
-#: ../../source/cli_bibliotheque.rst:336
+#: ../../source/cli_bibliotheque.rst:337
 msgid "Exports tabulaires"
 msgstr "Taulukkoviennit"
 
-#: ../../source/cli_bibliotheque.rst:338
+#: ../../source/cli_bibliotheque.rst:339
 msgid ""
 "Trois types — ``positions``, ``moves`` et ``analyses`` — s'exportent en "
 "CSV pour un notebook, un tableur ou un script :"
@@ -706,7 +709,7 @@ msgstr ""
 "Kolme tyyppiä — ``positions``, ``moves`` ja ``analyses`` — viedään "
 "CSV:ksi notebookia, taulukkolaskentaa tai skriptiä varten:"
 
-#: ../../source/cli_bibliotheque.rst:347
+#: ../../source/cli_bibliotheque.rst:348
 msgid ""
 "``--limit`` ne s'applique **que si vous le passez**. Sa valeur par défaut"
 " (10) existe pour qu'un ``list`` affiché dans un terminal ne fasse pas "
@@ -720,7 +723,7 @@ msgstr ""
 "ja sen katkaiseminen hiljaisesti kymmeneen riviin olisi ansa, jota kukaan"
 " ei huomaa ennen kuin luvut ovat väärin."
 
-#: ../../source/cli_bibliotheque.rst:353
+#: ../../source/cli_bibliotheque.rst:354
 msgid ""
 "**Les colonnes sont un contrat.** Un notebook ou un script écrit contre "
 "ces noms doit continuer de fonctionner : les colonnes s'ajoutent à la "
@@ -734,7 +737,7 @@ msgstr ""
 "ovat **kokonaislukumillipisteinä**, koska niin ne tallennetaan ja koska "
 "liukuluku CSV:ssä houkuttelee lokaalia muotoilemaan sen uudelleen."
 
-#: ../../source/cli_bibliotheque.rst:359
+#: ../../source/cli_bibliotheque.rst:360
 msgid ""
 "**Parquet n'est pas proposé**, et c'est mesuré plutôt que dogmatique : "
 "une bibliothèque colonnaire pèse plusieurs mégaoctets dans un binaire "
@@ -754,7 +757,7 @@ msgstr ""
 " Jos jonain päivänä ero on mitattavissa oikealla tietokannalla, juuri se "
 "mittaus avaa asian uudelleen."
 
-#: ../../source/cli_bibliotheque.rst:367
+#: ../../source/cli_bibliotheque.rst:368
 msgid ""
 "Un **notebook Jupyter d'exemple** accompagne ces exports (``notebooks"
 "/blunderdb-analyse.ipynb`` dans le dépôt) : PR dans le temps, "
@@ -771,19 +774,19 @@ msgstr ""
 "jatkuvassa integraatiossa** — notebook jota kukaan ei aja on notebook "
 "joka on lakannut toimimasta kenenkään huomaamatta."
 
-#: ../../source/cli_bibliotheque.rst:374
+#: ../../source/cli_bibliotheque.rst:375
 msgid "**Options** (type ``stats`` uniquement) :"
 msgstr "**Valitsimet** (vain tyyppi ``stats``):"
 
-#: ../../source/cli_bibliotheque.rst:376
+#: ../../source/cli_bibliotheque.rst:377
 msgid "``--metric`` — Métrique affichée: ``pr`` ou ``mwc`` (défaut: ``pr``)."
 msgstr "``--metric`` — Näytettävä mittari: ``pr`` tai ``mwc`` (oletus: ``pr``)."
 
-#: ../../source/cli_bibliotheque.rst:377
+#: ../../source/cli_bibliotheque.rst:378
 msgid "``--player`` — Restreindre au joueur indiqué."
 msgstr "``--player`` — Rajaa ilmoitettuun pelaajaan."
 
-#: ../../source/cli_bibliotheque.rst:378
+#: ../../source/cli_bibliotheque.rst:379
 msgid ""
 "``--tournament`` — Restreindre à un ou plusieurs IDs de tournois (séparés"
 " par des virgules)."
@@ -791,15 +794,15 @@ msgstr ""
 "``--tournament`` — Rajaa yhteen tai useampaan turnauksen tunnukseen "
 "(pilkulla eroteltuna)."
 
-#: ../../source/cli_bibliotheque.rst:380
+#: ../../source/cli_bibliotheque.rst:381
 msgid "``--from`` — Date de début (AAAA-MM-JJ)."
 msgstr "``--from`` — Aloituspäivä (VVVV-KK-PP)."
 
-#: ../../source/cli_bibliotheque.rst:381
+#: ../../source/cli_bibliotheque.rst:382
 msgid "``--to`` — Date de fin (AAAA-MM-JJ)."
 msgstr "``--to`` — Lopetuspäivä (VVVV-KK-PP)."
 
-#: ../../source/cli_bibliotheque.rst:382
+#: ../../source/cli_bibliotheque.rst:383
 msgid ""
 "``--decision-type`` — Type de décision: ``all``, ``checker`` ou ``cube`` "
 "(défaut: ``all``)."
@@ -807,11 +810,11 @@ msgstr ""
 "``--decision-type`` — Päätöstyyppi: ``all``, ``checker`` tai ``cube`` "
 "(oletus: ``all``)."
 
-#: ../../source/cli_bibliotheque.rst:384
+#: ../../source/cli_bibliotheque.rst:385
 msgid "``--top-blunders`` — Nombre de pires erreurs listées (défaut: 10)."
 msgstr "``--top-blunders`` — Lueteltavien pahimpien virheiden määrä (oletus: 10)."
 
-#: ../../source/cli_bibliotheque.rst:385
+#: ../../source/cli_bibliotheque.rst:386
 msgid ""
 "``--engine`` / ``--min-depth`` — Ne compte que les décisions analysées "
 "par ce moteur (nom exact, tel qu'enregistré) ou à cette profondeur au "
@@ -822,15 +825,15 @@ msgstr ""
 "tai vähintään tällä syvyydellä (plyinä); hyväksytään myös tyypille "
 "``players``."
 
-#: ../../source/cli_bibliotheque.rst:388 ../../source/cli_bibliotheque.rst:419
+#: ../../source/cli_bibliotheque.rst:389 ../../source/cli_bibliotheque.rst:420
 msgid "``--format`` — Format de sortie: ``text`` ou ``json`` (défaut: ``text``)."
 msgstr "``--format`` — Tulostusmuoto: ``text`` tai ``json`` (oletus: ``text``)."
 
-#: ../../source/cli_bibliotheque.rst:390
+#: ../../source/cli_bibliotheque.rst:391
 msgid "**Options** (type ``matches`` uniquement) :"
 msgstr "**Valinnat** (vain tyyppi ``matches``):"
 
-#: ../../source/cli_bibliotheque.rst:392
+#: ../../source/cli_bibliotheque.rst:393
 msgid ""
 "``--query`` — Ne garde que les matchs dont un joueur, l'événement, le "
 "lieu, la manche, le tournoi ou la date contient ce texte (sans tenir "
@@ -840,7 +843,7 @@ msgstr ""
 "kierros, turnaus tai päivämäärä sisältää tämän tekstin (kirjainkoolla ei "
 "ole väliä)."
 
-#: ../../source/cli_bibliotheque.rst:395
+#: ../../source/cli_bibliotheque.rst:396
 msgid ""
 "``--ids`` — Ne garde que ces identifiants de match, séparés par des "
 "virgules (ceux qu'imprime ``stats matches``)."
@@ -848,7 +851,7 @@ msgstr ""
 "``--ids`` — Säilyttää vain nämä ottelutunnukset, pilkuilla erotettuina "
 "(ne, jotka ``stats matches`` tulostaa)."
 
-#: ../../source/cli_bibliotheque.rst:397
+#: ../../source/cli_bibliotheque.rst:398
 msgid ""
 "``--sort`` — Ordre : ``date`` (défaut, le plus récent d'abord), "
 "``date_asc``, ``length_asc``, ``length_desc``, ``player1``, "
@@ -871,7 +874,7 @@ msgstr ""
 "ilman tätä PR:ää — ei yhtään laskettua päätöstä tai ottelu, jota "
 "pääpelaaja ei pelannut — tulee viimeisenä kumpaankin suuntaan."
 
-#: ../../source/cli_bibliotheque.rst:406
+#: ../../source/cli_bibliotheque.rst:407
 msgid ""
 "Le filtre et le tri sont faits par la base, comme dans le panneau Matchs "
 "; le total annoncé est celui des matchs retenus. Le serveur les offre sur"
@@ -883,17 +886,17 @@ msgstr ""
 "tarjoaa ne osoitteissa ``/v1/matches.list`` (kentät ``text`` ja ``sort``)"
 " ja ``/v1/matches.count``."
 
-#: ../../source/cli_bibliotheque.rst:410
+#: ../../source/cli_bibliotheque.rst:411
 msgid "**Options** (type ``imports`` uniquement) :"
 msgstr "**Valitsimet** (vain tyyppi ``imports``):"
 
-#: ../../source/cli_bibliotheque.rst:412
+#: ../../source/cli_bibliotheque.rst:413
 msgid ""
 "``--batch`` — Identifiant d'un lot : affiche son compte rendu complet au "
 "lieu de la liste."
 msgstr "``--batch`` — Erän tunniste: näyttää sen täyden raportin luettelon sijaan."
 
-#: ../../source/cli_bibliotheque.rst:414
+#: ../../source/cli_bibliotheque.rst:415
 msgid ""
 "``--queue`` — Avec ``--batch`` : la **file d'étude** du lot plutôt que "
 "son compte rendu — les positions qui méritent un second regard, dans "
@@ -909,7 +912,7 @@ msgstr ""
 "lähdeohjelmassa merkityt asemat, sitten tiukat kuutiopäätökset; asema "
 "esiintyy vain kerran."
 
-#: ../../source/cli_bibliotheque.rst:421
+#: ../../source/cli_bibliotheque.rst:422
 msgid ""
 "La moitié mesurée du compte rendu est recalculée à chaque appel : un lot "
 "dont les positions ont été analysées depuis rend les chiffres "
@@ -919,11 +922,11 @@ msgstr ""
 "asemat on sittemmin analysoitu, palauttaa tämän päivän luvut, ei "
 "tuontipäivän lukuja."
 
-#: ../../source/cli_bibliotheque.rst:425
+#: ../../source/cli_bibliotheque.rst:426
 msgid "**Options** (type ``players`` uniquement) :"
 msgstr "**Valitsimet** (vain tyyppi ``players``):"
 
-#: ../../source/cli_bibliotheque.rst:427
+#: ../../source/cli_bibliotheque.rst:428
 msgid ""
 "``--from`` / ``--to`` — Bornes de dates (AAAA-MM-JJ), par exemple les "
 "jours d'une compétition."
@@ -931,11 +934,11 @@ msgstr ""
 "``--from`` / ``--to`` — Päivämäärärajat (VVVV-KK-PP), esimerkiksi "
 "kilpailun päivät."
 
-#: ../../source/cli_bibliotheque.rst:429
+#: ../../source/cli_bibliotheque.rst:430
 msgid "``--tournament`` — Restreindre à un ou plusieurs IDs de tournois."
 msgstr "``--tournament`` — Rajaa yhteen tai useampaan turnaustunnukseen."
 
-#: ../../source/cli_bibliotheque.rst:430
+#: ../../source/cli_bibliotheque.rst:431
 msgid ""
 "``--format`` — Format de sortie: ``text``, ``json`` ou ``csv`` (défaut: "
 "``text``)."
@@ -943,7 +946,7 @@ msgstr ""
 "``--format`` — Tulostusmuoto: ``text``, ``json`` tai ``csv`` (oletus: "
 "``text``)."
 
-#: ../../source/cli_bibliotheque.rst:433
+#: ../../source/cli_bibliotheque.rst:434
 msgid ""
 "``--player`` et ``--decision-type`` ne s'appliquent **pas** à ce type : "
 "le tableau porte sur tous les joueurs et ventile déjà pions et videau en "
@@ -953,7 +956,7 @@ msgstr ""
 "taulukko kattaa kaikki pelaajat ja erittelee nappulat ja kuution jo omiin"
 " sarakkeisiinsa."
 
-#: ../../source/cli_bibliotheque.rst:438
+#: ../../source/cli_bibliotheque.rst:439
 msgid ""
 "Un tiret « — » (champ vide en CSV) signale une valeur **jamais mesurée**,"
 " à ne pas confondre avec zéro. C'est le cas de la chance pour tout match "
@@ -969,7 +972,7 @@ msgstr ""
 "lähdetiedostot uudelleen saadaksesi sen. Sarake ``luck_rolls`` kertoo, "
 "kuinka monesta heitosta keskiarvo on laskettu."
 
-#: ../../source/cli_bibliotheque.rst:445
+#: ../../source/cli_bibliotheque.rst:446
 msgid ""
 "Chaque type imprime un bloc par élément, précédé du total trouvé. La "
 "ligne finale rappelle quelle fenêtre est affichée, tronquée par "
@@ -980,11 +983,11 @@ msgstr ""
 "kokonaismäärän. Viimeinen rivi kertoo, mikä ikkuna näytetään: ``--limit``"
 " rajaa sen (asemille oletus 10) ja ``--offset`` siirtää sitä:"
 
-#: ../../source/cli_bibliotheque.rst:490
+#: ../../source/cli_bibliotheque.rst:491
 msgid "collection — Gérer les collections"
 msgstr "collection — Kokoelmien hallinta"
 
-#: ../../source/cli_bibliotheque.rst:492
+#: ../../source/cli_bibliotheque.rst:493
 msgid ""
 "Gère les collections, ces ensembles de positions choisies à la main dans "
 "le panneau Collections de l'interface graphique. Chaque sous-commande "
@@ -996,18 +999,18 @@ msgstr ""
 "``list`` ja ``show`` hyväksyvät parametrin ``--format text`` (oletus), "
 "``json`` tai ``csv``, kuten ``list``."
 
-#: ../../source/cli_bibliotheque.rst:501 ../../source/cli_bibliotheque.rst:617
-#: ../../source/cli_bibliotheque.rst:710
+#: ../../source/cli_bibliotheque.rst:502 ../../source/cli_bibliotheque.rst:618
+#: ../../source/cli_bibliotheque.rst:711
 msgid "**Sous-commandes:**"
 msgstr "**Alikomennot:**"
 
-#: ../../source/cli_bibliotheque.rst:503
+#: ../../source/cli_bibliotheque.rst:504
 msgid ""
 "``list`` — Liste des collections : id, nom, nombre de positions, "
 "description."
 msgstr "``list`` — Kokoelmien luettelo: tunnus, nimi, asemien määrä, kuvaus."
 
-#: ../../source/cli_bibliotheque.rst:504
+#: ../../source/cli_bibliotheque.rst:505
 msgid ""
 "``show --id <id>`` — Positions d'une collection : id, index (le numéro "
 "1-based affiché dans la barre d'état de l'interface graphique), score, "
@@ -1017,7 +1020,7 @@ msgstr ""
 "tilarivillä näytetty 1-pohjainen numero), pistetilanne, päätöstyyppi ja "
 "XGID."
 
-#: ../../source/cli_bibliotheque.rst:507
+#: ../../source/cli_bibliotheque.rst:508
 msgid ""
 "``create --name <nom> [--description <texte>] [--query <requête>]`` — "
 "Crée une collection vide ou, avec ``--query``, une collection vivante "
@@ -1029,7 +1032,7 @@ msgstr ""
 "kokoelman. Kysely, jonka tunnusta mikään sääntö ei tunnista, hylätään "
 "ennen kuin mitään kirjoitetaan."
 
-#: ../../source/cli_bibliotheque.rst:511
+#: ../../source/cli_bibliotheque.rst:512
 msgid ""
 "``filter --id <id> --query <requête>`` — Rend une collection **vivante** "
 ": son contenu devient le résultat d'une recherche, réévalué chaque fois "
@@ -1043,7 +1046,7 @@ msgstr ""
 "(katso :ref:`cmd_filter`). ``--clear`` palauttaa sen käsin tehdyksi "
 "listaksi ja säilyttää sen sisältämät asemat."
 
-#: ../../source/cli_bibliotheque.rst:516
+#: ../../source/cli_bibliotheque.rst:517
 msgid ""
 "``freeze --id <id>`` — Fige une collection vivante : les positions que sa"
 " requête sélectionne maintenant deviennent sa composition, la requête "
@@ -1053,7 +1056,7 @@ msgstr ""
 "valitsemat asemat tulevat sen sisällöksi ja kysely tyhjennetään. Hylätään"
 " kokoelmalta, joka ei ole elävä."
 
-#: ../../source/cli_bibliotheque.rst:519
+#: ../../source/cli_bibliotheque.rst:520
 msgid ""
 "``copy --id <id> (--name <nom> | --to <id>)`` — Copie une collection "
 "entière, dans son ordre, en une seule opération : vers une nouvelle "
@@ -1070,7 +1073,7 @@ msgstr ""
 "siinä jo ovat. Mitään ei kopioida, jos jokin osa epäonnistuu. Elävää "
 "kokoelmaa ei kopioida eikä täydennetä: jäädytä se ensin."
 
-#: ../../source/cli_bibliotheque.rst:526
+#: ../../source/cli_bibliotheque.rst:527
 msgid ""
 "``evaluate --id <id> [--limit <n>] [--format text|json]`` — Lit les "
 "identifiants des positions d'une collection, en rejouant maintenant la "
@@ -1087,7 +1090,7 @@ msgstr ""
 "``truncated``-merkki: ei koskaan äänetöntä typistämistä. Tekstitilassa "
 "tunnisteet menevät vakiotulosteeseen ja lukumäärä virhetulosteeseen."
 
-#: ../../source/cli_bibliotheque.rst:533
+#: ../../source/cli_bibliotheque.rst:534
 msgid ""
 "``pile [--position-id <id> | --xgid <XGID>]`` — Met une position sur la "
 "Pile (la collection « à revoir plus tard »), ou l'en retire quand elle y "
@@ -1100,7 +1103,7 @@ msgstr ""
 "siellä; XGID:llä annettu asema, jota ei ole tietokannassa, kirjoitetaan "
 "ensin siihen yksin tuotuna asemana. Ilman asemaa tulostaa Pinon."
 
-#: ../../source/cli_bibliotheque.rst:537
+#: ../../source/cli_bibliotheque.rst:538
 msgid ""
 "``rename --id <id> --name <nom> [--description <texte>]`` — Renomme une "
 "collection (la description est conservée si elle n'est pas donnée)."
@@ -1108,7 +1111,7 @@ msgstr ""
 "``rename --id <id> --name <nom> [--description <texte>]`` — Nimeää "
 "kokoelman uudelleen (kuvaus säilyy, jos sitä ei anneta)."
 
-#: ../../source/cli_bibliotheque.rst:539
+#: ../../source/cli_bibliotheque.rst:540
 msgid ""
 "``delete --id <id> [--confirm]`` — Supprime une collection ; ses "
 "positions restent dans la base."
@@ -1116,7 +1119,7 @@ msgstr ""
 "``delete --id <id> [--confirm]`` — Poistaa kokoelman; sen asemat säilyvät"
 " tietokannassa."
 
-#: ../../source/cli_bibliotheque.rst:541
+#: ../../source/cli_bibliotheque.rst:542
 msgid ""
 "``export --id <id[,id…]> --out <fichier.db> [--analysis=false] "
 "[--comments=false] [--matches=false] [--transcriptions=false] "
@@ -1138,7 +1141,7 @@ msgstr ""
 "tapahtumien aliakset (vesileiman ja salasanan osalta katso komento "
 "``export``)."
 
-#: ../../source/cli_bibliotheque.rst:550
+#: ../../source/cli_bibliotheque.rst:551
 msgid ""
 "``suggest [--player <nom>] [--match <ids>] [--tournament <ids>] [--from "
 "<date>] [--to <date>] [--decision-type all|checker|cube] [--size <n>] "
@@ -1168,7 +1171,7 @@ msgstr ""
 "katetun MWC:n ja sen perusteen (joka antaa luvun, joka lasketaan, kun "
 "oppitunti lasketaan puoliksi); ``--format json`` palauttaa samat osat."
 
-#: ../../source/cli_bibliotheque.rst:564
+#: ../../source/cli_bibliotheque.rst:565
 msgid ""
 "Le XGID affiché par ``show`` est celui enregistré avec l'analyse de la "
 "position quand il existe (imports BGF et XGP) ; sinon il est généré "
@@ -1183,7 +1186,7 @@ msgstr ""
 "suurempi kahdesta jäljellä olevasta pistemäärästä, sillä tallennettu "
 "asema ei säilytä todellista ottelun pituutta."
 
-#: ../../source/cli_bibliotheque.rst:583
+#: ../../source/cli_bibliotheque.rst:584
 msgid ""
 "Une base sans collection répond ``No collections found in database`` et "
 "sort tout de même avec le code 0."
@@ -1191,11 +1194,11 @@ msgstr ""
 "Tietokanta, jossa ei ole yhtään kokoelmaa, vastaa ``No collections found "
 "in database`` ja päättyy silti paluukoodiin 0."
 
-#: ../../source/cli_bibliotheque.rst:604
+#: ../../source/cli_bibliotheque.rst:605
 msgid "comment — Les commentaires d'une position"
 msgstr "comment — Position kommentit"
 
-#: ../../source/cli_bibliotheque.rst:606
+#: ../../source/cli_bibliotheque.rst:607
 msgid ""
 "Une position porte autant de commentaires qu'on veut, chacun attribué à "
 "son auteur (texte libre). Un commentaire reçu dans un export filigrané "
@@ -1211,7 +1214,7 @@ msgstr ""
 "``(unverified)``, jos se ei enää vastaa allekirjoitettua —, ja alkuperän "
 "sarakkeessa *Origin* (tyhjä blunderDB:ssä kirjoitetulle kommentille)."
 
-#: ../../source/cli_bibliotheque.rst:619
+#: ../../source/cli_bibliotheque.rst:620
 msgid ""
 "``add --position N --text T [--author A]`` — Ajoute un commentaire à la "
 "position N, attribué à A (sans ``--author``, il n'a pas d'auteur)."
@@ -1220,7 +1223,7 @@ msgstr ""
 " liitettynä kirjoittajaan A (ilman ``--author``-valitsinta sillä ei ole "
 "kirjoittajaa)."
 
-#: ../../source/cli_bibliotheque.rst:621
+#: ../../source/cli_bibliotheque.rst:622
 msgid ""
 "``list [--position N] [--author A]`` — Liste les commentaires d'une "
 "position, ou de toute la base, éventuellement ceux d'un seul auteur."
@@ -1228,7 +1231,7 @@ msgstr ""
 "``list [--position N] [--author A]`` — Luettelee position tai koko "
 "tietokannan kommentit, tarvittaessa vain yhden tekijän kommentit."
 
-#: ../../source/cli_bibliotheque.rst:624
+#: ../../source/cli_bibliotheque.rst:625
 msgid ""
 "**Options communes:** ``--db`` (obligatoire) ; ``list`` accepte "
 "``--format`` (``text`` ou ``json``)."
@@ -1236,11 +1239,11 @@ msgstr ""
 "**Yhteiset valitsimet:** ``--db`` (pakollinen); ``list`` hyväksyy "
 "valitsimen ``--format`` (``text`` tai ``json``)."
 
-#: ../../source/cli_bibliotheque.rst:636
+#: ../../source/cli_bibliotheque.rst:637
 msgid "elsewhere — Ailleurs : une position dans d'autres bases"
 msgstr "elsewhere — Muualla: asema muissa tietokannoissa"
 
-#: ../../source/cli_bibliotheque.rst:638
+#: ../../source/cli_bibliotheque.rst:639
 msgid ""
 "Cherche une position, par son hachage Zobrist, dans d'autres fichiers de "
 "base passés à la même commande, et rend pour chacun ce qu'il en sait : "
@@ -1256,7 +1259,7 @@ msgstr ""
 "lähimmät asemat (sama järjestys kuin haun ``like``-tunnuksella, "
 "heittoina)."
 
-#: ../../source/cli_bibliotheque.rst:644
+#: ../../source/cli_bibliotheque.rst:645
 msgid ""
 "Le coût d'un coup joué ailleurs est jugé avec les seuils d'erreur et de "
 "blunder de la base ``--db``, jamais avec ceux de la base lue : ``error``,"
@@ -1296,11 +1299,11 @@ msgstr ""
 "tuotua luetaan: tuloste kertoo sen ja kokonaismäärän (``matchesTotal`` ja"
 " ``playsTruncated`` JSONissa)."
 
-#: ../../source/cli_bibliotheque.rst:665
+#: ../../source/cli_bibliotheque.rst:666
 msgid "**Options:**"
 msgstr "**Valitsimet:**"
 
-#: ../../source/cli_bibliotheque.rst:667
+#: ../../source/cli_bibliotheque.rst:668
 msgid ""
 "``--db`` (obligatoire) — La base qui juge : ses seuils et sa table "
 "d'équité."
@@ -1308,19 +1311,19 @@ msgstr ""
 "``--db`` (pakollinen) — Arvioiva tietokanta: sen kynnysarvot ja "
 "ekviteettitaulukko."
 
-#: ../../source/cli_bibliotheque.rst:668
+#: ../../source/cli_bibliotheque.rst:669
 msgid "``--other`` (obligatoire, répétable) — Un fichier de base où chercher."
 msgstr "``--other`` (pakollinen, toistettavissa) — Haettava tietokantatiedosto."
 
-#: ../../source/cli_bibliotheque.rst:669
+#: ../../source/cli_bibliotheque.rst:670
 msgid "``--position N`` — La position, par son identifiant dans ``--db``."
 msgstr "``--position N`` — Asema ``--db``:n tunnisteen mukaan."
 
-#: ../../source/cli_bibliotheque.rst:670
+#: ../../source/cli_bibliotheque.rst:671
 msgid "``--xgid X`` — La position, par son XGID."
 msgstr "``--xgid X`` — Asema XGID:n mukaan."
 
-#: ../../source/cli_bibliotheque.rst:671
+#: ../../source/cli_bibliotheque.rst:672
 msgid ""
 "``--zobrist H`` — La position, par son hachage (décimal) ; ses voisines "
 "ne sont alors cherchées que dans les bases qui la détiennent."
@@ -1328,7 +1331,7 @@ msgstr ""
 "``--zobrist H`` — Asema tiivisteensä mukaan (desimaali); sen naapureita "
 "haetaan silloin vain tietokannoista, jotka sen sisältävät."
 
-#: ../../source/cli_bibliotheque.rst:673
+#: ../../source/cli_bibliotheque.rst:674
 msgid ""
 "``--match N``, ``--tournament N``, ``--collection N``, ``--lesson N``, "
 "``--deck N`` — Au lieu d'une position, un match, un tournoi, une "
@@ -1346,7 +1349,7 @@ msgstr ""
 "nimi), sen tunnisteen siellä ja sen sisällön (pelejä, otteluita, asemia, "
 "vaiheita tai kortteja)."
 
-#: ../../source/cli_bibliotheque.rst:680
+#: ../../source/cli_bibliotheque.rst:681
 msgid ""
 "``--neighbours N`` — Nombre de voisines par base (défaut : 5, 0 : aucune,"
 " 50 au plus)."
@@ -1354,7 +1357,7 @@ msgstr ""
 "``--neighbours N`` — Naapureiden määrä tietokantaa kohti (oletus: 5, 0: "
 "ei yhtään, enintään 50)."
 
-#: ../../source/cli_bibliotheque.rst:682
+#: ../../source/cli_bibliotheque.rst:683
 msgid ""
 "``--max-distance D`` — Écarte les voisines à plus de D jets (0 : deux "
 "jets, le plus servi ; au-delà, refusé)."
@@ -1362,11 +1365,11 @@ msgstr ""
 "``--max-distance D`` — Hylkää naapurit, jotka ovat yli D heiton päässä "
 "(0: kaksi heittoa, enintään mitä tarjotaan; sitä pidemmälle evätään)."
 
-#: ../../source/cli_bibliotheque.rst:684
+#: ../../source/cli_bibliotheque.rst:685
 msgid "``--format`` — ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — ``text`` (oletus) tai ``json``."
 
-#: ../../source/cli_bibliotheque.rst:686
+#: ../../source/cli_bibliotheque.rst:687
 msgid ""
 "Le démon sert les mêmes lectures à travers les tenants : "
 "``across.positionElsewhere`` et ``across.objectElsewhere`` (voir "
@@ -1375,11 +1378,11 @@ msgstr ""
 "Daemon tarjoaa samat haut vuokraajien yli: ``across.positionElsewhere`` "
 "ja ``across.objectElsewhere`` (katso :ref:`headless`)."
 
-#: ../../source/cli_bibliotheque.rst:699
+#: ../../source/cli_bibliotheque.rst:700
 msgid "trash — La corbeille"
 msgstr "trash — Roskakori"
 
-#: ../../source/cli_bibliotheque.rst:701
+#: ../../source/cli_bibliotheque.rst:702
 msgid ""
 "Ce qui a été supprimé, et de quoi le remettre. Une suppression reste une "
 "suppression : un instantané JSON de ce qui disparaît est écrit avant, et "
@@ -1391,21 +1394,21 @@ msgstr ""
 "tiedä tuon taulun olemassaolosta — ei hakusuodatin, ei tilasto, ei "
 "säilytyssääntö."
 
-#: ../../source/cli_bibliotheque.rst:712
+#: ../../source/cli_bibliotheque.rst:713
 msgid ""
 "``list`` — Ce qu'il y a dans la corbeille, du plus récemment supprimé au "
 "plus ancien."
 msgstr "``list`` — Mitä roskakorissa on, uusimmasta poistosta vanhimpaan."
 
-#: ../../source/cli_bibliotheque.rst:714
+#: ../../source/cli_bibliotheque.rst:715
 msgid "``restore --id N`` — Remet l'entrée N et la retire de la corbeille."
 msgstr "``restore --id N`` — Palauttaa merkinnän N ja poistaa sen roskakorista."
 
-#: ../../source/cli_bibliotheque.rst:715
+#: ../../source/cli_bibliotheque.rst:716
 msgid "``discard --id N`` — Supprime l'entrée N tout de suite, sans la restaurer."
 msgstr "``discard --id N`` — Poistaa merkinnän N heti, palauttamatta sitä."
 
-#: ../../source/cli_bibliotheque.rst:716
+#: ../../source/cli_bibliotheque.rst:717
 msgid ""
 "``empty [--older-than J]`` — Vide la corbeille, ou seulement ce qui a "
 "plus de J jours."
@@ -1413,7 +1416,7 @@ msgstr ""
 "``empty [--older-than P]`` — Tyhjentää roskakorin tai vain sen, mikä on "
 "yli P päivää vanhaa."
 
-#: ../../source/cli_bibliotheque.rst:718
+#: ../../source/cli_bibliotheque.rst:719
 msgid ""
 "``delete --kind K --id N`` — Supprime un objet **par la corbeille**, pour"
 " que le geste soit annulable. ``K`` vaut ``position``, ``collection``, "
@@ -1423,7 +1426,7 @@ msgstr ""
 " teon voi perua. ``K`` on ``position``, ``collection``, ``comment`` tai "
 "``match``."
 
-#: ../../source/cli_bibliotheque.rst:722
+#: ../../source/cli_bibliotheque.rst:723
 msgid ""
 "**Options communes:** ``--db`` (obligatoire), ``--kind``, ``--limit`` "
 "(défaut 50), ``--format`` (``text`` ou ``json``). Pour ``list``, "
@@ -1435,7 +1438,7 @@ msgstr ""
 "``--kind`` rajaa luettelon yhteen objektityyppiin: ``position``, "
 "``collection``, ``comment``, ``match`` tai ``anki_card``."
 
-#: ../../source/cli_bibliotheque.rst:727
+#: ../../source/cli_bibliotheque.rst:728
 msgid ""
 "``blunderdb delete`` supprime toujours **sans** filet : un script qui "
 "supprime une position s'attend à ce qu'elle disparaisse, et laisser un "
@@ -1447,7 +1450,7 @@ msgstr ""
 "jättäminen kasvattaisi tiedostoa, jonka kasvua kukaan ei pyytänyt. "
 "``trash delete`` on se, joka säilyttää perumisen."
 
-#: ../../source/cli_bibliotheque.rst:732
+#: ../../source/cli_bibliotheque.rst:733
 msgid ""
 "Une restauration de position repasse par la déduplication Zobrist : elle "
 "ne crée jamais de doublon. Une position restaurée reprend son ancien "
@@ -1470,7 +1473,7 @@ msgstr ""
 "palautus ei voinut palauttaa — varattu tai kadonnut paikka johtamisessa, "
 "poistettu turnaus — ilmoitetaan varoituksella."
 
-#: ../../source/cli_bibliotheque.rst:742
+#: ../../source/cli_bibliotheque.rst:743
 msgid ""
 "Ce qui a plus de trente jours est supprimé par ``blunderdb vacuum`` — "
 "jamais à l'ouverture d'une base."

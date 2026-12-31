@@ -1036,7 +1036,8 @@ fois. Rien n'est réanalysé de soi-même : *Aussi celles d'une autre source*
 
 Tant qu'aucun choix n'est fait, **Grebe 1-ply** affiche et **Grebe 2-ply** analyse.
 L'onglet propose aussi le **nombre de coups
-candidats affichés** (par défaut 10), ainsi qu'une case **analyser
+candidats affichés** (par défaut 10, un plafond : Grebe ne liste que les coups
+que sa recherche retient), ainsi qu'une case **analyser
 automatiquement après import** qui, une fois activée, vérifie après chaque
 import s'il reste des positions **sans aucune analyse** (ni Grebe, ni le moteur des versions précédentes, ni XG,
 ni GNUbg, ni BGBlitz — la règle est « une évaluation ne comble qu'un trou »,

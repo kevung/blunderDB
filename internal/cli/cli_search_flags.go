@@ -123,7 +123,7 @@ func defineSearchFlags(fs *flag.FlagSet) *searchFlags {
 		crawford:          fs.String("crawford", "", "Game state: 'game' (the Crawford game, cube dead, cr) or 'post' (the games after it, pcr)"),
 		matchDate:         fs.String("match-date", "", "Date of the match: '2024', '2024-01..2024-12', '>2024-06', '<2024-06' (md; not the analysis date)"),
 		playerPR:          fs.String("pr", "", "PR of the whole match for the player who took the decision: '>8', '<5', '4,9' (pr)"),
-		analysis:          fs.String("analysis", "", "Engines and depths of the stored verdict, comma-separated: xg, gnubg, bgblitz, hedgehog, gammonnet, 3ply, 3ply+, book, rollout (ad:)"),
+		analysis:          fs.String("analysis", "", "Engines and depths of the main stored analysis (not of the other sources kept beside it), comma-separated: xg, gnubg, bgblitz, hedgehog, grebe, gammonnet, 3ply, 3ply+, book, rollout (ad:)"),
 		cubeResponse:      fs.String("cube-response", "", "Only one kind of cube decision: double (double/no double) or takepass (take/pass)"),
 		query:             fs.String("query", "", "Search with the interface's own query language, e.g. 's cube p>30 E>0.05' (see --query-help); exclusive with the filter flags"),
 		queryHelp:         fs.Bool("query-help", false, "List the tokens --query understands, and exit"),

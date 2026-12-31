@@ -111,7 +111,8 @@ chacun équivaut à un jeton du langage de requête (:ref:`cmd_filter`) :
   ``>8``, ``<5``, ``4,9`` (``pr``).
 * ``--analysis <v1,v2>`` — Moteurs et profondeurs de l'analyse enregistrée :
   ``xg``, ``gnubg``, ``bgblitz``, ``hedgehog``, ``grebe``, ``gammonnet``, ``3ply``,
-  ``3ply+``, ``book``, ``rollout`` (``ad:``).
+  ``3ply+``, ``book``, ``rollout`` (``ad:``). Seule l'analyse principale est
+  lue : les autres sources gardées pour la même position ne sont pas cherchées.
 * ``--cube-response <type>`` — Un seul type de décision de videau :
   ``double`` (Double / No Double) ou ``takepass`` (Take / Pass).
 
