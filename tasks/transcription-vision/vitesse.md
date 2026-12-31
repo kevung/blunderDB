@@ -225,3 +225,43 @@ Pour 70 minutes (coût fixe compté une fois, le reste × 17,5, aux charges mesu
 
 Une vidéo qui relit 77 % de ses images ajoute aujourd'hui 14 à 21 min (calculé), que l'étape 2 supprime. Au
 calme, les deux colonnes baisseraient ; de combien n'est pas mesuré.
+
+## 6. Lecture d'un seul flux (branche feat/lecture-flux, 2026-12-31)
+
+Depuis `preload='metadata'` (pas de copie dans /var/tmp), chaque instant coûte une requête : la passe des
+dés tombe à 10,8 img/s sur G. Deux voies essayées sous WebKitGTK 2.54.4, Xvfb, HOME isolé, sink nul,
+`MemoryMax=5G`, serveur de banc Node (plages, sans freinage).
+
+**Lecture accélérée + `requestVideoFrameCallback` : écartée.** À 4×, 811 rappels pour 1 273 images
+(`presentedFrames` les compte toutes, les rappels suivent l'écran) : 35 % des instants manqués.
+
+**WebCodecs dans un Worker : retenue** (`frameStream.js`, `frameStreamWorker.js`, `mp4Index.js`,
+`yuv.js`). L'index MP4/MOV est lu par plages ; le décodeur reçoit au plus 8 images d'avance et s'arrête
+à celle qui règle le dernier instant demandé. Sans ces deux freins, le décodeur de WebKit saute des
+images (constaté : une image sur neuf rendue). Chaque instant ne reçoit que l'image attendue d'après
+l'index (dernière dont l'instant ne dépasse pas la cible) ; sinon, recherche dans le `<video>`. Instant
+isolé (plus de 2 s du précédent) : recherche, moins chère que de repartir d'une image clé (≈ 220 ms).
+La première image du flux est comparée au `<video>` (écart > 3 niveaux : flux écarté). Trace d'essai
+dans `localStorage` contre le gel de WebCodecs vu sur NVIDIA.
+
+Conversion à nous, coefficients BT.601 de `glcolorconvert` (1,164 / 1,596 / 0,391 / 0,813 / 2,018),
+chroma interpolée au centre : le `<video>` de WebKitGTK applique BT.601 même à une vidéo marquée
+BT.709. Écart au `<video>` sur la vignette 160×120 : 0,04 niveau (G, 640×480), 0,04 (D, 1280×720,
+réduite par `drawImage` comme le `<video>`) ; au pixel, ±1 niveau au plus, 89 % identiques.
+
+Passe des dés entière sur G (4 211 s, 16 845 images), machine calme (charge 0,6 à 4,7, aucune mesure
+PureTD en cours) :
+
+| | préparation | lecture | total | événements |
+|---|---|---|---|---|
+| 0.69.0 (`preload='auto'`, sauts) | 38 s | 36,5 img/s | 499 s | 304 (référence, deux passes identiques) |
+| flux | 75 s | **50,4 img/s** | **410 s** | 304, dont **12 bornes différentes** |
+
+Écart de l'instant rendu à l'instant visé : au plus 323 ms (un trou de la vidéo, l'image rendue est bien
+celle que montre une recherche), aucune image sautée, aucune copie dans /var/tmp. La préparation
+(482 instants épars) reste aux recherches, d'où 75 s au lieu de 38.
+
+**Non tenu : les événements ne sont pas identiques.** 12 événements sur 304 changent de borne (fusion ou
+coupure, ex. 1 086,0-1 097,0 + 1 097,75-1 118,5 → 1 086,0-1 118,5), par des images qui diffèrent d'un
+niveau au plus. L'égalité au pixel avec le `<video>` n'est pas atteignable : elle dépend de
+l'interpolation du GPU. Lequel est juste se juge sur les matchs vérifiés.

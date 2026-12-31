@@ -260,7 +260,7 @@ describe('frame capture with a stream', () => {
         const options = vi.fn();
         const capture = createFrameCapture(video, {
             createCanvas: recordingCanvas().create,
-            openStream: (o) => (options(o), { frame: async (ms) => give(ms), stats: () => ({ served: 0, maxLagUs: 0, failure: null }), close: vi.fn() })
+            openStream: (o) => (options(o), { frame: async (ms) => give(ms), stats: () => ({ served: 0, maxLagUs: 0, missed: 0, lastMiss: null, failure: null }), close: vi.fn() })
         });
         return { video, capture, options };
     }

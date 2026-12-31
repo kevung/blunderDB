@@ -103,7 +103,7 @@ export function frameConverter(width, height) {
     return async (frame) => {
         const format = frame.format;
         if (format !== 'I420' && format !== 'NV12') throw new Error(`vision: frames in ${format} are not read`);
-        const rect = frame.visibleRect;
+        const rect = frame.visibleRect ?? undefined;
         const w = rect?.width ?? frame.displayWidth;
         const h = rect?.height ?? frame.displayHeight;
         const buffer = new Uint8Array(frame.allocationSize({ rect }));
