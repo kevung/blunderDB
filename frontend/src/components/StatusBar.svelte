@@ -18,7 +18,19 @@
     import { activeGroupId, noteGroupJob, libraryWritten, libraryRereadStore } from '../stores/groupActivityStore.js';
     import { positionsStore, matchContextStore, positionStore as boardPositionStore } from '../stores/positionStore';
     import { commandHistoryStore } from '../stores/commandHistoryStore';
-    import { jobsProgress, runningJobs, waitingJobs, endedJobs, isAnalysis, yieldedJobs, startJobsFeed, unseenAnalysesStore, jobsPanelOpenStore } from '../stores/jobsStore.js';
+    import {
+        jobsProgress,
+        runningJobs,
+        waitingJobs,
+        endedJobs,
+        isAnalysis,
+        yieldedJobs,
+        pausedJobs,
+        isNotPaused,
+        startJobsFeed,
+        unseenAnalysesStore,
+        jobsPanelOpenStore
+    } from '../stores/jobsStore.js';
     import { keepRate } from '../services/analysisLauncher.js';
     import { interruptedStore, readInterrupted } from '../services/interruptedAnalyses.js';
     import { gammonNetBatchStore } from '../stores/gammonNetBatchStore';
@@ -184,7 +196,8 @@
             gammonNetBatchStore.set(null);
             // The table that valued match scores comes first: it empties the statistics of their matches.
             const key = summary?.builtInMet ? 'eval.batchDoneBuiltInMet' : 'eval.batchDone';
-            const message = tMsg(key, { evaluated: 0, refused: 0, failed: 0, ...summary, engine: whoRan(summary) });
+            // A restart that found nothing says so, not a count of zero.
+            const message = summary?.caughtUp ? tMsg('calculs.nothingLeft') : tMsg(key, { evaluated: 0, refused: 0, failed: 0, ...summary, engine: whoRan(summary) });
             if (noteGroupJob(summary?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
             // The analyses written move the errors, the PR and the statistics of the library.
             if (summary?.evaluated) libraryWritten(summary.group);
@@ -433,7 +446,8 @@
     <!-- Toutes les tâches de fond en une puce ; un clic ouvre le panneau Calculs. -->
     {#if $runningJobs.length + $waitingJobs.length > 0}
         <button type="button" class="jobs-chip" data-testid="jobs-chip" aria-expanded={$jobsPanelOpenStore} onclick={toggleJobs}>
-            {$t('calculs.chip', { running: $runningJobs.length, waiting: $waitingJobs.length })}
+            {$t('calculs.chip', { running: $runningJobs.filter(isNotPaused).length, waiting: $waitingJobs.filter(isNotPaused).length })}
+            {#if $pausedJobs.length > 0}<span data-testid="jobs-chip-paused">· {$t('calculs.chipPaused', { n: $pausedJobs.length })}</span>{/if}
             {#if $yieldedJobs.length > 0}<span class="jobs-chip-yielded" data-testid="jobs-chip-yielded">· {$t('calculs.yielded')}</span>{/if}
             <progress class="jobs-chip-bar" value={$jobsProgress ?? undefined} max="1" aria-label={$t('calculs.progress')}></progress>
         </button>

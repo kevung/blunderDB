@@ -5191,6 +5191,7 @@ export namespace gui {
 	    reachCount: number;
 	    perSecond: number;
 	    secondsLeft: number;
+	    caughtUp?: boolean;
 	    evaluated: number;
 	    builtInMet: number;
 	    errors: number;
@@ -5216,6 +5217,7 @@ export namespace gui {
 	        this.reachCount = source["reachCount"];
 	        this.perSecond = source["perSecond"];
 	        this.secondsLeft = source["secondsLeft"];
+	        this.caughtUp = source["caughtUp"];
 	        this.evaluated = source["evaluated"];
 	        this.builtInMet = source["builtInMet"];
 	        this.errors = source["errors"];
@@ -5731,6 +5733,7 @@ export namespace gui {
 	    id: number;
 	    label: string;
 	    detail: AnalysisDetail;
+	    left: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new InterruptedAnalysis(source);
@@ -5741,6 +5744,7 @@ export namespace gui {
 	        this.id = source["id"];
 	        this.label = source["label"];
 	        this.detail = this.convertValues(source["detail"], AnalysisDetail);
+	        this.left = source["left"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

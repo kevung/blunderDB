@@ -23,7 +23,10 @@ la bibliothèque et bloquait celles qui attendaient.
    format est ignoré et laissé en place. Le dossier garde 32 analyses lisibles au plus.
 3. **On garde la définition, pas la liste** : portée, couverture, moteur, niveau. Reprendre,
    c'est rassembler de nouveau, donc ne trouver que ce qui manque encore. Aucun nom de joueur n'y
-   figure : celui d'un match ou d'un tournoi se relit dans la bibliothèque.
+   figure : celui d'un match ou d'un tournoi se relit dans la bibliothèque. Quand la fermeture
+   arrête une analyse, la note reçoit en plus son compte rendu (les identifiants par issue) et le
+   nombre de positions restantes : la reprise rend compte de l'ensemble et l'offre dit ce qui
+   reste. Ce compte rendu ne décide pas de ce qui est évalué. Après un arrêt brutal, il manque.
 4. **Une entrée appartient à une bibliothèque, pas à un chemin.** Elle porte l'identifiant et
    l'UUID de la position et du match les plus récents. Un identifiant ne
    sert jamais deux fois : un fichier qui a ces deux objets à leur place, ou dont le journal dit

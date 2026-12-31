@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"reflect"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -45,6 +46,10 @@ type analysisSpec struct {
 	// resumed: taken up after an interruption, over what is still there of its
 	// scope (database.AnalysisRun.Resumed).
 	resumed bool
+	// record is what an interrupted analysis had done before the one taken up.
+	record *batch.Snapshot
+	// restartOf is the ended task this one runs again, 0 for none.
+	restartOf int64
 	// work is what a test runs in place of database.Analyze.
 	work batchRun
 }
@@ -79,6 +84,8 @@ type analysisRun struct {
 	task    *jobs.Job
 	// stop is what stopped it first.
 	stop atomic.Int32
+	// caughtUp: a later run left nothing of this one's scope to do.
+	caughtUp atomic.Bool
 }
 
 const (
@@ -102,6 +109,8 @@ type AnalysisDetail struct {
 	// way, 0 while too little was done to say.
 	PerSecond   float64 `json:"perSecond"`
 	SecondsLeft float64 `json:"secondsLeft"`
+	// CaughtUp: nothing is left for a restart to do.
+	CaughtUp bool `json:"caughtUp,omitempty"`
 	batch.Tally
 }
 
@@ -129,7 +138,7 @@ func (r *analysisRun) detail() AnalysisDetail {
 	perSecond, left := r.pace.Left()
 	return AnalysisDetail{
 		Engine: r.spec.settings.Engine, Level: r.spec.settings.Level, Rollout: r.spec.rollout, Cover: string(cover),
-		Reach: reach, ReachCount: n, PerSecond: perSecond, SecondsLeft: left.Seconds(), Tally: r.record.Tally(),
+		Reach: reach, ReachCount: n, PerSecond: perSecond, SecondsLeft: left.Seconds(), Tally: r.record.Tally(), CaughtUp: r.caughtUp.Load(),
 	}
 }
 
@@ -180,6 +189,19 @@ func (s *analysisRuns) closing(group int) {
 			r.stop.CompareAndSwap(0, stoppedByClosing)
 		}
 	}
+}
+
+// covered lists the other runs that done covers, in the library it read.
+func (s *analysisRuns) covered(done *analysisRun) []int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var ids []int64
+	for id, r := range s.byID {
+		if r != done && r.opening == done.opening && done.spec.covers(r.spec) {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 func (s *analysisRuns) get(id int64) (*analysisRun, error) {
@@ -348,8 +370,42 @@ func (a *App) RestartAnalysis(id int64) (int64, error) {
 		}
 	}
 	spec := r.spec
-	spec.opening, spec.logged = &r.opening, 0
+	spec.opening, spec.logged, spec.record, spec.restartOf = &r.opening, 0, nil, id
 	return a.launch(spec)
+}
+
+// covers reports whether a run of s that ran to its end leaves nothing for a
+// restart of o to do: the same definition, or the whole library over o's cover.
+func (s analysisSpec) covers(o analysisSpec) bool {
+	if s.group != o.group || s.rollout != o.rollout || s.settings.Engine != o.settings.Engine || s.settings.Level != o.settings.Level {
+		return false
+	}
+	return reflect.DeepEqual(s.scope, o.scope) || (s.scope.Library() && s.scope.Cover == o.scope.Cover)
+}
+
+// markCaughtUp flags the ended task id, so its restart is offered no more.
+func (a *App) markCaughtUp(id int64) {
+	r, err := a.analyses.get(id)
+	if err != nil {
+		return
+	}
+	for _, j := range a.jobs.List() {
+		if j.ID == id && j.State.Finished() {
+			r.caughtUp.Store(true)
+			r.task.Describe(j.Done, j.Total, r.detail())
+		}
+	}
+}
+
+// markCovered marks every ended analysis that done, which ran to its end over
+// its whole scope, has caught up with.
+func (a *App) markCovered(done *analysisRun) {
+	if done.record.Tally().Failed > 0 {
+		return
+	}
+	for _, id := range a.analyses.covered(done) {
+		a.markCaughtUp(id)
+	}
 }
 
 // AnalysisIDs lists the positions behind one count of the analysis task id

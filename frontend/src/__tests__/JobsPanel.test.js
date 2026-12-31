@@ -47,11 +47,19 @@ vi.mock('../../wailsjs/runtime/runtime.js', () => ({
 }));
 
 import { statusBarTextStore } from '../stores/uiStore.js';
+import { confirmModalStore, resolveConfirm } from '../services/confirmService.js';
 import { jobsStore, unseenAnalysesStore, coresStore, yieldedJobs, startJobsFeed, runningJobs, waitingJobs, endedJobs, jobsProgress } from '../stores/jobsStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { interruptedStore, readInterrupted } from '../services/interruptedAnalyses.js';
 import { registerKeys } from '../services/keyDispatch.js';
 import JobsPanel from '../components/JobsPanel.svelte';
+
+/** Answers the confirmation on screen. @param {boolean} yes */
+async function answer(yes) {
+    await waitFor(() => expect(get(confirmModalStore)).not.toBeNull());
+    resolveConfirm(yes);
+    await Promise.resolve();
+}
 
 /** @param {Record<string, any>} [over] */
 const job = (over) => ({
@@ -86,6 +94,7 @@ afterEach(() => {
     cleanup();
     jobsStore.set([]);
     interruptedStore.set([]);
+    confirmModalStore.set(null);
     coresStore.set(null);
 });
 
@@ -295,7 +304,37 @@ describe("le résultat d'une analyse", () => {
         interruptedStore.set(/** @type {any} */ ([{ id: 78, label: '', detail: { ...detail, reach: 'library', reachCount: 1 } }]));
         await waitFor(() => getByTestId('interrupted-forget'));
         await fireEvent.click(getByTestId('interrupted-forget'));
+        expect(mocks.ForgetAnalysis).not.toHaveBeenCalled();
+        await answer(true);
         expect(mocks.ForgetAnalysis).toHaveBeenCalledWith(78);
+    });
+
+    test('retirer un résultat demande confirmation, effacer les terminés aussi', async () => {
+        jobsStore.set([analysis({})]);
+        const { getByTestId } = render(JobsPanel);
+        await fireEvent.click(getByTestId('job-remove'));
+        await answer(false);
+        await fireEvent.click(getByTestId('jobs-clear-ended'));
+        await answer(false);
+        expect(mocks.RemoveJob).not.toHaveBeenCalled();
+        await fireEvent.click(getByTestId('job-remove'));
+        await answer(true);
+        expect(mocks.RemoveJob).toHaveBeenCalledWith(5);
+    });
+
+    test('un lot rattrapé ne propose plus de relancer', () => {
+        jobsStore.set([analysis({ state: 'cancelled', detail: { ...detail, caughtUp: true } })]);
+        const { queryByTestId } = render(JobsPanel);
+        expect(queryByTestId('job-restart')).toBeNull();
+    });
+
+    test('en pause, le temps restant reste dit ; une analyse interrompue dit ce qui reste', () => {
+        jobsStore.set([analysis({ state: 'paused', done: 40, total: 5000, detail: { ...detail, perSecond: 8, secondsLeft: 610 } })]);
+        interruptedStore.set(/** @type {any} */ ([{ id: 78, label: 'x', left: 678, detail: { ...detail, reach: 'library', reachCount: 1 } }]));
+        const { getByTestId, queryByTestId } = render(JobsPanel);
+        expect(getByTestId('job-left').textContent).toContain('10 min');
+        expect(queryByTestId('job-speed')).toBeNull();
+        expect(getByTestId('interrupted-left').textContent).toContain('678');
     });
 
     test('une bibliothèque fermée le dit', async () => {

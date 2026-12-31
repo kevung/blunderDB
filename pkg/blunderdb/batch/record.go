@@ -166,6 +166,51 @@ func (r *Record) SetErrors(ids []int64) {
 	r.errors = slices.Clone(ids)
 }
 
+// Snapshot is a record as it is kept outside the process, to be taken up with
+// the rest of an interrupted batch. It leaves the errors out: they are read
+// again among the positions evaluated.
+type Snapshot struct {
+	Parts   map[Part][]int64 `json:"parts,omitempty"`
+	BuiltIn []int64          `json:"builtIn,omitempty"`
+	Failure string           `json:"failure,omitempty"`
+}
+
+// Snapshot copies the record, nil when it holds nothing.
+func (r *Record) Snapshot() *Snapshot {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if len(r.outcome) == 0 {
+		return nil
+	}
+	s := &Snapshot{Parts: map[Part][]int64{}, Failure: r.failure}
+	for id, p := range r.outcome {
+		s.Parts[p] = append(s.Parts[p], id)
+	}
+	s.BuiltIn = slices.Sorted(maps.Keys(r.builtIn))
+	return s
+}
+
+// Restore notes again what s holds; a nil s holds nothing.
+func (r *Record) Restore(s *Snapshot) {
+	if s == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for p, ids := range s.Parts {
+		for _, id := range ids {
+			r.fileLocked(id, p)
+		}
+	}
+	for _, id := range s.BuiltIn {
+		if r.builtIn == nil {
+			r.builtIn = map[int64]struct{}{}
+		}
+		r.builtIn[id] = struct{}{}
+	}
+	r.failure = s.Failure
+}
+
 // Tally counts the record.
 func (r *Record) Tally() Tally {
 	r.mu.Lock()

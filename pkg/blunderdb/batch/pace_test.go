@@ -106,3 +106,45 @@ func TestNoMoveIsNoRefusal(t *testing.T) {
 		t.Errorf("no move %v", ids)
 	}
 }
+
+// A held library makes each write wait: the positions evaluated and not yet
+// written are still to come, at the pace of the writes.
+func TestPaceLeftFollowsSlowWrites(t *testing.T) {
+	var p Pace
+	positions := make([]domain.Position, 100)
+	p.Plan(positions)
+	for _, pos := range positions[:paceSample] {
+		p.Took(pos, time.Microsecond)
+	}
+	p.mu.Lock()
+	p.saveCost = time.Second
+	p.mu.Unlock()
+	perSecond, left := p.Left()
+	if left < 99*time.Second || perSecond > 1.01 {
+		t.Errorf("Left = %v at %v/s, want about 100 s at 1/s", left, perSecond)
+	}
+	for range 90 {
+		p.Wrote()
+	}
+	if _, left = p.Left(); left > 70*time.Second {
+		t.Errorf("Left = %v once 90 are written, want what the others take", left)
+	}
+}
+
+// The write under way counts for what it has taken so far.
+func TestPaceLeftCountsTheWriteUnderWay(t *testing.T) {
+	var p Pace
+	positions := make([]domain.Position, 100)
+	p.Plan(positions)
+	for _, pos := range positions[:paceSample] {
+		p.Took(pos, time.Microsecond)
+	}
+	saved := p.Saving()
+	defer saved()
+	p.mu.Lock()
+	p.saving = time.Now().Add(-2 * time.Second)
+	p.mu.Unlock()
+	if _, left := p.Left(); left < 199*time.Second {
+		t.Errorf("Left = %v with a write held for 2 s, want at least 200 s", left)
+	}
+}

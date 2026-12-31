@@ -75,6 +75,19 @@ func analysedApp(t *testing.T) (*App, []int64) {
 	return a, slices.Compact(some)
 }
 
+// unlisted waits for the task to leave the list.
+func unlisted(t *testing.T, a *App, id int64) {
+	t.Helper()
+	deadline := time.After(30 * time.Second)
+	for slices.ContainsFunc(a.ListJobs(), func(j jobs.Info) bool { return j.ID == id }) {
+		select {
+		case <-deadline:
+			t.Fatal("the task stayed listed")
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+}
+
 // ended waits for the task and returns it as listed.
 func ended(t *testing.T, a *App, id int64) (jobs.Info, AnalysisDetail) {
 	t.Helper()
@@ -125,12 +138,15 @@ func TestAnalysisLeadsToItsResult(t *testing.T) {
 	if err != nil || len(errs) != detail.Errors {
 		t.Errorf("errors %v, %v; counted %d", errs, err, detail.Errors)
 	}
+	// Run again with nothing left: no row without a number stays, and the task
+	// says it has nothing left.
 	again, err := a.RestartAnalysis(id)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info, detail := ended(t, a, again); info.State != jobs.Done || detail.Evaluated != 0 || info.Label != "A – B" {
-		t.Errorf("run again: %+v", info)
+	unlisted(t, a, again)
+	if _, detail := ended(t, a, id); !detail.CaughtUp {
+		t.Errorf("still offered to run again: %+v", detail)
 	}
 	if err := a.RemoveJob(id); err != nil {
 		t.Fatal(err)
@@ -185,6 +201,15 @@ func TestStoppedAnalysisKeepsWhatItDid(t *testing.T) {
 			}
 			if _, detail := ended(t, a, again); detail.Evaluated != len(all)-len(part) {
 				t.Errorf("run again: %+v, want the %d left", detail, len(all)-len(part))
+			}
+			// The run that caught up leaves nothing for the first one to do.
+			deadline := time.After(10 * time.Second)
+			for _, d := ended(t, a, id); !d.CaughtUp; _, d = ended(t, a, id) {
+				select {
+				case <-deadline:
+					t.Fatalf("still offered to run again: %+v", d)
+				case <-time.After(5 * time.Millisecond):
+				}
 			}
 		})
 	}
