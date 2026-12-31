@@ -110,6 +110,7 @@
         transcriptionDecodingStore,
         transcriptionAssistProgressStore,
         transcriptionAssistPauseStore,
+        transcriptionAssistRestStore,
         transcriptionSuiteStore
     } from '../stores/transcriptionStore.js';
     import {
@@ -973,7 +974,10 @@
     // null when the line is the engine's or the user's. What is written follows the entry alone.
     let pick = $state(/** @type {number | null} */ (null));
     // The setting makes the assistant available, the button on the bar turns it on.
-    const assistOn = $derived($assistAvailableStore && $transcriptionAssistStore);
+    // At rest on a draft decoded to its end, the assistant is off there only.
+    const assistResting = $derived(draftId != null && $transcriptionAssistRestStore === draftId);
+    const assistSwitched = $derived($transcriptionAssistStore && !assistResting);
+    const assistOn = $derived($assistAvailableStore && assistSwitched);
     const assisting = $derived(assistOn && !!videoSource);
     const assistCalibrated = $derived(!!calibration?.corners && !!calibration?.player1);
 
@@ -1128,6 +1132,7 @@
 
     function launchAssist() {
         transcriptionAssistPauseStore.set(null);
+        transcriptionAssistRestStore.set(null);
         setAssistOn(true);
     }
 
@@ -1139,19 +1144,20 @@
     function stopAssist() {
         transcriptionAssistPauseStore.set(null);
         transcriptionAssistProgressStore.set(null);
+        transcriptionAssistRestStore.set(null);
         setAssistOn(false);
     }
 
     /**
-     * The video decoded to its end: the assistant is done and turns itself off. A correction afterwards
-     * is decoded again when it is turned on.
+     * The video decoded to its end: the assistant is done and turns itself off on this draft only. A
+     * correction afterwards wakes it for the rest.
      *
      * @param {number} id @param {string | undefined} key
      */
     function finishAssist(id, key) {
         transcriptionAssistProgressStore.set({ stage: 'done', id, key });
         transcriptionAssistPauseStore.set(null);
-        setAssistOn(false);
+        transcriptionAssistRestStore.set(id);
     }
 
     /** What a correction or an unfinished decoding leaves to decode once the video is read. @param {import('../services/assistDecoding.js').DecodingRequest} owed */
@@ -1202,7 +1208,7 @@
             // Done, the assistant rests: a correction wakes it for the rest of the video, unless paused.
             if (next.request !== request && !next.request.stopped && !assistOn && !assistPaused && assistProgress?.stage === 'done') {
                 wasOff = false;
-                setAssistOn(true);
+                transcriptionAssistRestStore.set(null);
             }
         } else if (change.kind === 'edit' && actions.slice(change.at).some(isWhollyProposed)) {
             // The video is not read yet: the Propositions there from before are to be decoded again.
@@ -3267,15 +3273,15 @@
                     <div class="bar-group">
                         <button
                             class="new-btn"
-                            class:active={$transcriptionAssistStore}
-                            aria-pressed={$transcriptionAssistStore}
-                            onclick={() => setAssistOn(!$transcriptionAssistStore)}
+                            class:active={assistSwitched}
+                            aria-pressed={assistSwitched}
+                            onclick={() => (assistSwitched ? setAssistOn(false) : launchAssist())}
                             title={$t('transcription.assist.toggleTooltip')}
                             data-testid="transcription-assist-toggle"
                         >
                             {$t('transcription.assist.toggle')}
                         </button>
-                        {#if $transcriptionAssistStore}
+                        {#if assistSwitched}
                             <AssistStatus
                                 video={!!videoSource && !/^https?:/i.test(videoSource)}
                                 calibrated={assistCalibrated}
@@ -3286,7 +3292,7 @@
                                 onpick={(row) => chooseCandidate(visible.indexOf(ranked[row]))}
                             />
                         {/if}
-                        {#if $transcriptionAssistStore || assistProgress?.stage === 'done'}
+                        {#if assistSwitched || assistProgress?.stage === 'done'}
                             <AssistProgress
                                 progress={assistProgress}
                                 view={assistProgress ? $assistAvancementStore : null}

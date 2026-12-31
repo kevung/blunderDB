@@ -1633,7 +1633,8 @@
                     "board": "El tablero antes de cada tirada",
                     "moves": "Decodificación de las jugadas"
                 },
-                "backTooltip": "Volver al borrador"
+                "backTooltip": "Volver al borrador",
+                "awaiting": "por decodificar al volver"
             }
         },
         "repere": {

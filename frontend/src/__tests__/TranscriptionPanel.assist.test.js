@@ -61,7 +61,8 @@ import {
     transcriptionPriorStore,
     setPriorOn,
     transcriptionDecodingStore,
-    transcriptionHistoryActionStore
+    transcriptionHistoryActionStore,
+    transcriptionAssistRestStore
 } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
@@ -158,6 +159,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    transcriptionAssistRestStore.set(null);
     unregisterGlobal?.();
     cleanup();
     clearTranscription();

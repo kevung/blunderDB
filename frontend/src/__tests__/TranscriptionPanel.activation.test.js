@@ -8,6 +8,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
+import { assistAvancementStore } from '../services/assistAvancement.js';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     TranscriptionCandidates: vi.fn().mockResolvedValue({}),
@@ -51,6 +52,7 @@ import {
     setAssistAvailable,
     transcriptionDecodingStore,
     transcriptionAssistProgressStore,
+    transcriptionAssistRestStore,
     transcriptionHistoryActionStore,
     transcriptionAssistStore,
     clearTranscription,
@@ -97,6 +99,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     clearTranscription();
+    transcriptionAssistRestStore.set(null);
     setAssistOn(false);
     statusBarModeStore.set('NORMAL');
     activeTabStore.set('position');
@@ -178,6 +181,40 @@ describe('the assistant turned on in the middle of a transcription', () => {
         clearTranscription();
         await settle();
         expect(signal.aborted).toBe(true);
+    });
+
+    test('the reading ended in another tab waits for the panel, with no time left to tell, and is decoded on return', async () => {
+        const view = await opened(typed(3));
+        view.unmount();
+        await settle();
+        passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
+        await settle();
+        expect(get(transcriptionAssistProgressStore)?.stage).toBe('read');
+        expect(get(assistAvancementStore)?.remainingMs).toBeNull();
+        expect(StartTranscriptionAssist).not.toHaveBeenCalled();
+        render(TranscriptionPanel);
+        await tick();
+        fakeVideo.oncalibration?.(CALIBRATION);
+        await settle();
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
+    });
+
+    test('at rest on a draft decoded to its end, the assistant stays on for the next draft', async () => {
+        transcriptionAssistRestStore.set(99);
+        await opened(typed(3));
+        expect(passes.runs).toHaveLength(1);
+        expect(document.querySelector('[data-testid="transcription-assist-toggle"]')?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    test('at rest on this draft, it reads nothing until turned on again', async () => {
+        transcriptionAssistRestStore.set(1);
+        await opened(typed(3));
+        expect(passes.runs).toHaveLength(0);
+        expect(get(transcriptionAssistStore)).toBe(true);
+        /** @type {HTMLElement} */ (document.querySelector('[data-testid="transcription-assist-toggle"]')).click();
+        await settle();
+        expect(get(transcriptionAssistRestStore)).toBeNull();
+        expect(passes.runs).toHaveLength(1);
     });
 
     test('unmounted, the panel stops the decoding', async () => {
@@ -304,6 +341,7 @@ describe('a correction, against the engine and the decoder of Go', () => {
                 slots.push(step.at);
                 if (!get(transcriptionAssistStore)) setAssistOn(true);
                 await vi.waitFor(() => expect(asked(), 'the slots decoded from').toEqual(slots), { timeout: QUIET_MS + 1000 });
+                expect(get(transcriptionAssistRestStore), 'a correction wakes it from its rest').toBeNull();
                 late = step.late ?? [];
                 for (const b of step.batches ?? []) await batch(b);
                 if (step.batches) expect(stale()).toEqual([]);
@@ -341,9 +379,10 @@ describe('a correction, against the engine and the decoder of Go', () => {
         expect(asked()).toEqual(slots);
         expect(get(transcriptionStore)?.annotated?.document?.actions).toEqual(story.at(-1).actions);
         expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
-        // Decoded to the end, the assistant says so and turns itself off.
+        // Decoded to the end, the assistant says so and rests on this draft; the switch of the machine stays on.
         expect(get(transcriptionAssistProgressStore)?.stage).toBe('done');
-        expect(get(transcriptionAssistStore)).toBe(false);
+        expect(get(transcriptionAssistRestStore)).toBe(1);
+        expect(get(transcriptionAssistStore)).toBe(true);
         expect(passes.runs).toHaveLength(1);
     }
 

@@ -1633,7 +1633,8 @@
                     "board": "Das Brett vor jedem Wurf",
                     "moves": "Dekodieren der Züge"
                 },
-                "backTooltip": "Zurück zum Entwurf"
+                "backTooltip": "Zurück zum Entwurf",
+                "awaiting": "Dekodierung bei Rückkehr"
             }
         },
         "repere": {

@@ -1633,7 +1633,8 @@
                     "board": "The board before each roll",
                     "moves": "Decoding the moves"
                 },
-                "backTooltip": "Back to the draft"
+                "backTooltip": "Back to the draft",
+                "awaiting": "to decode on return"
             }
         },
         "repere": {

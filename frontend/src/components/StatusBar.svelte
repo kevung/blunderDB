@@ -414,7 +414,8 @@
     {#if $activeTabStore !== 'transcription' && $transcriptionAssistProgressStore && !$transcriptionAssistProgressStore.problem && $assistAvancementStore && !$assistAvancementStore.done}
         <button type="button" class="transcription-assist-chip" onclick={() => activeTabStore.set('transcription')} title={$t('transcription.assist.progress.backTooltip')} data-testid="status-assist">
             {$t('transcription.assist.toggle')} · {$assistAvancementStore.pct} %{#if $assistAvancementStore.paused}
-                · {$t('transcription.assist.progress.paused')}{:else if $assistAvancementStore.remainingMs != null}
+                · {$t('transcription.assist.progress.paused')}{:else if $transcriptionAssistProgressStore.stage === 'read'}
+                · {$t('transcription.assist.progress.awaiting')}{:else if $assistAvancementStore.remainingMs != null}
                 · {formatRemaining($assistAvancementStore.remainingMs)}{/if}
         </button>
     {/if}

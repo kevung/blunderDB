@@ -1633,7 +1633,8 @@
                     "board": "Le plateau avant chaque jet",
                     "moves": "Décodage des coups"
                 },
-                "backTooltip": "Revenir au brouillon"
+                "backTooltip": "Revenir au brouillon",
+                "awaiting": "à décoder au retour"
             }
         },
         "repere": {

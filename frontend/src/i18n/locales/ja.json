@@ -1633,7 +1633,8 @@
                     "board": "各ロール前の盤面",
                     "moves": "手のデコード"
                 },
-                "backTooltip": "下書きに戻る"
+                "backTooltip": "下書きに戻る",
+                "awaiting": "戻るとデコード"
             }
         },
         "repere": {

@@ -250,6 +250,8 @@ export const transcriptionAssistStore = writable(readSwitch(ASSIST_KEY, false));
 
 /** @param {boolean} on */
 export function setAssistOn(on) {
+    // Turned on, it leaves the rest of a draft decoded to its end.
+    if (on) transcriptionAssistRestStore.set(null);
     transcriptionAssistStore.set(on);
     keepSwitch(ASSIST_KEY, on);
 }
@@ -279,12 +281,20 @@ export const transcriptionDecodingStore = writable(null);
  * ou ce qui l'a arrêté (`problem`). `null` quand il n'a rien en route.
  *
  * `id` et `key` disent de quel brouillon et de quelle lecture il s'agit ; `part` est la sous-étape de la
- * passe des dés ; `atMs` est l'instant jusqu'où le décodage a écrit ; `done` : le décodage est allé au bout.
+ * passe des dés ; `atMs` est l'instant jusqu'où le décodage a écrit ; `read` : la vidéo est lue, le décodage attend le panneau ; `done` : le décodage est allé au bout.
  *
- * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests' | 'decoding' | 'done', id?: number, key?: string, part?: 'scale' | 'background' | 'read', done?: number, total?: number, durationMs?: number, atMs?: number, phase?: 'waiting' | 'unanswered' | 'landing', problem?: 'color' | 'video' | 'noRepere' | 'failed' }} AssistProgress
+ * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests' | 'read' | 'decoding' | 'done', id?: number, key?: string, part?: 'scale' | 'background' | 'read', done?: number, total?: number, durationMs?: number, atMs?: number, phase?: 'waiting' | 'unanswered' | 'landing', problem?: 'color' | 'video' | 'noRepere' | 'failed' }} AssistProgress
  * @type {import('svelte/store').Writable<AssistProgress | null>}
  */
 export const transcriptionAssistProgressStore = writable(null);
+
+/**
+ * Le brouillon dont l'assistant a décodé la vidéo jusqu'au bout : il y est éteint, pour ce brouillon
+ * seulement ; l'interrupteur retenu sur le poste n'en est pas changé.
+ *
+ * @type {import('svelte/store').Writable<number | null>}
+ */
+export const transcriptionAssistRestStore = writable(null);
 
 /**
  * Le brouillon dont l'assistant est en pause, `null` sans pause. Une pause garde ce qui est lu : les

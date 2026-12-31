@@ -22,7 +22,9 @@
     let { progress, view, counts = undefined, compact = false, oncalibrate = () => {}, onresume = () => {}, onpause = undefined, onplay = undefined, onstop = undefined } = $props();
 
     let open = $state(false);
-    let remaining = $derived(view?.remainingMs != null ? formatRemaining(view.remainingMs) : $t('transcription.assist.progress.estimating'));
+    let remaining = $derived(
+        progress?.stage === 'read' ? $t('transcription.assist.progress.awaiting') : view?.remainingMs != null ? formatRemaining(view.remainingMs) : $t('transcription.assist.progress.estimating')
+    );
 </script>
 
 {#snippet commands()}

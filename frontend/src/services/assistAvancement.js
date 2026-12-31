@@ -69,6 +69,8 @@ export function stepOf(progress) {
             return { step: 2, fraction: 0 };
         case 'rests':
             return { step: 2, fraction: EVENTS_PART + (1 - EVENTS_PART) * ratio(progress) };
+        case 'read':
+            return { step: 3, fraction: 0 };
         case 'decoding':
             return { step: 3, fraction: progress.atMs != null && progress.durationMs ? clamp01(progress.atMs / progress.durationMs) : 0 };
         default:
@@ -136,7 +138,7 @@ export function createTracker() {
         if (origin === null || best < origin.g) origin = { at: active, g: best };
         const spent = active - origin.at;
         const gained = best - origin.g;
-        const remainingMs = done ? 0 : spent >= ETA_MIN_MS && gained >= ETA_MIN_FRACTION ? ((1 - best) * spent) / gained : null;
+        const remainingMs = done ? 0 : progress.stage === 'read' ? null : spent >= ETA_MIN_MS && gained >= ETA_MIN_FRACTION ? ((1 - best) * spent) / gained : null;
         /** @type {StepView[]} */
         const steps = STEPS.map((s, i) => ({
             id: s.id,

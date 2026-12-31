@@ -1633,7 +1633,8 @@
                     "board": "Lauta ennen jokaista heittoa",
                     "moves": "Siirtojen dekoodaus"
                 },
-                "backTooltip": "Takaisin luonnokseen"
+                "backTooltip": "Takaisin luonnokseen",
+                "awaiting": "dekoodataan palatessa"
             }
         },
         "repere": {

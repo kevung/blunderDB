@@ -1633,7 +1633,8 @@
                     "board": "Il tavoliere prima di ogni lancio",
                     "moves": "Decodifica delle mosse"
                 },
-                "backTooltip": "Torna alla bozza"
+                "backTooltip": "Torna alla bozza",
+                "awaiting": "da decodificare al ritorno"
             }
         },
         "repere": {

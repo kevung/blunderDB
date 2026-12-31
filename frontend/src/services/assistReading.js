@@ -88,6 +88,8 @@ export function startReading({ id, key, passKey, calibration, src }) {
                 if (control.signal.aborted) return;
                 logger.log('assistant passes (ms):', JSON.stringify(timings));
                 inner.set({ id, key, trace });
+                // Decoding needs the panel: until it is back, the reading waits there, with no time left to tell.
+                transcriptionAssistProgressStore.update((p) => (p?.key === key && p.stage !== 'decoding' && p.stage !== 'done' ? { stage: 'read', id, key, durationMs: p.durationMs } : p));
             },
             (err) => {
                 if (control.signal.aborted) return;
