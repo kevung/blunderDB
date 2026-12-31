@@ -24,6 +24,12 @@ export const isWaiting = (job) => job.state === 'waiting' || (job.state === 'pau
 /** @param {JobInfo} job */
 export const isRunning = (job) => job.state === 'running' || (job.state === 'paused' && !(job.position > 0));
 
+/** @param {JobInfo} job */
+export const isNotPaused = (job) => job.state !== 'paused';
+
+/** Paused, holding a place in a queue or not: counted apart from those at work or waiting. */
+export const pausedJobs = derived(jobsStore, ($jobs) => $jobs.filter((j) => j.state === 'paused'));
+
 /** The last one asked for first. */
 export const runningJobs = derived(jobsStore, ($jobs) => $jobs.filter(isRunning).sort((a, b) => b.id - a.id));
 export const waitingJobs = derived(jobsStore, ($jobs) => $jobs.filter(isWaiting).sort((a, b) => a.library - b.library || a.position - b.position));

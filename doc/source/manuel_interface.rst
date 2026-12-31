@@ -227,10 +227,11 @@ bibliothèque ou se *Retire*. Une analyse *En pause* laisse passer les suivantes
 rollouts en pause garde la bibliothèque. Une tâche terminée dit son issue (*Fini*,
 *Fini, avec des échecs*, *Rien d'analysé*, *Annulé*, *Erreur*) et se *Retire* de la liste. *Tout en pause* met en pause
 les tâches en attente et celles des tâches en cours qui le permettent ; le
-bouton devient alors *Tout reprendre*. La liste vit le temps de la session.
+bouton devient alors *Tout reprendre*. La puce compte à part les tâches en pause. La liste vit le temps de la session.
 
 Une analyse porte dès son lancement le nom de sa portée — le match, le tournoi, la recherche ou le
-nombre de positions — et, pendant qu'elle court, sa vitesse et le temps restant.
+nombre de positions — et, pendant qu'elle court, sa vitesse et le temps restant, qui reste affiché en
+pause.
 
 Une analyse donne sous sa ligne son moteur, son niveau et ce qu'elle a fait :
 positions *Analysées*, *Avec la table intégrée* (celles dont le score est valorisé avec Kazaross-XG2 alors que la bibliothèque utilise une autre table, voir :ref:`table d'équité de match <table_equite_match>`), *Erreurs* (parmi les analysées, celles où une décision jouée dans
@@ -238,14 +239,17 @@ un match coûte au moins le seuil *Erreur* de la bibliothèque), *Refusées* par
 moteur, avec leur motif, *Échouées*, avec la raison du dernier échec. Chaque compte ouvre ses positions, pendant
 l'analyse, une fois finie ou après son annulation ; les erreurs se comptent
 quand elle s'arrête. Une tâche en erreur affiche sa raison. *Relancer* reprend ce
-qu'une analyse annulée, en erreur, refusée ou en partie échouée a laissé.
+qu'une analyse annulée, en erreur, refusée ou en partie échouée a laissé ; il n'est plus proposé
+quand il ne reste rien. *Retirer* et *Effacer* demandent confirmation pour une tâche qui a des
+résultats.
 
 *Sans coup légal* compte à part les jets où il n'y a rien à jouer. Des positions ouvertes par un
 compte, ÉCHAP ramène à la liste, à la position et à l'onglet d'où l'on vient.
 
 Une analyse que la fermeture de l'application a arrêtée se retrouve sous *Interrompues* à la
-réouverture de sa bibliothèque : *Reprendre* continue avec ce qui manque encore, *Retirer*
-l'efface. Cette liste reste sur le poste ; la bibliothèque n'en garde rien.
+réouverture de sa bibliothèque, avec le nombre de positions restantes : *Reprendre* continue avec
+ce qui manque encore et rend compte de l'ensemble, *Retirer* l'efface après confirmation. Cette
+liste reste sur le poste ; la bibliothèque n'en garde rien.
 
 Le groupe *Terminés* reste replié tant qu'une tâche est en cours ou en attente ;
 son titre le déplie ou le replie, *Effacer* retire toutes les tâches terminées.

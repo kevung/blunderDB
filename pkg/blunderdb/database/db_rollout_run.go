@@ -70,11 +70,16 @@ func (d *Database) rollOutWork(ctx context.Context, gen uint64, positions []Posi
 			sum.Count(why)
 			note(pos.ID, batch.Refused, why)
 			r.Pace.Skipped(*pos)
+			r.Pace.Wrote()
 			report()
 			continue
 		}
 		r.Pace.Took(*pos, time.Since(start))
-		if err := d.storeRollout(gen, pos.ID, res); err != nil {
+		saved := r.Pace.Saving()
+		err = d.storeRollout(gen, pos.ID, res)
+		saved()
+		r.Pace.Wrote()
+		if err != nil {
 			sum.Failed++
 			if r.Record != nil {
 				r.Record.NoteFailure(pos.ID, err)

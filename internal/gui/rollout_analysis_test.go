@@ -67,8 +67,9 @@ func TestAnalysisThatRollsOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info, detail := ended(t, a, again); info.State != jobs.Done || detail.Evaluated != 0 || detail.Rollout != "fast" {
-		t.Errorf("run again: %+v", info)
+	unlisted(t, a, again)
+	if _, detail := ended(t, a, all); !detail.CaughtUp || detail.Rollout != "fast" {
+		t.Errorf("run again with nothing left: %+v", detail)
 	}
 	req.Rollout = "endless"
 	if _, err := a.StartAnalysis(req); err == nil {

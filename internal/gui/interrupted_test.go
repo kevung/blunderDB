@@ -80,6 +80,58 @@ func TestInterruptedAnalysisResumes(t *testing.T) {
 	}
 }
 
+// Taken up after a closing, an analysis reports what it had done before as well,
+// and the offer says how many positions are left.
+func TestResumedAnalysisReportsTheWhole(t *testing.T) {
+	a, some := analysedApp(t)
+	a.interrupted.dir = t.TempDir()
+	scope := batch.Scope{Positions: some, Cover: batch.Other}
+	all, err := a.AnalysisScopeIDs(AnalysisRequest{Scope: scope, Settings: fakeQuick})
+	if err != nil {
+		t.Fatal(err)
+	}
+	part := all[:3]
+	started := make(chan struct{})
+	work := func(ctx context.Context, db *database.Database, progress func(int, int)) (database.GammonNetBatchSummary, error) {
+		r, err := a.analyses.get(a.ListJobs()[0].ID)
+		if err != nil {
+			return database.GammonNetBatchSummary{}, err
+		}
+		sum, err := database.Analyze(ctx, db, database.AnalysisRun{Scope: batch.Scope{Positions: part, Cover: batch.Other}, Settings: fakeQuick, Record: &r.record})
+		if err != nil {
+			return sum, err
+		}
+		progress(len(part), len(all))
+		close(started)
+		<-ctx.Done()
+		return sum, ctx.Err()
+	}
+	if _, err := a.launch(analysisSpec{settings: fakeQuick, kind: jobs.Analysis, scope: scope, work: work}); err != nil {
+		t.Fatal(err)
+	}
+	<-started
+	a.stopGroupJobs(0, 10*time.Second)
+
+	next := NewApp(a.db)
+	next.interrupted.dir = a.interrupted.dir
+	list := interruptedOf(t, next)
+	if len(list) != 1 || list[0].Left != len(all)-len(part) {
+		t.Fatalf("%+v, want %d left", list, len(all)-len(part))
+	}
+	id, err := next.ResumeAnalysis(list[0].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, detail := ended(t, next, id)
+	if info.State != jobs.Done || detail.Evaluated != len(all) {
+		t.Fatalf("%+v %+v, want %d evaluated", info, detail, len(all))
+	}
+	got, err := next.AnalysisIDs(id, string(batch.PartEvaluated))
+	if err != nil || !slices.Equal(got, all) {
+		t.Errorf("opens %v, %v; want %v", got, err, all)
+	}
+}
+
 // Cancelled by the user, an analysis is not offered again; what is offered can
 // be put aside.
 func TestCancelledAnalysisIsNotInterrupted(t *testing.T) {

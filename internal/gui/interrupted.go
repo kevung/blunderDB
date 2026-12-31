@@ -45,6 +45,11 @@ type interruptedAnalysis struct {
 	Kind     jobs.Kind            `json:"kind"`
 	// Rollout is analysisSpec.rollout.
 	Rollout string `json:"rollout,omitempty"`
+	// Record and Left are written when a closing stops the run: what it had
+	// done, so that taking it up again reports the whole, and how many
+	// positions it still had to go through. A crash leaves them as they were.
+	Record *batch.Snapshot `json:"record,omitempty"`
+	Left   int             `json:"left,omitempty"`
 }
 
 // A rollout has a format of its own: a version that knows none would take its
@@ -187,6 +192,34 @@ func (l *analysisLog) take(id int64) (interruptedAnalysis, bool) {
 	return all[i], true
 }
 
+// update rewrites the file of the run id with where it stopped. left < 0 keeps
+// the count the file has.
+func (l *analysisLog) update(id int64, record *batch.Snapshot, left int) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	raw, err := os.ReadFile(l.file(id))
+	if err != nil {
+		return err
+	}
+	var e interruptedAnalysis
+	if err := json.Unmarshal(raw, &e); err != nil {
+		return err
+	}
+	e.Record = record
+	if left >= 0 {
+		e.Left = left
+	}
+	if raw, err = json.Marshal(e); err != nil {
+		return err
+	}
+	// Renamed into place: a process ending here leaves the file whole.
+	tmp := l.file(id) + ".tmp"
+	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, l.file(id))
+}
+
 // release offers id again: its run did not reach its end.
 func (l *analysisLog) release(id int64) {
 	l.mu.Lock()
@@ -244,12 +277,19 @@ func (a *App) logStart(ctx context.Context, run *analysisRun, db *database.Datab
 // logEnd strikes run out, or leaves it to be offered when a closing stopped it
 // before its end. It comes before the task ends: whoever sees it ended finds the
 // list right.
-func (a *App) logEnd(run *analysisRun, err error) {
+func (a *App) logEnd(run *analysisRun, err error, done, total int) {
 	id := run.spec.logged
 	if id == 0 {
 		return
 	}
 	if err != nil && run.stop.Load() == stoppedByClosing {
+		left := -1
+		if total > 0 {
+			left = total - done
+		}
+		if err := a.interrupted.update(id, run.record.Snapshot(), left); err != nil {
+			slog.Warn("analysis: what it had done will not be reported when it is taken up again", "error", err)
+		}
 		a.interrupted.release(id)
 		return
 	}
@@ -264,6 +304,8 @@ type InterruptedAnalysis struct {
 	ID     int64          `json:"id"`
 	Label  string         `json:"label"`
 	Detail AnalysisDetail `json:"detail"`
+	// Left is how many positions it still had to go through, 0 when unknown.
+	Left int `json:"left"`
 }
 
 // InterruptedAnalyses lists what ResumeAnalysis can take up in the library on
@@ -285,7 +327,7 @@ func (a *App) InterruptedAnalyses() ([]InterruptedAnalysis, error) {
 		}
 		if same {
 			run := analysisRun{spec: analysisSpec{scope: e.Scope, settings: e.Settings, rollout: e.Rollout}}
-			out = append(out, InterruptedAnalysis{ID: e.ID, Label: database.ScopeName(a.batchCtx(), a.db, e.Scope), Detail: run.detail()})
+			out = append(out, InterruptedAnalysis{ID: e.ID, Label: database.ScopeName(a.batchCtx(), a.db, e.Scope), Detail: run.detail(), Left: e.Left})
 		}
 	}
 	return out, nil
@@ -332,6 +374,7 @@ func (a *App) resume(e interruptedAnalysis) (int64, error) {
 		return 0, ErrAnotherLibrary
 	}
 	spec.group, spec.opening, spec.logged, spec.resumed = group, &opening, e.ID, true
+	spec.record = e.Record
 	return a.launch(spec)
 }
 

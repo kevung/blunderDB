@@ -1,6 +1,7 @@
 package batch
 
 import (
+	"encoding/json"
 	"errors"
 	"slices"
 	"testing"
@@ -49,5 +50,32 @@ func TestRecordCountsWhatItLists(t *testing.T) {
 	}
 	if r.Note(6, Evaluated, ""); r.Tally().FailedReason != "" {
 		t.Error("a reason stays with no failure left")
+	}
+}
+
+func TestRecordSnapshotRestores(t *testing.T) {
+	var r Record
+	r.Note(1, Evaluated, "")
+	r.NoteBuiltInMET(1)
+	r.Note(2, Refused, analyst.ReasonRange)
+	r.NoteFailure(3, errors.New("locked"))
+	raw, err := json.Marshal(r.Snapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s Snapshot
+	if err := json.Unmarshal(raw, &s); err != nil {
+		t.Fatal(err)
+	}
+	var again Record
+	again.Restore(&s)
+	again.Note(4, Evaluated, "")
+	want := Tally{Evaluated: 2, BuiltInMET: 1, Refused: 1, RefusedRange: 1, Failed: 1, FailedReason: "locked"}
+	if got := again.Tally(); got != want {
+		t.Errorf("Tally = %+v, want %+v", got, want)
+	}
+	var empty Record
+	if empty.Snapshot() != nil {
+		t.Error("an empty record has a snapshot")
 	}
 }

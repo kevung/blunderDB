@@ -4,6 +4,7 @@
     import { t } from '../i18n';
     import JobAnalysis from './JobAnalysis.svelte';
     import { restartAnalysis } from '../services/analysisResult.js';
+    import { confirmAction } from '../services/confirmService.js';
     import { roughDuration } from '../services/analysisLauncher.js';
     import { forgetInterrupted, interruptedStore, resumeInterrupted } from '../services/interruptedAnalyses.js';
     import { registerKeys } from '../services/keyDispatch.js';
@@ -127,11 +128,30 @@
 
     // An analysis run again takes what is left: nothing is, once it has ended well.
     /** @param {JobInfo} job */
-    const restartable = (job) => !!job.detail && endOf(job) !== 'done';
+    const restartable = (job) => !!job.detail && !job.detail.caughtUp && endOf(job) !== 'done';
+
+    // Its counts are the only way back to the positions behind them: taking such a row off asks.
+    /** @param {JobInfo} job */
+    const hasResult = (job) => !!job.detail && ['evaluated', 'refused', 'failed', 'noMove'].some((part) => job.detail[part] > 0);
+
+    /** @param {string} message */
+    const confirmed = (message) => confirmAction(message, { confirmLabel: $t('calculs.remove') });
+
+    /** @param {JobInfo} job */
+    async function removeEnded(job) {
+        if (!hasResult(job) || (await confirmed($t('calculs.removeConfirm')))) removeJob(job.id);
+    }
 
     /** @param {JobInfo[]} jobs */
-    function clearEnded(jobs) {
-        for (const job of jobs) removeJob(job.id);
+    async function clearEnded(jobs) {
+        const ids = jobs.map((job) => job.id);
+        if (jobs.some(hasResult) && !(await confirmed($t('calculs.clearConfirm')))) return;
+        for (const id of ids) removeJob(id);
+    }
+
+    /** @param {number} id */
+    async function forget(id) {
+        if (await confirmed($t('calculs.forgetConfirm'))) await forgetInterrupted(id);
     }
 
     // Le compteur mène à la bibliothèque qui porte la tâche.
@@ -178,9 +198,9 @@
                     <span class="count">{formatNumber(job.done)}</span>
                 {/if}
             </div>
-            {#if job.state === 'running' && job.detail?.perSecond > 0}
+            {#if (job.state === 'running' || job.state === 'paused') && job.detail?.perSecond > 0}
                 <div class="line sub">
-                    <span data-testid="job-speed">{speedText(job.detail.perSecond)}</span>
+                    {#if job.state === 'running'}<span data-testid="job-speed">{speedText(job.detail.perSecond)}</span>{/if}
                     <span data-testid="job-left">≈ {roughDuration(job.detail.secondsLeft)}</span>
                 </div>
             {/if}
@@ -195,7 +215,7 @@
                 {#if restartable(job)}
                     <button type="button" data-testid="job-restart" onclick={() => restartAnalysis(job.id)}>{$t('calculs.restart')}</button>
                 {/if}
-                <button type="button" data-testid="job-remove" onclick={() => removeJob(job.id)}>{$t('calculs.remove')}</button>
+                <button type="button" data-testid="job-remove" onclick={() => removeEnded(job)}>{$t('calculs.remove')}</button>
             {:else}
                 {#if job.state === 'paused'}
                     <button type="button" data-testid="job-resume" onclick={() => resumeJob(job.id)}>{$t('calculs.resume')}</button>
@@ -257,9 +277,10 @@
                         <li class="row" data-testid="job-interrupted">
                             <span class="object" title={left.label}>{left.label || reachLabel(left.detail)}</span>
                             <JobAnalysis job={{ detail: left.detail }} />
+                            {#if left.left > 0}<span class="sub" data-testid="interrupted-left">{$t('calculs.positionsLeft', { n: formatNumber(left.left) })}</span>{/if}
                             <div class="actions">
                                 <button type="button" data-testid="interrupted-resume" onclick={() => resumeInterrupted(left.id)}>{$t('calculs.resume')}</button>
-                                <button type="button" data-testid="interrupted-forget" onclick={() => forgetInterrupted(left.id)}>{$t('calculs.remove')}</button>
+                                <button type="button" data-testid="interrupted-forget" onclick={() => forget(left.id)}>{$t('calculs.remove')}</button>
                             </div>
                         </li>
                     {/each}

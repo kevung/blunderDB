@@ -141,6 +141,13 @@ describe('StatusBar — réactivité', () => {
         expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'eval.batchDoneBuiltInMet', i18nParams: { builtInMet: 2, refused: 1 } });
     });
 
+    test('un lot relancé sans rien à faire le dit, sans compte nul', () => {
+        render(StatusBar);
+        const done = must(vi.mocked(EventsOn).mock.calls.findLast(([name]) => name === 'gammonnet-batch:done'))[1];
+        done({ evaluated: 0, refused: 0, failed: 0, caughtUp: true, engine: 'Grebe' });
+        expect(get(statusBarTextStore)).toMatchObject({ i18nKey: 'calculs.nothingLeft' });
+    });
+
     // ── Test 4 : latence de mise à jour ──────────────────────────────────────
 
     // ── Test 5 : canari de régression (deux mutations successives) ───────────
@@ -236,6 +243,14 @@ describe('StatusBar — réactivité', () => {
         ]);
         await tick();
         expect(screen.getByTestId('jobs-chip-yielded')).toBeTruthy();
+        // A paused task is neither at work nor waiting.
+        jobsStore.set([
+            { ...job, id: 1, state: 'running' },
+            { ...job, id: 2, state: 'paused', position: 1 }
+        ]);
+        await tick();
+        expect(screen.getByTestId('jobs-chip-paused').textContent).toContain('1');
+        expect(chip.textContent).toMatch(/\b0\b/);
         await fireEvent.click(chip);
         expect(get(jobsPanelOpenStore)).toBe(true);
         await fireEvent.click(chip);
