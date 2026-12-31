@@ -280,6 +280,11 @@ func (p *proposer) record(b *AssistBatch) int {
 func (p *proposer) send(b *AssistBatch) bool {
 	to := p.record(b)
 	b.To = &to
+	// The client reads Until on the draft the batch leaves, not on the one it found.
+	if b.Done && p.until >= 0 {
+		at := p.until
+		b.Until = &at
+	}
 	p.client = slices.Clone(p.doc.Actions)
 	return p.yield(*b)
 }
@@ -294,11 +299,7 @@ func (p *proposer) view() transcript.Document {
 // end yields the last batch.
 func (p *proposer) end() {
 	p.last.At = p.at
-	switch {
-	case p.until >= 0:
-		at := p.until
-		p.last.Until = &at
-	default:
+	if p.until < 0 {
 		p.last.MS = p.last.DurationMS
 	}
 	p.send(&p.last)
