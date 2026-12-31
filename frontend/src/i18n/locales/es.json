@@ -1629,6 +1629,7 @@
         "player2": "Jugador 2",
         "dance": "baila",
         "unrecorded": "no registrada",
+        "double": "Doble",
         "doubles": "Doble → {n}",
         "takes": "Acepta",
         "drops": "Rechaza",

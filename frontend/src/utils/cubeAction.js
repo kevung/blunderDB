@@ -32,3 +32,36 @@ export function isResponseCubeAction(action) {
     if (s.includes('double') || s.includes('toogood')) return false; // double, double/take, double/pass, nodouble, redouble
     return s === 'dt' || s === 'dp' || s.includes('take') || s.includes('pass') || s.includes('drop');
 }
+
+/**
+ * A cube action as a match recorded it, in the reader's language; as it stands when this build
+ * does not know it. A lone take or drop is the answer, not the doubling decision.
+ * @param {string | null | undefined} action
+ * @param {(key: string) => string} t
+ */
+export function playedCubeActionText(action, t) {
+    const double = () => t('transcript.double');
+    switch (squash(action)) {
+        case 'double':
+        case 'redouble':
+            return double();
+        case 'take':
+            return t('transcript.takes');
+        case 'pass':
+        case 'drop':
+            return t('transcript.drops');
+        case 'beaver':
+            return t('cube.beaver');
+        case 'doublebeaver':
+            return `${double()}/${t('cube.beaver')}`;
+        case 'doubletake':
+            return t('analysis.doubleTake');
+        case 'doublepass':
+            return t('analysis.doublePass');
+        case 'nodouble':
+        case 'noredouble':
+            return t('analysis.noDouble');
+        default:
+            return action ?? '';
+    }
+}

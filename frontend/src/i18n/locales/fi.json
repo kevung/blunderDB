@@ -1629,6 +1629,7 @@
         "player2": "Pelaaja 2",
         "dance": "ei siirtoa",
         "unrecorded": "ei kirjattu",
+        "double": "Tuplaa",
         "doubles": "Tuplaa → {n}",
         "takes": "Ottaa",
         "drops": "Luovuttaa",

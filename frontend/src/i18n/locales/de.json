@@ -1629,6 +1629,7 @@
         "player2": "Spieler 2",
         "dance": "kein Zug",
         "unrecorded": "nicht aufgezeichnet",
+        "double": "Doppelt",
         "doubles": "Doppelt → {n}",
         "takes": "Nimmt an",
         "drops": "Gibt auf",

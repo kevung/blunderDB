@@ -5462,7 +5462,7 @@ Search for positions in the database using filters.
 
 Options:
   -analysis string
-    	Engines and depths of the main stored analysis (not of the other sources kept beside it), comma-separated: xg, gnubg, bgblitz, hedgehog, gammonnet, 3ply, 3ply+, book, rollout (ad:)
+    	Engines and depths of the main stored analysis (not of the other sources kept beside it), comma-separated: xg, gnubg, bgblitz, hedgehog, grebe, gammonnet, 3ply, 3ply+, book, rollout (ad:)
   -away string
     	Points the player on roll still needs, whatever the match length: '4', '2,5' (2 to 5), '>3', '<5'; Crawford and post-Crawford both count 1, money never matches (aw)
   -comment-author string

@@ -1629,6 +1629,7 @@
         "player2": "Giocatore 2",
         "dance": "danza",
         "unrecorded": "non registrata",
+        "double": "Raddoppia",
         "doubles": "Raddoppia → {n}",
         "takes": "Accetta",
         "drops": "Rifiuta",
