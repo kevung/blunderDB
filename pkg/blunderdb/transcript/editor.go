@@ -268,7 +268,8 @@ func (e *Editor) dropTyping() {
 
 // beneath counts a gesture made beside the turn being typed as if it came before it, so
 // that undo still takes back the last die first. It reports false, and changes
-// nothing, when the gesture does not read the same without that turn.
+// nothing, when the gesture does not read the same without that turn, or leaves a
+// step of it showing nothing.
 func (e *Editor) beneath(g Gesture) bool {
 	first := len(e.past)
 	for first > 0 && e.past[first-1].typing {
@@ -286,7 +287,9 @@ func (e *Editor) beneath(g Gesture) bool {
 	for _, s := range e.past[first:] {
 		before, ok1 := redo(s.before)
 		after, ok2 := redo(s.after)
-		if !ok1 || !ok2 {
+		// A step the gesture empties typed on what it took away: there is no turn left
+		// to keep above it.
+		if !ok1 || !ok2 || sameTyping(before, after) {
 			return false
 		}
 		steps = append(steps, undoStep{before: before, after: after, typing: true, turn: turn, kind: s.kind})
