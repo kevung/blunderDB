@@ -259,7 +259,7 @@ func (x *exchange) decode(at int) {
 	x.t.Helper()
 	s := step{At: &at}
 	x.batches(at, func(b AssistBatch) {
-		x.st = play(x.t, x.svc, "", x.st, []transcript.Gesture{{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}})
+		x.st = play(x.t, x.svc, "", x.st, []transcript.Gesture{proposal(b)})
 		s.Batches = append(s.Batches, b)
 		s.After = append(s.After, saidOf(x.t, nil, x.st))
 	})

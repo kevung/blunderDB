@@ -216,8 +216,8 @@
         unverifiedFrom = null,
         /** Index from which the Propositions are being decoded again: drawn aside until the new batch. */
         staleFrom = null,
-        /** Index where they end, the later games kept as they are; null: to the end. */
-        staleTo = null
+        /** `(index) => boolean`: a Proposition decoded again that no batch has replaced yet, drawn aside too. */
+        staleOf = null
     } = $props();
 
     let header = $derived(annotated?.document?.header ?? {});
@@ -704,7 +704,7 @@
         {@const times = timesOf(c)}
         {@const assist = showAssist ? assistOf(c) : null}
         {@const follows = assist?.state === 'sure' && unverifiedFrom !== null && c.index > unverifiedFrom}
-        {@const stale = assist && staleFrom !== null && c.index >= staleFrom && (staleTo === null || c.index < staleTo)}
+        {@const stale = assist && ((staleFrom !== null && c.index >= staleFrom) || !!staleOf?.(c.index))}
         {@const framed = c.kind === 'pending' || (c.kind === 'action' && c.index === at && pendingIndex !== c.index)}
         {#if onSelect && c.kind !== 'result'}
             <button

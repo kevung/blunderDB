@@ -344,7 +344,10 @@ describe('a correction, against the engine and the decoder of Go', () => {
                 expect(get(transcriptionAssistRestStore), 'a correction wakes it from its rest').toBeNull();
                 late = step.late ?? [];
                 for (const b of step.batches ?? []) await batch(b);
-                if (step.batches) expect(stale()).toEqual([]);
+                // Stopped at a roll of the user, the old Propositions after it wait, greyed, for the request after it.
+                const until = step.batches?.at(-1).until;
+                if (step.batches && until == null) expect(stale()).toEqual([]);
+                else if (step.batches) expect(stale().length && stale().every((i) => i > until)).toBeTruthy();
                 expect(get(transcriptionAssistProgressStore)?.problem).toBeUndefined();
                 continue;
             }

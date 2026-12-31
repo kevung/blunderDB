@@ -39,10 +39,6 @@ type AssistRequest struct {
 	Trace assist.Trace `json:"trace"`
 	// NoPrior leaves the engine's prior out: the pictures and the rules alone decide.
 	NoPrior bool `json:"noPrior,omitempty"`
-	// KeepLaterGames bounds the decoding to the game of the slot before At: it stops at
-	// the first Proposition opening a later game, which stays with all that follows it.
-	// A correction changes nothing of another game.
-	KeepLaterGames bool `json:"keepLaterGames,omitempty"`
 }
 
 // AssistBatch is a run of Propositions that nothing later in the video can change.
@@ -55,8 +51,9 @@ type AssistBatch struct {
 	Revision int64 `json:"revision"`
 	// At is the slot of the batch once the batches before it are recorded.
 	At int `json:"at"`
-	// To, above zero, is the slot the Propositions replaced end at: the gesture's To.
-	To      int                 `json:"to,omitempty"`
+	// To is the slot the Propositions the batch replaces end at, the gesture's To with
+	// HasTo: those it has not gone past stay until a batch does. Absent, all from At on.
+	To      *int                `json:"to,omitempty"`
 	Actions []transcript.Action `json:"actions"`
 	// Seen lists the rolls and the plays the prior changed; each one's Action says it too.
 	// It is silent where the prior only added or took away a roll beside the play: the
@@ -71,9 +68,6 @@ type AssistBatch struct {
 	// decoding, once every batch is recorded; absent when the video or the match
 	// ended. What follows that roll is asked for from the next slot.
 	Until *int `json:"until,omitempty"`
-	// Kept, on the last batch, says the decoding stopped at the Propositions of a later
-	// game, kept as they were: nothing after them is to be asked for.
-	Kept bool `json:"kept,omitempty"`
 }
 
 // AssistSeen is the roll and the play the pictures alone show where the prior preferred
@@ -138,20 +132,15 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	if err != nil {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 	}
-	// The Propositions from the slot on are replaced whatever is found; up to a later
-	// game when it is kept, each batch replacing only those it has gone past.
-	p := &proposer{at: r.At, to: -1, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart}
-	to := len(doc.Actions)
-	if r.KeepLaterGames {
-		to = laterGame(doc, r.At)
-		p.client = slices.Clone(doc.Actions)
-		p.kept = len(doc.Actions) - to
+	// The Propositions up to the user's first roll are replaced whatever is found; the
+	// client's stay until a batch goes past them.
+	stop := r.At
+	for stop < len(doc.Actions) && (!doc.Actions[stop].HasRoll() || doc.Actions[stop].WhollyProposed()) {
+		stop++
 	}
-	doc.Actions = transcript.MergeProposedUntil(doc.Actions, r.At, to, nil)
-	p.doc = doc
-	if p.client != nil && p.kept > 0 {
-		p.to = len(doc.Actions) - p.kept
-	}
+	client := slices.Clone(doc.Actions)
+	doc.Actions = transcript.MergeProposedUntil(doc.Actions, r.At, stop, nil)
+	p := &proposer{doc: doc, client: client, at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart}
 	from, until, ok := p.bounds()
 	if !ok {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrNoRepere)
@@ -210,13 +199,10 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 type proposer struct {
 	doc transcript.Document
 	at  int
-	// to is the first kept Proposition of a later game, in doc; -1 when none is kept.
-	to int
-	// client is the draft as the client holds it, when the later games are kept: the
-	// Propositions a batch has not gone past are still there. kept counts the Actions
-	// of the later games, at its end as at doc's.
+	// client is the draft as the client holds it: the Propositions no batch has gone
+	// past are still there. From the user's roll the decoding stops at on, both are
+	// the same.
 	client []transcript.Action
-	kept   int
 	events []assist.Event
 	// until is the first roll of the user at or after the slot asked for, in doc; -1
 	// when there is none.
@@ -239,28 +225,36 @@ type proposer struct {
 	noPrior bool
 }
 
-// send yields b, bounded when the later games are kept: the Propositions it replaces
-// end at the first one past its last Action, at the later games for the last batch.
+// stopSlot is the slot of the user's roll the decoding stops at, the end of doc without one.
+func (p *proposer) stopSlot() int {
+	if p.until >= 0 {
+		return p.until
+	}
+	return len(p.doc.Actions)
+}
+
+// send yields b, which replaces in the client's draft only the Propositions before the
+// first one past its last Action; the last batch, all of them up to where the decoding
+// stopped, nothing being left to decode before it.
 func (p *proposer) send(b *AssistBatch) bool {
-	if p.client != nil {
-		end := len(p.client) - p.kept
-		b.To = end
-		if !b.Done {
-			var reach int64
-			for _, a := range b.Actions {
-				if ms, ok := a.Repere(); ok {
-					reach = max(reach, ms)
-				}
-			}
-			for i := b.At; i < end; i++ {
-				if ms, ok := p.client[i].Repere(); ok && p.client[i].WhollyProposed() && ms > reach {
-					b.To = i
-					break
-				}
+	end := len(p.client) - (len(p.doc.Actions) - p.stopSlot())
+	to := end
+	if !b.Done {
+		var reach int64
+		for _, a := range b.Actions {
+			if ms, ok := a.Repere(); ok {
+				reach = max(reach, ms)
 			}
 		}
-		p.client = transcript.MergeProposedUntil(p.client, b.At, b.To, b.Actions)
+		for i := b.At; i < end; i++ {
+			if ms, ok := p.client[i].Repere(); ok && p.client[i].WhollyProposed() && ms > reach {
+				to = i
+				break
+			}
+		}
 	}
+	b.To = &to
+	p.client = transcript.MergeProposedUntil(p.client, b.At, to, b.Actions)
 	return p.yield(*b)
 }
 
@@ -268,11 +262,6 @@ func (p *proposer) send(b *AssistBatch) bool {
 func (p *proposer) end() {
 	p.last.At = p.at
 	switch {
-	case p.until >= 0 && p.until == p.to:
-		p.last.Kept = true
-		if ms, ok := p.doc.Actions[p.to].Repere(); ok {
-			p.last.MS = ms
-		}
 	case p.until >= 0:
 		at := p.until
 		p.last.Until = &at
@@ -295,7 +284,7 @@ func (p *proposer) bounds() (from, until int, ok bool) {
 	}
 	before := len(rolls)
 	for i := p.at; i < len(p.doc.Actions) && p.until < 0; i++ {
-		if a := p.doc.Actions[i]; a.HasRoll() && (!a.WhollyProposed() || i == p.to) {
+		if a := p.doc.Actions[i]; a.HasRoll() && !a.WhollyProposed() {
 			p.until = i
 			rolls = append(rolls, i)
 		}
@@ -539,38 +528,12 @@ func (p *proposer) before(e int) int64 {
 // add puts actions in b and on the copy of the draft.
 func (p *proposer) add(b *AssistBatch, actions ...transcript.Action) {
 	b.Actions = append(b.Actions, actions...)
-	rest, kept := len(p.doc.Actions)-p.until, len(p.doc.Actions)-p.to
-	to := len(p.doc.Actions)
-	if p.to >= 0 {
-		to = p.to
-	}
-	p.doc.Actions = transcript.MergeProposedUntil(p.doc.Actions, p.at, to, actions)
-	if p.to >= 0 {
-		p.to = len(p.doc.Actions) - kept
-		to = p.to
-	} else {
-		to = len(p.doc.Actions)
-	}
-	p.at = afterProposed(p.doc.Actions[:to], p.at)
+	rest := len(p.doc.Actions) - p.stopSlot()
+	p.doc.Actions = transcript.MergeProposedUntil(p.doc.Actions, p.at, p.stopSlot(), actions)
 	if p.until >= 0 {
 		p.until = len(p.doc.Actions) - rest
 	}
-}
-
-// laterGame is the slot of the first Proposition from at on that opens a game after
-// the one of the slot before at, len(doc.Actions) when there is none.
-func laterGame(doc transcript.Document, at int) int {
-	if at <= 0 {
-		return len(doc.Actions)
-	}
-	ann := transcript.Replay(doc, 0)
-	game := ann.Actions[at-1].GameIndex
-	for i := at; i < len(doc.Actions); i++ {
-		if a := doc.Actions[i]; a.WhollyProposed() && a.HasRoll() && ann.Actions[i].OpensGame && ann.Actions[i].GameIndex > game {
-			return i
-		}
-	}
-	return len(doc.Actions)
+	p.at = afterProposed(p.doc.Actions[:p.stopSlot()], p.at)
 }
 
 // afterProposed is the slot after the last Proposition from at on. What the user

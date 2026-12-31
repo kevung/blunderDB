@@ -563,12 +563,10 @@ suivant sous celle du geste précédent.
   requête arrête le calcul.
 * Le décodage s'arrête au premier jet saisi par l'utilisateur après ``at``. Le
   dernier lot (``done``) donne alors son rang dans ``until``.
-* Avec ``keepLaterGames`` à vrai, seule la partie de l'action qui précède ``at``
-  est décodée de nouveau : le décodage s'arrête à la première proposition qui ouvre
-  une partie suivante, gardée avec tout ce qui la suit, et le dernier lot le dit par
-  ``kept``. Chaque lot porte alors ``to``, que le client passe à ``assist_propose`` :
-  il ne remplace que les propositions de ``at`` à ``to`` exclu, celles qu'il a
-  dépassées.
+* Chaque lot porte ``to``, que le client passe à ``assist_propose`` avec
+  ``hasTo`` à vrai : le lot ne remplace que les propositions de ``at`` à ``to``
+  exclu, celles qu'il a dépassées. Les autres restent jusqu'à ce qu'un lot les
+  atteigne ; le dernier retire celles d'avant le jet où il s'arrête.
 * Chaque coup porte dans ``assist.state`` un degré de confiance calculé pour lui :
   ``sure``, ``check`` (à vérifier) ou ``uncertain``, un coup écrit sans que la vidéo
   montre son jet ou le plateau qu'il laisse. ``sure`` suppose juste tout ce qui

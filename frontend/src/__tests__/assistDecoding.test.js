@@ -55,7 +55,9 @@ function decode(actions, request = { id: ++lastId, trace: { v: 1 }, at: 1 }, noP
     const record = async (/** @type {any} */ g, /** @type {number} */ revision) => {
         if (revision !== doc.revision) return null;
         recorded.push(g);
-        user([...doc.actions.slice(0, g.At), ...[...doc.actions.slice(g.At).filter((a) => !a.assist), ...g.Actions].sort((a, b) => a.roll_tick_ms - b.roll_tick_ms)]);
+        const to = g.HasTo ? g.To : doc.actions.length;
+        const kept = doc.actions.slice(g.At).filter((a, i) => !a.assist || g.At + i >= to);
+        user([...doc.actions.slice(0, g.At), ...[...kept, ...g.Actions].sort((a, b) => a.roll_tick_ms - b.roll_tick_ms)]);
         return doc;
     };
     const stop = decodeDraft(request, { noPrior, draft: async () => doc, record, onerror });
@@ -134,26 +136,14 @@ describe('the decoding of a draft', () => {
         expect(cancel).not.toHaveBeenCalled();
     });
 
-    test('born of a correction, asks for its game alone and records each batch within its bounds', async () => {
-        const { recorded, request } = decode([roll(1000), roll(2000, CHECK), roll(9000, CHECK)], { id: ++lastId, trace: { v: 1 }, at: 1, keep: true }, true);
+    test('a batch replaces only the Propositions Go says it has gone past: stopped, the others stay', async () => {
+        const { recorded, stop, doc } = decode([roll(1000), roll(2000, CHECK), roll(3000, CHECK), roll(9000, CHECK)]);
         await flush();
-        expect(asked()).toEqual([{ at: 1, noPrior: true, trace: { v: 1 }, keepLaterGames: true, tag: expect.any(Number) }]);
-        const { tag } = asked()[0];
-        emit('batch', { tag, at: 1, to: 2, actions: [roll(2000, CHECK)], done: false });
-        emit('batch', { tag, at: 2, to: 2, actions: [], done: true, kept: true, ms: 9000 });
-        await flush();
-        expect(recorded).toEqual([
-            { Kind: 'assist_propose', At: 1, To: 2, Actions: [roll(2000, CHECK)] },
-            { Kind: 'assist_propose', At: 2, To: 2, Actions: [] }
-        ]);
-        expect(request.decoded).toBe(true);
-    });
-
-    test('the prior turned on or off decodes the later games over again too', async () => {
-        const { request } = decode([roll(1000)], { id: ++lastId, trace: { v: 1 }, at: 1, keep: true, decoded: true }, false);
-        await flush();
-        expect(asked()[0].keepLaterGames).toBeUndefined();
-        expect(request.keep).toBeUndefined();
+        await answer({ at: 1, to: 2, actions: [roll(2000)] });
+        stop();
+        expect(recorded).toEqual([{ Kind: 'assist_propose', At: 1, To: 2, HasTo: true, Actions: [roll(2000)] }]);
+        expect(doc().map(tickOf)).toEqual([1000, 2000, 3000, 9000]);
+        expect(doc()[1].assist).toBeUndefined();
     });
 
     test('goes on after the rolls of the user it stops at, over those nothing was proposed between', async () => {

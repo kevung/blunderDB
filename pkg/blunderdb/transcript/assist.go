@@ -134,14 +134,14 @@ func AssistCount(doc Document) (proposals, doubtful int) {
 
 // assistPropose is GestureAssistPropose: the Propositions at or after g.At are
 // replaced by g.Actions; every fact of the user there stays, in its order,
-// merged with the new ones by Repère. A g.To above zero bounds the range: the
-// Propositions from it on are kept, as the user's facts are.
+// merged with the new ones by Repère. With g.HasTo only those before g.To are
+// replaced: the ones from it on stay, as the user's facts do.
 func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	if g.At < 0 || g.At > len(out.Actions) {
 		return doc, badGesture("no slot %d in a document of %d actions", g.At, len(out.Actions))
 	}
 	to := len(out.Actions)
-	if g.To > 0 {
+	if g.HasTo {
 		if g.To < g.At || g.To > len(out.Actions) {
 			return doc, badGesture("no slots [%d, %d) in a document of %d actions", g.At, g.To, len(out.Actions))
 		}

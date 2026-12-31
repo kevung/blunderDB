@@ -304,14 +304,15 @@ export const transcriptionAssistRestStore = writable(null);
  */
 export const transcriptionAssistPauseStore = writable(null);
 
-/** @typedef {{ stale: boolean, lots: number, owed: import('../services/assistDecoding.js').DecodingRequest | null }} Suite */
+/** @typedef {{ stale: boolean, lots: number, owed: import('../services/assistDecoding.js').DecodingRequest | null, reached?: number }} Suite */
 /** @returns {Suite} */
 export const noSuite = () => ({ stale: false, lots: 0, owed: null });
 
 /**
  * Ce que vaut la suite proposée du brouillon ouvert : `stale`, elle est d'avant une correction et attend
  * son premier lot ; `lots`, combien de lots il y a à défaire depuis ; `owed`, ce qui reste à décoder quand
- * la vidéo sera lue. Ici pour survivre au démontage du panneau.
+ * la vidéo sera lue ; `reached`, l'instant jusqu'où les lots de la demande en cours ont écrit : les
+ * Propositions d'après sont encore les anciennes. Ici pour survivre au démontage du panneau.
  *
  * @type {import('svelte/store').Writable<Suite>}
  */

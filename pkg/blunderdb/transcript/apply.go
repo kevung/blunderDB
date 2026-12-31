@@ -205,8 +205,10 @@ type Gesture struct {
 	// Actions are the Propositions GestureAssistPropose writes from At on.
 	Actions []Action
 	// To ends the range of GestureAssistWithdraw ([At, To)) and of
-	// GestureAssistAccept ([0, To)).
-	To int
+	// GestureAssistAccept ([0, To)), and, with HasTo, the Propositions
+	// GestureAssistPropose replaces ([At, To)).
+	To    int
+	HasTo bool
 	// Slots are the indices of the Actions GestureDeleteMany removes, in any order.
 	Slots []int
 }

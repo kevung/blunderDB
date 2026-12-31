@@ -8,8 +8,7 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
 )
 
-// gamesFrom is the Actions of each game from game `from` on, as JSON: what must not
-// move when the user corrects an earlier game.
+// gamesFrom is the Actions of each game from game `from` on, as JSON.
 func gamesFrom(t *testing.T, ann transcript.Annotated, from int) string {
 	t.Helper()
 	var games [][]transcript.Action
@@ -23,49 +22,68 @@ func gamesFrom(t *testing.T, ann transcript.Annotated, from int) string {
 	return string(out)
 }
 
-// A correction in the first game decodes that game again, never the next ones: their
-// Propositions stay as they were, even when the decoding is stopped after its first
-// batch, as when the user turns the assistant off.
-func TestAssist_ACorrectionKeepsTheLaterGames(t *testing.T) {
-	t.Parallel()
-	doc, trace := filmed(t, 6, 9)
-	svc := New(newStore(t), Options{})
-	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
-	if len(st.Annotated.Games) != 2 {
-		t.Fatalf("%d games decoded, want 2", len(st.Annotated.Games))
+// proposal is the gesture a client records a batch by.
+func proposal(b AssistBatch) transcript.Gesture {
+	g := transcript.Gesture{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}
+	if b.To != nil {
+		g.To, g.HasTo = *b.To, true
 	}
-	// The user confirms the third play of the first game: what follows it is asked again.
-	st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureCursorTo, At: 2}, {Kind: transcript.GestureValidate}})
-	later := gamesFrom(t, st.Annotated, 1)
+	return g
+}
 
-	t.Run("stopped after the first batch", func(t *testing.T) {
-		ctx, cancel := context.WithCancel(context.Background())
-		defer cancel()
-		got := st
-		for b, err := range svc.Assist(ctx, "", st.ID, AssistRequest{At: 3, Trace: trace, NoPrior: true, KeepLaterGames: true}, nil) {
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got, err = svc.Apply(ctx, "", st.ID, Expect{Revision: got.Revision}, transcript.Gesture{Kind: transcript.GestureAssistPropose, At: b.At, To: b.To, Actions: b.Actions}); err != nil {
-				t.Fatal(err)
-			}
+// asked records the batches of one request as a client does, the first `n` only when
+// n > 0: the decoding stopped there, as when the user turns the assistant off.
+func asked(t *testing.T, svc *Service, st *State, r AssistRequest, n int) *State {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	got, seen := st, 0
+	for b, err := range svc.Assist(ctx, "", st.ID, r, nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		g := proposal(b)
+		if got, err = svc.Apply(ctx, "", st.ID, Expect{Revision: got.Revision}, g); err != nil {
+			t.Fatal(err)
+		}
+		if seen++; seen == n {
 			break
 		}
-		if len(got.Annotated.Games) != 2 {
-			t.Fatalf("%d games left, want 2", len(got.Annotated.Games))
-		}
-		if now := gamesFrom(t, got.Annotated, 1); now != later {
-			t.Errorf("the later games changed:\n%s\nwant\n%s", now, later)
-		}
-	})
-	t.Run("decoded to the end of its game", func(t *testing.T) {
-		got, last := assisted(t, svc, st, AssistRequest{At: 3, Trace: trace, NoPrior: true, KeepLaterGames: true})
-		sameFacts(t, got.Annotated.Document.Actions, st.Annotated.Document.Actions)
-		if now := gamesFrom(t, got.Annotated, 1); now != later {
-			t.Errorf("the later games changed:\n%s\nwant\n%s", now, later)
-		}
-		if !last.Kept || last.Until != nil {
-			t.Errorf("the last batch says %+v: the decoding stops at the next game, and nothing is to be asked after it", last)
-		}
-	})
+	}
+	return got
+}
+
+// A batch removes only the Propositions it replaces: decoding again after a correction
+// never takes a later game away before its own new Propositions come.
+func TestAssist_ABatchRemovesOnlyWhatItReplaces(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct {
+		confirm []int // the rolls the user confirms before asking
+		batches int
+	}{
+		"stopped after the first batch": {batches: 1},
+		// The decoding stops at the user's roll: what follows it waits for its own request.
+		"stopped at a roll of the user": {confirm: []int{4}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			doc, trace := filmed(t, 6, 9)
+			svc := New(newStore(t), Options{})
+			st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+			if len(st.Annotated.Games) != 2 {
+				t.Fatalf("%d games decoded, want 2", len(st.Annotated.Games))
+			}
+			for _, at := range append([]int{1}, tc.confirm...) {
+				st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureCursorTo, At: at}, {Kind: transcript.GestureValidate}})
+			}
+			later := gamesFrom(t, st.Annotated, 1)
+			got := asked(t, svc, st, AssistRequest{At: 2, Trace: trace, NoPrior: true}, tc.batches)
+			if len(got.Annotated.Games) != 2 {
+				t.Fatalf("%d games left, want 2", len(got.Annotated.Games))
+			}
+			if now := gamesFrom(t, got.Annotated, 1); now != later {
+				t.Errorf("the later game changed:\n%s\nwant\n%s", now, later)
+			}
+		})
+	}
 }
