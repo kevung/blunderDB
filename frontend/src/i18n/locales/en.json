@@ -1604,17 +1604,32 @@
             },
             "follows": "sure, after one to check",
             "progress": {
-                "prepare": "Preparing…",
-                "dice": "Dice {pct}%",
-                "events": "Rolls…",
-                "rests": "Boards {pct}%",
-                "decoding": "Calculating…",
-                "landing": "Proposing…",
                 "unanswered": "Double unanswered",
                 "noRepere": "Roll without mark",
                 "noRepereTooltip": "A roll has no place in the video: give it one with Shift+V at its instant",
                 "videoFailed": "Reading the video stopped.",
-                "resume": "Resume"
+                "resume": "Resume",
+                "estimating": "estimating…",
+                "play": "Resume",
+                "pause": "Pause",
+                "stop": "Stop",
+                "done": "Done",
+                "paused": "paused",
+                "countsTooltip": "Decisions written ○, to check ◇",
+                "stepsTooltip": "Steps",
+                "readTooltip": "Video read",
+                "step": {
+                    "prepare": "Preparation",
+                    "dice": "Dice",
+                    "board": "Board",
+                    "moves": "Moves"
+                },
+                "stepTooltip": {
+                    "prepare": "Opening the video",
+                    "dice": "Reading the dice over the whole video",
+                    "board": "The board before each roll",
+                    "moves": "Decoding the moves"
+                }
             }
         }
     },

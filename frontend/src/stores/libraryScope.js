@@ -29,6 +29,7 @@ import {
     transcriptionModeStore,
     transcriptionDecodingStore,
     transcriptionAssistProgressStore,
+    transcriptionAssistPauseStore,
     transcriptionSuiteStore,
     noSuite
 } from './transcriptionStore.js';
@@ -76,6 +77,7 @@ export const PHOTOGRAPHED = {
     transcriptionModeStore: [transcriptionModeStore, () => null],
     transcriptionDecodingStore: [transcriptionDecodingStore, () => null],
     transcriptionAssistProgressStore: [transcriptionAssistProgressStore, () => null],
+    transcriptionAssistPauseStore: [transcriptionAssistPauseStore, () => null],
     transcriptionSuiteStore: [transcriptionSuiteStore, () => noSuite()],
     // The Lesson being read.
     lessonStore: [lessonStore, () => null],

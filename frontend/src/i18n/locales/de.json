@@ -1604,17 +1604,32 @@
             },
             "follows": "sicher, nach einem zu prüfenden",
             "progress": {
-                "prepare": "Vorbereitung…",
-                "dice": "Würfel {pct} %",
-                "events": "Würfe…",
-                "rests": "Bretter {pct} %",
-                "decoding": "Berechnung…",
-                "landing": "Vorschläge…",
                 "unanswered": "Doppel ohne Antwort",
                 "noRepere": "Wurf ohne Marke",
                 "noRepereTooltip": "Ein Wurf hat keinen Platz im Video: mit Umschalt+V an seinem Zeitpunkt setzen",
                 "videoFailed": "Lesen des Videos abgebrochen.",
-                "resume": "Fortsetzen"
+                "resume": "Fortsetzen",
+                "estimating": "Schätzung…",
+                "play": "Fortsetzen",
+                "pause": "Pause",
+                "stop": "Beenden",
+                "done": "Fertig",
+                "paused": "pausiert",
+                "countsTooltip": "Geschriebene Entscheidungen ○, zu prüfen ◇",
+                "stepsTooltip": "Schritte",
+                "readTooltip": "Gelesenes Video",
+                "step": {
+                    "prepare": "Vorbereitung",
+                    "dice": "Würfel",
+                    "board": "Brett",
+                    "moves": "Züge"
+                },
+                "stepTooltip": {
+                    "prepare": "Öffnen des Videos",
+                    "dice": "Lesen der Würfel im ganzen Video",
+                    "board": "Das Brett vor jedem Wurf",
+                    "moves": "Dekodieren der Züge"
+                }
             }
         }
     },

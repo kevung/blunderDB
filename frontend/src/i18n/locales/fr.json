@@ -1604,17 +1604,32 @@
             },
             "follows": "sûre, après une à vérifier",
             "progress": {
-                "prepare": "Préparation…",
-                "dice": "Dés {pct} %",
-                "events": "Jets…",
-                "rests": "Plateaux {pct} %",
-                "decoding": "Calcul…",
-                "landing": "Propositions…",
                 "unanswered": "Double sans réponse",
                 "noRepere": "Jet sans repère",
                 "noRepereTooltip": "Un jet n'a pas de place dans la vidéo : lui en donner une avec Maj+V à son instant",
                 "videoFailed": "Lecture de la vidéo interrompue.",
-                "resume": "Reprendre"
+                "resume": "Reprendre",
+                "estimating": "estimation…",
+                "play": "Reprendre",
+                "pause": "Pause",
+                "stop": "Arrêter",
+                "done": "Terminé",
+                "paused": "en pause",
+                "countsTooltip": "Décisions écrites ○, à vérifier ◇",
+                "stepsTooltip": "Étapes",
+                "readTooltip": "Vidéo lue",
+                "step": {
+                    "prepare": "Préparation",
+                    "dice": "Dés",
+                    "board": "Plateau",
+                    "moves": "Coups"
+                },
+                "stepTooltip": {
+                    "prepare": "Ouverture de la vidéo",
+                    "dice": "Lecture des dés sur toute la vidéo",
+                    "board": "Le plateau avant chaque jet",
+                    "moves": "Décodage des coups"
+                }
             }
         }
     },

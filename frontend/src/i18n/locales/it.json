@@ -1604,17 +1604,32 @@
             },
             "follows": "sicura, dopo una da verificare",
             "progress": {
-                "prepare": "Preparazione…",
-                "dice": "Dadi {pct} %",
-                "events": "Tiri…",
-                "rests": "Plance {pct} %",
-                "decoding": "Calcolo…",
-                "landing": "Proposte…",
                 "unanswered": "Raddoppio senza risposta",
                 "noRepere": "Tiro senza marca",
                 "noRepereTooltip": "Un tiro non ha posto nel video: dargliene uno con Maiusc+V al suo istante",
                 "videoFailed": "Lettura del video interrotta.",
-                "resume": "Riprendi"
+                "resume": "Riprendi",
+                "estimating": "stima…",
+                "play": "Riprendi",
+                "pause": "Pausa",
+                "stop": "Ferma",
+                "done": "Terminato",
+                "paused": "in pausa",
+                "countsTooltip": "Decisioni scritte ○, da verificare ◇",
+                "stepsTooltip": "Fasi",
+                "readTooltip": "Video letto",
+                "step": {
+                    "prepare": "Preparazione",
+                    "dice": "Dadi",
+                    "board": "Tavoliere",
+                    "moves": "Mosse"
+                },
+                "stepTooltip": {
+                    "prepare": "Apertura del video",
+                    "dice": "Lettura dei dadi su tutto il video",
+                    "board": "Il tavoliere prima di ogni lancio",
+                    "moves": "Decodifica delle mosse"
+                }
             }
         }
     },

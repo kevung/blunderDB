@@ -97,6 +97,7 @@
         transcriptionPriorStore,
         transcriptionDecodingStore,
         transcriptionAssistProgressStore,
+        transcriptionAssistPauseStore,
         transcriptionSuiteStore
     } from '../stores/transcriptionStore.js';
     import {
@@ -144,6 +145,7 @@
     import { createVisionSession } from '../services/visionSession.js';
     import AssistStatus from './AssistStatus.svelte';
     import AssistProgress from './AssistProgress.svelte';
+    import { assistAvancementStore } from '../services/assistAvancement.js';
     import { createMoveAssistant } from '../services/moveAssistant.js';
     import { READ_STATE, pickToShow, rollToRead } from '../services/assistPick.js';
     import { jumpTarget, snapRollTime, timelineMarkers, recentOverlay, viewLost as visionViewLost } from '../services/visionTimeline.js';
@@ -871,10 +873,17 @@
         visionSession = null;
         resetVisionEvents();
     }
+    /** The draft and video whose calibration was last learnt: the first one learnt is the one loaded. */
+    let calibrationSeen = '';
     /** @param {any} next */
     function onCalibration(next) {
         if (!$assistAvailableStore) return;
+        const where = JSON.stringify([draftId, videoSource]);
+        // A calibration that replaces another on the same video is the user's: the assistant starts on it.
+        const fresh = calibrationSeen === where && !!next?.corners && !!next?.player1 && JSON.stringify([next.corners, next.player1]) !== JSON.stringify([calibration?.corners, calibration?.player1]);
+        calibrationSeen = where;
         calibration = next;
+        if (fresh) launchAssist();
         calibrationName = next?.name ?? '';
         if (!import.meta.env.DEV) return;
         if (!next && !visionSession) return;
@@ -1018,7 +1027,7 @@
     $effect(() => {
         void videoTries;
         const key = readingKey;
-        if (!assistOn) {
+        if (!assistOn || assistPaused) {
             wasOff = true;
             return;
         }
@@ -1037,16 +1046,18 @@
         const control = new AbortController();
         const cal = calibration;
         let tries = 0;
-        transcriptionAssistProgressStore.set({ stage: 'prepare' });
+        /** @param {import('../stores/transcriptionStore.js').AssistProgress} p */
+        const setProgress = (p) => transcriptionAssistProgressStore.set({ ...p, id, key });
+        setProgress({ stage: 'prepare' });
         const begin = () => {
             if (control.signal.aborted) return;
             const src = videoPane?.videoElement?.()?.currentSrc;
             if (!src) {
                 if (++tries < 20) setTimeout(begin, 250);
-                else transcriptionAssistProgressStore.set({ stage: 'prepare', problem: 'video' });
+                else setProgress({ stage: 'prepare', problem: 'video' });
                 return;
             }
-            computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: (p) => transcriptionAssistProgressStore.set(p) }).then(
+            computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: setProgress }).then(
                 ({ trace, timings }) => {
                     if (control.signal.aborted) return;
                     logger.log('assistant passes (ms):', JSON.stringify(timings));
@@ -1058,16 +1069,51 @@
                 (err) => {
                     if (control.signal.aborted) return;
                     logger.error('reading the video for the assistant failed:', err);
-                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? 'video' : 'failed' });
+                    setProgress({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? 'video' : 'failed' });
                 }
             );
         };
         begin();
         return () => {
             control.abort();
-            transcriptionAssistProgressStore.set(null);
+            // In pause, or at its end, the bar keeps saying where the assistant stands.
+            transcriptionAssistProgressStore.update((p) => (p?.id === id && (p.stage === 'done' || untrack(() => get(transcriptionAssistPauseStore)) === id) ? p : null));
         };
     });
+
+    /** Where the assistant stands on this draft: another draft's work is not this one's. */
+    let assistProgress = $derived($transcriptionAssistProgressStore && ($transcriptionAssistProgressStore.id ?? draftId) === draftId ? $transcriptionAssistProgressStore : null);
+
+    /** The draft's work is suspended: what is read is kept, and the passes go on from it. */
+    const assistPaused = $derived(draftId != null && $transcriptionAssistPauseStore === draftId);
+
+    function launchAssist() {
+        transcriptionAssistPauseStore.set(null);
+        setAssistOn(true);
+    }
+
+    function pauseAssist() {
+        if (draftId != null) transcriptionAssistPauseStore.set(draftId);
+    }
+
+    /** Stopped, the assistant keeps what it wrote; turned on again it goes on from there. */
+    function stopAssist() {
+        transcriptionAssistPauseStore.set(null);
+        transcriptionAssistProgressStore.set(null);
+        setAssistOn(false);
+    }
+
+    /**
+     * The video decoded to its end: the assistant is done and turns itself off. A correction afterwards
+     * is decoded again when it is turned on.
+     *
+     * @param {number} id @param {string | undefined} key
+     */
+    function finishAssist(id, key) {
+        transcriptionAssistProgressStore.set({ stage: 'done', id, key });
+        transcriptionAssistPauseStore.set(null);
+        setAssistOn(false);
+    }
 
     /** What a correction or an unfinished decoding leaves to decode once the video is read. @param {import('../services/assistDecoding.js').DecodingRequest} owed */
     function owe(owed) {
@@ -1114,6 +1160,11 @@
             const next = follow({ request, stale, lots }, change, actions);
             transcriptionSuiteStore.set({ stale: next.stale, lots: next.lots, owed: null });
             if (next.request !== request) transcriptionDecodingStore.set(next.request);
+            // Done, the assistant rests: a correction wakes it for the rest of the video, unless paused.
+            if (next.request !== request && !next.request.stopped && !assistOn && !assistPaused && assistProgress?.stage === 'done') {
+                wasOff = false;
+                setAssistOn(true);
+            }
         } else if (change.kind === 'edit' && actions.slice(change.at).some(isWhollyProposed)) {
             // The video is not read yet: the Propositions there from before are to be decoded again.
             const owed = owedTo(id);
@@ -1132,19 +1183,23 @@
     $effect(() => {
         const request = $transcriptionDecodingStore;
         const noPrior = !$transcriptionPriorStore;
-        if (!assistOn || !request || request.stopped || request.id !== draftId || request.decoded === noPrior) return;
+        if (!assistOn || assistPaused || !request || request.stopped || request.id !== draftId || request.decoded === noPrior) return;
+        const key = request.key;
         return decodeDraft(request, {
             noPrior,
             draft: () => pending.then(decodedDraft),
             record: recordBatch,
             onphase: (phase) => {
                 if (phase !== 'done') transcriptionSuiteStore.update((suite) => (phase === 'landing' ? { ...suite, stale: false } : { ...suite, stale: true, lots: 0 }));
-                transcriptionAssistProgressStore.update((p) => (phase !== 'done' ? { stage: 'decoding', phase } : p?.stage === 'decoding' && !p.problem ? null : p));
+                if (phase !== 'done') transcriptionAssistProgressStore.update((p) => ({ stage: 'decoding', phase, id: request.id, key, atMs: p?.stage === 'decoding' ? p.atMs : undefined }));
+                else if (request.decoded !== undefined && !request.failed) finishAssist(request.id, key);
+                else transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' && !p.problem && untrack(() => get(transcriptionAssistPauseStore)) !== request.id ? null : p));
             },
+            onreach: (atMs) => transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' ? { ...p, atMs } : p)),
             onerror: (reason) => {
                 // A roll nobody put a Repère on: the decoder cannot tell which one it is, and says it to the user.
                 const noMark = String(/** @type {any} */ (reason)?.message ?? reason).includes(NO_REPERE);
-                transcriptionAssistProgressStore.set({ stage: 'decoding', problem: noMark ? 'noRepere' : 'failed' });
+                transcriptionAssistProgressStore.set({ stage: 'decoding', problem: noMark ? 'noRepere' : 'failed', id: request.id, key });
                 if (!noMark) noticeTranscription('transcription.assist.decodingFailed');
             }
         });
@@ -3153,7 +3208,18 @@
                                 oncalibrate={() => videoPane?.startCalibration?.()}
                                 onpick={(row) => chooseCandidate(visible.indexOf(ranked[row]))}
                             />
-                            <AssistProgress progress={$transcriptionAssistProgressStore} oncalibrate={() => videoPane?.startCalibration?.()} onresume={() => videoTries++} />
+                        {/if}
+                        {#if $transcriptionAssistStore || assistProgress?.stage === 'done'}
+                            <AssistProgress
+                                progress={assistProgress}
+                                view={assistProgress ? $assistAvancementStore : null}
+                                counts={assistCount}
+                                oncalibrate={() => videoPane?.startCalibration?.()}
+                                onresume={() => videoTries++}
+                                onpause={pauseAssist}
+                                onplay={() => transcriptionAssistPauseStore.set(null)}
+                                onstop={stopAssist}
+                            />
                         {/if}
                     </div>
                 {/if}

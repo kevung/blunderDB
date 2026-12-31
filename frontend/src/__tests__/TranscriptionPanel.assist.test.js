@@ -425,6 +425,9 @@ describe('the setting of the engine’s prior', () => {
         await openedPanel(typed, 2);
         emit({ at: 2, actions: [], done: true });
         await settle();
+        // Done, the assistant turns itself off: the prior only matters once it is on again.
+        setAssistOn(true);
+        await settle();
         setPriorOn(false);
         await settle();
         setPriorOn(true);

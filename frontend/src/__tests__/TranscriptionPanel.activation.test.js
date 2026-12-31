@@ -111,7 +111,8 @@ describe('the assistant turned on in the middle of a transcription', () => {
         expect(options.calibration).toEqual(CALIBRATION);
         options.onprogress({ stage: 'dice', done: 25, total: 100 });
         await settle();
-        expect(document.querySelector('[data-testid="assist-progress"]')?.textContent).toContain('25');
+        // The dice step, second of four; the global bar weighs the steps by their usual length.
+        expect(document.querySelector('[data-testid="assist-progress"]')?.textContent).toMatch(/2\/4 · 21 %/);
         options.onprogress({ stage: 'rests', done: 1, total: 4 });
         await settle();
         expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('rests');
@@ -142,6 +143,27 @@ describe('the assistant turned on in the middle of a transcription', () => {
         await settle();
         expect(passes.runs).toHaveLength(2);
         expect(StartTranscriptionAssist).toHaveBeenCalledTimes(2);
+    });
+
+    test('paused, it stops the passes and keeps where it stood; played again, it reads on, and stopped it is off', async () => {
+        await opened(typed(3));
+        passes.runs[0].options.onprogress({ stage: 'dice', part: 'read', done: 50, total: 100, durationMs: 60_000 });
+        await settle();
+        const button = (/** @type {string} */ id) => /** @type {HTMLElement | null} */ (document.querySelector(`[data-testid="${id}"]`));
+        button('assist-pause')?.click();
+        await settle();
+        expect(passes.runs[0].options.signal.aborted).toBe(true);
+        expect(button('assist-progress')?.getAttribute('data-paused')).toBe('true');
+        expect(get(transcriptionAssistStore)).toBe(true);
+        button('assist-play')?.click();
+        await settle();
+        expect(passes.runs).toHaveLength(2);
+        expect(button('assist-progress')?.getAttribute('data-paused')).toBeNull();
+        button('assist-stop')?.click();
+        await settle();
+        expect(passes.runs[1].options.signal.aborted).toBe(true);
+        expect(get(transcriptionAssistStore)).toBe(false);
+        expect(button('assist-progress')).toBeNull();
     });
 
     test('closing the draft stops the passes and the decoding', async () => {
@@ -300,14 +322,16 @@ describe('a correction, against the engine and the decoder of Go', () => {
             else await key(/** @type {Record<string, string>} */ ({ insert_before: 'KeyI', double: 'KeyD', take: 'KeyT', pass: 'KeyP', validate: 'Enter' })[g.Kind]);
             if (g.Kind === 'double' && get(transcriptionAssistStore)) {
                 expect(asked(), 'nothing is asked before the answer').toEqual(slots);
-                expect(get(transcriptionAssistProgressStore)).toEqual({ stage: 'decoding', phase: 'unanswered' });
+                expect(get(transcriptionAssistProgressStore)).toMatchObject({ stage: 'decoding', phase: 'unanswered' });
             }
         }
         expect(engine.left()).toBe(0);
         expect(asked()).toEqual(slots);
         expect(get(transcriptionStore)?.annotated?.document?.actions).toEqual(story.at(-1).actions);
         expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
-        expect(get(transcriptionAssistProgressStore)).toBeNull();
+        // Decoded to the end, the assistant says so and turns itself off.
+        expect(get(transcriptionAssistProgressStore)?.stage).toBe('done');
+        expect(get(transcriptionAssistStore)).toBe(false);
         expect(passes.runs).toHaveLength(1);
     }
 
@@ -346,7 +370,7 @@ describe('a correction, against the engine and the decoder of Go', () => {
         await settle(30);
         expect(asked()).toEqual([2]);
         expect(button('assist-progress')?.textContent?.trim()).toBeTruthy();
-        expect(get(transcriptionAssistProgressStore)).toEqual({ stage: 'decoding', phase: 'unanswered' });
+        expect(get(transcriptionAssistProgressStore)).toMatchObject({ stage: 'decoding', phase: 'unanswered' });
         expect(engine.now().actions[4].kind).toBe('double');
         fakeVideo.now = 49000;
         await key('KeyT');

@@ -1604,17 +1604,32 @@
             },
             "follows": "segura, tras una por revisar",
             "progress": {
-                "prepare": "Preparación…",
-                "dice": "Dados {pct} %",
-                "events": "Tiradas…",
-                "rests": "Tableros {pct} %",
-                "decoding": "Cálculo…",
-                "landing": "Propuestas…",
                 "unanswered": "Doble sin respuesta",
                 "noRepere": "Tirada sin marca",
                 "noRepereTooltip": "Una tirada no tiene lugar en el vídeo: ponerle uno con Mayús+V en su instante",
                 "videoFailed": "Lectura del vídeo interrumpida.",
-                "resume": "Reanudar"
+                "resume": "Reanudar",
+                "estimating": "estimando…",
+                "play": "Reanudar",
+                "pause": "Pausa",
+                "stop": "Detener",
+                "done": "Terminado",
+                "paused": "en pausa",
+                "countsTooltip": "Decisiones escritas ○, por verificar ◇",
+                "stepsTooltip": "Etapas",
+                "readTooltip": "Vídeo leído",
+                "step": {
+                    "prepare": "Preparación",
+                    "dice": "Dados",
+                    "board": "Tablero",
+                    "moves": "Jugadas"
+                },
+                "stepTooltip": {
+                    "prepare": "Apertura del vídeo",
+                    "dice": "Lectura de los dados en todo el vídeo",
+                    "board": "El tablero antes de cada tirada",
+                    "moves": "Decodificación de las jugadas"
+                }
             }
         }
     },
