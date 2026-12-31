@@ -385,3 +385,63 @@ describe('the row menu', () => {
         expect(labels).toEqual(['Mark']);
     });
 });
+
+// The first click opens a detail pane, the list reflows, and the second click
+// of the double-click falls on whatever is now under the pointer.
+describe('PanelTable — double-click across a reflow', () => {
+    /** @param {Element} el @param {number} detail */
+    async function press(el, detail) {
+        await fireEvent.mouseDown(el, { detail });
+        await fireEvent.click(el, { detail });
+    }
+
+    function setup() {
+        const onSelect = vi.fn();
+        const onActivate = vi.fn();
+        const { container } = mount({ onSelect, onActivate });
+        const rows = () => container.querySelectorAll('tbody tr');
+        const selected = () => onSelect.mock.calls.map((c) => c[0].id);
+        const activated = () => onActivate.mock.calls.map((c) => c[0].id);
+        return { rows, selected, activated };
+    }
+
+    test('the second click on another row acts on the first one', async () => {
+        const { rows, selected, activated } = setup();
+        await press(rows()[0], 1);
+        await press(rows()[1], 2);
+        await fireEvent.dblClick(rows()[1], { detail: 2 });
+        expect(selected()).toEqual([1, 1]);
+        expect(activated()).toEqual([1]);
+    });
+
+    test('the first row gone from the DOM in between still takes the gesture', async () => {
+        const onActivate = vi.fn();
+        const { container, rerender } = mount({ onSelect: vi.fn(), onActivate });
+        const first = container.querySelector('tbody tr');
+        await press(must(first), 1);
+        await rerender({ rows: ROWS.slice(1) });
+        expect(must(first).isConnected).toBe(false);
+        const under = must(container.querySelector('tbody tr'));
+        await press(under, 2);
+        await fireEvent.dblClick(under, { detail: 2 });
+        expect(onActivate.mock.calls.map((c) => c[0].id)).toEqual([1]);
+    });
+
+    test('the second click outside the list reaches nothing else', async () => {
+        const { rows, activated } = setup();
+        const pane = document.body.appendChild(document.createElement('button'));
+        const onPane = vi.fn();
+        pane.addEventListener('click', onPane);
+        pane.addEventListener('dblclick', onPane);
+        await press(rows()[0], 1);
+        await press(pane, 2);
+        await fireEvent.dblClick(pane, { detail: 2 });
+        expect(onPane).not.toHaveBeenCalled();
+        expect(activated()).toEqual([1]);
+        // A fresh click there is its own gesture again.
+        await press(pane, 1);
+        await press(pane, 2);
+        expect(onPane).toHaveBeenCalledTimes(2);
+        pane.remove();
+    });
+});
