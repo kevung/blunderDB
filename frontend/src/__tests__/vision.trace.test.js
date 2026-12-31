@@ -5,7 +5,8 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BlackFrameError } from '../vision/frameCapture.js';
 import { CHECKER_MODELS } from '../vision/nets/models.js';
-import { openRestStore, runRestPass } from '../vision/restPass.js';
+import { restThumbnail } from '../vision/geometry/index.js';
+import { openRestStore, openThumbnailStore, runRestPass } from '../vision/restPass.js';
 import { buildTrace } from '../vision/trace.js';
 
 /** @type {IDBFactory} */
@@ -94,6 +95,28 @@ describe('rest pass', () => {
         // Ten minutes without an event: one picture every 250 ms, none left out.
         expect(seen[1]).toBeGreaterThan(2000);
         expect(rests).toHaveLength(2);
+    });
+
+    it('with the thumbnails of the dice pass, only the chosen pictures are sought, and the rests are the same', async () => {
+        const hands = [8500, 1000];
+        const alone = fakeCapture({ hands });
+        const want = await run({ capture: alone, events: EVENTS });
+
+        const capture = fakeCapture({ hands });
+        const thumbnails = await openThumbnailStore('video', capture, { indexedDB: idb });
+        const kept = [];
+        // 9000 ms has none: the pass takes that picture itself.
+        for (let ms = 0; ms < 21000; ms += 250) if (ms !== 9000) kept.push({ ms, thumbnail: restThumbnail(await fakeCapture({ hands }).grab(ms)) });
+        await thumbnails.put(kept);
+        idb = new IDBFactory();
+        const got = await run({ capture, events: EVENTS, thumbnails });
+        expect(got).toEqual(want);
+        expect(capture.grabbed).toEqual([1250, 9000, 8750, 15500]);
+        expect(alone.grabbed).toHaveLength(36);
+
+        // Taken by another capture, they are not this one's.
+        const other = await openThumbnailStore('video', { ...capture, phaseMs: 0 }, { indexedDB: idb });
+        expect(await other.between(0, 21000)).toEqual([]);
     });
 
     it('a finished pass is read back without a picture, and a moved event is read again', async () => {

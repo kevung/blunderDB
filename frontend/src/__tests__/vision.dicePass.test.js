@@ -5,6 +5,7 @@ import { runDicePass } from '../vision/dicePass.js';
 import { openDiceStore } from '../vision/diceStore.js';
 import { BlackFrameError } from '../vision/frameCapture.js';
 import { DICE_MODELS, RADII } from '../vision/nets/dice.js';
+import { openThumbnailStore } from '../vision/restPass.js';
 import { fakeWorker } from './fixtures/vision/diceWorker.js';
 
 const TIMES = Array.from({ length: 1600 }, (_, k) => k * 250);
@@ -56,7 +57,7 @@ function fakeWorkers(capture, { kinds = [], delay = 0 } = {}) {
                 score: () => RADII.map((_, i) => Array.from({ length: held }, () => ({ peaks: new Float32Array(24).fill(0.5), logp: new Float32Array(56).fill(i === 2 ? -5 : -1) }))),
                 map: () => Float32Array.of(Math.floor(m.image.data[0] / 1200)),
                 prepare: () => null,
-                read: () => ({ peaks: new Float32Array(24).fill(m.image.data[0]), logp: new Float32Array(56).fill(m.slice) })
+                read: () => ({ peaks: new Float32Array(24).fill(m.image.data[0]), logp: new Float32Array(56).fill(m.slice), thumbnail: m.thumbnail ? Uint8Array.of(m.image.data[0]) : undefined })
             };
             const result = answers[m.kind]();
             const answer = () => {
@@ -166,6 +167,15 @@ describe('dice pass', () => {
         expect(kinds.filter((k) => k === 'map')).toHaveLength(10);
         expect(progress[0]).toEqual({ stage: 'background', done: 31, total: 40 });
         expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
+    });
+
+    it('keeps the thumbnail of every picture it reads, for the rest pass', async () => {
+        const capture = fakeCapture();
+        const thumbnails = await openThumbnailStore('video', capture, { indexedDB: idb });
+        const cache = await run({ capture, createWorker: fakeWorkers(capture).create, thumbnails });
+        const kept = await thumbnails.between(0, Infinity);
+        expect(kept.map((t) => t.ms)).toEqual(Array.from(cache.ms));
+        expect(kept.every((t) => t.thumbnail.length === 1)).toBe(true);
     });
 
     it('a finished pass is read back without a worker nor a frame', async () => {

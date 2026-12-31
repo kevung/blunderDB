@@ -13,6 +13,7 @@
  * @property {() => Promise<number[]>} instants les instants déjà lus, croissants
  * @property {(readings: Reading[]) => Promise<void>} put
  * @property {() => Promise<Reading[]>} readings par instant croissant
+ * @property {(from: number, to: number) => Promise<Reading[]>} between celles des instants de `from` à `to` compris, croissants
  * @property {() => Promise<void>} clear
  * @property {() => void} close
  */
@@ -64,6 +65,7 @@ export async function openPassStore(database, pass, { indexedDB = globalThis.ind
             return committed(tx);
         },
         readings: () => result(store('readings').getAll(all)),
+        between: (from, to) => result(store('readings').getAll(IDBKeyRange.bound([pass, from], [pass, to]))),
         clear() {
             const tx = db.transaction(['heads', 'readings'], 'readwrite');
             tx.objectStore('heads').delete(pass);
