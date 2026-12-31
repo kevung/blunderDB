@@ -197,4 +197,12 @@ describe('frame stream worker', () => {
         expect(answers.filter((m) => m.type === 'none').length).toBeGreaterThan(0);
         expect(answers.filter((m) => m.type === 'none').every((m) => m.missing)).toBe(true);
     });
+
+    it('starts again for an earlier instant asked before the decoder gave anything', async () => {
+        await open();
+        message({ type: 'want', ms: 15000, again: false });
+        expect(await ask(250)).toBe(shown(250));
+        expect(await ask(15000, true)).toBe(shown(15000));
+        expect(sent.filter((m) => m.type === 'none')).toEqual([]);
+    });
 });

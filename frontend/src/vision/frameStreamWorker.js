@@ -40,6 +40,8 @@ let lastWant = null;
 let keys = new Int32Array(0);
 /** Les instants de toutes les images, croissants. @type {Float64Array} */
 let shown = new Float64Array(0);
+/** L'instant de l'image clé d'où part le flux en cours. */
+let startUs = -Infinity;
 /** Prochaine image à confier au décodeur. */
 let next = 0;
 /** La dernière image rendue par le décodeur. @type {VideoFrame | null} */
@@ -116,7 +118,7 @@ function output(frame) {
         const candidate = previous ?? frame;
         // A decoder may drop frames under load: what came out before is then another picture.
         if (candidate.timestamp === expected(target.us)) emit(candidate, target);
-        else send({ type: 'none', ms: target.ms, missing: true });
+        else send({ type: 'none', ms: target.ms, missing: true, got: candidate.timestamp, want: expected(target.us) });
     }
     previous?.close();
     previous = frame;
@@ -158,6 +160,7 @@ function restart(key) {
     asked = new Set();
     aheadUpTo = -1;
     next = key;
+    startUs = own.us[key];
     // A decoder of its own: frames of the previous one already on their way must not be taken for
     // frames of this run.
     if (decoder && decoder.state !== 'closed') decoder.close();
@@ -169,8 +172,8 @@ function restart(key) {
     decoder.configure({ codec: own.codec, description: own.description, codedWidth: own.width, codedHeight: own.height });
 }
 
-/** Le premier instant encore à décoder du flux en cours. */
-const decodedUs = () => (previous ? previous.timestamp : -Infinity);
+/** L'instant de la dernière image rendue, ou de la première à venir : rien d'avant ne sortira plus. */
+const decodedUs = () => (previous ? previous.timestamp : startUs);
 
 /** @param {number} ms @param {boolean} again la page a écarté l'image qu'elle redemande */
 function want(ms, again) {
@@ -190,7 +193,7 @@ function want(ms, again) {
         const key = keyBefore(us);
         // Behind what is decoded, or past a key frame not yet given to the decoder: starting again
         // from that key decodes less than going on.
-        if (us < decodedUs() || key > next) restart(key);
+        if (expected(us) < decodedUs() || key > next) restart(key);
         add(ms);
     }
     // Calls that follow each other on the grid: the next ones are read ahead.

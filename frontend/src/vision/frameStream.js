@@ -20,6 +20,8 @@ const FRAME_TIMEOUT_MS = 20000;
  * d'horloge, et il est écarté.
  */
 const MAX_LAG_US = 1e6;
+/** Instants sautés de suite par le décodeur au-delà desquels il ne sert plus. */
+const MISSED_RUN = 24;
 /** Instants de la grille lus d'avance. */
 const AHEAD = 12;
 const GUARD_KEY = 'blunderdb.vision.frameStream';
@@ -55,7 +57,7 @@ const storedGuard = {
  * @property {(ms: number, signal?: AbortSignal) => Promise<ImageData | null>} frame l'image de l'instant
  *   `ms` (même règle que `seekTime`), ou `null` si le flux ne la donne pas ; rejette seulement sur
  *   annulation
- * @property {() => { served: number, maxLagUs: number, missed: number, failure: string | null }} stats images
+ * @property {() => { served: number, maxLagUs: number, missed: number, lastMiss: { ms: number, got: number, want: number } | null, failure: string | null }} stats images
  *   rendues, plus grand écart entre l'instant visé et celui de l'image rendue, instants sautés par le
  *   décodeur, cause de la panne
  * @property {() => void} close
@@ -81,6 +83,9 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
     let maxLagUs = 0;
     /** Instants que le décodeur n'a pas rendus (images sautées) : demandés au `<video>`. */
     let missed = 0;
+    let missedRun = 0;
+    /** Le dernier instant sauté : l'image attendue et celle reçue (µs). @type {{ ms: number, got: number, want: number } | null} */
+    let lastMiss = null;
     /** @type {Map<number, ImageData | null>} */
     const ready = new Map();
     /** @type {Map<number, (image: ImageData | null) => void>} */
@@ -116,7 +121,11 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
         worker.onmessage = ({ data }) => {
             if (data.type === 'failed') return die(data.reason);
             if (data.type !== 'frame' && data.type !== 'none') return;
-            if (data.missing) missed++;
+            if (data.missing) {
+                missed++;
+                lastMiss = { ms: data.ms, got: data.got, want: data.want };
+                if (++missedRun > MISSED_RUN) return die('the decoder skips the frames asked for');
+            } else if (data.type === 'frame') missedRun = 0;
             /** @type {ImageData | null} */
             let image = null;
             if (data.type === 'frame') {
@@ -175,7 +184,7 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
             if (image) served++;
             return image;
         },
-        stats: () => ({ served, maxLagUs, missed, failure }),
+        stats: () => ({ served, maxLagUs, missed, lastMiss, failure }),
         close() {
             die('closed');
         }
