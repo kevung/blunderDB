@@ -167,13 +167,20 @@ func matchesPerRequest(t *testing.T, calls [][]changeset.Record) int {
 	return matches
 }
 
+// fixtureMatch is a seven-point match with no analysis: a match and its
+// hundred-odd positions are what the order rests on, and an analysed match
+// would cost its analyses to import and to send, minutes under the race
+// detector.
+const fixtureMatch = "../../../testdata/gnubg_selfplay_drops_7p.mat"
+
 func TestMatchesAreSentBeforeThePositionsAndNeverInTheSameRequest(t *testing.T) {
 	cases := []struct {
 		name string
 		opt  syncremote.Options
 		cur  syncremote.Cursors
 	}{
-		// The journal gives the positions first: the match is pages later.
+		// The journal gives the positions first: in one page the match is
+		// split from them, in short pages it is pages later.
 		{name: "pages of the default size"},
 		{name: "short pages", opt: syncremote.Options{Page: 5}},
 		{name: "a stale cursor starts over in the same order", opt: syncremote.Options{Page: 5}, cur: syncremote.Cursors{Sent: storage.Cursor{Seq: 5, Carried: "another journal"}}},
@@ -181,7 +188,7 @@ func TestMatchesAreSentBeforeThePositionsAndNeverInTheSameRequest(t *testing.T) 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			a, b := openLibrary(t), openLibrary(t)
-			if _, err := a.ImportXGMatch("../../../testdata/test.xg"); err != nil {
+			if _, err := a.ImportGnuBGMatch(fixtureMatch); err != nil {
 				t.Fatal(err)
 			}
 			collectionWith(t, a, 2)
@@ -259,7 +266,7 @@ func (l *editAfterWalk) Export(ctx context.Context, after storage.Cursor, limit 
 // already sent would move the cursor past the edit for good.
 func TestAMatchEditedDuringTheRunIsNotLeftOutAsAlreadySent(t *testing.T) {
 	a, b := openLibrary(t), openLibrary(t)
-	if _, err := a.ImportXGMatch("../../../testdata/test.xg"); err != nil {
+	if _, err := a.ImportGnuBGMatch(fixtureMatch); err != nil {
 		t.Fatal(err)
 	}
 	ms, err := a.GetAllMatches()

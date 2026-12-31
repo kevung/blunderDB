@@ -8,6 +8,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,17 +16,23 @@ import (
 	"github.com/makiuchi-d/gozxing/qrcode"
 )
 
+var payloadCache [][]byte
+
+// corpusPayloads codes the corpus once for every test that frames it: the
+// streams are a function of the corpus, and coding it is seconds under the
+// race detector.
 func corpusPayloads(t *testing.T) [][]byte {
 	t.Helper()
-	var out [][]byte
-	for _, cm := range loadCorpus(t) {
-		data, err := Encode(Match{Doc: cm.doc})
-		if err != nil {
-			t.Fatal(err)
+	if payloadCache == nil {
+		for _, cm := range loadCorpus(t) {
+			data, err := Encode(Match{Doc: cm.doc})
+			if err != nil {
+				t.Fatal(err)
+			}
+			payloadCache = append(payloadCache, data)
 		}
-		out = append(out, data)
 	}
-	return out
+	return slices.Clone(payloadCache)
 }
 
 func TestFramesAssembleAndRepair(t *testing.T) {

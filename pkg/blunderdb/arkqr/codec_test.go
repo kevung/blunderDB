@@ -62,9 +62,10 @@ func readCorpus(t testing.TB) []corpusMatch {
 }
 
 // normalized is the document as the archive restores it: the steps of a
-// legal play are the ones the codec writes for the board it leaves.
-func normalized(doc transcript.Document) transcript.Document {
-	ann := transcript.Replay(doc, 0)
+// legal play are the ones the codec writes for the board it leaves. ann is
+// the replay of doc, which the caller needs as well: a replay is the cost of
+// a round trip under the race detector.
+func normalized(doc transcript.Document, ann transcript.Annotated) transcript.Document {
 	out := doc
 	out.Actions = make([]transcript.Action, len(doc.Actions))
 	for i, a := range doc.Actions {
@@ -109,7 +110,8 @@ func roundTrip(t *testing.T, name string, m Match) []byte {
 // checkDecoded fails unless back is m as the archive restores it.
 func checkDecoded(t *testing.T, name string, m, back Match) {
 	t.Helper()
-	want := normalized(m.Doc)
+	a1 := transcript.Replay(m.Doc, 0)
+	want := normalized(m.Doc, a1)
 	if !reflect.DeepEqual(back.Doc, want) {
 		for i := range min(len(back.Doc.Actions), len(want.Actions)) {
 			if !reflect.DeepEqual(back.Doc.Actions[i], want.Actions[i]) {
@@ -123,7 +125,7 @@ func checkDecoded(t *testing.T, name string, m, back Match) {
 		t.Fatalf("%s: notes or comment differ", name)
 	}
 	// The boards every Action is played from are the original ones.
-	a1, a2 := transcript.Replay(m.Doc, 0), transcript.Replay(back.Doc, 0)
+	a2 := transcript.Replay(back.Doc, 0)
 	for i := range a1.Actions {
 		if !domain.SameBoard(a1.Actions[i].Before.Board, a2.Actions[i].Before.Board) || !domain.SameBoard(a1.Actions[i].After, a2.Actions[i].After) {
 			t.Fatalf("%s: action %d: boards differ", name, i)
@@ -183,12 +185,22 @@ func TestDecodeDamaged(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for cut := 0; cut < len(data); cut += 7 {
+			// A damaged stream is read to the end of the decoder's budget,
+			// seconds under the race detector, which sees nothing in this
+			// single-goroutine arithmetic: there, prime strides sample the
+			// cuts and flips across header, actions and notes; the suite
+			// without -race (the nightly's) damages every few bytes.
+			cutStride, flipStride := 7, 5
+			if raceEnabled {
+				cutStride, flipStride = 29, 17
+			}
+			for cut := 0; cut < len(data); cut += cutStride {
 				_, _ = Decode(data[:cut])
 			}
-			for i := 1; i < len(data); i += 5 {
+			masks := []byte{0x5a, 0x01, 0x80, 0xff}
+			for k, i := 0, 1; i < len(data); k, i = k+1, i+flipStride {
 				bad := append([]byte(nil), data...)
-				bad[i] ^= 0x5a
+				bad[i] ^= masks[k%len(masks)]
 				_, _ = Decode(bad)
 			}
 		}
