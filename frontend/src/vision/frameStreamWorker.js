@@ -4,7 +4,8 @@
  * après une recherche à cet instant : la dernière dont l'instant d'affichage ne le dépasse pas.
  *
  * Messages reçus : `open` { src, width, height, phaseMs, durationMs, endMarginMs, stepMs, ahead },
- * `want` { ms, again }, `close`. Envoyés : `ready`, `frame` { ms, us, data }, `none` { ms }, `failed` { reason }.
+ * `want` { ms, again }, `close`. Envoyés : `ready`, `frame` { ms, us, data }, `none` { ms }, `failed` { reason },
+ * et `debug` si `open` le demande (page de banc).
  */
 
 import { readVideoIndex } from './mp4Index.js';
@@ -114,6 +115,8 @@ function emit(frame, target) {
 /** @param {VideoFrame} frame */
 function output(frame) {
     if (failed || frame.timestamp === null) return frame.close();
+    if (config.debug && (!previous || frame.timestamp - previous.timestamp > 50000))
+        send({ type: 'debug', what: 'output', ts: frame.timestamp, prev: previous?.timestamp ?? null, next, q: decoder?.decodeQueueSize });
     while (pending.length && pending[0].us < frame.timestamp) {
         const target = /** @type {{ ms: number, us: number }} */ (pending.shift());
         const candidate = previous ?? frame;
@@ -185,6 +188,8 @@ function want(ms, again) {
     lastWant = ms;
     const add = (/** @type {number} */ at) => {
         if (asked.has(at) || at >= config.durationMs) return;
+        // Already passed, it is asked for again when its turn comes.
+        if (at !== ms && expected(targetUs(at)) < decodedUs()) return;
         asked.add(at);
         const target = { ms: at, us: targetUs(at) };
         const i = pending.findIndex((p) => p.us > target.us);
@@ -195,7 +200,10 @@ function want(ms, again) {
         const key = keyBefore(us);
         // Behind what is decoded, or past a key frame not yet given to the decoder: starting again
         // from that key decodes less than going on.
-        if (expected(us) < decodedUs() || key > next) restart(key);
+        if (expected(us) < decodedUs() || key > next) {
+            if (config.debug) send({ type: 'debug', what: 'restart', ms, us, key, keyUs: index?.us[key], decodedUs: decodedUs(), next });
+            restart(key);
+        }
         add(ms);
     }
     // Calls that follow each other on the grid: the next ones are read ahead.
@@ -232,7 +240,10 @@ async function pump() {
             const dec = /** @type {VideoDecoder} */ (decoder);
             // The decoder takes whatever it is given and drops frames when it falls behind: no more
             // is given than it has shown it can keep up with.
-            if (dec.decodeQueueSize > DECODE_QUEUE || inFlight() > DECODE_QUEUE || converting > CONVERT_QUEUE) {
+            // Nor past the frame that settles the last instant asked: the next instants read ahead
+            // must still be ahead of the decoder when they come.
+            const enough = next > 0 && next <= own.us.length && own.us[next - 1] > pending[pending.length - 1].us;
+            if (enough || dec.decodeQueueSize > DECODE_QUEUE || inFlight() > DECODE_QUEUE || converting > CONVERT_QUEUE) {
                 await new Promise((resolve) => {
                     wake = () => resolve(undefined);
                     setTimeout(wake, 20);

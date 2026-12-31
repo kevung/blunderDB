@@ -184,9 +184,9 @@ describe('frame stream worker', () => {
         for (let ms = 250; ms < 20000; ms += 250) {
             const image = await frames.frame(ms);
             expect(image).not.toBeNull();
-            await new Promise((resolve) => setTimeout(resolve, Math.random() * 4));
+            await new Promise((resolve) => setTimeout(resolve, Math.random() * 12));
         }
-        expect(frames.stats().failure).toBeNull();
+        expect(frames.stats()).toMatchObject({ failure: null, missed: 0 });
         expect(sent.filter((m) => m.type === 'frame' && m.us !== shown(m.ms))).toEqual([]);
     }, 20000);
 
