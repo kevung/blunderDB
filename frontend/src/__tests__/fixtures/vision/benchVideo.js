@@ -118,6 +118,9 @@ export function recordingCanvas() {
         drawImage: vi.fn((/** @type {any} */ video) => {
             if (video.shown && video.shown.look !== 'unpainted') drawn = video.shown;
         }),
+        putImageData: vi.fn((/** @type {any} */ image) => {
+            drawn = { at: image.at, look: 'ok' };
+        }),
         getImageData: () => {
             const data = new Uint8ClampedArray(8);
             if (drawn) data.set(drawn.look === 'black' ? [0, 0, 0, 255, 0, 0, 0, 255] : [0, 0, 0, 255, 90, 80, 70, 255]);

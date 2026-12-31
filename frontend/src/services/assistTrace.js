@@ -7,6 +7,7 @@
 
 import { TranscriptionEvents } from '../../wailsjs/go/database/Database.js';
 import { createFrameCapture, frameTimes } from '../vision/frameCapture.js';
+import { openFrameStream } from '../vision/frameStream.js';
 import { hiddenVideo, videoSource } from '../vision/hiddenVideo.js';
 import { createLane } from '../vision/lane.js';
 import { openDiceStore } from '../vision/diceStore.js';
@@ -47,6 +48,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         createVideo = hiddenVideo,
         createWorker = spawnChecker,
         createCapture = createFrameCapture,
+        openStream = openFrameStream,
         openDice = openDiceStore,
         openRests = openRestStore,
         dicePass = runDicePass,
@@ -61,14 +63,17 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     let lane = null;
     /** @type {{ close: () => void }[]} */
     const stores = [];
+    let closeCapture = () => {};
     try {
         const video = await source.open(signal);
         const capture = createCapture(video, {
             renew: (/** @type {unknown} */ cause, /** @type {AbortSignal | undefined} */ s) => {
                 logger.warn('the video of the assistant is opened again:', cause);
                 return source.reopen(s);
-            }
+            },
+            openStream: (/** @type {any} */ options) => openStream(src, options)
         });
+        closeCapture = () => capture.close?.();
         const duration = video.duration;
         const durationMs = duration * 1000;
         const timings = { diceMs: 0, eventsMs: 0, restsMs: 0 };
@@ -117,6 +122,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     } finally {
         lane?.close();
         stores.forEach((s) => s.close());
+        closeCapture();
         source.close();
     }
 }

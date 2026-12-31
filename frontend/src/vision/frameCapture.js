@@ -226,8 +226,10 @@ function content(data) {
  * @param {(width: number, height: number) => HTMLCanvasElement} [options.createCanvas]
  * @param {(cause: unknown, signal?: AbortSignal) => Promise<HTMLVideoElement>} [options.renew] se défait de
  *   l'élément en place et en ouvre un autre sur la même vidéo, métadonnées chargées
+ * @param {(size: { width: number, height: number, durationMs: number, phaseMs: number, endMarginMs: number, stepMs: number }) => import('./frameStream.js').FrameStream} [options.openStream]
+ *   le flux qui donne les images sans recherche (`frameStream.js`) ; l'élément sert ce qu'il ne donne pas
  */
-export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanvas = pageCanvas, renew } = {}) {
+export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanvas = pageCanvas, renew, openStream } = {}) {
     let video = first;
     const { duration } = video;
     const { width, height } = frameSize(video.videoWidth, video.videoHeight);
@@ -248,6 +250,17 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
     /** Le dernier instant rendu. @type {number | null} */
     let lastRead = null;
     let unreadable = 0;
+    const stream = openStream?.({ width, height, durationMs: duration * 1000, phaseMs, endMarginMs: END_MARGIN * 1000, stepMs: 1000 / FRAME_RATE }) ?? null;
+
+    /** L'image de `ms` par le flux, ou null s'il ne la donne pas. @param {number} ms @param {AbortSignal} [signal] */
+    async function streamed(ms, signal) {
+        const image = stream && (await stream.frame(ms, signal));
+        if (!image) return null;
+        // A decoded frame reads the same every time: once black, it is the video's own.
+        if (content(image.data) === 'black') throw new BlackFrameError(ms, 'black');
+        ctx.putImageData(image, 0, 0);
+        return image;
+    }
 
     /** Un élément neuf. @param {unknown} cause @param {AbortSignal} [signal] */
     async function replace(cause, signal) {
@@ -382,6 +395,14 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
      * @param {number} ms @param {AbortSignal} [signal] @returns {Promise<ImageData>}
      */
     async function read(ms, signal) {
+        if (ms < end) {
+            const image = await streamed(ms, signal);
+            if (image) {
+                lastRead = ms;
+                unreadable = 0;
+                return image;
+            }
+        }
         for (let again = false; ; again = true) {
             try {
                 const image = await take(ms, signal);
@@ -407,6 +428,10 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
         phaseMs,
         /** La dernière image rendue, telle que dessinée. */
         canvas,
+        /** Ce que le flux a servi, et sa panne éventuelle ; null sans flux. */
+        streamStats: () => stream?.stats() ?? null,
+        /** Ferme le flux ; l'élément reste à l'appelant. */
+        close: () => stream?.close(),
         /**
          * L'image de l'instant `ms`, en RGBA ; les appels se suivent, jamais deux recherches à la
          * fois. Rejette par `BlackFrameError` s'il n'y en a pas, par `VideoBusyError` si la vidéo ne
