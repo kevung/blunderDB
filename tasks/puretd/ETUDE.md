@@ -7,10 +7,12 @@ cités viennent de son dépôt public ; ceux marqués « mesuré » viennent de 
 
 ## REPRISE
 
-- 2026-12-31, ÉTAT : étude terminée, sauf les **temps du noyau à charge basse** (§4 bis).
+- 2026-12-31, ÉTAT : **étude terminée.** Seule réserve : les temps du noyau (§4 bis) ont été
+  pris deux fois sous charge, faute de machine au calme. Pour un chiffre précis, refaire la
+  passe sur une machine réservée avec la commande ci-dessous.
   - Faits : lecture (§1 à §3, §5, §6), vitesse (§4), justesse contre XG (§7.4) et contre gnubg
     2-ply en money (§7.5), écarts du noyau (§4 bis), plan (§8).
-  - Reste : quand aucun `xvfb-run`, `wk.py` ou `WebKitWebProcess` ne tourne, lancer
+  - Pour refaire les temps : quand aucun `xvfb-run`, `wk.py` ou `WebKitWebProcess` ne tourne, lancer
     `cd ~/src/puretd-amont/build-etude && NOYAU_TEMPS_SEUL=1 bash
     ~/src/blunderDB-etude-puretd/tasks/puretd/banc-c/mesures.sh noyau`, noter la charge
     (`charge.log`), copier `k_temps.txt` dans `noyau-temps-2026-12-31.txt` et compléter le
@@ -182,10 +184,24 @@ Ces écarts sont 30 fois sous le seuil de quasi-égalité de l'amont (1e-4) et 1
 plus petite erreur rapportée par une analyse (0,001). Chez l'amont, le nombre de fils ne change
 aucun bit, quelle que soit la variante. Chaque fil a son propre moteur et il n'y a pas de cache.
 
-**Temps** : *voir le tableau de reprise à charge basse ci-dessous ; la première passe a été
-faite sous une charge de 7 à 9 (`noyau-temps-charge-2026-12-31.txt`).* Ordre de grandeur de
-cette première passe : sans FMA, +17 à +24 % à 1-ply et +25 à +40 % à 0-ply. Les différences de
-couche 0 ont un effet de −3 à +10 %, dans le bruit.
+**Temps.** Deux passes complètes ont été faites, mais aucune n'a eu une machine au calme.
+- Première passe sous une charge de 7 à 9 : `noyau-temps-charge-2026-12-31.txt`.
+- Reprise après la fin de la mesure vidéo, mais pendant les tests d'une autre session (charge
+  de 4 à 21) : `noyau-temps-reprise-2026-12-31.txt`.
+
+Écart de temps par rapport à l'amont tel quel (FMA et différences) :
+
+| variante | 1 fil, passe 1 / reprise | 8 fils, passe 1 / reprise |
+|---|---|---|
+| sans FMA, avec différences | +17 à +41 % / −9 à +10 % | +12 à +18 % / +8 à +29 % |
+| sans FMA et sans différences (arithmétique blunderDB) | +17 à +40 % / −10 à +21 % | +11 à +18 % / +16 à +28 % |
+| avec FMA, sans différences | −3 à +10 % / −20 à −2 % | +4 à +10 % / −2 à +5 % |
+
+Ce qu'on peut affirmer malgré le bruit (environ ±15 % d'une passe à l'autre sur un fil) :
+
+- le FMA fait gagner de l'ordre de 10 à 25 %, le signal le plus stable étant celui des 8 fils ;
+- les différences de couche 0 ne font rien gagner de mesurable ;
+- un chiffre précis demande une machine réservée.
 
 Ce qu'on sait sans mesurer :
 
