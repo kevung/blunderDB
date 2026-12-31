@@ -667,9 +667,9 @@ msgid ""
 " disposant d'une analyse. Un coup que l'analyse ne note pas n'entre ni au"
 " numérateur ni dans :math:`N_\\text{compté}`."
 msgstr ""
-"**Análisis completos** — El PR solo puede calcularse sobre las posiciones"
-" que disponen de un análisis. Las posiciones sin análisis se cuentan como"
-" error cero pero no entran en :math:`N_\\text{contado}`."
+"**Análisis completos** — El PR solo puede calcularse sobre las decisiones"
+" que disponen de un análisis. Una jugada que el análisis no puntúa no "
+"entra ni en el numerador ni en :math:`N_\\text{contado}`."
 
 #: ../../source/stats_parity.rst:280
 msgid ""

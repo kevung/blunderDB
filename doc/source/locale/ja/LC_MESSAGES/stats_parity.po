@@ -603,9 +603,8 @@ msgid ""
 " disposant d'une analyse. Un coup que l'analyse ne note pas n'entre ni au"
 " numérateur ni dans :math:`N_\\text{compté}`."
 msgstr ""
-"**完全な解析** — PR "
-"は解析のあるポジションのみで計算できます。解析のないポジションはエラーゼロとしてカウントされますが、:math:`N_\\text{counted}`"
-" には含まれません。"
+"**完全な解析** — PR は解析のある判断のみで計算できます。解析が評価しない手は、分子にも\\ "
+":math:`N_\\text{counted}`\\ にも含まれません。"
 
 #: ../../source/stats_parity.rst:280
 msgid ""
