@@ -217,6 +217,14 @@ describe('frame stream', () => {
         expect(guard.value).toBeNull();
     });
 
+    it('is dropped when it gives a frame far from the instant asked', async () => {
+        const { worker, frames } = stream();
+        const image = frames.frame(300000);
+        worker.give(300000, 29_400);
+        expect(await image).toBeNull();
+        expect(frames.stats().failure).toMatch(/shown at 29 ms/);
+    });
+
     it('is not tried again after a launch where WebCodecs never answered', async () => {
         const { worker, frames } = stream({ guard: memoryGuard('trying') });
         expect(worker.sent).toEqual([]);
@@ -261,20 +269,24 @@ describe('frame capture with a stream', () => {
     // What the fake element shows at any instant.
     const shown = (/** @type {number} */ ms) => ({ width: 2, height: 1, data: new Uint8ClampedArray([0, 0, 0, 255, 90, 80, 70, 255]), streamed: ms });
 
-    it('takes the streamed frames, the first one checked against the video', async () => {
+    it('takes the streamed frames that follow the last one, the first checked against the video', async () => {
         const { video, capture, options } = open(shown);
         expect(options).toHaveBeenCalledWith({ width: 854, height: 480, durationMs: 60000, phaseMs: 62, endMarginMs: 10, stepMs: 250 });
+        expect(/** @type {any} */ (await capture.grab(750)).at).toBeCloseTo(0.812, 9);
         expect(/** @type {any} */ (await capture.grab(1000)).streamed).toBe(1000);
         expect(/** @type {any} */ (await capture.grab(1250)).streamed).toBe(1250);
-        expect(video.seeks).toEqual([1.062]);
+        expect(video.seeks).toEqual([0.812, 1.062]);
         expect(capture.streamStats()).toMatchObject({ agreement: 0, used: true });
+        // Far from the last one, an instant is cheaper sought than decoded from a key frame.
+        expect(/** @type {any} */ (await capture.grab(9000)).at).toBeCloseTo(9.062, 9);
     });
 
     it('drops a stream that does not see what the video shows', async () => {
         const { video, capture } = open((ms) => look(200, ms));
+        await capture.grab(750);
         expect(/** @type {any} */ (await capture.grab(1000)).at).toBeCloseTo(1.062, 9);
         expect(/** @type {any} */ (await capture.grab(1250)).at).toBeCloseTo(1.312, 9);
-        expect(video.seeks).toEqual([1.062, 1.312]);
+        expect(video.seeks).toEqual([0.812, 1.062, 1.312]);
         expect(capture.streamStats()).toMatchObject({ used: false });
     });
 
@@ -286,6 +298,7 @@ describe('frame capture with a stream', () => {
 
     it('takes a black streamed frame for the video being black', async () => {
         const { capture } = open((ms) => look(0, ms));
+        await capture.grab(750);
         await expect(capture.grab(1000)).rejects.toMatchObject({ name: BlackFrameError.name, reason: 'black' });
     });
 });

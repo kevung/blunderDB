@@ -138,8 +138,14 @@ function restart(key) {
     asked = new Set();
     aheadUpTo = -1;
     next = key;
-    if (decoder && decoder.state !== 'closed') decoder.reset();
-    else decoder = new VideoDecoder({ output, error: fail });
+    // A decoder of its own: frames of the previous one already on their way must not be taken for
+    // frames of this run.
+    if (decoder && decoder.state !== 'closed') decoder.close();
+    const mine = run;
+    decoder = new VideoDecoder({
+        output: (frame) => (mine === run ? output(frame) : frame.close()),
+        error: (err) => void (mine === run && fail(err))
+    });
     decoder.configure({ codec: own.codec, description: own.description, codedWidth: own.width, codedHeight: own.height });
 }
 

@@ -45,6 +45,11 @@ const BLACK_LEVEL = 8;
  * `<video>` au même instant : le flux est alors écarté.
  */
 const STREAM_AGREEMENT = 3;
+/**
+ * Le flux ne sert qu'un instant qui suit de près le précédent : pour un instant isolé, repartir d'une
+ * image clé coûte plus qu'une recherche.
+ */
+const STREAM_GAP_MS = 2000;
 /** Éléments ouverts de suite pour une panne qui dure, avant de rendre la main. */
 const RENEWALS = 3;
 /** Images rendues d'affilée qui font d'une panne une affaire close : la suivante est une autre. */
@@ -270,7 +275,8 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
 
     /** L'image de `ms` par le flux, ou null s'il ne la donne pas. @param {number} ms @param {AbortSignal} [signal] */
     async function streamed(ms, signal) {
-        const image = streamOn && stream && (await stream.frame(ms, signal));
+        const follows = lastRead !== null && ms > lastRead && ms - lastRead <= STREAM_GAP_MS;
+        const image = follows && streamOn && stream && (await stream.frame(ms, signal));
         if (!image) return null;
         // A decoded frame reads the same every time: once black, it is the video's own.
         if (content(image.data) === 'black') throw new BlackFrameError(ms, 'black');

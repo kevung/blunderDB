@@ -15,6 +15,11 @@
 
 /** Une image demandée qui n'arrive pas dans ce délai met le flux en panne. */
 const FRAME_TIMEOUT_MS = 20000;
+/**
+ * Écart au-delà duquel une image rendue n'est pas celle de l'instant demandé : le flux s'est trompé
+ * d'horloge, et il est écarté.
+ */
+const MAX_LAG_US = 1e6;
 /** Instants de la grille lus d'avance. */
 const AHEAD = 12;
 const GUARD_KEY = 'blunderdb.vision.frameStream';
@@ -114,6 +119,7 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
                 if (guard.get() !== 'ok') guard.set('ok');
                 image = new ImageData(new Uint8ClampedArray(data.data), data.width, data.height);
                 const lag = Math.round(Math.min(data.ms + phaseMs, durationMs - endMarginMs) * 1000) - data.us;
+                if (Math.abs(lag) > MAX_LAG_US) return die(`the frame given for ${data.ms} ms is shown at ${Math.round(data.us / 1000)} ms`);
                 maxLagUs = Math.max(maxLagUs, Math.abs(lag));
             }
             const resolve = waiting.get(data.ms);
