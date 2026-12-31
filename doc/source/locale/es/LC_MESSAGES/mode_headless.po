@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:34+0100\n"
+"POT-Creation-Date: 2026-12-31 15:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -169,26 +169,26 @@ msgstr ""
 "«XG», las de otro archivo con su transcriptor, las de una base ``.db`` "
 "con su autor original."
 
-#: ../../source/mode_headless.rst:86 ../../source/mode_headless.rst:2853
+#: ../../source/mode_headless.rst:86 ../../source/mode_headless.rst:2857
 msgid "**Options:**"
 msgstr "**Opciones:**"
 
-#: ../../source/mode_headless.rst:92 ../../source/mode_headless.rst:2795
-#: ../../source/mode_headless.rst:2859
+#: ../../source/mode_headless.rst:92 ../../source/mode_headless.rst:2799
+#: ../../source/mode_headless.rst:2863
 msgid "Option"
 msgstr "Opción"
 
-#: ../../source/mode_headless.rst:93 ../../source/mode_headless.rst:2796
-#: ../../source/mode_headless.rst:2860
+#: ../../source/mode_headless.rst:93 ../../source/mode_headless.rst:2800
+#: ../../source/mode_headless.rst:2864
 msgid "Défaut"
 msgstr "Por defecto"
 
-#: ../../source/mode_headless.rst:94 ../../source/mode_headless.rst:2797
-#: ../../source/mode_headless.rst:2861
+#: ../../source/mode_headless.rst:94 ../../source/mode_headless.rst:2801
+#: ../../source/mode_headless.rst:2865
 msgid "Signification"
 msgstr "Significado"
 
-#: ../../source/mode_headless.rst:95 ../../source/mode_headless.rst:2862
+#: ../../source/mode_headless.rst:95 ../../source/mode_headless.rst:2866
 msgid "``--db <chemin>``"
 msgstr "``--db <chemin>``"
 
@@ -196,23 +196,23 @@ msgstr "``--db <chemin>``"
 #: ../../source/mode_headless.rst:200 ../../source/mode_headless.rst:205
 #: ../../source/mode_headless.rst:210 ../../source/mode_headless.rst:216
 #: ../../source/mode_headless.rst:221 ../../source/mode_headless.rst:227
-#: ../../source/mode_headless.rst:2799 ../../source/mode_headless.rst:2802
-#: ../../source/mode_headless.rst:2805 ../../source/mode_headless.rst:2809
-#: ../../source/mode_headless.rst:2863 ../../source/mode_headless.rst:2873
-#: ../../source/mode_headless.rst:2890 ../../source/mode_headless.rst:2893
-#: ../../source/mode_headless.rst:2896
+#: ../../source/mode_headless.rst:2803 ../../source/mode_headless.rst:2806
+#: ../../source/mode_headless.rst:2809 ../../source/mode_headless.rst:2813
+#: ../../source/mode_headless.rst:2867 ../../source/mode_headless.rst:2877
+#: ../../source/mode_headless.rst:2894 ../../source/mode_headless.rst:2897
+#: ../../source/mode_headless.rst:2900
 msgid "–"
 msgstr "–"
 
-#: ../../source/mode_headless.rst:97 ../../source/mode_headless.rst:2864
+#: ../../source/mode_headless.rst:97 ../../source/mode_headless.rst:2868
 msgid "fichier SQLite (raccourci pour ``--backend sqlite --dsn <chemin>``)"
 msgstr "archivo SQLite (atajo de ``--backend sqlite --dsn <chemin>``)"
 
-#: ../../source/mode_headless.rst:98 ../../source/mode_headless.rst:2865
+#: ../../source/mode_headless.rst:98 ../../source/mode_headless.rst:2869
 msgid "``--backend <type>``"
 msgstr "``--backend <type>``"
 
-#: ../../source/mode_headless.rst:99 ../../source/mode_headless.rst:2866
+#: ../../source/mode_headless.rst:99 ../../source/mode_headless.rst:2870
 msgid "``sqlite``"
 msgstr "``sqlite``"
 
@@ -220,11 +220,11 @@ msgstr "``sqlite``"
 msgid "backend de stockage : ``sqlite`` ou ``postgres``"
 msgstr "backend de almacenamiento: ``sqlite`` o ``postgres``"
 
-#: ../../source/mode_headless.rst:101 ../../source/mode_headless.rst:2868
+#: ../../source/mode_headless.rst:101 ../../source/mode_headless.rst:2872
 msgid "``--dsn <chaîne>``"
 msgstr "``--dsn <chaîne>``"
 
-#: ../../source/mode_headless.rst:102 ../../source/mode_headless.rst:2869
+#: ../../source/mode_headless.rst:102 ../../source/mode_headless.rst:2873
 msgid "``$BLUNDERDB_DSN``"
 msgstr "``$BLUNDERDB_DSN``"
 
@@ -1432,6 +1432,20 @@ msgstr ""
 
 #: ../../source/mode_headless.rst:566
 msgid ""
+"Chaque lot porte ``to``, que le client passe à ``assist_propose`` avec "
+"``hasTo`` à vrai : le lot ne remplace que les propositions de ``at`` à "
+"``to`` exclu, celles qu'il a dépassées. Les autres restent jusqu'à ce "
+"qu'un lot les atteigne ; le dernier retire celles d'avant le jet où il "
+"s'arrête."
+msgstr ""
+"Cada lote lleva ``to``, que el cliente pasa a ``assist_propose`` con "
+"``hasTo`` a verdadero: el lote solo sustituye las propuestas de ``at`` a "
+"``to`` excluido, las que ha rebasado. Las demás se quedan hasta que un "
+"lote las alcance; el último retira las anteriores a la tirada en la que "
+"se detiene."
+
+#: ../../source/mode_headless.rst:570
+msgid ""
 "Chaque coup porte dans ``assist.state`` un degré de confiance calculé "
 "pour lui : ``sure``, ``check`` (à vérifier) ou ``uncertain``, un coup "
 "écrit sans que la vidéo montre son jet ou le plateau qu'il laisse. "
@@ -1446,7 +1460,7 @@ msgstr ""
 "sitio, una jugada ``sure`` puede ser falsa. Con ``noPrior``, ninguna "
 "jugada es ``sure``."
 
-#: ../../source/mode_headless.rst:571
+#: ../../source/mode_headless.rst:575
 msgid ""
 "Quand la vidéo montre une nouvelle partie sans la fin de la précédente, "
 "un double refusé, ou un abandon si le videau l'interdit, est proposé en "
@@ -1458,7 +1472,7 @@ msgstr ""
 "``uncertain``, con la razón ``gameEnd``. No se propone ninguna otra "
 "acción de cubo."
 
-#: ../../source/mode_headless.rst:574
+#: ../../source/mode_headless.rst:578
 msgid ""
 "Le moteur favorise légèrement les bons coups, ce qui peut changer le coup"
 " ou le jet lu, et même ajouter ou retirer un jet. ``seen`` donne, pour "
@@ -1472,7 +1486,7 @@ msgstr ""
 "tirada (``dice``) y la jugada que las imágenes solas habrían elegido; "
 "``noPrior`` a verdadero deja el motor al margen."
 
-#: ../../source/mode_headless.rst:578
+#: ../../source/mode_headless.rst:582
 msgid ""
 "Un coup changé par le moteur porte ``assist.reason`` ``prior`` et, dans "
 "``assist.seen``, la notation du coup que les images seules auraient fait "
@@ -1490,7 +1504,7 @@ msgstr ""
 "una propuesta, una elección o un documento importado que lo diga da "
 "**400**."
 
-#: ../../source/mode_headless.rst:584
+#: ../../source/mode_headless.rst:588
 msgid ""
 "Un double sans réponse, un coup inconnu ou un plateau qui ne compte pas "
 "quinze pions par camp avant ``at``, une trace illisible ou un calibrage "
@@ -1500,7 +1514,7 @@ msgstr ""
 "fichas por bando antes de ``at``, una traza ilegible o una calibración "
 "que no corresponde al tablero visto dan **400**."
 
-#: ../../source/mode_headless.rst:587
+#: ../../source/mode_headless.rst:591
 msgid ""
 "Le dernier jet avant ``at`` doit avoir un instant dans la vidéo "
 "(``roll_tick_ms``, à défaut ``tick_ms``). Sans lui, l'endroit d'où "
@@ -1510,7 +1524,7 @@ msgstr ""
 "(``roll_tick_ms`` o, en su defecto, ``tick_ms``). Sin él, se desconoce el"
 " punto desde el que continuar y la respuesta es **400**."
 
-#: ../../source/mode_headless.rst:591
+#: ../../source/mode_headless.rst:595
 msgid ""
 "Ce calcul passe par les mêmes workers que les évaluations et ne décompte "
 "pas le quota d'analyse."
@@ -1518,7 +1532,7 @@ msgstr ""
 "Este cálculo pasa por los mismos workers que las evaluaciones y no "
 "descuenta de la cuota de análisis."
 
-#: ../../source/mode_headless.rst:594
+#: ../../source/mode_headless.rst:598
 msgid ""
 "Un tenant ne décode qu'une vidéo à la fois. Une seconde requête attend la"
 " fin de la première, cinq secondes au plus, puis reçoit ``503``, code "
@@ -1530,7 +1544,7 @@ msgstr ""
 "``503``, código ``unavailable``, ``details.reason`` ``assist_busy``, con "
 "``Retry-After``: se reenvía tal cual."
 
-#: ../../source/mode_headless.rst:599
+#: ../../source/mode_headless.rst:603
 msgid ""
 "Le serveur décode quatre vidéos en même temps au plus, tous tenants "
 "confondus. Au-delà, l'attente et la réponse sont les mêmes."
@@ -1539,7 +1553,7 @@ msgstr ""
 " los tenants. Por encima de ese límite, la espera y la respuesta son las "
 "mismas."
 
-#: ../../source/mode_headless.rst:602
+#: ../../source/mode_headless.rst:606
 msgid ""
 "Un assistant peut aussi choisir le coup du jet en cours de saisie : "
 "``select_candidate`` portant ``Assist`` (``state``, ``reason``, "
@@ -1561,7 +1575,7 @@ msgstr ""
 "devuelve la línea al motor. Esta elección no añade nada a la pila de "
 "deshacer y no tiene efecto en una corrección en su sitio."
 
-#: ../../source/mode_headless.rst:611
+#: ../../source/mode_headless.rst:615
 msgid ""
 "``Steps``, joint au rang ``Candidate`` de ``select_candidate``, nomme le "
 "coup : un rang qui en désigne un autre est refusé (**400**)."
@@ -1569,7 +1583,7 @@ msgstr ""
 "``Steps``, junto con el rango ``Candidate`` de ``select_candidate``, "
 "nombra la jugada: un rango que designa otra se rechaza (**400**)."
 
-#: ../../source/mode_headless.rst:614
+#: ../../source/mode_headless.rst:618
 msgid ""
 "``validate`` sur une proposition laissée telle quelle l'accepte seule "
 "(``accepted: \"one\"``) ; la corriger en place en fait une saisie de "
@@ -1599,7 +1613,7 @@ msgstr ""
 "(``format_version`` 4) no se reabre con una versión anterior de "
 "blunderDB."
 
-#: ../../source/mode_headless.rst:628
+#: ../../source/mode_headless.rst:632
 msgid ""
 "Le démon n'authentifie personne : ouvrir l'écriture, c'est la confier au "
 "proxy (:ref:`headless_proxy_deployment`). Un rôle « transcripteur » est "
@@ -1611,11 +1625,11 @@ msgstr ""
 "del proxy sobre el prefijo ``/v1/transcriptions.``, no una noción del "
 "demonio."
 
-#: ../../source/mode_headless.rst:635
+#: ../../source/mode_headless.rst:639
 msgid "Jouer un Duel par l'API"
 msgstr "Jugar un Duelo a través de la API"
 
-#: ../../source/mode_headless.rst:637
+#: ../../source/mode_headless.rst:641
 msgid ""
 "La famille ``duels.*`` pilote un Duel une Action à la fois, avec la même "
 "logique que le bureau. Les lectures (``list``, ``get``) sont toujours "
@@ -1629,7 +1643,7 @@ msgstr ""
 "``suspend``, ``stop``, ``forfeit``, ``discard``) solo se sirven con "
 "``serve --duel``: sin este indicador, estas rutas responden 404."
 
-#: ../../source/mode_headless.rst:643
+#: ../../source/mode_headless.rst:647
 #, no-python-brace-format
 msgid ""
 "``create`` reçoit la longueur du match (ou une session en argent), le "
@@ -1665,7 +1679,7 @@ msgstr ""
 "de un Bot). Una Acción que las reglas rechazan es un **400** y no escribe"
 " nada."
 
-#: ../../source/mode_headless.rst:657
+#: ../../source/mode_headless.rst:661
 msgid ""
 "Un Duel commencé contre l'ancien moteur se poursuit avec Grebe à la même "
 "profondeur, et l'origine du Match nomme les deux moteurs ; une fois que "
@@ -1675,7 +1689,7 @@ msgstr ""
 "profundidad, y el origen del Match nombra los dos motores; una vez que "
 "Grebe ha jugado en él, una versión anterior del demonio ya no lo abre."
 
-#: ../../source/mode_headless.rst:661
+#: ../../source/mode_headless.rst:665
 #, no-python-brace-format
 msgid ""
 "Un Côté externe peut déclarer le Bot qui joue derrière lui, un Bot que le"
@@ -1700,7 +1714,7 @@ msgstr ""
 "cliente y no atestiguada: ``bot_level`` y ``bot_engine`` solo nombran el "
 "Bot que el propio Árbitro hizo jugar."
 
-#: ../../source/mode_headless.rst:671
+#: ../../source/mode_headless.rst:675
 msgid ""
 "Avec ``\"combinedSeed\": true``, ``create`` publie l'empreinte et n'en "
 "fait pas plus : le Duel attend l'apport de chaque Côté externe à son "
@@ -1729,7 +1743,7 @@ msgstr ""
 "y la semilla efectiva (``roll_seed``): todo se recalcula a partir de la "
 "semilla revelada."
 
-#: ../../source/mode_headless.rst:683
+#: ../../source/mode_headless.rst:687
 msgid ""
 "Tout geste sur un Duel existant porte la révision vue en dernier dans "
 "``If-Match`` : absent → **428**, périmée → **409**, y compris pour un "
@@ -1755,7 +1769,7 @@ msgstr ""
 "revisión dirime sus gestos. ``get`` devuelve la revisión como ``ETag`` y "
 "responde 304 a un ``If-None-Match`` que la nombra."
 
-#: ../../source/mode_headless.rst:694
+#: ../../source/mode_headless.rst:698
 msgid ""
 "Le germe des dés ne sort par aucune route avant la fin : l'état en porte "
 "l'empreinte, et le germe n'est révélé qu'avec le Match que la fin du Duel"
@@ -1771,7 +1785,7 @@ msgstr ""
 " (filtro ``duel``). Bajo ``blunderdb call``, un Duelo no tiene ni "
 "Cadencia ni duración de decisión: cada llamada es su propio proceso."
 
-#: ../../source/mode_headless.rst:700
+#: ../../source/mode_headless.rst:704
 msgid ""
 "``forfeit`` abandonne le match pour un Côté (``side``, 0 ou 1, "
 "obligatoire) : la partie en cours va à l'autre Côté pour les points qui "
@@ -1799,7 +1813,7 @@ msgstr ""
 "del Lado cuyo tiempo se agotó: a puntos, el Match se escribe ganado por "
 "el otro a la longitud."
 
-#: ../../source/mode_headless.rst:712
+#: ../../source/mode_headless.rst:716
 msgid ""
 "L'export n'y fait pas exception : ``exports.sqlite`` n'emporte aucun Duel"
 " en suspens, même quand il porte sur le tenant entier, puisque son germe "
@@ -1814,7 +1828,7 @@ msgstr ""
 "los Duelos suspendidos con su semilla, para que se reanuden en PostgreSQL"
 " con los mismos dados."
 
-#: ../../source/mode_headless.rst:720
+#: ../../source/mode_headless.rst:724
 msgid ""
 "Le démon n'authentifie personne : qui atteint ces routes joue pour l'un "
 "ou l'autre Côté. Une règle du proxy sur le préfixe ``/v1/duels.`` décide "
@@ -1824,11 +1838,11 @@ msgstr ""
 "u otro Lado. Una regla del proxy sobre el prefijo ``/v1/duels.`` decide "
 "quién puede (:ref:`headless_proxy_deployment`)."
 
-#: ../../source/mode_headless.rst:727
+#: ../../source/mode_headless.rst:731
 msgid "Un client Python"
 msgstr "Un cliente Python"
 
-#: ../../source/mode_headless.rst:729
+#: ../../source/mode_headless.rst:733
 msgid ""
 "``clients/python/`` contient un client minimal, sans dépendance hors "
 "bibliothèque standard — le démon parle POST et JSON, ce que ``urllib`` et"
@@ -1838,7 +1852,7 @@ msgstr ""
 "la biblioteca estándar — el demonio habla POST y JSON, lo que ``urllib`` "
 "y ``json`` cubren por completo:"
 
-#: ../../source/mode_headless.rst:743
+#: ../../source/mode_headless.rst:747
 msgid ""
 "Il est en **deux moitiés, et c'est voulu**. ``_generated.py`` porte une "
 "méthode par route, engendrée depuis la table de routes du démon par ``go "
@@ -1857,7 +1871,7 @@ msgstr ""
 " tenant, el sobre de error, la lectura de NDJSON — y está escrito a mano."
 " Lo que cambia con la API se genera; lo que cambia con el criterio, no."
 
-#: ../../source/mode_headless.rst:752
+#: ../../source/mode_headless.rst:756
 msgid ""
 "Les noms de méthode sont ``famille_opération`` en snake_case : "
 "``/v1/positions.loadByIds`` devient ``positions_load_by_ids()``. La "
@@ -1870,7 +1884,7 @@ msgstr ""
 "La familia se conserva porque varias familias comparten un nombre de "
 "operación (``list``, ``delete``), y un ``list()`` a secas colisionaría."
 
-#: ../../source/mode_headless.rst:758
+#: ../../source/mode_headless.rst:762
 msgid ""
 "``events()`` suit ``/v1/events`` et rend un dictionnaire par message "
 "(voir :ref:`headless_events`)."
@@ -1878,7 +1892,7 @@ msgstr ""
 "``events()`` sigue ``/v1/events`` y devuelve un diccionario por mensaje "
 "(véase :ref:`headless_events`)."
 
-#: ../../source/mode_headless.rst:761
+#: ../../source/mode_headless.rst:765
 msgid ""
 "Un échec lève ``APIError``, qui porte l'enveloppe du démon telle quelle :"
 " le ``code`` (ce sur quoi un programme branche), le ``message`` (ce "
@@ -1888,11 +1902,11 @@ msgstr ""
 "``code`` (aquello sobre lo que ramifica un programa), el ``message`` (lo "
 "que lee una persona), el estado HTTP y los detalles."
 
-#: ../../source/mode_headless.rst:768
+#: ../../source/mode_headless.rst:772
 msgid "Embarquer le moteur dans un programme Go"
 msgstr "Integrar el motor en un programa Go"
 
-#: ../../source/mode_headless.rst:770
+#: ../../source/mode_headless.rst:774
 msgid ""
 "``pkg/blunderdb/server.Bootstrap`` ouvre le stockage et rend un jeu de "
 "gestionnaires **dans le processus appelant**, sans écouter sur un port. "
@@ -1906,7 +1920,7 @@ msgstr ""
 " quiere la biblioteca de posiciones sin hacer correr un demonio al lado "
 "ni hablar HTTP consigo mismo."
 
-#: ../../source/mode_headless.rst:776
+#: ../../source/mode_headless.rst:780
 msgid ""
 "Ce que cela suppose est explicite : le parent est **de confiance**. Il "
 "n'y a pas de tenant à vérifier, pas d'en-tête à valider, pas de limiteur "
@@ -1920,7 +1934,7 @@ msgstr ""
 "ADR-0005 dice por qué. Un programa que integra el motor elige él mismo su"
 " tenant y responde de sus llamadas."
 
-#: ../../source/mode_headless.rst:782
+#: ../../source/mode_headless.rst:786
 msgid ""
 "``Config.EnableDirection`` ouvre les gestes de direction de tournoi dans "
 "le moteur embarqué, comme ``serve --direction`` le fait pour le démon ; "
@@ -1930,11 +1944,11 @@ msgstr ""
 "motor integrado, igual que ``serve --direction`` lo hace para el demonio;"
 " están cerrados por defecto."
 
-#: ../../source/mode_headless.rst:789
+#: ../../source/mode_headless.rst:793
 msgid "Direction de tournoi et événements"
 msgstr "Dirección de torneos y eventos"
 
-#: ../../source/mode_headless.rst:791
+#: ../../source/mode_headless.rst:795
 msgid ""
 "Les tournois dirigés au poste de travail et les événements qui les "
 "regroupent (``rencontre`` dans l'API et ses routes ``/v1/rencontres.*``) "
@@ -1950,7 +1964,7 @@ msgstr ""
 " resultado, emparejar, crear un evento) solo se sirven con ``serve "
 "--direction`` (:ref:`headless_direction_gestures`)."
 
-#: ../../source/mode_headless.rst:797
+#: ../../source/mode_headless.rst:801
 msgid ""
 "``directions.list`` et ``directions.directory`` lisent tout le tenant : "
 "la liste des tournois dirigés, l'annuaire des joueurs."
@@ -1958,7 +1972,7 @@ msgstr ""
 "``directions.list`` y ``directions.directory`` leen todo el tenant: la "
 "lista de torneos dirigidos, el directorio de jugadores."
 
-#: ../../source/mode_headless.rst:799
+#: ../../source/mode_headless.rst:803
 #, no-python-brace-format
 msgid ""
 "Les autres ``directions.*`` prennent ``{\"tournamentId\": N}`` : "
@@ -1983,7 +1997,7 @@ msgstr ""
 "``directions.lastDecision``, ``directions.pageHtml`` y "
 "``directions.pairingSheetHtml`` (con ``round``)."
 
-#: ../../source/mode_headless.rst:808
+#: ../../source/mode_headless.rst:812
 msgid ""
 "``directions.statuses`` (``tournamentId``, et ``ids`` pour ne lire que "
 "certains inscrits) répond à « est-ce que je joue ? » : pour chaque "
@@ -2001,7 +2015,7 @@ msgstr ""
 "(``lives``) y, cuando hay una partida en curso, ``matchId``, ``table`` y "
 "``opponent``. Un identificador que no está inscrito se omite."
 
-#: ../../source/mode_headless.rst:815
+#: ../../source/mode_headless.rst:819
 #, no-python-brace-format
 msgid ""
 "``rencontres.list``, puis ``rencontres.get`` et ``rencontres.pageHtml`` "
@@ -2014,7 +2028,7 @@ msgstr ""
 "evento, un documento HTML autónomo en el campo ``html``: una pantalla "
 "mural la muestra y la vuelve a leer periódicamente."
 
-#: ../../source/mode_headless.rst:819
+#: ../../source/mode_headless.rst:823
 msgid ""
 "``rencontres.ranking`` rend le classement de saison, comme ``blunderdb "
 "tournament ranking --season`` : ``rencontreId``, ``from``, ``to``, "
@@ -2027,7 +2041,7 @@ msgstr ""
 "``rencontreId`` ni período, cuentan todos los torneos dirigidos del "
 "tenant."
 
-#: ../../source/mode_headless.rst:824
+#: ../../source/mode_headless.rst:828
 msgid ""
 "Les pages sont rendues en français, la langue du moteur de direction. Un "
 "tournoi qui n'est pas dirigé, ou qui appartient à un autre tenant, répond"
@@ -2037,7 +2051,7 @@ msgstr ""
 "torneo que no está dirigido, o que pertenece a otro tenant, responde "
 "``404``."
 
-#: ../../source/mode_headless.rst:828
+#: ../../source/mode_headless.rst:832
 msgid ""
 "**Lectures conditionnelles.** Chacune de ces routes rend un en-tête "
 "``ETag``. Renvoyé dans ``If-None-Match``, il obtient ``304`` sans corps "
@@ -2065,7 +2079,7 @@ msgstr ""
 "minuto. Un cliente que vuelve a leer ve así pasar un plazo o una pausa "
 "dentro del minuto."
 
-#: ../../source/mode_headless.rst:840
+#: ../../source/mode_headless.rst:844
 msgid ""
 "Ces routes sont des ``POST``. Pour ce verbe, la RFC 9110 (§13.1.2) répond"
 " ``412`` à un ``If-None-Match`` vérifié. Le démon répond pourtant ``304``"
@@ -2083,7 +2097,7 @@ msgstr ""
 " que el cliente ya tendría. Una petición no válida (un ``round`` "
 "negativo, por ejemplo) se rechaza antes de cualquier condición."
 
-#: ../../source/mode_headless.rst:856
+#: ../../source/mode_headless.rst:860
 msgid ""
 "Comme le reste de ``/v1``, ces routes n'authentifient personne : derrière"
 " le proxy (:ref:`headless_proxy_deployment`), quiconque atteint le "
@@ -2099,11 +2113,11 @@ msgstr ""
 "usuarios lo hace con una regla sobre ese prefijo y sobre "
 "``/v1/rencontres.``."
 
-#: ../../source/mode_headless.rst:865
+#: ../../source/mode_headless.rst:869
 msgid "Les gestes de direction"
 msgstr "Los gestos de dirección"
 
-#: ../../source/mode_headless.rst:867
+#: ../../source/mode_headless.rst:871
 msgid ""
 "``blunderdb serve --direction`` ouvre les gestes que le poste de travail "
 "fait sur un tournoi dirigé et sur un événement. Sans ce drapeau, ces "
@@ -2114,7 +2128,7 @@ msgstr ""
 "estas rutas responden ``404``, como si no existieran. ``call`` siempre "
 "las sirve."
 
-#: ../../source/mode_headless.rst:871
+#: ../../source/mode_headless.rst:875
 msgid ""
 "``directions.create`` (``tournamentId``, ``config``, ``seed``), "
 "``directions.setConfig`` et ``directions.previewConfig`` (``config``, la "
@@ -2124,7 +2138,7 @@ msgstr ""
 "``directions.setConfig`` y ``directions.previewConfig`` (``config``, la "
 "configuración en el formato JSON del motor);"
 
-#: ../../source/mode_headless.rst:874
+#: ../../source/mode_headless.rst:878
 msgid ""
 "les inscriptions : ``directions.enterParticipants`` (``players``), "
 "``directions.addParticipant`` (``name``, ``club``, ``rating`` ; avec "
@@ -2158,7 +2172,7 @@ msgstr ""
 "``directions.swapParticipants`` (``a``, ``b``: dos jugadores que aún no "
 "han jugado ningún partido intercambian sus puestos);"
 
-#: ../../source/mode_headless.rst:889
+#: ../../source/mode_headless.rst:893
 msgid ""
 "le déroulement : ``directions.confirmProposal`` (``action``, telle que "
 "``directions.get`` la propose), ``directions.confirmAllProposals``, "
@@ -2176,7 +2190,7 @@ msgstr ""
 "``directions.close``, ``directions.reopen``, ``directions.addNote``, "
 "``directions.attachMatch``, ``directions.detachMatch``;"
 
-#: ../../source/mode_headless.rst:896
+#: ../../source/mode_headless.rst:900
 msgid ""
 "l'aperçu et le retrait d'un résultat : ``directions.previewCorrection`` "
 "(même corps que ``directions.correctResult``) et "
@@ -2213,7 +2227,7 @@ msgstr ""
 "con ``directions.correctResult``. En una consolación abierta, sus propios"
 " resultados se retiran;"
 
-#: ../../source/mode_headless.rst:911
+#: ../../source/mode_headless.rst:915
 msgid ""
 "la confirmation d'une liste : ``directions.confirmProposals`` "
 "(``actions``, les propositions telles que ``directions.get`` les montre) "
@@ -2235,7 +2249,7 @@ msgstr ""
 "sorteo de la fase siguiente, se propone en la respuesta y nunca se "
 "confirma de oficio;"
 
-#: ../../source/mode_headless.rst:920
+#: ../../source/mode_headless.rst:924
 msgid ""
 "la raison d'un refus : le ``422 refused`` d'un geste refusé porte, quand "
 "la cause est l'une de celles-ci, un code stable dans ``details.reason`` :"
@@ -2258,7 +2272,7 @@ msgstr ""
 "lista está retenida, o ya no se propone tal cual). El mensaje está "
 "destinado a la lectura, el código a la decisión;"
 
-#: ../../source/mode_headless.rst:929
+#: ../../source/mode_headless.rst:933
 msgid ""
 "les autres raisons : ``repechage_pending`` (un tirage ou un passage à la "
 "phase suivante est listé alors qu'un repêchage entre candidats à égalité "
@@ -2274,7 +2288,7 @@ msgstr ""
 "``engine_refused`` (las reglas del motor rechazan el evento, el mensaje "
 "dice cuál);"
 
-#: ../../source/mode_headless.rst:935
+#: ../../source/mode_headless.rst:939
 msgid ""
 "les rondes de la phase en cours : dans une phase à appariement manuel "
 "(``manual``), le directeur pose chaque match par "
@@ -2297,7 +2311,7 @@ msgstr ""
 "un jugador no jugará esa ronda y recibe en ella medio punto, y "
 "``directions.cancelHalfBye`` lo retira mientras la ronda no esté abierta;"
 
-#: ../../source/mode_headless.rst:944
+#: ../../source/mode_headless.rst:948
 msgid ""
 "l'événement : ``rencontres.create``, ``rencontres.update``, "
 "``rencontres.attach``, ``rencontres.detach``, ``rencontres.trash``, "
@@ -2307,7 +2321,7 @@ msgstr ""
 "``rencontres.attach``, ``rencontres.detach``, ``rencontres.trash``, "
 "``rencontres.setTableOutOfService``, ``rencontres.setBreaks``;"
 
-#: ../../source/mode_headless.rst:947
+#: ../../source/mode_headless.rst:951
 msgid ""
 "les propriétés des tables : ``rencontres.setTables`` (``id``, "
 "``tableSettings``, une entrée par table qui en porte : numéro, nom, "
@@ -2323,7 +2337,7 @@ msgstr ""
 "significa todas las mesas) y ``directions.setTables`` (``tournamentId``, "
 "``tableSettings``) para una prueba que juega sola."
 
-#: ../../source/mode_headless.rst:953
+#: ../../source/mode_headless.rst:957
 msgid ""
 "Un geste de tournoi rend la vue complète du tournoi, comme "
 "``directions.get`` ; un geste d'événement rend l'événement. Le service "
@@ -2343,7 +2357,7 @@ msgstr ""
 "no escrita (``tournament 3``, ``rencontre 2``), sin la ruta del servidor,"
 " y el puesto de trabajo la muestra en su barra de estado."
 
-#: ../../source/mode_headless.rst:961
+#: ../../source/mode_headless.rst:965
 msgid ""
 "Un geste que les règles refusent (nom vide, table occupée, tournoi qui "
 "n'a pas commencé, configuration rejetée par le moteur) rend ``422``, code"
@@ -2358,7 +2372,7 @@ msgstr ""
 "demonio o de su base de datos devuelve ``500``, sin detalle: el motivo "
 "queda en el registro del demonio."
 
-#: ../../source/mode_headless.rst:968
+#: ../../source/mode_headless.rst:972
 msgid ""
 "**Simuler un format.** ``directions.simulate`` joue un format sans "
 "tournoi ni base : ``config`` (la configuration du moteur), ``players`` "
@@ -2385,7 +2399,7 @@ msgstr ""
 "``peakTables``, el máximo de partidos jugados a la vez, nunca supera el "
 "número de mesas. Sin versión ni ``If-Match``."
 
-#: ../../source/mode_headless.rst:979
+#: ../../source/mode_headless.rst:983
 msgid ""
 "Le premier ``run``, joué avec le ``seed`` de la requête, décide : son "
 "travail est compté, non chronométré, et un format dont ce tournoi demande"
@@ -2419,7 +2433,7 @@ msgstr ""
 "``run_failed``: las cifras se apoyan en los demás. Una solicitud mal "
 "formada o fuera de los límites devuelve ``400``, sea cual sea la carga."
 
-#: ../../source/mode_headless.rst:994
+#: ../../source/mode_headless.rst:998
 msgid ""
 "Les bornes d'une simulation sont des refus, prononcés avant tout calcul :"
 " 512 joueurs, 200 ``runs``, 16 phases, des matchs en 99 points, 100 vies,"
@@ -2464,7 +2478,7 @@ msgstr ""
 " de jugadores, un torneo simulado de más de un año y un ``start`` cuyo "
 "final se sale del calendario."
 
-#: ../../source/mode_headless.rst:1013
+#: ../../source/mode_headless.rst:1017
 msgid ""
 "Le compte inclut la recherche d'appariement d'un ``swiss_rounds``, que le"
 " moteur compte en pas : un grand suisse dont les rondes approchent "
@@ -2479,7 +2493,7 @@ msgstr ""
 " y devuelve ``too_heavy`` según ese recuento, sin límite en el número de "
 "rondas."
 
-#: ../../source/mode_headless.rst:1019
+#: ../../source/mode_headless.rst:1023
 msgid ""
 "Les deux places de calcul sont celles du processus, tous tenants "
 "confondus : un tenant qui en tient une n'en prend une seconde que si "
@@ -2503,7 +2517,7 @@ msgstr ""
 " que abandona durante la espera no es un fallo: no se escribe nada, y el "
 "registro lleva ``499``."
 
-#: ../../source/mode_headless.rst:1029
+#: ../../source/mode_headless.rst:1033
 msgid ""
 "Tant que le tournoi n'est pas fini, ``directions.clock`` rend, à côté de "
 "``estimatedEnd``, ``estimatedEndEarly`` et ``estimatedEndLate`` : les "
@@ -2513,7 +2527,7 @@ msgstr ""
 "a ``estimatedEnd``, ``estimatedEndEarly`` y ``estimatedEndLate``: los "
 "percentiles 10 y 90 de la misma previsión."
 
-#: ../../source/mode_headless.rst:1033
+#: ../../source/mode_headless.rst:1037
 msgid ""
 "**Version obligatoire.** Toute lecture d'un tournoi ou d'un événement "
 "rend un en-tête ``Direction-Version``, et tout geste le renvoie dans "
@@ -2523,11 +2537,11 @@ msgstr ""
 "devuelve un encabezado ``Direction-Version``, y todo gesto lo devuelve en"
 " ``If-Match``:"
 
-#: ../../source/mode_headless.rst:1036
+#: ../../source/mode_headless.rst:1040
 msgid "sans ``If-Match`` (ou avec ``*``), le geste est refusé : ``428`` ;"
 msgstr "sin ``If-Match`` (o con ``*``), el gesto se rechaza: ``428``;"
 
-#: ../../source/mode_headless.rst:1037
+#: ../../source/mode_headless.rst:1041
 msgid ""
 "si quelqu'un a écrit depuis cette lecture, le geste est refusé : ``409``."
 " Le champ ``details`` de l'erreur porte l'état frais et sa ``version`` : "
@@ -2537,7 +2551,7 @@ msgstr ""
 " campo ``details`` del error lleva el estado actual y su ``version``: el "
 "cliente vuelve a leer y reenvía su gesto si sigue siendo válido;"
 
-#: ../../source/mode_headless.rst:1040
+#: ../../source/mode_headless.rst:1044
 msgid ""
 "sinon le geste s'applique et rend la nouvelle version dans ``Direction-"
 "Version``."
@@ -2545,7 +2559,7 @@ msgstr ""
 "en caso contrario el gesto se aplica y devuelve la nueva versión en "
 "``Direction-Version``."
 
-#: ../../source/mode_headless.rst:1043
+#: ../../source/mode_headless.rst:1047
 msgid ""
 "La comparaison se fait dans la transaction du geste, sous un verrou de la"
 " base (verrou consultatif PostgreSQL par tournoi ou par événement, verrou"
@@ -2568,7 +2582,7 @@ msgstr ""
 "``directions.create`` y ``rencontres.create`` no apuntan a nada existente"
 " y no llevan versión."
 
-#: ../../source/mode_headless.rst:1053
+#: ../../source/mode_headless.rst:1057
 msgid ""
 "**Idempotence.** Un geste qui porte un en-tête ``Idempotency-Key`` ne "
 "s'applique qu'une fois : renvoyé avec la même clé, il rend la première "
@@ -2585,7 +2599,7 @@ msgstr ""
 "ejecutan el gesto una sola vez. Solo se conserva una respuesta "
 "satisfactoria."
 
-#: ../../source/mode_headless.rst:1060
+#: ../../source/mode_headless.rst:1064
 msgid ""
 "La clé est liée au corps de la requête : la même clé avec un autre corps "
 "rend ``422``."
@@ -2593,7 +2607,7 @@ msgstr ""
 "La clave está ligada al cuerpo de la petición: la misma clave con otro "
 "cuerpo devuelve ``422``."
 
-#: ../../source/mode_headless.rst:1062
+#: ../../source/mode_headless.rst:1066
 msgid ""
 "Le rejeu passe avant le contrôle de version : il rend la réponse retenue "
 "sans ``428`` ni ``409``, même si la version a bougé depuis."
@@ -2602,7 +2616,7 @@ msgstr ""
 "conservada sin ``428`` ni ``409``, aunque la versión haya cambiado desde "
 "entonces."
 
-#: ../../source/mode_headless.rst:1064
+#: ../../source/mode_headless.rst:1068
 msgid ""
 "Les clés vivent en mémoire, dans chaque instance du démon, pendant 24 "
 "heures, au plus 1 000 par tenant : un redémarrage les oublie, et une "
@@ -2612,7 +2626,7 @@ msgstr ""
 "horas, como máximo 1 000 por tenant: un reinicio las olvida, y otra "
 "instancia no las conoce."
 
-#: ../../source/mode_headless.rst:1078
+#: ../../source/mode_headless.rst:1082
 msgid ""
 "Le démon n'authentifie personne (ADR-0005). Avec ``--direction``, "
 "quiconque le proxy laisse passer saisit des résultats. Le moteur ne "
@@ -2630,11 +2644,11 @@ msgstr ""
 "``--direction`` en un demonio accesible sin ese proxy, ni siquiera en el "
 "wifi de un club."
 
-#: ../../source/mode_headless.rst:1088
+#: ../../source/mode_headless.rst:1092
 msgid "Être prévenu des gestes : ``/v1/events``"
 msgstr "Ser avisado de los gestos: ``/v1/events``"
 
-#: ../../source/mode_headless.rst:1090
+#: ../../source/mode_headless.rst:1094
 msgid ""
 "``GET /v1/events`` est un flux *Server-Sent Events* (``text/event-"
 "stream``) : un message par geste validé du tenant, publié après "
@@ -2648,7 +2662,7 @@ msgstr ""
 "mensaje dice qué ha cambiado y su nueva versión, no el estado: el cliente"
 " vuelve a leer lo que muestra, con ``If-None-Match``."
 
-#: ../../source/mode_headless.rst:1096
+#: ../../source/mode_headless.rst:1100
 msgid ""
 "``event: rencontre`` — ``rencontreId``, ``tournamentIds`` (les épreuves "
 "de l'événement, avant et après le geste) et ``version`` ;"
@@ -2656,7 +2670,7 @@ msgstr ""
 "``event: rencontre`` — ``rencontreId``, ``tournamentIds`` (las pruebas "
 "del evento, antes y después del gesto) y ``version``;"
 
-#: ../../source/mode_headless.rst:1098
+#: ../../source/mode_headless.rst:1102
 msgid ""
 "``event: direction`` — ``tournamentId`` et ``version``, pour un tournoi "
 "joué hors de tout événement ;"
@@ -2664,7 +2678,7 @@ msgstr ""
 "``event: direction`` — ``tournamentId`` y ``version``, para un torneo "
 "jugado fuera de todo evento;"
 
-#: ../../source/mode_headless.rst:1100
+#: ../../source/mode_headless.rst:1104
 msgid ""
 "``event: transcription`` — ``transcriptionId`` et ``revision`` ; un "
 "brouillon abandonné ou terminé porte ``removed`` (et ``matchId`` pour "
@@ -2674,7 +2688,7 @@ msgstr ""
 "borrador abandonado o terminado lleva ``removed`` (y ``matchId`` para "
 "Terminar)."
 
-#: ../../source/mode_headless.rst:1104
+#: ../../source/mode_headless.rst:1108
 msgid ""
 "``removed: true`` signale ce qui n'existe plus. La route n'est servie "
 "qu'avec ``--direction``, ``--transcription`` ou ``--duel`` : sans eux, le"
@@ -2692,7 +2706,7 @@ msgstr ""
 "la vez; más allá, ``429``. El puesto de trabajo usa el mismo servicio "
 "pero no le conecta ningún bus: sus gestos no se anuncian."
 
-#: ../../source/mode_headless.rst:1112
+#: ../../source/mode_headless.rst:1116
 msgid ""
 "Les paramètres ``tournament``, ``rencontre``, ``transcription`` et "
 "``duel`` (identifiants séparés par des virgules, ou répétés) restreignent"
@@ -2706,7 +2720,7 @@ msgstr ""
 "un evento recibe los mensajes de su evento. Un parámetro desconocido o un"
 " identificador no válido devuelve ``400``."
 
-#: ../../source/mode_headless.rst:1121
+#: ../../source/mode_headless.rst:1125
 msgid ""
 "**Pas d'historique.** Le démon ne garde aucun message. Tout flux s'ouvre "
 "sur ``event: resync``, avec un ``id`` : le client a pu manquer des gestes"
@@ -2726,7 +2740,7 @@ msgstr ""
 "``resync``: nunca retrasa un gesto. El flujo anuncia un plazo de "
 "reconexión de 3 segundos."
 
-#: ../../source/mode_headless.rst:1130
+#: ../../source/mode_headless.rst:1134
 msgid ""
 "**À travers un proxy.** Un commentaire ``: ping`` part toutes les 25 "
 "secondes pour qu'un proxy ne coupe pas un flux silencieux ; ``X-Accel-"
@@ -2743,7 +2757,7 @@ msgstr ""
 "demonio cierra todos los flujos; una suscripción solicitada durante la "
 "parada recibe ``503``."
 
-#: ../../source/mode_headless.rst:1137
+#: ../../source/mode_headless.rst:1141
 msgid ""
 "**Plusieurs instances.** Sur SQLite, une seule instance tient la base : "
 "le bus en mémoire suffit. Sur PostgreSQL, dès que ``--direction`` ou "
@@ -2771,7 +2785,7 @@ msgstr ""
 "puede escuchar al arrancar se niega a arrancar. ``call`` anuncia sin "
 "escuchar, y atiende su petición aunque no pueda anunciar."
 
-#: ../../source/mode_headless.rst:1149
+#: ../../source/mode_headless.rst:1153
 msgid ""
 "Tout rôle autorisé à se connecter peut émettre sur ce canal, sous "
 "``--rls`` aussi. Une notification reçue n'est crue que si son tenant est "
@@ -2785,7 +2799,7 @@ msgstr ""
 "se ignora. En el peor de los casos, una notificación falsificada puede "
 "hacer que los suscriptores de un tenant vuelvan a leer sus datos."
 
-#: ../../source/mode_headless.rst:1154
+#: ../../source/mode_headless.rst:1158
 msgid ""
 "La notification part après l'écriture en base, comme le message local. "
 "Deux pertes restent sans ``resync`` : une instance tuée entre l'écriture "
@@ -2800,7 +2814,7 @@ msgstr ""
 " los flujos ya abiertos en las demás instancias solo la conocen cuando su"
 " cliente se reconecta."
 
-#: ../../source/mode_headless.rst:1159
+#: ../../source/mode_headless.rst:1163
 msgid ""
 "Une connexion d'écoute perdue est rétablie, avec une attente croissante "
 "de 250 ms à 30 s. Les gestes des autres instances passés pendant la "
@@ -2816,7 +2830,7 @@ msgstr ""
 "para PostgreSQL (8 000 bytes), o que una instancia no ha podido enviar, "
 "llega a las demás como ese mismo ``resync`` para el tenant afectado."
 
-#: ../../source/mode_headless.rst:1165
+#: ../../source/mode_headless.rst:1169
 msgid ""
 "Les ``id`` du flux sont propres à chaque instance. Un client qu'un "
 "répartiteur de charge envoie vers une autre instance n'en tire rien : le "
@@ -2826,11 +2840,11 @@ msgstr ""
 "balanceador de carga envía a otra instancia no obtiene nada de ellos: el "
 "``resync`` que abre todo flujo le hace volver a leer lo que muestra."
 
-#: ../../source/mode_headless.rst:1172
+#: ../../source/mode_headless.rst:1176
 msgid "Les bases de bearoff"
 msgstr "Las bases de bearoff"
 
-#: ../../source/mode_headless.rst:1174
+#: ../../source/mode_headless.rst:1178
 msgid ""
 "Le démon calcule ses deux tables par défaut au démarrage, en arrière-plan"
 " (TS-06-06 pour le verdict de videau, OS-06 pour l'EPC) : environ six "
@@ -2855,7 +2869,7 @@ msgstr ""
 "durante la vida del proceso: el servicio arranca, simplemente paga el "
 "cálculo en cada reinicio."
 
-#: ../../source/mode_headless.rst:1184
+#: ../../source/mode_headless.rst:1188
 msgid ""
 "Un domaine plus large ne se calcule pas au démarrage — TS-06-11 pèse 1,2 "
 "Go et prend des minutes, ce n'est pas quelque chose qu'un service décide "
@@ -2866,7 +2880,7 @@ msgstr ""
 "tarda minutos, y eso no es algo que un servicio decida solo. Corresponde "
 "al operador fabricarlo, con la CLI, en el volumen que el demonio leerá:"
 
-#: ../../source/mode_headless.rst:1198
+#: ../../source/mode_headless.rst:1202
 msgid ""
 "Le premier lancement laisse le démon trouver la table tout seul dans son "
 "répertoire de données ; le second la désigne par son chemin, où qu'elle "
@@ -2878,7 +2892,7 @@ msgstr ""
 "esté. ``--data-dir`` es una opción de los subcomandos ``bearoff``, nunca "
 "de ``serve``."
 
-#: ../../source/mode_headless.rst:1203
+#: ../../source/mode_headless.rst:1207
 msgid ""
 "``blunderdb bearoff list --data-dir /srv/data/blunderdb`` dit ce que le "
 "volume contient et ce que chaque domaine coûterait ; ``blunderdb bearoff "
@@ -2891,11 +2905,11 @@ msgstr ""
 "una sonda de arranque utilizable tal cual. Véase :ref:`cli` para el "
 "detalle."
 
-#: ../../source/mode_headless.rst:1211
+#: ../../source/mode_headless.rst:1215
 msgid "Les routes d'exploitation"
 msgstr "Las rutas de explotación"
 
-#: ../../source/mode_headless.rst:1213
+#: ../../source/mode_headless.rst:1217
 msgid ""
 "Deux appels ne s'arrêtent pas au tenant qui les passe, et vivent donc "
 "sous un préfixe à part, ``POST /ops/<famille>.<méthode>`` :"
@@ -2903,7 +2917,7 @@ msgstr ""
 "Dos llamadas no se detienen en el tenant que las hace, y viven por tanto "
 "bajo un prefijo propio, ``POST /ops/<familia>.<método>``:"
 
-#: ../../source/mode_headless.rst:1216
+#: ../../source/mode_headless.rst:1220
 msgid ""
 "``/ops/maintenance.vacuum`` (backend SQLite) réécrit **tout** le fichier,"
 " données de tous les tenants comprises, et tient un verrou d'écriture "
@@ -2913,7 +2927,7 @@ msgstr ""
 "archivo, incluidos los datos de todos los tenants, y mantiene un bloqueo "
 "de escritura mientras dura;"
 
-#: ../../source/mode_headless.rst:1219
+#: ../../source/mode_headless.rst:1223
 msgid ""
 "``/ops/tenant.purge`` (backend PostgreSQL) détruit les données d'un "
 "tenant, et le tenant détruit est celui que nomme l'en-tête que l'appelant"
@@ -2923,7 +2937,7 @@ msgstr ""
 "tenant, y el tenant destruido es el que nombra la cabecera que controla "
 "quien llama."
 
-#: ../../source/mode_headless.rst:1222
+#: ../../source/mode_headless.rst:1226
 msgid ""
 "Le démon n'authentifie personne (voir plus bas) : une route joignable par"
 " un tenant est une route que **tout** tenant peut appeler. Le préfixe "
@@ -2939,7 +2953,7 @@ msgstr ""
 " regla cabe en una línea del bloque ``server``; en Caddy, en dos líneas "
 "del sitio:"
 
-#: ../../source/mode_headless.rst:1238
+#: ../../source/mode_headless.rst:1242
 msgid ""
 "L'option ``--ops-addr <hôte:port>`` va plus loin : les deux routes "
 "quittent alors l'adresse ``--addr`` et ne sont plus servies que sur ce "
@@ -2953,7 +2967,7 @@ msgstr ""
 "administración. Sin la opción permanecen en el escuchador principal y "
 "bloquearlas es cosa del proxy."
 
-#: ../../source/mode_headless.rst:1243
+#: ../../source/mode_headless.rst:1247
 msgid ""
 "Ces routes exigent l'en-tête ``X-Tenant-ID`` comme toutes les autres — "
 "une purge nomme le tenant qu'elle détruit, elle en a besoin plus que "
@@ -2965,7 +2979,7 @@ msgstr ""
 " Solo las sondas (``/healthz``, ``/readyz``) y ``/metrics`` prescinden de"
 " ella."
 
-#: ../../source/mode_headless.rst:1247
+#: ../../source/mode_headless.rst:1251
 msgid ""
 "C'est pourquoi la règle de refus ci-dessus couvre aussi ``/metrics`` : "
 "n'exigeant aucun tenant, il est lisible par quiconque atteint le démon, "
@@ -2985,7 +2999,7 @@ msgstr ""
 "tiene ninguna noción de tenant y entrega un perfil del proceso entero. Se"
 " vincula a una interfaz de administración, nunca publicada por el proxy."
 
-#: ../../source/mode_headless.rst:1256
+#: ../../source/mode_headless.rst:1260
 msgid ""
 "Ce qui n'est **pas** passé sous ``/ops/`` : ``/v1/gammonnet.sweepStale``."
 " Le rattrapage est coûteux mais il est cadré au tenant appelant ; ce sont"
@@ -2997,7 +3011,7 @@ msgstr ""
 "limita es el límite de tasa y los indicadores de trabajo en curso, no una"
 " frontera de confianza."
 
-#: ../../source/mode_headless.rst:1261
+#: ../../source/mode_headless.rst:1265
 msgid ""
 "Le contrat complet — chaque méthode, sa requête et sa réponse — est "
 "généré depuis le code source et versionné : ``openapi.yaml`` à la racine "
@@ -3013,7 +3027,7 @@ msgstr ""
 " con ``go run ./cmd/openapi-gen``, y una prueba dedicada falla si alguno "
 "de los dos se queda atrás respecto a las rutas realmente registradas."
 
-#: ../../source/mode_headless.rst:1268
+#: ../../source/mode_headless.rst:1272
 msgid ""
 "Chaque requête ``/v1`` accepte un corps JSON (``Content-Type: "
 "application/json``, ou aucun en-tête — un corps d'un autre type est "
@@ -3033,7 +3047,7 @@ msgstr ""
 " 1000 filas por página (``400 invalid``) en lugar de aceptar un valor sin"
 " límite."
 
-#: ../../source/mode_headless.rst:1276
+#: ../../source/mode_headless.rst:1280
 msgid ""
 "Les familles listantes acceptent toutes ``limit`` et ``offset`` : "
 "``positions.list``, ``positions.listIds``, ``matches.list``, "
@@ -3058,7 +3072,7 @@ msgstr ""
 "cliente leyera una lista truncada creyéndola completa. Lo que aportan "
 "estos dos parámetros es la posibilidad de paginar, a quien lo quiera."
 
-#: ../../source/mode_headless.rst:1287
+#: ../../source/mode_headless.rst:1291
 #, no-python-brace-format
 msgid ""
 "Chaque connexion TCP est bornée en lecture/écriture par requête — un "
@@ -3098,7 +3112,7 @@ msgstr ""
 "importación se rechaza (``too many requests``) en lugar de dejar crecer "
 "sin límite la ocupación de ``$TMPDIR``."
 
-#: ../../source/mode_headless.rst:1304
+#: ../../source/mode_headless.rst:1308
 msgid ""
 "``/v1/imports.json`` relit un export JSON de blunderDB en comblant les "
 "vides : l'analyse qu'il porte ne s'écrit que sur une position qui n'en a "
@@ -3110,7 +3124,7 @@ msgstr ""
 "que aún no tiene ninguno, sin reemplazar nunca un análisis existente, y "
 "se conservan los rollouts de ambos lados."
 
-#: ../../source/mode_headless.rst:1309
+#: ../../source/mode_headless.rst:1313
 msgid ""
 "La famille ``search`` offre trois portes sur la même recherche. "
 "``search.find`` prend l'objet de filtres complet, champ par champ. "
@@ -3136,7 +3150,7 @@ msgstr ""
 "equivalentes la comparten, lo que hace comparable una búsqueda guardada) "
 "y sus diagnósticos."
 
-#: ../../source/mode_headless.rst:1321
+#: ../../source/mode_headless.rst:1325
 msgid ""
 "Une requête portant un jeton que rien ne reconnaît est refusée (``400 "
 "invalid``, le jeton nommé) plutôt qu'exécutée en réduisant la recherche "
@@ -3153,7 +3167,7 @@ msgstr ""
 "que el cuerpo siga siendo NDJSON de posiciones para todos los clientes "
 "existentes."
 
-#: ../../source/mode_headless.rst:1328
+#: ../../source/mode_headless.rst:1332
 #, no-python-brace-format
 msgid ""
 "``positions.listFields`` rend, pour une page d'identifiants, ce qu'une "
@@ -3176,7 +3190,7 @@ msgstr ""
 "filas cuando se le pide ``listFields``. El coste es un número fijo de "
 "consultas por página, sea cual sea su longitud."
 
-#: ../../source/mode_headless.rst:1338
+#: ../../source/mode_headless.rst:1342
 msgid ""
 "Deux méthodes de la famille ``positions`` décodent une position sans "
 "l'enregistrer : ``positions.fromXGID`` reconstruit une position à partir "
@@ -3188,7 +3202,7 @@ msgstr ""
 "una cadena XGID, y ``positions.fromXGP`` a partir de un archivo de "
 "posición única ``.xgp``."
 
-#: ../../source/mode_headless.rst:1343
+#: ../../source/mode_headless.rst:1347
 msgid ""
 "``POST /v1/exports.sqlite`` exporte tout le tenant courant — positions, "
 "collections, matchs, tournois (avec leur Direction et leur Rencontre), "
@@ -3317,7 +3331,7 @@ msgstr ""
 "cuerpo de ``exports.sqlite``, ``family`` la familia, ``offset`` y "
 "``limit`` la página (1000 identificadores como máximo)."
 
-#: ../../source/mode_headless.rst:1402
+#: ../../source/mode_headless.rst:1406
 msgid ""
 "``\"omitProvenance\": true`` (``--provenance=false`` en ligne de "
 "commande, pour l'export comme pour le transfert) retire ce qui nomme le "
@@ -3332,7 +3346,7 @@ msgstr ""
 "transcripción ni alias, y nombrar un match o un torneo se rechaza "
 "(``invalid``)."
 
-#: ../../source/mode_headless.rst:1408
+#: ../../source/mode_headless.rst:1412
 msgid ""
 "Sans provenance, une requête enregistrée ne part jamais telle qu'elle est"
 " écrite : elle part réécrite par l'analyseur de requêtes — seuls les "
@@ -3348,7 +3362,7 @@ msgstr ""
 "selecciona en el origen, el filtro guardado se queda, y el mazo de "
 "búsqueda conserva sus posiciones sin su consulta."
 
-#: ../../source/mode_headless.rst:1415
+#: ../../source/mode_headless.rst:1419
 msgid ""
 "Ne part pas la requête qui lit ce qui reste à la source : le match "
 "(``pl``, ``op``, ``tn``, ``au``, ``ma``, ``rd:``, ``ml``, ``md``, ``pr``,"
@@ -3370,7 +3384,7 @@ msgstr ""
 " segundo ``m\"…\"``), o un valor fuera de la forma esperada: una palabra "
 "en lugar de un número, un motor después de ``ad:``."
 
-#: ../../source/mode_headless.rst:1424
+#: ../../source/mode_headless.rst:1428
 msgid ""
 "Ne part pas davantage le classement sur une position enregistrée "
 "(``like<n>``) : il nomme une ligne de cette base, qui ne désigne rien à "
@@ -3391,7 +3405,7 @@ msgstr ""
 "identificador de la posición de la que procede), ``library`` y, con la "
 "procedencia, ``payload``."
 
-#: ../../source/mode_headless.rst:1434
+#: ../../source/mode_headless.rst:1438
 msgid ""
 "Le fichier ne porte ni le ``user`` ni la ``description`` du producteur. "
 "Les commentaires sont du texte libre : ils ne partent que demandés par "
@@ -3409,7 +3423,7 @@ msgstr ""
 "deba callar. ``export --type matches`` y ``--type mat`` rechazan "
 "``--provenance=false``: una partida es la procedencia."
 
-#: ../../source/mode_headless.rst:1442
+#: ../../source/mode_headless.rst:1446
 #, no-python-brace-format
 msgid ""
 "**Importer un dossier ou un corpus** se fait par ``imports.batch``, qui "
@@ -3426,7 +3440,7 @@ msgstr ""
 "\"files\": N}`` y la importación continúa en segundo plano el tiempo que "
 "haga falta. El lote llega de una de estas dos formas:"
 
-#: ../../source/mode_headless.rst:1448
+#: ../../source/mode_headless.rst:1452
 msgid ""
 "une **archive** ``.zip`` ou ``.tar`` envoyée en multipart (champ "
 "``file``) ; seuls les fichiers importables en sont extraits ; l'archive "
@@ -3438,7 +3452,7 @@ msgstr ""
 "comprimido está limitado por ``ImportMaxBodyBytes`` (512 MiB por "
 "defecto), y su contenido descomprimido al doble;"
 
-#: ../../source/mode_headless.rst:1452
+#: ../../source/mode_headless.rst:1456
 #, no-python-brace-format
 msgid ""
 "un **chemin local au démon**, ``{\"path\": \"corpus\", \"recursive\": "
@@ -3457,7 +3471,7 @@ msgstr ""
 "directorio es dejar que cualquier cliente lea en él archivos de partida. "
 "Es la vía para los corpus grandes, que no se envían por HTTP."
 
-#: ../../source/mode_headless.rst:1460
+#: ../../source/mode_headless.rst:1464
 msgid ""
 "Un match déjà en base n'est pas réécrit, mais ses analyses plus profondes"
 " que celles rangées les remplacent ; ``?skip_duplicates=true``, accepté "
@@ -3471,7 +3485,7 @@ msgstr ""
 "ignora sin tomar nada de él salvo las marcas, como ``--skip-duplicates`` "
 "en la línea de comandos."
 
-#: ../../source/mode_headless.rst:1465
+#: ../../source/mode_headless.rst:1469
 msgid ""
 "``Idempotency-Key`` est accepté : rejouer l'appel avec la même clé rend "
 "le même ``importId`` (en-tête ``Idempotency-Replayed: true``) sans "
@@ -3483,7 +3497,7 @@ msgstr ""
 "sin relanzar la importación. En un lote recibido como archivo comprimido,"
 " la clave designa el lote, no el contenido del archivo."
 
-#: ../../source/mode_headless.rst:1469
+#: ../../source/mode_headless.rst:1473
 msgid ""
 "Deux limites tiennent à PostgreSQL. L'archive d'un lot est comptée à la "
 "taille logique de ses entrées (trous des archives creuses compris) : une "
@@ -3517,7 +3531,7 @@ msgstr ""
 "53200): suba ``max_locks_per_transaction`` o importe archivos más "
 "pequeños."
 
-#: ../../source/mode_headless.rst:1483
+#: ../../source/mode_headless.rst:1487
 msgid ""
 "Chaque fichier refusé porte un ``code`` stable en plus de son texte, dans"
 " le statut comme dans le rapport (l'import d'un fichier le rend en "
@@ -3535,7 +3549,7 @@ msgstr ""
 "un archivo acepta ``?report=deferred``: su último evento omite entonces "
 "el informe, que ``imports.report`` devuelve a petición."
 
-#: ../../source/mode_headless.rst:1491
+#: ../../source/mode_headless.rst:1495
 #, no-python-brace-format
 msgid ""
 "``imports.batch.status`` (``{\"importId\": …}``) rend l'état "
@@ -3574,7 +3588,7 @@ msgstr ""
 "archivos ya registrados con la misma ruta, tamaño y fecha se omiten sin "
 "leerse; los de mismo contenido se leen pero no se analizan."
 
-#: ../../source/mode_headless.rst:1515
+#: ../../source/mode_headless.rst:1519
 msgid ""
 "**Copier une collection d'un tenant à l'autre** passe par le client (la "
 "lire sur place, sans copie, est l'affaire de ``across.collectionsList``, "
@@ -3613,7 +3627,7 @@ msgstr ""
 "cambia nada. La importación de una base en la aplicación de escritorio "
 "sigue las mismas reglas."
 
-#: ../../source/mode_headless.rst:1533
+#: ../../source/mode_headless.rst:1537
 msgid ""
 "``imports.db`` relit aussi les matchs avec leurs parties et leurs coups "
 "(un match que le receveur tient déjà, même empreinte, n'est pas recopié),"
@@ -3640,7 +3654,7 @@ msgstr ""
 "``livingCollectionsOnManual``, y ``unreadable`` cuando la base recibida "
 "es demasiado antigua para contener una familia."
 
-#: ../../source/mode_headless.rst:1544
+#: ../../source/mode_headless.rst:1548
 msgid ""
 "Le premier événement ``progress`` d'``imports.db`` arrive avant toute "
 "écriture et porte ``total_positions``, le nombre de positions que "
@@ -3686,7 +3700,7 @@ msgstr ""
 "importación rechazaría se rechaza allí (400), como ``import --type "
 "database --analyze`` en la línea de comandos."
 
-#: ../../source/mode_headless.rst:1576
+#: ../../source/mode_headless.rst:1580
 msgid ""
 "La famille ``training`` tient le journal de l'onglet Entraînement : "
 "``training.save`` ajoute une séance (``exercise``, ``seedSource``, "
@@ -3713,7 +3727,7 @@ msgstr ""
 "ausente si fue fuera de plazo). Las preguntas, en cambio, las sortea el "
 "cliente."
 
-#: ../../source/mode_headless.rst:1588
+#: ../../source/mode_headless.rst:1592
 #, no-python-brace-format
 msgid ""
 "``training.generateBearoff`` et ``training.generateEvaluation`` tirent "
@@ -3776,7 +3790,7 @@ msgstr ""
 "de análisis (que, agotada, rechaza la llamada con 429 o acorta una "
 "respuesta en curso, que devuelve entonces menos preguntas que ``count``)."
 
-#: ../../source/mode_headless.rst:1616
+#: ../../source/mode_headless.rst:1620
 #, no-python-brace-format
 msgid ""
 "La famille ``openingbook`` sert l'exercice Ouverture du panneau "
@@ -3842,7 +3856,7 @@ msgstr ""
 "``training.save`` como los demás ejercicios, con ``exercise`` igual a "
 "``opening``."
 
-#: ../../source/mode_headless.rst:1645
+#: ../../source/mode_headless.rst:1649
 msgid ""
 "``gammonnet.evaluate`` évalue une position nue (``position`` ou "
 "``xgid``), sans rien lire ni écrire dans le tenant : avec dés, les "
@@ -3864,7 +3878,7 @@ msgstr ""
 "``builtInMet`` es verdadero en ella cuando el marcador se valora con "
 "Kazaross-XG2 mientras la tabla actual del tenant es otra."
 
-#: ../../source/mode_headless.rst:1654
+#: ../../source/mode_headless.rst:1658
 msgid ""
 "``gammonnet.rolls`` donne les 21 jets d'une position nue (``position`` ou"
 " ``xgid``) dont le joueur au trait n'a pas lancé : pour chaque jet, le "
@@ -3885,7 +3899,7 @@ msgstr ""
 "tenant salvo la identidad de su tabla de equidades, no se escribe nada en"
 " él."
 
-#: ../../source/mode_headless.rst:1662
+#: ../../source/mode_headless.rst:1666
 msgid ""
 "Le démon ne précalcule pas en fond les réponses d'une carte des jets, "
 "comme le fait l'application de bureau : chaque carte est une requête, "
@@ -3908,7 +3922,7 @@ msgstr ""
 " después, y un mapa más profundo reanuda desde la última profundidad "
 "conocida."
 
-#: ../../source/mode_headless.rst:1671
+#: ../../source/mode_headless.rst:1675
 msgid ""
 "``gammonnet.scoreMap`` donne la meilleure décision d'une position nue "
 "(``position`` ou ``xgid``) à chaque score d'un match de ``matchLength`` "
@@ -3932,7 +3946,7 @@ msgstr ""
 "Crawford (``crawford`` vale ``true``); una casilla de cubo sigue siendo "
 "posterior a Crawford. ``ply`` va de 0 a 2 (2 por defecto)."
 
-#: ../../source/mode_headless.rst:1681
+#: ../../source/mode_headless.rst:1685
 msgid ""
 "``gammonnet.cubeMatrix`` donne ce verdict sans dés, à chaque score d'un "
 "match de ``matchLength`` points (7 par défaut) ; son ``ply`` vaut **0** "
@@ -3948,7 +3962,7 @@ msgstr ""
 "de la tabla exacta de retirada (véase :ref:`cubematrix "
 "<cli_cubematrix>`). Los tres mapas llevan también ``builtInMet``."
 
-#: ../../source/mode_headless.rst:1687
+#: ../../source/mode_headless.rst:1691
 msgid ""
 "La famille ``anki`` gagne six méthodes qui étendent le planificateur à "
 "répétition espacée (FSRS) : ``anki.reviewLog`` (journal de chaque "
@@ -3970,7 +3984,7 @@ msgstr ""
 "``anki.retention`` (la tasa de acierto medida sobre las revisiones de un "
 "mazo, leída frente al objetivo que fijó su propietario)."
 
-#: ../../source/mode_headless.rst:1697
+#: ../../source/mode_headless.rst:1701
 msgid ""
 "``anki.undoReview`` (``cardId``) annule la dernière révision d'une carte "
 ": la carte retrouve exactement son état d'avant cette note (échéance, "
@@ -3994,7 +4008,7 @@ msgstr ""
 "una carta de otro tenant da un ``404``. Como ``anki.reviewCard``, acepta "
 "un ``Idempotency-Key``: repetida, no anula una calificación de más."
 
-#: ../../source/mode_headless.rst:1709
+#: ../../source/mode_headless.rst:1713
 msgid ""
 "``anki.retention`` remplace ``anki.optimizeParams``, qui ajustait la "
 "cible vers le taux observé et pouvait l'écrire. La cible de rétention est"
@@ -4009,7 +4023,7 @@ msgstr ""
 "el mecanismo que los autores de FSRS descartan. El método solo mide, sin "
 "escribir jamás."
 
-#: ../../source/mode_headless.rst:1715
+#: ../../source/mode_headless.rst:1719
 msgid ""
 "La famille ``stats`` fournit ``stats.playerTable``, qui renvoie une ligne"
 " de statistiques par joueur (matchs, victoires/défaites, décisions "
@@ -4035,7 +4049,7 @@ msgstr ""
 "leerse cuando vale ``false``, pues una suerte desconocida no es una "
 "suerte nula."
 
-#: ../../source/mode_headless.rst:1726
+#: ../../source/mode_headless.rst:1730
 msgid ""
 "``stats.report`` rend dans le champ ``html`` le rapport HTML autonome du "
 "filtre transmis (``filter``), celui de l'interface graphique et de "
@@ -4047,7 +4061,7 @@ msgstr ""
 "``blunderdb stats report``; ``language`` elige su idioma (inglés por "
 "defecto)."
 
-#: ../../source/mode_headless.rst:1730
+#: ../../source/mode_headless.rst:1734
 msgid ""
 "Le filtre transmis aux méthodes ``stats`` accepte, à côté de "
 "``PlayerName``, un champ ``PlayerAliases`` : les autres orthographes sous"
@@ -4071,7 +4085,7 @@ msgstr ""
 "las bases que no se han recibido de otra persona — reescribe las partidas"
 " de todos."
 
-#: ../../source/mode_headless.rst:1740
+#: ../../source/mode_headless.rst:1744
 msgid ""
 "Deux méthodes complètent la parité avec l'interface graphique : "
 "``stats.tournamentBadges`` renvoie, pour chaque tournoi de la base, "
@@ -4097,7 +4111,7 @@ msgstr ""
 "nada; una pareja con los mismos dados lleva sus ``pairings``, los alias "
 "que pasar a ``players.alias.set`` para cada lectura de quién es quién."
 
-#: ../../source/mode_headless.rst:1751
+#: ../../source/mode_headless.rst:1755
 #, no-python-brace-format
 msgid ""
 "Les autres graphies d'un joueur ou d'un événement se gèrent par "
@@ -4136,7 +4150,7 @@ msgstr ""
 "importación posterior lo coloca como jugador 1. ``players.matchIds`` "
 "devuelve las partidas de un jugador bajo todas sus grafías."
 
-#: ../../source/mode_headless.rst:1768
+#: ../../source/mode_headless.rst:1772
 msgid ""
 "Le champ ``winner`` d'une partie, reçu par ``matches.createGame`` et "
 "renvoyé par ``matches.games``, a un seul codage : ``1`` pour le joueur 1,"
@@ -4151,7 +4165,7 @@ msgstr ""
 "(``0`` para el jugador 1, ``1`` para el jugador 2) registra el ganador "
 "opuesto."
 
-#: ../../source/mode_headless.rst:1774
+#: ../../source/mode_headless.rst:1778
 msgid ""
 "``analyses.repair`` recalcule les colonnes dénormalisées d'une analyse "
 "(dont ``cube_error``) à partir de son analyse complète, et renvoie le "
@@ -4176,7 +4190,7 @@ msgstr ""
 "No» por gnuBG, mal leídos antes de la versión 0.33.0 y que llevaban el "
 "error de un doble que nunca tuvo lugar."
 
-#: ../../source/mode_headless.rst:1785
+#: ../../source/mode_headless.rst:1789
 #, no-python-brace-format
 msgid ""
 "La famille ``met`` gère les tables d'équité de match du tenant : "
@@ -4214,7 +4228,7 @@ msgstr ""
 "tabla distinta de la actual — queda entonces excluido de las "
 "comparaciones."
 
-#: ../../source/mode_headless.rst:1801
+#: ../../source/mode_headless.rst:1805
 #, no-python-brace-format
 msgid ""
 "La :ref:`corbeille <corbeille>` a sa famille ``trash``. "
@@ -4247,7 +4261,7 @@ msgstr ""
 "``trash.empty`` borra las entradas más antiguas que ``olderThanDays`` "
 "días (``0`` lo vacía todo) y devuelve su número (``purged``)."
 
-#: ../../source/mode_headless.rst:1814
+#: ../../source/mode_headless.rst:1818
 msgid ""
 "La famille ``changeset`` synchronise deux bibliothèques par leur journal."
 " ``changeset.export`` (``cursor``, ``limit``) rend une page : "
@@ -4303,7 +4317,7 @@ msgstr ""
 "diario cuyo contenido no pudo leerse; una colección cuya consulta designa"
 " filas por su número (``id12``, ``ma3``) no se transporta."
 
-#: ../../source/mode_headless.rst:1837
+#: ../../source/mode_headless.rst:1841
 msgid ""
 "**Serveur de synchronisation.** L'onglet *Synchronisation* des paramètres"
 " (voir :ref:`synchronisation_distante`) tient la bibliothèque ouverte au "
@@ -4319,7 +4333,7 @@ msgstr ""
 "dirección que el usuario pega (su ``<base>`` puede llevar un prefijo, por"
 " ejemplo ``https://host/api``):"
 
-#: ../../source/mode_headless.rst:1843
+#: ../../source/mode_headless.rst:1847
 #, no-python-brace-format
 msgid ""
 "``POST <base>/v1/changeset.export`` avec ``{\"cursor\": {…}, \"limit\": "
@@ -4346,7 +4360,7 @@ msgstr ""
 "[{\"family\", \"uuid\", \"size\"}]``. Sin ello, una página de un solo "
 "registro se sirve sea cual sea su tamaño."
 
-#: ../../source/mode_headless.rst:1853
+#: ../../source/mode_headless.rst:1857
 #, no-python-brace-format
 msgid ""
 "``POST <base>/v1/changeset.import`` avec ``{\"records\": […]}`` (au plus "
@@ -4361,7 +4375,7 @@ msgstr ""
 "``added``, ``modified``, ``removed``, ``older``, ``conflicts``, "
 "``missing``, ``unsupported``). Un registro repetido no cambia nada."
 
-#: ../../source/mode_headless.rst:1858
+#: ../../source/mode_headless.rst:1862
 #, no-python-brace-format
 msgid ""
 "Chaque requête porte ``Authorization: Bearer <jeton>`` et ``Content-Type:"
@@ -4384,7 +4398,7 @@ msgstr ""
 "cursor caducado; cualquier otro fallo lleva el sobre ``{\"error\": "
 "{\"code\", \"message\"}}`` de las llamadas anteriores."
 
-#: ../../source/mode_headless.rst:1867
+#: ../../source/mode_headless.rst:1871
 msgid ""
 "L'application envoie d'abord, puis reçoit, une page à la fois. Elle garde"
 " deux curseurs par serveur et par bibliothèque : celui du journal local "
@@ -4403,7 +4417,7 @@ msgstr ""
 "recibidos vuelven en el envío siguiente, que el servidor absorbe del "
 "mismo modo."
 
-#: ../../source/mode_headless.rst:1875
+#: ../../source/mode_headless.rst:1879
 msgid ""
 "Sur ``413 payload_too_large`` ou une coupure en cours d'envoi, "
 "l'application divise la page par deux jusqu'à un enregistrement. Un "
@@ -4425,7 +4439,7 @@ msgstr ""
 "leer un cuerpo enviado lentamente: el plazo de lectura se renueva "
 "mientras el envío avanza."
 
-#: ../../source/mode_headless.rst:1884
+#: ../../source/mode_headless.rst:1888
 #, no-python-brace-format
 msgid ""
 "Trois marques s'ajoutent à une position : ``changeset.export`` les "
@@ -4453,7 +4467,7 @@ msgstr ""
 "origen ausente. ``positions.publicId`` y ``positions.setPublicId`` leen y"
 " asignan una etiqueta que blunderDB conserva sin interpretarla nunca."
 
-#: ../../source/mode_headless.rst:1895
+#: ../../source/mode_headless.rst:1899
 #, no-python-brace-format
 msgid ""
 "``positions.sourceMoverSide`` et ``positions.setSourceMoverSide`` "
@@ -4468,7 +4482,7 @@ msgstr ""
 "jugador al turno de una posición pegada: una propiedad de visualización, "
 "fuera de la huella, que ni la exportación ni el diario llevan consigo."
 
-#: ../../source/mode_headless.rst:1901
+#: ../../source/mode_headless.rst:1905
 msgid ""
 "``gammonnet.analyzeMissing`` déclenche le rattrapage des analyses du "
 "tenant courant : écrire une analyse pour chaque position qui n'en a "
@@ -4506,7 +4520,7 @@ msgstr ""
 " subcomando ``blunderdb analyze`` (véase :ref:`cli`) — tres formas, una "
 "sola lógica."
 
-#: ../../source/mode_headless.rst:1915
+#: ../../source/mode_headless.rst:1919
 msgid ""
 "``gammonnet.sweepStale`` est le pendant de ``analyzeMissing`` pour la "
 "réanalyse plutôt que le comblement : chaque position dont l'analyse est "
@@ -4544,7 +4558,7 @@ msgstr ""
 "``failed``: nunca se reintenta en vano en el siguiente pase, a diferencia"
 " de una posición que realmente falló."
 
-#: ../../source/mode_headless.rst:1932
+#: ../../source/mode_headless.rst:1936
 msgid ""
 "L'évènement final compte aussi, parmi les ``evaluated``, celles dont le "
 "score a été valorisé avec Kazaross-XG2 alors que la table courante du "
@@ -4564,7 +4578,7 @@ msgstr ""
 "casi decididos. ``recourse``, ``refusedBeaver`` y ``refusedTable`` "
 "permanecen en la respuesta y valen siempre 0."
 
-#: ../../source/mode_headless.rst:1940
+#: ../../source/mode_headless.rst:1944
 msgid ""
 "``noMove`` compte à part les jets sans coup légal, où il n'y a rien à "
 "analyser."
@@ -4572,7 +4586,7 @@ msgstr ""
 "``noMove`` cuenta aparte las tiradas sin jugada legal, en las que no hay "
 "nada que analizar."
 
-#: ../../source/mode_headless.rst:1942
+#: ../../source/mode_headless.rst:1946
 msgid ""
 "``gammonnet.analyzeMissing`` et ``gammonnet.sweepStale`` acceptent une "
 "portée, une seule à la fois : ``matches``, ``tournaments`` ou "
@@ -4606,7 +4620,7 @@ msgstr ""
 "cuesta al menos el umbral *Error* del tenant. ``failedReason`` da la "
 "razón del último fallo."
 
-#: ../../source/mode_headless.rst:1956
+#: ../../source/mode_headless.rst:1960
 msgid ""
 "Les routes ``gammonnet.*`` gardent leur nom et sont jouées par Grebe, le "
 "seul moteur. Elles acceptent ``engine`` (``Grebe``) ; un autre moteur "
@@ -4635,7 +4649,7 @@ msgstr ""
 "anteriores quedan tal cual. ``evaluate`` responde 400 a una posición que "
 "Grebe rechaza (un partido casi decidido, un marcador a más de 64 puntos)."
 
-#: ../../source/mode_headless.rst:1967
+#: ../../source/mode_headless.rst:1971
 msgid ""
 "``gammonnet.compare`` compare Grebe aux analyses importées du tenant, "
 "sans rien écrire, comme ``blunderdb analyze --compare`` (voir "
@@ -4659,7 +4673,7 @@ msgstr ""
 "``gathered`` es el número de posiciones reunidas, y ``quotaExceeded`` es "
 "verdadero cuando la cuota se agotó antes de la última."
 
-#: ../../source/mode_headless.rst:1976
+#: ../../source/mode_headless.rst:1980
 #, no-python-format
 msgid ""
 "``rollout.position`` joue une position de la bibliothèque "
@@ -4696,11 +4710,11 @@ msgstr ""
 "ejecuta un lote a la vez, rollout o análisis. ``rollout.list`` lee los "
 "rollouts registrados de una posición."
 
-#: ../../source/mode_headless.rst:1993
+#: ../../source/mode_headless.rst:1997
 msgid "Corrélation et métriques métier"
 msgstr "Correlación y métricas de negocio"
 
-#: ../../source/mode_headless.rst:1995
+#: ../../source/mode_headless.rst:1999
 msgid ""
 "Chaque requête reçoit un identifiant de corrélation : celui que le client"
 " (ou un reverse-proxy) envoie dans l'en-tête ``X-Request-Id``, sinon un "
@@ -4724,7 +4738,7 @@ msgstr ""
 "correlacionar estos registros con una cadena de trazas que se ejecute "
 "aguas arriba, nada más."
 
-#: ../../source/mode_headless.rst:2006
+#: ../../source/mode_headless.rst:2010
 msgid ""
 "Au-delà du volume de requêtes et de leur latence, ``/metrics`` publie des"
 " jauges sur le travail en vol, invisible autrement à un import ou un lot "
@@ -4736,7 +4750,7 @@ msgstr ""
 "importación o un lote de análisis bloqueados (una sola petición muy "
 "larga, no muchas peticiones):"
 
-#: ../../source/mode_headless.rst:2010
+#: ../../source/mode_headless.rst:2014
 msgid ""
 "``blunderdb_imports_inflight`` — imports en cours, tous tenants confondus"
 " ;"
@@ -4744,7 +4758,7 @@ msgstr ""
 "``blunderdb_imports_inflight`` — importaciones en curso, en todos los "
 "tenants;"
 
-#: ../../source/mode_headless.rst:2011
+#: ../../source/mode_headless.rst:2015
 msgid ""
 "``blunderdb_import_spool_bytes`` — octets actuellement réservés sur le "
 "quota de spool d'import (voir ``--rate-limit-*`` plus haut pour le "
@@ -4754,7 +4768,7 @@ msgstr ""
 "cuota de spool de importación (véase ``--rate-limit-*`` más arriba para "
 "el equivalente en peticiones por segundo);"
 
-#: ../../source/mode_headless.rst:2014
+#: ../../source/mode_headless.rst:2018
 msgid ""
 "``blunderdb_gammonnet_sweep_inflight`` — rattrapages d'analyses en cours,"
 " tous tenants confondus ;"
@@ -4762,7 +4776,7 @@ msgstr ""
 "``blunderdb_gammonnet_sweep_inflight`` — barridos de recuperación de "
 "análisis en curso, en todos los tenants;"
 
-#: ../../source/mode_headless.rst:2016
+#: ../../source/mode_headless.rst:2020
 msgid ""
 "``blunderdb_database_size_bytes`` — taille du fichier SQLite principal, "
 "ou ``pg_database_size`` sous PostgreSQL (base entière, pas par tenant, "
@@ -4774,7 +4788,7 @@ msgstr ""
 "igual que los indicadores del grupo de conexiones más abajo); ausente "
 "mientras no se haya publicado ninguna medición."
 
-#: ../../source/mode_headless.rst:2021
+#: ../../source/mode_headless.rst:2025
 msgid ""
 "Un profil mémoire ou CPU du processus est accessible en démarrant avec "
 "``--pprof-addr <hôte:port>`` (``net/http/pprof``) : désactivé par défaut,"
@@ -4786,11 +4800,11 @@ msgstr ""
 "defecto y deliberadamente en una dirección distinta de ``--addr``, ya que"
 " estos puntos de acceso no tienen noción de tenant."
 
-#: ../../source/mode_headless.rst:2029
+#: ../../source/mode_headless.rst:2033
 msgid "Compression des flux"
 msgstr "Compresión de los flujos"
 
-#: ../../source/mode_headless.rst:2031
+#: ../../source/mode_headless.rst:2035
 #, no-python-format
 msgid ""
 "Les listes NDJSON répètent les mêmes noms de champs à chaque ligne. Le "
@@ -4805,7 +4819,7 @@ msgstr ""
 "Medido en una lista de partidas: **13,5 %** del tamaño original con mil "
 "líneas, 14,6 % con cien."
 
-#: ../../source/mode_headless.rst:2036
+#: ../../source/mode_headless.rst:2040
 msgid ""
 "La compression ne change rien au caractère incrémental du flux — chaque "
 "enregistrement est poussé au client comme avant, il est seulement "
@@ -4821,11 +4835,11 @@ msgstr ""
 " a comprimirlo solo lo agrandaría. ``Accept-Encoding: gzip;q=0`` la "
 "rechaza explícitamente."
 
-#: ../../source/mode_headless.rst:2043
+#: ../../source/mode_headless.rst:2047
 msgid "Un seul tenant sur SQLite"
 msgstr "Un solo tenant en SQLite"
 
-#: ../../source/mode_headless.rst:2045
+#: ../../source/mode_headless.rst:2049
 msgid ""
 "Le backend SQLite n'a **pas** de colonne de tenant : toutes les données y"
 " sont dans les mêmes tables, sans cloison. Le démon refuse donc, sur ce "
@@ -4841,11 +4855,11 @@ msgstr ""
 "afirma lo contrario. Un despliegue que realmente tenga varios tenants "
 "necesita el backend PostgreSQL."
 
-#: ../../source/mode_headless.rst:2054
+#: ../../source/mode_headless.rst:2058
 msgid "Lire plusieurs tenants"
 msgstr "Leer varios tenants"
 
-#: ../../source/mode_headless.rst:2056
+#: ../../source/mode_headless.rst:2060
 msgid ""
 "Un coach qui lit les matchs de ses élèves, un club qui partage une "
 "bibliothèque : la relation entre ces comptes vit chez l'hôte qui les "
@@ -4865,7 +4879,7 @@ msgstr ""
 "(`ADR-0063 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0063"
 "-une-lecture-peut-porter-sur-les-tenants-que-le-proxy-liste.md>`__)."
 
-#: ../../source/mode_headless.rst:2064
+#: ../../source/mode_headless.rst:2068
 msgid ""
 "La fonction est **désactivée par défaut**, et désactivée veut dire "
 "refusée : tant que le démon n'est pas lancé avec ``--read-tenants`` (ou "
@@ -4883,7 +4897,7 @@ msgstr ""
 " el proxy esté configurado para eliminar cualquier valor enviado por el "
 "cliente y para fijar él mismo la lista."
 
-#: ../../source/mode_headless.rst:2072
+#: ../../source/mode_headless.rst:2076
 msgid ""
 "Seules les lectures ``/v1/across.*`` regardent cet en-tête. Sur toute la "
 "liste : ``across.searchFind``, ``across.matchesList``, "
@@ -4917,7 +4931,7 @@ msgstr ""
 "error en un tenant tardío llega como última línea, tras los resultados de"
 " los tenants ya leídos: entonces falla todo el flujo."
 
-#: ../../source/mode_headless.rst:2093
+#: ../../source/mode_headless.rst:2097
 msgid ""
 "Toute écriture reste dans ``X-Tenant-ID`` : aucune route hors "
 "``across.*`` ne lit ``X-Read-Tenants``, et la seule de cette famille qui "
@@ -4940,7 +4954,7 @@ msgstr ""
 "ahí. Estas rutas son propias del servidor: la aplicación de escritorio y "
 "``call`` solo tienen un tenant."
 
-#: ../../source/mode_headless.rst:2103
+#: ../../source/mode_headless.rst:2107
 msgid ""
 "Une requête ``across.*`` coûte jusqu'à 64 lectures au stockage, mais la "
 "limite de débit (``--rate-limit-rps``) ne la compte qu'une fois, pour ``X"
@@ -4958,7 +4972,7 @@ msgstr ""
 "``read_tenants``). La cabecera no figura entre las cabeceras CORS "
 "permitidas: solo la escribe el proxy, nunca un navegador."
 
-#: ../../source/mode_headless.rst:2110
+#: ../../source/mode_headless.rst:2114
 msgid ""
 "Cinq lectures servent le club et le coach, sur la même liste (`ADR-0065 "
 "<https://github.com/kevung/blunderDB/blob/main/docs/adr/0065-club-et-"
@@ -4969,7 +4983,7 @@ msgstr ""
 "-club-et-coach-lisent-a-travers-les-tenants-et-n-ecrivent-que-chez-"
 "soi.md>`__):"
 
-#: ../../source/mode_headless.rst:2113
+#: ../../source/mode_headless.rst:2117
 #, no-python-brace-format
 msgid ""
 "**commentaires du coach** : le coach range chez lui la position d'un "
@@ -4988,7 +5002,7 @@ msgstr ""
 "tenant leído ha escrito sobre esos tableros, cada uno con su tenant, el "
 "id de la posición en él y su origen;"
 
-#: ../../source/mode_headless.rst:2119
+#: ../../source/mode_headless.rst:2123
 #, no-python-brace-format
 msgid ""
 "**ailleurs** : ``across.positionElsewhere`` (``{\"zobrist\": H}`` ou "
@@ -5017,7 +5031,7 @@ msgstr ""
 "bajo la clave con la que una copia lo fusionaría (huella del partido, si "
 "no el nombre), con su id y lo que contiene;"
 
-#: ../../source/mode_headless.rst:2132
+#: ../../source/mode_headless.rst:2136
 msgid ""
 "**bibliothèque partagée** : ``across.collectionsList`` liste les "
 "collections des tenants lus, ``across.collectionPositions`` (``tenant``, "
@@ -5033,7 +5047,7 @@ msgstr ""
 "colección por archivo (exportar y luego importar) da, en cambio, una "
 "copia al receptor;"
 
-#: ../../source/mode_headless.rst:2137
+#: ../../source/mode_headless.rst:2141
 msgid ""
 "**classement de club** : ``across.clubRanking`` fusionne les tables de "
 "joueurs des tenants lus en un seul classement, meilleur PR d'abord, sur "
@@ -5062,11 +5076,11 @@ msgstr ""
 "de la clasificación completa. No es la clasificación de temporada de los "
 "torneos dirigidos."
 
-#: ../../source/mode_headless.rst:2152
+#: ../../source/mode_headless.rst:2156
 msgid "Tirer une copie d'un tenant lu"
 msgstr "Extraer una copia de un tenant de lectura"
 
-#: ../../source/mode_headless.rst:2154
+#: ../../source/mode_headless.rst:2158
 msgid ""
 "``across.transferPull`` copie une partie d'un tenant de la liste ``X"
 "-Read-Tenants`` dans ``X-Tenant-ID`` : c'est la commande ``transfer`` de "
@@ -5114,7 +5128,7 @@ msgstr ""
 "que no encuentra nada, se rechaza (``400``). Para copiar la colección 3 y"
 " sus posiciones, no hace falta nada más:"
 
-#: ../../source/mode_headless.rst:2182
+#: ../../source/mode_headless.rst:2186
 msgid ""
 "Le transfert est toujours **tiré** par le tenant qui reçoit, jamais "
 "poussé chez un autre : on lit à travers les tenants et on n'écrit que "
@@ -5140,15 +5154,15 @@ msgstr ""
 "(``--quota-imports``, ``--quota-positions``, ``--quota-bytes``) y se "
 "interrumpe al detenerse el demonio."
 
-#: ../../source/mode_headless.rst:2194
+#: ../../source/mode_headless.rst:2198
 msgid "Sauvegarde et restauration"
 msgstr "Copia de seguridad y restauración"
 
-#: ../../source/mode_headless.rst:2196
+#: ../../source/mode_headless.rst:2200
 msgid "Quatre gestes, selon ce qu'on veut récupérer."
 msgstr "Cuatro gestos, según lo que se quiera recuperar."
 
-#: ../../source/mode_headless.rst:2198
+#: ../../source/mode_headless.rst:2202
 msgid ""
 "**Tout, sous PostgreSQL** — ``pg_dump`` est l'outil, et blunderDB n'a "
 "rien à ajouter :"
@@ -5156,7 +5170,7 @@ msgstr ""
 "**Todo, bajo PostgreSQL** — ``pg_dump`` es la herramienta, y blunderDB no"
 " tiene nada que añadir:"
 
-#: ../../source/mode_headless.rst:2206
+#: ../../source/mode_headless.rst:2210
 msgid ""
 "**Tout, sous SQLite en conteneur** — le fichier est ouvert en mode WAL "
 "(le démon encode ``journal_mode(WAL)`` dans sa chaîne de connexion, pour "
@@ -5172,7 +5186,7 @@ msgstr ""
 "``-wal``. Copiar solo el ``.db`` de un demonio en marcha da por tanto un "
 "archivo incompleto, sin que nada lo señale. Dos formas seguras:"
 
-#: ../../source/mode_headless.rst:2213
+#: ../../source/mode_headless.rst:2217
 msgid ""
 "**arrêter le démon, puis copier le volume entier** — à l'arrêt les trois "
 "fichiers sont cohérents, et c'est le volume, pas le ``.db`` seul, qui est"
@@ -5182,7 +5196,7 @@ msgstr ""
 "los tres archivos son coherentes, y es el volumen, no solo el ``.db``, la"
 " unidad que hay que copiar;"
 
-#: ../../source/mode_headless.rst:2216
+#: ../../source/mode_headless.rst:2220
 msgid ""
 "**ne pas copier le fichier du tout** : ``/v1/exports.sqlite`` (ci-"
 "dessous) écrit un ``.db`` complet pendant que le démon tourne, et c'est "
@@ -5192,7 +5206,7 @@ msgstr ""
 "escribe un ``.db`` completo mientras el demonio sigue funcionando, y es "
 "el único gesto que no exige ninguna interrupción."
 
-#: ../../source/mode_headless.rst:2220
+#: ../../source/mode_headless.rst:2224
 msgid ""
 "``/ops/maintenance.vacuum`` replie bien le WAL dans le fichier principal "
 "avant de le réécrire, mais il ne gèle pas la base : l'écriture qui suit "
@@ -5204,7 +5218,7 @@ msgstr ""
 "vuelve a caer en el WAL. Es un comando de compactación, no un método de "
 "copia de seguridad."
 
-#: ../../source/mode_headless.rst:2224
+#: ../../source/mode_headless.rst:2228
 msgid ""
 "**Un tenant seul** — ``/v1/exports.sqlite`` écrit la base d'un tenant "
 "dans un fichier ``.db`` ordinaire, celui que l'application de bureau "
@@ -5213,7 +5227,7 @@ msgstr ""
 "**Un tenant solo** — ``/v1/exports.sqlite`` escribe la base de un tenant "
 "en un archivo ``.db`` corriente, el que abre la aplicación de escritorio:"
 
-#: ../../source/mode_headless.rst:2232
+#: ../../source/mode_headless.rst:2236
 msgid ""
 "Cette commande s'exécute **sur la machine du démon** : elle vise "
 "l'écouteur local, court-circuite le proxy, et pose donc elle-même l'en-"
@@ -5227,7 +5241,7 @@ msgstr ""
 "es el de la cuenta autenticada — la cabecera no hay que darla, el proxy "
 "borra la del cliente antes de inyectar la suya:"
 
-#: ../../source/mode_headless.rst:2243
+#: ../../source/mode_headless.rst:2247
 msgid ""
 "**Remettre ce fichier en place** — ``migrate`` le recopie sous le tenant "
 "voulu :"
@@ -5235,7 +5249,7 @@ msgstr ""
 "**Devolver ese archivo a su sitio** — ``migrate`` lo copia bajo el tenant"
 " indicado:"
 
-#: ../../source/mode_headless.rst:2249
+#: ../../source/mode_headless.rst:2253
 msgid ""
 "``migrate`` refuse d'écrire dans un tenant qui contient déjà quelque "
 "chose, et dit quoi (« 128 positions, 3 matchs ») ; ``--on-conflict skip``"
@@ -5246,7 +5260,7 @@ msgstr ""
 " qué («128 posiciones, 3 partidas»); ``--on-conflict skip`` sigue "
 "adelante y deja que la deduplicación Zobrist fusione las posiciones."
 
-#: ../../source/mode_headless.rst:2253
+#: ../../source/mode_headless.rst:2257
 msgid ""
 "``migrate`` copie aussi les leçons, avec leurs étapes dans l'ordre ; une "
 "étape renvoie vers les collections et les positions déplacées."
@@ -5254,7 +5268,7 @@ msgstr ""
 "``migrate`` copia también las lecciones, con sus pasos en orden; un paso "
 "remite a las colecciones y posiciones trasladadas."
 
-#: ../../source/mode_headless.rst:2256
+#: ../../source/mode_headless.rst:2260
 msgid ""
 "Ce que ``migrate`` **ne copie pas**, et qu'il annonce en fin de course "
 "avec le compte exact : les paquets Anki et leurs cartes, la bibliothèque "
@@ -5268,7 +5282,7 @@ msgstr ""
 "aplicación de escritorio; las posiciones a las que remiten sí se han "
 "movido."
 
-#: ../../source/mode_headless.rst:2262
+#: ../../source/mode_headless.rst:2266
 msgid ""
 "Les **seuils d'erreur et de blunder**, eux, sont copiés : ce ne sont pas "
 "des données d'usage mais l'habitude de lecture dont dépendent les "
@@ -5280,7 +5294,7 @@ msgstr ""
 "un tenant que contara de otro modo que el archivo del que procede "
 "convertiría la migración en un cambio de sentido mudo."
 
-#: ../../source/mode_headless.rst:2267
+#: ../../source/mode_headless.rst:2271
 msgid ""
 "Le tenant règle les siens par ``POST /v1/librarySettings.load`` et "
 "``/v1/librarySettings.save``. Contrairement à ``metadata``, qui est une "
@@ -5294,11 +5308,11 @@ msgstr ""
 "lleva un ``tenant_id`` y vive bajo Row-Level Security: un tenant que "
 "escribe sus umbrales no alcanza más que sus propias filas."
 
-#: ../../source/mode_headless.rst:2276
+#: ../../source/mode_headless.rst:2280
 msgid "Le poste de travail et le serveur"
 msgstr "El puesto de trabajo y el servidor"
 
-#: ../../source/mode_headless.rst:2278
+#: ../../source/mode_headless.rst:2282
 msgid ""
 "L'application de bureau ouvre des **fichiers** ``.db``, pas des URL : "
 "elle ne se connecte à aucun démon ``serve``, et il n'existe nulle part de"
@@ -5310,7 +5324,7 @@ msgstr ""
 " donde escribir una dirección. El servidor y el puesto de trabajo "
 "intercambian archivos, en dos gestos simétricos:"
 
-#: ../../source/mode_headless.rst:2283
+#: ../../source/mode_headless.rst:2287
 msgid ""
 "**du serveur vers le poste** — ``POST /v1/exports.sqlite`` écrit tout le "
 "tenant courant dans un ``.db`` que l'application de bureau ouvre tel quel"
@@ -5320,7 +5334,7 @@ msgstr ""
 "tenant actual en un ``.db`` que la aplicación de escritorio abre tal cual"
 " (véase :ref:`headless_sauvegarde`);"
 
-#: ../../source/mode_headless.rst:2286
+#: ../../source/mode_headless.rst:2290
 msgid ""
 "**du poste vers le serveur** — ``blunderdb migrate`` recopie un ``.db`` "
 "sous le tenant voulu (voir :ref:`headless_migrate`)."
@@ -5328,7 +5342,7 @@ msgstr ""
 "**del puesto al servidor** — ``blunderdb migrate`` copia un ``.db`` bajo "
 "el tenant deseado (véase :ref:`headless_migrate`)."
 
-#: ../../source/mode_headless.rst:2289
+#: ../../source/mode_headless.rst:2293
 msgid ""
 "Rien de ce qu'un tenant stocke n'est visible à un autre, sauf par les "
 "lectures ``across.*``, et seulement sur les tenants que le proxy liste "
@@ -5344,7 +5358,7 @@ msgstr ""
 "tenant que el proxy le ha asignado. Un entrenador que quiera ver los "
 "partidos de sus alumnos tiene por tanto tres caminos, todos explícitos:"
 
-#: ../../source/mode_headless.rst:2296
+#: ../../source/mode_headless.rst:2300
 msgid ""
 "lire leurs matchs par ``across.*``, le proxy listant les tenants des "
 "élèves ;"
@@ -5352,7 +5366,7 @@ msgstr ""
 "leer sus partidos mediante ``across.*``, con el proxy listando los "
 "tenants de los alumnos;"
 
-#: ../../source/mode_headless.rst:2297
+#: ../../source/mode_headless.rst:2301
 msgid ""
 "lui ouvrir dans le proxy un compte supplémentaire, associé au tenant de "
 "l'élève : c'est la table de correspondance du proxy, jamais le démon, qui"
@@ -5362,7 +5376,7 @@ msgstr ""
 "alumno: es la tabla de correspondencia del proxy, nunca el demonio, la "
 "que decide el tenant que ve una sesión;"
 
-#: ../../source/mode_headless.rst:2300
+#: ../../source/mode_headless.rst:2304
 msgid ""
 "lui demander un export — le ``.db`` produit par ``exports.sqlite`` ou par"
 " la fenêtre d'export de l'application de bureau — et l'ouvrir sur son "
@@ -5372,11 +5386,11 @@ msgstr ""
 "por la ventana de exportación de la aplicación de escritorio — y abrirlo "
 "en su propio puesto."
 
-#: ../../source/mode_headless.rst:2305
+#: ../../source/mode_headless.rst:2309
 msgid "Déploiement avec Docker"
 msgstr "Despliegue con Docker"
 
-#: ../../source/mode_headless.rst:2307
+#: ../../source/mode_headless.rst:2311
 msgid ""
 "Le dépôt fournit un ``Dockerfile.serve`` qui construit une image "
 "conteneur minimale du démon : seul le binaire ``serve`` est compilé (Go "
@@ -5388,7 +5402,7 @@ msgstr ""
 "``serve`` (Go puro, sin interfaz gráfica y sin CGO, por lo que está "
 "enlazado estáticamente), que luego se coloca en una imagen *distroless*."
 
-#: ../../source/mode_headless.rst:2322
+#: ../../source/mode_headless.rst:2326
 msgid ""
 "La construction se lance depuis la racine du dépôt, et le backend par "
 "défaut de l'image est ``postgres``."
@@ -5396,7 +5410,7 @@ msgstr ""
 "La construcción se lanza desde la raíz del repositorio, y el backend por "
 "defecto de la imagen es ``postgres``."
 
-#: ../../source/mode_headless.rst:2325
+#: ../../source/mode_headless.rst:2329
 msgid ""
 "L'image écoute sur le port 8080 et se configure par variables "
 "d'environnement (``BLUNDERDB_BACKEND``, ``BLUNDERDB_DSN``, "
@@ -5416,11 +5430,11 @@ msgstr ""
 "orquestador pueden esperar a que el demonio esté disponible antes de "
 "arrancar lo que depende de él."
 
-#: ../../source/mode_headless.rst:2337
+#: ../../source/mode_headless.rst:2341
 msgid "Image publiée"
 msgstr "Imagen publicada"
 
-#: ../../source/mode_headless.rst:2339
+#: ../../source/mode_headless.rst:2343
 msgid ""
 "Il n'est pas nécessaire de construire l'image soi-même : chaque version "
 "publiée de blunderDB pousse la sienne sur le registre GitHub (GHCR), sous"
@@ -5444,7 +5458,7 @@ msgstr ""
 "para ``linux/amd64`` y ``linux/arm64``; Docker elige la arquitectura del "
 "host."
 
-#: ../../source/mode_headless.rst:2365
+#: ../../source/mode_headless.rst:2369
 msgid ""
 "``/data`` est le point de montage que l'image prépare, avec les droits de"
 " son utilisateur non privilégié, et son ``XDG_DATA_HOME`` : le volume "
@@ -5466,7 +5480,7 @@ msgstr ""
 " be unavailable*), en cuyo caso sirve normalmente, con el único régimen "
 "estimado sobre las posiciones de salida."
 
-#: ../../source/mode_headless.rst:2374
+#: ../../source/mode_headless.rst:2378
 msgid ""
 "L'image porte les étiquettes OCI usuelles "
 "(``org.opencontainers.image.source``, ``.version``, ``.revision``, "
@@ -5483,7 +5497,7 @@ msgstr ""
 "construirla localmente o descargar la imagen publicada da el mismo "
 "binario."
 
-#: ../../source/mode_headless.rst:2382
+#: ../../source/mode_headless.rst:2386
 msgid ""
 "Comme le démon lui-même, le conteneur n'effectue **aucune "
 "authentification** (`ADR-0005 "
@@ -5507,11 +5521,11 @@ msgstr ""
 "``--addr`` se enlaza igualmente a ``127.0.0.1``: el proxy está en la "
 "misma máquina."
 
-#: ../../source/mode_headless.rst:2394
+#: ../../source/mode_headless.rst:2398
 msgid "Déploiement derrière un proxy authentifiant"
 msgstr "Despliegue detrás de un proxy autenticador"
 
-#: ../../source/mode_headless.rst:2396
+#: ../../source/mode_headless.rst:2400
 msgid ""
 "L'`ADR-0005 <https://github.com/kevung/blunderDB/blob/main/docs/adr/0005"
 "-serve-daemon-delegates-authentication.md>`__ fait du reverse-proxy "
@@ -5549,7 +5563,7 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/deploy/.env.example>`__ en"
 " un mismo directorio."
 
-#: ../../source/mode_headless.rst:2412
+#: ../../source/mode_headless.rst:2416
 msgid ""
 "Le fichier Compose met Caddy — authentification HTTP Basic de "
 "démonstration — devant ``blunderdb-serve`` et PostgreSQL, Row-Level "
@@ -5565,11 +5579,11 @@ msgstr ""
 "el host ni hacia Internet, sean cuales sean los ``ports:`` que una "
 "modificación posterior les añadiera."
 
-#: ../../source/mode_headless.rst:2418
+#: ../../source/mode_headless.rst:2422
 msgid "deploy/docker-compose.yml"
 msgstr "deploy/docker-compose.yml"
 
-#: ../../source/mode_headless.rst:2422
+#: ../../source/mode_headless.rst:2426
 msgid ""
 "Le ``Caddyfile`` authentifie, associe le compte authentifié à l'entier du"
 " tenant (``map``), puis l'injecte dans ``X-Tenant-ID`` **après** avoir "
@@ -5585,7 +5599,7 @@ msgstr ""
 "que una cabecera enviada por el cliente no puede alcanzar al demonio "
 "cualesquiera que sean las modificaciones posteriores del archivo."
 
-#: ../../source/mode_headless.rst:2428
+#: ../../source/mode_headless.rst:2432
 msgid ""
 "Il en va de même pour ``X-Read-Tenants`` (:ref:`headless_tenants_lus`) : "
 "le proxy retire celui du client, et ne le pose que s'il connaît la "
@@ -5597,11 +5611,11 @@ msgstr ""
 " las cuentas; los ejemplos del repositorio no conocen ninguna y siempre "
 "la eliminan."
 
-#: ../../source/mode_headless.rst:2433
+#: ../../source/mode_headless.rst:2437
 msgid "deploy/Caddyfile"
 msgstr "deploy/Caddyfile"
 
-#: ../../source/mode_headless.rst:2437
+#: ../../source/mode_headless.rst:2441
 msgid ""
 "Deux autres fichiers complètent le répertoire : `deploy/nginx-tenant-"
 "proxy.conf <https://github.com/kevung/blunderDB/blob/main/deploy/nginx-"
@@ -5621,7 +5635,7 @@ msgstr ""
 "<https://github.com/kevung/blunderDB/blob/main/deploy/README.md>`__ "
 "expone el modelo de amenaza y lo que nunca hay que hacer."
 
-#: ../../source/mode_headless.rst:2445
+#: ../../source/mode_headless.rst:2449
 msgid ""
 "L'authentification HTTP Basic du ``Caddyfile`` est une démonstration, pas"
 " une recommandation de production : elle se remplace par ``forward_auth``"
@@ -5637,7 +5651,7 @@ msgstr ""
 "contraseñas y las dos cuentas de la tabla de correspondencia también hay "
 "que sustituirlas."
 
-#: ../../source/mode_headless.rst:2451
+#: ../../source/mode_headless.rst:2455
 msgid ""
 "`deploy/Caddyfile.oidc "
 "<https://github.com/kevung/blunderDB/blob/main/deploy/Caddyfile.oidc>`__ "
@@ -5659,11 +5673,11 @@ msgstr ""
 "-Tenant-ID \"\"`` precede a la inyección. El servicio oauth2-proxy que se"
 " debe añadir al archivo Compose figura al principio del archivo."
 
-#: ../../source/mode_headless.rst:2461
+#: ../../source/mode_headless.rst:2465
 msgid "Quotas par tenant"
 msgstr "Cuotas por tenant"
 
-#: ../../source/mode_headless.rst:2463
+#: ../../source/mode_headless.rst:2467
 msgid ""
 "Une instance partagée borne ce que chaque tenant lui prend avec "
 "``--quota-positions``, ``--quota-bytes``, ``--quota-analysis-seconds`` et"
@@ -5734,7 +5748,7 @@ msgstr ""
 "límites y su uso: posiciones almacenadas, bytes ocupados "
 "(``storedBytes``), segundos de cálculo del día, importaciones en curso."
 
-#: ../../source/mode_headless.rst:2495
+#: ../../source/mode_headless.rst:2499
 msgid ""
 "Les quotas sont une comptabilité du démon, pas une frontière : ils "
 "s'appliquent au tenant que le proxy a posé dans ``X-Tenant-ID``."
@@ -5742,7 +5756,7 @@ msgstr ""
 "Las cuotas son una contabilidad del demonio, no una frontera: se aplican "
 "al tenant que el proxy ha puesto en ``X-Tenant-ID``."
 
-#: ../../source/mode_headless.rst:2498
+#: ../../source/mode_headless.rst:2502
 msgid ""
 "Tous les calculs du moteur passent par une seule file d'analyse : "
 "balayages (``gammonnet.analyzeMissing``, ``gammonnet.sweepStale``), "
@@ -5795,11 +5809,11 @@ msgstr ""
 "evaluación, una matriz de cubo o un rollout ``rollout.position`` todavía "
 "en la cola responde ``503`` (código ``unavailable``), sin registrar nada."
 
-#: ../../source/mode_headless.rst:2522
+#: ../../source/mode_headless.rst:2526
 msgid "**Scénario complet, de zéro à un démon qui répond :**"
 msgstr "**Escenario completo, de cero a un demonio que responde:**"
 
-#: ../../source/mode_headless.rst:2542
+#: ../../source/mode_headless.rst:2546
 #, no-python-brace-format
 msgid ""
 "La première requête est rejetée par Caddy, avant même d'atteindre le "
@@ -5818,7 +5832,7 @@ msgstr ""
 "999 enviado por el cliente no sobrevivió a la guardia del ``Caddyfile``. "
 "Este escenario se ha reproducido tal cual."
 
-#: ../../source/mode_headless.rst:2549
+#: ../../source/mode_headless.rst:2553
 msgid ""
 "Pour tirer l'image publiée plutôt que de la construire, remplacer dans "
 "``docker-compose.yml`` les trois lignes ``build:`` du service "
@@ -5830,7 +5844,7 @@ msgstr ""
 "``blunderdb-serve`` por una línea ``image:``, y luego lanzar ``docker "
 "compose up -d`` sin ``--build``:"
 
-#: ../../source/mode_headless.rst:2560
+#: ../../source/mode_headless.rst:2564
 msgid ""
 "Le fichier Compose publie le port de Caddy sur toutes les interfaces "
 "(``8080:80``) : c'est ce qu'on attend d'un proxy, qui est là pour être "
@@ -5842,11 +5856,11 @@ msgstr ""
 "alcanzado. Lo que nunca debe publicarse es el demonio — y no lo está, no "
 "tiene ningún ``ports:``."
 
-#: ../../source/mode_headless.rst:2568
+#: ../../source/mode_headless.rst:2572
 msgid "Mettre à jour un déploiement"
 msgstr "Actualizar un despliegue"
 
-#: ../../source/mode_headless.rst:2570
+#: ../../source/mode_headless.rst:2574
 msgid ""
 "Le schéma est migré automatiquement au démarrage, et cette migration est "
 "**à sens unique** : une base migrée vers un schéma récent n'est plus "
@@ -5858,7 +5872,7 @@ msgstr ""
 "por una versión anterior de blunderDB (véase :ref:`annexe_db_migration`)."
 " El orden de los gestos importa, por tanto."
 
-#: ../../source/mode_headless.rst:2575
+#: ../../source/mode_headless.rst:2579
 msgid ""
 "**Sauvegarder d'abord**, avant tout le reste : c'est la seule marche "
 "arrière (voir :ref:`headless_sauvegarde`)."
@@ -5866,7 +5880,7 @@ msgstr ""
 "**Hacer una copia de seguridad primero**, antes que cualquier otra cosa: "
 "es el único paso atrás posible (véase :ref:`headless_sauvegarde`)."
 
-#: ../../source/mode_headless.rst:2577
+#: ../../source/mode_headless.rst:2581
 msgid ""
 "**Tirer l'étiquette de la version voulue**, jamais ``latest`` en "
 "production. ``latest`` suit la dernière version publiée : le déploiement "
@@ -5879,7 +5893,7 @@ msgstr ""
 "decidido, ni que la copia de seguridad del paso 1 sea forzosamente "
 "reciente."
 
-#: ../../source/mode_headless.rst:2581
+#: ../../source/mode_headless.rst:2585
 msgid ""
 "**Redémarrer le démon** sur la nouvelle image. Il migre le schéma avant "
 "de servir la moindre requête ; si la migration échoue, il s'arrête sur "
@@ -5889,7 +5903,7 @@ msgstr ""
 "servir la más mínima solicitud; si la migración falla, se detiene por el "
 "error en lugar de servir una base migrada a medias."
 
-#: ../../source/mode_headless.rst:2584
+#: ../../source/mode_headless.rst:2588
 #, no-python-brace-format
 msgid ""
 "**Vérifier la sonde de disponibilité.** ``GET /readyz`` répond ``200`` et"
@@ -5910,7 +5924,7 @@ msgstr ""
 "el que el binario espera. ``blunderdb healthcheck`` devuelve el mismo "
 "veredicto en código de retorno."
 
-#: ../../source/mode_headless.rst:2592
+#: ../../source/mode_headless.rst:2596
 msgid ""
 "Sous la sécurité au niveau des lignes (``--rls``), le premier démarrage "
 "d'une version qui ajoute une dérivation calculée par le démon, comme la "
@@ -5930,7 +5944,7 @@ msgstr ""
 "reanuda el recorrido en el siguiente arranque; una vez terminado el "
 "recorrido, los arranques siguientes ya no bloquean nada."
 
-#: ../../source/mode_headless.rst:2600
+#: ../../source/mode_headless.rst:2604
 msgid ""
 "Un ``version_mismatch`` qui persiste après le redémarrage, c'est le "
 "retour en arrière : un binaire plus ancien devant une base déjà migrée. "
@@ -5942,7 +5956,7 @@ msgstr ""
 "migración descendente; es la copia de seguridad del paso 1 la que hay que"
 " restaurar."
 
-#: ../../source/mode_headless.rst:2606
+#: ../../source/mode_headless.rst:2610
 msgid ""
 "**Avant d'activer** ``--read-tenants`` **sur un déploiement existant**, "
 "mettre à jour le proxy : un proxy configuré avant cet en-tête ne retire "
@@ -5958,11 +5972,11 @@ msgstr ""
 " el demonio rechaza esta cabecera: un proxy que la deja pasar se nota por"
 " sus respuestas ``400``."
 
-#: ../../source/mode_headless.rst:2615
+#: ../../source/mode_headless.rst:2619
 msgid "Backend PostgreSQL et multi-utilisateurs"
 msgstr "Backend PostgreSQL y multiusuario"
 
-#: ../../source/mode_headless.rst:2617
+#: ../../source/mode_headless.rst:2621
 msgid ""
 "Pour un déploiement partagé, blunderDB peut stocker les données dans "
 "**PostgreSQL** plutôt que dans un fichier SQLite. Le backend est "
@@ -5974,7 +5988,7 @@ msgstr ""
 " mediante ``--backend postgres`` y la cadena de conexión ``--dsn``. El "
 "esquema se crea y se migra automáticamente al arrancar."
 
-#: ../../source/mode_headless.rst:2622
+#: ../../source/mode_headless.rst:2626
 msgid ""
 "Les données sont **cloisonnées par tenant** (locataire) : chaque requête "
 "porte l'identifiant de son tenant (en-tête ``X-Tenant-ID``, un entier "
@@ -5994,11 +6008,11 @@ msgstr ""
 "reverse-proxy quien asocia una cuenta a su entero, el demonio nunca "
 "adivina."
 
-#: ../../source/mode_headless.rst:2631
+#: ../../source/mode_headless.rst:2635
 msgid "Row-Level Security"
 msgstr "Row-Level Security"
 
-#: ../../source/mode_headless.rst:2633
+#: ../../source/mode_headless.rst:2637
 msgid ""
 "L'option ``--rls`` active en complément la **Row-Level Security** de "
 "PostgreSQL. À chaque démarrage, le démon installe sur chaque table "
@@ -6022,7 +6036,7 @@ msgstr ""
 "profundidad opcional, desactivada por defecto: el filtrado por tenant del"
 " código de la aplicación permanece en su lugar en ambos casos."
 
-#: ../../source/mode_headless.rst:2644
+#: ../../source/mode_headless.rst:2648
 msgid ""
 "**Le rôle de connexion doit être ordinaire** : ni superutilisateur, ni "
 "``BYPASSRLS``. PostgreSQL laisse ces deux-là traverser toutes les "
@@ -6037,7 +6051,7 @@ msgstr ""
 "puesto que es él quien ejecuta los ``ALTER TABLE`` y los ``CREATE "
 "POLICY``."
 
-#: ../../source/mode_headless.rst:2649
+#: ../../source/mode_headless.rst:2653
 msgid ""
 "**Le ré-étiquetage des plans de jeu exige un rôle qui voit toutes les "
 "lignes** : quand une version change les règles qui classent les positions"
@@ -6055,7 +6069,7 @@ msgstr ""
 "posiciones conservan sus planes antiguos y el demonio registra el fallo "
 "en cada arranque."
 
-#: ../../source/mode_headless.rst:2655
+#: ../../source/mode_headless.rst:2659
 msgid ""
 "**Sur une base déjà peuplée, il n'y a rien à migrer** : la pose des "
 "politiques est du DDL idempotent, rejoué à chaque démarrage après la "
@@ -6067,7 +6081,7 @@ msgstr ""
 " migración de esquema. Ningún dato se desplaza, ninguna fila se "
 "reescribe; activar o retirar ``--rls`` es solo un reinicio."
 
-#: ../../source/mode_headless.rst:2659
+#: ../../source/mode_headless.rst:2663
 msgid ""
 "**Le coût est mesuré** : sur la lecture d'une position, 101,8 µs sans, "
 "177,0 µs avec, soit **+73,8 %** — même conteneur, mêmes lignes, deux "
@@ -6083,11 +6097,11 @@ msgstr ""
 "el predicado que cada solicitud atraviesa de más, nunca en el volumen de "
 "datos."
 
-#: ../../source/mode_headless.rst:2666
+#: ../../source/mode_headless.rst:2670
 msgid "Ouvrir et fermer un tenant"
 msgstr "Abrir y cerrar un tenant"
 
-#: ../../source/mode_headless.rst:2668
+#: ../../source/mode_headless.rst:2672
 msgid ""
 "Il n'y a **rien à créer** côté serveur : un tenant n'est pas un "
 "enregistrement, c'est l'entier que portent ses lignes. La base n'a pas de"
@@ -6101,7 +6115,7 @@ msgstr ""
 "es añadir una entrada a la tabla de correspondencia del proxy, y la "
 "primera escritura del miembro hace existir su tenant."
 
-#: ../../source/mode_headless.rst:2674
+#: ../../source/mode_headless.rst:2678
 msgid ""
 "Un tenant vide répond comme une base vide, sans erreur : "
 "``metadata.counts`` renvoie des zéros et les listes ne renvoient rien."
@@ -6109,7 +6123,7 @@ msgstr ""
 "Un tenant vacío responde como una base vacía, sin error: "
 "``metadata.counts`` devuelve ceros y las listas no devuelven nada."
 
-#: ../../source/mode_headless.rst:2677
+#: ../../source/mode_headless.rst:2681
 msgid ""
 "Quand un tenant est décommissionné, ``POST /ops/tenant.purge`` supprime "
 "définitivement toutes ses données (positions, matchs, collections, "
@@ -6142,11 +6156,11 @@ msgstr ""
 "disponible con el backend PostgreSQL — devuelve un error ``invalid`` en "
 "un backend SQLite, que no tiene noción de tenant."
 
-#: ../../source/mode_headless.rst:2692
+#: ../../source/mode_headless.rst:2696
 msgid "Compactage et pool de connexions"
 msgstr "Compactación y pool de conexiones"
 
-#: ../../source/mode_headless.rst:2694
+#: ../../source/mode_headless.rst:2698
 msgid ""
 "``POST /ops/maintenance.vacuum`` compacte le fichier SQLite du daemon — "
 "le pendant de la ligne « Espace récupérable » de l'onglet *Maintenance* "
@@ -6164,7 +6178,7 @@ msgstr ""
 "bytes). Solo está disponible con el backend SQLite; en PostgreSQL, que no"
 " tiene un archivo que compactar, devuelve un error ``invalid``."
 
-#: ../../source/mode_headless.rst:2703
+#: ../../source/mode_headless.rst:2707
 msgid ""
 "Le pool de connexions PostgreSQL se règle par variable d'environnement : "
 "``BLUNDERDB_POSTGRES_MAX_CONNS`` (50 par défaut), "
@@ -6201,7 +6215,7 @@ msgstr ""
 "configurado) y ``_wait_count`` (el número acumulado de llamadas "
 "``Acquire`` que tuvieron que esperar una conexión libre)."
 
-#: ../../source/mode_headless.rst:2719
+#: ../../source/mode_headless.rst:2723
 msgid ""
 "``BLUNDERDB_POSTGRES_QUERY_EXEC_MODE`` choisit le mode d'exécution des "
 "requêtes du pool : ``cache_describe`` (par défaut), ``cache_statement``, "
@@ -6223,7 +6237,7 @@ msgstr ""
 "fallar el arranque; un ``default_query_exec_mode`` indicado en la URL de "
 "conexión prevalece sobre la variable."
 
-#: ../../source/mode_headless.rst:2729
+#: ../../source/mode_headless.rst:2733
 msgid ""
 "Avec le backend SQLite, le daemon ouvre une connexion par cœur, dix au "
 "moins (le bureau en garde dix). Les requêtes qui parcourent toute la "
@@ -6251,7 +6265,7 @@ msgstr ""
 " puede repetirse tal cual. ``--heavy-slots`` fija otro número; en "
 "PostgreSQL estas lecturas solo se limitan si se indica."
 
-#: ../../source/mode_headless.rst:2741
+#: ../../source/mode_headless.rst:2745
 msgid ""
 "Au démarrage, un daemon SQLite calcule en arrière-plan les statistiques "
 "par match qui manquent (la ligne ``stats.matches`` de la maintenance) ; "
@@ -6263,11 +6277,11 @@ msgstr ""
 "una lectura de estadísticas que llega durante ese cálculo lo espera y "
 "después lee el resultado."
 
-#: ../../source/mode_headless.rst:2749
+#: ../../source/mode_headless.rst:2753
 msgid "Migrer une base SQLite vers PostgreSQL"
 msgstr "Migrar una base SQLite a PostgreSQL"
 
-#: ../../source/mode_headless.rst:2751
+#: ../../source/mode_headless.rst:2755
 msgid ""
 "``blunderdb migrate`` copie une base SQLite mono-utilisateur vers un "
 "backend PostgreSQL, sous un tenant choisi — l'entier que le reverse-proxy"
@@ -6279,7 +6293,7 @@ msgstr ""
 "enviará en ``X-Tenant-ID`` para ese usuario — es el camino para « subir »"
 " una biblioteca de escritorio a un despliegue en servidor."
 
-#: ../../source/mode_headless.rst:2767
+#: ../../source/mode_headless.rst:2771
 msgid ""
 "La migration copie les **positions, leurs analyses et commentaires, les "
 "matchs (parties + coups), les tournois (avec leurs liens de match) et les"
@@ -6311,7 +6325,7 @@ msgstr ""
 "ejecuta primero y emite sus propios eventos ``\"schema-migration\"`` "
 "(fase/hecho/total) antes de que comience la copia."
 
-#: ../../source/mode_headless.rst:2782
+#: ../../source/mode_headless.rst:2786
 msgid ""
 "Pendant la copie, la transaction tient un verrou ``SHARE UPDATE "
 "EXCLUSIVE`` sur les tables de positions, d'analyses, de matchs, de "
@@ -6331,27 +6345,27 @@ msgstr ""
 "superusuario o, desde PostgreSQL 17, tener el privilegio ``MAINTAIN`` —; "
 "si no, ``migrate`` se detiene antes de copiar nada."
 
-#: ../../source/mode_headless.rst:2798
+#: ../../source/mode_headless.rst:2802
 msgid "``--from <uri>``"
 msgstr "``--from <uri>``"
 
-#: ../../source/mode_headless.rst:2800
+#: ../../source/mode_headless.rst:2804
 msgid "base SQLite source (``sqlite:///<chemin>`` ou un simple chemin)"
 msgstr "base SQLite de origen (``sqlite:///<ruta>`` o una simple ruta)"
 
-#: ../../source/mode_headless.rst:2801
+#: ../../source/mode_headless.rst:2805
 msgid "``--to <dsn>``"
 msgstr "``--to <dsn>``"
 
-#: ../../source/mode_headless.rst:2803
+#: ../../source/mode_headless.rst:2807
 msgid "DSN PostgreSQL de destination (``postgres://…``)"
 msgstr "DSN PostgreSQL de destino (``postgres://…``)"
 
-#: ../../source/mode_headless.rst:2804
+#: ../../source/mode_headless.rst:2808
 msgid "``--tenant-id <n>``"
 msgstr "``--tenant-id <n>``"
 
-#: ../../source/mode_headless.rst:2806
+#: ../../source/mode_headless.rst:2810
 msgid ""
 "tenant de destination, un entier décimal positif (obligatoire sauf en "
 "``--dry-run`` ; un nom comme ``mon-tenant`` est refusé)"
@@ -6359,23 +6373,23 @@ msgstr ""
 "tenant de destino, un entero decimal positivo (obligatorio salvo en "
 "``--dry-run``; un nombre como ``mon-tenant`` se rechaza)"
 
-#: ../../source/mode_headless.rst:2808
+#: ../../source/mode_headless.rst:2812
 msgid "``--dry-run``"
 msgstr "``--dry-run``"
 
-#: ../../source/mode_headless.rst:2810
+#: ../../source/mode_headless.rst:2814
 msgid "compte ce qui serait copié sans rien écrire"
 msgstr "cuenta lo que se copiaría sin escribir nada"
 
-#: ../../source/mode_headless.rst:2811
+#: ../../source/mode_headless.rst:2815
 msgid "``--on-conflict <politique>``"
 msgstr "``--on-conflict <politique>``"
 
-#: ../../source/mode_headless.rst:2812
+#: ../../source/mode_headless.rst:2816
 msgid "``\"\"``"
 msgstr "``\"\"``"
 
-#: ../../source/mode_headless.rst:2813
+#: ../../source/mode_headless.rst:2817
 msgid ""
 "``\"\"`` interrompt si le tenant a déjà des données ; ``skip`` fusionne "
 "(déduplication des positions par hash Zobrist)"
@@ -6383,7 +6397,7 @@ msgstr ""
 "``\"\"`` se interrumpe si el tenant ya tiene datos; ``skip`` fusiona "
 "(deduplicación de las posiciones por hash Zobrist)"
 
-#: ../../source/mode_headless.rst:2818
+#: ../../source/mode_headless.rst:2822
 msgid ""
 "Ne sont pas migrés les états applicatifs : decks/cartes Anki, "
 "bibliothèque de filtres, historique de recherche et de commandes, et "
@@ -6397,11 +6411,11 @@ msgstr ""
 "error y de blunder, en cambio, se copian (véase "
 ":ref:`headless_sauvegarde`)."
 
-#: ../../source/mode_headless.rst:2827
+#: ../../source/mode_headless.rst:2831
 msgid "Le dispatcher générique ``call``"
 msgstr "El despachador genérico ``call``"
 
-#: ../../source/mode_headless.rst:2829
+#: ../../source/mode_headless.rst:2833
 msgid ""
 "En complément des sous-commandes historiques (:ref:`cli`), ``blunderdb "
 "call`` expose **toutes** les opérations de stockage directement, en "
@@ -6416,11 +6430,11 @@ msgstr ""
 "/v1/<famille>.<méthode>``. Resulta útil para el scripting y las pruebas "
 "de integración."
 
-#: ../../source/mode_headless.rst:2867
+#: ../../source/mode_headless.rst:2871
 msgid "``sqlite``, ``postgres`` ou ``remote``"
 msgstr "``sqlite``, ``postgres`` o ``remote``"
 
-#: ../../source/mode_headless.rst:2870
+#: ../../source/mode_headless.rst:2874
 msgid ""
 "chaîne de connexion du backend ; avec ``remote``, l'URL d'un démon "
 "``serve``"
@@ -6428,11 +6442,11 @@ msgstr ""
 "cadena de conexión del backend; con ``remote``, la URL de un demonio "
 "``serve``"
 
-#: ../../source/mode_headless.rst:2872
+#: ../../source/mode_headless.rst:2876
 msgid "``--header \"Nom: valeur\"``"
 msgstr "``--header \"Nombre: valor\"``"
 
-#: ../../source/mode_headless.rst:2874
+#: ../../source/mode_headless.rst:2878
 msgid ""
 "avec ``remote`` : en-tête envoyé au démon à chaque appel, par exemple le "
 "jeton du proxy (répétable)"
@@ -6440,15 +6454,15 @@ msgstr ""
 "con ``remote``: cabecera enviada al demonio en cada llamada, por ejemplo "
 "el token del proxy (repetible)"
 
-#: ../../source/mode_headless.rst:2876
+#: ../../source/mode_headless.rst:2880
 msgid "``--timeout <durée>``"
 msgstr "``--timeout <duración>``"
 
-#: ../../source/mode_headless.rst:2877
+#: ../../source/mode_headless.rst:2881
 msgid "``1m``"
 msgstr "``1m``"
 
-#: ../../source/mode_headless.rst:2878
+#: ../../source/mode_headless.rst:2882
 msgid ""
 "avec ``remote`` : délai de connexion et d'attente des en-têtes de la "
 "réponse du démon, puis d'un silence du corps (aucun octet reçu pendant "
@@ -6460,15 +6474,15 @@ msgstr ""
 "durante ese tiempo); ``0`` conserva el valor por defecto, una duración "
 "negativa suprime todo límite"
 
-#: ../../source/mode_headless.rst:2882
+#: ../../source/mode_headless.rst:2886
 msgid "``--scope <n>``"
 msgstr "``--scope <n>``"
 
-#: ../../source/mode_headless.rst:2883
+#: ../../source/mode_headless.rst:2887
 msgid "``1``"
 msgstr "``1``"
 
-#: ../../source/mode_headless.rst:2884
+#: ../../source/mode_headless.rst:2888
 msgid ""
 "tenant, un entier décimal positif (envoyé comme ``X-Tenant-ID`` ; un nom "
 "comme ``alice`` est refusé)"
@@ -6476,40 +6490,40 @@ msgstr ""
 "tenant, un entero decimal positivo (enviado como ``X-Tenant-ID``; un "
 "nombre como ``alice`` se rechaza)"
 
-#: ../../source/mode_headless.rst:2886
+#: ../../source/mode_headless.rst:2890
 msgid "``--json <chaîne>``"
 msgstr "``--json <chaîne>``"
 
-#: ../../source/mode_headless.rst:2887
+#: ../../source/mode_headless.rst:2891
 #, no-python-brace-format
 msgid "``{}``"
 msgstr "``{}``"
 
-#: ../../source/mode_headless.rst:2888
+#: ../../source/mode_headless.rst:2892
 msgid "corps de la requête au format JSON"
 msgstr "cuerpo de la petición en formato JSON"
 
-#: ../../source/mode_headless.rst:2889
+#: ../../source/mode_headless.rst:2893
 msgid "``--json-file <chemin>``"
 msgstr "``--json-file <chemin>``"
 
-#: ../../source/mode_headless.rst:2891
+#: ../../source/mode_headless.rst:2895
 msgid "lit le corps de la requête depuis un fichier"
 msgstr "lee el cuerpo de la petición desde un archivo"
 
-#: ../../source/mode_headless.rst:2892
+#: ../../source/mode_headless.rst:2896
 msgid "``--list``"
 msgstr "``--list``"
 
-#: ../../source/mode_headless.rst:2894
+#: ../../source/mode_headless.rst:2898
 msgid "affiche toutes les méthodes ``<famille>.<méthode>`` et quitte"
 msgstr "muestra todos los métodos ``<famille>.<méthode>`` y sale"
 
-#: ../../source/mode_headless.rst:2895
+#: ../../source/mode_headless.rst:2899
 msgid "``--if-match <version>``"
 msgstr "``--if-match <version>``"
 
-#: ../../source/mode_headless.rst:2897
+#: ../../source/mode_headless.rst:2901
 msgid ""
 "version envoyée en ``If-Match``, exigée par les gestes de direction "
 "(:ref:`headless_direction_gestures`) et de transcription "
@@ -6519,7 +6533,7 @@ msgstr ""
 "(:ref:`headless_direction_gestures`) y de transcripción "
 "(:ref:`headless_transcription`)"
 
-#: ../../source/mode_headless.rst:2901
+#: ../../source/mode_headless.rst:2905
 msgid ""
 "Avec ``--backend remote``, ``call`` ne lit aucune base : ses "
 "gestionnaires passent par l'API ``/v1`` du démon que nomme ``--dsn`` (une"
@@ -6547,7 +6561,7 @@ msgstr ""
 "realizadas: la respuesta sale tal cual y ``call`` lo indica en la salida "
 "de error."
 
-#: ../../source/mode_headless.rst:2913
+#: ../../source/mode_headless.rst:2917
 msgid ""
 "Une méthode dont le stockage n'a pas de route ``/v1`` (une transaction, "
 "un service de Direction, de Rencontre, de Duel, de table de match, de "
@@ -6566,7 +6580,7 @@ msgstr ""
 "(``exports.sqlite``, ``exports.json``, ``exports.plan``, también las "
 "incrementales): llame al daemon directamente."
 
-#: ../../source/mode_headless.rst:2921
+#: ../../source/mode_headless.rst:2925
 msgid ""
 "``call`` sert les gestes de transcription sans drapeau : il travaille sur"
 " un fichier local, comme la CLI. Chaque appel est un processus neuf, donc"
@@ -6578,7 +6592,7 @@ msgstr ""
 "tanto su propia sesión: el ``sessionId`` puede omitirse, y no se puede "
 "deshacer de una llamada a otra."
 
-#: ../../source/mode_headless.rst:2926
+#: ../../source/mode_headless.rst:2930
 #, no-python-brace-format
 msgid ""
 "La réponse JSON (ou le flux NDJSON pour les endpoints ``*.list``) est "
@@ -6601,11 +6615,11 @@ msgstr ""
 " sirve los gestos de Direction sin indicador, como la CLI, puesto que se "
 "ejecuta en local."
 
-#: ../../source/mode_headless.rst:2938
+#: ../../source/mode_headless.rst:2942
 msgid "Outils pour un assistant IA (MCP)"
 msgstr "Herramientas para un asistente de IA (MCP)"
 
-#: ../../source/mode_headless.rst:2940
+#: ../../source/mode_headless.rst:2944
 msgid ""
 "blunderDB n'embarque aucun modèle de langage : il offre ses outils à "
 "l'assistant que vous utilisez déjà (Claude Code, Claude Desktop, un "
@@ -6617,33 +6631,33 @@ msgstr ""
 " mediante el *Model Context Protocol*. El asistente busca, lee y explica;"
 " blunderDB responde con sus propias cifras."
 
-#: ../../source/mode_headless.rst:2945
+#: ../../source/mode_headless.rst:2949
 msgid "Les outils passent par les mêmes gestionnaires que ``/v1`` et ``call`` :"
 msgstr "Las herramientas pasan por los mismos manejadores que ``/v1`` y ``call``:"
 
-#: ../../source/mode_headless.rst:2951
+#: ../../source/mode_headless.rst:2955
 msgid "Outil"
 msgstr "Herramienta"
 
-#: ../../source/mode_headless.rst:2952
+#: ../../source/mode_headless.rst:2956
 msgid "Ce qu'il rend"
 msgstr "Qué devuelve"
 
-#: ../../source/mode_headless.rst:2953
+#: ../../source/mode_headless.rst:2957
 msgid "``database_overview``"
 msgstr "``database_overview``"
 
-#: ../../source/mode_headless.rst:2954
+#: ../../source/mode_headless.rst:2958
 msgid "comptes, période des matchs, version du schéma, joueurs fréquents"
 msgstr ""
 "recuentos, período de las partidas, versión del esquema, jugadores "
 "frecuentes"
 
-#: ../../source/mode_headless.rst:2955
+#: ../../source/mode_headless.rst:2959
 msgid "``search_positions``"
 msgstr "``search_positions``"
 
-#: ../../source/mode_headless.rst:2956
+#: ../../source/mode_headless.rst:2960
 msgid ""
 "positions d'une recherche dans la grammaire de la barre de commande "
 "(décrite dans l'outil), avec sa forme canonique"
@@ -6651,11 +6665,11 @@ msgstr ""
 "posiciones de una búsqueda en la gramática de la barra de comandos "
 "(descrita en la herramienta), con su forma canónica"
 
-#: ../../source/mode_headless.rst:2958
+#: ../../source/mode_headless.rst:2962
 msgid "``search_comments``, ``position_comments``, ``saved_searches``"
 msgstr "``search_comments``, ``position_comments``, ``saved_searches``"
 
-#: ../../source/mode_headless.rst:2959
+#: ../../source/mode_headless.rst:2963
 msgid ""
 "commentaires contenant des mots ; tous les commentaires d'une position, "
 "chacun avec son auteur ; recherches enregistrées"
@@ -6663,11 +6677,11 @@ msgstr ""
 "comentarios que contienen palabras; todos los comentarios de una "
 "posición, cada uno con su autor; búsquedas guardadas"
 
-#: ../../source/mode_headless.rst:2961
+#: ../../source/mode_headless.rst:2965
 msgid "``get_position``"
 msgstr "``get_position``"
 
-#: ../../source/mode_headless.rst:2962
+#: ../../source/mode_headless.rst:2966
 msgid ""
 "une position, son analyse (meilleurs coups ou videau), le coup joué et le"
 " commentaire"
@@ -6675,23 +6689,23 @@ msgstr ""
 "una posición, su análisis (mejores jugadas o cubo), la jugada realizada y"
 " el comentario"
 
-#: ../../source/mode_headless.rst:2964
+#: ../../source/mode_headless.rst:2968
 msgid "``explain_error``"
 msgstr "``explain_error``"
 
-#: ../../source/mode_headless.rst:2965
+#: ../../source/mode_headless.rst:2969
 msgid "le thème de l'erreur, son coût en millipoints et la meilleure décision"
 msgstr "el tema del error, su coste en milipuntos y la mejor decisión"
 
-#: ../../source/mode_headless.rst:2966
+#: ../../source/mode_headless.rst:2970
 msgid "``similar_positions``, ``decode_position``, ``legal_moves``, ``race_epc``"
 msgstr "``similar_positions``, ``decode_position``, ``legal_moves``, ``race_epc``"
 
-#: ../../source/mode_headless.rst:2968
+#: ../../source/mode_headless.rst:2972
 msgid "positions voisines ; lecture d'un XGID ; coups légaux ; EPC de course"
 msgstr "posiciones vecinas; lectura de un XGID; jugadas legales; EPC de carrera"
 
-#: ../../source/mode_headless.rst:2969
+#: ../../source/mode_headless.rst:2973
 msgid ""
 "``list_players``, ``player_aliases``, ``player_stats``, "
 "``recurring_errors``, ``training_stats``, ``training_missed``"
@@ -6699,7 +6713,7 @@ msgstr ""
 "``list_players``, ``player_aliases``, ``player_stats``, "
 "``recurring_errors``, ``training_stats``, ``training_missed``"
 
-#: ../../source/mode_headless.rst:2971
+#: ../../source/mode_headless.rst:2975
 msgid ""
 "joueurs ; leurs alias et les graphies proposées ; PR global, pions, "
 "videau, par phase ; erreurs qui reviennent ; PR du quiz et rétention Anki"
@@ -6709,11 +6723,11 @@ msgstr ""
 "por fase; errores recurrentes; PR del quiz y retención de Anki frente al "
 "PR real; posiciones falladas en el quiz"
 
-#: ../../source/mode_headless.rst:2974
+#: ../../source/mode_headless.rst:2978
 msgid "``head_to_head``, ``pr_by_window``, ``player_ranking``"
 msgstr "``head_to_head``, ``pr_by_window``, ``player_ranking``"
 
-#: ../../source/mode_headless.rst:2975
+#: ../../source/mode_headless.rst:2979
 msgid ""
 "face-à-face de deux joueurs ; PR par fenêtre calendaire ; classement par "
 "PR"
@@ -6721,43 +6735,43 @@ msgstr ""
 "cara a cara de dos jugadores; PR por ventana de calendario; clasificación"
 " por PR"
 
-#: ../../source/mode_headless.rst:2977
+#: ../../source/mode_headless.rst:2981
 msgid "``list_matches``, ``get_match``, ``list_tournaments``"
 msgstr "``list_matches``, ``get_match``, ``list_tournaments``"
 
-#: ../../source/mode_headless.rst:2978
+#: ../../source/mode_headless.rst:2982
 msgid "matchs, détail d'un match, tournois"
 msgstr "partidas, detalle de una partida, torneos"
 
-#: ../../source/mode_headless.rst:2979
+#: ../../source/mode_headless.rst:2983
 msgid "``list_collections``, ``collection_positions``, ``study_decks``"
 msgstr "``list_collections``, ``collection_positions``, ``study_decks``"
 
-#: ../../source/mode_headless.rst:2980
+#: ../../source/mode_headless.rst:2984
 msgid "collections et leurs positions ; paquets de révision"
 msgstr "colecciones y sus posiciones; mazos de repaso"
 
-#: ../../source/mode_headless.rst:2981
+#: ../../source/mode_headless.rst:2985
 msgid "``list_lessons``, ``lesson``"
 msgstr "``list_lessons``, ``lesson``"
 
-#: ../../source/mode_headless.rst:2982
+#: ../../source/mode_headless.rst:2986
 msgid "leçons ; les étapes d'une leçon, dans l'ordre"
 msgstr "lecciones; los pasos de una lección, en orden"
 
-#: ../../source/mode_headless.rst:2983
+#: ../../source/mode_headless.rst:2987
 msgid "``quiz_draw``, ``quiz_grade``"
 msgstr "``quiz_draw``, ``quiz_grade``"
 
-#: ../../source/mode_headless.rst:2984
+#: ../../source/mode_headless.rst:2988
 msgid "tire une position sans sa réponse, puis note la réponse donnée"
 msgstr "saca una posición sin su respuesta y luego califica la respuesta dada"
 
-#: ../../source/mode_headless.rst:2985
+#: ../../source/mode_headless.rst:2989
 msgid "``evaluate``"
 msgstr "``evaluate``"
 
-#: ../../source/mode_headless.rst:2986
+#: ../../source/mode_headless.rst:2990
 msgid ""
 "évaluation par Grebe d'une position donnée en texte, à 0, 1 (défaut) ou 2"
 " plis, sans l'enregistrer : meilleurs coups ou décision de videau"
@@ -6765,37 +6779,37 @@ msgstr ""
 "evaluación por Grebe de una posición dada en texto, a 0, 1 (por defecto) "
 "o 2 plies, sin guardarla: mejores jugadas o decisión de cubo"
 
-#: ../../source/mode_headless.rst:2988
+#: ../../source/mode_headless.rst:2992
 msgid "``anki_next``"
 msgstr "``anki_next``"
 
-#: ../../source/mode_headless.rst:2989
+#: ../../source/mode_headless.rst:2993
 msgid "la prochaine carte due d'un paquet de révision"
 msgstr "la próxima carta pendiente de un paquete de repaso"
 
-#: ../../source/mode_headless.rst:2990
+#: ../../source/mode_headless.rst:2994
 msgid "``transcribe_list``, ``transcribe_get``, ``transcribe_mat``"
 msgstr "``transcribe_list``, ``transcribe_get``, ``transcribe_mat``"
 
-#: ../../source/mode_headless.rst:2991
+#: ../../source/mode_headless.rst:2995
 msgid "transcriptions de matchs ; détail d'une transcription ; son texte ``.mat``"
 msgstr ""
 "transcripciones de partidas; detalle de una transcripción; su texto "
 "``.mat``"
 
-#: ../../source/mode_headless.rst:2993
+#: ../../source/mode_headless.rst:2997
 msgid "``direction_list``, ``direction_standings``, ``direction_season``"
 msgstr "``direction_list``, ``direction_standings``, ``direction_season``"
 
-#: ../../source/mode_headless.rst:2994
+#: ../../source/mode_headless.rst:2998
 msgid "tournois dirigés ; classement d'un tournoi ; classement de saison"
 msgstr "torneos dirigidos; clasificación de un torneo; clasificación de temporada"
 
-#: ../../source/mode_headless.rst:2995
+#: ../../source/mode_headless.rst:2999
 msgid "``rollout``"
 msgstr "``rollout``"
 
-#: ../../source/mode_headless.rst:2996
+#: ../../source/mode_headless.rst:3000
 #, no-python-format
 msgid ""
 "rollout d'une position de la base : équité, intervalle à 95 % et JSD par "
@@ -6804,7 +6818,7 @@ msgstr ""
 "rollout de una posición de la base: equidad, intervalo al 95 % y JSD por "
 "candidato"
 
-#: ../../source/mode_headless.rst:2998
+#: ../../source/mode_headless.rst:3002
 msgid ""
 "``club_matches``, ``club_match_positions``, ``club_comments``, "
 "``club_library``, ``club_library_positions``, ``club_ranking``"
@@ -6812,7 +6826,7 @@ msgstr ""
 "``club_matches``, ``club_match_positions``, ``club_comments``, "
 "``club_library``, ``club_library_positions``, ``club_ranking``"
 
-#: ../../source/mode_headless.rst:3000
+#: ../../source/mode_headless.rst:3004
 msgid ""
 "lectures à travers les tenants que liste le proxy "
 "(:ref:`headless_tenants_lus`) : matchs des élèves, positions d'un match "
@@ -6825,7 +6839,7 @@ msgstr ""
 "biblioteca compartida, clasificación del club; sin ``X-Read-Tenants``, "
 "solo este tenant"
 
-#: ../../source/mode_headless.rst:3005
+#: ../../source/mode_headless.rst:3009
 msgid ""
 "Seuls ces outils écrivent — ``save_position``, ``comment_position`` (qui "
 "signe de l'argument ``author``, sinon de l'en-tête ``X-User-Name``), "
@@ -6856,7 +6870,7 @@ msgstr ""
 "que registra el rollout junto al análisis de la posición. Ninguna "
 "herramienta borra nada."
 
-#: ../../source/mode_headless.rst:3020
+#: ../../source/mode_headless.rst:3024
 msgid ""
 "**En local**, l'assistant lance ``blunderdb mcp`` sur un fichier (voir "
 ":ref:`cli`). Pour Claude Code :"
@@ -6864,7 +6878,7 @@ msgstr ""
 "**En local**, el asistente lanza ``blunderdb mcp`` sobre un archivo "
 "(véase :ref:`cli`). Para Claude Code:"
 
-#: ../../source/mode_headless.rst:3027
+#: ../../source/mode_headless.rst:3031
 msgid ""
 "**Sur le démon**, les mêmes outils répondent en HTTP sur ``POST /mcp`` "
 "(transport *streamable HTTP*, sans session). Comme ``/v1``, ``/mcp`` "
@@ -6889,7 +6903,7 @@ msgstr ""
 "Una llamada de herramienta cuesta, pues, varias peticiones; ninguna queda"
 " exenta."
 
-#: ../../source/mode_headless.rst:3038
+#: ../../source/mode_headless.rst:3042
 msgid ""
 "Comme ``call``, ``blunderdb mcp`` migre le schéma d'une base ancienne à "
 "l'ouverture, même sans ``--write``."
@@ -7382,3 +7396,30 @@ msgstr ""
 #~ "``evaluate`` responde también 400 a una"
 #~ " posición que ningún motor evalúa (un"
 #~ " marcador a más de 64 puntos)."
+
+#~ msgid ""
+#~ "Avec ``keepLaterGames`` à vrai, seule la"
+#~ " partie de l'action qui précède "
+#~ "``at`` est décodée de nouveau : le"
+#~ " décodage s'arrête à la première "
+#~ "proposition qui ouvre une partie "
+#~ "suivante, gardée avec tout ce qui "
+#~ "la suit, et le dernier lot le "
+#~ "dit par ``kept``. Chaque lot porte "
+#~ "alors ``to``, que le client passe "
+#~ "à ``assist_propose`` : il ne remplace"
+#~ " que les propositions de ``at`` à "
+#~ "``to`` exclu, celles qu'il a dépassées."
+#~ msgstr ""
+#~ "Con ``keepLaterGames`` a verdadero, solo "
+#~ "se vuelve a decodificar la partida "
+#~ "de la acción que precede a ``at``:"
+#~ " la decodificación se detiene en la"
+#~ " primera propuesta que abre una "
+#~ "partida siguiente, conservada con todo "
+#~ "lo que la sigue, y el último "
+#~ "lote lo indica con ``kept``. Cada "
+#~ "lote lleva entonces ``to``, que el "
+#~ "cliente pasa a ``assist_propose``: solo "
+#~ "sustituye las propuestas de ``at`` a "
+#~ "``to`` excluido, las que ha rebasado."

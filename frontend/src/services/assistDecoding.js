@@ -81,9 +81,9 @@ export function anchorSlot(request, actions) {
 }
 
 /**
- * Ce qu'il reste à décoder de chaque brouillon, en intervalles de la vidéo : poser le premier lot
- * retire toutes les Propositions qui suivent, et deux jets confirmés deviennent voisins sans que rien
- * ait été vu entre eux. Hors de la demande : celle qui remplace un décodage interrompu en hérite.
+ * Ce qu'il reste à décoder de chaque brouillon, en intervalles de la vidéo : un lot retire les
+ * Propositions qu'il dépasse, le dernier toutes celles d'avant le jet où il s'arrête, et deux jets
+ * confirmés deviennent voisins sans que rien ait été vu entre eux. Hors de la demande : celle qui remplace un décodage interrompu en hérite.
  *
  * @type {Map<string, [number, number][]>}
  */
@@ -115,12 +115,17 @@ function isLeft(id, a, b) {
     return (left.get(id) ?? []).some(([x, y]) => x < to && from < y);
 }
 
-/** Les Propositions qu'un lot posé au rang `at` retire. @param {string} id @param {any[]} actions @param {number} at */
-function leaveProposed(id, actions, at) {
+/**
+ * Les Propositions qu'un lot posé au rang `at` retire, celles d'avant le rang `to` quand Go le borne.
+ *
+ * @param {string} id @param {any[]} actions @param {number} at @param {number | undefined} to
+ */
+function leaveProposed(id, actions, at, to) {
+    const end = to ?? actions.length;
     let from = -Infinity;
     let proposed = false;
     actions.forEach((a, i) => {
-        if (i >= at && isWhollyProposed(a)) {
+        if (i >= at && i < end && isWhollyProposed(a)) {
             proposed = true;
             return;
         }
@@ -274,7 +279,8 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
     };
     const take = async (/** @type {any} */ batch) => {
         if (!current(batch.tag)) return;
-        const gesture = { Kind: 'assist_propose', At: batch.at, Actions: batch.actions };
+        // Only what the batch has gone past is replaced: the rest stays until a batch reaches it.
+        const gesture = { Kind: 'assist_propose', At: batch.at, ...(batch.to != null ? { To: batch.to, HasTo: true } : {}), Actions: batch.actions };
         const wanted = () => current(batch.tag);
         let next = await record(gesture, doc.revision, wanted);
         while (!next && wanted()) {
@@ -283,15 +289,13 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
             if (!wanted() || !onlyMarksBefore(doc.actions, now.actions, batch.at)) break;
             next = await record(gesture, now.revision, wanted);
         }
-        if (next) leaveProposed(key, doc.actions, batch.at);
+        if (next) leaveProposed(key, doc.actions, batch.at, batch.to);
         if (!current(batch.tag)) return;
         if (next) {
             onphase('landing');
-            const reached = next.actions
-                .slice(0, batch.at + batch.actions.length)
-                .map(repereOf)
-                .findLast((ms) => ms !== null);
-            if (reached != null) onreach(reached);
+            // As far as Go took the old Propositions away: the latest instant of the batch.
+            const instants = batch.actions.map(repereOf).filter((/** @type {number | null} */ ms) => ms !== null);
+            if (instants.length) onreach(Math.max(...instants));
         }
         if (!next) {
             again();
