@@ -454,6 +454,7 @@ veille ne demande pas la souris.
    "CTRL-MAJ-GAUCHE / CTRL-MAJ-DROITE (vidéo attachée)", "Reculer ou avancer la vidéo d'une seconde."
    "v (vidéo attachée)", "Poser l'instant courant de la vidéo comme instant de l'action du curseur."
    "MAJ-V (vidéo attachée)", "Poser l'instant courant de la vidéo comme instant du jet de l'action du curseur."
+   ", / . (vidéo attachée)", "Reculer ou avancer de 0,25 seconde le repère de la décision du curseur, jet et action ensemble ; la vidéo montre le nouvel instant."
    "[ / ] (vidéo attachée)", "Ralentir ou accélérer la lecture, par pas de 0,25 entre 0,25× et 4× (jusqu'à 2× pour YouTube)."
    "u / MAJ-U (assistant de transcription)", "Aller à la proposition douteuse suivante / précédente, en bouclant. Expérimental, à cocher dans les paramètres (:ref:`détail <transcription_assistant>`)."
    "o (vidéo attachée)", "Faire pivoter la vidéo d'un quart de tour (0°, 90°, 180°, 270°), comme le bouton ⟳ de la barre vidéo."

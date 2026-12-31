@@ -1513,7 +1513,9 @@
             "cubeUntimed": "Dauer der Doppler-Entscheidung unbekannt: v auf dem vorherigen Zug, um sie zu messen.",
             "noRollToTime": "Diese Aktion hat keinen Wurf, der sich markieren lässt.",
             "rollTimed": "Wurf auf {time} gesetzt.",
-            "actionTimed": "Aktion auf {time} gesetzt."
+            "actionTimed": "Aktion auf {time} gesetzt.",
+            "noRepere": "Diese Entscheidung hat keine Zeitmarke.",
+            "repereMoved": "Zeitmarke auf {time} verschoben."
         },
         "candidatesLabel": "Kandidatenzüge",
         "finish": "Abschließen",
@@ -1617,6 +1619,12 @@
                 "videoFailed": "Lesen des Videos abgebrochen.",
                 "resume": "Fortsetzen"
             }
+        },
+        "repere": {
+            "label": "Zeitmarke der Entscheidung",
+            "earlier": "Zeitmarke 0,25 s früher (,)",
+            "later": "Zeitmarke 0,25 s später (.)",
+            "stamp": "Zeitmarke auf den Moment des Videos (v)"
         }
     },
     "transcript": {

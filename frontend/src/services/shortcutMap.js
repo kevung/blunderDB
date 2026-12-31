@@ -125,6 +125,8 @@ export const SHORTCUTS = {
             'Ctrl+Shift+ArrowRight',
             'v',
             'Shift+V',
+            ',',
+            '.',
             // Bound only while the transcription assistant is ticked in the settings.
             'u',
             'Shift+U',

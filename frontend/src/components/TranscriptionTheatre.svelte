@@ -3,7 +3,9 @@
     // out, the floating board, and the video, which the dock stretches over the window where it
     // stands. The transcription panel keeps its player and its keys; the player is never moved.
     import { t } from '../i18n';
-    import { theatreStore, theatreTargetStore, theatreRotateStore, theatreEndStore, exitTheatre } from '../services/transcriptionTheatre.js';
+    import { theatreStore, theatreTargetStore, theatreRotateStore, theatreEndStore, theatreCubeStore, theatreRepereStore, exitTheatre } from '../services/transcriptionTheatre.js';
+    import CubeActionRow from './CubeActionRow.svelte';
+    import RepereNudge from './RepereNudge.svelte';
     import TheatreMiniBoard from './TheatreMiniBoard.svelte';
     import { transcriptionModeStore } from '../stores/transcriptionStore.js';
     import TranscriptionModeBadge from './TranscriptionModeBadge.svelte';
@@ -26,6 +28,21 @@
         <TheatreMiniBoard />
         <div class="theatre-bar">
             <span class="theatre-mode"><TranscriptionModeBadge state={$transcriptionModeStore} dark onEnd={$theatreEndStore} /></span>
+            {#if $theatreRepereStore}
+                <RepereNudge at={$theatreRepereStore.at} onShift={$theatreRepereStore.onShift} onStamp={$theatreRepereStore.onStamp} dark />
+            {/if}
+            {#if $theatreCubeStore && !$theatreCubeStore.resigning}
+                <!-- Only the gestures that answer to something: the panel's row is covered. -->
+                <CubeActionRow
+                    canAct={$theatreCubeStore.canAct}
+                    canAnswer={$theatreCubeStore.canAnswer}
+                    canResign={$theatreCubeStore.canResign}
+                    onGesture={$theatreCubeStore.onGesture}
+                    onResign={$theatreCubeStore.onResign}
+                    live
+                    dark
+                />
+            {/if}
             <span class="theatre-hint">{$t('theatre.hint')}</span>
             {#if $theatreRotateStore}
                 <button class="theatre-exit" data-testid="video-rotate" onmousedown={keepFocus} onclick={$theatreRotateStore} title={$t('video.rotate')} aria-label={$t('video.rotate')}>⟳</button>

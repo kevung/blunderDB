@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:08+0100\n"
+"POT-Creation-Date: 2026-12-31 02:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -1256,7 +1256,7 @@ msgstr ""
 "παραμένουν δυνατές, αλλά κάθε τροποποίηση είναι απενεργοποιημένη και η "
 "γραμμή τίτλου εμφανίζει «[μόνο για ανάγνωση]»."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1230
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1239
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Ανατρέξτε στο :ref:`raccourcis` για τις διαθέσιμες συντομεύσεις."
 
@@ -1798,17 +1798,19 @@ msgid ""
 "trait annonce — doubler, abandonner — ou le camp d'en face répond — "
 "prendre, passer, abandonner ; « Doubler » ne s'allume jamais avec « "
 "Prendre » et « Passer », et un bouton dont le geste ne répondrait à rien "
-"reste éteint. Face à un double, abandonner met fin à la partie au videau "
-"d'avant l'offre, comme une passe, ou au match. Le clavier, lui, ne refuse"
-" jamais rien : un bouton éteint est une cible qu'on n'offre pas, pas un "
-"geste interdit. « Abandonner » n'enregistre rien encore : la rangée "
-"devient les trois niveaux — simple, gammon, backgammon —, « Le match » et"
-" « Annuler », qui reprend la touche ÉCHAP ; au clavier, *r* puis *1*, *2*"
-" ou *3*, *ENTREE* valant simple, et *r* puis *4* pour le match. Le videau"
-" dessiné sur le plateau est la seconde cible de ces gestes : un clic "
-"dessus propose un double. Devant une offre il ne répond pas — la prise et"
-" la passe sont deux réponses symétriques et vivent ensemble dans la "
-"rangée, un clic chacune."
+"reste éteint : « Doubler » l'est pendant la partie Crawford, quand "
+"l'adversaire tient le videau, quand le videau n'a plus d'effet au score, "
+"et dès qu'un seul dé est tapé. Face à un double, abandonner met fin à la "
+"partie au videau d'avant l'offre, comme une passe, ou au match. Le "
+"clavier, lui, ne refuse jamais rien : un bouton éteint est une cible "
+"qu'on n'offre pas, pas un geste interdit. « Abandonner » n'enregistre "
+"rien encore : la rangée devient les trois niveaux — simple, gammon, "
+"backgammon —, « Le match » et « Annuler », qui reprend la touche ÉCHAP ; "
+"au clavier, *r* puis *1*, *2* ou *3*, *ENTREE* valant simple, et *r* puis"
+" *4* pour le match. Le videau dessiné sur le plateau est la seconde cible"
+" de ces gestes : un clic dessus propose un double. Devant une offre il ne"
+" répond pas — la prise et la passe sont deux réponses symétriques et "
+"vivent ensemble dans la rangée, un clic chacune."
 msgstr ""
 "Στη γραμμή των ζαριών, η σειρά **Διπλασιασμός**, **Αποδοχή**, **Πάσο**, "
 "**Παραίτηση** φέρνει στο ποντίκι τις τέσσερις χειρονομίες του κύβου: "
@@ -1817,21 +1819,24 @@ msgstr ""
 "πλευρά που παίζει ανακοινώνει — διπλασιασμός, παραίτηση — ή η αντίπαλη "
 "πλευρά απαντά — αποδοχή, πάσο, παραίτηση· το «Διπλασιασμός» δεν ανάβει "
 "ποτέ μαζί με την «Αποδοχή» και το «Πάσο», και ένα κουμπί του οποίου η "
-"χειρονομία δεν θα απαντούσε σε τίποτα μένει σβηστό. Μπροστά σε "
-"διπλασιασμό, η παραίτηση τερματίζει την παρτίδα στην αξία του κύβου πριν "
-"από την προσφορά, όπως ένα πάσο, ή τον αγώνα. Το πληκτρολόγιο, αντίθετα, "
-"δεν αρνείται ποτέ τίποτα: ένα σβηστό κουμπί είναι στόχος που δεν "
-"προσφέρεται, όχι απαγορευμένη χειρονομία. Η «Παραίτηση» δεν καταγράφει "
-"ακόμη τίποτα: η σειρά γίνεται τα τρία επίπεδα — απλό, gammon, backgammon "
-"—, «Τον αγώνα» και «Ακύρωση», που διπλασιάζει το πλήκτρο ESC· στο "
-"πληκτρολόγιο, *r* και μετά *1*, *2* ή *3*, με το *ENTER* να σημαίνει "
-"απλό, και *r* και μετά *4* για τον αγώνα. Ο κύβος που είναι σχεδιασμένος "
-"στο ταμπλό είναι ο δεύτερος στόχος αυτών των χειρονομιών: ένα κλικ πάνω "
-"του προτείνει διπλασιασμό. Μπροστά σε μια προσφορά δεν απαντά — η αποδοχή"
-" και το πάσο είναι δύο συμμετρικές απαντήσεις και ζουν μαζί στη σειρά, "
-"ένα κλικ η καθεμία."
+"χειρονομία δεν θα απαντούσε σε τίποτα μένει σβηστό: το «Διπλασιασμός» "
+"είναι σβηστό κατά την παρτίδα Crawford, όταν ο αντίπαλος κρατά τον κύβο, "
+"όταν ο κύβος δεν έχει πια καμία επίδραση στο σκορ, και μόλις "
+"πληκτρολογηθεί ένα μόνο ζάρι. Μπροστά σε διπλασιασμό, η παραίτηση "
+"τερματίζει την παρτίδα στην αξία του κύβου πριν από την προσφορά, όπως "
+"ένα πάσο, ή τον αγώνα. Το πληκτρολόγιο, αντίθετα, δεν αρνείται ποτέ "
+"τίποτα: ένα σβηστό κουμπί είναι στόχος που δεν προσφέρεται, όχι "
+"απαγορευμένη χειρονομία. Η «Παραίτηση» δεν καταγράφει ακόμη τίποτα: η "
+"σειρά γίνεται τα τρία επίπεδα — απλό, gammon, backgammon —, «Τον αγώνα» "
+"και «Ακύρωση», που διπλασιάζει το πλήκτρο ESC· στο πληκτρολόγιο, *r* και "
+"μετά *1*, *2* ή *3*, με το *ENTER* να σημαίνει απλό, και *r* και μετά *4*"
+" για τον αγώνα. Ο κύβος που είναι σχεδιασμένος στο ταμπλό είναι ο "
+"δεύτερος στόχος αυτών των χειρονομιών: ένα κλικ πάνω του προτείνει "
+"διπλασιασμό. Μπροστά σε μια προσφορά δεν απαντά — η αποδοχή και το πάσο "
+"είναι δύο συμμετρικές απαντήσεις και ζουν μαζί στη σειρά, ένα κλικ η "
+"καθεμία."
 
-#: ../../source/manuel_matchs.rst:746
+#: ../../source/manuel_matchs.rst:748
 msgid ""
 "Qui abandonne dépend d'*ENTREE*. Les dés tapés sans *ENTREE*, c'est celui"
 " qui a lancé : son jet est noté, et le coup proposé, choisi ou joué au "
@@ -1848,7 +1853,7 @@ msgstr ""
 "ζαριά και την κίνηση. Ένας χορός καταγράφεται από μόνος του: η παραίτηση "
 "που ακολουθεί είναι του επόμενου παίκτη."
 
-#: ../../source/manuel_matchs.rst:752
+#: ../../source/manuel_matchs.rst:754
 msgid ""
 "La **barre d'état** dit ce que le brouillon attend, en un mot : la danse "
 "enregistrée d'office, le premier coup d'une partie, la réponse attendue à"
@@ -1869,7 +1874,7 @@ msgstr ""
 "ενέργεια επισημαίνεται, αντίθετα, στην κορυφή του μεταγραφικού, εκεί όπου"
 " βρίσκεται το εσφαλμένο κελί."
 
-#: ../../source/manuel_matchs.rst:760
+#: ../../source/manuel_matchs.rst:762
 msgid ""
 "Une partie se termine par une passe, par une résignation ou par la sortie"
 " du quinzième pion (simple, gammon ou backgammon, multiplié par la valeur"
@@ -1894,7 +1899,7 @@ msgstr ""
 "εγκαταλελειμμένο Duel. Φέρει τον δείκτη βίντεο και ακυρώνεται όπως μια "
 "παραίτηση."
 
-#: ../../source/manuel_matchs.rst:770
+#: ../../source/manuel_matchs.rst:772
 msgid ""
 "Le score d'une partie est celui que donnent les parties précédentes, sauf"
 " s'il a été annoncé autrement à la table. Un double-clic sur le score de "
@@ -1922,7 +1927,7 @@ msgstr ""
 "παρτίδας φέρει την ασυνέπεια «ασυνεπές δηλωμένο σκορ». Στο παιχνίδι με "
 "χρήματα δεν υπάρχει σκορ να δηλωθεί."
 
-#: ../../source/manuel_matchs.rst:782
+#: ../../source/manuel_matchs.rst:784
 msgid ""
 "Un transcript repris en cours de match peut commencer après la partie "
 "Crawford. Lorsque la première partie s'ouvre avec un joueur à un point du"
@@ -1947,7 +1952,7 @@ msgstr ""
 "ξαναδιαβάζει· το gnubg την αγνοεί και μετρά αυτό το πρώτο παιχνίδι ως "
 "παιχνίδι Crawford."
 
-#: ../../source/manuel_matchs.rst:792
+#: ../../source/manuel_matchs.rst:794
 msgid ""
 "Le transcript occupe la moitié droite du panneau : une colonne par "
 "joueur, une ligne par tour, l'action de videau et la fin de partie dans "
@@ -1987,7 +1992,7 @@ msgstr ""
 "που λείπει — μια διαγραμμένη απόφαση, για παράδειγμα. Οι παρτίδες "
 "διπλώνονται· αυτή του δρομέα είναι ανοιχτή."
 
-#: ../../source/manuel_matchs.rst:808
+#: ../../source/manuel_matchs.rst:810
 msgid ""
 "**Ce qui est en train d'être tapé se dessine dans le transcript**, en "
 "pointillés, à la place exacte où il sera écrit : les dés au fur et à "
@@ -2007,7 +2012,7 @@ msgstr ""
 "γράφεται στο προσχέδιο πριν από την επικύρωση· αυτό που διαβάζεται και "
 "αυτό που θα πει το έγγραφο δεν αποκλίνουν ποτέ."
 
-#: ../../source/manuel_matchs.rst:817
+#: ../../source/manuel_matchs.rst:819
 msgid ""
 "Corriger, c'est taper sur la cellule où l'on est. Le curseur posé sur une"
 " action, un chiffre en recommence le jet sur place, et les quatre gestes "
@@ -2037,7 +2042,7 @@ msgstr ""
 "άνοιξε μια εισαγωγή: *i* και έπειτα *d* εισάγει έναν διπλασιασμό πριν από"
 " τη στοχευμένη ενέργεια."
 
-#: ../../source/manuel_matchs.rst:829
+#: ../../source/manuel_matchs.rst:831
 msgid ""
 "Revenir sur la **dernière** action, c'est revenir là où la transcription "
 "s'écrit. Un chiffre tapé sur elle en corrige encore le jet, mais une fois"
@@ -2052,7 +2057,7 @@ msgstr ""
 "την επικυρώνει επίσης. Οι επόμενες αποφάσεις προστίθενται τότε στη "
 "συνέχεια, όπως την πρώτη φορά."
 
-#: ../../source/manuel_matchs.rst:835
+#: ../../source/manuel_matchs.rst:837
 msgid ""
 "Taper un **autre jet** sur le **premier coup** d'une partie décide à "
 "nouveau qui commence : le dé du joueur 1 se tape en premier, celui du "
@@ -2077,7 +2082,7 @@ msgstr ""
 "την πλευρά που δεν ορίζει αυτή η σειρά σημειώνεται «ασυνεπή ζάρια». Η "
 "υπόλοιπη παρτίδα κρατά τις πλευρές της."
 
-#: ../../source/manuel_matchs.rst:845
+#: ../../source/manuel_matchs.rst:847
 msgid ""
 "Une **insertion au milieu du document continue d'insérer** : après la "
 "validation, l'action suivante s'insère à son tour au lieu d'écraser celle"
@@ -2100,7 +2105,7 @@ msgstr ""
 "ίδιο και το τέλος της παρτίδας, και ο δρομέας τοποθετείται τότε στην "
 "πρώτη κίνηση της επόμενης παρτίδας."
 
-#: ../../source/manuel_matchs.rst:855
+#: ../../source/manuel_matchs.rst:857
 msgid ""
 "**Suppr** (ou *x*) retire la décision en cours d'édition et recule sur la"
 " précédente, prête à être corrigée : sur une cellule écrite, l'action "
@@ -2120,7 +2125,7 @@ msgstr ""
 "ενέργειες που ακολουθούν κρατούν την πλευρά τους, και η διπλή σειρά που "
 "αφήνει μια διαγραφή επισημαίνεται χωρίς ο κέρσορας να επιστρέφει εκεί."
 
-#: ../../source/manuel_matchs.rst:862
+#: ../../source/manuel_matchs.rst:864
 msgid ""
 "**Plusieurs décisions à la fois** : *MAJ*-clic sélectionne du curseur à "
 "la cellule cliquée, *CTRL*-clic ajoute ou retire une cellule. *Suppr*, "
@@ -2134,7 +2139,7 @@ msgstr ""
 "όλες· ένα μόνο *CTRL-Z* τις επαναφέρει. Ένα απλό κλικ ή το *Esc* ακυρώνει"
 " την επιλογή."
 
-#: ../../source/manuel_matchs.rst:867
+#: ../../source/manuel_matchs.rst:869
 msgid ""
 "Un clic droit sur une cellule ouvre les corrections de cette action — "
 "insérer avant, insérer après, supprimer, changer de camp — et amène le "
@@ -2152,7 +2157,7 @@ msgstr ""
 "από τον δρομέα» θα στόχευε ένα κελί που ίσως δεν βλέπει κανείς, ενώ το "
 "δεξί κλικ ονομάζει το δικό του."
 
-#: ../../source/manuel_matchs.rst:874
+#: ../../source/manuel_matchs.rst:876
 msgid ""
 "Un double et sa prise oubliés se notent d'un seul geste : clic droit sur "
 "le coup que le doubleur a joué ensuite, « **Double, prise avant ce coup**"
@@ -2173,7 +2178,7 @@ msgstr ""
 "αντίπαλο, στο ανώτατο όριό του ή ήδη προσφερμένος, παρτίδα που του δίνει "
 "τον αγώνα χωρίς διπλασιασμό, ενέργεια που δεν είναι ζαριά."
 
-#: ../../source/manuel_matchs.rst:882
+#: ../../source/manuel_matchs.rst:884
 msgid ""
 "Un jet oublié ou tapé deux fois, découvert plus tard, laisse toute la "
 "suite au mauvais joueur. Insérer le jet manquant ou supprimer celui de "
@@ -2195,7 +2200,7 @@ msgstr ""
 "έγινε παράνομη διατηρείται και σημειώνεται. Οι χρονικές στιγμές του "
 "βίντεο μένουν."
 
-#: ../../source/manuel_matchs.rst:891
+#: ../../source/manuel_matchs.rst:893
 msgid ""
 "La barre du brouillon porte ses deux seules sorties, au bout à droite, "
 "après le menu « ⋯ ». « **Terminer** » (CTRL-ENTREE) écrit le match dans "
@@ -2221,7 +2226,7 @@ msgstr ""
 "ίδιου του προσχεδίου: γράφεται στη βάση μετά από κάθε ενέργεια, και η "
 "επιστροφή στη λίστα το αφήνει για να συνεχιστεί αργότερα."
 
-#: ../../source/manuel_matchs.rst:902
+#: ../../source/manuel_matchs.rst:904
 msgid ""
 "Le menu **⋯** de la barre tient « **Texte .mat** », qui ouvre le fichier "
 "Jellyfish tel qu'il serait écrit, dans une fenêtre assez large pour que "
@@ -2237,7 +2242,7 @@ msgstr ""
 " δύο βέλη **↶** και **↷** αναιρούν και επαναλαμβάνουν, όπως τα *CTRL-Z* "
 "και *CTRL-SHIFT-Z*."
 
-#: ../../source/manuel_matchs.rst:909
+#: ../../source/manuel_matchs.rst:911
 msgid ""
 "Une annulation défait un tour entier : les dés, le choix du coup et sa "
 "validation. Une correction, une insertion, une suppression, une action de"
@@ -2253,7 +2258,7 @@ msgstr ""
 " φορά. Οι μετακινήσεις του δρομέα, με το χέρι ή από το βίντεο, δεν "
 "μετρούν: η αναίρεση τον επιστρέφει εκεί όπου έγινε αυτό που αναιρέθηκε."
 
-#: ../../source/manuel_matchs.rst:916
+#: ../../source/manuel_matchs.rst:918
 msgid ""
 "Si l'analyse d'un match transcrit a été interrompue — l'application "
 "fermée pendant le lot —, la barre d'état le signale à la prochaine "
@@ -2269,7 +2274,7 @@ msgstr ""
 " προς ανάλυση, και η ανάλυση που ξαναρχίζει αφορά μόνο αυτόν τον αγώνα, "
 "ποτέ ολόκληρη τη βιβλιοθήκη."
 
-#: ../../source/manuel_matchs.rst:922
+#: ../../source/manuel_matchs.rst:924
 msgid ""
 "Un brouillon qui porte des incohérences est terminé tout de même, après "
 "un avertissement : rien n'est refusé. Un coup illégal est exporté tel "
@@ -2281,7 +2286,7 @@ msgstr ""
 "όπως παίχτηκε, με την προειδοποίηση ότι το gnubg και το XG θα την "
 "επισημάνουν («Invalid move») και θα αποκλίνουν στη συνέχεια."
 
-#: ../../source/manuel_matchs.rst:927
+#: ../../source/manuel_matchs.rst:929
 msgid ""
 "Pour corriger un match de la bibliothèque, le bouton ⌨ de la liste des "
 "matchs ou « **Éditer la transcription** » de sa fiche ouvre un brouillon "
@@ -2303,7 +2308,7 @@ msgstr ""
 "``.mat`` δεν φέρει: πριν από το άνοιγμα, ένας διάλογος λέει μέχρι πόσα, "
 "και ότι η ολοκλήρωση του προσχεδίου μπορεί να τα χάσει."
 
-#: ../../source/manuel_matchs.rst:936
+#: ../../source/manuel_matchs.rst:938
 msgid ""
 "Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de "
 "la barre du brouillon ouvre un menu : **Fichier local…** pour choisir une"
@@ -2346,7 +2351,7 @@ msgstr ""
 "μένει στο τέλος της καταγραφής, έτοιμος για πληκτρολόγηση, και ακολουθεί "
 "την αναπαραγωγή μόνο όταν αυτή μπει σε άλλη ενέργεια."
 
-#: ../../source/manuel_matchs.rst:955
+#: ../../source/manuel_matchs.rst:957
 msgid ""
 "Un fichier local est une vidéo que vous détenez légitimement. Une vidéo "
 "YouTube se lit dans le lecteur intégré de YouTube, soumis aux `Conditions"
@@ -2359,7 +2364,7 @@ msgstr ""
 "<https://www.youtube.com/t/terms>`_: το blunderDB δεν εξάγει καμία εικόνα"
 " από αυτό."
 
-#: ../../source/manuel_matchs.rst:959
+#: ../../source/manuel_matchs.rst:961
 msgid ""
 "**La vidéo à côté du plateau.** Tant qu'une vidéo est ouverte, la zone du"
 " plateau se partage : la vidéo à gauche, le plateau à droite, séparés par"
@@ -2394,7 +2399,7 @@ msgstr ""
 " / *CTRL-ΔΕΞΙΆ*, που περιστρέφουν το ταμπλό, διατηρούν το αποτέλεσμά "
 "τους."
 
-#: ../../source/manuel_matchs.rst:973
+#: ../../source/manuel_matchs.rst:975
 msgid ""
 "**Le côté de la vidéo.** La vidéo se met à gauche du plateau au départ ; "
 "elle peut passer à droite. Le bouton ⇄, à côté de celui qui la remet dans"
@@ -2417,7 +2422,7 @@ msgstr ""
 "του βίντεο, από όποια πλευρά κι αν βρίσκεται. Η λαβή και το κουμπί "
 "αφήνουν το πληκτρολόγιο στο πάνελ."
 
-#: ../../source/manuel_matchs.rst:984
+#: ../../source/manuel_matchs.rst:986
 msgid ""
 "**Le mode théâtre.** Pour suivre le match en grand, *F11* ou le bouton de"
 " la barre au-dessus de la vidéo, à gauche de celui qui la remet dans le "
@@ -2435,10 +2440,14 @@ msgid ""
 "dans le théâtre. Le clavier reste celui du panneau : les dés, les "
 "candidats, la validation, le curseur et les touches de la vidéo "
 "(*ESPACE*, *[*, *]*, …) gardent leur effet, et ni le plateau ni les "
-"boutons ne prennent le focus. Comme la rangée des gestes de videau y est "
-"cachée, *r* ouvre par-dessus la vidéo une petite fenêtre des niveaux "
-"d'abandon : *1*, *2*, *3* ou un clic les choisissent, *ENTREE* vaut "
-"simple, *4* abandonne le match, et *ÉCHAP* l'annule sans quitter le "
+"boutons ne prennent le focus. La barre du haut reprend les gestes de "
+"videau et d'abandon, mais seulement ceux qui répondent à quelque chose : "
+"**Doubler** et **Abandonner** pour le camp au trait, **Prendre**, "
+"**Passer** et **Abandonner** face à un double ; elle montre aussi le "
+"repère de la décision du curseur, à déplacer comme dans le panneau. *r* "
+"ou **Abandonner** ouvrent par-dessus la vidéo une petite fenêtre des "
+"niveaux d'abandon : *1*, *2*, *3* ou un clic les choisissent, *ENTREE* "
+"vaut simple, *4* abandonne le match, et *ÉCHAP* l'annule sans quitter le "
 "théâtre. *F11*, *ÉCHAP* ou le bouton en haut à droite sortent du mode "
 "théâtre et rendent la fenêtre à son état précédent : dans le théâtre, "
 "*ÉCHAP* sert à sortir, et *RETOUR ARRIERE* efface les dés saisis. Retirer"
@@ -2464,9 +2473,13 @@ msgstr ""
 "λειτουργία θεάτρου. Το πληκτρολόγιο παραμένει του πάνελ: τα ζάρια, οι "
 "υποψήφιοι, η επικύρωση, ο κέρσορας και τα πλήκτρα του βίντεο (*SPACE*, "
 "*[*, *]*, …) διατηρούν τη λειτουργία τους, και ούτε το ταμπλό ούτε τα "
-"κουμπιά παίρνουν την εστίαση. Επειδή η σειρά των χειρονομιών του κύβου "
-"είναι κρυμμένη εκεί, το *r* ανοίγει πάνω από το βίντεο ένα μικρό παράθυρο"
-" με τα επίπεδα παραίτησης: το *1*, το *2*, το *3* ή ένα κλικ τα "
+"κουμπιά παίρνουν την εστίαση. Η επάνω γραμμή αναλαμβάνει τις ενέργειες "
+"του κύβου και της παραίτησης, αλλά μόνο όσες απαντούν σε κάτι: "
+"**Διπλασιασμός** και **Παραίτηση** για την πλευρά που παίζει, "
+"**Αποδοχή**, **Πάσο** και **Παραίτηση** απέναντι σε διπλασιασμό· δείχνει "
+"επίσης τη χρονοσήμανση της απόφασης του δρομέα, που μετακινείται όπως στο"
+" πάνελ. Το *r* ή η **Παραίτηση** ανοίγουν πάνω από το βίντεο ένα μικρό "
+"παράθυρο με τα επίπεδα παραίτησης: το *1*, το *2*, το *3* ή ένα κλικ τα "
 "επιλέγουν, το *ENTER* σημαίνει απλό, το *4* εγκαταλείπει τον αγώνα, και "
 "το *ESC* το ακυρώνει χωρίς έξοδο από τη λειτουργία θεάτρου. Το *F11*, το "
 "*ESC* ή το κουμπί πάνω δεξιά βγαίνουν από τη λειτουργία θεάτρου και "
@@ -2477,7 +2490,7 @@ msgstr ""
 " πλήρη οθόνη, ούτε το YouTube: μόνο η λειτουργία θεάτρου αλλάζει την "
 "οθόνη. Η λειτουργία υπάρχει μόνο στη Μεταγραφή, με επισυναπτόμενο βίντεο."
 
-#: ../../source/manuel_matchs.rst:1010
+#: ../../source/manuel_matchs.rst:1016
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -2491,13 +2504,16 @@ msgid ""
 " tapés avant n'a pas d'instant de jet. Pour horodater la décision de "
 "pions, on valide donc par *ENTREE* au moment où le coup est fini à "
 "l'image. *v* pose après coup l'instant courant comme instant de l'action "
-"du curseur, *MAJ-V* comme instant du jet. *ESPACE* lance ou met en pause "
-"la vidéo ; *MAJ-GAUCHE* et *MAJ-DROITE* la déplacent de 5 secondes, "
-"*CTRL-MAJ-GAUCHE* et *CTRL-MAJ-DROITE* d'une seconde. *[* ralentit la "
-"lecture et *]* l'accélère, par pas de 0,25 entre 0,25× et 4× ; une vidéo "
-"YouTube ne propose que les vitesses de son lecteur, jusqu'à 2×. La "
-"vitesse s'affiche dans le coin de la vidéo quand elle n'est pas de 1×, et"
-" une nouvelle source repart à 1×."
+"du curseur, *MAJ-V* comme instant du jet. Pour une décision mal placée, "
+"le curseur sur elle, *,* et *.* reculent ou avancent son repère — jet et "
+"action ensemble — de 0,25 seconde, et la vidéo montre le nouvel instant ;"
+" sous la rangée du videau, les boutons ◀ et ▶ font de même, et ⌖ vaut "
+"*v*. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et *MAJ-"
+"DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et *CTRL-MAJ-"
+"DROITE* d'une seconde. *[* ralentit la lecture et *]* l'accélère, par pas"
+" de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne propose que les "
+"vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche dans le coin de"
+" la vidéo quand elle n'est pas de 1×, et une nouvelle source repart à 1×."
 msgstr ""
 "Με βίντεο, κάθε **νέα** κίνηση φέρει **χρονοσημάνσεις**: τη στιγμή της "
 "ζαριάς, που ορίζεται από το πρώτο πλήκτρο ζαριών, και τη στιγμή της "
@@ -2513,15 +2529,19 @@ msgstr ""
 "απόφαση πούλιων, επικυρώνουμε λοιπόν με *ENTER* τη στιγμή που η κίνηση "
 "έχει ολοκληρωθεί στην εικόνα. Το *v* ορίζει εκ των υστέρων την τρέχουσα "
 "στιγμή ως στιγμή της κίνησης του δρομέα, το *SHIFT-V* ως στιγμή της "
-"ζαριάς. Το *SPACE* ξεκινά ή σταματά το βίντεο· τα *SHIFT-ΑΡΙΣΤΕΡΆ* και "
-"*SHIFT-ΔΕΞΙΆ* το μετακινούν κατά 5 δευτερόλεπτα, τα *CTRL-SHIFT-ΑΡΙΣΤΕΡΆ*"
-" και *CTRL-SHIFT-ΔΕΞΙΆ* κατά ένα δευτερόλεπτο. Το *[* επιβραδύνει την "
-"αναπαραγωγή και το *]* την επιταχύνει, με βήμα 0,25 μεταξύ 0,25× και 4×· "
-"ένα βίντεο YouTube προσφέρει μόνο τις ταχύτητες του προγράμματος "
-"αναπαραγωγής του, έως 2×. Η ταχύτητα εμφανίζεται στη γωνία του βίντεο "
-"όταν δεν είναι 1×, και μια νέα πηγή ξεκινά ξανά από 1×."
+"ζαριάς. Για μια απόφαση σε λάθος σημείο, με τον δρομέα πάνω της, τα *,* "
+"και *.* μετακινούν πίσω ή εμπρός τη χρονοσήμανσή της — ζαριά και κίνηση "
+"μαζί — κατά 0,25 δευτερόλεπτα, και το βίντεο δείχνει τη νέα στιγμή· κάτω "
+"από τη σειρά του κύβου, τα κουμπιά ◀ και ▶ κάνουν το ίδιο, και το ⌖ "
+"ισοδυναμεί με *v*. Το *SPACE* ξεκινά ή σταματά το βίντεο· τα "
+"*SHIFT-ΑΡΙΣΤΕΡΆ* και *SHIFT-ΔΕΞΙΆ* το μετακινούν κατά 5 δευτερόλεπτα, τα "
+"*CTRL-SHIFT-ΑΡΙΣΤΕΡΆ* και *CTRL-SHIFT-ΔΕΞΙΆ* κατά ένα δευτερόλεπτο. Το "
+"*[* επιβραδύνει την αναπαραγωγή και το *]* την επιταχύνει, με βήμα 0,25 "
+"μεταξύ 0,25× και 4×· ένα βίντεο YouTube προσφέρει μόνο τις ταχύτητες του "
+"προγράμματος αναπαραγωγής του, έως 2×. Η ταχύτητα εμφανίζεται στη γωνία "
+"του βίντεο όταν δεν είναι 1×, και μια νέα πηγή ξεκινά ξανά από 1×."
 
-#: ../../source/manuel_matchs.rst:1028
+#: ../../source/manuel_matchs.rst:1037
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2536,7 +2556,7 @@ msgstr ""
 "βίντεο ενός αρχείου όπως και στο πλαίσιο YouTube. Η γωνία διατηρείται για"
 " το πρόχειρο, μόνο σε αυτόν τον υπολογιστή· δεν γράφεται στη βάση."
 
-#: ../../source/manuel_matchs.rst:1034
+#: ../../source/manuel_matchs.rst:1043
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2568,7 +2588,7 @@ msgstr ""
 "την κίνησή της αν η ζαριά δεν έχει στιγμή· ένας παίκτης σε παύση "
 "παραμένει σε παύση."
 
-#: ../../source/manuel_matchs.rst:1047
+#: ../../source/manuel_matchs.rst:1056
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2621,7 +2641,7 @@ msgstr ""
 "της, και μετά επιστρέφει στο τέλος του transcript: εκεί τα ψηφία ανοίγουν"
 " την επόμενη ρίψη, και η ένδειξη το λέει."
 
-#: ../../source/manuel_matchs.rst:1069
+#: ../../source/manuel_matchs.rst:1078
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2646,7 +2666,7 @@ msgstr ""
 "την επιλέγει, και ό,τι πληκτρολογείται όσο το βίντεο είναι πίσω δεν έχει "
 "σημάδι."
 
-#: ../../source/manuel_matchs.rst:1079
+#: ../../source/manuel_matchs.rst:1088
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -2656,7 +2676,7 @@ msgstr ""
 "εγγράφου και βάζει το βίντεο εκεί που ήταν πριν από την επισκόπηση, "
 "ειδάλλως στο τελευταίο σημάδι."
 
-#: ../../source/manuel_matchs.rst:1084
+#: ../../source/manuel_matchs.rst:1093
 msgid ""
 "**L'assistant de transcription (expérimental).** Il lit la vidéo et "
 "propose les jets et les coups d'un match, que l'utilisateur vérifie. Il "
@@ -2683,7 +2703,7 @@ msgstr ""
 "όσα προηγούνται είναι σωστά, και συχνότερα μετά από λάθος που έμεινε στη "
 "θέση του. Τίποτα δεν φεύγει από τον υπολογιστή."
 
-#: ../../source/manuel_matchs.rst:1093
+#: ../../source/manuel_matchs.rst:1102
 msgid ""
 "L'algorithme, ses hypothèses et ses seuils sont décrits dans "
 "l':ref:`annexe_transcription`."
@@ -2691,7 +2711,7 @@ msgstr ""
 "Ο αλγόριθμος, οι παραδοχές και τα κατώφλια του περιγράφονται στο "
 ":ref:`annexe_transcription`."
 
-#: ../../source/manuel_matchs.rst:1097
+#: ../../source/manuel_matchs.rst:1106
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
 "vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
@@ -2706,15 +2726,15 @@ msgstr ""
 "καρέ. Ένα σχήμα του ταμπλό, δίπλα στον μεγεθυντικό φακό, δείχνει τη γωνία"
 " που αναμένεται."
 
-#: ../../source/manuel_matchs.rst:1102
+#: ../../source/manuel_matchs.rst:1111
 msgid "Calibration en cours : le schéma montre le coin attendu"
 msgstr "Βαθμονόμηση σε εξέλιξη: το σχήμα δείχνει τη γωνία που αναμένεται"
 
-#: ../../source/manuel_matchs.rst:1106
+#: ../../source/manuel_matchs.rst:1115
 msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
 msgstr "Έγινε κλικ στα σημεία 1 και 6, αναμένεται η γωνία του σημείου 7."
 
-#: ../../source/manuel_matchs.rst:1108
+#: ../../source/manuel_matchs.rst:1117
 msgid ""
 "Les huit premiers clics sont les coins des deux tables, dans la "
 "numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
@@ -2737,7 +2757,7 @@ msgstr ""
 "εμφανίζεται, την οποία αλλάζουν τα *CTRL-ΑΡΙΣΤΕΡΆ* και *CTRL-ΔΕΞΙΆ*· το "
 "κουμπί ⇄ αναστρέφει μόνο το σχήμα."
 
-#: ../../source/manuel_matchs.rst:1115
+#: ../../source/manuel_matchs.rst:1124
 msgid ""
 "En mode théâtre, le petit plateau tient lieu de schéma : il montre la "
 "position de départ et le coin attendu, se déplie s'il était replié et "
@@ -2749,7 +2769,7 @@ msgstr ""
 " διπλωμένο και απομακρύνεται από το ποντίκι, έπειτα επιστρέφει στην "
 "κατάσταση και στη θέση του. Το πρόχειρο δεν αλλάζει."
 
-#: ../../source/manuel_matchs.rst:1119
+#: ../../source/manuel_matchs.rst:1128
 msgid ""
 "Le neuvième clic désigne un pion du joueur 1, que la consigne nomme, "
 "n'importe lequel pourvu qu'il soit sur une flèche : le schéma met alors "
@@ -2763,7 +2783,7 @@ msgstr ""
 "ανοιχτόχρωμος ή σκούρος δίσκος το δείχνει δίπλα στο όνομα, μαζί με τα "
 "πούλια-φαντάσματα."
 
-#: ../../source/manuel_matchs.rst:1123
+#: ../../source/manuel_matchs.rst:1132
 msgid ""
 "Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
 "cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
@@ -2781,7 +2801,7 @@ msgstr ""
 "πάνω στα σημεία, δίπλα στο πλαίσιο. Το κουμπί ◌ τα εμφανίζει ξανά. Οι "
 "βαθμονομήσεις παίρνουν όνομα και διατηρούνται για αυτό το πρόχειρο."
 
-#: ../../source/manuel_matchs.rst:1129
+#: ../../source/manuel_matchs.rst:1138
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Allumé "
@@ -2809,7 +2829,7 @@ msgstr ""
 "ανάγνωση· οι ενέργειες που έχουν καταχωριστεί και οι προτάσεις που έχουν "
 "ήδη τοποθετηθεί μένουν στο προσχέδιο."
 
-#: ../../source/manuel_matchs.rst:1138
+#: ../../source/manuel_matchs.rst:1147
 msgid ""
 "Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne"
 " dure, *Lecture de la vidéo interrompue* s'affiche à côté du bouton ; "
@@ -2820,7 +2840,7 @@ msgstr ""
 "του βίντεο διακόπηκε*· το *Συνέχεια* συνεχίζει από το σημείο όπου "
 "σταμάτησε η ανάγνωση."
 
-#: ../../source/manuel_matchs.rst:1141
+#: ../../source/manuel_matchs.rst:1150
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2855,7 +2875,7 @@ msgstr ""
 "δεν έχουν ελεγχθεί, χωρίς να το απαγορεύει: περνούν στον αγώνα όπως "
 "είναι."
 
-#: ../../source/manuel_matchs.rst:1153
+#: ../../source/manuel_matchs.rst:1162
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2876,7 +2896,7 @@ msgstr ""
 "σήμανση* υποδεικνύει μια ζαριά που καταχωρίστηκε εκτός του βίντεο: με τον"
 " δρομέα σε αυτή τη ζαριά, το *SHIFT-V* της δίνει τη χρονική της στιγμή."
 
-#: ../../source/manuel_matchs.rst:1160
+#: ../../source/manuel_matchs.rst:1169
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2895,7 +2915,7 @@ msgstr ""
 "επιλογή γραμμής είναι καταχώριση του χρήστη και υπερισχύουν πάντα. Η "
 "τελευταία κίνηση μιας παρτίδας επικυρώνεται με *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1166
+#: ../../source/manuel_matchs.rst:1175
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2912,7 +2932,7 @@ msgstr ""
 "επιλέχθηκε και την κίνηση που φάνηκε· το κλικ στον αριθμό *a priori* "
 "περιορίζει το *u* και το *SHIFT-U* σε αυτές τις κινήσεις."
 
-#: ../../source/manuel_matchs.rst:1172
+#: ../../source/manuel_matchs.rst:1181
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2940,7 +2960,7 @@ msgstr ""
 "(το τελευταίο προέρχεται από το RPM Fusion) — βλ. "
 ":ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1184
+#: ../../source/manuel_matchs.rst:1193
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2959,7 +2979,7 @@ msgstr ""
 "Fedora) και προτείνει το άνοιγμα του βίντεο σε εξωτερική εφαρμογή "
 "αναπαραγωγής."
 
-#: ../../source/manuel_matchs.rst:1191
+#: ../../source/manuel_matchs.rst:1200
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2973,7 +2993,7 @@ msgstr ""
 "αναπαραγωγή ή σε παύση όπως πριν. Μετά από τρεις ανεπιτυχείς "
 "επαναφορτώσεις, το πλαίσιο το επισημαίνει και προτείνει νέα προσπάθεια."
 
-#: ../../source/manuel_matchs.rst:1196
+#: ../../source/manuel_matchs.rst:1205
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -3006,7 +3026,7 @@ msgstr ""
 "πρωτότυπο ούτε τροποποιείται ούτε διαγράφεται, και ένα υγιές αντίγραφο "
 "που υπάρχει ήδη χρησιμοποιείται χωρίς νέα επισκευή."
 
-#: ../../source/manuel_matchs.rst:1207
+#: ../../source/manuel_matchs.rst:1216
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3016,7 +3036,7 @@ msgstr ""
 "προβληματικές μεταβάσεις με την αιτία και την εντολή που επισκευάζει το "
 "αρχείο, έτοιμη προς αντιγραφή:"
 
-#: ../../source/manuel_matchs.rst:1214
+#: ../../source/manuel_matchs.rst:1223
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3028,7 +3048,7 @@ msgstr ""
 "εγκαταλείπει μετά τις τρεις επαναφορτώσεις του σε ένα ``.webm`` ή ένα "
 "``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1218
+#: ../../source/manuel_matchs.rst:1227
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3047,7 +3067,7 @@ msgstr ""
 "έναν άλλο εγκατεστημένο αποκωδικοποιητή H.264 (για παράδειγμα "
 "``openh264dec`` ή έναν αποκωδικοποιητή υλικού):"
 
-#: ../../source/manuel_matchs.rst:1228
+#: ../../source/manuel_matchs.rst:1237
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

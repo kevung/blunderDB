@@ -1513,7 +1513,9 @@
             "cubeUntimed": "Durée du videau inconnue : v sur le coup précédent pour la mesurer.",
             "noRollToTime": "Cette action n'a pas de jet à horodater.",
             "rollTimed": "Jet posé à {time}.",
-            "actionTimed": "Action posée à {time}."
+            "actionTimed": "Action posée à {time}.",
+            "noRepere": "Cette décision n'a pas de repère.",
+            "repereMoved": "Repère déplacé à {time}."
         },
         "candidatesLabel": "Coups candidats",
         "finish": "Terminer",
@@ -1617,6 +1619,12 @@
                 "videoFailed": "Lecture de la vidéo interrompue.",
                 "resume": "Reprendre"
             }
+        },
+        "repere": {
+            "label": "Repère de la décision",
+            "earlier": "Repère 0,25 s plus tôt (,)",
+            "later": "Repère 0,25 s plus tard (.)",
+            "stamp": "Repère à l'instant de la vidéo (v)"
         }
     },
     "transcript": {

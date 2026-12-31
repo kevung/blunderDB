@@ -1513,7 +1513,9 @@
             "cubeUntimed": "Durata della decisione di cubo sconosciuta: v sulla mossa precedente per misurarla.",
             "noRollToTime": "Questa azione non ha un lancio da marcare.",
             "rollTimed": "Lancio marcato a {time}.",
-            "actionTimed": "Azione marcata a {time}."
+            "actionTimed": "Azione marcata a {time}.",
+            "noRepere": "Questa decisione non ha riferimento.",
+            "repereMoved": "Riferimento spostato a {time}."
         },
         "candidatesLabel": "Mosse candidate",
         "finish": "Termina",
@@ -1617,6 +1619,12 @@
                 "videoFailed": "Lettura del video interrotta.",
                 "resume": "Riprendi"
             }
+        },
+        "repere": {
+            "label": "Riferimento della decisione",
+            "earlier": "Riferimento 0,25 s prima (,)",
+            "later": "Riferimento 0,25 s dopo (.)",
+            "stamp": "Riferimento all'istante del video (v)"
         }
     },
     "transcript": {

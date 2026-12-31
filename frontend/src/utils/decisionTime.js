@@ -112,9 +112,21 @@ export function cumulativeClocks(movePositions) {
 }
 
 /**
+ * fmtClock to the tenth of a second, where a Repère moves by fractions of one.
+ *
+ * @param {number | null | undefined} ms
+ */
+export function fmtClockTenths(ms) {
+    if (ms === null || ms === undefined || !Number.isFinite(ms)) return '';
+    const tenths = Math.floor(Math.max(0, ms) / 100);
+    return `${fmtClock(Math.floor(tenths / 10) * 1000)}.${tenths % 10}`;
+}
+
+/**
  * A clock reading in fixed m:ss, h:mm:ss past an hour; empty when unknown.
  *
  * @param {number | null | undefined} ms
+ * @returns {string}
  */
 export function fmtClock(ms) {
     if (ms === null || ms === undefined || !Number.isFinite(ms)) return '';

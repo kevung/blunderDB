@@ -1513,7 +1513,9 @@
             "cubeUntimed": "キューブ判断の時間は不明です。前の手で v を押すと測れます。",
             "noRollToTime": "このアクションには時刻を付けるロールがありません。",
             "rollTimed": "ロールを {time} に設定しました。",
-            "actionTimed": "アクションを {time} に設定しました。"
+            "actionTimed": "アクションを {time} に設定しました。",
+            "noRepere": "この判断にはタイムスタンプがありません。",
+            "repereMoved": "タイムスタンプを {time} に移動しました。"
         },
         "candidatesLabel": "候補手",
         "finish": "完了",
@@ -1617,6 +1619,12 @@
                 "videoFailed": "動画の読み取りが中断されました。",
                 "resume": "再開"
             }
+        },
+        "repere": {
+            "label": "判断のタイムスタンプ",
+            "earlier": "タイムスタンプを0.25秒早く (,)",
+            "later": "タイムスタンプを0.25秒遅く (.)",
+            "stamp": "タイムスタンプを動画の現在位置に (v)"
         }
     },
     "transcript": {
