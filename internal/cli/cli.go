@@ -84,6 +84,19 @@ func NewCLI() *CLI {
 	}
 }
 
+// Execute runs one command as the process's whole life: Run, then the
+// database closed. Closing the last connection folds the -wal journal back
+// into the .db, so the file a write command leaves stands on its own when
+// copied without its journal. Run alone keeps the database open for a caller
+// that reads it afterwards.
+func (cli *CLI) Execute(args []string) error {
+	err := cli.Run(args)
+	if cerr := cli.db.Close(); cerr != nil && err == nil {
+		err = fmt.Errorf("closing the database: %w", cerr)
+	}
+	return err
+}
+
 // Run executes the CLI
 func (cli *CLI) Run(args []string) error {
 	if len(args) < 1 {
