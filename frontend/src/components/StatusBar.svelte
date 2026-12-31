@@ -13,12 +13,25 @@
     import { transcriptionResumeStore, refreshTranscriptionResume, resumeTranscriptionAnalysis, dismissTranscriptionResume } from '../services/transcriptionSave.js';
     import { documentResumeStore, refreshDocumentResume, resumeDocument, forgetDocument } from '../services/documentResume.js';
     import { documentImportStore } from '../stores/documentImportStore.js';
-    import { transcriptionPromptStore, transcriptionNoticeStore } from '../stores/transcriptionStore.js';
+    import { transcriptionPromptStore, transcriptionNoticeStore, transcriptionAssistProgressStore } from '../stores/transcriptionStore.js';
+    import { assistAvancementStore, formatRemaining } from '../services/assistAvancement.js';
     import { showFileImportModalStore, fileImportModeStore } from '../stores/importModalStore.js';
     import { activeGroupId, noteGroupJob, libraryWritten, libraryRereadStore } from '../stores/groupActivityStore.js';
     import { positionsStore, matchContextStore, positionStore as boardPositionStore } from '../stores/positionStore';
     import { commandHistoryStore } from '../stores/commandHistoryStore';
-    import { jobsProgress, runningJobs, waitingJobs, endedJobs, isAnalysis, yieldedJobs, startJobsFeed, unseenAnalysesStore, jobsPanelOpenStore } from '../stores/jobsStore.js';
+    import {
+        jobsProgress,
+        runningJobs,
+        waitingJobs,
+        endedJobs,
+        isAnalysis,
+        yieldedJobs,
+        pausedJobs,
+        isNotPaused,
+        startJobsFeed,
+        unseenAnalysesStore,
+        jobsPanelOpenStore
+    } from '../stores/jobsStore.js';
     import { keepRate } from '../services/analysisLauncher.js';
     import { interruptedStore, readInterrupted } from '../services/interruptedAnalyses.js';
     import { gammonNetBatchStore } from '../stores/gammonNetBatchStore';
@@ -184,7 +197,8 @@
             gammonNetBatchStore.set(null);
             // The table that valued match scores comes first: it empties the statistics of their matches.
             const key = summary?.builtInMet ? 'eval.batchDoneBuiltInMet' : 'eval.batchDone';
-            const message = tMsg(key, { evaluated: 0, refused: 0, failed: 0, ...summary, engine: whoRan(summary) });
+            // A restart that found nothing says so, not a count of zero.
+            const message = summary?.caughtUp ? tMsg('calculs.nothingLeft') : tMsg(key, { evaluated: 0, refused: 0, failed: 0, ...summary, engine: whoRan(summary) });
             if (noteGroupJob(summary?.group, 'done', 'batch', message)) statusBarTextStore.set(message);
             // The analyses written move the errors, the PR and the statistics of the library.
             if (summary?.evaluated) libraryWritten(summary.group);
@@ -409,6 +423,15 @@
     {:else if $transcriptionPromptStore}
         <span class="transcription-prompt" data-testid="transcription-prompt">{$t($transcriptionPromptStore.key, $transcriptionPromptStore.params)}</span>
     {/if}
+    <!-- L'assistant lit la vidéo hors de l'onglet Transcription : le témoin y ramène. -->
+    {#if $activeTabStore !== 'transcription' && $transcriptionAssistProgressStore && !$transcriptionAssistProgressStore.problem && $assistAvancementStore && !$assistAvancementStore.done}
+        <button type="button" class="transcription-assist-chip" onclick={() => activeTabStore.set('transcription')} title={$t('transcription.assist.progress.backTooltip')} data-testid="status-assist">
+            {$t('transcription.assist.toggle')} · {$assistAvancementStore.pct} %{#if $assistAvancementStore.paused}
+                · {$t('transcription.assist.progress.paused')}{:else if $transcriptionAssistProgressStore.stage === 'read'}
+                · {$t('transcription.assist.progress.awaiting')}{:else if $assistAvancementStore.remainingMs != null}
+                · {formatRemaining($assistAvancementStore.remainingMs)}{/if}
+        </button>
+    {/if}
     <!-- Lot d'analyse interrompu (ADR-0045 §8), recompté à l'ouverture ; écarter n'écrit rien. -->
     {#if $transcriptionResumeStore}
         <span class="transcription-resume-chip">
@@ -433,7 +456,8 @@
     <!-- Toutes les tâches de fond en une puce ; un clic ouvre le panneau Calculs. -->
     {#if $runningJobs.length + $waitingJobs.length > 0}
         <button type="button" class="jobs-chip" data-testid="jobs-chip" aria-expanded={$jobsPanelOpenStore} onclick={toggleJobs}>
-            {$t('calculs.chip', { running: $runningJobs.length, waiting: $waitingJobs.length })}
+            {$t('calculs.chip', { running: $runningJobs.filter(isNotPaused).length, waiting: $waitingJobs.filter(isNotPaused).length })}
+            {#if $pausedJobs.length > 0}<span data-testid="jobs-chip-paused">· {$t('calculs.chipPaused', { n: $pausedJobs.length })}</span>{/if}
             {#if $yieldedJobs.length > 0}<span class="jobs-chip-yielded" data-testid="jobs-chip-yielded">· {$t('calculs.yielded')}</span>{/if}
             <progress class="jobs-chip-bar" value={$jobsProgress ?? undefined} max="1" aria-label={$t('calculs.progress')}></progress>
         </button>
@@ -534,6 +558,16 @@
 
     /* Une réponse, pas une alerte : elle dit qu'un geste n'avait rien à faire,
        ce qui est une information ordinaire. */
+    .transcription-assist-chip {
+        border: none;
+        background: none;
+        padding: 0 var(--space-1);
+        font: inherit;
+        color: var(--color-primary);
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
     .transcription-notice {
         color: var(--color-text-muted);
         font-style: italic;

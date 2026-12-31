@@ -57,6 +57,12 @@ type Pace struct {
 	blocked int
 	left    map[Nature]int
 	done    map[Nature]paceTally
+
+	// The writing side: a held database makes every write wait, and the
+	// positions evaluated but not written are still to come.
+	planned, written int
+	saving           time.Time     // the write under way, zero when none
+	saveCost         time.Duration // what the last writes took, recent ones weighing most
 }
 
 // Plan starts the clock on the positions to go through, in place of those left
@@ -69,6 +75,7 @@ func (p *Pace) Plan(positions []domain.Position) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.left, p.blocked, p.since = left, 0, time.Now()
+	p.planned, p.written, p.saving, p.saveCost = len(positions), 0, time.Time{}, 0
 	if p.done == nil {
 		p.done = map[Nature]paceTally{}
 	}
@@ -112,6 +119,39 @@ func (p *Pace) Skipped(pos domain.Position) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.left[NatureOf(&pos)]--
+}
+
+// Saving marks one analysis being written; the caller calls what it returns
+// once written.
+func (p *Pace) Saving() (saved func()) {
+	if p == nil {
+		return func() {}
+	}
+	start := time.Now()
+	p.mu.Lock()
+	p.saving = start
+	p.mu.Unlock()
+	return func() {
+		d := time.Since(start)
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		p.saving = time.Time{}
+		if p.saveCost == 0 {
+			p.saveCost = d
+		} else {
+			p.saveCost = (p.saveCost + d) / 2
+		}
+	}
+}
+
+// Wrote records one position through with, written or not.
+func (p *Pace) Wrote() {
+	if p == nil {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.written++
 }
 
 // Held runs yield, whose time does not count.
@@ -188,6 +228,14 @@ func (p *Pace) Left() (perSecond float64, left time.Duration) {
 		}
 		seconds += cost * float64(max(k, 0))
 	}
+	// Writes are one at a time: when they are what holds the batch, they set
+	// both the speed and the time left.
+	cost := p.saveCost
+	if !p.saving.IsZero() {
+		cost = max(cost, time.Since(p.saving))
+	}
+	seconds = max(seconds, cost.Seconds()*float64(max(p.planned-p.written, 0)))
+	mean = max(mean, cost.Seconds())
 	return 1 / mean, time.Duration(seconds * float64(time.Second))
 }
 

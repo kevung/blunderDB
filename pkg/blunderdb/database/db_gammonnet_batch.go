@@ -375,7 +375,10 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 			by, _ := analyst.Table(analyst.Author(res.analysis), metID, met)
 			// A write failure is a skip like an evaluation failure: the
 			// position is picked up again on the next run.
-			if err := d.saveAnalysisAt(gen, res.id, *res.analysis, by); err != nil {
+			saved := r.Pace.Saving()
+			err := d.saveAnalysisAt(gen, res.id, *res.analysis, by)
+			saved()
+			if err != nil {
 				outcome, failure = batch.Failed, err
 				slog.Warn("analysis batch: saving the computed analysis failed", "engine", eng.Identity().Version, "position_id", res.id, "error", err)
 			}
@@ -412,6 +415,8 @@ func (d *Database) analyzeWork(ctx context.Context, gen uint64, work batch.Work,
 				r.Record.NoteBuiltInMET(res.id)
 			}
 		}
+
+		r.Pace.Wrote()
 
 		// Monotone over positions PROCESSED, failures and refusals included,
 		// so the progress bar reaches total.

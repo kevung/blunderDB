@@ -1607,17 +1607,34 @@
             },
             "follows": "sicher, nach einem zu prüfenden",
             "progress": {
-                "prepare": "Vorbereitung…",
-                "dice": "Würfel {pct} %",
-                "events": "Würfe…",
-                "rests": "Bretter {pct} %",
-                "decoding": "Berechnung…",
-                "landing": "Vorschläge…",
                 "unanswered": "Doppel ohne Antwort",
                 "noRepere": "Wurf ohne Marke",
                 "noRepereTooltip": "Ein Wurf hat keinen Platz im Video: mit Umschalt+V an seinem Zeitpunkt setzen",
                 "videoFailed": "Lesen des Videos abgebrochen.",
-                "resume": "Fortsetzen"
+                "resume": "Fortsetzen",
+                "estimating": "Schätzung…",
+                "play": "Fortsetzen",
+                "pause": "Pause",
+                "stop": "Beenden",
+                "done": "Fertig",
+                "paused": "pausiert",
+                "countsTooltip": "Geschriebene Entscheidungen ○, zu prüfen ◇",
+                "stepsTooltip": "Schritte",
+                "readTooltip": "Gelesenes Video",
+                "step": {
+                    "prepare": "Vorbereitung",
+                    "dice": "Würfel",
+                    "board": "Brett",
+                    "moves": "Züge"
+                },
+                "stepTooltip": {
+                    "prepare": "Öffnen des Videos",
+                    "dice": "Lesen der Würfel im ganzen Video",
+                    "board": "Das Brett vor jedem Wurf",
+                    "moves": "Dekodieren der Züge"
+                },
+                "backTooltip": "Zurück zum Entwurf",
+                "awaiting": "Dekodierung bei Rückkehr"
             }
         },
         "repere": {
@@ -4167,6 +4184,12 @@
         "refused": "Abgelehnt",
         "refusedRange": "Match so gut wie entschieden",
         "builtInMet": "Mit der eingebauten Tabelle",
+        "removeConfirm": "Dieses Ergebnis entfernen? Seine Stellungen lassen sich dann nicht mehr von hier öffnen.",
+        "clearConfirm": "Beendete Aufgaben entfernen? Ihre Stellungen lassen sich dann nicht mehr von hier öffnen.",
+        "forgetConfirm": "Diese unterbrochene Analyse verwerfen? Sie wird nicht mehr angeboten.",
+        "positionsLeft": "Verbleibend: {n}",
+        "chipPaused": "{n} pausiert",
+        "nothingLeft": "Nichts erneut zu starten: alles ist erledigt.",
         "builtInMetNotice": "Fehlen samt Match in der Statistik: die eingebaute Tabelle wieder wählen, dann mit „Auch die einer anderen Quelle“ erneut analysieren.",
         "refusedMixed": "Vermischte Quellen",
         "refusedOther": "Andere",

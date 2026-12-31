@@ -28,7 +28,7 @@ that come out of them.
 | [0011](0011-gammonnet-is-ported-to-go-and-the-representation-boundary-sits-at-the-evaluator-s-edge.md) | gammonNet is ported to Go, and the representation boundary sits at the evaluator's edge | Go port of gammonNet, upstream rule, `EngineVersion` |
 | [0012](0012-a-race-has-three-regimes-exact-evaluated-and-never-estimated.md) | A race has three regimes: exact, evaluated, and never estimated | the three race regimes |
 | [0013](0013-evaluations-fill-gaps-an-imported-analysis-is-never-overwritten.md) | Evaluations fill gaps; an imported analysis is never overwritten | batch gammonNet writes, never over an import |
-| [0014](0014-the-integration-gate-is-judged-by-xg-not-by-the-gnubg-fixtures.md) | The integration gate is judged by XG, not by the gnubg fixtures | `TestIntegrationGate`, XG as arbiter |
+| [0014](0014-the-integration-gate-is-judged-by-xg-not-by-the-gnubg-fixtures.md) | The integration gate is judged by XG, not by the gnubg fixtures | `TestIntegrationGate` (`engine/analyst/gate`, any registered engine), XG as arbiter |
 | [0015](0015-blunderdb-serve-operates-on-a-library-it-does-not-expose-an-evaluator.md) | `blunderdb serve` operates on a library; it does not expose an evaluator | `serve` surface: no evaluation endpoint — *amended by ADR-0116* |
 | [0016](0016-the-referential-is-a-property-of-the-position-and-the-search-honours-it.md) | The referential is a property of the position, and the search honours it | money/match referential, `MatchStateFromPosition` |
 | [0017](0017-the-panel-shows-position-facts-plus-the-one-decision-the-board-asks.md) | The panel shows position facts, plus the one decision the board asks | Eval panel: facts vs. the one decision |

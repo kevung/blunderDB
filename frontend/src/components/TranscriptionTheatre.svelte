@@ -9,6 +9,9 @@
     import TheatreMiniBoard from './TheatreMiniBoard.svelte';
     import { transcriptionModeStore } from '../stores/transcriptionStore.js';
     import TranscriptionModeBadge from './TranscriptionModeBadge.svelte';
+    import AssistProgress from './AssistProgress.svelte';
+    import { transcriptionAssistProgressStore } from '../stores/transcriptionStore.js';
+    import { assistAvancementStore } from '../services/assistAvancement.js';
 
     /** @type {HTMLDivElement | null} */
     let host = $state(null);
@@ -28,6 +31,9 @@
         <TheatreMiniBoard />
         <div class="theatre-bar">
             <span class="theatre-mode"><TranscriptionModeBadge state={$transcriptionModeStore} dark onEnd={$theatreEndStore} /></span>
+            {#if $transcriptionAssistProgressStore && !$transcriptionAssistProgressStore.problem}
+                <span class="theatre-assist" data-testid="theatre-assist"><AssistProgress progress={$transcriptionAssistProgressStore} view={$assistAvancementStore} compact /></span>
+            {/if}
             {#if $theatreRepereStore}
                 <RepereNudge at={$theatreRepereStore.at} onShift={$theatreRepereStore.onShift} onStamp={$theatreRepereStore.onStamp} dark />
             {/if}
@@ -71,6 +77,10 @@
         min-width: 0;
         margin-right: auto;
     }
+    .theatre-assist {
+        pointer-events: auto;
+    }
+
     .theatre-bar {
         position: absolute;
         inset: 0 0 auto 0;

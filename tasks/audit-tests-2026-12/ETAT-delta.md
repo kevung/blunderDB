@@ -77,3 +77,60 @@ A se fusionne si la suite est verte ; B attend la validation de l'utilisateur.
   les trois zones (ouvrier Opus).
 - `neural.Encode` et ses 5 tests gardés : référence de kernel_identity_test.go et du fuzz du
   réseau ; un commentaire dit pourquoi il reste (même passe que la porte).
+
+## Rapports des zones (2026-12-31)
+
+CI lancée par workflow_dispatch sur les seuls commits A, fusion si verte et plus rapide :
+
+| branche A | run | gain local (-race, machine chargée) |
+|---|---|---|
+| test/accel-rest-a (b7eec036a^) | 52861179291 | mcp 237→56, syncremote 469→292 |
+| test/accel-postgres-a (c68812774) | 52862959354 | storage/postgres 2 416→630 |
+| test/accel-transcription-a (f855e2f12) | 52863797987 | transcription 646→160, transcript 466→259 |
+
+Suppressions B, en attente de la validation de l'utilisateur :
+- b7eec036a TestPDFMultiMatchHasNoBlankPage (tenu par TestPDFSynthMatchesTogetherHaveNoBlankPage
+  et TestPDFGoNoBlankPageBetweenFullSheets) ;
+- 7d1e97ea6 TestCollectionTenantIsolation, TestAnalysisTenantIsolation (tenus par
+  storagetest/tenant_isolation.go:202 et :252) ;
+- f9a9e33c7 TestRandomGesturesUndoneAndRedone (tenu par TestTranscriptGesturesSeeded et le fuzz).
+
+Non retenu : le coût quadratique de Replay signalé par l'ouvrier n'est pas une régression
+(depuis bbcac79f0, septembre ; l'interface tient un Replayer incrémental).
+Si transcript reste > 300 s sous couverture : sortir -coverpkg de rest-transcript, ou
+TestLegalMatchHasNoInconsistency à 2 matchs (perd la partie de Crawford) — à arbitrer.
+
+Validation de l'utilisateur (2026-12-31) : les quatre suppressions B sont acceptées. Les
+branches complètes (A+B) passent vet et golangci-lint. Fusion des branches complètes dans main
+quand la CI de leur branche A est verte ; prévenir la session « État d'avancement » avant,
+et lui signaler test/accel-transcription dans main dès que c'est fait (sa file en dépend).
+
+## Fusionné (2026-12-31)
+
+test/accel-transcription, test/accel-rest et test/accel-postgres sont dans main et poussés
+(origin/main 577d6b62e, avec #1113 et #1145/#1146 de l'autre session). CI des branches A :
+rest-transcript 9 min (transcript 835→535 s, transcription 883→505 s). Build macOS annulé
+faute de runner, sans étape lancée. Worktrees et branches retirés.
+
+## En cours
+
+Ouvrier Opus de la porte XG multi-moteurs, sur la branche test/porte-xg-moteurs. Il ajoute
+aussi le commentaire de neural.Encode et amende l'ADR-0014 et tasks/audit-tests.md.
+
+## Porte XG fusionnée (2026-12-31)
+
+5712467ad : pkg/blunderdb/engine/analyst/gate (TestIntegrationGate, BLUNDERDB_GATE=1,
+BLUNDERDB_GATE_ENGINE, BLUNDERDB_GATE_LEVEL, BLUNDERDB_GATE_LIMIT), hors CI. ADR-0014 amendée,
+commentaire de neural.Encode, tasks/audit-tests.md à jour. Base Grebe 2-ply : 669 décisions en
+90 s ; critère 1 : 2 échecs dans la partie Crawford [1,5] (4-3 bar/22 21/17 0,0552, identique
+à gammonNet ; 5-2 21/16 13/11 0,0827) ; critère 2 : 0 ND↔DP ; critère 3 : 0 absent.
+Les coups sont désormais comparés par plateau (engine.SamePlay) : l'ancienne comparaison par
+notation écartait 47 coups sur 152.
+
+## Reste à décider par l'utilisateur
+
+1. Porte rouge sur ces deux coups (comme pour gammonNet, ADR-0014) ou exceptions connues.
+2. engine/grebe/testdata/ ajouté par l'ouvrier à la liste « Ne se retirent jamais » de
+   tasks/audit-tests.md (fusionné, non demandé) : à confirmer.
+
+Chantier de nettoyage du delta : CLOS une fois ces deux points tranchés.

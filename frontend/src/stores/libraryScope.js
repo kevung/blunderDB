@@ -29,6 +29,8 @@ import {
     transcriptionModeStore,
     transcriptionDecodingStore,
     transcriptionAssistProgressStore,
+    transcriptionAssistPauseStore,
+    transcriptionAssistRestStore,
     transcriptionSuiteStore,
     noSuite
 } from './transcriptionStore.js';
@@ -75,7 +77,6 @@ export const PHOTOGRAPHED = {
     transcriptionArrowsStore: [transcriptionArrowsStore, () => null],
     transcriptionModeStore: [transcriptionModeStore, () => null],
     transcriptionDecodingStore: [transcriptionDecodingStore, () => null],
-    transcriptionAssistProgressStore: [transcriptionAssistProgressStore, () => null],
     transcriptionSuiteStore: [transcriptionSuiteStore, () => noSuite()],
     // The Lesson being read.
     lessonStore: [lessonStore, () => null],
@@ -154,6 +155,10 @@ export const PHOTOGRAPHED_ELSEWHERE = [
 /** Emptied when the library changes; their panels read them again on libraryChangedStore. */
 /** @type {Record<string, Scoped>} */
 export const RELOADED = {
+    // The reading stops with the library: a progress brought back with it would claim to run.
+    transcriptionAssistProgressStore: [transcriptionAssistProgressStore, () => null],
+    transcriptionAssistPauseStore: [transcriptionAssistPauseStore, () => null],
+    transcriptionAssistRestStore: [transcriptionAssistRestStore, () => null],
     collectionsStore: [collectionsStore, () => []],
     selectedCollectionStore: [selectedCollectionStore, () => null],
     activeCollectionStore: [activeCollectionStore, () => null],

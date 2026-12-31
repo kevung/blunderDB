@@ -3,6 +3,7 @@ package gui
 import (
 	"context"
 	"errors"
+	"log/slog"
 	goruntime "runtime"
 	"sync/atomic"
 	"time"
@@ -194,6 +195,7 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		spec.label = database.ScopeName(ctx, db, spec.scope)
 	}
 	run := &analysisRun{spec: spec, opening: database.Opening(db)}
+	run.record.Restore(spec.record)
 	stopTask := func() {
 		run.stop.CompareAndSwap(0, stoppedByUser)
 		cancel()
@@ -271,8 +273,20 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		if run.findErrors(db) {
 			task.Describe(done, total, run.detail())
 		}
-		a.logEnd(run, err)
+		a.logEnd(run, err, done, total)
 		task.Finish(err)
+		// A restart that found nothing leaves no row without a number: the task
+		// it ran again says it has nothing left.
+		nothingLeft := err == nil && spec.restartOf != 0 && total == 0
+		if err == nil {
+			a.markCovered(run)
+		}
+		if nothingLeft {
+			a.markCaughtUp(spec.restartOf)
+			if rerr := a.jobs.Remove(task.ID()); rerr != nil {
+				slog.Warn("analysis: unlisting an empty restart failed", "error", rerr)
+			}
+		}
 
 		// Only if still the batch in flight: a newer one may have replaced it.
 		a.gnBatchMu.Lock()
@@ -296,8 +310,14 @@ func (a *App) startAnalysis(spec analysisSpec) (int, int64, error) {
 		// Refusals and failures are the record's: a batch that gave its turn
 		// away met them twice.
 		tally := run.record.Tally()
+		// What was done before the interruption counts as done.
+		evaluated := summary.Evaluated
+		if spec.record != nil {
+			evaluated = tally.Evaluated
+		}
 		a.emitBatch("gammonnet-batch:done", map[string]any{
-			"evaluated":  summary.Evaluated,
+			"evaluated":  evaluated,
+			"caughtUp":   nothingLeft,
 			"builtInMet": tally.BuiltInMET,
 			"refused":    tally.Refused, "refusedRange": summary.RefusedRange,
 			"failed":  tally.Failed,

@@ -53,7 +53,8 @@ test('the displayed position dragged onto the other group is copied there, in th
     await expect(page.getByTestId('position-counter')).toHaveAttribute('data-position-id', /\d+/);
     await drag(page, page.getByTestId('position-counter'), headerA(page));
 
-    await expect(headerA(page).locator('[data-testid="library-group-badge"]')).toHaveAttribute('data-state', 'done');
+    // The badge follows the drop, the copy and a redraw: waited for, not timed.
+    await page.waitForSelector('[data-testid="library-group"][data-group-id="1"] [data-testid="library-group-badge"][data-state="done"]');
     const calls = await getWailsCalls(page, 'TransferToGroup');
     expect(calls).toHaveLength(1);
     const [dst, batches] = calls[0].args;

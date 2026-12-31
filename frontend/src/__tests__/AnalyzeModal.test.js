@@ -196,6 +196,8 @@ describe('AnalyzeModal', () => {
 test('roughDuration arrondit à une unité, deux passé une heure', () => {
     expect(roughDuration(1)).toMatch(/^5\D/);
     expect(roughDuration(58)).toMatch(/^1\D/);
+    expect(roughDuration(90)).toMatch(/^1\D+30\D/);
+    expect(roughDuration(125)).toMatch(/^2\D+$/);
     expect(roughDuration(12 * 60)).toMatch(/^12\D/);
     expect(roughDuration(80 * 60)).toMatch(/^1\D+20\D/);
 });

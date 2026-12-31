@@ -61,7 +61,8 @@ import {
     transcriptionPriorStore,
     setPriorOn,
     transcriptionDecodingStore,
-    transcriptionHistoryActionStore
+    transcriptionHistoryActionStore,
+    transcriptionAssistRestStore
 } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
@@ -158,6 +159,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    transcriptionAssistRestStore.set(null);
     unregisterGlobal?.();
     cleanup();
     clearTranscription();
@@ -424,6 +426,9 @@ describe('the setting of the engine’s prior', () => {
         transcriptionDecodingStore.set({ id: 1, trace: {}, at: 2 });
         await openedPanel(typed, 2);
         emit({ at: 2, actions: [], done: true });
+        await settle();
+        // Done, the assistant turns itself off: the prior only matters once it is on again.
+        setAssistOn(true);
         await settle();
         setPriorOn(false);
         await settle();

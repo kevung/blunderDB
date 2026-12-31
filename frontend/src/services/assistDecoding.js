@@ -193,9 +193,10 @@ export function onlyMarksBefore(was, now, before) {
  * @param {(reason: unknown) => void} [options.onerror]
  * @param {(phase: 'waiting' | 'unanswered' | 'landing' | 'done') => void} [options.onphase] `waiting` : ce qui est au document après l'ancre ne vaut
  *   plus et attend le premier lot ; `unanswered` : de même, tant que le double qui précède l'ancre est sans réponse ; `landing` : les lots arrivent ; `done` : arrêté ou fini
+ * @param {(ms: number) => void} [options.onreach] l'instant de la vidéo jusqu'où le dernier lot a écrit
  * @returns {() => void} l'arrêt
  */
-export function decodeDraft(request, { noPrior, draft, record, onerror, onphase = () => {} }) {
+export function decodeDraft(request, { noPrior, draft, record, onerror, onphase = () => {}, onreach = () => {} }) {
     const { id } = request;
     // What is left to decode is kept by base too: the same number in another one is another draft.
     const key = `${get(databasePathStore)}\u0000${id}`;
@@ -284,7 +285,14 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
         }
         if (next) leaveProposed(key, doc.actions, batch.at);
         if (!current(batch.tag)) return;
-        if (next) onphase('landing');
+        if (next) {
+            onphase('landing');
+            const reached = next.actions
+                .slice(0, batch.at + batch.actions.length)
+                .map(repereOf)
+                .findLast((ms) => ms !== null);
+            if (reached != null) onreach(reached);
+        }
         if (!next) {
             again();
             return;

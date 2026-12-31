@@ -8,6 +8,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { get } from 'svelte/store';
+import { assistAvancementStore } from '../services/assistAvancement.js';
 
 vi.mock('../../wailsjs/go/database/Database.js', () => ({
     TranscriptionCandidates: vi.fn().mockResolvedValue({}),
@@ -51,6 +52,7 @@ import {
     setAssistAvailable,
     transcriptionDecodingStore,
     transcriptionAssistProgressStore,
+    transcriptionAssistRestStore,
     transcriptionHistoryActionStore,
     transcriptionAssistStore,
     clearTranscription,
@@ -97,6 +99,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     clearTranscription();
+    transcriptionAssistRestStore.set(null);
     setAssistOn(false);
     statusBarModeStore.set('NORMAL');
     activeTabStore.set('position');
@@ -111,7 +114,8 @@ describe('the assistant turned on in the middle of a transcription', () => {
         expect(options.calibration).toEqual(CALIBRATION);
         options.onprogress({ stage: 'dice', done: 25, total: 100 });
         await settle();
-        expect(document.querySelector('[data-testid="assist-progress"]')?.textContent).toContain('25');
+        // The dice step, second of four; the global bar weighs the steps by their usual length.
+        expect(document.querySelector('[data-testid="assist-progress"]')?.textContent).toMatch(/2\/4 · 21 %/);
         options.onprogress({ stage: 'rests', done: 1, total: 4 });
         await settle();
         expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('rests');
@@ -144,14 +148,81 @@ describe('the assistant turned on in the middle of a transcription', () => {
         expect(StartTranscriptionAssist).toHaveBeenCalledTimes(2);
     });
 
-    test('closing the draft stops the passes and the decoding', async () => {
+    test('paused, it stops the passes and keeps where it stood; played again, it reads on, and stopped it is off', async () => {
+        await opened(typed(3));
+        passes.runs[0].options.onprogress({ stage: 'dice', part: 'read', done: 50, total: 100, durationMs: 60_000 });
+        await settle();
+        const button = (/** @type {string} */ id) => /** @type {HTMLElement | null} */ (document.querySelector(`[data-testid="${id}"]`));
+        button('assist-pause')?.click();
+        await settle();
+        expect(passes.runs[0].options.signal.aborted).toBe(true);
+        expect(button('assist-progress')?.getAttribute('data-paused')).toBe('true');
+        expect(get(transcriptionAssistStore)).toBe(true);
+        button('assist-play')?.click();
+        await settle();
+        expect(passes.runs).toHaveLength(2);
+        expect(button('assist-progress')?.getAttribute('data-paused')).toBeNull();
+        button('assist-stop')?.click();
+        await settle();
+        expect(passes.runs[1].options.signal.aborted).toBe(true);
+        expect(get(transcriptionAssistStore)).toBe(false);
+        expect(button('assist-progress')).toBeNull();
+    });
+
+    test('leaving the panel keeps reading the video in the background; closing the draft stops it', async () => {
         const view = await opened(typed(3));
         const { signal } = passes.runs[0].options;
+        view.unmount();
+        await settle();
+        expect(signal.aborted).toBe(false);
+        render(TranscriptionPanel);
+        await settle();
+        expect(passes.runs).toHaveLength(1);
+        clearTranscription();
+        await settle();
+        expect(signal.aborted).toBe(true);
+    });
+
+    test('the reading ended in another tab waits for the panel, with no time left to tell, and is decoded on return', async () => {
+        const view = await opened(typed(3));
+        view.unmount();
+        await settle();
+        passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
+        await settle();
+        expect(get(transcriptionAssistProgressStore)?.stage).toBe('read');
+        expect(get(assistAvancementStore)?.remainingMs).toBeNull();
+        expect(StartTranscriptionAssist).not.toHaveBeenCalled();
+        render(TranscriptionPanel);
+        await tick();
+        fakeVideo.oncalibration?.(CALIBRATION);
+        await settle();
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
+    });
+
+    test('at rest on a draft decoded to its end, the assistant stays on for the next draft', async () => {
+        transcriptionAssistRestStore.set(99);
+        await opened(typed(3));
+        expect(passes.runs).toHaveLength(1);
+        expect(document.querySelector('[data-testid="transcription-assist-toggle"]')?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    test('at rest on this draft, it reads nothing until turned on again', async () => {
+        transcriptionAssistRestStore.set(1);
+        await opened(typed(3));
+        expect(passes.runs).toHaveLength(0);
+        expect(get(transcriptionAssistStore)).toBe(true);
+        /** @type {HTMLElement} */ (document.querySelector('[data-testid="transcription-assist-toggle"]')).click();
+        await settle();
+        expect(get(transcriptionAssistRestStore)).toBeNull();
+        expect(passes.runs).toHaveLength(1);
+    });
+
+    test('unmounted, the panel stops the decoding', async () => {
+        const view = await opened(typed(3));
         passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });
         await settle();
         view.unmount();
         await settle();
-        expect(signal.aborted).toBe(true);
         expect(CancelTranscriptionAssist).toHaveBeenCalled();
     });
 
@@ -270,6 +341,7 @@ describe('a correction, against the engine and the decoder of Go', () => {
                 slots.push(step.at);
                 if (!get(transcriptionAssistStore)) setAssistOn(true);
                 await vi.waitFor(() => expect(asked(), 'the slots decoded from').toEqual(slots), { timeout: QUIET_MS + 1000 });
+                expect(get(transcriptionAssistRestStore), 'a correction wakes it from its rest').toBeNull();
                 late = step.late ?? [];
                 for (const b of step.batches ?? []) await batch(b);
                 if (step.batches) expect(stale()).toEqual([]);
@@ -300,14 +372,17 @@ describe('a correction, against the engine and the decoder of Go', () => {
             else await key(/** @type {Record<string, string>} */ ({ insert_before: 'KeyI', double: 'KeyD', take: 'KeyT', pass: 'KeyP', validate: 'Enter' })[g.Kind]);
             if (g.Kind === 'double' && get(transcriptionAssistStore)) {
                 expect(asked(), 'nothing is asked before the answer').toEqual(slots);
-                expect(get(transcriptionAssistProgressStore)).toEqual({ stage: 'decoding', phase: 'unanswered' });
+                expect(get(transcriptionAssistProgressStore)).toMatchObject({ stage: 'decoding', phase: 'unanswered' });
             }
         }
         expect(engine.left()).toBe(0);
         expect(asked()).toEqual(slots);
         expect(get(transcriptionStore)?.annotated?.document?.actions).toEqual(story.at(-1).actions);
         expect(get(transcriptionDecodingStore)?.decoded).toBe(false);
-        expect(get(transcriptionAssistProgressStore)).toBeNull();
+        // Decoded to the end, the assistant says so and rests on this draft; the switch of the machine stays on.
+        expect(get(transcriptionAssistProgressStore)?.stage).toBe('done');
+        expect(get(transcriptionAssistRestStore)).toBe(1);
+        expect(get(transcriptionAssistStore)).toBe(true);
         expect(passes.runs).toHaveLength(1);
     }
 
@@ -346,7 +421,7 @@ describe('a correction, against the engine and the decoder of Go', () => {
         await settle(30);
         expect(asked()).toEqual([2]);
         expect(button('assist-progress')?.textContent?.trim()).toBeTruthy();
-        expect(get(transcriptionAssistProgressStore)).toEqual({ stage: 'decoding', phase: 'unanswered' });
+        expect(get(transcriptionAssistProgressStore)).toMatchObject({ stage: 'decoding', phase: 'unanswered' });
         expect(engine.now().actions[4].kind).toBe('double');
         fakeVideo.now = 49000;
         await key('KeyT');

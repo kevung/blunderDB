@@ -17,7 +17,7 @@ import { homeOnRight } from '../vision/geometry/index.js';
 import { logger } from '../utils/logger.js';
 
 /**
- * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests', done: number, total: number }} TraceProgress
+ * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests', part?: 'scale' | 'background' | 'read', done: number, total: number, durationMs: number }} TraceProgress
  * @typedef {{ diceMs: number, eventsMs: number, restsMs: number }} TraceTimings
  */
 
@@ -81,12 +81,12 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             times: frameTimes(duration),
             store: diceStore,
             signal,
-            onProgress: (/** @type {any} */ p) => onprogress(p.stage === 'read' ? { stage: 'dice', done: p.done, total: p.total } : { stage: 'prepare', done: p.done, total: p.total })
+            onProgress: (/** @type {any} */ p) => onprogress({ stage: 'dice', part: p.stage, done: p.done, total: p.total, durationMs })
         });
         timings.diceMs = now() - t;
 
         t = now();
-        onprogress({ stage: 'events', done: 0, total: 1 });
+        onprogress({ stage: 'events', done: 0, total: 1, durationMs });
         const found = await events(JSON.stringify(buildTrace({ durationMs, dice })));
         signal?.throwIfAborted();
         timings.eventsMs = now() - t;
@@ -110,7 +110,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             comparer: { add: (/** @type {any} */ image) => ask(image, { kind: 'thumbnail' }), choose: () => own.ask({ kind: 'choose' }) },
             store: restStore,
             signal,
-            onProgress: (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p })
+            onProgress: (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p, durationMs })
         });
         timings.restsMs = now() - t;
         return { trace: buildTrace({ durationMs, dice, view, rests }), timings };

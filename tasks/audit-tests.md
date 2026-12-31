@@ -23,8 +23,9 @@ non-redondance et leur orthogonalité. À lancer dans une session neuve, en orch
 Ils tiennent un invariant qu'aucune couverture ne mesure : la suite de contrat
 `storage/storagetest/`, les tests de parité (`parity_test.go`, `*_parity_test.go`,
 `position_is_held_predicate_test.go`), les `*.sync.test.js` et `cli_doc_sync_test.go`,
-`TestMigrationSteps_ContinuousChain` et `migration_test.go`, les gold de gammonNet
-(`cube_gold.bin`, `gold_test.go`), `kernel_identity_test.go`, `TestIntegrationGate`,
+`TestMigrationSteps_ContinuousChain` et `migration_test.go`, les fichiers de référence de
+Grebe (`engine/grebe/testdata/`), `kernel_identity_test.go`, `TestIntegrationGate`
+(`engine/analyst/gate`, hors CI),
 `TestDemoDatabaseIsCurrent`, `go test ./cmd/help-gen`, `trust_boundary_test.go`.
 
 ## Zones

@@ -1607,17 +1607,34 @@
             },
             "follows": "segura, tras una por revisar",
             "progress": {
-                "prepare": "Preparación…",
-                "dice": "Dados {pct} %",
-                "events": "Tiradas…",
-                "rests": "Tableros {pct} %",
-                "decoding": "Cálculo…",
-                "landing": "Propuestas…",
                 "unanswered": "Doble sin respuesta",
                 "noRepere": "Tirada sin marca",
                 "noRepereTooltip": "Una tirada no tiene lugar en el vídeo: ponerle uno con Mayús+V en su instante",
                 "videoFailed": "Lectura del vídeo interrumpida.",
-                "resume": "Reanudar"
+                "resume": "Reanudar",
+                "estimating": "estimando…",
+                "play": "Reanudar",
+                "pause": "Pausa",
+                "stop": "Detener",
+                "done": "Terminado",
+                "paused": "en pausa",
+                "countsTooltip": "Decisiones escritas ○, por verificar ◇",
+                "stepsTooltip": "Etapas",
+                "readTooltip": "Vídeo leído",
+                "step": {
+                    "prepare": "Preparación",
+                    "dice": "Dados",
+                    "board": "Tablero",
+                    "moves": "Jugadas"
+                },
+                "stepTooltip": {
+                    "prepare": "Apertura del vídeo",
+                    "dice": "Lectura de los dados en todo el vídeo",
+                    "board": "El tablero antes de cada tirada",
+                    "moves": "Decodificación de las jugadas"
+                },
+                "backTooltip": "Volver al borrador",
+                "awaiting": "por decodificar al volver"
             }
         },
         "repere": {
@@ -4167,6 +4184,12 @@
         "refused": "Rechazadas",
         "refusedRange": "Match prácticamente decidido",
         "builtInMet": "Con la tabla integrada",
+        "removeConfirm": "¿Quitar este resultado? Sus posiciones ya no se abrirán desde aquí.",
+        "clearConfirm": "¿Borrar las tareas terminadas? Sus posiciones ya no se abrirán desde aquí.",
+        "forgetConfirm": "¿Descartar este análisis interrumpido? No se volverá a ofrecer.",
+        "positionsLeft": "Restantes: {n}",
+        "chipPaused": "{n} en pausa",
+        "nothingLeft": "Nada que relanzar: ya está todo hecho.",
         "builtInMetNotice": "Fuera de las estadísticas con su match: restablecer la tabla integrada y volver a analizar con «También las de otra fuente».",
         "refusedMixed": "Fuentes mezcladas",
         "refusedOther": "Otras",

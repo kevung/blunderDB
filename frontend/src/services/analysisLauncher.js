@@ -21,7 +21,7 @@ import { logger } from '../utils/logger.js';
 
 /** @typedef {{ matches?: number[], tournaments?: number[], positions?: number[], query?: string }} Reach */
 /** @typedef {{ reach: Reach, label: string }} AnalysisOffer */
-/** @typedef {{ engine: string, level: string, rollout?: string, cover: string, reach: string, reachCount: number, perSecond: number, secondsLeft: number, noMove: number, evaluated: number, builtInMet?: number, errors: number, refused: number, refusedRange: number, refusedMixed: number, refusedOther: number, failed: number, failedReason?: string }} AnalysisDetail */
+/** @typedef {{ engine: string, level: string, rollout?: string, cover: string, reach: string, reachCount: number, perSecond: number, secondsLeft: number, noMove: number, evaluated: number, builtInMet?: number, errors: number, refused: number, refusedRange: number, refusedMixed: number, refusedOther: number, caughtUp?: boolean, failed: number, failedReason?: string }} AnalysisDetail */
 
 /** What the dialog is open on, null while it is closed. @type {import('svelte/store').Writable<AnalysisOffer | null>} */
 export const analysisOfferStore = writable(null);
@@ -171,11 +171,15 @@ export async function secondsFor(ids, at) {
     return known > 0 && known * 2 >= total ? (seconds / known) * ids.length : null;
 }
 
-/** A duration with one unit, two from the hour: "40 s", "12 min", "1 h 20 min". @param {number} seconds */
+/** A duration: "40 s", "1 min 30 s" (to the half minute under ten), "12 min", "1 h 20 min". @param {number} seconds */
 export function roughDuration(seconds) {
     const unit = (/** @type {number} */ n, /** @type {string} */ name) => formatNumber(n, { style: 'unit', unit: name, unitDisplay: 'short', maximumFractionDigits: 0 });
     if (seconds < 55) return unit(Math.max(5, Math.ceil(seconds / 5) * 5), 'second');
-    const minutes = Math.max(1, Math.round(seconds / 60));
+    if (seconds < 600) {
+        const halves = Math.max(2, Math.round(seconds / 30));
+        return [unit(Math.floor(halves / 2), 'minute'), halves % 2 ? unit(30, 'second') : ''].filter(Boolean).join(' ');
+    }
+    const minutes = Math.round(seconds / 60);
     if (minutes < 60) return unit(minutes, 'minute');
     return [unit(Math.floor(minutes / 60), 'hour'), minutes % 60 ? unit(minutes % 60, 'minute') : ''].filter(Boolean).join(' ');
 }
