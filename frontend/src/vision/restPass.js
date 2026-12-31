@@ -46,7 +46,7 @@ export function inlineComparer() {
 export const REST_DB_NAME = 'blunderdb-vision-rests';
 
 /** À augmenter quand le calcul change à poids égaux (recalage) : les repos d'avant sont relus. */
-const CHAIN_VERSION = 2;
+const CHAIN_VERSION = 3;
 
 /**
  * @param {string} pass @param {{ indexedDB?: IDBFactory }} [options] @returns {Promise<RestStore>}

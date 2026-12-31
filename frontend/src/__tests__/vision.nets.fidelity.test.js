@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { averageReaders, createModelLoader } from '../vision/nets/models.js';
+import { useSimd } from '../vision/nets/layers.js';
+import { WINOGRAD_SOURCE_SHA256 } from '../vision/nets/winograd.wasm.js';
 
 const FIXTURES = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'vision', 'f0', 'synthetic-nets.json'), 'utf8'));
 const WEIGHTS = join(__dirname, '..', '..', 'public', 'vision');
@@ -43,8 +46,30 @@ function expectFaithful({ delta, argmaxChanged, inputs }) {
     expect(delta).toBeLessThanOrEqual(TOLERANCE);
 }
 
-// Level 1 of the fidelity bench: torch computed these outputs from the original weights.
-describe('vision networks against their torch references', () => {
+// Node has WebAssembly SIMD: without the kernel, every user would get the slow fallback unseen.
+it('the SIMD kernel loads', () => {
+    expect(useSimd(true)).toBe(true);
+});
+
+// The module is committed: a kernel edited without `make vision-wasm` would not be the one that runs.
+it('the SIMD kernel is built from its source', () => {
+    const source = readFileSync(join(__dirname, '..', 'vision', 'nets', 'winograd.c'));
+    expect(createHash('sha256').update(source).digest('hex')).toBe(WINOGRAD_SOURCE_SHA256);
+});
+
+// Level 1 of the fidelity bench: torch computed these outputs from the original weights. The SIMD
+// kernel and its JS fallback both answer for it.
+describe.each([
+    ['SIMD', true],
+    ['JS', false]
+])('vision networks against their torch references, %s', (_, on) => {
+    let before = true;
+    beforeAll(() => {
+        before = useSimd(on);
+    });
+    afterAll(() => {
+        useSimd(before);
+    });
     const loader = createModelLoader([async (kind, version) => new Uint8Array(readFileSync(join(WEIGHTS, `${kind}.v${version}.safetensors`))).buffer]);
 
     it('checker reader', async () => {
