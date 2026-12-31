@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:29+0100\n"
+"POT-Creation-Date: 2026-12-31 14:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1268,7 +1268,7 @@ msgstr ""
 "Änderung ist deaktiviert und die Titelleiste zeigt „[schreibgeschützt]“ "
 "an."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1248
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1253
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Siehe :ref:`raccourcis` für die verfügbaren Tastenkürzel."
 
@@ -2521,12 +2521,18 @@ msgid ""
 "le curseur sur elle, *,* et *.* reculent ou avancent son repère — jet et "
 "action ensemble — de 0,25 seconde, et la vidéo montre le nouvel instant ;"
 " sous la rangée du videau, les boutons ◀ et ▶ font de même, et ⌖ vaut "
-"*v*. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et *MAJ-"
-"DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et *CTRL-MAJ-"
-"DROITE* d'une seconde. *[* ralentit la lecture et *]* l'accélère, par pas"
-" de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne propose que les "
-"vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche dans le coin de"
-" la vidéo quand elle n'est pas de 1×, et une nouvelle source repart à 1×."
+"*v*. Pour chercher le bon instant ailleurs dans la vidéo, *c* — ou "
+"l'épingle à côté de ⌖ — tient la décision du curseur : la lecture et les "
+"sauts dans la vidéo ne déplacent plus le curseur, et l'épingle reste "
+"enfoncée. *v*, *MAJ-V* ou ⌖ posent alors l'instant et lâchent la décision"
+" ; *c*, l'épingle ou *ÉCHAP* abandonnent sans rien écrire, et placer le "
+"curseur ailleurs aussi. *ESPACE* lance ou met en pause la vidéo ; *MAJ-"
+"GAUCHE* et *MAJ-DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et "
+"*CTRL-MAJ-DROITE* d'une seconde. *[* ralentit la lecture et *]* "
+"l'accélère, par pas de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne "
+"propose que les vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche"
+" dans le coin de la vidéo quand elle n'est pas de 1×, et une nouvelle "
+"source repart à 1×."
 msgstr ""
 "Mit einem Video trägt jede **neue** Aktion **Zeitmarken**: den Zeitpunkt "
 "des Wurfs, gesetzt durch die erste Würfeltaste, und den Zeitpunkt der "
@@ -2546,16 +2552,22 @@ msgstr ""
 " dem Cursor darauf, *,* und *.* ihre Zeitmarke – Wurf und Aktion "
 "gemeinsam – um 0,25 Sekunden zurück oder vor, und das Video zeigt den "
 "neuen Zeitpunkt; unter der Dopplerreihe tun die Schaltflächen ◀ und ▶ "
-"dasselbe, und ⌖ entspricht *v*. *LEERTASTE* spielt das Video ab oder hält"
-" es an; *UMSCHALT-LINKS* und *UMSCHALT-RECHTS* verschieben es um 5 "
-"Sekunden, *STRG-UMSCHALT-LINKS* und *STRG-UMSCHALT-RECHTS* um eine "
-"Sekunde. *[* verlangsamt die Wiedergabe und *]* beschleunigt sie, in "
-"Schritten von 0,25 zwischen 0,25× und 4×; ein YouTube-Video bietet nur "
-"die Geschwindigkeiten seines Players, bis 2×. Die Geschwindigkeit wird in"
-" der Ecke des Videos angezeigt, wenn sie nicht 1× beträgt, und eine neue "
-"Quelle beginnt wieder bei 1×."
+"dasselbe, und ⌖ entspricht *v*. Um den richtigen Zeitpunkt anderswo im "
+"Video zu suchen, hält *c* – oder die Stecknadel neben ⌖ – die "
+"Entscheidung des Cursors fest: Wiedergabe und Sprünge im Video bewegen "
+"den Cursor nicht mehr, und die Stecknadel bleibt gedrückt. *v*, "
+"*UMSCHALT-V* oder ⌖ setzen dann den Zeitpunkt und geben die Entscheidung "
+"frei; *c*, die Stecknadel oder *ESC* brechen ab, ohne etwas zu schreiben,"
+" ebenso wie das Setzen des Cursors an eine andere Stelle. *LEERTASTE* "
+"spielt das Video ab oder hält es an; *UMSCHALT-LINKS* und *UMSCHALT-"
+"RECHTS* verschieben es um 5 Sekunden, *STRG-UMSCHALT-LINKS* und *STRG-"
+"UMSCHALT-RECHTS* um eine Sekunde. *[* verlangsamt die Wiedergabe und *]* "
+"beschleunigt sie, in Schritten von 0,25 zwischen 0,25× und 4×; ein "
+"YouTube-Video bietet nur die Geschwindigkeiten seines Players, bis 2×. "
+"Die Geschwindigkeit wird in der Ecke des Videos angezeigt, wenn sie nicht"
+" 1× beträgt, und eine neue Quelle beginnt wieder bei 1×."
 
-#: ../../source/manuel_matchs.rst:1037
+#: ../../source/manuel_matchs.rst:1042
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2571,7 +2583,7 @@ msgstr ""
 "für den Entwurf nur auf diesem Computer gemerkt; er wird nicht in die "
 "Datenbank geschrieben."
 
-#: ../../source/manuel_matchs.rst:1043
+#: ../../source/manuel_matchs.rst:1048
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2602,7 +2614,7 @@ msgstr ""
 "Aktion, wenn der Wurf keinen Zeitpunkt hat; ein pausierter Player bleibt "
 "pausiert."
 
-#: ../../source/manuel_matchs.rst:1056
+#: ../../source/manuel_matchs.rst:1061
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2654,7 +2666,7 @@ msgstr ""
 "Wurf, kehrt dann an das Ende des Transkripts zurück: Dort öffnen die "
 "Ziffern den nächsten Wurf, und der Indikator sagt es."
 
-#: ../../source/manuel_matchs.rst:1078
+#: ../../source/manuel_matchs.rst:1083
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2679,7 +2691,7 @@ msgstr ""
 "aus, und was getippt wird, solange das Video zurückliegt, hat keine "
 "Zeitmarke."
 
-#: ../../source/manuel_matchs.rst:1088
+#: ../../source/manuel_matchs.rst:1093
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -2689,7 +2701,7 @@ msgstr ""
 "zurück und setzt das Video dorthin, wo es vor der Durchsicht war, "
 "ersatzweise auf die letzte Zeitmarke."
 
-#: ../../source/manuel_matchs.rst:1093
+#: ../../source/manuel_matchs.rst:1098
 msgid ""
 "**L'assistant de transcription (expérimental).** Il lit la vidéo et "
 "propose les jets et les coups d'un match, que l'utilisateur vérifie. Il "
@@ -2717,7 +2729,7 @@ msgstr ""
 "alles davor stimmt, und öfter nach einem stehen gelassenen Fehler. Nichts"
 " verlässt den Rechner."
 
-#: ../../source/manuel_matchs.rst:1102
+#: ../../source/manuel_matchs.rst:1107
 msgid ""
 "L'algorithme, ses hypothèses et ses seuils sont décrits dans "
 "l':ref:`annexe_transcription`."
@@ -2725,7 +2737,7 @@ msgstr ""
 "Algorithmus, Annahmen und Schwellenwerte sind im "
 ":ref:`annexe_transcription` beschrieben."
 
-#: ../../source/manuel_matchs.rst:1106
+#: ../../source/manuel_matchs.rst:1111
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
 "vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
@@ -2739,15 +2751,15 @@ msgstr ""
 "Klick wählt der Schieberegler der Leiste das Bild. Ein Schema des Bretts "
 "neben der Lupe zeigt die erwartete Ecke."
 
-#: ../../source/manuel_matchs.rst:1111
+#: ../../source/manuel_matchs.rst:1116
 msgid "Calibration en cours : le schéma montre le coin attendu"
 msgstr "Laufende Kalibrierung: Das Schema zeigt die erwartete Ecke"
 
-#: ../../source/manuel_matchs.rst:1115
+#: ../../source/manuel_matchs.rst:1120
 msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
 msgstr "Punkte 1 und 6 angeklickt, Ecke von Punkt 7 erwartet."
 
-#: ../../source/manuel_matchs.rst:1117
+#: ../../source/manuel_matchs.rst:1122
 msgid ""
 "Les huit premiers clics sont les coins des deux tables, dans la "
 "numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
@@ -2770,7 +2782,7 @@ msgstr ""
 "*STRG-LINKS* und *STRG-RECHTS* ändern; die Schaltfläche ⇄ spiegelt nur "
 "das Schema."
 
-#: ../../source/manuel_matchs.rst:1124
+#: ../../source/manuel_matchs.rst:1129
 msgid ""
 "En mode théâtre, le petit plateau tient lieu de schéma : il montre la "
 "position de départ et le coin attendu, se déplie s'il était replié et "
@@ -2782,7 +2794,7 @@ msgstr ""
 "war, und weicht der Maus aus; danach nimmt es seinen Zustand und seinen "
 "Platz wieder ein. Der Entwurf bleibt unberührt."
 
-#: ../../source/manuel_matchs.rst:1128
+#: ../../source/manuel_matchs.rst:1133
 msgid ""
 "Le neuvième clic désigne un pion du joueur 1, que la consigne nomme, "
 "n'importe lequel pourvu qu'il soit sur une flèche : le schéma met alors "
@@ -2796,7 +2808,7 @@ msgstr ""
 " Farbe im Video, und eine helle oder dunkle Scheibe zeigt sie neben dem "
 "Namen, zusammen mit den Geistersteinen."
 
-#: ../../source/manuel_matchs.rst:1132
+#: ../../source/manuel_matchs.rst:1137
 msgid ""
 "Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
 "cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
@@ -2815,7 +2827,7 @@ msgstr ""
 "Schaltfläche ◌ zeigt sie erneut an. Kalibrierungen werden benannt und für"
 " diesen Entwurf gespeichert."
 
-#: ../../source/manuel_matchs.rst:1138
+#: ../../source/manuel_matchs.rst:1143
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Il "
@@ -2850,7 +2862,7 @@ msgstr ""
 "kommen erst, nachdem Würfel und Bretter gelesen sind; sie decken den Rest"
 " des Matchs nach der letzten Aktion des Benutzers ab."
 
-#: ../../source/manuel_matchs.rst:1149
+#: ../../source/manuel_matchs.rst:1154
 msgid ""
 "⏸ met la lecture en pause et ▶ la reprend où elle s'était arrêtée ; le "
 "temps restant s'arrête pendant la pause. ⏹ éteint l'assistant. Ce qui a "
@@ -2871,7 +2883,7 @@ msgstr ""
 "und der Assistent schaltet sich aus; einen Wurf oder einen Zug danach zu "
 "korrigieren, schaltet ihn wieder ein, um den Rest zu dekodieren."
 
-#: ../../source/manuel_matchs.rst:1156
+#: ../../source/manuel_matchs.rst:1161
 msgid ""
 "Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne"
 " dure, *Lecture de la vidéo interrompue* s'affiche à côté du bouton ; "
@@ -2882,7 +2894,7 @@ msgstr ""
 "neben der Schaltfläche; *Fortsetzen* macht dort weiter, wo das Lesen "
 "aufgehört hat."
 
-#: ../../source/manuel_matchs.rst:1159
+#: ../../source/manuel_matchs.rst:1164
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2918,7 +2930,7 @@ msgstr ""
 "*Abschließen* meldet, wie viele nicht durchgesehen wurden, ohne es zu "
 "verbieten: Sie gehen unverändert in das Match über."
 
-#: ../../source/manuel_matchs.rst:1171
+#: ../../source/manuel_matchs.rst:1176
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2940,7 +2952,7 @@ msgstr ""
 "wurde: Steht der Cursor auf diesem Wurf, gibt *UMSCHALT-V* ihm seinen "
 "Zeitpunkt."
 
-#: ../../source/manuel_matchs.rst:1178
+#: ../../source/manuel_matchs.rst:1183
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2959,7 +2971,7 @@ msgstr ""
 " Zeile sind eine Eingabe des Benutzers und haben immer Vorrang. Der "
 "letzte Zug einer Partie wird mit *EINGABE* bestätigt."
 
-#: ../../source/manuel_matchs.rst:1184
+#: ../../source/manuel_matchs.rst:1189
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2976,7 +2988,7 @@ msgstr ""
 "Zug; ein Klick auf die Zahl *A-Priori* beschränkt *u* und *UMSCHALT-U* "
 "auf diese Züge."
 
-#: ../../source/manuel_matchs.rst:1190
+#: ../../source/manuel_matchs.rst:1195
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -3002,7 +3014,7 @@ msgstr ""
 " ``gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-libav``"
 " (letzteres stammt aus RPM Fusion) — siehe :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1202
+#: ../../source/manuel_matchs.rst:1207
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -3020,7 +3032,7 @@ msgstr ""
 "Installationsbefehl der Distribution (Arch, Debian und Derivate, Fedora) "
 "und bietet an, das Video im externen Player zu öffnen."
 
-#: ../../source/manuel_matchs.rst:1209
+#: ../../source/manuel_matchs.rst:1214
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -3035,7 +3047,7 @@ msgstr ""
 "wirkungslosen Neuladungen meldet der Bereich dies und bietet einen neuen "
 "Versuch an."
 
-#: ../../source/manuel_matchs.rst:1214
+#: ../../source/manuel_matchs.rst:1219
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -3068,7 +3080,7 @@ msgstr ""
 "Das Original wird weder verändert noch gelöscht, und eine bereits "
 "vorhandene fehlerfreie Kopie wird ohne erneute Reparatur übernommen."
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1230
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3078,7 +3090,7 @@ msgstr ""
 "die fehlerhaften Sprünge mit dem Grund und dem Befehl, der die Datei "
 "repariert, zum Kopieren bereit:"
 
-#: ../../source/manuel_matchs.rst:1232
+#: ../../source/manuel_matchs.rst:1237
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3090,7 +3102,7 @@ msgstr ""
 "denselben Befehl an, wenn er nach seinen drei Neuladeversuchen bei einer "
 "``.webm``- oder ``.mkv``-Datei aufgibt."
 
-#: ../../source/manuel_matchs.rst:1236
+#: ../../source/manuel_matchs.rst:1241
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3108,7 +3120,7 @@ msgstr ""
 "Decoder; GStreamer verwendet dann einen anderen installierten "
 "H.264-Decoder (zum Beispiel ``openh264dec`` oder einen Hardware-Decoder):"
 
-#: ../../source/manuel_matchs.rst:1246
+#: ../../source/manuel_matchs.rst:1251
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

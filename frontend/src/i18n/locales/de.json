@@ -1641,7 +1641,9 @@
             "label": "Zeitmarke der Entscheidung",
             "earlier": "Zeitmarke 0,25 s früher (,)",
             "later": "Zeitmarke 0,25 s später (.)",
-            "stamp": "Zeitmarke auf den Moment des Videos (v)"
+            "stamp": "Zeitmarke auf den Moment des Videos (v)",
+            "hold": "Diese Entscheidung zum Neusetzen festhalten: das Video bewegt den Cursor nicht mehr (c)",
+            "release": "Festhalten beenden (c, Esc)"
         }
     },
     "transcript": {

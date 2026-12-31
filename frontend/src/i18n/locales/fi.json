@@ -1641,7 +1641,9 @@
             "label": "Päätöksen aikamerkki",
             "earlier": "Aikamerkki 0,25 s aiemmaksi (,)",
             "later": "Aikamerkki 0,25 s myöhemmäksi (.)",
-            "stamp": "Aikamerkki videon hetkeen (v)"
+            "stamp": "Aikamerkki videon hetkeen (v)",
+            "hold": "Pidä tämä päätös uudelleenajoitusta varten: video ei enää siirrä kohdistinta (c)",
+            "release": "Lopeta pito (c, Esc)"
         }
     },
     "transcript": {

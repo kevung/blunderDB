@@ -1641,7 +1641,9 @@
             "label": "Riferimento della decisione",
             "earlier": "Riferimento 0,25 s prima (,)",
             "later": "Riferimento 0,25 s dopo (.)",
-            "stamp": "Riferimento all'istante del video (v)"
+            "stamp": "Riferimento all'istante del video (v)",
+            "hold": "Trattieni questa decisione per ritemporizzarla: il video non sposta più il cursore (c)",
+            "release": "Rilascia (c, Esc)"
         }
     },
     "transcript": {

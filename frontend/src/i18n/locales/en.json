@@ -1641,7 +1641,9 @@
             "label": "Decision timestamp",
             "earlier": "Timestamp 0.25 s earlier (,)",
             "later": "Timestamp 0.25 s later (.)",
-            "stamp": "Timestamp at the video's instant (v)"
+            "stamp": "Timestamp at the video's instant (v)",
+            "hold": "Hold this decision to retime it: the video no longer moves the cursor (c)",
+            "release": "Stop holding (c, Esc)"
         }
     },
     "transcript": {
