@@ -2775,7 +2775,26 @@
     // les quatre ; masquée match fini. Le clavier, lui, accepte tout (ADR-0044).
     let resigning = $derived(keys.phase === PHASE.RESIGN);
     let cubeRowOpen = $derived(!!draft && !matchOver);
-    let canCubeAct = $derived(cubeRowOpen && !awaitingAnswer && !resigning);
+    // The side on roll announces: a resignation always, a double where the rules allow one.
+    let canAnnounce = $derived(cubeRowOpen && !awaitingAnswer && !resigning);
+    // Dice typed for the roll being entered, the keys in flight counted.
+    let diceTyped = $derived(Math.max((entry?.dice ?? []).filter((/** @type {number} */ d) => d > 0).length, keys.dice.filter((d) => d > 0).length));
+    // Who a double would come from: the side on roll before its dice; once a play is typed and
+    // not yet validated, its opponent, the double validating it on the way. One die alone: nobody.
+    let doubler = $derived.by(() => {
+        if (diceTyped === 0) return sideOnRoll;
+        if (diceTyped < 2 || entry?.replacing === true || gameStart) return -1;
+        return 1 - (typeof entry?.side === 'number' ? entry.side : sideOnRoll);
+    });
+    // The button follows the engine's rule (machine.go mayDouble): no Crawford game, a centred
+    // cube or one the doubler holds, and a cube still alive at this score.
+    let mayDoubleNow = $derived.by(() => {
+        if (doubler !== 0 && doubler !== 1) return false;
+        if (annotated?.next?.crawford === true) return false;
+        if ((cube.owner === 0 || cube.owner === 1) && cube.owner !== doubler) return false;
+        return !(matchLength > 0 && (score[doubler] ?? 0) + (1 << (cube.value ?? 0)) >= matchLength);
+    });
+    let canCubeAct = $derived(canAnnounce && mayDoubleNow);
     // Face à un double, le répondant peut aussi abandonner.
     let canCubeResign = $derived(cubeRowOpen && awaitingAnswer && !resigning);
     // [T]/[P] répondent à une offre ou corrigent la cellule tenue par le curseur.
@@ -2790,7 +2809,7 @@
 
     // The theatre covers the row and the Repère: it shows what of them answers to something.
     $effect(() => {
-        theatreCubeStore.set(cubeRowOpen ? { canAct: canCubeAct, canAnswer: canCubeAnswer, canResign: canCubeAct || canCubeResign, resigning, onGesture: sendCube, onResign: startResign } : null);
+        theatreCubeStore.set(cubeRowOpen ? { canAct: canCubeAct, canAnswer: canCubeAnswer, canResign: canAnnounce || canCubeResign, resigning, onGesture: sendCube, onResign: startResign } : null);
     });
     $effect(() => {
         theatreRepereStore.set(cursorRepere === undefined ? null : { at: cursorRepere, onShift: shiftRepere, onStamp: () => stampCursor(false) });
@@ -3357,7 +3376,7 @@
                             <CubeActionRow
                                 canAct={canCubeAct}
                                 canAnswer={canCubeAnswer}
-                                canResign={canCubeAct || canCubeResign}
+                                canResign={canAnnounce || canCubeResign}
                                 {resigning}
                                 onGesture={sendCube}
                                 onResign={startResign}

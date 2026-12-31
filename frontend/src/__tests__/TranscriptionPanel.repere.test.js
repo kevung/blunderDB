@@ -29,7 +29,7 @@ import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 import TranscriptionTheatre from '../components/TranscriptionTheatre.svelte';
 import { enterTheatre, exitTheatre } from '../services/transcriptionTheatre.js';
-import { transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionStore, transcriptionHistoryActionStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { fakeVideo } from './fixtures/fakeVideo.js';
@@ -44,6 +44,8 @@ let source = 'C:/videos/match.mov';
 let at = ACTIONS.length;
 /** The Repères the engine holds, written by set_timecode as the engine would. */
 let ticks = /** @type {{ roll?: number, action?: number }[]} */ ([]);
+/** What `undo` restores, one entry per gesture written: the engine's stack, in short. */
+let undoStack = /** @type {string[]} */ ([]);
 
 function annotated() {
     const doc = twoPlayDraft(ACTIONS, at, source, null);
@@ -77,17 +79,20 @@ beforeEach(() => {
     fakeVideo.now = 65000;
     source = 'C:/videos/match.mov';
     ticks = [{ roll: 70000, action: 76000 }, { action: 90000 }];
+    undoStack = [];
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
     statusBarModeStore.set('TRANSCRIBE');
     /** @type {any} */ (LegalMoves).mockResolvedValue([]);
     /** @type {any} */ (TranscriptionCandidates).mockResolvedValue({ side: 0, dice: [0, 0], unranked: false, candidates: [] });
     /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ g) => {
+        if (g.Kind === 'undo' && undoStack.length) ticks = JSON.parse(/** @type {string} */ (undoStack.pop()));
         if (g.Kind === 'set_timecode') {
+            undoStack.push(JSON.stringify(ticks));
             if (g.HasRollTick) ticks[at].roll = g.RollTickMS;
             if (g.HasTick) ticks[at].action = g.TickMS;
         }
-        return Promise.resolve({ id: 1, annotated: annotated() });
+        return Promise.resolve({ id: 1, annotated: annotated(), can_undo: undoStack.length > 0 });
     });
 });
 
@@ -169,5 +174,16 @@ describe('moving the Repère of a decision', () => {
         await fireEvent.click(later);
         await settle();
         expect(timecodes()).toEqual([{ Kind: 'set_timecode', TickMS: 76250, HasTick: true, RollTickMS: 70250, HasRollTick: true }]);
+    });
+
+    test('an undo puts the Repère back where it was', async () => {
+        await openedPanel(0);
+        await type('.');
+        await settle();
+        expect(screen.getByTestId('repere-at').textContent).toBe('1:10.2');
+        transcriptionHistoryActionStore.set('undo');
+        await settle();
+        expect(gestures().at(-1)).toEqual({ Kind: 'undo' });
+        expect(screen.getByTestId('repere-at').textContent).toBe('1:10.0');
     });
 });

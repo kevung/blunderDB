@@ -731,7 +731,9 @@ camp au trait ? Elle dit de qui
 est le tour : le camp au trait annonce — doubler, abandonner — ou le camp d'en
 face répond — prendre, passer, abandonner ; « Doubler » ne s'allume jamais avec
 « Prendre » et « Passer », et un bouton dont le geste ne répondrait à rien
-reste éteint. Face à un double, abandonner met fin à la partie au videau
+reste éteint : « Doubler » l'est pendant la partie Crawford, quand l'adversaire
+tient le videau, quand le videau n'a plus d'effet au score, et dès qu'un seul
+dé est tapé. Face à un double, abandonner met fin à la partie au videau
 d'avant l'offre, comme une passe, ou au match. Le clavier, lui, ne refuse jamais
 rien : un bouton éteint est une cible qu'on n'offre pas, pas un geste interdit.
 « Abandonner » n'enregistre rien encore : la rangée devient les trois niveaux —

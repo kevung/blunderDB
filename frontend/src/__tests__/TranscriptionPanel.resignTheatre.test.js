@@ -38,13 +38,15 @@ import { blankPosition, gestures, settle } from './helpers/transcriptionPanel.js
 
 const POSITION = blankPosition();
 let expects = 'checker';
+let crawford = false;
+let cubeOwner = -1;
 
 function annotated() {
     return {
         document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice', video_source: 'C:/videos/match.mov' }, actions: [], cursor: 0 },
         actions: [],
         games: [],
-        next: { expects, side: 1, position: POSITION, crawford: false, game_number: 1 },
+        next: { expects, side: 1, position: { ...POSITION, cube: { owner: cubeOwner, value: 1 } }, crawford, game_number: 1 },
         score: [0, 0],
         cursor: 0
     };
@@ -71,6 +73,8 @@ async function inTheatre() {
 beforeEach(() => {
     vi.clearAllMocks();
     expects = 'checker';
+    crawford = false;
+    cubeOwner = -1;
     localStorage.clear();
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
@@ -155,6 +159,37 @@ describe('the cube in the theatre', () => {
         expect(shown()).toEqual(['cube-take', 'cube-pass', 'cube-resign']);
         await fireEvent.click(/** @type {HTMLElement} */ (bar().querySelector('[data-testid="cube-pass"]')));
         await vi.waitFor(() => expect(gestures()).toEqual([{ Kind: 'pass' }]));
+    });
+
+    test.each([
+        ['in the Crawford game', () => (crawford = true)],
+        ['when the opponent holds the cube', () => (cubeOwner = 0)]
+    ])('no double %s, the resignation stays', async (_, setUp) => {
+        setUp();
+        await inTheatre();
+        expect(shown()).toEqual(['cube-resign']);
+    });
+
+    test('beside the board, the panel row puts out the same double', async () => {
+        crawford = true;
+        transcriptionStore.set({ id: 1, annotated: annotated() });
+        render(TranscriptionPanel);
+        await settle();
+        const row = /** @type {HTMLElement} */ (panel().querySelector('[data-testid="cube-double"]'));
+        expect(row.hasAttribute('disabled')).toBe(true);
+        expect(panel().querySelector('[data-testid="cube-resign"]')?.hasAttribute('disabled')).toBe(false);
+    });
+
+    test('the side holding the cube may redouble', async () => {
+        cubeOwner = 1;
+        await inTheatre();
+        expect(shown()).toEqual(['cube-double', 'cube-resign']);
+    });
+
+    test('one die typed: too late to double', async () => {
+        await inTheatre();
+        await press('Digit3', '3');
+        expect(shown()).toEqual(['cube-resign']);
     });
 
     test('the resignation button asks for the level over the theatre', async () => {
