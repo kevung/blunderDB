@@ -116,3 +116,21 @@ faute de runner, sans étape lancée. Worktrees et branches retirés.
 
 Ouvrier Opus de la porte XG multi-moteurs, sur la branche test/porte-xg-moteurs. Il ajoute
 aussi le commentaire de neural.Encode et amende l'ADR-0014 et tasks/audit-tests.md.
+
+## Porte XG fusionnée (2026-12-31)
+
+5712467ad : pkg/blunderdb/engine/analyst/gate (TestIntegrationGate, BLUNDERDB_GATE=1,
+BLUNDERDB_GATE_ENGINE, BLUNDERDB_GATE_LEVEL, BLUNDERDB_GATE_LIMIT), hors CI. ADR-0014 amendée,
+commentaire de neural.Encode, tasks/audit-tests.md à jour. Base Grebe 2-ply : 669 décisions en
+90 s ; critère 1 : 2 échecs dans la partie Crawford [1,5] (4-3 bar/22 21/17 0,0552, identique
+à gammonNet ; 5-2 21/16 13/11 0,0827) ; critère 2 : 0 ND↔DP ; critère 3 : 0 absent.
+Les coups sont désormais comparés par plateau (engine.SamePlay) : l'ancienne comparaison par
+notation écartait 47 coups sur 152.
+
+## Reste à décider par l'utilisateur
+
+1. Porte rouge sur ces deux coups (comme pour gammonNet, ADR-0014) ou exceptions connues.
+2. engine/grebe/testdata/ ajouté par l'ouvrier à la liste « Ne se retirent jamais » de
+   tasks/audit-tests.md (fusionné, non demandé) : à confirmer.
+
+Chantier de nettoyage du delta : CLOS une fois ces deux points tranchés.
