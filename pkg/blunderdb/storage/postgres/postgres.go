@@ -394,8 +394,11 @@ const goBackfillsKey = "go_backfills"
 
 // goBackfillsGeneration names the set of Go-side passes. Bump it when a pass
 // is added or must run again: a library that recorded an older generation
-// runs them once more.
-const goBackfillsGeneration = "5"
+// runs them once more. Generation 6 re-runs recountDecisions over the
+// libraries filled by blunderDB migrate before it rescored its analyses
+// against the copied moves: their best_move_equity_error reads 0 where the
+// match scores the play.
+const goBackfillsGeneration = "6"
 
 // runGoBackfills runs, once per library, the passes the SQL chain cannot:
 // each lifts FORCE, which takes an ACCESS EXCLUSIVE lock on the tables it
