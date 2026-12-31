@@ -12,6 +12,7 @@ import (
 // again: nothing marks the line when they slip between two rolls of the same sides, and a
 // cube that changes game makes every score after it wrong.
 func TestAssist_ADoubleTakeStaysBeforeItsRoll(t *testing.T) {
+	t.Parallel()
 	double := func(at int) transcript.Gesture {
 		return transcript.Gesture{Kind: transcript.GestureDoubleTakeBefore, At: at}
 	}
@@ -86,6 +87,7 @@ func TestAssist_ADoubleTakeStaysBeforeItsRoll(t *testing.T) {
 // Where the video no longer shows it, the double stands at the instant it had, and the line
 // is marked if what is guessed there puts it on the wrong turn.
 func TestAssist_ADoubleTakeWhoseRollGoes(t *testing.T) {
+	t.Parallel()
 	for _, seen := range []bool{true, false} {
 		doc, shown := filmedRollsOf(t, 9)
 		x := newExchange(t, doc, shown, 0)

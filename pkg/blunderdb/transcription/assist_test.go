@@ -115,6 +115,7 @@ func sameFacts(t *testing.T, got, want []transcript.Action) {
 // With the engine's prior, as by default; the others do without: it says nothing of what
 // they check and costs nearly all of their time.
 func TestAssist_FromAnEmptyDraft(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 9)
 	svc := New(newStore(t), Options{})
 	st, last := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace})
@@ -135,6 +136,7 @@ func TestAssist_FromAnEmptyDraft(t *testing.T) {
 }
 
 func TestAssist_FromACorrection(t *testing.T) {
+	t.Parallel()
 	for name, late := range map[string]int64{
 		"a roll marked once it can be read": 1800,
 		// Too late to be that event's: it is still known to come before the next one.
@@ -160,6 +162,7 @@ func TestAssist_FromACorrection(t *testing.T) {
 // The commonest correction: the video missed a roll, the user inserts it with the video
 // open. The panel gives it the instant of the video, and the decoding goes on from there.
 func TestAssist_FromARollTheVideoMissedAndTheUserInserted(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmedBut(t, 3, 9)
 	svc := New(newStore(t), Options{})
 	// Where the assistant went wrong: straight to the roll after the one it missed.
@@ -192,6 +195,7 @@ func TestAssist_FromARollTheVideoMissedAndTheUserInserted(t *testing.T) {
 }
 
 func TestAssist_StopsAtTheRollTheUserTyped(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 9)
 	svc := New(newStore(t), Options{})
 	typed := append(append([]transcript.Action{}, doc.Actions[:2]...), doc.Actions[6:]...)
@@ -228,6 +232,7 @@ type resumedRun struct {
 // be decoded over again. The first batch removes every Proposition: 2 and 4 are then
 // neighbours, and what lies between them is still to be asked for.
 func TestAssist_ResumesBetweenTheRollsTheUserConfirmed(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 9)
 	svc := New(newStore(t), Options{})
 	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
@@ -264,6 +269,7 @@ func TestAssist_ResumesBetweenTheRollsTheUserConfirmed(t *testing.T) {
 // The video shows the board set up again, never the double nor the pass: the game
 // is closed by Propositions that say nobody saw it.
 func TestAssist_ClosesAGameTheVideoLeaves(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 6, 9)
 	svc := New(newStore(t), Options{})
 	known := doc.Actions[:5]
@@ -294,6 +300,7 @@ func TestAssist_ClosesAGameTheVideoLeaves(t *testing.T) {
 
 // In the Crawford game nobody doubles.
 func TestAssist_ClosesACrawfordGameByAResignation(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 6, 9)
 	svc := New(newStore(t), Options{})
 	known := append([]transcript.Action{}, doc.Actions[:5]...)
@@ -316,6 +323,7 @@ func samePlay(a, b []domain.CheckerStep) bool {
 // The picture leans towards a blunder, the prior towards the book play: the batch holds
 // the latter and says what was seen. Without the prior, what was seen is played.
 func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
+	t.Parallel()
 	doc, _ := filmed(t, 3)
 	pos := domain.InitializePosition()
 	pos.DecisionType, pos.PlayerOnRoll, pos.Dice = domain.CheckerAction, domain.Black, doc.Actions[0].Dice
@@ -398,6 +406,7 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 // The prior also adds rolls and takes some away: the play beside one is to look at
 // again, even where the pictures would have chosen no other for its roll.
 func TestAssist_SaysWhereThePriorChangedTheRolls(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile(filepath.Join("..", "assist", "testdata", "synthetic.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -431,6 +440,7 @@ func TestAssist_SaysWhereThePriorChangedTheRolls(t *testing.T) {
 // The prior leaves a roll out just before one the user typed: no Proposition comes after
 // to tell it, the last one before does.
 func TestAssist_SaysWhatThePriorLeftOutBeforeTheUsersRoll(t *testing.T) {
+	t.Parallel()
 	doc, _ := filmed(t, 3)
 	svc := New(newStore(t), Options{})
 	legal := func(b domain.Board, side int, dice [2]int) []domain.LegalPlay {
@@ -480,6 +490,7 @@ func TestAssist_SaysWhatThePriorLeftOutBeforeTheUsersRoll(t *testing.T) {
 // The dice and the picture lean towards another roll and its play: the batch and the
 // draft say which, and the Proposition is to look at again.
 func TestAssist_SaysWhichRollThePriorChanged(t *testing.T) {
+	t.Parallel()
 	doc, _ := filmed(t, 3)
 	after := func(b domain.Board, side int, dice [2]int, notation string) domain.LegalPlay {
 		t.Helper()
@@ -538,6 +549,7 @@ func TestAssist_SaysWhichRollThePriorChanged(t *testing.T) {
 // A roll the video does not show has no instant of its own: it is placed after the one
 // before it, and says nothing of when its dice fell.
 func TestAssist_PlacesAMissedRollBetweenTheOthers(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmedBut(t, 3, 9)
 	svc := New(newStore(t), Options{})
 	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
@@ -562,6 +574,7 @@ func TestAssist_PlacesAMissedRollBetweenTheOthers(t *testing.T) {
 // A roll the assistant guessed and the user confirmed is his: decoding again from before it
 // neither proposes it a second time nor loses what goes with it.
 func TestAssist_KeepsOnceTheGuessTheUserConfirmed(t *testing.T) {
+	t.Parallel()
 	for name, c := range map[string]struct {
 		unseen []int
 		// confirm is the guess the user confirms, among those of the assistant.
@@ -623,6 +636,7 @@ func TestAssist_KeepsOnceTheGuessTheUserConfirmed(t *testing.T) {
 // Two rolls the video does not show come one after the other: with the second the user's,
 // the first is still proposed, and before it.
 func TestAssist_GuessesTheRollBeforeTheOneTheUserConfirmed(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmedBut(t, 3, 9)
 	svc := New(newStore(t), Options{})
 	gap := *doc.Actions[2].RollTickMS + assisttest.RollMS
@@ -639,6 +653,7 @@ func TestAssist_GuessesTheRollBeforeTheOneTheUserConfirmed(t *testing.T) {
 // The user recorded the double, without its answer: the game the video leaves there
 // ends by the pass alone.
 func TestAssist_EndsAGameOnTheDoubleTheUserTyped(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 6, 9)
 	svc := New(newStore(t), Options{})
 	double := doc.Actions[6]
@@ -657,6 +672,7 @@ func TestAssist_EndsAGameOnTheDoubleTheUserTyped(t *testing.T) {
 }
 
 func TestAssist_RefusesWhatItCannotStartFrom(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 6)
 	svc := New(newStore(t), Options{})
 	first := func(st *State, r AssistRequest) error {
@@ -694,6 +710,7 @@ func TestAssist_RefusesWhatItCannotStartFrom(t *testing.T) {
 }
 
 func TestAssist_WritesNothing(t *testing.T) {
+	t.Parallel()
 	doc, trace := filmed(t, 5)
 	svc := New(newStore(t), Options{})
 	st := draft(t, svc, doc.Header, nil)
