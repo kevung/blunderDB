@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:29+0100\n"
+"POT-Creation-Date: 2026-12-31 14:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -964,7 +964,7 @@ msgstr ""
 "  **読み取り専用**\\ "
 "で開きます：ナビゲーション、検索、解析は引き続き可能ですが、あらゆる変更は無効になり、タイトルバーに「[読み取り専用]」と表示されます。"
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1248
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1249
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "利用可能なショートカットについては :ref:`raccourcis` を参照してください。"
 
@@ -2164,20 +2164,22 @@ msgstr ""
 #: ../../source/manuel_matchs.rst:1171
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
-"propositions décode de nouveau la suite : les anciennes se grisent "
-"jusqu'aux nouvelles. Accepter une proposition ne relance rien. En retirer"
-" une, ou supprimer une ou plusieurs décisions, arrête le décodage : ce "
-"qui suit reste écrit jusqu'à la prochaine correction, ou jusqu'à ce que "
-"l'assistant soit rallumé. *Double sans réponse* attend que la prise ou le"
-" refus soit saisi. *Jet sans repère* désigne un jet saisi hors de la "
-"vidéo : le curseur sur ce jet, *MAJ-V* lui donne son instant."
+"propositions décode de nouveau la suite de sa partie : les anciennes se "
+"grisent, et chacune reste jusqu'à ce qu'une nouvelle la remplace. Les "
+"propositions des parties suivantes ne changent pas. Accepter une "
+"proposition ne relance rien. En retirer une, ou supprimer une ou "
+"plusieurs décisions, arrête le décodage : ce qui suit reste écrit jusqu'à"
+" la prochaine correction, ou jusqu'à ce que l'assistant soit rallumé. "
+"*Double sans réponse* attend que la prise ou le refus soit saisi. *Jet "
+"sans repère* désigne un jet saisi hors de la vidéo : le curseur sur ce "
+"jet, *MAJ-V* lui donne son instant."
 msgstr ""
 "\\ **途中で修正する。**\\ "
-"提案の前にあるアクションを修正または挿入すると、その後ろが再びデコードされます。古い提案は新しい提案が出るまでグレーになります。提案を承認しても何も再開されません。提案を取り下げたり、判断を一つまたは複数削除したりすると、デコードが止まります。その後ろは、次の修正か、アシスタントを再びオンにするまで、書かれたまま残ります。\\"
+"提案の前にあるアクションを修正または挿入すると、そのゲームの残りが再びデコードされます。古い提案はグレーになり、新しい提案に置き換えられるまで残ります。後続のゲームの提案は変わりません。提案を承認しても何も再開されません。提案を取り下げたり、判断を一つまたは複数削除したりすると、デコードが止まります。その後ろは、次の修正か、アシスタントを再びオンにするまで、書かれたまま残ります。\\"
 " *ダブルへの返答待ち*\\ は、テイクまたはパスが入力されるのを待ちます。\\ *マークのないロール*\\ "
 "は、動画の外で入力されたロールを示します。カーソルをそのロールに置いて\\ *SHIFT-V*\\ を押すと、その時刻が設定されます。"
 
-#: ../../source/manuel_matchs.rst:1178
+#: ../../source/manuel_matchs.rst:1179
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2191,7 +2193,7 @@ msgstr ""
 "再生中にロールを手で入力すると、アシスタントは合法なムーブだけの中から、画像上でそのムーブを探し、ボタンの横に表示します。はっきり読み取れたムーブは一覧で選ばれ、次のロールがそれを要確認の提案として記録します。そうでない場合は、クリックすると選べます。\\"
 " *ENTER*\\ と行の選択はユーザーの入力であり、常に優先されます。ゲームの最後のムーブは\\ *ENTER*\\ で確定します。"
 
-#: ../../source/manuel_matchs.rst:1184
+#: ../../source/manuel_matchs.rst:1185
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2205,7 +2207,7 @@ msgstr ""
 "のチェックボックスは、初期状態でオンです。オフにすると、画像とルールだけで決まります。画像だけでは得られなかったムーブは、そのことをツールチップに、選ばれたムーブと見えたムーブとともに表示します。\\"
 " *a priori*\\ の数をクリックすると、\\ *u*\\ と\\ *SHIFT-U*\\ がそれらのムーブに絞られます。"
 
-#: ../../source/manuel_matchs.rst:1190
+#: ../../source/manuel_matchs.rst:1191
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2229,7 +2231,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav``\\ (後者は RPM Fusion "
 "由来)です。:ref:`telecharge_install` を参照してください。"
 
-#: ../../source/manuel_matchs.rst:1202
+#: ../../source/manuel_matchs.rst:1203
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2245,7 +2247,7 @@ msgstr ""
 "はプレーヤーを表示する前にこのプラグインを確認します。見つからない場合、パネルはプレーヤーを表示せず、ディストリビューション（Arch、Debian"
 " とその派生、Fedora）のインストールコマンドを示し、外部プレーヤーで動画を開くことを提案します。"
 
-#: ../../source/manuel_matchs.rst:1209
+#: ../../source/manuel_matchs.rst:1210
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2257,7 +2259,7 @@ msgstr ""
 "秒後に再読み込みされ、指定した時点から同じ速度で、以前と同じく再生または一時停止の状態で再開します。3 "
 "回再読み込みしても効果がない場合は、パネルがその旨を表示し、再試行を提案します。"
 
-#: ../../source/manuel_matchs.rst:1214
+#: ../../source/manuel_matchs.rst:1215
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2283,7 +2285,7 @@ msgstr ""
 "のキャッシュフォルダー( "
 "``blunderDB/remux``)に書き込まれます。検証が済むと、ペインは同じ時点からコピーを再生し、コピーが試合または書き起こしの動画になります。元のファイルは変更も削除もされず、問題のないコピーがすでにあれば、修復し直さずにそれを使います。"
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1226
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2292,7 +2294,7 @@ msgstr ""
 "``ffmpeg`` "
 "がない場合、または修復に失敗した場合、ペインは問題のあるシークを、その理由と、ファイルを修復するコマンドとともに、コピーできる状態で表示します:"
 
-#: ../../source/manuel_matchs.rst:1232
+#: ../../source/manuel_matchs.rst:1233
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2302,7 +2304,7 @@ msgstr ""
 "このコマンドは同じコピーを元のファイルの隣に書き込みます。その後、コピーを試合または書き起こしに関連付けてください。 ``.webm`` や "
 "``.mkv`` で 3 回の再読み込みの後に諦めたときも、ペインは同じコマンドを提示します。"
 
-#: ../../source/manuel_matchs.rst:1236
+#: ../../source/manuel_matchs.rst:1237
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2317,7 +2319,7 @@ msgstr ""
 "が動画内のあらゆる移動(タイムバーのクリック、マーカーへのジャンプ)を失敗させ、再生が停止するか、位置が変わりません。回避するには、このデコーダーを除外してアプリケーションを起動します。GStreamer"
 " は、インストール済みの別の H.264 デコーダー(たとえば ``openh264dec`` やハードウェアデコーダー)を使用します:"
 
-#: ../../source/manuel_matchs.rst:1246
+#: ../../source/manuel_matchs.rst:1247
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

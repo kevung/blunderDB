@@ -24,6 +24,8 @@ import { logger } from '../utils/logger.js';
  * @property {string} [key] la vidéo et la calibration dont la trace est la lecture
  * @property {boolean} [stopped] retirer une Proposition ou annuler un lot l'arrête : rien ne repart d'elle tant qu'une nouvelle demande ne la remplace pas
  * @property {boolean} [failed] son décodage a échoué : il ne repart plus de lui-même
+ * @property {boolean} [keep] né d'une correction : seule la partie de l'ancre se décode à nouveau, les
+ *   Propositions des parties suivantes restent telles quelles, et chaque lot ne remplace que celles qu'il a dépassées
  */
 
 /** Ce que Go dit d'un jet que personne n'a placé dans la vidéo (`transcription.ErrNoRepere`). */
@@ -115,12 +117,17 @@ function isLeft(id, a, b) {
     return (left.get(id) ?? []).some(([x, y]) => x < to && from < y);
 }
 
-/** Les Propositions qu'un lot posé au rang `at` retire. @param {string} id @param {any[]} actions @param {number} at */
-function leaveProposed(id, actions, at) {
+/**
+ * Les Propositions qu'un lot posé au rang `at` retire, jusqu'au rang `to` quand il en garde.
+ *
+ * @param {string} id @param {any[]} actions @param {number} at @param {number} [to]
+ */
+function leaveProposed(id, actions, at, to) {
+    const end = to || actions.length;
     let from = -Infinity;
     let proposed = false;
     actions.forEach((a, i) => {
-        if (i >= at && isWhollyProposed(a)) {
+        if (i >= at && i < end && isWhollyProposed(a)) {
             proposed = true;
             return;
         }
@@ -198,6 +205,9 @@ export function onlyMarksBefore(was, now, before) {
  */
 export function decodeDraft(request, { noPrior, draft, record, onerror, onphase = () => {}, onreach = () => {} }) {
     const { id } = request;
+    // The prior turned on or off decodes everything over again, the later games too.
+    const keep = !!request.keep && request.decoded === undefined;
+    if (!keep) request.keep = undefined;
     // What is left to decode is kept by base too: the same number in another one is another draft.
     const key = `${get(databasePathStore)}\u0000${id}`;
     let tag = 0;
@@ -248,7 +258,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
                 .map(repereOf)
                 .findLast((ms) => ms !== null) ?? -Infinity;
         leave(key, from, repereOf(doc.actions.slice(at).find((a) => isUserRoll(a) && repereOf(a) !== null)) ?? Infinity);
-        const body = JSON.stringify({ at, noPrior, trace: request.trace });
+        const body = JSON.stringify({ at, noPrior, trace: request.trace, ...(keep ? { keepLaterGames: true } : {}) });
         calls = calls.then(() => (current(t) ? StartTranscriptionAssist(id, body, t) : undefined)).catch((err) => current(t) && fail(err));
     };
     const fromAnchor = () => {
@@ -274,7 +284,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
     };
     const take = async (/** @type {any} */ batch) => {
         if (!current(batch.tag)) return;
-        const gesture = { Kind: 'assist_propose', At: batch.at, Actions: batch.actions };
+        const gesture = { Kind: 'assist_propose', At: batch.at, ...(batch.to ? { To: batch.to } : {}), Actions: batch.actions };
         const wanted = () => current(batch.tag);
         let next = await record(gesture, doc.revision, wanted);
         while (!next && wanted()) {
@@ -283,7 +293,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
             if (!wanted() || !onlyMarksBefore(doc.actions, now.actions, batch.at)) break;
             next = await record(gesture, now.revision, wanted);
         }
-        if (next) leaveProposed(key, doc.actions, batch.at);
+        if (next) leaveProposed(key, doc.actions, batch.at, batch.to);
         if (!current(batch.tag)) return;
         if (next) {
             onphase('landing');
@@ -301,7 +311,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
         if (!batch.done) return;
         const { until } = batch;
         if (until == null) {
-            covered(key, from, Infinity);
+            covered(key, from, batch.kept ? batch.ms : Infinity);
             request.decoded = noPrior;
             end();
             return;

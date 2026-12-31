@@ -120,7 +120,10 @@ export function follow(decoding, change, actions) {
     if (change.timing && held === null && !actions.slice(change.at - 1).some(isWhollyProposed)) return decoding;
     // Past the anchor of a decoding under way, its next batch finds the draft changed and it starts over.
     if (held !== null && !request.stopped && !request.failed && !change.restart && change.at > held) return { request, stale: true, lots: 0 };
-    return { request: requestFrom(request, held === null ? change.at : Math.min(held, change.at), actions), stale: true, lots: 0 };
+    // A decoding under way from an earlier anchor goes on as it was asked; from the correction, it
+    // decodes only its game again.
+    const keep = held !== null && held < change.at ? request.keep : true;
+    return { request: requestFrom({ ...request, keep }, held === null ? change.at : Math.min(held, change.at), actions), stale: true, lots: 0 };
 }
 
 /**
@@ -131,8 +134,8 @@ export function follow(decoding, change, actions) {
  * @param {any[]} actions
  * @returns {import('./assistDecoding.js').DecodingRequest}
  */
-export function requestFrom({ id, key, trace }, at, actions) {
-    const next = { id, key, trace, at };
+export function requestFrom({ id, key, trace, keep }, at, actions) {
+    const next = keep ? { id, key, trace, at, keep } : { id, key, trace, at };
     // The anchor is held by its instant from now on: the next gesture may move the slots.
     anchorSlot(next, actions);
     return next;

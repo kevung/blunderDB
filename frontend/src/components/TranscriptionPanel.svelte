@@ -127,7 +127,7 @@
     import { databasePathStore } from '../stores/databaseStore.js';
     import { anchorSlot, decodeDraft, NO_REPERE } from '../services/assistDecoding.js';
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
-    import { afterUserActions, bareAction, isWhollyProposed, retypedAfter } from '../services/transcriptionAssist.js';
+    import { afterUserActions, bareAction, isWhollyProposed, laterGameSlot, retypedAfter } from '../services/transcriptionAssist.js';
     import { assistReadingStore, startReading, stopReading as stopVideoReading } from '../services/assistReading.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
@@ -1177,10 +1177,16 @@
         transcriptionDecodingStore.set(request);
     }
 
-    /** Turned on again: from what was left to decode, or the user's last action once it was all decoded. @param {any} held */
+    /**
+     * Turned on again: from what was left to decode, or the user's last action once it was all decoded,
+     * the games after his keeping their Propositions.
+     *
+     * @param {any} held
+     */
     function resumed(held) {
         const { actions } = decodedDraft();
-        return requestFrom(held, held.decoded === undefined ? anchorSlot(held, actions) : afterUserActions(actions), actions);
+        if (held.decoded === undefined) return requestFrom(held, anchorSlot(held, actions), actions);
+        return requestFrom({ ...held, keep: true }, afterUserActions(actions), actions);
     }
 
     /**
@@ -3512,6 +3518,7 @@
                         showAssist={assistShown}
                         unverifiedFrom={assistShown ? firstUnsure(annotated) : null}
                         staleFrom={assistShown ? staleFrom : null}
+                        staleTo={assistShown && staleFrom !== null && $transcriptionDecodingStore?.keep ? laterGameSlot(annotated, staleFrom) : null}
                         cursor={annotated?.cursor ?? 0}
                         players={[playerName(0), playerName(1)]}
                         {picked}

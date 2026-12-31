@@ -135,6 +135,13 @@ describe('follow', () => {
         expect(next.request.decoded).toBeUndefined();
     });
 
+    test('a correction decodes its own game again, never the later ones', () => {
+        expect(through('otherPlay', decoded).request.keep).toBe(true);
+        // Before the anchor of a full decoding under way, it goes on as it was asked.
+        const at4 = { ...underway(), request: requestFrom({ id: 1, key: 'k', trace, at: 0 }, 4, doc) };
+        expect(through('correctUser', at4).request.keep).toBe(true);
+    });
+
     test('a confirmation leaves the very same request', () => {
         expect(through('confirm', decoded).request).toBe(decoded.request);
         expect(through('bulk', decoded)).toEqual(decoded);

@@ -26,6 +26,22 @@ export function isWhollyProposed(action) {
 }
 
 /**
+ * Le rang de la première Proposition, au rang `at` ou après, qui ouvre une partie suivant celle du rang
+ * qui le précède, comme `laterGame` de Go : là s'arrête le décodage né d'une correction. `null` sans elle.
+ *
+ * @param {any} annotated @param {number} at
+ * @returns {number | null}
+ */
+export function laterGameSlot(annotated, at) {
+    const actions = annotated?.document?.actions ?? [];
+    const infos = annotated?.actions ?? [];
+    if (at <= 0 || !infos[at - 1]) return null;
+    const game = infos[at - 1].game_index;
+    for (let i = at; i < actions.length; i++) if (isWhollyProposed(actions[i]) && infos[i]?.opens_game && infos[i].game_index > game) return i;
+    return null;
+}
+
+/**
  * Ce qu'une Action dit du match, sans ce que l'assistant en dit ni comment elle a été acceptée : une
  * Proposition confirmée est la même.
  *
