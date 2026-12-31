@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"sync"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
@@ -65,6 +66,7 @@ func saidOf(t *testing.T, g *transcript.Gesture, st *State) said {
 // documents the engine answers: the panel's tests replay them, so that what they say of a
 // change is what the engine does, never a document written by hand.
 func TestAssist_GesturesAPanelMeets(t *testing.T) {
+	t.Parallel()
 	doc, _ := filmed(t, 9)
 	m := doc.Actions
 	proposed := func(from, to int) []transcript.Action {
@@ -316,6 +318,7 @@ func (x *exchange) actions() []transcript.Action { return x.st.Annotated.Documen
 // that one roll, and the decoding that starts over right after it gives the match as it
 // was played.
 func TestAssist_ACorrectionGivesTheRestOfTheMatchBack(t *testing.T) {
+	t.Parallel()
 	const wrong = 3
 	out := map[string][]step{}
 	for _, name := range []string{"misread", "missed"} {
@@ -372,6 +375,7 @@ func TestAssist_ACorrectionGivesTheRestOfTheMatchBack(t *testing.T) {
 // decoded after it before its answer, and everything is once it has one. Undone, the
 // decoding starts from where it was.
 func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
+	t.Parallel()
 	to4, insert := transcript.Gesture{Kind: transcript.GestureCursorTo, At: 4}, transcript.Gesture{Kind: transcript.GestureInsertBefore}
 	undo, redo := transcript.Gesture{Kind: transcript.GestureUndo}, transcript.Gesture{Kind: transcript.GestureRedo}
 	cube := func(k transcript.GestureKind, ms int64) transcript.Gesture {
@@ -427,25 +431,32 @@ func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
 		}, 4},
 	}
 	out := map[string][]step{}
-	for name, story := range stories {
-		t.Run(name, func(t *testing.T) {
-			doc, shown := filmedRollsOf(t, 9)
-			x := newExchange(t, doc, shown, story.typed)
-			x.decode(story.typed)
-			story.tells(x)
-			got := x.actions()
-			if story.at >= 0 {
-				if got[story.at].Kind != transcript.KindDouble || got[story.at].Assist != nil || got[story.at+1].Assist != nil {
-					t.Fatalf("the double and its answer: %+v", got[story.at:story.at+2])
+	var mu sync.Mutex
+	// The group returns once its parallel stories are over, before the fixture is kept.
+	t.Run("stories", func(t *testing.T) {
+		for name, story := range stories {
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+				doc, shown := filmedRollsOf(t, 9)
+				x := newExchange(t, doc, shown, story.typed)
+				x.decode(story.typed)
+				story.tells(x)
+				got := x.actions()
+				if story.at >= 0 {
+					if got[story.at].Kind != transcript.KindDouble || got[story.at].Assist != nil || got[story.at+1].Assist != nil {
+						t.Fatalf("the double and its answer: %+v", got[story.at:story.at+2])
+					}
+					got = slices.Delete(slices.Clone(got), story.at, story.at+2)
 				}
-				got = slices.Delete(slices.Clone(got), story.at, story.at+2)
-			}
-			if name != "insertedPass" && name != "insertedThenCorrected" {
-				sameFacts(t, got, doc.Actions[:8])
-			}
-			out[name] = x.steps
-		})
-	}
+				if name != "insertedPass" && name != "insertedThenCorrected" {
+					sameFacts(t, got, doc.Actions[:8])
+				}
+				mu.Lock()
+				out[name] = x.steps
+				mu.Unlock()
+			})
+		}
+	})
 	if !t.Failed() {
 		keepFixture(t, "assist-doubles.json", out)
 	}
@@ -453,6 +464,7 @@ func TestAssist_ADoubleOfTheUserWaitsForItsAnswer(t *testing.T) {
 
 // Where an Action stands in the video, the frontend reads as the engine does.
 func TestAssist_WhereAnActionStands(t *testing.T) {
+	t.Parallel()
 	type stands struct {
 		Action transcript.Action `json:"action"`
 		MS     *int64            `json:"ms"`
@@ -476,6 +488,7 @@ func TestAssist_WhereAnActionStands(t *testing.T) {
 // The user types a proposed roll again as it was while the batch that would replace it
 // comes: it waits, the roll is written, and what lies on both sides of it is decoded again.
 func TestAssist_ARollTypedAgainAsItWasIsKept(t *testing.T) {
+	t.Parallel()
 	doc, shown := filmedRollsOf(t, 9)
 	x := newExchange(t, doc, shown, 2)
 	x.decode(2)

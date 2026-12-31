@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
@@ -76,14 +78,34 @@ func tenantAnswers(ctx context.Context, s *Storage, scope string, f domain.Searc
 	return b.String()
 }
 
-// replay answers every filter in the two tenants of the fixture.
+// replay answers every filter in the two tenants of the fixture, answer
+// 2i+k being filter i in tenant k+1.
 func replay(ctx context.Context, s *Storage, filters []domain.SearchFilters, count bool) []string {
-	out := make([]string, 0, 2*len(filters))
-	for _, f := range filters {
-		for _, scope := range []string{"1", "2"} {
-			out = append(out, tenantAnswers(ctx, s, scope, f, count))
-		}
+	return answerAll(2*len(filters), func(i int) string {
+		return tenantAnswers(ctx, s, []string{"1", "2"}[i%2], filters[i/2], count)
+	})
+}
+
+// answerAll returns answer(0) to answer(n-1). A search only reads and the
+// settings stay put for a whole replay, so the searches run side by side:
+// one at a time, their round trips made these tests the longest of the
+// package.
+func answerAll(n int, answer func(i int) string) []string {
+	out := make([]string, n)
+	next := make(chan int)
+	var wg sync.WaitGroup
+	for range runtime.GOMAXPROCS(0) {
+		wg.Go(func() {
+			for i := range next {
+				out[i] = answer(i)
+			}
+		})
 	}
+	for i := range out {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
 	return out
 }
 

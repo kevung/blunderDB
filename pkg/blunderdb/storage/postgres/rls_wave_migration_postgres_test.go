@@ -412,7 +412,7 @@ func TestMigrate_052_MultiPlayedUnderRLS(t *testing.T) {
 // alone.
 func TestMETForeignKeyRejectsCrossTenant(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -469,7 +469,7 @@ func TestMETForeignKeyRejectsCrossTenant(t *testing.T) {
 // tenant registered reads as no label, never as that tenant's text.
 func TestActionLabelReadStaysInTenant(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)

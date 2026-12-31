@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Añadir esta posición a la base (Ctrl+S)",
         "addPositionNoDatabase": "Abra una base para añadirle posiciones",
         "pending": "La evaluación aparecerá aquí.",
+        "noLegalMove": "Ninguna jugada legal con esta tirada.",
         "emptyBoard": "Coloque una posición",
         "evaluating": "Evaluando…",
         "failed": "La evaluación falló: {error}",
@@ -1512,7 +1513,9 @@
             "cubeUntimed": "Duración del cubo desconocida: v sobre la jugada anterior para medirla.",
             "noRollToTime": "Esta acción no tiene tirada que marcar.",
             "rollTimed": "Tirada marcada en {time}.",
-            "actionTimed": "Acción marcada en {time}."
+            "actionTimed": "Acción marcada en {time}.",
+            "noRepere": "Esta decisión no tiene marca.",
+            "repereMoved": "Marca movida a {time}."
         },
         "candidatesLabel": "Jugadas candidatas",
         "finish": "Terminar",
@@ -1631,6 +1634,12 @@
                     "moves": "Decodificación de las jugadas"
                 }
             }
+        },
+        "repere": {
+            "label": "Marca de la decisión",
+            "earlier": "Marca 0,25 s antes (,)",
+            "later": "Marca 0,25 s después (.)",
+            "stamp": "Marca en el instante del vídeo (v)"
         }
     },
     "transcript": {
@@ -1643,6 +1652,7 @@
         "player2": "Jugador 2",
         "dance": "baila",
         "unrecorded": "no registrada",
+        "double": "Doble",
         "doubles": "Doble → {n}",
         "takes": "Acepta",
         "drops": "Rechaza",

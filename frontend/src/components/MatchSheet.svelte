@@ -3,6 +3,7 @@
     import { confirmAction } from '../services/confirmService.js';
     import { trashMatchEntry } from '../services/matchTrash.js';
     import { loadTournaments } from '../services/tournamentLoader.js';
+    import { playedCubeActionText } from '../utils/cubeAction.js';
     import { logger } from '../utils/logger.js';
     import { repairCounts, repairDiffers, repairDoneKey, repairMatchErrorKey } from '../utils/repairMatch.js';
     import { analysisChallengeStore, analysisChallengeHiddenStore } from '../stores/analysisChallengeStore.js';
@@ -959,7 +960,7 @@
                                             </td>
                                             <td class="transcript-move">
                                                 {#if mp.move_type === 'cube'}
-                                                    <span class="cube-action">{mp.cube_action || $t('match.cube')}</span>
+                                                    <span class="cube-action">{playedCubeActionText(mp.cube_action, $t) || $t('match.cube')}</span>
                                                 {:else}
                                                     {mp.checker_move || '—'}
                                                 {/if}

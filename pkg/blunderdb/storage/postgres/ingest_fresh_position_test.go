@@ -35,7 +35,7 @@ func writeGraphPG(t *testing.T, s storage.Storage, g *ingest.MatchGraph) ingest.
 // savePositionWithAnalyses passing the hint only when SaveCreated says created.
 func TestPostgresEnrichmentMergesIntoStoredAnalyses(t *testing.T) {
 	ctx := context.Background()
-	s, err := Open(ctx, purgeTestDB(t), nil)
+	s, err := Open(ctx, NewMigratedTestDatabase(t), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

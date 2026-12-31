@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Ajouter cette position à la base (Ctrl+S)",
         "addPositionNoDatabase": "Ouvrez une base pour y ajouter des positions",
         "pending": "L'évaluation apparaîtra ici.",
+        "noLegalMove": "Aucun coup légal pour ce jet.",
         "emptyBoard": "Posez une position",
         "evaluating": "Évaluation…",
         "failed": "L'évaluation a échoué : {error}",
@@ -1512,7 +1513,9 @@
             "cubeUntimed": "Durée du videau inconnue : v sur le coup précédent pour la mesurer.",
             "noRollToTime": "Cette action n'a pas de jet à horodater.",
             "rollTimed": "Jet posé à {time}.",
-            "actionTimed": "Action posée à {time}."
+            "actionTimed": "Action posée à {time}.",
+            "noRepere": "Cette décision n'a pas de repère.",
+            "repereMoved": "Repère déplacé à {time}."
         },
         "candidatesLabel": "Coups candidats",
         "finish": "Terminer",
@@ -1631,6 +1634,12 @@
                     "moves": "Décodage des coups"
                 }
             }
+        },
+        "repere": {
+            "label": "Repère de la décision",
+            "earlier": "Repère 0,25 s plus tôt (,)",
+            "later": "Repère 0,25 s plus tard (.)",
+            "stamp": "Repère à l'instant de la vidéo (v)"
         }
     },
     "transcript": {
@@ -1643,6 +1652,7 @@
         "player2": "Joueur 2",
         "dance": "danse",
         "unrecorded": "non consigné",
+        "double": "Double",
         "doubles": "Double → {n}",
         "takes": "Prend",
         "drops": "Passe",

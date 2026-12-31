@@ -78,7 +78,7 @@ type planNode struct {
 // fall back to a sequential scan.
 func TestTenantReadsNameTheirTenantWithoutRLS(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 
 	rec := &stmtRecorder{}
 	cfg, err := pgxpool.ParseConfig(dsn)

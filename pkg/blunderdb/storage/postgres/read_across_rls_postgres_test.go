@@ -20,20 +20,19 @@ import (
 // carries. A read across tenants that did not scope each call's context would
 // read nothing for the tenants after the first.
 func TestReadAcross_PostgresRLS(t *testing.T) {
-	dsn := startPostgres(t)
 	storagetest.RunReadAcrossTests(t, func() storage.Storage {
-		return restrictedRLSStore(t, dsn, "rls_across")
+		return restrictedRLSStore(t, "rls_across")
 	}, []string{"201", "202"}, "203")
 }
 
-// restrictedRLSStore resets dsn's schema, migrates it and applies RLS as the
+// restrictedRLSStore opens a database of its own, applies RLS as the
 // superuser, then opens it as role, a non-superuser with the grants a
 // deployment gives the daemon's role: superusers bypass RLS, so only such a
 // store holds the policies.
-func restrictedRLSStore(t *testing.T, dsn, role string) storage.Storage {
+func restrictedRLSStore(t *testing.T, role string) storage.Storage {
 	t.Helper()
 	ctx := context.Background()
-	resetPublicSchema(t, dsn)
+	dsn := casePostgres(t)
 	admin, err := pg.Open(ctx, dsn, &storage.Options{EnableRLS: true})
 	if err != nil {
 		t.Fatalf("Open: %v", err)
@@ -52,8 +51,9 @@ func restrictedRLSStore(t *testing.T, dsn, role string) storage.Storage {
 	}
 	defer conn.Close(ctx)
 	for _, stmt := range []string{
-		`DROP ROLE IF EXISTS ` + role,
-		`CREATE ROLE ` + role + ` LOGIN PASSWORD 'app'`,
+		// The role outlives a database: a previous case's database may still
+		// hold its grants.
+		`DO $$ BEGIN CREATE ROLE ` + role + ` LOGIN PASSWORD 'app'; EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
 		`GRANT USAGE, CREATE ON SCHEMA public TO ` + role, // Open ensures schema_migrations exists
 		`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ` + role,
 		`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ` + role,

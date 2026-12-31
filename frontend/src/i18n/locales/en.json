@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Add this position to the database (Ctrl+S)",
         "addPositionNoDatabase": "Open a database to add positions to it",
         "pending": "Evaluation will appear here.",
+        "noLegalMove": "No legal move for this roll.",
         "emptyBoard": "Set up a position",
         "evaluating": "Evaluating…",
         "failed": "Evaluation failed: {error}",
@@ -1512,7 +1513,9 @@
             "cubeUntimed": "Cube decision time unknown: v on the previous play to measure it.",
             "noRollToTime": "This action has no roll to time.",
             "rollTimed": "Roll timed at {time}.",
-            "actionTimed": "Action timed at {time}."
+            "actionTimed": "Action timed at {time}.",
+            "noRepere": "This decision has no timestamp.",
+            "repereMoved": "Timestamp moved to {time}."
         },
         "candidatesLabel": "Candidate moves",
         "finish": "Finish",
@@ -1631,6 +1634,12 @@
                     "moves": "Decoding the moves"
                 }
             }
+        },
+        "repere": {
+            "label": "Decision timestamp",
+            "earlier": "Timestamp 0.25 s earlier (,)",
+            "later": "Timestamp 0.25 s later (.)",
+            "stamp": "Timestamp at the video's instant (v)"
         }
     },
     "transcript": {
@@ -1643,6 +1652,7 @@
         "player2": "Player 2",
         "dance": "dance",
         "unrecorded": "not recorded",
+        "double": "Doubles",
         "doubles": "Doubles → {n}",
         "takes": "Takes",
         "drops": "Drops",

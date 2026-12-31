@@ -12,8 +12,7 @@ import (
 // with row-level security in force, and the restricted role raises the
 // reader floor when it writes the first blob carrying sources.
 func TestCheckerSources_PostgresRLS(t *testing.T) {
-	dsn := startPostgres(t)
-	s := restrictedRLSStore(t, dsn, "rls_sources")
+	s := restrictedRLSStore(t, "rls_sources")
 	defer s.Close()
 	storagetest.CheckCheckerSourcesUnderRLS(t, s, "301", "302")
 }

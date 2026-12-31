@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Aggiungi questa posizione al database (Ctrl+S)",
         "addPositionNoDatabase": "Apri un database per aggiungervi posizioni",
         "pending": "La valutazione apparirà qui.",
+        "noLegalMove": "Nessuna mossa legale per questo lancio.",
         "emptyBoard": "Imposta una posizione",
         "evaluating": "Valutazione…",
         "failed": "Valutazione non riuscita: {error}",
@@ -1512,7 +1513,9 @@
             "cubeUntimed": "Durata della decisione di cubo sconosciuta: v sulla mossa precedente per misurarla.",
             "noRollToTime": "Questa azione non ha un lancio da marcare.",
             "rollTimed": "Lancio marcato a {time}.",
-            "actionTimed": "Azione marcata a {time}."
+            "actionTimed": "Azione marcata a {time}.",
+            "noRepere": "Questa decisione non ha riferimento.",
+            "repereMoved": "Riferimento spostato a {time}."
         },
         "candidatesLabel": "Mosse candidate",
         "finish": "Termina",
@@ -1631,6 +1634,12 @@
                     "moves": "Decodifica delle mosse"
                 }
             }
+        },
+        "repere": {
+            "label": "Riferimento della decisione",
+            "earlier": "Riferimento 0,25 s prima (,)",
+            "later": "Riferimento 0,25 s dopo (.)",
+            "stamp": "Riferimento all'istante del video (v)"
         }
     },
     "transcript": {
@@ -1643,6 +1652,7 @@
         "player2": "Giocatore 2",
         "dance": "danza",
         "unrecorded": "non registrata",
+        "double": "Raddoppia",
         "doubles": "Raddoppia → {n}",
         "takes": "Accetta",
         "drops": "Rifiuta",

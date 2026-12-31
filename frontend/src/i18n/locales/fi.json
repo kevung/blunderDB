@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Lisää tämä asema tietokantaan (Ctrl+S)",
         "addPositionNoDatabase": "Avaa tietokanta lisätäksesi siihen asemia",
         "pending": "Arviointi tulee tähän.",
+        "noLegalMove": "Tällä heitolla ei ole laillista siirtoa.",
         "emptyBoard": "Aseta asema",
         "evaluating": "Arvioidaan…",
         "failed": "Arviointi epäonnistui: {error}",
@@ -1512,7 +1513,9 @@
             "cubeUntimed": "Kuutiopäätöksen kesto tuntematon: v edellisen siirron kohdalla mittaa sen.",
             "noRollToTime": "Tällä toiminnolla ei ole heittoa ajoitettavaksi.",
             "rollTimed": "Heitto ajoitettu kohtaan {time}.",
-            "actionTimed": "Toiminto ajoitettu kohtaan {time}."
+            "actionTimed": "Toiminto ajoitettu kohtaan {time}.",
+            "noRepere": "Tällä päätöksellä ei ole aikamerkkiä.",
+            "repereMoved": "Aikamerkki siirretty kohtaan {time}."
         },
         "candidatesLabel": "Ehdokassiirrot",
         "finish": "Valmis",
@@ -1631,6 +1634,12 @@
                     "moves": "Siirtojen dekoodaus"
                 }
             }
+        },
+        "repere": {
+            "label": "Päätöksen aikamerkki",
+            "earlier": "Aikamerkki 0,25 s aiemmaksi (,)",
+            "later": "Aikamerkki 0,25 s myöhemmäksi (.)",
+            "stamp": "Aikamerkki videon hetkeen (v)"
         }
     },
     "transcript": {
@@ -1643,6 +1652,7 @@
         "player2": "Pelaaja 2",
         "dance": "ei siirtoa",
         "unrecorded": "ei kirjattu",
+        "double": "Tuplaa",
         "doubles": "Tuplaa → {n}",
         "takes": "Ottaa",
         "drops": "Luovuttaa",

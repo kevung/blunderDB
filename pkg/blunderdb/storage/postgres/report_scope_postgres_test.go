@@ -16,7 +16,7 @@ import (
 // Counted by Postgres itself, in the report's own transaction.
 func TestImportReportReadsItsBatchOnly(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 	s, err := Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatal(err)

@@ -15,7 +15,7 @@ import (
 // alone journaled is unknown.
 func TestKnownFileIsTenantScoped(t *testing.T) {
 	ctx := context.Background()
-	s, err := pg.Open(ctx, startPostgres(t), nil)
+	s, err := pg.Open(ctx, migratedPostgres(t), nil)
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}

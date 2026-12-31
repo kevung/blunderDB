@@ -75,7 +75,7 @@ func TestBenchImportXG(t *testing.T) {
 		file = filepath.Join("..", "..", "..", "..", file)
 	}
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewTestDatabase(t)
 
 	tr := &stmtTracer{stats: map[string]*stmtStat{}}
 	cfg, err := pgxpool.ParseConfig(dsn)

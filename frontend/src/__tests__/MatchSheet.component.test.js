@@ -53,6 +53,20 @@ const settle = async () => {
 };
 
 describe('MatchSheet alone', () => {
+    test('a recorded cube action is translated, never shown as stored', async () => {
+        const cube = (/** @type {number} */ move_id, /** @type {string} */ cube_action) => ({
+            ...MOVES[0],
+            move_id,
+            move_number: move_id,
+            move_type: 'cube',
+            cube_action,
+            position: { id: 11, dice: [0, 0] }
+        });
+        vi.mocked(GetMatchMovePositions).mockResolvedValueOnce(/** @type {any} */ ([cube(1, 'Double'), cube(2, 'Take'), cube(3, 'Double, Take')]));
+        const { container } = render(MatchSheet, { props: { matchId: 7 } });
+        await vi.waitFor(() => expect([...container.querySelectorAll('.cube-action')].map((e) => e.textContent)).toEqual(['Doubles', 'Takes', 'Double/Take']));
+    });
+
     test('shows the match it is given: header, tabs, transcript', async () => {
         const { container } = render(MatchSheet, { props: { matchId: 7 } });
         await vi.waitFor(() => expect(container.querySelector('.detail-header')).not.toBeNull());

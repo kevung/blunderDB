@@ -53,10 +53,25 @@
         /** Le niveau donné : `(level) => void`, 1, 2 ou 3 ; 4 abandonne le match (FORFEIT_LEVEL). */
         onLevel = null,
         /** La résignation abandonnée. */
-        onCancelResign = null
+        onCancelResign = null,
+        /** Seuls les gestes qui répondent à quelque chose : le théâtre n'a pas la place d'un bouton éteint. */
+        live = false,
+        /** Sur le noir du théâtre. */
+        dark = false
     } = $props();
 
     let resignOn = $derived(canResign ?? canAct);
+
+    const GESTURES = [
+        { id: 'double', label: 'transcription.double', tooltip: 'transcription.doubleTooltip', on: () => canAct, act: () => onGesture?.(COMMAND.DOUBLE) },
+        { id: 'take', label: 'transcription.take', tooltip: 'transcription.takeTooltip', on: () => canAnswer, act: () => onGesture?.(COMMAND.TAKE) },
+        { id: 'pass', label: 'transcription.pass', tooltip: 'transcription.passTooltip', on: () => canAnswer, act: () => onGesture?.(COMMAND.PASS) },
+        { id: 'resign', label: 'transcription.resign', tooltip: 'transcription.resignTooltip', on: () => resignOn, act: () => onResign?.() }
+    ];
+
+    // A click leaves the focus where the keys are read: the panel, or the theatre over it.
+    /** @param {MouseEvent} event */
+    const keepFocus = (event) => event.preventDefault();
 
     const LEVELS = [
         { level: 1, key: 'transcription.resignSingle' },
@@ -67,7 +82,7 @@
     ];
 </script>
 
-<div class="cube-row" role="group" aria-label={$t('transcription.cubeRow')}>
+<div class="cube-row" class:dark role="group" aria-label={$t('transcription.cubeRow')}>
     {#if resigning}
         {#each LEVELS as entry (entry.level)}
             <button class="cube-btn" type="button" onclick={() => onLevel?.(entry.level)} title={entry.tooltip ? $t(entry.tooltip) : $t('transcription.resignLevelTooltip', { n: entry.level })}>
@@ -78,18 +93,13 @@
             {$t('transcription.resignCancel')}
         </button>
     {:else}
-        <button class="cube-btn" type="button" disabled={!canAct} onclick={() => onGesture?.(COMMAND.DOUBLE)} title={$t('transcription.doubleTooltip')}>
-            {$t('transcription.double')}
-        </button>
-        <button class="cube-btn" type="button" disabled={!canAnswer} onclick={() => onGesture?.(COMMAND.TAKE)} title={$t('transcription.takeTooltip')}>
-            {$t('transcription.take')}
-        </button>
-        <button class="cube-btn" type="button" disabled={!canAnswer} onclick={() => onGesture?.(COMMAND.PASS)} title={$t('transcription.passTooltip')}>
-            {$t('transcription.pass')}
-        </button>
-        <button class="cube-btn" type="button" disabled={!resignOn} onclick={() => onResign?.()} title={$t('transcription.resignTooltip')}>
-            {$t('transcription.resign')}
-        </button>
+        {#each GESTURES as g (g.id)}
+            {#if !live || g.on()}
+                <button class="cube-btn" type="button" data-testid="cube-{g.id}" disabled={!g.on()} onmousedown={keepFocus} onclick={g.act} title={$t(g.tooltip)}>
+                    {$t(g.label)}
+                </button>
+            {/if}
+        {/each}
     {/if}
 </div>
 
@@ -111,6 +121,17 @@
 
     .cube-btn:hover:not(:disabled) {
         background: var(--color-surface-alt);
+    }
+
+    .dark .cube-btn {
+        border-color: rgb(255 255 255 / 0.35);
+        background: rgb(0 0 0 / 0.75);
+        color: white;
+    }
+
+    .dark .cube-btn:hover {
+        border-color: white;
+        background: black;
     }
 
     .cube-btn:disabled {

@@ -20,7 +20,7 @@ import (
 // cards of every tenant.
 func TestAnkiCardsOfPositionsReadByIndex(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 	s, err := Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatal(err)

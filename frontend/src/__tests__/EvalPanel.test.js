@@ -391,6 +391,18 @@ describe('EvalPanel — depth and cache', () => {
             return view;
         }
 
+        test('a roll with no legal play says so, without the rows of the roll before', async () => {
+            const { container } = await mountAtRest();
+            evaluateInstantly.mockResolvedValue({ metId: 0 });
+            positionStore.update((p) => ({ ...p, dice: [6, 5] }));
+            await vi.advanceTimersByTimeAsync(500);
+            const preRoll = { playerWinChance: 0.5, playerGammonChance: 0, playerBackgammonChance: 0, opponentWinChance: 0.5, opponentGammonChance: 0, opponentBackgammonChance: 0, cubelessEquity: 0 };
+            await answer({ preRoll }, startEvaluationAtRest);
+
+            expect(rowMoves(container)).toEqual([]);
+            expect(container.querySelector('.eval-placeholder')?.textContent).toBe('No legal move for this roll.');
+        });
+
         test('coming back to a position shows its deeper answer, without a search', async () => {
             const { container } = await mountAtRest();
             positionStore.update((p) => ({ ...p, dice: [6, 5] }));

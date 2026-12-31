@@ -26,6 +26,11 @@ func tournamentMatch(t *testing.T) Document {
 
 func onward() Gesture { return Gesture{Kind: GestureFlipOnward} }
 
+// flipGames are the games of tournamentMatch that end each way a game ends there — by a
+// pass, a resignation, a checker borne off — and the last one: every gesture replays the
+// whole match, and the other games repeat these.
+var flipGames = []int{0, 1, 5, 6}
+
 // gameBounds is the first and the last Action of game gi.
 func gameBounds(doc Document, gi int) (first, last int) {
 	g := Replay(doc, 0).Games[gi]
@@ -38,7 +43,8 @@ func gameBounds(doc Document, gi int) (first, last int) {
 // the next game reads as this one going on: the flip must stop where the game ends once
 // corrected, not where the wrong sides made it end.
 func TestForgottenRollIsRepairedByOneFlip(t *testing.T) {
-	for game := range 7 {
+	t.Parallel()
+	for _, game := range flipGames {
 		whole := tournamentMatch(t)
 		first, last := gameBounds(whole, game)
 		at := first + (last-first)/2
@@ -69,6 +75,7 @@ func TestForgottenRollIsRepairedByOneFlip(t *testing.T) {
 // TestFlipOnwardStopsAtTheGame holds its range, and what it leaves alone: the Actions
 // before the Cursor, the next games, the Repères, the Propositions.
 func TestFlipOnwardStopsAtTheGame(t *testing.T) {
+	t.Parallel()
 	doc := tournamentMatch(t)
 	for i := range doc.Actions {
 		tick := int64(i) * 1000
@@ -206,8 +213,11 @@ func TestFlipOnwardMarksAndKeeps(t *testing.T) {
 // TestFlipOnwardTwiceIsIdentity: the second flip undoes the first, the score the first
 // declared on the next game included, from anywhere in any game.
 func TestFlipOnwardTwiceIsIdentity(t *testing.T) {
+	t.Parallel()
 	whole := tournamentMatch(t)
-	for gi, g := range Replay(whole, 0).Games {
+	games := Replay(whole, 0).Games
+	for _, gi := range flipGames {
+		g := games[gi]
 		for _, at := range []int{g.First, (g.First + g.Last) / 2, g.Last} {
 			e := NewEditor(whole.clone())
 			e.SeekCursor(at)
@@ -223,8 +233,11 @@ func TestFlipOnwardTwiceIsIdentity(t *testing.T) {
 // game on the wrong side; deleting the copy and flipping from there gives the match back,
 // from the game's first play as from its last ones, where the end is at stake.
 func TestDoubledRollIsRepairedByDeleteAndFlip(t *testing.T) {
+	t.Parallel()
 	whole := tournamentMatch(t)
-	for gi, g := range Replay(whole, 0).Games {
+	games := Replay(whole, 0).Games
+	for _, gi := range flipGames {
+		g := games[gi]
 		for at := g.First; at < g.Last; at++ {
 			if whole.Actions[at].Kind != KindChecker || at != g.First && at < g.Last-4 {
 				continue

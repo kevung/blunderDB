@@ -17,7 +17,7 @@ import (
 // however long they lasted.
 func TestSyncFenceWaitsForEveryOpenTransaction(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	s, err := pg.Open(ctx, dsn, nil)
 	if err != nil {
 		t.Fatalf("open: %v", err)

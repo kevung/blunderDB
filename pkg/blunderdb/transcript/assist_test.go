@@ -28,9 +28,17 @@ var (
 )
 
 func buildTimedMatch(t *testing.T, seed int64, length int) []Action {
-	ed := playLegalMatch(t, seed, length)
-	out := make([]Action, len(ed.Doc.Actions))
-	for i, a := range ed.Doc.Actions {
+	out := timed(playLegalMatch(t, seed, length).Doc.Actions)
+	if len(out) < 12 {
+		t.Fatalf("a match of %d actions is too short for these tests", len(out))
+	}
+	return out
+}
+
+// timed is a clone of as with a Repère on every Action, one second apart.
+func timed(as []Action) []Action {
+	out := make([]Action, len(as))
+	for i, a := range as {
 		a = a.clone()
 		at := int64(i) * 1000
 		if rolls(a.Kind) {
@@ -41,10 +49,16 @@ func buildTimedMatch(t *testing.T, seed int64, length int) []Action {
 		a.TickMS = &done
 		out[i] = a
 	}
-	if len(out) < 12 {
-		t.Fatalf("a match of %d actions is too short for these tests", len(out))
-	}
 	return out
+}
+
+// borneOffThenOpened is a game won by its last checker borne off, then the opening
+// of the next one.
+func borneOffThenOpened(t *testing.T) []Action {
+	t.Helper()
+	won := borneOffMatch(t).Actions
+	next := playLegalMatch(t, 7, 3).Doc.Actions[:6]
+	return timed(append(append([]Action{}, won...), next...))
 }
 
 func proposed(as []Action, state AssistState) []Action {
@@ -209,7 +223,7 @@ func playOnly(doc *Document, picked ...int) {
 // its Repère and its place stay, and every game stays the one it was.
 func TestAssistWithdrawKeepsTheTypedRolls(t *testing.T) {
 	t.Run("games passed", func(t *testing.T) { withdrawTyped(t, 7, timedMatch(t)) })
-	t.Run("a game borne off", func(t *testing.T) { withdrawTyped(t, 5, buildTimedMatch(t, 37, 5)) })
+	t.Run("a game borne off", func(t *testing.T) { withdrawTyped(t, 7, borneOffThenOpened(t)) })
 }
 
 func withdrawTyped(t *testing.T, length int, match []Action) {
