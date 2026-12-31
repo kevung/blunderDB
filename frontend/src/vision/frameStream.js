@@ -143,6 +143,8 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
                 const image = /** @type {ImageData | null} */ (ready.get(ms));
                 ready.delete(ms);
                 dropped.add(ms);
+                // Told all the same: what is read ahead follows the calls.
+                worker.postMessage({ type: 'want', ms, again: false });
                 if (image) served++;
                 return image;
             }

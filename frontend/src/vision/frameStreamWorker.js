@@ -16,8 +16,6 @@ const READ_BYTES = 4 << 20;
 const DECODE_QUEUE = 8;
 /** Images en attente de conversion : au-delà, le décodage attend. */
 const CONVERT_QUEUE = 3;
-/** Plus loin que cela devant ce qui est décodé, on repart de l'image clé qui précède. */
-const SKIP_US = 20e6;
 /** Un instant si loin après la dernière image n'en a plus : au `<video>` d'en juger. */
 const PAST_END_US = 1e6;
 
@@ -36,6 +34,10 @@ let pending = [];
 /** Instants déjà demandés au flux en cours, rendus ou non. */
 let asked = new Set();
 let aheadUpTo = -1;
+/** La dernière demande de la page : des demandes qui se suivent sur la grille font lire d'avance. @type {number | null} */
+let lastWant = null;
+/** Les images clés, dans l'ordre. @type {Int32Array} */
+let keys = new Int32Array(0);
 /** Prochaine image à confier au décodeur. */
 let next = 0;
 /** La dernière image rendue par le décodeur. @type {VideoFrame | null} */
@@ -113,8 +115,21 @@ function output(frame) {
     nudge();
 }
 
-/** Le décodeur, neuf, à partir de l'image clé qui précède `us`. @param {number} us */
-function restart(us) {
+/** La dernière image clé qui s'affiche au plus tard à `us`. @param {number} us */
+function keyBefore(us) {
+    const own = /** @type {import('./mp4Index.js').VideoIndex} */ (index);
+    let lo = 0;
+    let hi = keys.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (own.us[keys[mid]] <= us) lo = mid;
+        else hi = mid - 1;
+    }
+    return keys.length ? keys[lo] : 0;
+}
+
+/** Le décodeur, neuf, à partir de l'image clé `key`. @param {number} key */
+function restart(key) {
     const own = /** @type {import('./mp4Index.js').VideoIndex} */ (index);
     run++;
     previous?.close();
@@ -122,8 +137,6 @@ function restart(us) {
     pending = [];
     asked = new Set();
     aheadUpTo = -1;
-    let key = 0;
-    for (let i = 0; i < own.us.length; i++) if (own.key[i] && own.us[i] <= us) key = i;
     next = key;
     if (decoder && decoder.state !== 'closed') decoder.reset();
     else decoder = new VideoDecoder({ output, error: fail });
@@ -133,13 +146,12 @@ function restart(us) {
 /** Le premier instant encore à décoder du flux en cours. */
 const decodedUs = () => (previous ? previous.timestamp : -Infinity);
 
-/** @param {number} ms */
-function want(ms) {
-    if (failed || asked.has(ms)) return;
-    const us = targetUs(ms);
-    const own = /** @type {import('./mp4Index.js').VideoIndex} */ (index);
-    const feedUs = next < own.us.length ? own.us[next] : Infinity;
-    if (us < decodedUs() || us - Math.max(decodedUs(), feedUs) > SKIP_US) restart(us);
+/** @param {number} ms @param {boolean} again la page a écarté l'image qu'elle redemande */
+function want(ms, again) {
+    if (failed) return;
+    if (again && !pending.some((p) => p.ms === ms)) asked.delete(ms);
+    const sequential = lastWant !== null && ms - lastWant === config.stepMs;
+    lastWant = ms;
     const add = (/** @type {number} */ at) => {
         if (asked.has(at) || at >= config.durationMs) return;
         asked.add(at);
@@ -147,9 +159,16 @@ function want(ms) {
         const i = pending.findIndex((p) => p.us > target.us);
         pending.splice(i < 0 ? pending.length : i, 0, target);
     };
-    add(ms);
-    // Instants of the regular grid ahead: those the next calls will ask for.
-    if (ms % config.stepMs === 0) {
+    if (!asked.has(ms)) {
+        const us = targetUs(ms);
+        const key = keyBefore(us);
+        // Behind what is decoded, or past a key frame not yet given to the decoder: starting again
+        // from that key decodes less than going on.
+        if (us < decodedUs() || key > next) restart(key);
+        add(ms);
+    }
+    // Calls that follow each other on the grid: the next ones are read ahead.
+    if (sequential && ms % config.stepMs === 0) {
         for (let at = Math.max(ms, aheadUpTo) + config.stepMs; at <= ms + config.ahead * config.stepMs; at += config.stepMs) add(at);
         aheadUpTo = Math.max(aheadUpTo, ms + config.ahead * config.stepMs);
     }
@@ -215,9 +234,7 @@ self.onmessage = async ({ data }) => {
     if (data.type === 'want') {
         await opening;
         if (!index || failed) return;
-        // Served then dropped by the page: asked again, it is decoded again.
-        if (data.again && !pending.some((p) => p.ms === data.ms)) asked.delete(data.ms);
-        return want(data.ms);
+        return want(data.ms, data.again === true);
     }
     if (data.type !== 'open') return;
     opening = open(data);
@@ -233,6 +250,8 @@ async function open(data) {
         const support = await VideoDecoder.isConfigSupported({ codec: index.codec, description: index.description, codedWidth: index.width, codedHeight: index.height });
         if (!support.supported) throw new Error(`vision: ${index.codec} is not decoded here`);
         convert = frameConverter(config.width, config.height);
+        const own = index;
+        keys = Int32Array.from(own.key.keys()).filter((i) => own.key[i] === 1);
         restart(0);
         send({ type: 'ready', frames: index.us.length });
     } catch (err) {

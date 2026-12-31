@@ -40,6 +40,11 @@ const PROBE_ATTEMPTS = 2;
 const NEAR_PROBES = 12;
 /** Le plus clair des pixels d'une image noire : au-delà, il y a quelque chose à voir. */
 const BLACK_LEVEL = 8;
+/**
+ * Écart moyen (niveaux sur 255) au-delà duquel la première image du flux n'est pas celle que montre le
+ * `<video>` au même instant : le flux est alors écarté.
+ */
+const STREAM_AGREEMENT = 3;
 /** Éléments ouverts de suite pour une panne qui dure, avant de rendre la main. */
 const RENEWALS = 3;
 /** Images rendues d'affilée qui font d'une panne une affaire close : la suivante est une autre. */
@@ -196,6 +201,14 @@ function later(ms, durationMs) {
 /** @param {number} width @param {number} height */
 const pageCanvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
 
+/** Écart moyen de deux images RGBA de même taille, sur R, G et B. @param {Uint8ClampedArray} a @param {Uint8ClampedArray} b */
+function meanDifference(a, b) {
+    if (a.length !== b.length) return Infinity;
+    let sum = 0;
+    for (let i = 0; i < a.length; i += 4) sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+    return sum / ((a.length / 4) * 3);
+}
+
 /** @param {Uint8ClampedArray} data @returns {'unpainted' | 'black' | 'ok'} */
 function content(data) {
     let bright = false;
@@ -250,14 +263,33 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
     /** Le dernier instant rendu. @type {number | null} */
     let lastRead = null;
     let unreadable = 0;
+    let streamOn = true;
+    /** Écart de la première image du flux à celle de l'élément ; null avant. @type {number | null} */
+    let agreement = null;
     const stream = openStream?.({ width, height, durationMs: duration * 1000, phaseMs, endMarginMs: END_MARGIN * 1000, stepMs: 1000 / FRAME_RATE }) ?? null;
 
     /** L'image de `ms` par le flux, ou null s'il ne la donne pas. @param {number} ms @param {AbortSignal} [signal] */
     async function streamed(ms, signal) {
-        const image = stream && (await stream.frame(ms, signal));
+        const image = streamOn && stream && (await stream.frame(ms, signal));
         if (!image) return null;
         // A decoded frame reads the same every time: once black, it is the video's own.
         if (content(image.data) === 'black') throw new BlackFrameError(ms, 'black');
+        if (agreement === null) {
+            // The first frame is also read from the element: a stream that sees another picture
+            // (clock, colours) is not to be believed for the others.
+            const seen = await take(ms, signal).catch((err) => {
+                signal?.throwIfAborted();
+                if (isVideoFailure(err)) return null;
+                throw err;
+            });
+            if (!seen) return image;
+            agreement = meanDifference(image.data, seen.data);
+            if (agreement > STREAM_AGREEMENT) {
+                streamOn = false;
+                stream?.close();
+                return seen;
+            }
+        }
         ctx.putImageData(image, 0, 0);
         return image;
     }
@@ -429,7 +461,7 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
         /** La dernière image rendue, telle que dessinée. */
         canvas,
         /** Ce que le flux a servi, et sa panne éventuelle ; null sans flux. */
-        streamStats: () => stream?.stats() ?? null,
+        streamStats: () => (stream ? { ...stream.stats(), agreement, used: streamOn } : null),
         /** Ferme le flux ; l'élément reste à l'appelant. */
         close: () => stream?.close(),
         /**

@@ -199,7 +199,7 @@ describe('frame stream', () => {
         worker.give(1500, 1_550_000);
         const asked = worker.sent.length;
         expect(await frames.frame(1500)).not.toBeNull();
-        expect(worker.sent.length).toBe(asked);
+        expect(worker.sent.slice(asked)).toEqual([{ type: 'want', ms: 1500, again: false }]);
         const again = frames.frame(1250);
         expect(worker.sent.at(-1)).toEqual({ type: 'want', ms: 1250, again: true });
         worker.give(1250, 1_300_000);
@@ -258,11 +258,24 @@ describe('frame capture with a stream', () => {
     }
     const look = (/** @type {number} */ value, /** @type {number} */ ms) => ({ width: 2, height: 1, data: new Uint8ClampedArray([value, value, value, 255, value, value, value, 255]), at: ms / 1000 });
 
-    it('takes the streamed frame without moving the video', async () => {
-        const { video, capture, options } = open((ms) => look(90, ms));
+    // What the fake element shows at any instant.
+    const shown = (/** @type {number} */ ms) => ({ width: 2, height: 1, data: new Uint8ClampedArray([0, 0, 0, 255, 90, 80, 70, 255]), streamed: ms });
+
+    it('takes the streamed frames, the first one checked against the video', async () => {
+        const { video, capture, options } = open(shown);
         expect(options).toHaveBeenCalledWith({ width: 854, height: 480, durationMs: 60000, phaseMs: 62, endMarginMs: 10, stepMs: 250 });
-        expect((await capture.grab(1000)).data[0]).toBe(90);
-        expect(video.seeks).toEqual([]);
+        expect(/** @type {any} */ (await capture.grab(1000)).streamed).toBe(1000);
+        expect(/** @type {any} */ (await capture.grab(1250)).streamed).toBe(1250);
+        expect(video.seeks).toEqual([1.062]);
+        expect(capture.streamStats()).toMatchObject({ agreement: 0, used: true });
+    });
+
+    it('drops a stream that does not see what the video shows', async () => {
+        const { video, capture } = open((ms) => look(200, ms));
+        expect(/** @type {any} */ (await capture.grab(1000)).at).toBeCloseTo(1.062, 9);
+        expect(/** @type {any} */ (await capture.grab(1250)).at).toBeCloseTo(1.312, 9);
+        expect(video.seeks).toEqual([1.062, 1.312]);
+        expect(capture.streamStats()).toMatchObject({ used: false });
     });
 
     it('seeks for what the stream does not give', async () => {
