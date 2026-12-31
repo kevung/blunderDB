@@ -1,0 +1,37 @@
+00:57:03 charge 2.07 3.84 8.22 : ./banc grebe v_items.jsonl Instant 1 0 v_grebe-Instant.jsonl
+00:57:03 charge 2.07 3.84 8.22 : ./banc grebe v_items.jsonl Quick 1 0 v_grebe-Quick.jsonl
+00:57:11 charge 1.98 3.76 8.15 : ./banc grebe v_items.jsonl Smart 1 0 v_grebe-Smart.jsonl
+00:58:13 charge 1.40 3.27 7.70 : ./banc-p5L grebe v_items.jsonl Quick 1 0 v_grebe5L-Quick.jsonl
+00:58:28 charge 1.31 3.16 7.60 : ./ptd_banc cf5L.bin 0 0.08 1 cf5L-0
+00:58:28 charge 1.31 3.16 7.60 : ./ptd_banc cf5L.bin 1 0.08 1 cf5L-1
+00:58:38 charge 1.26 3.08 7.52 : ./ptd_banc cf4L.bin 0 0.08 1 cf4L-0
+00:58:38 charge 1.26 3.08 7.52 : ./ptd_banc cf4L.bin 1 0.08 1 cf4L-1
+00:58:42 charge 1.24 3.05 7.49 : ./ptd_banc p5L.bin 0 0.08 1 p5L-0
+00:58:42 charge 1.24 3.05 7.49 : ./ptd_banc p5L.bin 1 0.08 1 p5L-1
+00:58:47 charge 1.22 3.02 7.45 : ./ptd_banc p4L.bin 0 0.08 1 p4L-0
+00:58:47 charge 1.22 3.02 7.45 : ./ptd_banc p4L.bin 1 0.08 1 p4L-1
+00:58:49 charge 1.20 2.98 7.42 : ./ptd_banc cf5L.bin 1 0 1 cf5L-1full
+00:59:25 charge 1.18 2.78 7.18 : ./ptd_banc cf5L.bin 1 0.08 8 cf5L-1-t8
+00:59:29 charge 1.25 2.76 7.16 : ./banc grebe v_items.jsonl Quick 8 0 v_grebe-Quick-w8.jsonl
+00:59:32 charge 1.25 2.76 7.16 : ./banc grebe v_items.jsonl Quick 1 8 v_grebe-Quick-f8.jsonl
+00:59:46 charge 1.65 2.79 7.10 : ./banc grebe items.jsonl Quick 8 0 j_grebe-Quick.jsonl
+01:00:04 charge 3.45 3.13 7.11 : ./banc grebe items.jsonl Smart 8 0 j_grebe-Smart.jsonl
+01:01:46 charge 7.21 4.56 7.22 : ./banc-p5L grebe items.jsonl Quick 8 0 j_grebe5L-Quick.jsonl
+01:02:24 charge 7.88 5.07 7.28 : ./banc-p5L grebe items.jsonl Smart 8 0 j_grebe5L-Smart.jsonl
+01:05:57 charge 9.10 7.01 7.61 : ./banc-p4Lnew grebe items.jsonl Quick 8 0 j_grebe4Lnew-Quick.jsonl
+01:06:17 charge 8.79 7.08 7.62 : ./ptd_banc cf5L.bin 0 0.08 8 cf5L-0
+01:06:17 charge 8.79 7.08 7.62 : ./ptd_banc cf5L.bin 1 0.08 8 cf5L-1
+01:06:37 charge 8.64 7.15 7.63 : ./ptd_banc cf4L.bin 0 0.08 8 cf4L-0
+01:06:37 charge 8.64 7.15 7.63 : ./ptd_banc cf4L.bin 1 0.08 8 cf4L-1
+01:06:45 charge 8.70 7.21 7.65 : ./ptd_banc p5L.bin 0 0 8 p5L-0
+01:06:45 charge 8.70 7.21 7.65 : ./ptd_banc p5L.bin 1 0.08 8 p5L-1
+01:07:02 charge 8.78 7.32 7.67 : ./ptd_banc_simd cf5L.bin 0 0.08 1 cf5L-0-simd-d1-t1
+01:07:02 charge 8.78 7.32 7.67 : ./ptd_banc_simd cf5L.bin 0 0.08 1 cf5L-0-simd-d0-t1
+01:07:02 charge 8.78 7.32 7.67 : ./ptd_banc_simdnofma cf5L.bin 0 0.08 1 cf5L-0-simdnofma-d1-t1
+01:07:02 charge 8.78 7.32 7.67 : ./ptd_banc_simdnofma cf5L.bin 0 0.08 1 cf5L-0-simdnofma-d0-t1
+01:07:02 charge 8.78 7.32 7.67 : ./ptd_banc_simd cf5L.bin 0 0.08 8 cf5L-0-simd-d1-t8
+01:07:02 charge 8.78 7.32 7.67 : ./ptd_banc_simd cf5L.bin 0 0.08 8 cf5L-0-simd-d0-t8
+01:07:02 charge 8.78 7.32 7.67 : ./ptd_banc_simdnofma cf5L.bin 0 0.08 8 cf5L-0-simdnofma-d1-t8
+01:07:03 charge 8.78 7.32 7.67 : ./ptd_banc_simdnofma cf5L.bin 0 0.08 8 cf5L-0-simdnofma-d0-t8
+01:07:03 charge 8.78 7.32 7.67 : ./ptd_banc_simd cf5L.bin 1 0.08 1 cf5L-1-simd-d1-t1
+01:07:14 charge 7.27 7.05 7.58 : ./ptd_banc_simd cf5L.bin 1 0.08 1 cf5L-1-simd-d0-t1

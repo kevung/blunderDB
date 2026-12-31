@@ -1,0 +1,132 @@
+
+== j_grebe-Quick.jsonl
+checker match                      n= 586 XG: accord= 78.3% perte= 1.90 mill. >=50:  1 hors=8 err=6 | Grebe2: n=594 accord= 84.5% écart moy= 0.72 max= 33.1 mill. | 40.15 ms/déc
+checker match: 2-4 away            n=  66 XG: accord= 72.7% perte= 2.50 mill. >=50:  0 hors=1 err=0 | Grebe2: n=67 accord= 80.6% écart moy= 0.87 max= 15.8 mill. | 81.00 ms/déc
+checker match: Crawford/après/DMP  n=  88 XG: accord= 78.4% perte= 0.87 mill. >=50:  0 hors=3 err=0 | Grebe2: n=91 accord= 91.2% écart moy= 0.20 max= 12.2 mill. | 30.99 ms/déc
+checker match: plus long           n= 432 XG: accord= 79.2% perte= 2.02 mill. >=50:  1 hors=4 err=6 | Grebe2: n=436 accord= 83.7% écart moy= 0.80 max= 33.1 mill. | 35.84 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 86.8% écart moy= 0.79 max= 32.2 mill. | 51871.92 ms/déc
+cube match                         n= 592 XG: accord= 89.2% perte= 0.73 mill. >=50:  2 hors=0 err=8 | Grebe2: n=592 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 80.76 ms/déc | |dND|=25.3 |dDT|=29.5 mill.
+cube match: 2-4 away               n= 107 XG: accord= 90.7% perte= 0.10 mill. >=50:  0 hors=0 err=0 | Grebe2: n=107 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 82.63 ms/déc | |dND|=28.6 |dDT|=33.4 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 65.0% perte= 0.23 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 113.62 ms/déc | |dND|=17.6 |dDT|=14.7 mill.
+cube match: plus long              n= 465 XG: accord= 89.9% perte= 0.90 mill. >=50:  2 hors=0 err=8 | Grebe2: n=465 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 78.95 ms/déc | |dND|=24.9 |dDT|=29.5 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 77.68 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+
+== j_grebe-Smart.jsonl
+checker match                      n= 587 XG: accord= 81.6% perte= 1.42 mill. >=50:  2 hors=7 err=6 | Grebe2: n=594 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 601.34 ms/déc
+checker match: 2-4 away            n=  66 XG: accord= 78.8% perte= 2.09 mill. >=50:  0 hors=1 err=0 | Grebe2: n=67 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 648.06 ms/déc
+checker match: Crawford/après/DMP  n=  90 XG: accord= 76.7% perte= 1.40 mill. >=50:  0 hors=1 err=0 | Grebe2: n=91 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 584.17 ms/déc
+checker match: plus long           n= 431 XG: accord= 83.1% perte= 1.33 mill. >=50:  2 hors=5 err=6 | Grebe2: n=436 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 597.79 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 718489.39 ms/déc
+cube match                         n= 592 XG: accord= 89.2% perte= 0.73 mill. >=50:  2 hors=0 err=8 | Grebe2: n=592 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 81.33 ms/déc | |dND|=25.3 |dDT|=29.5 mill.
+cube match: 2-4 away               n= 107 XG: accord= 90.7% perte= 0.10 mill. >=50:  0 hors=0 err=0 | Grebe2: n=107 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 83.26 ms/déc | |dND|=28.6 |dDT|=33.4 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 65.0% perte= 0.23 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 112.63 ms/déc | |dND|=17.6 |dDT|=14.7 mill.
+cube match: plus long              n= 465 XG: accord= 89.9% perte= 0.90 mill. >=50:  2 hors=0 err=8 | Grebe2: n=465 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 79.57 ms/déc | |dND|=24.9 |dDT|=29.5 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 78.90 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+
+== j_grebe5L-Quick.jsonl
+checker match                      n= 590 XG: accord= 78.5% perte= 1.72 mill. >=50:  2 hors=4 err=6 | Grebe2: n=587 accord= 84.0% écart moy= 0.61 max= 25.4 mill. | 88.15 ms/déc
+checker match: 2-4 away            n=  67 XG: accord= 74.6% perte= 1.53 mill. >=50:  0 hors=0 err=0 | Grebe2: n=65 accord= 86.2% écart moy= 0.42 max=  8.7 mill. | 178.02 ms/déc
+checker match: Crawford/après/DMP  n=  90 XG: accord= 80.0% perte= 0.92 mill. >=50:  0 hors=1 err=0 | Grebe2: n=90 accord= 86.7% écart moy= 0.28 max=  9.0 mill. | 72.54 ms/déc
+checker match: plus long           n= 433 XG: accord= 78.8% perte= 1.92 mill. >=50:  2 hors=3 err=6 | Grebe2: n=432 accord= 83.1% écart moy= 0.71 max= 25.4 mill. | 77.74 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1190 accord= 88.2% écart moy= 0.66 max= 32.2 mill. | 104754.68 ms/déc
+cube match                         n= 592 XG: accord= 89.5% perte= 0.63 mill. >=50:  1 hors=0 err=8 | Grebe2: n=592 accord= 97.3% écart moy= 0.16 max= 39.9 mill. | 167.04 ms/déc | |dND|=19.9 |dDT|=23.4 mill.
+cube match: 2-4 away               n= 107 XG: accord= 89.7% perte= 0.15 mill. >=50:  0 hors=0 err=0 | Grebe2: n=107 accord= 97.2% écart moy= 0.00 max=  0.0 mill. | 174.55 ms/déc | |dND|=22.5 |dDT|=29.5 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 65.0% perte= 0.23 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 245.82 ms/déc | |dND|=18.3 |dDT|=13.9 mill.
+cube match: plus long              n= 465 XG: accord= 90.5% perte= 0.76 mill. >=50:  1 hors=0 err=8 | Grebe2: n=465 accord= 97.2% écart moy= 0.20 max= 39.9 mill. | 162.01 ms/déc | |dND|=19.4 |dDT|=22.5 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 95.5% écart moy= 0.23 max= 35.6 mill. | 161.79 ms/déc | |dND|=9.4 |dDT|=19.1 mill.
+
+== j_grebe5L-Smart.jsonl
+checker match                      n= 590 XG: accord= 82.4% perte= 1.32 mill. >=50:  2 hors=4 err=6 | Grebe2: n=589 accord= 91.3% écart moy= 0.23 max= 16.2 mill. | 1212.06 ms/déc
+checker match: 2-4 away            n=  67 XG: accord= 79.1% perte= 1.26 mill. >=50:  0 hors=0 err=0 | Grebe2: n=66 accord= 90.9% écart moy= 0.20 max=  9.0 mill. | 1303.37 ms/déc
+checker match: Crawford/après/DMP  n=  90 XG: accord= 78.9% perte= 1.21 mill. >=50:  0 hors=1 err=0 | Grebe2: n=91 accord= 87.9% écart moy= 0.31 max= 11.0 mill. | 1203.94 ms/déc
+checker match: plus long           n= 433 XG: accord= 83.6% perte= 1.36 mill. >=50:  2 hors=3 err=6 | Grebe2: n=432 accord= 92.1% écart moy= 0.22 max= 16.2 mill. | 1199.89 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1190 accord= 94.3% écart moy= 0.16 max= 14.7 mill. | 1556569.27 ms/déc
+cube match                         n= 592 XG: accord= 89.5% perte= 0.63 mill. >=50:  1 hors=0 err=8 | Grebe2: n=592 accord= 97.3% écart moy= 0.16 max= 39.9 mill. | 161.62 ms/déc | |dND|=19.9 |dDT|=23.4 mill.
+cube match: 2-4 away               n= 107 XG: accord= 89.7% perte= 0.15 mill. >=50:  0 hors=0 err=0 | Grebe2: n=107 accord= 97.2% écart moy= 0.00 max=  0.0 mill. | 169.47 ms/déc | |dND|=22.5 |dDT|=29.5 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 65.0% perte= 0.23 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord=100.0% écart moy= 0.00 max=  0.0 mill. | 231.21 ms/déc | |dND|=18.3 |dDT|=13.9 mill.
+cube match: plus long              n= 465 XG: accord= 90.5% perte= 0.76 mill. >=50:  1 hors=0 err=8 | Grebe2: n=465 accord= 97.2% écart moy= 0.20 max= 39.9 mill. | 156.91 ms/déc | |dND|=19.4 |dDT|=22.5 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 95.5% écart moy= 0.23 max= 35.6 mill. | 160.42 ms/déc | |dND|=9.4 |dDT|=19.1 mill.
+
+== j_grebe4Lnew-Quick.jsonl
+checker match                      n= 589 XG: accord= 76.7% perte= 2.19 mill. >=50:  2 hors=5 err=6 | Grebe2: n=587 accord= 82.5% écart moy= 0.93 max= 38.6 mill. | 48.29 ms/déc
+checker match: 2-4 away            n=  67 XG: accord= 73.1% perte= 2.42 mill. >=50:  0 hors=0 err=0 | Grebe2: n=66 accord= 78.8% écart moy= 1.05 max= 27.4 mill. | 99.08 ms/déc
+checker match: Crawford/après/DMP  n=  90 XG: accord= 77.8% perte= 1.15 mill. >=50:  0 hors=1 err=0 | Grebe2: n=90 accord= 85.6% écart moy= 0.61 max= 17.5 mill. | 38.31 ms/déc
+checker match: plus long           n= 432 XG: accord= 77.1% perte= 2.37 mill. >=50:  2 hors=4 err=6 | Grebe2: n=431 accord= 82.4% écart moy= 0.98 max= 38.6 mill. | 42.64 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1182 accord= 87.3% écart moy= 0.69 max= 33.7 mill. | 56214.50 ms/déc
+cube match                         n= 592 XG: accord= 89.4% perte= 0.75 mill. >=50:  1 hors=0 err=8 | Grebe2: n=592 accord= 97.1% écart moy= 0.10 max= 11.7 mill. | 89.34 ms/déc | |dND|=19.7 |dDT|=24.9 mill.
+cube match: 2-4 away               n= 107 XG: accord= 91.6% perte= 0.10 mill. >=50:  0 hors=0 err=0 | Grebe2: n=107 accord= 99.1% écart moy= 0.00 max=  0.0 mill. | 91.89 ms/déc | |dND|=19.4 |dDT|=31.4 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 75.0% perte= 0.18 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord= 90.0% écart moy= 0.00 max=  0.0 mill. | 127.87 ms/déc | |dND|=20.6 |dDT|=16.8 mill.
+cube match: plus long              n= 465 XG: accord= 89.5% perte= 0.93 mill. >=50:  1 hors=0 err=8 | Grebe2: n=465 accord= 97.0% écart moy= 0.13 max= 11.7 mill. | 87.14 ms/déc | |dND|=19.8 |dDT|=23.9 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 96.5% écart moy= 0.14 max= 16.2 mill. | 85.25 ms/déc | |dND|=8.7 |dDT|=19.5 mill.
+
+== j_cf5L-0.jsonl
+checker match                      n= 577 XG: accord= 67.4% perte= 6.58 mill. >=50: 12 hors=23 err=0 | Grebe2: n=564 accord= 70.9% écart moy= 5.32 max=641.9 mill. | 0.66 ms/déc
+checker match: 2-4 away            n=  62 XG: accord= 69.4% perte= 9.54 mill. >=50:  3 hors=5 err=0 | Grebe2: n=63 accord= 63.5% écart moy= 8.44 max=206.1 mill. | 0.66 ms/déc
+checker match: Crawford/après/DMP  n=  83 XG: accord= 59.0% perte= 8.21 mill. >=50:  2 hors=8 err=0 | Grebe2: n=79 accord= 69.6% écart moy= 5.62 max= 59.1 mill. | 0.67 ms/déc
+checker match: plus long           n= 432 XG: accord= 68.8% perte= 5.85 mill. >=50:  7 hors=10 err=0 | Grebe2: n=422 accord= 72.3% écart moy= 4.80 max=641.9 mill. | 0.66 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1142 accord= 79.0% écart moy= 2.05 max= 58.9 mill. | 845.53 ms/déc
+cube match                         n= 600 XG: accord= 62.0% perte=25.31 mill. >=50: 85 hors=0 err=0 | Grebe2: n=592 accord= 62.0% écart moy=25.80 max=1062.8 mill. | 0.13 ms/déc | |dND|=131.8 |dDT|=277.6 mill.
+cube match: 2-4 away               n= 107 XG: accord= 54.2% perte=38.05 mill. >=50: 19 hors=0 err=0 | Grebe2: n=107 accord= 56.1% écart moy=39.51 max=1062.8 mill. | 0.13 ms/déc | |dND|=217.5 |dDT|=498.5 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 40.0% perte=10.79 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord= 45.0% écart moy=11.22 max= 56.0 mill. | 0.13 ms/déc | |dND|=420.7 |dDT|=829.5 mill.
+cube match: plus long              n= 473 XG: accord= 64.7% perte=23.05 mill. >=50: 66 hors=0 err=0 | Grebe2: n=465 accord= 64.1% écart moy=23.27 max=384.4 mill. | 0.13 ms/déc | |dND|=100.2 |dDT|=201.7 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 85.3% écart moy= 7.17 max=333.7 mill. | 0.14 ms/déc | |dND|=53.3 |dDT|=33.9 mill.
+
+== j_cf5L-1.jsonl
+checker match                      n= 581 XG: accord= 69.7% perte= 4.61 mill. >=50: 11 hors=19 err=0 | Grebe2: n=569 accord= 74.0% écart moy= 3.61 max=155.1 mill. | 97.23 ms/déc
+checker match: 2-4 away            n=  63 XG: accord= 71.4% perte= 6.73 mill. >=50:  1 hors=4 err=0 | Grebe2: n=62 accord= 69.4% écart moy= 4.97 max=143.9 mill. | 87.28 ms/déc
+checker match: Crawford/après/DMP  n=  84 XG: accord= 58.3% perte= 7.63 mill. >=50:  3 hors=7 err=0 | Grebe2: n=83 accord= 62.7% écart moy= 8.27 max=130.3 mill. | 189.41 ms/déc
+checker match: plus long           n= 434 XG: accord= 71.7% perte= 3.71 mill. >=50:  7 hors=8 err=0 | Grebe2: n=424 accord= 76.9% écart moy= 2.49 max=155.1 mill. | 79.76 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1134 accord= 84.5% écart moy= 0.94 max= 45.6 mill. | 119387.76 ms/déc
+cube match                         n= 600 XG: accord= 65.7% perte=22.74 mill. >=50: 76 hors=0 err=0 | Grebe2: n=592 accord= 65.5% écart moy=22.79 max=1062.8 mill. | 28.40 ms/déc | |dND|=124.0 |dDT|=274.0 mill.
+cube match: 2-4 away               n= 107 XG: accord= 54.2% perte=43.89 mill. >=50: 22 hors=0 err=0 | Grebe2: n=107 accord= 54.2% écart moy=45.10 max=1062.8 mill. | 28.38 ms/déc | |dND|=207.1 |dDT|=490.2 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 40.0% perte= 8.79 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord= 45.0% écart moy= 8.62 max= 56.0 mill. | 18.59 ms/déc | |dND|=391.3 |dDT|=836.1 mill.
+cube match: plus long              n= 473 XG: accord= 69.3% perte=18.55 mill. >=50: 54 hors=0 err=0 | Grebe2: n=465 accord= 69.0% écart moy=18.26 max=480.9 mill. | 28.82 ms/déc | |dND|=93.8 |dDT|=197.1 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 90.7% écart moy= 0.88 max= 57.7 mill. | 29.73 ms/déc | |dND|=28.5 |dDT|=25.2 mill.
+
+== j_cf4L-0.jsonl
+checker match                      n= 576 XG: accord= 66.3% perte= 5.84 mill. >=50: 15 hors=24 err=0 | Grebe2: n=560 accord= 69.6% écart moy= 3.82 max=107.0 mill. | 0.21 ms/déc
+checker match: 2-4 away            n=  63 XG: accord= 68.3% perte= 8.61 mill. >=50:  2 hors=4 err=0 | Grebe2: n=62 accord= 67.7% écart moy= 4.18 max= 91.4 mill. | 0.22 ms/déc
+checker match: Crawford/après/DMP  n=  85 XG: accord= 60.0% perte= 9.09 mill. >=50:  6 hors=6 err=0 | Grebe2: n=78 accord= 70.5% écart moy= 4.21 max=107.0 mill. | 0.21 ms/déc
+checker match: plus long           n= 428 XG: accord= 67.3% perte= 4.78 mill. >=50:  7 hors=14 err=0 | Grebe2: n=420 accord= 69.8% écart moy= 3.69 max= 75.2 mill. | 0.21 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1132 accord= 78.6% écart moy= 2.22 max= 70.1 mill. | 272.04 ms/déc
+cube match                         n= 600 XG: accord= 62.7% perte=26.15 mill. >=50: 85 hors=0 err=0 | Grebe2: n=592 accord= 61.5% écart moy=26.69 max=1062.8 mill. | 0.03 ms/déc | |dND|=128.2 |dDT|=280.6 mill.
+cube match: 2-4 away               n= 107 XG: accord= 53.3% perte=46.58 mill. >=50: 23 hors=0 err=0 | Grebe2: n=107 accord= 51.4% écart moy=47.67 max=1062.8 mill. | 0.03 ms/déc | |dND|=206.2 |dDT|=488.3 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 40.0% perte= 8.79 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord= 45.0% écart moy= 8.62 max= 56.0 mill. | 0.03 ms/déc | |dND|=435.0 |dDT|=844.7 mill.
+cube match: plus long              n= 473 XG: accord= 65.8% perte=22.26 mill. >=50: 62 hors=0 err=0 | Grebe2: n=465 accord= 64.5% écart moy=22.64 max=480.9 mill. | 0.03 ms/déc | |dND|=97.6 |dDT|=206.2 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 88.3% écart moy= 3.50 max=215.4 mill. | 0.04 ms/déc | |dND|=49.6 |dDT|=33.1 mill.
+
+== j_cf4L-1.jsonl
+checker match                      n= 572 XG: accord= 72.4% perte= 4.54 mill. >=50: 10 hors=28 err=0 | Grebe2: n=564 accord= 74.1% écart moy= 3.01 max=192.1 mill. | 43.06 ms/déc
+checker match: 2-4 away            n=  63 XG: accord= 73.0% perte= 5.56 mill. >=50:  1 hors=4 err=0 | Grebe2: n=61 accord= 75.4% écart moy= 1.63 max= 26.6 mill. | 35.49 ms/déc
+checker match: Crawford/après/DMP  n=  80 XG: accord= 65.0% perte= 7.43 mill. >=50:  3 hors=11 err=0 | Grebe2: n=80 accord= 71.2% écart moy= 6.09 max=106.6 mill. | 86.85 ms/déc
+checker match: plus long           n= 429 XG: accord= 73.7% perte= 3.85 mill. >=50:  6 hors=13 err=0 | Grebe2: n=423 accord= 74.5% écart moy= 2.63 max=192.1 mill. | 35.19 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1130 accord= 84.8% écart moy= 0.94 max= 38.6 mill. | 51793.96 ms/déc
+cube match                         n= 600 XG: accord= 64.8% perte=22.74 mill. >=50: 77 hors=0 err=0 | Grebe2: n=592 accord= 64.4% écart moy=22.78 max=1062.8 mill. | 11.55 ms/déc | |dND|=125.7 |dDT|=274.0 mill.
+cube match: 2-4 away               n= 107 XG: accord= 54.2% perte=40.33 mill. >=50: 21 hors=0 err=0 | Grebe2: n=107 accord= 54.2% écart moy=41.60 max=1062.8 mill. | 11.50 ms/déc | |dND|=214.4 |dDT|=492.0 mill.
+cube match: Crawford/après/DMP     n=  20 XG: accord= 40.0% perte= 8.79 mill. >=50:  0 hors=0 err=0 | Grebe2: n=20 accord= 45.0% écart moy= 8.62 max= 56.0 mill. | 7.57 ms/déc | |dND|=385.5 |dDT|=837.4 mill.
+cube match: plus long              n= 473 XG: accord= 68.3% perte=19.35 mill. >=50: 56 hors=0 err=0 | Grebe2: n=465 accord= 67.5% écart moy=19.06 max=480.9 mill. | 11.73 ms/déc | |dND|=94.6 |dDT|=196.8 mill.
+cube money                         n=1200 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1200 accord= 90.5% écart moy= 0.95 max= 57.7 mill. | 14.61 ms/déc | |dND|=26.2 |dDT|=23.2 mill.
+
+== j_p5L-0.jsonl
+checker match                      n= 593 XG: accord= 70.3% perte= 4.26 mill. >=50: 11 hors=7 err=0 | Grebe2: n=588 accord= 75.7% écart moy= 3.29 max=146.1 mill. | 0.81 ms/déc
+checker match: 2-4 away            n=  66 XG: accord= 66.7% perte= 4.96 mill. >=50:  1 hors=1 err=0 | Grebe2: n=66 accord= 65.2% écart moy= 4.17 max= 50.0 mill. | 0.81 ms/déc
+checker match: Crawford/après/DMP  n=  90 XG: accord= 65.6% perte= 4.64 mill. >=50:  4 hors=1 err=0 | Grebe2: n=91 accord= 78.0% écart moy= 4.26 max= 86.4 mill. | 0.87 ms/déc
+checker match: plus long           n= 437 XG: accord= 71.9% perte= 4.07 mill. >=50:  6 hors=5 err=0 | Grebe2: n=431 accord= 76.8% écart moy= 2.95 max=146.1 mill. | 0.80 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1182 accord= 80.7% écart moy= 2.43 max= 98.9 mill. | 1039.19 ms/déc
+cube match                         n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=600 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.09 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube match: 2-4 away               n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=107 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.10 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube match: Crawford/après/DMP     n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=20 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.09 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube match: plus long              n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=473 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.09 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube money                         n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=1200 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.10 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+
+== j_p5L-1.jsonl
+checker match                      n= 596 XG: accord= 74.2% perte= 3.14 mill. >=50:  8 hors=4 err=0 | Grebe2: n=587 accord= 78.7% écart moy= 2.36 max= 86.4 mill. | 66.34 ms/déc
+checker match: 2-4 away            n=  66 XG: accord= 69.7% perte= 4.01 mill. >=50:  1 hors=1 err=0 | Grebe2: n=66 accord= 72.7% écart moy= 3.50 max= 50.0 mill. | 59.24 ms/déc
+checker match: Crawford/après/DMP  n=  91 XG: accord= 67.0% perte= 4.48 mill. >=50:  4 hors=0 err=0 | Grebe2: n=91 accord= 81.3% écart moy= 3.56 max= 86.4 mill. | 101.12 ms/déc
+checker match: plus long           n= 439 XG: accord= 76.3% perte= 2.73 mill. >=50:  3 hors=3 err=0 | Grebe2: n=430 accord= 79.1% écart moy= 1.93 max= 63.8 mill. | 60.25 ms/déc
+checker money                      n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=0 | Grebe2: n=1182 accord= 85.8% écart moy= 1.40 max= 98.9 mill. | 77627.87 ms/déc
+cube match                         n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=600 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.06 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube match: 2-4 away               n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=107 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.06 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube match: Crawford/après/DMP     n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=20 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.05 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube match: plus long              n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=473 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.06 ms/déc | |dND|=0.0 |dDT|=0.0 mill.
+cube money                         n=   0 XG: accord=  0.0% perte= 0.00 mill. >=50:  0 hors=0 err=1200 | Grebe2: n=0 accord=  0.0% écart moy= 0.00 max=  0.0 mill. | 0.05 ms/déc | |dND|=0.0 |dDT|=0.0 mill.

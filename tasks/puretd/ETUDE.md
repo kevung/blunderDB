@@ -307,7 +307,48 @@ Sur ≥ 1 000 coups et ≥ 1 000 videaux de match XG Roller++ (tirage fixe ; le 
 | équité cubeless, écart moyen | ≤ Grebe | ≤ 10 mill. contre prob5 4L de Grebe |
 | vitesse (même machine, un cœur) | ≥ 3× Grebe Quick, à force égale | idem |
 
-Résultats du pilote : *en attente (`mesures.sh justesse`).*
+### 7.4 Résultats du pilote (2026-12-31, `score-2026-12-31.txt`)
+
+1 200 décisions de match jugées par XG Roller++ (600 coups, 600 videaux) et leurs 1 200
+jumeaux money (même plateau, money, Jacoby, videau conservé), jugés par Grebe Smart. Il
+s'agit de la perte moyenne en millièmes, avec l'accord sur le meilleur choix. Les 8 à 25 coups
+« hors liste » (choix introuvable parmi les candidats XG, surtout des égalités en course
+perdue) sont exclus. Aucun écart entre deux lignes de Grebe n'est significatif à cette taille :
+l'IC à 95 % apparié de #1105 était de ±0,32 mill. pour 1 164 coups.
+
+| moteur | coups match (XG) | videaux match (XG) | coups money (Grebe 2) | videaux money (Grebe 2) |
+|---|---|---|---|---|
+| Grebe Quick 4L (en service) | 78,3 % · 1,90 | 89,2 % · 0,73 · 2 ≥ 0,05 | 86,8 % · 0,79 · max 32 | référence |
+| Grebe Smart 4L (en service) | 81,6 % · 1,42 | id. | référence | référence |
+| Grebe Quick, prob5 5L (piste A) | 78,5 % · 1,72 | 89,5 % · 0,63 · 1 ≥ 0,05 | 88,2 % · 0,66 · max 32 | 95,5 % · 0,23 |
+| Grebe Smart, prob5 5L (piste A) | 82,4 % · 1,32 | id. | 94,3 % · 0,16 | 95,5 % · 0,23 |
+| Grebe Quick, prob5 4L courant `1cbd8a17` | 76,7 % · 2,19 | 89,4 % · 0,75 | 87,3 % · 0,69 | 96,5 % · 0,14 |
+| amont cubeful 5L 0-ply | 67,4 % · 6,58 · 12 ≥ 0,05 | 62,0 % · 25,3 · 85 ≥ 0,05 | 79,0 % · 2,05 · max 59 | 85,3 % · 7,17 · max 334 |
+| amont cubeful 5L 1-ply | 69,7 % · 4,61 · 11 ≥ 0,05 | 65,7 % · 22,7 · 76 ≥ 0,05 | 84,5 % · 0,94 · max 46 | 90,7 % · 0,88 · max 58 |
+| amont cubeful 4L 1-ply | 72,4 % · 4,54 | 64,8 % · 22,7 | 84,8 % · 0,94 | 90,5 % · 0,95 |
+| amont prob5 5L 0-ply (cubeless) | 70,3 % · 4,26 | — | 80,7 % · 2,43 | — |
+| amont prob5 5L 1-ply (cubeless) | 74,2 % · 3,14 | — | 85,8 % · 1,40 | — |
+
+Lecture :
+
+1. **En match, le cubeful money ne se défend pas.** Sur le videau, il perd 30 fois plus que
+   Grebe, avec 76 à 85 erreurs ≥ 0,05 contre 2. Sur les coups, il perd 2,4 à 3,5 fois plus
+   (contradictions ND↔DP nombreuses : la porte de l'ADR-0014 tomberait au premier passage).
+   C'est attendu, puisqu'il ignore le score, mais c'est désormais mesuré.
+2. **En money, PureTD 1-ply se place juste derrière Grebe Quick, jugé par Grebe Smart.** Sur les
+   coups, 0,94 contre 0,79 mill. Le juge est partial : il partage le réseau 4L et le modèle de
+   videau de Grebe. Il faut un juge indépendant (gnubg 2-ply ou rollouts XG money) avant de
+   conclure. **PureTD 0-ply n'égale pas Grebe Quick** dans ce banc (2,05 mill., max 59).
+   Ce banc ne confirme donc pas la parité de force en 0-ply : il faut le juge indépendant pour
+   trancher.
+3. **Piste A (prob5 5L dans Grebe)** : meilleure partout, d'un cheveu, et pour un coût de ×2.
+   - Coups de match, Quick : 1,72 contre 1,90.
+   - Videau de match : 0,63 contre 0,73, avec 1 erreur ≥ 0,05 au lieu de 2.
+   - Écarts non significatifs à cette taille.
+   - Le 4L courant de l'amont est, lui, moins bon que celui qu'embarque Grebe sur ce banc de
+     match (2,19).
+
+Ces chiffres sont un pilote. La porte XG multi-moteurs (§7.1) les refera avec ses critères.
 
 ## 8. Plan en tranches
 
