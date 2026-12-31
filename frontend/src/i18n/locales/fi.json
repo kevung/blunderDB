@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Lisää tämä asema tietokantaan (Ctrl+S)",
         "addPositionNoDatabase": "Avaa tietokanta lisätäksesi siihen asemia",
         "pending": "Arviointi tulee tähän.",
+        "noLegalMove": "Tällä heitolla ei ole laillista siirtoa.",
         "emptyBoard": "Aseta asema",
         "evaluating": "Arvioidaan…",
         "failed": "Arviointi epäonnistui: {error}",

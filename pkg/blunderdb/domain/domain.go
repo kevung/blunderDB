@@ -637,7 +637,9 @@ type SearchFilters struct {
 	// AnalysisProvenanceFilter lists the `ad:` values, ";"-separated and
 	// lower-case: engines (`xg`, `gnubg`, `bgblitz`, `hedgehog`, `gammonnet`)
 	// and depths (`3ply`, `3ply+`, `book`, `rollout`) of the verdict stored for
-	// the position. Engines are alternatives, depths are alternatives, and one
+	// the position: the entry the provenance columns name
+	// (engine.AnalysisProvenance), not the other sources kept beside it, which
+	// the blob alone holds. Engines are alternatives, depths are alternatives, and one
 	// of each kind must hold.
 	AnalysisProvenanceFilter string `json:"analysisProvenanceFilter"`
 

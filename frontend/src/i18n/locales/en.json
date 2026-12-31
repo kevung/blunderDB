@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Add this position to the database (Ctrl+S)",
         "addPositionNoDatabase": "Open a database to add positions to it",
         "pending": "Evaluation will appear here.",
+        "noLegalMove": "No legal move for this roll.",
         "emptyBoard": "Set up a position",
         "evaluating": "Evaluating…",
         "failed": "Evaluation failed: {error}",

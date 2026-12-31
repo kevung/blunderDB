@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Ajouter cette position à la base (Ctrl+S)",
         "addPositionNoDatabase": "Ouvrez une base pour y ajouter des positions",
         "pending": "L'évaluation apparaîtra ici.",
+        "noLegalMove": "Aucun coup légal pour ce jet.",
         "emptyBoard": "Posez une position",
         "evaluating": "Évaluation…",
         "failed": "L'évaluation a échoué : {error}",

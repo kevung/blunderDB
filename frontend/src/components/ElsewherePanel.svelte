@@ -10,6 +10,7 @@
 -->
 <script>
     import { engineName } from '../utils/engineLabel.js';
+    import { cubeVerdictText } from '../utils/cubeDecision.js';
     import { elsewhereStore, elsewherePinStore } from '../stores/elsewhereStore.js';
     import { positionStore } from '../stores/positionStore.js';
     import { analysisStore } from '../stores/analysisStore.js';
@@ -267,7 +268,10 @@
                             {#if summary.kind === 'none'}
                                 <span class="muted">{$t('elsewhere.notAnalysed')}</span>
                             {:else}
-                                <span>{$t(summary.kind === 'cube' ? 'elsewhere.bestCube' : 'elsewhere.bestMove')} <strong>{summary.best}</strong></span>
+                                <span>
+                                    {$t(summary.kind === 'cube' ? 'elsewhere.bestCube' : 'elsewhere.bestMove')}
+                                    <strong>{summary.kind === 'cube' ? cubeVerdictText(summary.best, $t) : summary.best}</strong>
+                                </span>
                                 {#if summary.engine}<span class="muted" title={summary.engine}>· {engineName(summary.engine)}</span>{/if}
                             {/if}
                             {#if g.otherMet}

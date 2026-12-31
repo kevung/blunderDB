@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Añadir esta posición a la base (Ctrl+S)",
         "addPositionNoDatabase": "Abra una base para añadirle posiciones",
         "pending": "La evaluación aparecerá aquí.",
+        "noLegalMove": "Ninguna jugada legal con esta tirada.",
         "emptyBoard": "Coloque una posición",
         "evaluating": "Evaluando…",
         "failed": "La evaluación falló: {error}",

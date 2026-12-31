@@ -1162,6 +1162,7 @@
         "addPositionTooltip": "Aggiungi questa posizione al database (Ctrl+S)",
         "addPositionNoDatabase": "Apri un database per aggiungervi posizioni",
         "pending": "La valutazione apparirà qui.",
+        "noLegalMove": "Nessuna mossa legale per questo lancio.",
         "emptyBoard": "Imposta una posizione",
         "evaluating": "Valutazione…",
         "failed": "Valutazione non riuscita: {error}",
