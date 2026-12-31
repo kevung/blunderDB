@@ -28,7 +28,7 @@ import { CLASSES, DICE_MODELS, medianMap, PEAKS, RADII, scoreRadius } from './ne
  */
 
 /** À augmenter quand le calcul change à poids égaux : les caches d'avant sont refaits. */
-const CHAIN_VERSION = 2;
+const CHAIN_VERSION = 1;
 
 const SAMPLES = 80;
 const BACKGROUND_STEP = 40;

@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/../src/vision/nets"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-emcc winograd.c -O3 -msimd128 --no-entry -sSTANDALONE_WASM -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=65536 \
+emcc winograd.c -O3 -msimd128 -ffp-contract=off --no-entry -sSTANDALONE_WASM -sALLOW_MEMORY_GROWTH -sSTACK_SIZE=65536 \
     -sINITIAL_MEMORY=1048576 -sEXPORTED_FUNCTIONS=_winograd -Wl,--export=__heap_base -o "$tmp/winograd.wasm"
 sum=$(sha256sum winograd.c | cut -d' ' -f1)
 {

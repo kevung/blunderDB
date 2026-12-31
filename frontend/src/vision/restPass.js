@@ -56,7 +56,7 @@ export const THUMBNAIL_DB_NAME = 'blunderdb-vision-thumbnails';
 const THUMBNAIL_CHUNK = 240;
 
 /** À augmenter quand le calcul change à poids égaux (recalage) : les repos d'avant sont relus. */
-const CHAIN_VERSION = 3;
+const CHAIN_VERSION = 2;
 
 /**
  * @param {string} pass @param {{ indexedDB?: IDBFactory }} [options] @returns {Promise<RestStore>}

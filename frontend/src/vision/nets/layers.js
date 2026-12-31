@@ -1,7 +1,7 @@
 /**
  * Les couches des réseaux de vision, sans DOM. Une activation est un Float32Array plan par plan
- * (C, H, W) ; les sommes se font en float64, sauf la convolution de Winograd, qui passe par le noyau
- * WebAssembly SIMD de winograd.c en float32 là où il se charge (le JS reste le repli). Une couche
+ * (C, H, W) ; les sommes se font en float64. La convolution de Winograd passe par le noyau WebAssembly
+ * SIMD de winograd.c là où il se charge, au bit près comme le JS, qui reste le repli. Une couche
  * réutilise ses tampons : sa sortie ne vaut que jusqu'à son prochain appel.
  */
 
@@ -233,15 +233,17 @@ function loadKernel() {
         let top = exports.__heap_base.value;
         return {
             winograd: /** @type {(...args: number[]) => void} */ (exports.winograd),
-            /** Réserve `length` float32 ; rien ne se rend. @param {number} length */
-            alloc(length) {
+            /** Réserve `bytes` octets ; rien ne se rend. @param {number} bytes */
+            alloc(bytes) {
                 const at = (top + 15) & ~15;
-                top = at + 4 * length;
+                top = at + bytes;
                 if (top > memory.buffer.byteLength) memory.grow(Math.ceil((top - memory.buffer.byteLength) / 65536));
                 return at;
             },
             /** @param {number} at @param {number} length */
-            view: (at, length) => new Float32Array(memory.buffer, at, length)
+            view: (at, length) => new Float32Array(memory.buffer, at, length),
+            /** @param {number} at @param {number} length */
+            view64: (at, length) => new Float64Array(memory.buffer, at, length)
         };
     } catch {
         return null;
@@ -274,8 +276,8 @@ function simdWinogradConv(k, weight, bias, dilation) {
     const [outputs, inputs] = weight.shape;
     const wide = Math.ceil(outputs / 8) * 8;
     const spectrum = wide * inputs;
-    const weightsAt = k.alloc(36 * spectrum);
-    const weights = k.view(weightsAt, 36 * spectrum);
+    const weightsAt = k.alloc(8 * 36 * spectrum);
+    const weights = k.view64(weightsAt, 36 * spectrum);
     for (let f = 0; f < 36; f++) {
         const row = KERNEL_TRANSFORM[Math.floor(f / 6)];
         const column = KERNEL_TRANSFORM[f % 6];
@@ -286,10 +288,10 @@ function simdWinogradConv(k, weight, bias, dilation) {
                 weights[f * spectrum + (o - (o % 8)) * inputs + i * 8 + (o % 8)] = s;
             }
     }
-    const biasAt = k.alloc(outputs);
+    const biasAt = k.alloc(4 * outputs);
     k.view(biasAt, outputs).set(bias.data.subarray(0, outputs));
-    const tilesAt = k.alloc(36 * TILE_BATCH * inputs);
-    const sumsAt = k.alloc(36 * TILE_BATCH * wide);
+    const tilesAt = k.alloc(8 * 36 * TILE_BATCH * inputs);
+    const sumsAt = k.alloc(8 * 36 * TILE_BATCH * wide);
     let inAt = 0;
     let inLength = 0;
     let outAt = 0;
@@ -298,8 +300,8 @@ function simdWinogradConv(k, weight, bias, dilation) {
 
     return ({ data, height, width }) => {
         const plane = height * width;
-        if (inLength < inputs * plane) inAt = k.alloc((inLength = inputs * plane));
-        if (outLength < outputs * plane) outAt = k.alloc((outLength = outputs * plane));
+        if (inLength < inputs * plane) inAt = k.alloc(4 * (inLength = inputs * plane));
+        if (outLength < outputs * plane) outAt = k.alloc(4 * (outLength = outputs * plane));
         k.view(inAt, inputs * plane).set(data.length > inputs * plane ? data.subarray(0, inputs * plane) : data);
         k.winograd(inAt, height, width, inputs, outputs, dilation, weightsAt, biasAt, tilesAt, sumsAt, outAt);
         const out = outBuffer(outputs * plane);

@@ -10,8 +10,6 @@ import { realWorkers, rememberingLoader } from './fixtures/vision/diceWorker.js'
 
 const FIXTURE = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'vision', 'f0', 'synthetic-dice-chain.json'), 'utf8'));
 const TOLERANCE = 1e-3;
-// The Winograd kernel sums in float32, in another order than torch: the log-probabilities move a little more.
-const LOGP_TOLERANCE = 5e-3;
 
 /** @param {{ b64: string }} a */
 const bytes = (a) => new Uint8Array(Buffer.from(a.b64, 'base64'));
@@ -91,7 +89,7 @@ describe('dice chain against the Python chain', { timeout: 30000 }, () => {
             }
         });
         expect(place).toBeLessThanOrEqual(TOLERANCE);
-        expect(delta).toBeLessThanOrEqual(LOGP_TOLERANCE);
+        expect(delta).toBeLessThanOrEqual(TOLERANCE);
         expect(changed).toBe(0);
     });
 });
