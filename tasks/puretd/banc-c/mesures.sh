@@ -9,7 +9,7 @@ set -u
 #   backend_simdnofma.build.sh = celui de simd, BACKEND_CFLAGS="-std=gnu11 -ffp-contract=off"
 #   (cd c_api && OUT=../build-etude CFLAGS_EXTRA=-ffp-contract=off bash build.sh simdnofma)
 #   gcc ... ptd_banc.c -lpuretd_simd(nofma) -o build-etude/ptd_banc_simd(nofma)
-run() { systemd-run --user --scope -q -p MemoryMax=5G "$@"; }
+run() { echo "$(date +%T) charge $(cut -d" " -f1-3 /proc/loadavg) : $*" >> charge.log; systemd-run --user --scope -q -p MemoryMax=5G "$@"; }
 case "$1" in
 vitesse)
   # 300 items : 150 coups et 50 videaux de match, 100 jumeaux money ; un cœur.

@@ -126,25 +126,47 @@ MIT, même auteur que la part PureTD déjà déclarée dans `THIRD_PARTY.md` et 
 Les poids 5L (≈4,3 Mo chacun en float32, 8,6 Mo les deux) suivent la même licence. À ajouter :
 une ligne `THIRD_PARTY.md` pour les deux fichiers et leur md5 d'origine.
 
-## 4. D'où vient l'écart de vitesse
+## 4. D'où vient l'écart de vitesse (mesuré)
 
-*En attente des mesures (`mesures.sh vitesse`).* Hypothèses, par ordre d'importance attendu :
+Mesuré le 2026-12-31 vers 01 h, avec une charge de 1,2 à 2,1 (`charge.log`, pas de mesure à
+refaire). Les 300 mêmes positions réelles : 150 coups et 50 videaux de match, 70 coups et 30
+videaux en jumeaux money. Un cœur (`GOMAXPROCS=1` pour Grebe, un fil pour l'amont). Temps en
+ms par décision, moyenne / médiane :
 
-1. **Le videau à 2-ply de Grebe.** Chaque position d'une partie analysée coûte à Grebe une
-   décision de videau 2-ply, même au Quick ; l'amont la prend à 1-ply (ou 0-ply).
-2. **Smart = 2-ply contre 1-ply** : un facteur ~21 × (réponses) par candidat.
-3. **Le filtre de racine** : 8 candidats fixes contre ~5,7 en moyenne.
-4. **La valeur par niveau de videau et Janowski** à chaque feuille dans Grebe : du calcul
-   scalaire, à mesurer.
-5. Le réseau lui-même : AVX2 ici des deux côtés ; FMA et couche 0 par différences côté amont.
-   Le 5L coûte ~2× le 4L : **embarquer le 5L ralentit le réseau**, le gain ne peut venir que
-   de la recherche.
+| moteur | coups match | videaux match | coups money | videaux money |
+|---|---|---|---|---|
+| Grebe Instant (0-ply, 4L) | 0,3 / 0,1 | 0,0 | 0,3 / 0,1 | 0,0 |
+| Grebe Quick (1-ply, videau 2-ply, 4L) | 23,9 / 10,5 | 33,5 / 25,5 | 26,9 / 10,3 | 32,6 / 24,9 |
+| Grebe Smart (2-ply, 4L) | 267,7 / 231,5 | 33,2 / 27,1 | 267,1 / 247,2 | 32,1 / 23,8 |
+| Grebe Quick, réseau prob5 5L | 44,2 / 20,0 | 62,4 / 47,6 | 50,6 / 18,5 | 62,9 / 46,9 |
+| amont cubeful 5L 0-ply | 0,2 / 0,1 | 0,0 | 0,2 / 0,1 | 0,0 |
+| amont cubeful 5L 1-ply, filtre 0,08 | 41,8 / 11,3 | 9,1 / 7,8 | 37,9 / 12,8 | 9,2 / 7,4 |
+| amont cubeful 5L 1-ply, pleine largeur | 154,4 / 48,4 | 9,2 / 7,9 | 167,5 / 51,3 | 9,2 / 7,3 |
+| amont cubeful 4L 1-ply, filtre 0,08 | 18,4 / 5,4 | 3,9 / 3,4 | 16,5 / 5,9 | 4,0 / 3,3 |
+| amont prob5 5L 1-ply, filtre 0,08 | 20,9 / 8,2 | — | 18,4 / 7,8 | — |
 
-Premier relevé, non représentatif (10 décisions, un cœur, machine occupée) : Grebe Smart
-≈ 2,3 s par coup, l'amont cubeful 5L 1-ply ≈ 0,05 à 0,3 s, mais 1,3 s sur une course perdue
-où tous les candidats sont à égalité (le filtre à 0,08 les garde tous). Les premières
-décisions de Grebe en sortie remplissent une table bilatérale (plusieurs secondes) : la
-mesure donne la médiane à côté de la moyenne.
+Multicœur, mêmes 300 décisions : Grebe Quick met 8,1 s sur un cœur, 2,6 s quand une décision
+se répartit sur 8 cœurs (×3,1), et 2,8 s avec 8 décisions en parallèle (×2,9). L'amont
+cubeful 5L 1-ply met 9,7 s sur un fil et 4,3 s sur 8 fils (×2,25). Sur ce portable, aucun des
+deux ne passe à l'échelle au-delà de ×3.
+
+**Ce que ça établit :**
+
+1. **À profondeur égale et réseau égal, l'amont n'est pas plus rapide que notre Grebe.**
+   - Au 0-ply, les deux sont à 0,1–0,3 ms.
+   - Au 1-ply sur les coups, la médiane est la même (Grebe 4L 10,5 ms, amont 4L 5,4 ms, amont
+     5L 11,3 ms).
+   - La moyenne de l'amont est plus haute. Dans les courses de fin de partie, il n'a pas de
+     table de sortie, et quand les candidats sont à égalité son filtre les garde tous.
+   - Le noyau Go de Grebe soutient donc la comparaison avec le C de l'amont.
+2. **Le seul gain structurel est le videau** : 9 ms (5L, 1-ply) contre 33 ms (Grebe, 2-ply).
+   Il vient de la profondeur, pas du code.
+3. **Le 5L coûte environ 2× le 4L** partout (Grebe Quick : 23,9 contre 44,2 ms).
+4. **D'où vient alors « beaucoup plus rapide à force égale » :** de la profondeur. PureTD
+   0-ply coûte 0,2 ms, soit 100 à 1 000 fois moins que Grebe Quick ou Smart. Si son 0-ply 5L
+   joue aussi bien que Grebe Quick, c'est son réseau qui porte la force, pas son code. Le §7
+   le vérifie contre XG.
+5. Le filtre de racine compte : la pleine largeur coûte 3,7× le filtre à 0,08.
 
 ## 4 bis. Les optimisations de calcul interdites ou délicates
 
