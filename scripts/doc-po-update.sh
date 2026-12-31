@@ -20,7 +20,9 @@
 #     the last one — so the false positive comes back at every update and
 #     must be normalised after, not once. No catalogue in this project holds
 #     a real Python format string; if one ever does, this normalisation is
-#     what has to change.
+#     what has to change. The brace variant fires the same way on a JSON
+#     example (``{"a": 1}``). Only the format flag is rewritten: `fuzzy`
+#     says the French text changed under the translation, and stays.
 #
 #  3. msgcat is never used to re-wrap a catalogue. Babel and msgcat disagree
 #     on line breaks, so one pass rewrites every entry of the file.
@@ -77,14 +79,9 @@ fi
 ( cd doc && "$SPHINX_BUILD" -q -b gettext source build/gettext )
 ( cd doc && "$SPHINX_INTL" update -p build/gettext -l "$LANGS" )
 
-# (2) msgmerge's two false positives, normalised after every update. The
-# brace-format one fires on a JSON example in the French text — ``{"a": 1}``
-# reads as a brace template — and it arrives paired with `fuzzy`, which would
-# make doc-i18n-check.sh report a complete catalogue as incomplete.
-grep -rl 'python-format' doc/source/locale/ 2>/dev/null \
-  | xargs -r sed -i -E 's/^#,[^,]*python-format.*$/#, no-python-format/'
-grep -rl 'python-brace-format' doc/source/locale/ 2>/dev/null \
-  | xargs -r sed -i -E 's/^#,.*python-brace-format.*$/#, no-python-brace-format/'
+# (2) msgmerge's two false positives, normalised after every update.
+grep -rl 'python-\(brace-\)\?format' doc/source/locale/ 2>/dev/null \
+  | xargs -r scripts/po-normalise-flags.sh
 
 status=0
 for po in doc/source/locale/*/LC_MESSAGES/*.po; do

@@ -660,9 +660,9 @@ msgid ""
 " disposant d'une analyse. Un coup que l'analyse ne note pas n'entre ni au"
 " numérateur ni dans :math:`N_\\text{compté}`."
 msgstr ""
-"**Täydelliset analyysit** — PR voidaan laskea vain asemille, joilla on "
-"analyysi. Ilman analyysiä olevat asemat lasketaan nollavirheinä, mutta ne"
-" eivät sisälly lukuun :math:`N_\\text{compté}`."
+"**Täydelliset analyysit** — PR voidaan laskea vain päätöksille, joilla on"
+" analyysi. Siirto, jota analyysi ei arvioi, ei sisälly osoittajaan eikä "
+"lukuun :math:`N_\\text{compté}`."
 
 #: ../../source/stats_parity.rst:280
 msgid ""

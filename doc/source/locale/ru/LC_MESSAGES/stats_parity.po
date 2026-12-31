@@ -656,9 +656,9 @@ msgid ""
 " disposant d'une analyse. Un coup que l'analyse ne note pas n'entre ni au"
 " numérateur ni dans :math:`N_\\text{compté}`."
 msgstr ""
-"**Полные анализы** — PR можно вычислить только по позициям, у которых "
-"есть анализ. Позиции без анализа засчитываются как нулевая ошибка, но не "
-"входят в :math:`N_\\text{compté}`."
+"**Полные анализы** — PR можно вычислить только по решениям, у которых "
+"есть анализ. Ход, который анализ не оценивает, не входит ни в числитель, "
+"ни в :math:`N_\\text{compté}`."
 
 #: ../../source/stats_parity.rst:280
 msgid ""

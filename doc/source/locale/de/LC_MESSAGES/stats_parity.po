@@ -672,9 +672,9 @@ msgid ""
 " disposant d'une analyse. Un coup que l'analyse ne note pas n'entre ni au"
 " numérateur ni dans :math:`N_\\text{compté}`."
 msgstr ""
-"**Vollständige Analysen** — Der PR kann nur für Positionen berechnet "
-"werden, die über eine Analyse verfügen. Positionen ohne Analyse zählen "
-"als Fehler null, gehen aber nicht in :math:`N_\\text{compté}` ein."
+"**Vollständige Analysen** — Der PR kann nur für Entscheidungen berechnet "
+"werden, die über eine Analyse verfügen. Ein Zug, den die Analyse nicht "
+"bewertet, geht weder in den Zähler noch in :math:`N_\\text{compté}` ein."
 
 #: ../../source/stats_parity.rst:280
 msgid ""

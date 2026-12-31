@@ -655,9 +655,9 @@ msgid ""
 " disposant d'une analyse. Un coup que l'analyse ne note pas n'entre ni au"
 " numérateur ni dans :math:`N_\\text{compté}`."
 msgstr ""
-"**Complete analyses** — PR can only be computed on positions that have an"
-" analysis. Positions without analysis count as zero error but are not "
-"included in :math:`N_\\text{counted}`."
+"**Complete analyses** — PR can only be computed on decisions that have an"
+" analysis. A move the analysis does not rate enters neither the numerator"
+" nor :math:`N_\\text{counted}`."
 
 #: ../../source/stats_parity.rst:280
 msgid ""
