@@ -167,7 +167,7 @@
         margin-right: var(--space-1);
         vertical-align: middle;
         border-radius: 2px;
-        background: linear-gradient(to right, var(--color-primary) var(--pct), var(--color-border, #ccc) var(--pct));
+        background: linear-gradient(to right, var(--color-primary) var(--pct), var(--color-border) var(--pct));
     }
 
     .assist-counts {
@@ -184,9 +184,9 @@
         display: flex;
         gap: var(--space-2);
         padding: var(--space-1) var(--space-2);
-        border: 1px solid var(--color-border, #ccc);
+        border: 1px solid var(--color-border);
         border-radius: 4px;
-        background: var(--color-surface, #fff);
+        background: var(--color-surface);
         font-size: var(--font-size-small);
         white-space: nowrap;
     }
