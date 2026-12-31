@@ -562,7 +562,6 @@
         border: none;
         background: none;
         padding: 0 var(--space-1);
-        font: inherit;
         color: var(--color-primary);
         cursor: pointer;
         white-space: nowrap;
