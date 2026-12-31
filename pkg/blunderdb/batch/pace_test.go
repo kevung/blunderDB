@@ -9,6 +9,15 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine/analyst"
 )
 
+// fakeClock makes the time worked what the test says: a real clock may not
+// tick at all over a few calls (Windows).
+type fakeClock struct{ t time.Time }
+
+func (c *fakeClock) now() time.Time          { return c.t }
+func (c *fakeClock) advance(d time.Duration) { c.t = c.t.Add(d) }
+
+func newFakeClock() *fakeClock { return &fakeClock{t: time.Unix(1000, 0)} }
+
 func racePosition() domain.Position {
 	var p domain.Position
 	for i := range p.Board.Points {
@@ -48,7 +57,8 @@ func TestPace(t *testing.T) {
 	for range 40 {
 		positions = append(positions, race, contact)
 	}
-	p := &Pace{}
+	clock := newFakeClock()
+	p := &Pace{now: clock.now}
 	if p.Speeds() != nil {
 		t.Error("a batch that never started has a speed")
 	}
@@ -84,9 +94,9 @@ func TestPace(t *testing.T) {
 	near("seconds left without the races", left.Seconds(), 1)
 
 	p.Plan(positions)
-	p.Held(func() { time.Sleep(30 * time.Millisecond) })
+	p.Held(func() { clock.advance(30 * time.Second) })
 	p.Stop()
-	if held := p.worked - 13*time.Second; held > 20*time.Millisecond {
+	if held := p.worked - 13*time.Second; held != 0 {
 		t.Errorf("time held counted: %v", held)
 	}
 }
@@ -110,12 +120,14 @@ func TestNoMoveIsNoRefusal(t *testing.T) {
 // A held library makes each write wait: the positions evaluated and not yet
 // written are still to come, at the pace of the writes.
 func TestPaceLeftFollowsSlowWrites(t *testing.T) {
-	var p Pace
+	clock := newFakeClock()
+	p := Pace{now: clock.now}
 	positions := make([]domain.Position, 100)
 	p.Plan(positions)
 	for _, pos := range positions[:paceSample] {
 		p.Took(pos, time.Microsecond)
 	}
+	clock.advance(time.Millisecond)
 	p.mu.Lock()
 	p.saveCost = time.Second
 	p.mu.Unlock()
@@ -133,17 +145,17 @@ func TestPaceLeftFollowsSlowWrites(t *testing.T) {
 
 // The write under way counts for what it has taken so far.
 func TestPaceLeftCountsTheWriteUnderWay(t *testing.T) {
-	var p Pace
+	clock := newFakeClock()
+	p := Pace{now: clock.now}
 	positions := make([]domain.Position, 100)
 	p.Plan(positions)
 	for _, pos := range positions[:paceSample] {
 		p.Took(pos, time.Microsecond)
 	}
+	clock.advance(time.Millisecond)
 	saved := p.Saving()
 	defer saved()
-	p.mu.Lock()
-	p.saving = time.Now().Add(-2 * time.Second)
-	p.mu.Unlock()
+	clock.advance(2 * time.Second)
 	if _, left := p.Left(); left < 199*time.Second {
 		t.Errorf("Left = %v with a write held for 2 s, want at least 200 s", left)
 	}
