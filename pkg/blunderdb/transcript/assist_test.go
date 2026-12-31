@@ -742,3 +742,45 @@ func TestAssistProposeReplacesOnlyUpToTo(t *testing.T) {
 		t.Error("a To before At is accepted")
 	}
 }
+
+// A cube action typed behind a proposed roll, without an instant of its own, stays
+// behind that roll whatever instant decoding it again gives the roll.
+func TestAssistProposeKeepsACubeActionBehindItsRoll(t *testing.T) {
+	match := timedMatch(t)
+	if !rolls(match[2].Kind) || !rolls(match[3].Kind) || match[3].Side == match[2].Side {
+		t.Fatalf("match starts %s, want two rolls of both sides", dumpActions(match[:4]))
+	}
+	for _, shift := range []int64{-300, 0, 300} {
+		doc := Document{Header: userDraft(match).Header}
+		first, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: 0, Actions: proposed(match[:6], AssistSure)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		doubler := match[3].Side
+		cube := []Action{{Side: doubler, Kind: KindDouble}, {Side: opponent(doubler), Kind: KindTake}}
+		first.Actions = append(first.Actions[:3:3], append(cube, first.Actions[3:]...)...)
+		if hasInconsistency(Replay(first, 0).Actions[3], DoubleTurn) {
+			t.Fatalf("the cube typed behind its roll is already a double turn: %s", dumpActions(first.Actions))
+		}
+		again := proposed(match[:6], AssistSure)
+		for i := range again {
+			for _, ms := range []*int64{again[i].RollTickMS, again[i].TickMS} {
+				if ms != nil {
+					*ms += shift
+				}
+			}
+		}
+		out, err := Apply(first, Gesture{Kind: GestureAssistPropose, At: 0, Actions: again})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out.Actions[3].Kind != KindDouble || out.Actions[4].Kind != KindTake {
+			t.Errorf("shift %d: order %s", shift, dumpActions(out.Actions))
+		}
+		for i, a := range Replay(out, 0).Actions {
+			if hasInconsistency(a, DoubleTurn) {
+				t.Errorf("shift %d: action %d is a double turn", shift, i)
+			}
+		}
+	}
+}
