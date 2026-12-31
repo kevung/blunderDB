@@ -293,11 +293,9 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
         if (!current(batch.tag)) return;
         if (next) {
             onphase('landing');
-            const reached = next.actions
-                .slice(0, batch.at + batch.actions.length)
-                .map(repereOf)
-                .findLast((ms) => ms !== null);
-            if (reached != null) onreach(reached);
+            // As far as Go took the old Propositions away: the latest instant of the batch.
+            const instants = batch.actions.map(repereOf).filter((/** @type {number | null} */ ms) => ms !== null);
+            if (instants.length) onreach(Math.max(...instants));
         }
         if (!next) {
             again();

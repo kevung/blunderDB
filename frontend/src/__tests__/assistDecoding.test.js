@@ -51,6 +51,7 @@ function decode(actions, request = { id: ++lastId, trace: { v: 1 }, at: 1 }, noP
     /** @type {any[]} */
     const recorded = [];
     const onerror = vi.fn();
+    const onreach = vi.fn();
     const user = (/** @type {any[]} */ next) => void (doc = { revision: doc.revision + 1, actions: next });
     const record = async (/** @type {any} */ g, /** @type {number} */ revision) => {
         if (revision !== doc.revision) return null;
@@ -60,8 +61,8 @@ function decode(actions, request = { id: ++lastId, trace: { v: 1 }, at: 1 }, noP
         user([...doc.actions.slice(0, g.At), ...[...kept, ...g.Actions].sort((a, b) => a.roll_tick_ms - b.roll_tick_ms)]);
         return doc;
     };
-    const stop = decodeDraft(request, { noPrior, draft: async () => doc, record, onerror });
-    return { recorded, stop, request, onerror, user, doc: () => doc.actions };
+    const stop = decodeDraft(request, { noPrior, draft: async () => doc, record, onerror, onreach });
+    return { recorded, stop, request, onerror, onreach, user, doc: () => doc.actions };
 }
 
 const tickOf = (/** @type {any} */ a) => a.roll_tick_ms;
@@ -144,6 +145,14 @@ describe('the decoding of a draft', () => {
         expect(recorded).toEqual([{ Kind: 'assist_propose', At: 1, To: 2, HasTo: true, Actions: [roll(2000)] }]);
         expect(doc().map(tickOf)).toEqual([1000, 2000, 3000, 9000]);
         expect(doc()[1].assist).toBeUndefined();
+    });
+
+    test('says it has reached the latest instant of the batch, whatever the user wrote among it', async () => {
+        const { onreach, doc } = decode([roll(1000), roll(2500), roll(2800, CHECK), roll(9000, CHECK)]);
+        await flush();
+        await answer({ at: 1, to: 3, actions: [roll(3000)] });
+        expect(doc().map(tickOf)).toEqual([1000, 2500, 3000, 9000]);
+        expect(onreach).toHaveBeenLastCalledWith(3000);
     });
 
     test('goes on after the rolls of the user it stops at, over those nothing was proposed between', async () => {

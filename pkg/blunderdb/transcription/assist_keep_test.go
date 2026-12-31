@@ -3,6 +3,7 @@ package transcription
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -85,5 +86,65 @@ func TestAssist_ABatchRemovesOnlyWhatItReplaces(t *testing.T) {
 				t.Errorf("the later game changed:\n%s\nwant\n%s", now, later)
 			}
 		})
+	}
+}
+
+// A double and its take inserted without a Repère after an old Proposition: the batches
+// that replace it are recorded where the decoding put them, each roll once, and the
+// game after it stays whole.
+func TestAssist_AFactWithoutRepereBehindAnOldProposition(t *testing.T) {
+	t.Parallel()
+	doc, trace := filmed(t, 6, 9)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+	acts := slices.Clone(st.Annotated.Document.Actions)
+	acts[1].Assist = nil
+	cube := []transcript.Action{{Side: 1, Kind: transcript.KindDouble}, {Side: 0, Kind: transcript.KindTake}}
+	acts = slices.Concat(acts[:5], cube, acts[5:])
+	got := asked(t, svc, draft(t, svc, doc.Header, acts), AssistRequest{At: 2, Trace: trace, NoPrior: true}, 0)
+	seen := map[int64]int{}
+	users := 0
+	for i, a := range got.Annotated.Document.Actions {
+		if a.HasRoll() {
+			ms, _ := a.Repere()
+			if seen[ms]++; seen[ms] > 1 {
+				t.Errorf("action %d: the roll at %d ms is there twice", i, ms)
+			}
+		}
+		if a.Assist == nil {
+			users++
+		}
+	}
+	if users != 3 {
+		t.Errorf("%d facts of the user, want 3", users)
+	}
+	if n := len(got.Annotated.Games); n != 2 {
+		t.Errorf("%d games, want 2", n)
+	}
+	rolls := 0
+	for _, a := range st.Annotated.Document.Actions {
+		if a.HasRoll() {
+			rolls++
+		}
+	}
+	if len(seen) != rolls {
+		t.Errorf("%d rolls, want %d", len(seen), rolls)
+	}
+}
+
+// The match over before the slot, the last batch removes only the Propositions up to
+// the user's first roll, as any other does.
+func TestAssist_AfterTheEndOfTheMatchTheRuleHolds(t *testing.T) {
+	t.Parallel()
+	doc, trace := filmed(t, 6, 9)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+	acts := slices.Clone(st.Annotated.Document.Actions)
+	acts[9].Assist = nil
+	header := doc.Header
+	header.MatchLength = 1
+	got := asked(t, svc, draft(t, svc, header, acts), AssistRequest{At: 7, Trace: trace, NoPrior: true}, 0)
+	if n, want := len(got.Annotated.Document.Actions), len(acts)-2; n != want {
+		t.Errorf("%d actions left, want %d: those before the user's roll only go", n, want)
 	}
 }

@@ -110,7 +110,9 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	ann := transcript.Replay(known, r.At)
 	last := AssistBatch{Revision: rev, At: r.At, Actions: []transcript.Action{}, DurationMS: r.Trace.DurationMS, Done: true}
 	if ann.Next.MatchOver {
-		last.MS = last.DurationMS
+		// Nothing can follow: the Propositions up to the user's first roll go.
+		to := firstUserRoll(doc.Actions, r.At)
+		last.MS, last.To = last.DurationMS, &to
 		yield(last)
 		return nil
 	}
@@ -132,15 +134,9 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	if err != nil {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 	}
-	// The Propositions up to the user's first roll are replaced whatever is found; the
-	// client's stay until a batch goes past them.
-	stop := r.At
-	for stop < len(doc.Actions) && (!doc.Actions[stop].HasRoll() || doc.Actions[stop].WhollyProposed()) {
-		stop++
-	}
-	client := slices.Clone(doc.Actions)
-	doc.Actions = transcript.MergeProposedUntil(doc.Actions, r.At, stop, nil)
-	p := &proposer{doc: doc, client: client, at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart}
+	// The Propositions up to the user's first roll are replaced whatever is found, each
+	// once a batch goes past it.
+	p := &proposer{doc: doc, client: slices.Clone(doc.Actions), at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart}
 	from, until, ok := p.bounds()
 	if !ok {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrNoRepere)
@@ -199,9 +195,11 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 type proposer struct {
 	doc transcript.Document
 	at  int
-	// client is the draft as the client holds it: the Propositions no batch has gone
-	// past are still there. From the user's roll the decoding stops at on, both are
-	// the same.
+	// client is the draft as the client holds it once the batches sent are recorded;
+	// doc is it once the batch being made is too, computed from client by the very
+	// gesture the client will apply: the two cannot part. Every slot is one of doc's.
+	// The Propositions no batch has gone past are still in both; the decoder reads
+	// view, without them.
 	client []transcript.Action
 	events []assist.Event
 	// until is the first roll of the user at or after the slot asked for, in doc; -1
@@ -233,29 +231,64 @@ func (p *proposer) stopSlot() int {
 	return len(p.doc.Actions)
 }
 
-// send yields b, which replaces in the client's draft only the Propositions before the
-// first one past its last Action; the last batch, all of them up to where the decoding
-// stopped, nothing being left to decode before it.
-func (p *proposer) send(b *AssistBatch) bool {
+// firstUserRoll is the slot of the first roll of the user from at on, len(actions)
+// without one.
+func firstUserRoll(actions []transcript.Action, at int) int {
+	for at < len(actions) && (!actions[at].HasRoll() || actions[at].WhollyProposed()) {
+		at++
+	}
+	return at
+}
+
+// toOf is the To of b in client: the first Proposition past its last Action; for the
+// last batch, the user's roll the decoding stops at, nothing being left to decode
+// before it.
+func (p *proposer) toOf(b *AssistBatch) int {
 	end := len(p.client) - (len(p.doc.Actions) - p.stopSlot())
-	to := end
-	if !b.Done {
-		var reach int64
-		for _, a := range b.Actions {
-			if ms, ok := a.Repere(); ok {
-				reach = max(reach, ms)
-			}
-		}
-		for i := b.At; i < end; i++ {
-			if ms, ok := p.client[i].Repere(); ok && p.client[i].WhollyProposed() && ms > reach {
-				to = i
-				break
-			}
+	if b.Done {
+		return end
+	}
+	var reach int64
+	for _, a := range b.Actions {
+		if ms, ok := a.Repere(); ok {
+			reach = max(reach, ms)
 		}
 	}
+	for i := b.At; i < end; i++ {
+		if ms, ok := p.client[i].Repere(); ok && p.client[i].WhollyProposed() && ms > reach {
+			return i
+		}
+	}
+	return end
+}
+
+// record makes doc client with b recorded, the gesture the client applies, and
+// returns the gesture's To.
+func (p *proposer) record(b *AssistBatch) int {
+	rest := len(p.doc.Actions) - p.stopSlot()
+	to := p.toOf(b)
+	p.doc.Actions = transcript.MergeProposedUntil(p.client, b.At, to, b.Actions)
+	if p.until >= 0 {
+		p.until = len(p.doc.Actions) - rest
+	}
+	written := len(p.doc.Actions) - (len(p.client) - to)
+	p.at = afterProposed(p.doc.Actions[:written], b.At)
+	return to
+}
+
+// send yields b, recorded as the client will.
+func (p *proposer) send(b *AssistBatch) bool {
+	to := p.record(b)
 	b.To = &to
-	p.client = transcript.MergeProposedUntil(p.client, b.At, to, b.Actions)
+	p.client = slices.Clone(p.doc.Actions)
 	return p.yield(*b)
+}
+
+// view is the draft the decoder reads: doc without the Propositions it decodes again.
+func (p *proposer) view() transcript.Document {
+	v := p.doc
+	v.Actions = transcript.MergeProposedUntil(p.doc.Actions, p.at, p.stopSlot(), nil)
+	return v
 }
 
 // end yields the last batch.
@@ -528,12 +561,7 @@ func (p *proposer) before(e int) int64 {
 // add puts actions in b and on the copy of the draft.
 func (p *proposer) add(b *AssistBatch, actions ...transcript.Action) {
 	b.Actions = append(b.Actions, actions...)
-	rest := len(p.doc.Actions) - p.stopSlot()
-	p.doc.Actions = transcript.MergeProposedUntil(p.doc.Actions, p.at, p.stopSlot(), actions)
-	if p.until >= 0 {
-		p.until = len(p.doc.Actions) - rest
-	}
-	p.at = afterProposed(p.doc.Actions[:p.stopSlot()], p.at)
+	p.record(b)
 }
 
 // afterProposed is the slot after the last Proposition from at on. What the user
@@ -549,10 +577,10 @@ func afterProposed(actions []transcript.Action, at int) int {
 
 // reach is the slot after the Propositions so far and what the user did after them,
 // before event e.
-func (p *proposer) reach(e int) int {
+func (p *proposer) reach(v transcript.Document, e int) int {
 	at := p.at
-	for at < len(p.doc.Actions) && !p.doc.Actions[at].HasRoll() {
-		if ms, ok := p.doc.Actions[at].Repere(); ok && ms > p.events[e].T0 {
+	for at < len(v.Actions) && !v.Actions[at].HasRoll() {
+		if ms, ok := v.Actions[at].Repere(); ok && ms > p.events[e].T0 {
 			break
 		}
 		at++
@@ -562,8 +590,8 @@ func (p *proposer) reach(e int) int {
 
 // replay is the draft before event e.
 func (p *proposer) replay(e int) transcript.Annotated {
-	doc := p.doc
-	doc.Actions = doc.Actions[:p.reach(e)]
+	doc := p.view()
+	doc.Actions = doc.Actions[:p.reach(doc, e)]
 	return p.replayer.Replay(doc, len(doc.Actions))
 }
 
@@ -579,19 +607,20 @@ func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) tr
 	if ann.Next.Expects == transcript.KindTake {
 		endings = [][]transcript.Action{{{Side: side, Kind: transcript.KindPass}}}
 	}
-	ms, at := p.before(e), p.reach(e)
+	v := p.view()
+	ms, at := p.before(e), p.reach(v, e)
 	if at > 0 {
-		if last, ok := p.doc.Actions[at-1].Repere(); ok {
+		if last, ok := v.Actions[at-1].Repere(); ok {
 			ms = max(ms, last)
 		}
 	}
-	doc := p.doc
+	doc := v
 	for _, ending := range endings {
 		for i := range ending {
 			ending[i].TickMS = &ms
 			ending[i].Assist = &transcript.Assist{State: transcript.AssistUncertain, Reason: AssistReasonGameEnd}
 		}
-		doc.Actions = append(slices.Clone(p.doc.Actions[:at]), ending...)
+		doc.Actions = append(slices.Clone(v.Actions[:at]), ending...)
 		closed := p.replayer.Replay(doc, len(doc.Actions))
 		forbidden := slices.ContainsFunc(closed.Actions[at:], func(i transcript.ActionInfo) bool {
 			return slices.ContainsFunc(i.Inconsistencies, func(x transcript.Inconsistency) bool { return x.Kind == transcript.ImpossibleCube })
