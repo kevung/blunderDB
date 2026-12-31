@@ -43,6 +43,11 @@ const (
 //
 // It reports false, leaving out untouched, when the position is not
 // structurally valid — refused, never approximated.
+//
+// No production path calls it: engine/grebe encodes its own board (leaf.go's
+// encode). It stays as the reference encoding that kernel_identity_test.go and
+// the network fuzz feed boards through, and that grebe's encode is checked
+// against feature for feature.
 func Encode(p *board.Position, out *[NumFeatures]float32) bool {
 	if !p.Valid() {
 		return false

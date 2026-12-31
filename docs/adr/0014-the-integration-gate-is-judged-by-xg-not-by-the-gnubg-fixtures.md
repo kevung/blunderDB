@@ -1,6 +1,6 @@
 # The integration gate is judged by XG, not by the gnubg fixtures
 
-Status: accepted.
+Status: accepted; amended (the gate takes any engine of the registry).
 See also: ADR-0011
 
 ## Context
@@ -27,8 +27,8 @@ criteria block a merge:
 
 **Reported, never blocking**: best-move agreement rate and PR against the arbiter.
 
-The gate is a **pre-merge recipe step, not a CI test**: 669 decisions at 2-ply take ~8 minutes
-on 16 cores.
+The gate is a **pre-merge recipe step, not a CI test**: 669 decisions at 2-ply took ~8 minutes
+on 16 cores with gammonNet, ~90 s with Grebe.
 
 ## Consequences
 
@@ -43,7 +43,26 @@ on 16 cores.
   correctness); **a blocking PR** (189 decisions give too wide an interval); **gnubg as
   arbiter** (same depth as the engine under test).
 
+## Amendment: the gate takes any engine of the registry
+
+gammonNet left the build, and its gate with it. The gate now asks an engine of the analysis
+registry (`engine/analyst`) through the `Evaluator` seam alone, so the same recipe judges Grebe
+today and any engine registered tomorrow; no engine is named in it but through the registry's
+default. `BLUNDERDB_GATE_ENGINE` names the engine, `BLUNDERDB_GATE_LEVEL` one of its levels or
+depths (its strongest if unset). The corpus, the arbiter and the three criteria are unchanged:
+XG judges cost and cube, gnubg's candidates judge candidacy, equities on the ADR-0019 scale.
+Plays are compared by the board they leave (`engine.SamePlay`), not by their notation: XG writes
+`13/8` where an engine writes `13/9 9/8`.
+
+Grebe's first full pass (669 decisions, ~90 s at Smart, 2-ply) **fails criterion 1 by two
+checker decisions**, both in the Crawford game at away score 1/5: 4-3 costs 0.0552 — the board,
+play and cost gammonNet failed on — and 5-2 costs 0.0827 (0.0860 at Quick). Criteria 2 and 3
+hold: no ND↔DP flip on 91 cubes, no play outside gnubg's candidates on 426. Reported: agreement
+134/151 plays and 90/91 cubes, PR 0.59 by XG's equities. As before, the gate is left failing,
+never loosened.
+
 ## Guard
 
-`TestIntegrationGate` in `pkg/blunderdb/engine/gammonnet/integration_gate_test.go`, run with
-`BLUNDERDB_GATE=1` (`BLUNDERDB_GATE_LIMIT` for a smoke pass); its header records the latest run.
+`TestIntegrationGate` in `pkg/blunderdb/engine/analyst/gate/gate_test.go`, run with
+`BLUNDERDB_GATE=1` (`BLUNDERDB_GATE_ENGINE`, `BLUNDERDB_GATE_LEVEL`, `BLUNDERDB_GATE_LIMIT` for a
+short pass); its header records the latest run.
