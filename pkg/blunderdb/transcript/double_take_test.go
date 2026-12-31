@@ -220,3 +220,36 @@ func TestDoubleTakeBeforeFollowsItsRoll(t *testing.T) {
 	applyAll(t, e, doubleTakeAt(3))
 	want(-1, -1, -1)
 }
+
+// TestDoubleTakeBeforeStaysBeforeItsRollDecodedAgain: the roll a double was written before
+// may be decoded a little earlier or later; the double and its take stay before it, for
+// either side, and nothing is found inconsistent.
+func TestDoubleTakeBeforeStaysBeforeItsRollDecodedAgain(t *testing.T) {
+	match := timedMatch(t)
+	for _, at := range []int{3, 4} {
+		start := New(7)
+		start.Actions, start.Cursor = match[:at+3], at+3
+		e := NewEditor(start)
+		applyAll(t, e, doubleTakeAt(at))
+		user := normActions(e.Doc.Actions[:at+2])
+		for _, shift := range []int64{-500, -250, 250, 500} {
+			again := proposed(match[at:at+3], AssistSure)
+			roll := *again[0].RollTickMS + shift
+			again[0].RollTickMS = &roll
+			doc := New(7)
+			doc.Actions, doc.Cursor = normActions(user), len(user)
+			out, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: at, Actions: again})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if out.Actions[at].Kind != KindDouble || out.Actions[at+1].Kind != KindTake || out.Actions[at+2].Assist == nil {
+				t.Errorf("side %d, roll %+d ms: order %s", match[at].Side, shift, dumpActions(out.Actions))
+			}
+			for i, info := range Replay(out, 0).Actions {
+				if len(info.Inconsistencies) > 0 {
+					t.Errorf("side %d, roll %+d ms: Action %d is inconsistent: %+v", match[at].Side, shift, i, info.Inconsistencies)
+				}
+			}
+		}
+	}
+}

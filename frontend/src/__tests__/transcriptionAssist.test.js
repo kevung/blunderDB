@@ -4,7 +4,7 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { acceptUpToPlan, afterUserActions, firstUnsure, reasonText } from '../services/transcriptionAssist.js';
+import { acceptUpToPlan, afterUserActions, firstUnsure, reasonText, retypedAfter } from '../services/transcriptionAssist.js';
 
 const doc = (/** @type {any[]} */ states) => ({ document: { actions: states.map((s) => (s ? { kind: 'checker', assist: { state: s } } : { kind: 'checker' })) } });
 
@@ -51,5 +51,23 @@ describe('reasonText', () => {
         expect(reasonText({ state: 'uncertain' }, '', t)).toBe('transcription.assist.reason.unseen');
         expect(reasonText({ state: 'check' }, '', t)).toBe('');
         expect(reasonText({ state: 'uncertain', reason: 'gameEnd' }, '', t)).toBe('transcription.assist.reason.gameEnd');
+    });
+});
+
+describe('retypedAfter', () => {
+    const retyping = { replacing: true, at: 3 };
+    test('a die typed over an Action marks it; a withdrawal after it keeps it', () => {
+        const at = retypedAfter(null, { Kind: 'enter_die', Die: 5 }, retyping, false);
+        expect(at).toBe(3);
+        expect(retypedAfter(at, { Kind: 'assist_withdraw', At: 4, To: 5 }, retyping, false)).toBe(3);
+        expect(retypedAfter(at, { Kind: 'select_candidate' }, retyping, false)).toBe(3);
+        expect(retypedAfter(at, { Kind: 'cursor_to', At: 1 }, retyping, false)).toBeNull();
+    });
+    test.each([
+        ['the roll itself', { At: 3, To: 4 }],
+        ['everything', { At: 0, To: 9 }],
+        ['a line before it', { At: 1, To: 2 }]
+    ])('withdrawn %s, the line it loads next is not the roll retyped', (_, range) => {
+        expect(retypedAfter(3, { Kind: 'assist_withdraw', ...range }, retyping, false)).toBeNull();
     });
 });

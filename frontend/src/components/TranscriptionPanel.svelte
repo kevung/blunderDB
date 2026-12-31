@@ -127,7 +127,7 @@
     import { databasePathStore } from '../stores/databaseStore.js';
     import { anchorSlot, decodeDraft, NO_REPERE } from '../services/assistDecoding.js';
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
-    import { afterUserActions, bareAction, isWhollyProposed } from '../services/transcriptionAssist.js';
+    import { afterUserActions, bareAction, isWhollyProposed, retypedAfter } from '../services/transcriptionAssist.js';
     import { assistReadingStore, startReading, stopReading as stopVideoReading } from '../services/assistReading.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
@@ -1399,8 +1399,6 @@
      * @type {number | null}
      */
     let retyped = null;
-    /** What leaves a roll under way as it is. */
-    const KEEPS_ROLL = new Set(['select_candidate', 'enter_play', 'set_header', 'set_score', 'set_post_crawford', 'set_video', 'set_timecode', 'assist_propose', 'assist_withdraw', 'assist_accept']);
 
     /**
      * One round trip, the panel redrawn with its answer; false when the gesture was not recorded.
@@ -1412,9 +1410,7 @@
         const next = await ApplyTranscriptionGesture(id, gesture);
         if (!stillOurs()) return false;
         // Before the store: a batch waiting on it looks at both.
-        const at = next?.annotated?.entry;
-        if (gesture.Kind === 'enter_die') retyped = at?.replacing && !next.conflict ? at.at : null;
-        else if (!KEEPS_ROLL.has(gesture.Kind)) retyped = null;
+        retyped = retypedAfter(retyped, gesture, next?.annotated?.entry, !!next?.conflict);
         setTranscription(next);
         followGesture(id, next?.conflict ? '' : gesture.Kind, next?.moved, before);
         if (!next?.conflict) return true;

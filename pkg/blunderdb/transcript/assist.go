@@ -272,12 +272,34 @@ func userFirst(u, p Action) bool {
 		return true
 	case !pok:
 		return false
+	case precedesItsRoll(u, p, um, pm):
+		return true
 	case um != pm:
 		return um < pm
 	case p.Kind == KindDouble && rolls(u.Kind):
 		return false
 	}
 	return true
+}
+
+// reDecodeDrift is how much earlier a roll decoded again may be placed than the instant a
+// cube action written before it kept.
+const reDecodeDrift = 1000
+
+// precedesItsRoll says whether the cube action u, placed only by the instant of the roll
+// it was written before, still goes before the roll p of the side that doubled decoded a
+// little earlier: decoding again moves the instants, not what was played.
+func precedesItsRoll(u, p Action, um, pm int64) bool {
+	if u.TickMS != nil || !rolls(p.Kind) || pm >= um || um-pm > reDecodeDrift {
+		return false
+	}
+	switch u.Kind {
+	case KindDouble:
+		return p.Side == u.Side
+	case KindTake:
+		return p.Side == opponent(u.Side)
+	}
+	return false
 }
 
 // resolveBoards gives the steps to every Proposition from `from` on that states

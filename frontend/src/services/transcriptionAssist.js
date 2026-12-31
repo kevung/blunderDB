@@ -175,6 +175,27 @@ export function acceptUpToGesture(index) {
     return { Kind: 'assist_accept', To: index + 1 };
 }
 
+/**
+ * Le rang de l'Action dont le jet est retapé tel quel, une fois `gesture` posé : `entry` est la saisie
+ * qu'il laisse. Un retrait qui commence à ce rang ou avant lui change les rangs, et il peut avoir retiré
+ * l'Action même : la saisie qu'il charge alors est celle d'une autre ligne, que rien ne retient.
+ *
+ * @param {number | null} retyped
+ * @param {any} gesture
+ * @param {any} entry
+ * @param {boolean} conflict
+ * @returns {number | null}
+ */
+export function retypedAfter(retyped, gesture, entry, conflict) {
+    if (gesture.Kind === 'enter_die') return entry?.replacing && !conflict ? entry.at : null;
+    if (retyped === null || !KEEPS_ROLL.has(gesture.Kind)) return null;
+    if (gesture.Kind === 'assist_withdraw' && gesture.At <= retyped) return null;
+    return retyped;
+}
+
+/** What leaves a roll under way as it is. */
+const KEEPS_ROLL = new Set(['select_candidate', 'enter_play', 'set_header', 'set_score', 'set_post_crawford', 'set_video', 'set_timecode', 'assist_propose', 'assist_withdraw', 'assist_accept']);
+
 /** @param {number} index */
 export function withdrawOneGesture(index) {
     return { Kind: 'assist_withdraw', At: index, To: index + 1 };

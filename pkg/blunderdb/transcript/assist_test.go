@@ -692,3 +692,23 @@ func TestUndoSaysWhatItTookBack(t *testing.T) {
 		t.Errorf("a redo of nothing went over %q", ed.Moved())
 	}
 }
+
+// A withdrawal that takes away the Action a cleared entry was on leaves no empty step
+// behind it: the first undo gives the Proposition back.
+func TestAssistWithdrawUnderAClearedEntryUndoesAtOnce(t *testing.T) {
+	doc := New(7)
+	roll := firstCandidate(t, doc, domain.Black, 3, 1)
+	roll.Assist = &Assist{State: AssistSure}
+	e := NewEditor(doc)
+	applyAll(t, e,
+		Gesture{Kind: GestureAssistPropose, At: 0, Actions: []Action{roll}},
+		Gesture{Kind: GestureCursorTo, At: 0},
+		Gesture{Kind: GestureClearDice},
+		Gesture{Kind: GestureAssistWithdraw, At: 0, To: 1})
+	if len(e.Doc.Actions) != 0 {
+		t.Fatalf("withdrawn, %s", dump(e.Doc))
+	}
+	if !e.Undo() || len(e.Doc.Actions) != 1 || e.Doc.Actions[0].Assist == nil {
+		t.Errorf("undone once, %s; want the Proposition back", dump(e.Doc))
+	}
+}
