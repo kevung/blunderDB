@@ -55,8 +55,9 @@ const storedGuard = {
  * @property {(ms: number, signal?: AbortSignal) => Promise<ImageData | null>} frame l'image de l'instant
  *   `ms` (même règle que `seekTime`), ou `null` si le flux ne la donne pas ; rejette seulement sur
  *   annulation
- * @property {() => { served: number, maxLagUs: number, failure: string | null }} stats images rendues,
- *   plus grand écart entre l'instant visé et celui de l'image rendue, cause de la panne
+ * @property {() => { served: number, maxLagUs: number, missed: number, failure: string | null }} stats images
+ *   rendues, plus grand écart entre l'instant visé et celui de l'image rendue, instants sautés par le
+ *   décodeur, cause de la panne
  * @property {() => void} close
  */
 
@@ -78,6 +79,8 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
     let failure = null;
     let served = 0;
     let maxLagUs = 0;
+    /** Instants que le décodeur n'a pas rendus (images sautées) : demandés au `<video>`. */
+    let missed = 0;
     /** @type {Map<number, ImageData | null>} */
     const ready = new Map();
     /** @type {Map<number, (image: ImageData | null) => void>} */
@@ -113,6 +116,7 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
         worker.onmessage = ({ data }) => {
             if (data.type === 'failed') return die(data.reason);
             if (data.type !== 'frame' && data.type !== 'none') return;
+            if (data.missing) missed++;
             /** @type {ImageData | null} */
             let image = null;
             if (data.type === 'frame') {
@@ -171,7 +175,7 @@ export function openFrameStream(src, { width, height, durationMs, phaseMs, endMa
             if (image) served++;
             return image;
         },
-        stats: () => ({ served, maxLagUs, failure }),
+        stats: () => ({ served, maxLagUs, missed, failure }),
         close() {
             die('closed');
         }

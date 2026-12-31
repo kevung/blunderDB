@@ -190,7 +190,7 @@ describe('frame stream', () => {
         worker.give(1000, 1_041_000);
         expect((await image)?.data[0]).toBe(200);
         expect(guard.value).toBe('ok');
-        expect(frames.stats()).toEqual({ served: 1, maxLagUs: 21_000, failure: null });
+        expect(frames.stats()).toEqual({ served: 1, maxLagUs: 21_000, missed: 0, failure: null });
     });
 
     it('serves a frame read ahead without asking, and asks again for one it let go', async () => {

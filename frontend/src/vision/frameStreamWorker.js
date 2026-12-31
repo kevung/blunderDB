@@ -38,6 +38,8 @@ let aheadUpTo = -1;
 let lastWant = null;
 /** Les images clés, dans l'ordre. @type {Int32Array} */
 let keys = new Int32Array(0);
+/** Les instants de toutes les images, croissants. @type {Float64Array} */
+let shown = new Float64Array(0);
 /** Prochaine image à confier au décodeur. */
 let next = 0;
 /** La dernière image rendue par le décodeur. @type {VideoFrame | null} */
@@ -109,10 +111,28 @@ function emit(frame, target) {
 /** @param {VideoFrame} frame */
 function output(frame) {
     if (failed || frame.timestamp === null) return frame.close();
-    while (pending.length && pending[0].us < frame.timestamp) emit(previous ?? frame, /** @type {{ ms: number }} */ (pending.shift()));
+    while (pending.length && pending[0].us < frame.timestamp) {
+        const target = /** @type {{ ms: number, us: number }} */ (pending.shift());
+        const candidate = previous ?? frame;
+        // A decoder may drop frames under load: what came out before is then another picture.
+        if (candidate.timestamp === expected(target.us)) emit(candidate, target);
+        else send({ type: 'none', ms: target.ms, missing: true });
+    }
     previous?.close();
     previous = frame;
     nudge();
+}
+
+/** L'instant de l'image qu'une recherche à `us` montre : la dernière qui ne le dépasse pas. @param {number} us */
+function expected(us) {
+    let lo = 0;
+    let hi = shown.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (shown[mid] <= us) lo = mid;
+        else hi = mid - 1;
+    }
+    return shown[lo];
 }
 
 /** La dernière image clé qui s'affiche au plus tard à `us`. @param {number} us */
@@ -201,7 +221,7 @@ async function pump() {
                 if (mine !== run || failed) continue;
                 // Past the last frame, the last one is still what a seek would show.
                 for (const target of pending.splice(0)) {
-                    if (previous && target.us - previous.timestamp <= PAST_END_US) emit(previous, target);
+                    if (previous && previous.timestamp === expected(target.us) && target.us - previous.timestamp <= PAST_END_US) emit(previous, target);
                     else send({ type: 'none', ms: target.ms });
                 }
                 continue;
@@ -258,6 +278,7 @@ async function open(data) {
         convert = frameConverter(config.width, config.height);
         const own = index;
         keys = Int32Array.from(own.key.keys()).filter((i) => own.key[i] === 1);
+        shown = Float64Array.from(own.us).sort();
         restart(0);
         send({ type: 'ready', frames: index.us.length });
     } catch (err) {
