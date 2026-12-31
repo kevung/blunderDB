@@ -79,7 +79,8 @@ test('allumé en cours de transcription : la progression, puis les Propositions 
     await turnOn(page);
     await expect(progress(page)).toHaveAttribute('data-state', 'prepare');
     await page.evaluate(() => /** @type {any} */ (window).__passes.progress({ stage: 'dice', done: 40, total: 100 }));
-    await expect(progress(page)).toContainText('40');
+    // The bar is the whole work's, weighted by step: 40 % of the dice read is 29 % of it.
+    await expect(progress(page)).toContainText('2/4 · 29 %');
     await page.evaluate(() => /** @type {any} */ (window).__passes.progress({ stage: 'rests', done: 1, total: 2 }));
     await expect(progress(page)).toHaveAttribute('data-state', 'rests');
     expect(await asked(page)).toEqual([]);
@@ -87,7 +88,7 @@ test('allumé en cours de transcription : la progression, puis les Propositions 
     await page.evaluate(() => /** @type {any} */ (window).__passes.finish());
     // The last action of the document is the user's: the rest is proposed from the rank that follows it.
     await expect.poll(() => asked(page)).toEqual([8]);
-    await expect(progress(page)).toHaveCount(0);
+    await expect(progress(page)).toHaveAttribute('data-state', 'done');
     await expect(page.locator('#transcriptionPanel .cell[data-index="8"]')).toHaveAttribute('data-assist', 'check');
     // The sure one that follows a play nobody has checked is not shown as settled.
     await expect(page.locator('#transcriptionPanel .cell[data-index="9"]')).toHaveAttribute('data-follows', 'true');
@@ -159,7 +160,7 @@ test('un double inséré parmi les Propositions attend sa réponse, puis la suit
     await turnOn(page);
     await page.evaluate(() => /** @type {any} */ (window).__passes.finish());
     await expect(cell(7)).toHaveAttribute('data-assist', /./);
-    await expect(progress(page)).toHaveCount(0);
+    await expect(progress(page)).toHaveAttribute('data-state', 'done');
 
     // The bottom dock is one row high, under the header of the list.
     await cell(4).dispatchEvent('click');
@@ -171,7 +172,7 @@ test('un double inséré parmi les Propositions attend sa réponse, puis la suit
     expect(await asked(page)).toEqual([2]);
     await page.keyboard.press('t');
     await expect.poll(() => asked(page)).toEqual([2, 6]);
-    await expect(progress(page)).toHaveCount(0);
+    await expect(progress(page)).toHaveAttribute('data-state', 'done');
     await expect(cell(9)).toHaveAttribute('data-assist', /./);
     await expect(page.locator('#transcriptionPanel .cell[data-stale]')).toHaveCount(0);
 });

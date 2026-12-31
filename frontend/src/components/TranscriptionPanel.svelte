@@ -1256,6 +1256,15 @@
         }
     }
 
+    // At rest, the draft is decoded to its end with the prior of then: the other one wakes it too.
+    $effect(() => {
+        const request = $transcriptionDecodingStore;
+        const noPrior = !$transcriptionPriorStore;
+        if (!assistResting || assistPaused || !request || request.stopped || request.id !== draftId || request.decoded === undefined || request.decoded === noPrior) return;
+        wasOff = false;
+        transcriptionAssistRestStore.set(null);
+    });
+
     // What there is to decode of the video is proposed from its anchor on; the engine's prior turned
     // on or off does it over from there, the decoding under way stopped.
     let staleFrom = $derived.by(() => {
