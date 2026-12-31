@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:08+0100\n"
+"POT-Creation-Date: 2026-12-31 02:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1231,7 +1231,7 @@ msgstr ""
 "análisis siguen siendo posibles, pero toda modificación queda desactivada"
 " y la barra de título muestra « [solo lectura] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1230
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1237
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Consulte :ref:`raccourcis` para ver los atajos disponibles."
 
@@ -2385,10 +2385,14 @@ msgid ""
 "dans le théâtre. Le clavier reste celui du panneau : les dés, les "
 "candidats, la validation, le curseur et les touches de la vidéo "
 "(*ESPACE*, *[*, *]*, …) gardent leur effet, et ni le plateau ni les "
-"boutons ne prennent le focus. Comme la rangée des gestes de videau y est "
-"cachée, *r* ouvre par-dessus la vidéo une petite fenêtre des niveaux "
-"d'abandon : *1*, *2*, *3* ou un clic les choisissent, *ENTREE* vaut "
-"simple, *4* abandonne le match, et *ÉCHAP* l'annule sans quitter le "
+"boutons ne prennent le focus. La barre du haut reprend les gestes de "
+"videau et d'abandon, mais seulement ceux qui répondent à quelque chose : "
+"**Doubler** et **Abandonner** pour le camp au trait, **Prendre**, "
+"**Passer** et **Abandonner** face à un double ; elle montre aussi le "
+"repère de la décision du curseur, à déplacer comme dans le panneau. *r* "
+"ou **Abandonner** ouvrent par-dessus la vidéo une petite fenêtre des "
+"niveaux d'abandon : *1*, *2*, *3* ou un clic les choisissent, *ENTREE* "
+"vaut simple, *4* abandonne le match, et *ÉCHAP* l'annule sans quitter le "
 "théâtre. *F11*, *ÉCHAP* ou le bouton en haut à droite sortent du mode "
 "théâtre et rendent la fenêtre à son état précédent : dans le théâtre, "
 "*ÉCHAP* sert à sortir, et *RETOUR ARRIERE* efface les dés saisis. Retirer"
@@ -2413,19 +2417,23 @@ msgstr ""
 "la próxima vez que se entra en el modo cine. El teclado sigue siendo el "
 "del panel: los dados, los candidatos, la validación, el cursor y las "
 "teclas del vídeo (*ESPACIO*, *[*, *]*, …) conservan su efecto, y ni el "
-"tablero ni los botones toman el foco. Como la fila de gestos del cubo "
-"está oculta allí, *r* abre sobre el vídeo una pequeña ventana con los "
-"niveles de abandono: *1*, *2*, *3* o un clic los eligen, *INTRO* vale "
-"sencilla, *4* abandona el match, y *ESC* la cancela sin salir del modo "
-"cine. *F11*, *ESC* o el botón de arriba a la derecha salen del modo cine "
-"y devuelven la ventana a su estado anterior: en el modo cine, *ESC* sirve"
-" para salir, y *RETROCESO* borra los dados introducidos. Quitar el vídeo,"
-" salir del borrador o cambiar de pestaña también lo terminan. El "
-"reproductor no tiene pantalla completa propia, YouTube incluido: solo el "
-"modo cine cambia la pantalla. El modo solo existe en la Transcripción, "
-"con un vídeo adjunto."
+"tablero ni los botones toman el foco. La barra superior recoge los gestos"
+" de cubo y de abandono, pero solo los que responden a algo: **Doblar** y "
+"**Abandonar** para el bando que tiene el turno, **Aceptar**, **Pasar** y "
+"**Abandonar** ante un doble; muestra también la marca de tiempo de la "
+"decisión del cursor, que se desplaza como en el panel. *r* o "
+"**Abandonar** abren sobre el vídeo una pequeña ventana con los niveles de"
+" abandono: *1*, *2*, *3* o un clic los eligen, *INTRO* vale sencilla, *4*"
+" abandona el match, y *ESC* la cancela sin salir del modo cine. *F11*, "
+"*ESC* o el botón de arriba a la derecha salen del modo cine y devuelven "
+"la ventana a su estado anterior: en el modo cine, *ESC* sirve para salir,"
+" y *RETROCESO* borra los dados introducidos. Quitar el vídeo, salir del "
+"borrador o cambiar de pestaña también lo terminan. El reproductor no "
+"tiene pantalla completa propia, YouTube incluido: solo el modo cine "
+"cambia la pantalla. El modo solo existe en la Transcripción, con un vídeo"
+" adjunto."
 
-#: ../../source/manuel_matchs.rst:1010
+#: ../../source/manuel_matchs.rst:1014
 msgid ""
 "Avec une vidéo, chaque action **nouvelle** porte des **repères** : "
 "l'instant du jet, posé par la première touche de dé, et l'instant de "
@@ -2439,13 +2447,16 @@ msgid ""
 " tapés avant n'a pas d'instant de jet. Pour horodater la décision de "
 "pions, on valide donc par *ENTREE* au moment où le coup est fini à "
 "l'image. *v* pose après coup l'instant courant comme instant de l'action "
-"du curseur, *MAJ-V* comme instant du jet. *ESPACE* lance ou met en pause "
-"la vidéo ; *MAJ-GAUCHE* et *MAJ-DROITE* la déplacent de 5 secondes, "
-"*CTRL-MAJ-GAUCHE* et *CTRL-MAJ-DROITE* d'une seconde. *[* ralentit la "
-"lecture et *]* l'accélère, par pas de 0,25 entre 0,25× et 4× ; une vidéo "
-"YouTube ne propose que les vitesses de son lecteur, jusqu'à 2×. La "
-"vitesse s'affiche dans le coin de la vidéo quand elle n'est pas de 1×, et"
-" une nouvelle source repart à 1×."
+"du curseur, *MAJ-V* comme instant du jet. Pour une décision mal placée, "
+"le curseur sur elle, *,* et *.* reculent ou avancent son repère — jet et "
+"action ensemble — de 0,25 seconde, et la vidéo montre le nouvel instant ;"
+" sous la rangée du videau, les boutons ◀ et ▶ font de même, et ⌖ vaut "
+"*v*. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et *MAJ-"
+"DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et *CTRL-MAJ-"
+"DROITE* d'une seconde. *[* ralentit la lecture et *]* l'accélère, par pas"
+" de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne propose que les "
+"vitesses de son lecteur, jusqu'à 2×. La vitesse s'affiche dans le coin de"
+" la vidéo quand elle n'est pas de 1×, et une nouvelle source repart à 1×."
 msgstr ""
 "Con un vídeo, cada jugada **nueva** lleva **marcas de tiempo**: el "
 "instante de la tirada, fijado por la primera tecla de dados, y el "
@@ -2461,14 +2472,18 @@ msgstr ""
 "fichas, se valida por tanto con *INTRO* en el momento en que la jugada "
 "termina en la imagen. *v* fija a posteriori el instante actual como "
 "instante de la jugada del cursor, *MAYÚS-V* como instante de la tirada. "
-"*ESPACIO* reproduce o pausa el vídeo; *MAYÚS-IZQUIERDA* y *MAYÚS-DERECHA*"
-" lo desplazan 5 segundos, *CTRL-MAYÚS-IZQUIERDA* y *CTRL-MAYÚS-DERECHA* "
-"un segundo. *[* ralentiza la reproducción y *]* la acelera, en pasos de "
-"0,25 entre 0,25× y 4×; un vídeo de YouTube solo ofrece las velocidades de"
-" su reproductor, hasta 2×. La velocidad se muestra en la esquina del "
-"vídeo cuando no es 1×, y una nueva fuente vuelve a empezar a 1×."
+"Para una decisión mal situada, con el cursor sobre ella, *,* y *.* "
+"retrasan o adelantan su marca de tiempo —tirada y jugada a la vez— 0,25 "
+"segundos, y el vídeo muestra el nuevo instante; bajo la fila del cubo, "
+"los botones ◀ y ▶ hacen lo mismo, y ⌖ equivale a *v*. *ESPACIO* reproduce"
+" o pausa el vídeo; *MAYÚS-IZQUIERDA* y *MAYÚS-DERECHA* lo desplazan 5 "
+"segundos, *CTRL-MAYÚS-IZQUIERDA* y *CTRL-MAYÚS-DERECHA* un segundo. *[* "
+"ralentiza la reproducción y *]* la acelera, en pasos de 0,25 entre 0,25× "
+"y 4×; un vídeo de YouTube solo ofrece las velocidades de su reproductor, "
+"hasta 2×. La velocidad se muestra en la esquina del vídeo cuando no es "
+"1×, y una nueva fuente vuelve a empezar a 1×."
 
-#: ../../source/manuel_matchs.rst:1028
+#: ../../source/manuel_matchs.rst:1035
 msgid ""
 "Une vidéo filmée de travers se redresse par le bouton ⟳ de la barre "
 "vidéo, présent aussi dans la barre du mode théâtre, ou par *o* : un quart"
@@ -2483,7 +2498,7 @@ msgstr ""
 "el vídeo de un archivo como en el marco de YouTube. El ángulo se recuerda"
 " para el borrador, solo en este ordenador; no se escribe en la base."
 
-#: ../../source/manuel_matchs.rst:1034
+#: ../../source/manuel_matchs.rst:1041
 msgid ""
 "Des repères se déduisent les **durées** de décision : la décision de "
 "pions va du jet à la fin du coup, la décision de videau de l'action "
@@ -2514,7 +2529,7 @@ msgstr ""
 " jugada si la tirada no tiene instante; un reproductor en pausa sigue en "
 "pausa."
 
-#: ../../source/manuel_matchs.rst:1047
+#: ../../source/manuel_matchs.rst:1054
 msgid ""
 "Dès que le brouillon a une vidéo ou un repère, le transcript gagne une "
 "colonne **durée** à droite de chaque joueur : la durée de la décision, en"
@@ -2566,7 +2581,7 @@ msgstr ""
 "luego vuelve al final de la transcripción: allí las cifras abren el "
 "lanzamiento siguiente, y el indicador lo dice."
 
-#: ../../source/manuel_matchs.rst:1069
+#: ../../source/manuel_matchs.rst:1076
 msgid ""
 "Un coup **montré** par la vidéo n'est pas un coup **choisi** : son cadre "
 "est un contour, sans fond plein, dans le transcript comme sur "
@@ -2590,7 +2605,7 @@ msgstr ""
 "elige, y lo que se teclea mientras el vídeo está atrás no tiene marca de "
 "tiempo."
 
-#: ../../source/manuel_matchs.rst:1079
+#: ../../source/manuel_matchs.rst:1086
 msgid ""
 "*FIN*, ou un clic sur l'indicateur **Coup N**, ramène au bout du document"
 " et remet la vidéo où elle était avant la relecture, à défaut au dernier "
@@ -2600,7 +2615,7 @@ msgstr ""
 "documento y pone el vídeo donde estaba antes de la revisión, o en su "
 "defecto en la última marca."
 
-#: ../../source/manuel_matchs.rst:1084
+#: ../../source/manuel_matchs.rst:1091
 msgid ""
 "**L'assistant de transcription (expérimental).** Il lit la vidéo et "
 "propose les jets et les coups d'un match, que l'utilisateur vérifie. Il "
@@ -2627,7 +2642,7 @@ msgstr ""
 " precede es correcto, y más a menudo tras un error dejado en su sitio. "
 "Nada sale del equipo."
 
-#: ../../source/manuel_matchs.rst:1093
+#: ../../source/manuel_matchs.rst:1100
 msgid ""
 "L'algorithme, ses hypothèses et ses seuils sont décrits dans "
 "l':ref:`annexe_transcription`."
@@ -2635,7 +2650,7 @@ msgstr ""
 "El algoritmo, sus hipótesis y sus umbrales se describen en el "
 ":ref:`annexe_transcription`."
 
-#: ../../source/manuel_matchs.rst:1097
+#: ../../source/manuel_matchs.rst:1104
 msgid ""
 "**Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la "
 "vidéo, met la lecture en pause et demande neuf clics dans l'image. Les "
@@ -2649,15 +2664,15 @@ msgstr ""
 "clic, el control deslizante de la barra elige la imagen. Un esquema del "
 "tablero, junto a la lupa, muestra la esquina esperada."
 
-#: ../../source/manuel_matchs.rst:1102
+#: ../../source/manuel_matchs.rst:1109
 msgid "Calibration en cours : le schéma montre le coin attendu"
 msgstr "Calibración en curso: el esquema muestra la esquina esperada"
 
-#: ../../source/manuel_matchs.rst:1106
+#: ../../source/manuel_matchs.rst:1113
 msgid "Points 1 et 6 cliqués, coin du point 7 attendu."
 msgstr "Puntos 1 y 6 marcados, se espera la esquina del punto 7."
 
-#: ../../source/manuel_matchs.rst:1108
+#: ../../source/manuel_matchs.rst:1115
 msgid ""
 "Les huit premiers clics sont les coins des deux tables, dans la "
 "numérotation du joueur du bas : 1, 6, 7 et 12 le long du bord du bas, "
@@ -2680,7 +2695,7 @@ msgstr ""
 "tablero mostrado, que cambian *CTRL-IZQUIERDA* y *CTRL-DERECHA*; el botón"
 " ⇄ voltea solo el esquema."
 
-#: ../../source/manuel_matchs.rst:1115
+#: ../../source/manuel_matchs.rst:1122
 msgid ""
 "En mode théâtre, le petit plateau tient lieu de schéma : il montre la "
 "position de départ et le coin attendu, se déplie s'il était replié et "
@@ -2692,7 +2707,7 @@ msgstr ""
 " se aparta del ratón, y después recupera su estado y su sitio. El "
 "borrador no se toca."
 
-#: ../../source/manuel_matchs.rst:1119
+#: ../../source/manuel_matchs.rst:1126
 msgid ""
 "Le neuvième clic désigne un pion du joueur 1, que la consigne nomme, "
 "n'importe lequel pourvu qu'il soit sur une flèche : le schéma met alors "
@@ -2706,7 +2721,7 @@ msgstr ""
 "vídeo, y un disco claro u oscuro lo muestra junto al nombre, con las "
 "fichas fantasma."
 
-#: ../../source/manuel_matchs.rst:1123
+#: ../../source/manuel_matchs.rst:1130
 msgid ""
 "Une marge entoure l'image : un coin hors du cadre s'y clique. Les points "
 "cliqués sont numérotés et reliés dans l'ordre ; *↶* défait le dernier, y "
@@ -2724,7 +2739,7 @@ msgstr ""
 "puntos, contra la banda. El botón ◌ vuelve a mostrarlas. Las "
 "calibraciones tienen nombre y se conservan para este borrador."
 
-#: ../../source/manuel_matchs.rst:1129
+#: ../../source/manuel_matchs.rst:1136
 msgid ""
 "**Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau "
 "l'allume ou l'éteint à tout moment ; éteint, il ne propose rien. Allumé "
@@ -2751,7 +2766,7 @@ msgstr ""
 "acciones introducidas y las propuestas ya colocadas se quedan en el "
 "borrador."
 
-#: ../../source/manuel_matchs.rst:1138
+#: ../../source/manuel_matchs.rst:1145
 msgid ""
 "Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne"
 " dure, *Lecture de la vidéo interrompue* s'affiche à côté du bouton ; "
@@ -2761,7 +2776,7 @@ msgstr ""
 " el fallo persiste, aparece *Lectura del vídeo interrumpida* junto al "
 "botón; *Reanudar* continúa donde se detuvo la lectura."
 
-#: ../../source/manuel_matchs.rst:1141
+#: ../../source/manuel_matchs.rst:1148
 msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
@@ -2795,7 +2810,7 @@ msgstr ""
 "los lotes uno a uno. *Terminar* anuncia cuántas no se han releído, sin "
 "prohibirlo: pasan al match tal cual."
 
-#: ../../source/manuel_matchs.rst:1153
+#: ../../source/manuel_matchs.rst:1160
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent "
@@ -2816,7 +2831,7 @@ msgstr ""
 " designa una tirada introducida fuera del vídeo: con el cursor sobre esa "
 "tirada, *MAYÚS-V* le da su instante."
 
-#: ../../source/manuel_matchs.rst:1160
+#: ../../source/manuel_matchs.rst:1167
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2834,7 +2849,7 @@ msgstr ""
 " y cualquier elección de una línea son una entrada del usuario y siempre "
 "prevalecen. La última jugada de una partida se valida con *INTRO*."
 
-#: ../../source/manuel_matchs.rst:1166
+#: ../../source/manuel_matchs.rst:1173
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2851,7 +2866,7 @@ msgstr ""
 "vista; hacer clic en el número *a priori* restringe *u* y *MAYÚS-U* a "
 "esas jugadas."
 
-#: ../../source/manuel_matchs.rst:1172
+#: ../../source/manuel_matchs.rst:1179
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2878,7 +2893,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (este último procede de RPM Fusion) "
 "— véase :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1184
+#: ../../source/manuel_matchs.rst:1191
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2896,7 +2911,7 @@ msgstr ""
 "de instalación de la distribución (Arch, Debian y derivadas, Fedora) y "
 "propone abrir el vídeo en el reproductor externo."
 
-#: ../../source/manuel_matchs.rst:1191
+#: ../../source/manuel_matchs.rst:1198
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2910,7 +2925,7 @@ msgstr ""
 " en pausa como antes. Tras tres recargas sin efecto, el panel lo indica y"
 " propone reintentar."
 
-#: ../../source/manuel_matchs.rst:1196
+#: ../../source/manuel_matchs.rst:1203
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2942,7 +2957,7 @@ msgstr ""
 "transcripción. El original no se modifica ni se borra, y una copia sana "
 "ya presente se reutiliza sin nueva reparación."
 
-#: ../../source/manuel_matchs.rst:1207
+#: ../../source/manuel_matchs.rst:1214
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2952,7 +2967,7 @@ msgstr ""
 "defectuosos con el motivo y el comando que repara el archivo, listo para "
 "copiar:"
 
-#: ../../source/manuel_matchs.rst:1214
+#: ../../source/manuel_matchs.rst:1221
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2963,7 +2978,7 @@ msgstr ""
 "partido o a la transcripción. El panel ofrece el mismo comando cuando "
 "desiste tras sus tres recargas en un ``.webm`` o un ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1218
+#: ../../source/manuel_matchs.rst:1225
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2981,7 +2996,7 @@ msgstr ""
 "decodificador; GStreamer usa entonces otro decodificador H.264 instalado "
 "(por ejemplo ``openh264dec``, o un decodificador por hardware):"
 
-#: ../../source/manuel_matchs.rst:1228
+#: ../../source/manuel_matchs.rst:1235
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

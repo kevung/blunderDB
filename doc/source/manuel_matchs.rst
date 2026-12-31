@@ -996,8 +996,12 @@ qui le rouvre. Sa place et sa taille sont retenues ; replié, il se rouvre à la
 prochaine entrée dans le théâtre. Le clavier reste
 celui du panneau : les dés, les candidats, la validation, le curseur et les
 touches de la vidéo (*ESPACE*, *[*, *]*, …) gardent leur effet, et ni le
-plateau ni les boutons ne prennent le focus. Comme la rangée des gestes de
-videau y est cachée, *r* ouvre par-dessus la vidéo une petite fenêtre des
+plateau ni les boutons ne prennent le focus. La barre du haut reprend les
+gestes de videau et d'abandon, mais seulement ceux qui répondent à quelque
+chose : **Doubler** et **Abandonner** pour le camp au trait, **Prendre**,
+**Passer** et **Abandonner** face à un double ; elle montre aussi le repère de
+la décision du curseur, à déplacer comme dans le panneau. *r* ou
+**Abandonner** ouvrent par-dessus la vidéo une petite fenêtre des
 niveaux d'abandon : *1*, *2*, *3* ou un clic les choisissent, *ENTREE* vaut
 simple, *4* abandonne le match, et *ÉCHAP* l'annule sans quitter le théâtre. *F11*, *ÉCHAP* ou le bouton en
 haut à droite sortent du mode théâtre et rendent la fenêtre à son état
@@ -1018,7 +1022,10 @@ que d'en recevoir un faux, et la barre d'état le rappelle. Un coup achevé au
 plateau sans dés tapés avant n'a pas d'instant de jet. Pour horodater la décision de pions, on valide
 donc par *ENTREE* au moment où le coup est fini à l'image. *v* pose après coup
 l'instant courant comme instant de l'action du curseur, *MAJ-V* comme instant
-du jet. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et
+du jet. Pour une décision mal placée, le curseur sur elle, *,* et *.* reculent
+ou avancent son repère — jet et action ensemble — de 0,25 seconde, et la
+vidéo montre le nouvel instant ; sous la rangée du videau, les boutons ◀ et ▶
+font de même, et ⌖ vaut *v*. *ESPACE* lance ou met en pause la vidéo ; *MAJ-GAUCHE* et
 *MAJ-DROITE* la déplacent de 5 secondes, *CTRL-MAJ-GAUCHE* et
 *CTRL-MAJ-DROITE* d'une seconde. *[* ralentit la lecture et *]* l'accélère,
 par pas de 0,25 entre 0,25× et 4× ; une vidéo YouTube ne propose que les

@@ -1512,7 +1512,9 @@
             "cubeUntimed": "Cube decision time unknown: v on the previous play to measure it.",
             "noRollToTime": "This action has no roll to time.",
             "rollTimed": "Roll timed at {time}.",
-            "actionTimed": "Action timed at {time}."
+            "actionTimed": "Action timed at {time}.",
+            "noRepere": "This decision has no timestamp.",
+            "repereMoved": "Timestamp moved to {time}."
         },
         "candidatesLabel": "Candidate moves",
         "finish": "Finish",
@@ -1616,6 +1618,12 @@
                 "videoFailed": "Reading the video stopped.",
                 "resume": "Resume"
             }
+        },
+        "repere": {
+            "label": "Decision timestamp",
+            "earlier": "Timestamp 0.25 s earlier (,)",
+            "later": "Timestamp 0.25 s later (.)",
+            "stamp": "Timestamp at the video's instant (v)"
         }
     },
     "transcript": {

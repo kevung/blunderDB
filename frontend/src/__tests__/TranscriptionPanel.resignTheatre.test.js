@@ -37,13 +37,14 @@ import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { blankPosition, gestures, settle } from './helpers/transcriptionPanel.js';
 
 const POSITION = blankPosition();
+let expects = 'checker';
 
 function annotated() {
     return {
         document: { header: { match_length: 7, player1: 'Kévin', player2: 'Alice', video_source: 'C:/videos/match.mov' }, actions: [], cursor: 0 },
         actions: [],
         games: [],
-        next: { expects: 'checker', side: 1, position: POSITION, crawford: false, game_number: 1 },
+        next: { expects, side: 1, position: POSITION, crawford: false, game_number: 1 },
         score: [0, 0],
         cursor: 0
     };
@@ -69,6 +70,7 @@ async function inTheatre() {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    expects = 'checker';
     localStorage.clear();
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
@@ -132,5 +134,34 @@ describe('r in the theatre', () => {
         expect(get(theatreStore)).toBe(true);
         expect(gestures()).toEqual([]);
         expect(document.activeElement).toBe(panel());
+    });
+});
+
+describe('the cube in the theatre', () => {
+    const bar = () => /** @type {HTMLElement} */ (document.querySelector('[data-testid="transcription-theatre"]'));
+    const shown = () => [...bar().querySelectorAll('[data-testid^="cube-"]')].map((b) => b.getAttribute('data-testid'));
+
+    test('the side on roll is offered the double and the resignation, nothing else', async () => {
+        await inTheatre();
+        expect(shown()).toEqual(['cube-double', 'cube-resign']);
+        await fireEvent.click(/** @type {HTMLElement} */ (bar().querySelector('[data-testid="cube-double"]')));
+        await vi.waitFor(() => expect(gestures()).toEqual([{ Kind: 'double' }]));
+        expect(document.activeElement).toBe(panel());
+    });
+
+    test('facing a double: take, pass or resign', async () => {
+        expects = 'take';
+        await inTheatre();
+        expect(shown()).toEqual(['cube-take', 'cube-pass', 'cube-resign']);
+        await fireEvent.click(/** @type {HTMLElement} */ (bar().querySelector('[data-testid="cube-pass"]')));
+        await vi.waitFor(() => expect(gestures()).toEqual([{ Kind: 'pass' }]));
+    });
+
+    test('the resignation button asks for the level over the theatre', async () => {
+        await inTheatre();
+        await fireEvent.click(/** @type {HTMLElement} */ (bar().querySelector('[data-testid="cube-resign"]')));
+        await settle();
+        expect(modal()).not.toBeNull();
+        expect(shown()).toEqual([]);
     });
 });

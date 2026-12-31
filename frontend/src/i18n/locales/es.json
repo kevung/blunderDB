@@ -1512,7 +1512,9 @@
             "cubeUntimed": "Duración del cubo desconocida: v sobre la jugada anterior para medirla.",
             "noRollToTime": "Esta acción no tiene tirada que marcar.",
             "rollTimed": "Tirada marcada en {time}.",
-            "actionTimed": "Acción marcada en {time}."
+            "actionTimed": "Acción marcada en {time}.",
+            "noRepere": "Esta decisión no tiene marca.",
+            "repereMoved": "Marca movida a {time}."
         },
         "candidatesLabel": "Jugadas candidatas",
         "finish": "Terminar",
@@ -1616,6 +1618,12 @@
                 "videoFailed": "Lectura del vídeo interrumpida.",
                 "resume": "Reanudar"
             }
+        },
+        "repere": {
+            "label": "Marca de la decisión",
+            "earlier": "Marca 0,25 s antes (,)",
+            "later": "Marca 0,25 s después (.)",
+            "stamp": "Marca en el instante del vídeo (v)"
         }
     },
     "transcript": {
