@@ -1,13 +1,80 @@
 <script>
-    // Où en est l'assistant sur la vidéo : les deux passes en pourcentage, le calcul, ou ce qui l'arrête
-    // et ce que l'utilisateur peut y faire. Rien tant qu'il n'a rien en route.
+    // Où en est l'assistant sur la vidéo, en une ligne : étape, avancement global, temps restant et ce
+    // qu'il a écrit ; ou ce qui l'arrête et ce que l'utilisateur peut y faire. Cliquer la ligne ouvre la
+    // frise des étapes. Pause, Reprendre et Arrêter la suivent. Rien tant qu'il n'a rien en route.
     import { t } from '../i18n';
+    import { STEPS, formatRemaining, formatMinutes } from '../services/assistAvancement.js';
+    import { ASSIST_MARK } from '../services/transcriptionAssist.js';
 
-    /** @type {{ progress: import('../stores/transcriptionStore.js').AssistProgress | null, oncalibrate: () => void, onresume: () => void }} */
-    let { progress, oncalibrate, onresume } = $props();
+    /**
+     * @type {{
+     *   progress: import('../stores/transcriptionStore.js').AssistProgress | null,
+     *   view: import('../services/assistAvancement.js').AvancementView | null,
+     *   counts?: { proposals: number, doubtful: number },
+     *   compact?: boolean,
+     *   oncalibrate?: () => void,
+     *   onresume?: () => void,
+     *   onpause?: () => void,
+     *   onplay?: () => void,
+     *   onstop?: () => void
+     * }}
+     */
+    let { progress, view, counts = undefined, compact = false, oncalibrate = () => {}, onresume = () => {}, onpause = undefined, onplay = undefined, onstop = undefined } = $props();
 
-    let pct = $derived(progress?.total ? Math.min(100, Math.floor(((progress.done ?? 0) * 100) / progress.total)) : 0);
+    let open = $state(false);
+    let remaining = $derived(
+        progress?.stage === 'read' ? $t('transcription.assist.progress.awaiting') : view?.remainingMs != null ? formatRemaining(view.remainingMs) : $t('transcription.assist.progress.estimating')
+    );
 </script>
+
+{#snippet commands()}
+    {#if view && !view.done && !progress?.problem}
+        {#if view.paused}
+            {#if onplay}<button
+                    type="button"
+                    class="assist-cmd"
+                    onclick={onplay}
+                    title={$t('transcription.assist.progress.play')}
+                    aria-label={$t('transcription.assist.progress.play')}
+                    data-testid="assist-play"
+                >
+                    ▶
+                </button>{/if}
+        {:else if onpause}
+            <button
+                type="button"
+                class="assist-cmd"
+                onclick={onpause}
+                title={$t('transcription.assist.progress.pause')}
+                aria-label={$t('transcription.assist.progress.pause')}
+                data-testid="assist-pause"
+            >
+                ⏸
+            </button>
+        {/if}
+        {#if onstop}<button
+                type="button"
+                class="assist-cmd"
+                onclick={onstop}
+                title={$t('transcription.assist.progress.stop')}
+                aria-label={$t('transcription.assist.progress.stop')}
+                data-testid="assist-stop"
+            >
+                ⏹
+            </button>{/if}
+    {/if}
+{/snippet}
+
+{#snippet written()}
+    {#if counts && counts.proposals > 0}
+        <span class="assist-counts" title={$t('transcription.assist.progress.countsTooltip')} data-testid="assist-counts">
+            {ASSIST_MARK.sure}
+            {counts.proposals}
+            {ASSIST_MARK.check}
+            {counts.doubtful}
+        </span>
+    {/if}
+{/snippet}
 
 {#if progress?.problem === 'color'}
     <button type="button" class="assist-progress" onclick={oncalibrate} data-testid="assist-progress" data-state="color">{$t('transcription.assist.move.problem.color')}</button>
@@ -19,30 +86,57 @@
     {#if progress.stage !== 'decoding'}
         <button type="button" class="assist-progress" onclick={onresume} data-testid="assist-resume">{$t('transcription.assist.progress.resume')}</button>
     {/if}
-{:else if progress}
-    <span class="assist-progress" role="status" data-testid="assist-progress" data-state={progress.stage}>
-        {#if progress.stage === 'dice'}
-            {$t('transcription.assist.progress.dice', { pct })}
-        {:else if progress.stage === 'rests'}
-            {$t('transcription.assist.progress.rests', { pct })}
-        {:else if progress.stage === 'events'}
-            {$t('transcription.assist.progress.events')}
-        {:else if progress.stage === 'decoding'}
-            {#if progress.phase === 'landing'}
-                {$t('transcription.assist.progress.landing')}
-            {:else if progress.phase === 'unanswered'}
+{:else if progress && view}
+    <span class="assist-bar">
+        <button
+            type="button"
+            class="assist-progress"
+            onclick={() => (open = !open)}
+            aria-expanded={open}
+            title={$t('transcription.assist.progress.stepsTooltip')}
+            data-testid="assist-progress"
+            data-state={progress.stage}
+            data-paused={view.paused ? 'true' : undefined}
+        >
+            {#if view.done}
+                {$t('transcription.assist.progress.done')}
+            {:else if progress.stage === 'decoding' && progress.phase === 'unanswered'}
                 {$t('transcription.assist.progress.unanswered')}
             {:else}
-                {$t('transcription.assist.progress.decoding')}
+                <span class="assist-meter" style="--pct: {view.pct}%" aria-hidden="true"></span>
+                {view.step + 1}/{STEPS.length} · {view.pct} %{#if view.paused}
+                    · {$t('transcription.assist.progress.paused')}{:else}
+                    · {remaining}{/if}
             {/if}
-        {:else}
-            {$t('transcription.assist.progress.prepare')}
+        </button>
+        {#if !compact}{@render written()}{/if}
+        {@render commands()}
+        {#if open}
+            <span class="assist-steps" role="list" data-testid="assist-steps">
+                {#each view.steps as step (step.id)}
+                    <span role="listitem" class="assist-step" data-state={step.state} title={$t('transcription.assist.progress.stepTooltip.' + step.id)}>
+                        {step.state === 'done' ? '✓' : step.state === 'current' ? `${step.pct} %` : '·'}
+                        {$t('transcription.assist.progress.step.' + step.id)}
+                    </span>
+                {/each}
+                {#if view.durationMs > 0}
+                    <span class="assist-step" title={$t('transcription.assist.progress.readTooltip')} data-testid="assist-read">{formatMinutes(view.readMs)} / {formatMinutes(view.durationMs)}</span>
+                {/if}
+            </span>
         {/if}
     </span>
 {/if}
 
 <style>
-    .assist-progress {
+    .assist-bar {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+    }
+
+    .assist-progress,
+    .assist-cmd {
         align-self: center;
         max-width: 18em;
         overflow: hidden;
@@ -56,8 +150,52 @@
         color: var(--color-text-muted);
     }
 
-    button.assist-progress {
+    button.assist-progress,
+    .assist-cmd {
         cursor: pointer;
+    }
+
+    button.assist-progress[data-state='color'],
+    button[data-testid='assist-resume'] {
         text-decoration: underline;
+    }
+
+    .assist-meter {
+        display: inline-block;
+        width: 3em;
+        height: 0.4em;
+        margin-right: var(--space-1);
+        vertical-align: middle;
+        border-radius: 2px;
+        background: linear-gradient(to right, var(--color-primary) var(--pct), var(--color-border, #ccc) var(--pct));
+    }
+
+    .assist-counts {
+        font-size: var(--font-size-small);
+        color: var(--color-text-muted);
+        white-space: nowrap;
+    }
+
+    .assist-steps {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 20;
+        display: flex;
+        gap: var(--space-2);
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--color-border, #ccc);
+        border-radius: 4px;
+        background: var(--color-surface, #fff);
+        font-size: var(--font-size-small);
+        white-space: nowrap;
+    }
+
+    .assist-step[data-state='todo'] {
+        color: var(--color-text-muted);
+    }
+
+    .assist-step[data-state='current'] {
+        font-weight: 600;
     }
 </style>

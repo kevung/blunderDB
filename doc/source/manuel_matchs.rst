@@ -1136,13 +1136,22 @@ bon s'ils tombent sur les flèches, contre la bande. Le bouton ◌ les remontre.
 nommées et retenues pour ce brouillon.
 
 **Allumer l'assistant.** Le bouton *Assistant* de la barre du panneau l'allume ou l'éteint à tout
-moment ; éteint, il ne propose rien. Allumé sur une vidéo calibrée, il lit la vidéo une fois en
-entier, sans gêner la saisie : le pourcentage des dés puis des plateaux s'affiche à côté du bouton,
-puis *Calcul…* et *Propositions…*. Les dés sont lus d'abord, et les propositions n'arrivent qu'à la
-fin, après un temps proche de la durée de la vidéo. Elles couvrent la suite du match après la dernière
-action de l'utilisateur. Ce qui a été lu reste sur le poste : rallumer l'assistant ne relit pas la
-vidéo. L'éteindre, changer de brouillon ou décocher la case arrête la lecture ; les actions saisies
-et les propositions déjà posées restent dans le brouillon.
+moment ; éteint, il ne propose rien. Il s'allume de lui-même à la fin d'une calibration. Allumé sur une
+vidéo calibrée, il lit la vidéo une fois en entier, sans gêner la saisie, en quatre étapes :
+*Préparation*, *Dés*, *Plateau*, *Coups*. À côté du bouton, une ligne donne l'étape (*2/4*),
+l'avancement de l'ensemble, pondéré par la durée de chaque étape, et le temps restant, tiré du débit
+mesuré sur cette vidéo (*estimation…* tant qu'il n'est pas sûr) ; suivent le nombre de décisions
+écrites (○) et à vérifier (◇). Cliquer la ligne déplie la frise des étapes, avec la durée de vidéo
+lue. Le mode théâtre en montre la forme courte. La lecture continue sur un autre onglet : un témoin dans
+la barre d'état en donne l'avancement, et le cliquer ramène au brouillon. Les propositions n'arrivent qu'après la lecture des dés
+et des plateaux ; elles couvrent la suite du match après la dernière action de l'utilisateur.
+
+⏸ met la lecture en pause et ▶ la reprend où elle s'était arrêtée ; le temps restant s'arrête
+pendant la pause. ⏹ éteint l'assistant. Ce qui a été lu reste sur le poste : rallumer l'assistant ne
+relit pas la vidéo. L'éteindre, changer de brouillon ou décocher la case arrête la lecture ; les
+actions saisies et les propositions déjà posées restent dans le brouillon. La vidéo décodée jusqu'au
+bout, la ligne affiche *Terminé* et l'assistant s'éteint ; corriger ensuite un jet ou un coup le
+rallume pour décoder la suite.
 
 Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne dure, *Lecture de la vidéo
 interrompue* s'affiche à côté du bouton ; *Reprendre* continue là où la lecture s'est arrêtée.

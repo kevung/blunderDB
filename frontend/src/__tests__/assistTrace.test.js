@@ -79,7 +79,7 @@ describe('computeTrace', () => {
         expect(deps.restPass.mock.calls[0][0].calibrationMs).toBe(1000);
         expect(trace.rests).toHaveLength(1);
         expect(trace.view).toEqual({ homeRight: expect.any(Boolean), player1Light: true });
-        expect(progress[0]).toEqual({ stage: 'dice', done: 5, total: 10 });
+        expect(progress[0]).toEqual({ stage: 'dice', part: 'read', done: 5, total: 10, durationMs: 10_000 });
         expect(log.filter((l) => l.startsWith('close'))).toEqual(['close dice', 'close rests']);
     });
 

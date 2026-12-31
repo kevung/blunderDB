@@ -13,7 +13,8 @@
     import { transcriptionResumeStore, refreshTranscriptionResume, resumeTranscriptionAnalysis, dismissTranscriptionResume } from '../services/transcriptionSave.js';
     import { documentResumeStore, refreshDocumentResume, resumeDocument, forgetDocument } from '../services/documentResume.js';
     import { documentImportStore } from '../stores/documentImportStore.js';
-    import { transcriptionPromptStore, transcriptionNoticeStore } from '../stores/transcriptionStore.js';
+    import { transcriptionPromptStore, transcriptionNoticeStore, transcriptionAssistProgressStore } from '../stores/transcriptionStore.js';
+    import { assistAvancementStore, formatRemaining } from '../services/assistAvancement.js';
     import { showFileImportModalStore, fileImportModeStore } from '../stores/importModalStore.js';
     import { activeGroupId, noteGroupJob, libraryWritten, libraryRereadStore } from '../stores/groupActivityStore.js';
     import { positionsStore, matchContextStore, positionStore as boardPositionStore } from '../stores/positionStore';
@@ -422,6 +423,15 @@
     {:else if $transcriptionPromptStore}
         <span class="transcription-prompt" data-testid="transcription-prompt">{$t($transcriptionPromptStore.key, $transcriptionPromptStore.params)}</span>
     {/if}
+    <!-- L'assistant lit la vidéo hors de l'onglet Transcription : le témoin y ramène. -->
+    {#if $activeTabStore !== 'transcription' && $transcriptionAssistProgressStore && !$transcriptionAssistProgressStore.problem && $assistAvancementStore && !$assistAvancementStore.done}
+        <button type="button" class="transcription-assist-chip" onclick={() => activeTabStore.set('transcription')} title={$t('transcription.assist.progress.backTooltip')} data-testid="status-assist">
+            {$t('transcription.assist.toggle')} · {$assistAvancementStore.pct} %{#if $assistAvancementStore.paused}
+                · {$t('transcription.assist.progress.paused')}{:else if $transcriptionAssistProgressStore.stage === 'read'}
+                · {$t('transcription.assist.progress.awaiting')}{:else if $assistAvancementStore.remainingMs != null}
+                · {formatRemaining($assistAvancementStore.remainingMs)}{/if}
+        </button>
+    {/if}
     <!-- Lot d'analyse interrompu (ADR-0045 §8), recompté à l'ouverture ; écarter n'écrit rien. -->
     {#if $transcriptionResumeStore}
         <span class="transcription-resume-chip">
@@ -548,6 +558,16 @@
 
     /* Une réponse, pas une alerte : elle dit qu'un geste n'avait rien à faire,
        ce qui est une information ordinaire. */
+    .transcription-assist-chip {
+        border: none;
+        background: none;
+        padding: 0 var(--space-1);
+        font: inherit;
+        color: var(--color-primary);
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
     .transcription-notice {
         color: var(--color-text-muted);
         font-style: italic;

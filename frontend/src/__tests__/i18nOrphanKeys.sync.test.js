@@ -36,6 +36,8 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Prefixes of keys built at runtime by string concatenation, so no literal scan can ever see
 // the full leaf key used. Every subkey under one of these is assumed live.
 const DYNAMIC_PREFIXES = [
+    'transcription.assist.progress.step.',
+    'transcription.assist.progress.stepTooltip.',
     // TranscriptView and the mode badge: one label per state of a Proposition
     'transcription.assist.state.',
     'transcription.assist.move.problem.',

@@ -109,6 +109,8 @@
         transcriptionPriorStore,
         transcriptionDecodingStore,
         transcriptionAssistProgressStore,
+        transcriptionAssistPauseStore,
+        transcriptionAssistRestStore,
         transcriptionSuiteStore
     } from '../stores/transcriptionStore.js';
     import {
@@ -126,8 +128,7 @@
     import { anchorSlot, decodeDraft, NO_REPERE } from '../services/assistDecoding.js';
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
     import { afterUserActions, bareAction, isWhollyProposed } from '../services/transcriptionAssist.js';
-    import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
-    import { isVideoFailure } from '../vision/frameCapture.js';
+    import { assistReadingStore, startReading, stopReading as stopVideoReading } from '../services/assistReading.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
     import { quizPlayStore, armBoardMove } from '../stores/quizPlayStore.js';
@@ -156,6 +157,7 @@
     import { createVisionSession } from '../services/visionSession.js';
     import AssistStatus from './AssistStatus.svelte';
     import AssistProgress from './AssistProgress.svelte';
+    import { assistAvancementStore } from '../services/assistAvancement.js';
     import { createMoveAssistant } from '../services/moveAssistant.js';
     import { READ_STATE, pickToShow, rollToRead } from '../services/assistPick.js';
     import { jumpTarget, snapRollTime, timelineMarkers, recentOverlay, viewLost as visionViewLost } from '../services/visionTimeline.js';
@@ -924,10 +926,17 @@
         visionSession = null;
         resetVisionEvents();
     }
+    /** The draft and video whose calibration was last learnt: the first one learnt is the one loaded. */
+    let calibrationSeen = '';
     /** @param {any} next */
     function onCalibration(next) {
         if (!$assistAvailableStore) return;
+        const where = JSON.stringify([draftId, videoSource]);
+        // A calibration that replaces another on the same video is the user's: the assistant starts on it.
+        const fresh = calibrationSeen === where && !!next?.corners && !!next?.player1 && JSON.stringify([next.corners, next.player1]) !== JSON.stringify([calibration?.corners, calibration?.player1]);
+        calibrationSeen = where;
         calibration = next;
+        if (fresh) launchAssist();
         calibrationName = next?.name ?? '';
         if (!import.meta.env.DEV) return;
         if (!next && !visionSession) return;
@@ -965,7 +974,10 @@
     // null when the line is the engine's or the user's. What is written follows the entry alone.
     let pick = $state(/** @type {number | null} */ (null));
     // The setting makes the assistant available, the button on the bar turns it on.
-    const assistOn = $derived($assistAvailableStore && $transcriptionAssistStore);
+    // At rest on a draft decoded to its end, the assistant is off there only.
+    const assistResting = $derived(draftId != null && $transcriptionAssistRestStore === draftId);
+    const assistSwitched = $derived($transcriptionAssistStore && !assistResting);
+    const assistOn = $derived($assistAvailableStore && assistSwitched);
     const assisting = $derived(assistOn && !!videoSource);
     const assistCalibrated = $derived(!!calibration?.corners && !!calibration?.player1);
 
@@ -1071,12 +1083,13 @@
     $effect(() => {
         void videoTries;
         const key = readingKey;
-        if (!assistOn) {
+        const id = draftId;
+        if (!assistOn || assistPaused || id == null) {
             wasOff = true;
+            untrack(() => haltReading(id));
             return;
         }
-        if (key === null || draftId == null) return;
-        const id = draftId;
+        if (key === null) return;
         const again = wasOff;
         wasOff = false;
         const held = untrack(() => get(transcriptionDecodingStore));
@@ -1087,40 +1100,65 @@
         }
         if (held?.id === id && held.decoded === undefined) owe({ ...held, stopped: undefined });
         if (held) untrack(() => transcriptionDecodingStore.set(null));
-        const control = new AbortController();
-        const cal = calibration;
-        let tries = 0;
-        transcriptionAssistProgressStore.set({ stage: 'prepare' });
-        const begin = () => {
-            if (control.signal.aborted) return;
-            const src = videoPane?.videoElement?.()?.currentSrc;
-            if (!src) {
-                if (++tries < 20) setTimeout(begin, 250);
-                else transcriptionAssistProgressStore.set({ stage: 'prepare', problem: 'video' });
-                return;
-            }
-            computeTrace({ src, key: `${id}|${videoSource}`, calibration: cal, signal: control.signal, onprogress: (p) => transcriptionAssistProgressStore.set(p) }).then(
-                ({ trace, timings }) => {
-                    if (control.signal.aborted) return;
-                    logger.log('assistant passes (ms):', JSON.stringify(timings));
-                    const { actions } = decodedDraft();
-                    const at = afterUserActions(actions);
-                    const owed = owedTo(id);
-                    ask(requestFrom({ id, key, trace, at }, owed ? Math.min(at, anchorSlot(owed, actions)) : at, actions));
-                },
-                (err) => {
-                    if (control.signal.aborted) return;
-                    logger.error('reading the video for the assistant failed:', err);
-                    transcriptionAssistProgressStore.set({ stage: 'prepare', problem: err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? 'video' : 'failed' });
-                }
-            );
-        };
-        begin();
-        return () => {
-            control.abort();
-            transcriptionAssistProgressStore.set(null);
-        };
+        // The reading belongs to the application: leaving the tab does not stop it.
+        untrack(() => startReading({ id, key, passKey: `${id}|${videoSource}`, calibration, src: () => videoPane?.videoElement?.()?.currentSrc }));
     });
+
+    // The video read, its trace is decoded from the user's last action, or from what was owed before it.
+    $effect(() => {
+        const read = $assistReadingStore;
+        if (!read?.trace || read.key !== readingKey || read.id !== draftId || !assistOn || assistPaused) return;
+        untrack(() => {
+            const held = get(transcriptionDecodingStore);
+            if (held?.id === read.id && held.key === read.key) return;
+            const { actions } = decodedDraft();
+            const at = afterUserActions(actions);
+            const owed = owedTo(read.id);
+            ask(requestFrom({ id: read.id, key: read.key, trace: read.trace, at }, owed ? Math.min(at, anchorSlot(owed, actions)) : at, actions));
+        });
+    });
+
+    /** Stops the reading; in pause, or at its end, the bar keeps saying where the assistant stands. @param {number | null} id */
+    function haltReading(id) {
+        stopVideoReading();
+        transcriptionAssistProgressStore.update((p) => (p && p.id === id && (p.stage === 'done' || get(transcriptionAssistPauseStore) === id) ? p : null));
+    }
+
+    /** Where the assistant stands on this draft: another draft's work is not this one's. */
+    let assistProgress = $derived($transcriptionAssistProgressStore && ($transcriptionAssistProgressStore.id ?? draftId) === draftId ? $transcriptionAssistProgressStore : null);
+
+    /** The draft's work is suspended: what is read is kept, and the passes go on from it. */
+    const assistPaused = $derived(draftId != null && $transcriptionAssistPauseStore === draftId);
+
+    function launchAssist() {
+        transcriptionAssistPauseStore.set(null);
+        transcriptionAssistRestStore.set(null);
+        setAssistOn(true);
+    }
+
+    function pauseAssist() {
+        if (draftId != null) transcriptionAssistPauseStore.set(draftId);
+    }
+
+    /** Stopped, the assistant keeps what it wrote; turned on again it goes on from there. */
+    function stopAssist() {
+        transcriptionAssistPauseStore.set(null);
+        transcriptionAssistProgressStore.set(null);
+        transcriptionAssistRestStore.set(null);
+        setAssistOn(false);
+    }
+
+    /**
+     * The video decoded to its end: the assistant is done and turns itself off on this draft only. A
+     * correction afterwards wakes it for the rest.
+     *
+     * @param {number} id @param {string | undefined} key
+     */
+    function finishAssist(id, key) {
+        transcriptionAssistProgressStore.set({ stage: 'done', id, key });
+        transcriptionAssistPauseStore.set(null);
+        transcriptionAssistRestStore.set(id);
+    }
 
     /** What a correction or an unfinished decoding leaves to decode once the video is read. @param {import('../services/assistDecoding.js').DecodingRequest} owed */
     function owe(owed) {
@@ -1167,6 +1205,11 @@
             const next = follow({ request, stale, lots }, change, actions);
             transcriptionSuiteStore.set({ stale: next.stale, lots: next.lots, owed: null });
             if (next.request !== request) transcriptionDecodingStore.set(next.request);
+            // Done, the assistant rests: a correction wakes it for the rest of the video, unless paused.
+            if (next.request !== request && !next.request.stopped && !assistOn && !assistPaused && assistProgress?.stage === 'done') {
+                wasOff = false;
+                transcriptionAssistRestStore.set(null);
+            }
         } else if (change.kind === 'edit' && actions.slice(change.at).some(isWhollyProposed)) {
             // The video is not read yet: the Propositions there from before are to be decoded again.
             const owed = owedTo(id);
@@ -1185,19 +1228,23 @@
     $effect(() => {
         const request = $transcriptionDecodingStore;
         const noPrior = !$transcriptionPriorStore;
-        if (!assistOn || !request || request.stopped || request.id !== draftId || request.decoded === noPrior) return;
+        if (!assistOn || assistPaused || !request || request.stopped || request.id !== draftId || request.decoded === noPrior) return;
+        const key = request.key;
         return decodeDraft(request, {
             noPrior,
             draft: () => pending.then(decodedDraft),
             record: recordBatch,
             onphase: (phase) => {
                 if (phase !== 'done') transcriptionSuiteStore.update((suite) => (phase === 'landing' ? { ...suite, stale: false } : { ...suite, stale: true, lots: 0 }));
-                transcriptionAssistProgressStore.update((p) => (phase !== 'done' ? { stage: 'decoding', phase } : p?.stage === 'decoding' && !p.problem ? null : p));
+                if (phase !== 'done') transcriptionAssistProgressStore.update((p) => ({ stage: 'decoding', phase, id: request.id, key, atMs: p?.stage === 'decoding' ? p.atMs : undefined }));
+                else if (request.decoded !== undefined && !request.failed) finishAssist(request.id, key);
+                else transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' && !p.problem && untrack(() => get(transcriptionAssistPauseStore)) !== request.id ? null : p));
             },
+            onreach: (atMs) => transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' ? { ...p, atMs } : p)),
             onerror: (reason) => {
                 // A roll nobody put a Repère on: the decoder cannot tell which one it is, and says it to the user.
                 const noMark = String(/** @type {any} */ (reason)?.message ?? reason).includes(NO_REPERE);
-                transcriptionAssistProgressStore.set({ stage: 'decoding', problem: noMark ? 'noRepere' : 'failed' });
+                transcriptionAssistProgressStore.set({ stage: 'decoding', problem: noMark ? 'noRepere' : 'failed', id: request.id, key });
                 if (!noMark) noticeTranscription('transcription.assist.decodingFailed');
             }
         });
@@ -3226,15 +3273,15 @@
                     <div class="bar-group">
                         <button
                             class="new-btn"
-                            class:active={$transcriptionAssistStore}
-                            aria-pressed={$transcriptionAssistStore}
-                            onclick={() => setAssistOn(!$transcriptionAssistStore)}
+                            class:active={assistSwitched}
+                            aria-pressed={assistSwitched}
+                            onclick={() => (assistSwitched ? setAssistOn(false) : launchAssist())}
                             title={$t('transcription.assist.toggleTooltip')}
                             data-testid="transcription-assist-toggle"
                         >
                             {$t('transcription.assist.toggle')}
                         </button>
-                        {#if $transcriptionAssistStore}
+                        {#if assistSwitched}
                             <AssistStatus
                                 video={!!videoSource && !/^https?:/i.test(videoSource)}
                                 calibrated={assistCalibrated}
@@ -3244,7 +3291,18 @@
                                 oncalibrate={() => videoPane?.startCalibration?.()}
                                 onpick={(row) => chooseCandidate(visible.indexOf(ranked[row]))}
                             />
-                            <AssistProgress progress={$transcriptionAssistProgressStore} oncalibrate={() => videoPane?.startCalibration?.()} onresume={() => videoTries++} />
+                        {/if}
+                        {#if assistSwitched || assistProgress?.stage === 'done'}
+                            <AssistProgress
+                                progress={assistProgress}
+                                view={assistProgress ? $assistAvancementStore : null}
+                                counts={assistCount}
+                                oncalibrate={() => videoPane?.startCalibration?.()}
+                                onresume={() => videoTries++}
+                                onpause={pauseAssist}
+                                onplay={() => transcriptionAssistPauseStore.set(null)}
+                                onstop={stopAssist}
+                            />
                         {/if}
                     </div>
                 {/if}
