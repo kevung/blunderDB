@@ -1,0 +1,64 @@
+cf5L-0-simd-d1-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.062s
+cf5L-0-simd-d0-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.067s
+cf5L-0-simdnofma-d1-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.077s
+cf5L-0-simdnofma-d0-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.085s
+k_cf5L-0-simd-d0-t1.jsonl: n=300 temps 0.057s / 0.053s = +7.7% ; choix différents 0 ; |Δ| max 7.15e-07 ; identiques au bit 112/300
+k_cf5L-0-simd-d1-t1.jsonl: n=300 temps 0.053s / 0.053s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_cf5L-0-simdnofma-d0-t1.jsonl: n=300 temps 0.075s / 0.053s = +40.2% ; choix différents 0 ; |Δ| max 1.43e-06 ; identiques au bit 22/300
+k_cf5L-0-simdnofma-d1-t1.jsonl: n=300 temps 0.067s / 0.053s = +25.0% ; choix différents 0 ; |Δ| max 1.43e-06 ; identiques au bit 27/300
+cf5L-0-simd-d1-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.045s
+cf5L-0-simd-d0-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.051s
+cf5L-0-simdnofma-d1-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.049s
+cf5L-0-simdnofma-d0-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.051s
+k_cf5L-0-simd-d0-t8.jsonl: n=300 temps 0.229s / 0.208s = +10.3% ; choix différents 0 ; |Δ| max 7.15e-07 ; identiques au bit 112/300
+k_cf5L-0-simd-d1-t8.jsonl: n=300 temps 0.208s / 0.208s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_cf5L-0-simdnofma-d0-t8.jsonl: n=300 temps 0.236s / 0.208s = +13.7% ; choix différents 0 ; |Δ| max 1.43e-06 ; identiques au bit 22/300
+k_cf5L-0-simdnofma-d1-t8.jsonl: n=300 temps 0.232s / 0.208s = +11.6% ; choix différents 0 ; |Δ| max 1.43e-06 ; identiques au bit 27/300
+cf5L-1-simd-d1-t1 plies=1 thresh=0.08 threads=1: 300 items in 11.205s
+cf5L-1-simd-d0-t1 plies=1 thresh=0.08 threads=1: 300 items in 10.894s
+cf5L-1-simdnofma-d1-t1 plies=1 thresh=0.08 threads=1: 300 items in 13.093s
+cf5L-1-simdnofma-d0-t1 plies=1 thresh=0.08 threads=1: 300 items in 13.068s
+k_cf5L-1-simd-d0-t1.jsonl: n=300 temps 10.883s / 11.191s = -2.8% ; choix différents 0 ; |Δ| max 7.15e-07 ; identiques au bit 214/300
+k_cf5L-1-simd-d1-t1.jsonl: n=300 temps 11.191s / 11.191s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_cf5L-1-simdnofma-d0-t1.jsonl: n=300 temps 13.057s / 11.191s = +16.7% ; choix différents 0 ; |Δ| max 8.35e-07 ; identiques au bit 80/300
+k_cf5L-1-simdnofma-d1-t1.jsonl: n=300 temps 13.080s / 11.191s = +16.9% ; choix différents 0 ; |Δ| max 7.2e-07 ; identiques au bit 83/300
+cf5L-1-simd-d1-t8 plies=1 thresh=0.08 threads=8: 300 items in 5.244s
+cf5L-1-simd-d0-t8 plies=1 thresh=0.08 threads=8: 300 items in 5.139s
+cf5L-1-simdnofma-d1-t8 plies=1 thresh=0.08 threads=8: 300 items in 6.148s
+cf5L-1-simdnofma-d0-t8 plies=1 thresh=0.08 threads=8: 300 items in 5.903s
+k_cf5L-1-simd-d0-t8.jsonl: n=300 temps 35.125s / 35.981s = -2.4% ; choix différents 0 ; |Δ| max 7.15e-07 ; identiques au bit 214/300
+k_cf5L-1-simd-d1-t8.jsonl: n=300 temps 35.981s / 35.981s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_cf5L-1-simdnofma-d0-t8.jsonl: n=300 temps 39.978s / 35.981s = +11.1% ; choix différents 0 ; |Δ| max 8.35e-07 ; identiques au bit 80/300
+k_cf5L-1-simdnofma-d1-t8.jsonl: n=300 temps 41.808s / 35.981s = +16.2% ; choix différents 0 ; |Δ| max 7.2e-07 ; identiques au bit 83/300
+p5L-0-simd-d1-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.059s
+p5L-0-simd-d0-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.062s
+p5L-0-simdnofma-d1-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.079s
+p5L-0-simdnofma-d0-t1 plies=0 thresh=0.08 threads=1: 300 items in 0.070s
+k_p5L-0-simd-d0-t1.jsonl: n=300 temps 0.052s / 0.048s = +9.7% ; choix différents 0 ; |Δ| max 1.2e-06 ; identiques au bit 134/300
+k_p5L-0-simd-d1-t1.jsonl: n=300 temps 0.048s / 0.048s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_p5L-0-simdnofma-d0-t1.jsonl: n=300 temps 0.061s / 0.048s = +27.3% ; choix différents 0 ; |Δ| max 1.67e-06 ; identiques au bit 65/300
+k_p5L-0-simdnofma-d1-t1.jsonl: n=300 temps 0.067s / 0.048s = +40.7% ; choix différents 0 ; |Δ| max 1.2e-06 ; identiques au bit 70/300
+p5L-0-simd-d1-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.046s
+p5L-0-simd-d0-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.046s
+p5L-0-simdnofma-d1-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.049s
+p5L-0-simdnofma-d0-t8 plies=0 thresh=0.08 threads=8: 300 items in 0.047s
+k_p5L-0-simd-d0-t8.jsonl: n=300 temps 0.198s / 0.190s = +4.2% ; choix différents 0 ; |Δ| max 1.2e-06 ; identiques au bit 134/300
+k_p5L-0-simd-d1-t8.jsonl: n=300 temps 0.190s / 0.190s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_p5L-0-simdnofma-d0-t8.jsonl: n=300 temps 0.223s / 0.190s = +17.7% ; choix différents 0 ; |Δ| max 1.67e-06 ; identiques au bit 65/300
+k_p5L-0-simdnofma-d1-t8.jsonl: n=300 temps 0.213s / 0.190s = +12.1% ; choix différents 0 ; |Δ| max 1.2e-06 ; identiques au bit 70/300
+p5L-1-simd-d1-t1 plies=1 thresh=0.08 threads=1: 300 items in 5.076s
+p5L-1-simd-d0-t1 plies=1 thresh=0.08 threads=1: 300 items in 5.129s
+p5L-1-simdnofma-d1-t1 plies=1 thresh=0.08 threads=1: 300 items in 6.154s
+p5L-1-simdnofma-d0-t1 plies=1 thresh=0.08 threads=1: 300 items in 6.302s
+k_p5L-1-simd-d0-t1.jsonl: n=300 temps 5.117s / 5.064s = +1.0% ; choix différents 0 ; |Δ| max 5.96e-07 ; identiques au bit 287/300
+k_p5L-1-simd-d1-t1.jsonl: n=300 temps 5.064s / 5.064s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_p5L-1-simdnofma-d0-t1.jsonl: n=300 temps 6.289s / 5.064s = +24.2% ; choix différents 0 ; |Δ| max 1.31e-06 ; identiques au bit 79/300
+k_p5L-1-simdnofma-d1-t1.jsonl: n=300 temps 6.143s / 5.064s = +21.3% ; choix différents 0 ; |Δ| max 7.2e-07 ; identiques au bit 79/300
+p5L-1-simd-d1-t8 plies=1 thresh=0.08 threads=8: 300 items in 2.888s
+p5L-1-simd-d0-t8 plies=1 thresh=0.08 threads=8: 300 items in 3.124s
+p5L-1-simdnofma-d1-t8 plies=1 thresh=0.08 threads=8: 300 items in 3.396s
+p5L-1-simdnofma-d0-t8 plies=1 thresh=0.08 threads=8: 300 items in 3.305s
+k_p5L-1-simd-d0-t8.jsonl: n=300 temps 21.289s / 19.304s = +10.3% ; choix différents 0 ; |Δ| max 5.96e-07 ; identiques au bit 287/300
+k_p5L-1-simd-d1-t8.jsonl: n=300 temps 19.304s / 19.304s = +0.0% ; choix différents 0 ; |Δ| max 0 ; identiques au bit 300/300
+k_p5L-1-simdnofma-d0-t8.jsonl: n=300 temps 22.250s / 19.304s = +15.3% ; choix différents 0 ; |Δ| max 1.31e-06 ; identiques au bit 79/300
+k_p5L-1-simdnofma-d1-t8.jsonl: n=300 temps 22.758s / 19.304s = +17.9% ; choix différents 0 ; |Δ| max 7.2e-07 ; identiques au bit 79/300

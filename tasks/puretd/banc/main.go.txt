@@ -58,6 +58,17 @@ func main() {
 		extract(os.Args[2], os.Args[3], atoi(os.Args[4]), os.Args[5], os.Args[6])
 	case "grebe":
 		runGrebe(os.Args[2], os.Args[3], atoi(os.Args[4]), atoi(os.Args[5]), os.Args[6])
+	case "gnubgids":
+		for _, it := range readItems(os.Args[2]) {
+			if !it.Money {
+				continue
+			}
+			pid, err := domain.EncodeGNUbgPositionID(&it.Pos)
+			if err != nil {
+				continue
+			}
+			fmt.Printf("%d %s %s:%s\n", it.ID, it.Kind, pid, domain.EncodeGNUbgMatchID(&it.Pos))
+		}
 	case "score":
 		score(os.Args[2], os.Args[3], os.Args[4:])
 	}
@@ -312,13 +323,14 @@ func score(itemsPath, judgePath string, enginePaths []string) {
 			}
 			return stats[k]
 		}
+		dump := os.Getenv("PERITEM") != ""
 		for i := range items {
 			it := &items[i]
 			r, ok := rs[it.ID]
 			if !ok {
 				continue
 			}
-			for _, k := range []string{it.Kind + " " + map[bool]string{true: "money", false: "match"}[it.Money], it.Kind + " " + bucket(it)} {
+			for ki, k := range []string{it.Kind + " " + map[bool]string{true: "money", false: "match"}[it.Money], it.Kind + " " + bucket(it)} {
 				a := get(k)
 				a.sec += r.Sec
 				if r.Err != "" {
@@ -354,6 +366,9 @@ func score(itemsPath, judgePath string, enginePaths []string) {
 						for k, p := range j.Plays {
 							if same, ok := engine.SamePlay(&it.Pos, p, true, r.Move, r.Marks); ok && same {
 								l := j.Eqs[0] - j.Eqs[k]
+								if dump && ki == 0 {
+									fmt.Printf("PI %s %s %v %d %.6f\n", filepath.Base(path), it.Kind, it.Money, it.ID, l)
+								}
 								a.gIn++
 								a.gLoss += l
 								a.gMax = math.Max(a.gMax, l)
@@ -375,6 +390,9 @@ func score(itemsPath, judgePath string, enginePaths []string) {
 							got = math.Min(j.DT, j.DP)
 						}
 						a.gIn++
+						if dump && ki == 0 {
+							fmt.Printf("PI %s %s %v %d %.6f\n", filepath.Base(path), it.Kind, it.Money, it.ID, jv-got)
+						}
 						if jd == d && jt == tk {
 							a.gAg++
 						}

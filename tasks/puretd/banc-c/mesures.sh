@@ -53,6 +53,7 @@ noyau)
     done; done
     for f in k_$net-$pl-*-t$th.jsonl; do python3 -I compare.py k_$net-$pl-simd-d1-t$th.jsonl $f; done
   done; done; done 2>&1 | tee k_temps.txt
+  [ "${NOYAU_TEMPS_SEUL:-0}" = 1 ] && exit 0
   # Écarts numériques (tous les candidats) et dépendance au nombre de fils.
   for net in cf5L p5L; do for pl in 0 1; do
     for v in simd simdnofma; do for d in 1 0; do for th in 1 8; do

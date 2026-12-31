@@ -350,6 +350,43 @@ Lecture :
 
 Ces chiffres sont un pilote. La porte XG multi-moteurs (§7.1) les refera avec ses critères.
 
+### 7.5 Juge money indépendant : gnubg 2-ply (`juge-gnubg-2026-12-31.txt`)
+
+gnubg 1.08.003, 2-ply cubeful, Jacoby, sans beaver. Il a jugé **l'échantillon money complet** :
+600 coups et 600 videaux, 2 s par décision en moyenne, aucune erreur. Les choix de chaque
+moteur ont tous été retrouvés dans la liste complète des coups de gnubg. Les chiffres sont des
+pertes moyennes en millièmes, avec un IC bootstrap à 95 % (4 000 tirages, appariés sur les
+mêmes décisions) de la différence avec Grebe Quick, le moteur en service.
+
+| moteur | coups : perte [IC] | Δ contre Grebe Quick | videaux : perte [IC] | Δ contre Grebe Quick |
+|---|---|---|---|---|
+| Grebe Quick 4L | 2,13 [1,52 ; 2,81] | — | 0,68 [0,30 ; 1,16] | — |
+| Grebe Smart 4L | 1,57 [1,03 ; 2,20] | −0,56 [−1,06 ; −0,04] **signif.** | 0,68 | 0 (même videau) |
+| piste A, Quick 5L | 1,65 [1,16 ; 2,20] | −0,48 [−0,96 ; −0,05] **signif.** | 1,17 [0,67 ; 1,75] | +0,49 [+0,20 ; +0,85] **signif. (pire)** |
+| piste A, Smart 5L | 1,37 [0,89 ; 1,91] | −0,76 [−1,29 ; −0,25] **signif.** | 1,17 | +0,49 **signif. (pire)** |
+| amont cubeful 5L 0-ply | 3,69 [2,79 ; 4,65] | +1,56 [+0,71 ; +2,52] **signif. (pire)** | 7,32 [5,19 ; 9,70], 30 ≥ 0,05 | +6,64 **signif. (pire)** |
+| amont cubeful 5L 1-ply | 2,71 [1,80 ; 3,81] | +0,58 [−0,32 ; +1,68] non signif. | 1,38 [0,83 ; 2,00] | +0,71 [+0,28 ; +1,19] **signif. (pire)** |
+| amont cubeful 4L 1-ply | 2,60 | +0,47 non signif. | 1,27 | +0,59 **signif. (pire)** |
+| amont prob5 5L 1-ply | 2,63 | +0,50 non signif. | — | — |
+
+Lecture :
+
+1. **Avec un juge indépendant, PureTD n'est pas plus fort que Grebe en money.**
+   - 0-ply est nettement plus faible, sur les coups (+1,6 mill.) comme au videau (+6,6 mill.,
+     30 erreurs ≥ 0,05 contre 2).
+   - 1-ply fait jeu égal sur les coups (non significatif). Il est moins bon au videau
+     (+0,7 mill., significatif), alors que son videau 1-ply est 3,6× plus rapide que celui de
+     Grebe (2-ply).
+   - **La parité de force en 0-ply n'est pas reproduite sur ces positions.**
+2. **La piste A améliore les coups de façon significative et dégrade le videau money de façon
+   significative.** Le modèle de videau de Grebe (efficacités 0,76 / 0,66 / 0,70) a été réglé
+   avec le réseau 4L. Avec un autre réseau, il faudrait le régler de nouveau. Contre XG en
+   match, la piste A n'a pas dégradé le videau (§7.4).
+3. **Réserve** : gnubg 2-ply est un juge de profondeur égale à celle de Grebe Smart (l'ADR-0014
+   l'écarte comme arbitre pour cette raison). Il départage les moteurs plus faibles que lui
+   (0-ply, 1-ply), mais il départage mal Smart et la piste A Smart.
+
+
 ## 8. Plan en tranches
 
 *À compléter après les mesures.* Esquisse :
