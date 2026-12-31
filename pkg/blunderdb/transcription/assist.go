@@ -144,25 +144,21 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	if ann.Next.GameStart {
 		a.Board, a.Side, a.NewGame = domain.InitializePosition().Board, domain.None, r.At > 0
 	}
+	p.noPrior = r.NoPrior
 	err = decoder.Decode(ctx, a, func(plays []assist.Play) bool {
 		b := AssistBatch{Revision: rev, At: p.at, DurationMS: p.last.DurationMS}
 		more := true
 		for _, play := range plays {
+			if p.until >= 0 && !p.untilUnseen && play.Event == until && play.Kind != assist.PlaySeen {
+				p.guesses = append(p.guesses, play)
+				continue
+			}
 			if p.until >= 0 && (play.Event > until || play.Event == until && p.reaches(play)) {
-				p.leftOutBefore(play)
+				p.stop(&play, until, &b)
 				more = false
 				break
 			}
-			if p.until >= 0 && !r.NoPrior {
-				held, last := p.held, play
-				if p.held = &last; held == nil {
-					continue
-				}
-				play = *held
-			}
-			b.MS = p.events[play.Event].T0
-			p.last.MS = b.MS
-			if more = p.take(play, &b); !more {
+			if more = p.emit(play, &b); !more {
 				break
 			}
 		}
@@ -174,9 +170,13 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	if err != nil || p.gone {
 		return err
 	}
-	if p.held != nil {
+	if len(p.guesses) > 0 || p.held != nil {
 		b := AssistBatch{Revision: rev, At: p.at, MS: p.last.MS, DurationMS: p.last.DurationMS}
-		p.take(*p.held, &b)
+		if len(p.guesses) == 0 || p.stop(nil, until, &b) {
+			if p.held != nil {
+				p.take(*p.held, &b)
+			}
+		}
 		if len(b.Actions) > 0 && !yield(b) {
 			return nil
 		}
@@ -206,6 +206,10 @@ type proposer struct {
 	held *assist.Play
 	// opening says a game starts with the next play.
 	opening bool
+	// guesses are the plays guessed at the event of the user's roll, not proposed until
+	// it is known which of them is his.
+	guesses []assist.Play
+	noPrior bool
 }
 
 // end yields the last batch.
@@ -270,6 +274,65 @@ func (p *proposer) bounds() (from, until int, ok bool) {
 func (p *proposer) reaches(play assist.Play) bool {
 	return play.Kind == assist.PlaySeen ||
 		p.untilUnseen && play.Kind == assist.PlayMissed && play.Side == p.doc.Actions[p.until].Side
+}
+
+// emit proposes play, or holds it while the prior may still tell of it.
+func (p *proposer) emit(play assist.Play, b *AssistBatch) bool {
+	if p.until >= 0 && !p.noPrior {
+		held, last := p.held, play
+		if p.held = &last; held == nil {
+			return true
+		}
+		play = *held
+	}
+	b.MS = p.events[play.Event].T0
+	p.last.MS = b.MS
+	return p.take(play, b)
+}
+
+// stop ends the decoding at the user's roll, placed on the event until; at is the first
+// play that reaches it, nil when the decoding ended first. The guesses held at until
+// come before what it shows: the last of them is the user's roll when it may be, his
+// side and his dice, and the dice until shows are not his: then it shows another roll,
+// his coming just before it. The others are proposed, a roll like his among them. It
+// reports whether what was proposed leaves the match going.
+func (p *proposer) stop(at *assist.Play, until int, b *AssistBatch) bool {
+	guesses := p.guesses
+	p.guesses = nil
+	user := p.doc.Actions[p.until]
+	if n := len(guesses); n > 0 {
+		last := guesses[n-1]
+		showsUser := until < len(p.events) && sameRoll(readDice(p.events[until]), user.Dice)
+		if last.Kind == assist.PlayMissed && last.Side == user.Side && sameRoll(last.Dice, user.Dice) && !showsUser {
+			guesses, at = guesses[:n-1], &last
+		}
+	}
+	for _, g := range guesses {
+		if !p.emit(g, b) {
+			return false
+		}
+	}
+	if at != nil {
+		p.leftOutBefore(*at)
+	}
+	return true
+}
+
+// readDice is the dice an event shows, each its likeliest face, the smaller first.
+func readDice(e assist.Event) [2]int {
+	var d [2]int
+	for die := range d {
+		d[die] = 1 + slices.Index(e.LogP[die][:], slices.Max(e.LogP[die][:]))
+	}
+	if d[0] > d[1] {
+		d[0], d[1] = d[1], d[0]
+	}
+	return d
+}
+
+// sameRoll says whether the dice of a play, the smaller first, are those of an Action.
+func sameRoll(play, action [2]int) bool {
+	return play == action || play == [2]int{action[1], action[0]}
 }
 
 // leftOutBefore marks the play held when the prior left something out before play, the
