@@ -308,3 +308,27 @@ Durées (s) : total 20 901 contre 25 093 ; lecture des dés 16 194 contre 19 636
 3908 contre 4251. La référence a tourné sous des charges de 5 à 60, celle-ci de 10 à 18 : l'écart n'est pas un gain
 mesuré. Il faut relancer la référence au même régime (elle doit aussi redonner ses propres résultats, contrôle de
 déterminisme).
+
+### Étape 2 bis : Winograd SIMD exact, en float64 (024221746)
+
+Le noyau refait les opérations float64 de `winogradConv` (JS) dans le même ordre : une voie f64x2 par sortie, sommée dans
+l'ordre des entrées, transformées en float64, biais et ReLU comme le JS, `-ffp-contract=off`. Ses sorties sont **celles du
+JS au bit près** (nouveau test : trois couches, bords, dilatations 1 à 3, panneaux incomplets ; `toEqual`). La tolérance
+des log-probabilités du test de fidélité des dés revient à 1e-3, et `CHAIN_VERSION` des dés et des repos à leurs valeurs
+de `main` : les lectures en cache restent valables, puisqu'elles sont les mêmes.
+
+Vitesse (Node, convolution 32 → 32 sur 64 × 64, charge 5) : JS 8,9 ms, SIMD float64 2,6 ms (× 3,4), SIMD float32 1,7 ms
+(× 5,5). On garde un peu plus de la moitié du gain du float32, sans rien changer aux décisions.
+
+Contrôle sur l'extrait A (4 min, charge 34, les trois en même temps) : traces de `main`, du SIMD exact et de la lecture
+unique **identiques octet pour octet** (et identiques au passage de `main` de l'après-midi). Repos : 68,7 s (`main`),
+63,7 s (SIMD exact), 33,7 s (lecture unique).
+
+### Étape 3 : triplets au même moment
+
+La machine ne retombe pas au calme (une campagne diceFork tient environ trois cœurs en continu). Plutôt que trois séries
+l'une après l'autre sous des charges différentes, chaque match passe en **triplet** : `main`, SIMD exact et lecture
+unique lancés ensemble (`outils/triplets.sh`, instantanés `front-ref`, `front-simdx`, `front-lux`), un match après
+l'autre. Les trois d'un triplet subissent la même charge ; le premier fini libère des cœurs pour les deux autres, ce qui
+réduit l'écart mesuré (biais prudent). Les traces doivent être identiques à celles de la référence (`outils/cmp.py`) :
+c'est à la fois le contrôle de déterminisme et la porte de qualité, plus stricte que le tableau.
