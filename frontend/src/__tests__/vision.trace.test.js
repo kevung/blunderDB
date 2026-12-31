@@ -77,6 +77,7 @@ describe('rest pass', () => {
         let window = [];
         const comparer = {
             add: async (/** @type {any} */ image) => void window.push(image.ms),
+            addThumbnail: async () => {},
             choose: async () => {
                 seen.push(window.length);
                 const out = { index: window.length - 1 };
