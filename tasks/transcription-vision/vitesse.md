@@ -225,3 +225,64 @@ Pour 70 minutes (coût fixe compté une fois, le reste × 17,5, aux charges mesu
 
 Une vidéo qui relit 77 % de ses images ajoute aujourd'hui 14 à 21 min (calculé), que l'étape 2 supprime. Au
 calme, les deux colonnes baisseraient ; de combien n'est pas mesuré.
+
+## 6. Mesures sur les matchs vérifiés (2026-12-31)
+
+Banc jetable hors dépôt : `~/bkgm/bancs/vitesse-assistant-2026-12-31/` (`outils/` : `chain.html` appelle `computeTrace` de
+l'application tel quel, sur un instantané du frontend de chaque étape ; `un.sh` / `serie.sh` lancent WebKitGTK 4.1 sous Xvfb,
+HOME isolé, sink nul, trois matchs à la fois au plus ; `banc` (Go, `.banc/` exclu de git) donne les événements comme
+`TranscriptionEvents` et chronomètre `NewDecoder` + `Decode` depuis le début ; `convertit.py` fait de la trace un dossier de
+match pour `TestWholeMatches_TraitsOfEveryPlay` ; `juge.py` juge chaque match avec la carte de P6 ajustée sans lui).
+
+### Ce qui manque ou ne passe pas
+
+- **N299** : la vidéo n'est plus sur le disque (`v35-match299/video.webm` pointe sur un fichier effacé).
+- **R2 et R4** (AV1 en WebM) : la chaîne actuelle s'arrête, deux fois de suite et au même instant, sur « the seek timed out »
+  (R2 à 7062 ms, R4 vers 191 s), au calme comme sous charge. C'est un défaut de la chaîne sur ces fichiers, pas du banc ; non
+  corrigé ici. Restent **cinq matchs : R1, R3, N291, N293, N297**.
+- Un premier passage de N293 s'est arrêté sans message (sous une charge de 57) ; relancé au calme, il a abouti.
+
+### Méthode
+
+- La vérité est celle de P6 (`assist-p5/<M>/oracle.json`), appariée aux événements Python ; elle est reportée sur les
+  événements de la webview par recouvrement des intervalles (un coup sur un événement Python va à l'événement webview qui le
+  recouvre le plus ; sans recouvrement, il passe « avant » le suivant : un coup par match au plus).
+- Chaque match est jugé par la carte de P6 ajustée sans lui sur les traces Python (`fit.py`, cartes de l'étape ci-dessous) :
+  la carte embarquée n'a vu aucune trace de la webview. Le réajustement à cinq matchs seulement ne tient pas (séparation
+  complète, aucun sûr) : il n'est pas utilisé.
+- **Contrôle** : `main` (169c16832) sur les traces Python des huit matchs redonne `assist-p6-4/mesure.txt` à l'identique
+  (tous : 1943 coups, 213 faux, 1360 sûrs, 18 sûrs faux, AUC 0,895). Les tableaux de `plan-E-livrees.md` (P6) datent de
+  l'a priori gammonNet ; sous Grebe, la référence est `assist-p6-4`. Rien n'a été recalé.
+- Durées : « premières propositions » = trace complète (dés, événements, repos) + `NewDecoder` + premier lot de `Decode` ;
+  « total » = trace + décodage entier. Le décodage est mesuré par `banc`, hors webview. La machine n'était pas au calme : la
+  charge est notée à chaque match, les durées en dépendent du simple au double.
+
+### Référence : `main`, chaîne de la webview
+
+Qualité (rejeu assisté, chaque match jugé par la carte ajustée sans lui) ; entre parenthèses, les traces Python des mêmes
+matchs :
+
+| Match | Coups | Faux | Incertains | Basculés | Sûrs | Sûrs faux | IC 95 % | AUC |
+|---|---|---|---|---|---|---|---|---|
+| R1 | 215 | 20 (17) | 17 (28) | 16 | 168, 78 % (166) | 0 (0) | 0,0-2,2 | 0,947 (0,957) |
+| R3 | 181 | 16 (15) | 21 (18) | 8 | 137, 76 % (126) | 4 (0) | 0,8-7,3 | 0,843 (0,919) |
+| N291 | 304 | 28 (43) | 25 (34) | 44 | 201, 66 % (186) | 1 (6) | 0,0-2,7 | 0,872 (0,865) |
+| N293 | 293 | 33 (32) | 19 (19) | 21 | 227, 77 % (232) | 5 (4) | 0,7-5,1 | 0,856 (0,866) |
+| N297 | 182 | 13 (15) | 13 (15) | 8 | 132, 73 % (132) | 1 (0) | 0,0-4,1 | 0,958 (0,965) |
+| **Tous** | 1175 | 110 (122) | 95 (114) | | 865, 74 % (842) | 11, 1,3 % (10, 1,2 %) | 0,6-2,3 | 0,879 (0,896) |
+
+La chaîne de la webview fait moins de faux que les traces Python (110 contre 122) et autant de sûrs faux à un près ; R3
+en concentre quatre.
+
+Durées, en secondes (charge au début → à la fin) :
+
+| Match (charge) | vidéo | rayon et fond | lecture des dés | événements | repos | décodage, 1er lot | premières propositions | total | × durée |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 (10 → 5) | 3025 | 102 | 1896 | 0,4 | 629 | 1,6 | 2630 | 2650 | 0,88 |
+| R3 (57 → 10) | 3416 | 278 | 5357 | 0,7 | 754 | 2,4 | 6394 | 6410 | 1,88 |
+| N291 (37 → 10) | 4369 | 299 | 5980 | 1,4 | 1298 | 3,1 | 7587 | 7634 | 1,75 |
+| N293 (5 → 6) | 4033 | 152 | 2268 | 0,5 | 723 | 1,0 | 3147 | 3180 | 0,79 |
+| N297 (28 → 12) | 3065 | 216 | 4136 | 0,3 | 847 | 0,6 | 5202 | 5220 | 1,70 |
+
+Le décodage pèse peu : 0,6 à 3 s jusqu'au premier lot, 18 à 47 s en tout. Les premières propositions attendent la trace
+entière : dés 75 à 80 %, repos 14 à 24 %.
