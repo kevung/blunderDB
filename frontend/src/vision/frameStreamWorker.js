@@ -4,7 +4,7 @@
  * après une recherche à cet instant : la dernière dont l'instant d'affichage ne le dépasse pas.
  *
  * Messages reçus : `open` { src, width, height, phaseMs, durationMs, endMarginMs, stepMs, ahead },
- * `want` { ms }. Envoyés : `ready`, `frame` { ms, us, data }, `none` { ms }, `failed` { reason }.
+ * `want` { ms, again }, `close`. Envoyés : `ready`, `frame` { ms, us, data }, `none` { ms }, `failed` { reason }.
  */
 
 import { readVideoIndex } from './mp4Index.js';
@@ -42,6 +42,7 @@ let keys = new Int32Array(0);
 let shown = new Float64Array(0);
 /** L'instant de l'image clé d'où part le flux en cours. */
 let startUs = -Infinity;
+let startIndex = 0;
 /** Prochaine image à confier au décodeur. */
 let next = 0;
 /** La dernière image rendue par le décodeur. @type {VideoFrame | null} */
@@ -160,6 +161,7 @@ function restart(key) {
     asked = new Set();
     aheadUpTo = -1;
     next = key;
+    startIndex = key;
     startUs = own.us[key];
     // A decoder of its own: frames of the previous one already on their way must not be taken for
     // frames of this run.
@@ -204,6 +206,23 @@ function want(ms, again) {
     pump();
 }
 
+/** Ce qui est lu du fichier et pas encore donné au décodeur. @type {{ run: number, first: number, end: number, from: number, bytes: Uint8Array } | null} */
+let chunk = null;
+
+/** Images données au décodeur et pas encore rendues (ni sautées). */
+function inFlight() {
+    if (!previous) return next - startIndex;
+    // Rank of the last frame shown: without reordering, its place in decoding order too.
+    let lo = 0;
+    let hi = shown.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (shown[mid] <= previous.timestamp) lo = mid;
+        else hi = mid - 1;
+    }
+    return next - (lo + 1);
+}
+
 async function pump() {
     if (pumping) return;
     pumping = true;
@@ -211,7 +230,9 @@ async function pump() {
         const own = /** @type {import('./mp4Index.js').VideoIndex} */ (index);
         while (!failed && pending.length) {
             const dec = /** @type {VideoDecoder} */ (decoder);
-            if (dec.decodeQueueSize > DECODE_QUEUE || converting > CONVERT_QUEUE) {
+            // The decoder takes whatever it is given and drops frames when it falls behind: no more
+            // is given than it has shown it can keep up with.
+            if (dec.decodeQueueSize > DECODE_QUEUE || inFlight() > DECODE_QUEUE || converting > CONVERT_QUEUE) {
                 await new Promise((resolve) => {
                     wake = () => resolve(undefined);
                     setTimeout(wake, 20);
@@ -229,25 +250,26 @@ async function pump() {
                 }
                 continue;
             }
-            let end = next;
-            const from = own.offset[next];
-            let to = from;
-            while (end < own.us.length && own.offset[end] >= from && own.offset[end] + own.size[end] - from <= READ_BYTES && end - next < 256) {
-                to = Math.max(to, own.offset[end] + own.size[end]);
-                end++;
+            if (!chunk || chunk.run !== run || next < chunk.first || next >= chunk.end) {
+                let end = next;
+                const from = own.offset[next];
+                let to = from;
+                while (end < own.us.length && own.offset[end] >= from && own.offset[end] + own.size[end] - from <= READ_BYTES && end - next < 256) {
+                    to = Math.max(to, own.offset[end] + own.size[end]);
+                    end++;
+                }
+                if (end === next) {
+                    end = next + 1;
+                    to = from + own.size[next];
+                }
+                const mine = run;
+                const { bytes } = await readRange(from, to - 1);
+                if (mine !== run || failed) continue;
+                chunk = { run, first: next, end, from, bytes };
             }
-            if (end === next) {
-                end = next + 1;
-                to = from + own.size[next];
-            }
-            const mine = run;
-            const { bytes } = await readRange(from, to - 1);
-            if (mine !== run || failed) continue;
-            for (let i = next; i < end; i++) {
-                const at = own.offset[i] - from;
-                dec.decode(new EncodedVideoChunk({ type: own.key[i] ? 'key' : 'delta', timestamp: own.us[i], data: bytes.subarray(at, at + own.size[i]) }));
-            }
-            next = end;
+            const at = own.offset[next] - chunk.from;
+            dec.decode(new EncodedVideoChunk({ type: own.key[next] ? 'key' : 'delta', timestamp: own.us[next], data: chunk.bytes.subarray(at, at + own.size[next]) }));
+            next++;
         }
     } catch (err) {
         fail(err);
@@ -264,6 +286,14 @@ self.onmessage = async ({ data }) => {
         await opening;
         if (!index || failed) return;
         return want(data.ms, data.again === true);
+    }
+    if (data.type === 'close') {
+        // Nothing more is sent: the page is done with the stream.
+        failed = true;
+        previous?.close();
+        previous = null;
+        if (decoder && decoder.state !== 'closed') decoder.close();
+        return nudge();
     }
     if (data.type !== 'open') return;
     opening = open(data);

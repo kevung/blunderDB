@@ -143,7 +143,9 @@ describe('frame stream worker', () => {
         });
         await import('../vision/frameStreamWorker.js');
     });
-    afterEach(() => {
+    afterEach(async () => {
+        message({ type: 'close' });
+        await new Promise((resolve) => setTimeout(resolve, 50));
         vi.unstubAllGlobals();
         FakeDecoder.drop = 0;
     });
