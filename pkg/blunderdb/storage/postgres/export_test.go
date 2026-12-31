@@ -56,3 +56,7 @@ func BackfillCubeless(ctx context.Context, s *Storage, maxBatches int) (bool, er
 func BackfillUnscoredPlays(ctx context.Context, s *Storage, maxBatches int) (bool, error) {
 	return unscoredPlaysRescore.run(ctx, s.pool, maxBatches)
 }
+
+// GoBackfillsGeneration is the generation of the Go-side passes this binary
+// records once they have run.
+const GoBackfillsGeneration = goBackfillsGeneration
