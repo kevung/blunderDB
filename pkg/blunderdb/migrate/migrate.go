@@ -172,6 +172,7 @@ func (m *mover) run(rep *Report) error {
 		{"positions", func() error { return m.copyPositions(rep) }, func() int { return rep.Positions }},
 		{"tournaments", func() error { return m.copyTournaments(rep) }, func() int { return rep.Tournaments }},
 		{"matches", func() error { return m.copyMatches(rep) }, func() int { return rep.Matches }},
+		{"analysis columns", m.rescoreAnalyses, func() int { return 0 }},
 		{"collections", func() error { return m.copyCollections(rep) }, func() int { return rep.Collections }},
 		{"library settings", m.copyLibrarySettings, func() int { return 0 }},
 		{"lessons", func() error { return m.copyLessons(rep) }, func() int { return rep.Lessons }},
@@ -580,6 +581,18 @@ func (m *mover) copyMatches(rep *Report) error {
 		return err
 	}
 	m.progress(rep)
+	return nil
+}
+
+// rescoreAnalyses recomputes the scalar columns of the copied analyses now
+// that their matches are copied. An analysis that does not name the move
+// played (an internal engine's) is scored by the match's move, which did not
+// exist yet when the positions phase saved it: its best_move_equity_error
+// would otherwise stay 0 where the source scores the play.
+func (m *mover) rescoreAnalyses() error {
+	if _, err := m.dst.Analyses().RepairDenormalisedColumns(m.ctx, m.scope); err != nil {
+		return fmt.Errorf("migrate: rescore analyses against the copied moves: %w", err)
+	}
 	return nil
 }
 

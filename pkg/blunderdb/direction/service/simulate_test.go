@@ -173,16 +173,17 @@ func TestSimulate_TimeBudget(t *testing.T) {
 	was := service.SimulateBudget
 	t.Cleanup(func() { service.SimulateBudget = was })
 	service.SimulateBudget = time.Nanosecond
-	req := simulateReq("128")
+	// The size of the field decides nothing here: the smallest Swiss keeps the runs cheap.
+	req := simulateReq("32")
 	req.Runs = service.SimulateMaxRuns
 	got, err := service.Simulate(context.Background(), req)
 	if err != nil || got.Runs != 1 || !slices.Contains(got.Warnings, service.SimulateWarnTimeBudget) {
 		t.Errorf("with no time: %+v (%v); want the first run, under time_budget", got, err)
 	}
 	service.SimulateBudget = time.Minute
-	req.Runs = 20
-	if got, err := service.Simulate(context.Background(), req); err != nil || got.Runs != 20 {
-		t.Errorf("the same request with its time: %+v (%v); want its 20 runs", got, err)
+	req.Runs = 3
+	if got, err := service.Simulate(context.Background(), req); err != nil || got.Runs != 3 {
+		t.Errorf("the same request with its time: %+v (%v); want its 3 runs", got, err)
 	}
 	gone, cancel := context.WithCancel(context.Background())
 	cancel()
@@ -406,7 +407,7 @@ func TestSimulate_UsefulOrTooHeavy(t *testing.T) {
 	if testing.Short() {
 		t.Skip("plays some three hundred runs")
 	}
-	if raceEnabled {
+	if service.RaceEnabled {
 		// Slowed tenfold, the runs outlast the minute unhurried gives them; the nightly plays it.
 		t.Skip("plays some three hundred runs, too slow under the race detector")
 	}

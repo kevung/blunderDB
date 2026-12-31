@@ -3,6 +3,8 @@ package transcription
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -16,16 +18,53 @@ import (
 func newStore(t *testing.T) storage.Storage {
 	t.Helper()
 	ctx := context.Background()
-	st, err := sqlite.Open(ctx, ":memory:", nil)
+	path := filepath.Join(t.TempDir(), "store.db")
+	if err := os.WriteFile(path, emptyStore(t), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	st, err := sqlite.Open(ctx, path, nil)
 	if err != nil {
 		t.Fatalf("sqlite.Open: %v", err)
-	}
-	if err := st.Migrate(ctx); err != nil {
-		t.Fatalf("Migrate: %v", err)
 	}
 	t.Cleanup(func() { _ = st.Close() })
 	return st
 }
+
+// emptyStore is the bytes of a freshly bootstrapped database, made once: building
+// the schema is most of a small test's time, many times over under -race, and no
+// test asks how a store is created.
+func emptyStore(t *testing.T) []byte {
+	t.Helper()
+	emptyStoreOnce.Do(func() {
+		dir, err := os.MkdirTemp("", "transcription-store")
+		if err != nil {
+			emptyStoreErr = err
+			return
+		}
+		defer os.RemoveAll(dir)
+		path := filepath.Join(dir, "empty.db")
+		st, err := sqlite.Open(context.Background(), path, nil)
+		if err != nil {
+			emptyStoreErr = err
+			return
+		}
+		if err := st.Close(); err != nil {
+			emptyStoreErr = err
+			return
+		}
+		emptyStoreBytes, emptyStoreErr = os.ReadFile(path)
+	})
+	if emptyStoreErr != nil {
+		t.Fatalf("empty store: %v", emptyStoreErr)
+	}
+	return emptyStoreBytes
+}
+
+var (
+	emptyStoreOnce  sync.Once
+	emptyStoreBytes []byte
+	emptyStoreErr   error
+)
 
 // clock is a settable clock for the TTL.
 type clock struct {

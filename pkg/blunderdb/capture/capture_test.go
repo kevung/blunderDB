@@ -2,9 +2,12 @@ package capture
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
+	"hash/crc32"
 	"image"
 	"image/color"
+	"image/draw"
 	"image/png"
 	"os"
 	"slices"
@@ -132,13 +135,20 @@ func TestReadRefusesAnImageWithoutBoard(t *testing.T) {
 // checked before anything is allocated. The server refuses beyond what a
 // reading holds; the desktop only beyond what no screen produces.
 func TestDecodeRefusesAnOversizedImage(t *testing.T) {
+	// A one-pixel PNG whose header declares w x h: the canvas is never
+	// drawn, which is the attack, and encoding 64 megapixels took seconds.
 	pngOf := func(w, h int) []byte {
 		var buf bytes.Buffer
-		img := image.NewPaletted(image.Rect(0, 0, w, h), color.Palette{color.White, color.Black})
+		img := image.NewPaletted(image.Rect(0, 0, 1, 1), color.Palette{color.White, color.Black})
 		if err := png.Encode(&buf, img); err != nil {
 			t.Fatal(err)
 		}
-		return buf.Bytes()
+		b := buf.Bytes()
+		// Signature (8), IHDR length (4) and type (4), then width, height.
+		binary.BigEndian.PutUint32(b[16:], uint32(w))
+		binary.BigEndian.PutUint32(b[20:], uint32(h))
+		binary.BigEndian.PutUint32(b[29:], crc32.ChecksumIEEE(b[12:29]))
+		return b
 	}
 	if _, err := DecodeBounded(pngOf(4000, 2200)); !errors.Is(err, ErrTooLarge) {
 		t.Errorf("bounded: got %v, want ErrTooLarge", err)
@@ -178,11 +188,17 @@ func TestReadShrinksALargeCapture(t *testing.T) {
 	}
 	for _, c := range cases {
 		readPixels = c.readPixels
+		// Each pixel copied k x k times through Pix: Set and At per pixel
+		// of the enlargement cost seconds under the race detector.
 		b := src.Bounds()
+		rgba := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+		draw.Draw(rgba, rgba.Rect, src, b.Min, draw.Src)
 		big := image.NewRGBA(image.Rect(0, 0, b.Dx()*c.k, b.Dy()*c.k))
 		for y := 0; y < big.Rect.Dy(); y++ {
+			row := rgba.Pix[(y/c.k)*rgba.Stride:]
+			out := big.Pix[y*big.Stride:]
 			for x := 0; x < big.Rect.Dx(); x++ {
-				big.Set(x, y, src.At(b.Min.X+x/c.k, b.Min.Y+y/c.k))
+				copy(out[4*x:4*x+4], row[4*(x/c.k):])
 			}
 		}
 		rd, err := Read(big)

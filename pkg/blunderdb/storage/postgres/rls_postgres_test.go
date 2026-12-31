@@ -28,7 +28,7 @@ func rlsPos(i int) domain.Position {
 // checked through a dedicated restricted role.
 func TestRLSEnforcesTenantIsolation(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 
 	st, err := pg.Open(ctx, dsn, &storage.Options{EnableRLS: true})
 	if err != nil {
@@ -119,7 +119,7 @@ func TestRLSEnforcesTenantIsolation(t *testing.T) {
 // the right tenant without any per-call wiring.
 func TestRLSPoolSetsTenantGUC(t *testing.T) {
 	ctx := context.Background()
-	dsn := startPostgres(t)
+	dsn := migratedPostgres(t)
 	st, err := pg.Open(ctx, dsn, &storage.Options{EnableRLS: true})
 	if err != nil {
 		t.Fatalf("Open: %v", err)

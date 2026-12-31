@@ -85,15 +85,8 @@ func TestMatchEndKeepsCorrections(t *testing.T) {
 // A play selected but not validated can be the one that wins the match: the cube key
 // records it, and the cube Action it would have led to has no game left to belong to.
 func TestMatchEndAfterTheValidationACubeGestureCommits(t *testing.T) {
-	var doc Document
-	var last Action
-	for seed := int64(1); ; seed++ {
-		doc = playLegalMatch(t, seed, 1).Doc.clone()
-		last = doc.Actions[len(doc.Actions)-1]
-		if last.Kind == KindChecker {
-			break
-		}
-	}
+	doc := borneOffMatch(t)
+	last := doc.Actions[len(doc.Actions)-1]
 	doc.Actions = doc.Actions[:len(doc.Actions)-1]
 	doc.Cursor, doc.Entry = len(doc.Actions), nil
 	for _, d := range last.Dice {

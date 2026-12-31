@@ -295,7 +295,9 @@
             evalPreRoll = null;
             return;
         }
-        if (result?.moves !== undefined) evalMoves = result.moves;
+        // A roll with no legal play comes back without any row: the rows of the position
+        // left behind must not stand in for it.
+        if (result?.moves !== undefined || hasDiceSet) evalMoves = result?.moves ?? [];
         if (result?.cube !== undefined) {
             evalCubeAnalysis = result.cube ?? null;
             evalCubeVerdict = result?.cubeVerdict ?? '';
@@ -867,7 +869,7 @@
                                 {isMoney}
                             />
                             {#if evalMoves.length === 0}
-                                <div class="eval-placeholder">{evalRefused ? refusalText(evalRefusal, $t) : $t('eval.pending')}</div>
+                                <div class="eval-placeholder">{evalRefused ? refusalText(evalRefusal, $t) : $t(evalSettled && !evalFailed ? 'eval.noLegalMove' : 'eval.pending')}</div>
                             {/if}
                         </div>
                     {/if}

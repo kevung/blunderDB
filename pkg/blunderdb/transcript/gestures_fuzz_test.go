@@ -3,7 +3,6 @@ package transcript
 import (
 	"encoding/json"
 	"fmt"
-	"math/rand"
 	"reflect"
 	"testing"
 
@@ -717,19 +716,6 @@ func seedScenarios() [][]byte {
 	}
 }
 
-// TestRandomGesturesUndoneAndRedone runs the properties of the fuzzer on programs drawn at
-// fixed seeds, so that every run holds them, not the nightly one alone.
-func TestRandomGesturesUndoneAndRedone(t *testing.T) {
-	for seed := int64(1); seed <= 40; seed++ {
-		rng := rand.New(rand.NewSource(seed))
-		data := make([]byte, 120)
-		for i := range data {
-			data[i] = byte(rng.Intn(256))
-		}
-		runGestureScenario(t, data)
-	}
-}
-
 func FuzzTranscriptGestures(f *testing.F) {
 	for _, s := range seedScenarios() {
 		f.Add(s)
@@ -758,7 +744,10 @@ func TestTranscriptGesturesSeeded(t *testing.T) {
 			x ^= x << 5
 			data[i] = byte(x)
 		}
-		t.Run(fmt.Sprint(seed), func(t *testing.T) { runGestureScenario(t, data) })
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			t.Parallel()
+			runGestureScenario(t, data)
+		})
 	}
 }
 

@@ -51,13 +51,15 @@ func TestSimulate_VerdictOfTheFirstRun(t *testing.T) {
 	t.Cleanup(func() { SimulateBudget = was })
 	for _, budget := range []time.Duration{time.Nanosecond, 2 * time.Second, time.Minute} {
 		SimulateBudget = budget
-		req := SimulateRequest{Config: json.RawMessage(config), Players: json.RawMessage("228"), Seed: admitted, Runs: 6}
+		// Three runs reach the one that crosses the bound: a verdict drawn from every run
+		// would refuse them.
+		req := SimulateRequest{Config: json.RawMessage(config), Players: json.RawMessage("228"), Seed: admitted, Runs: 3}
 		got, err := Simulate(context.Background(), req)
 		if err != nil || got.Runs < 1 {
 			t.Errorf("budget %v, seed %d: %+v (%v); want an answer", budget, admitted, got, err)
 		}
-		if budget == time.Minute && (got == nil || got.Runs != 6) {
-			t.Errorf("budget %v, seed %d: %+v; want its 6 runs", budget, admitted, got)
+		if budget == time.Minute && (got == nil || got.Runs != 3) {
+			t.Errorf("budget %v, seed %d: %+v; want its 3 runs", budget, admitted, got)
 		}
 		for _, runs := range []int{1, 30} {
 			req := SimulateRequest{Config: json.RawMessage(config), Players: json.RawMessage("228"), Seed: refused, Runs: runs}
@@ -86,6 +88,9 @@ func clubField(n, club int) json.RawMessage {
 // simulateMaxRunCost; the steps the engine counts carry it past, and the request is refused on
 // that count at any budget, the time the machine takes deciding nothing.
 func TestSimulate_SearchCountedNotTimed(t *testing.T) {
+	if raceEnabled {
+		t.Skip("plays a pairing search to its count: one goroutine, nothing for the race detector to see")
+	}
 	const config = `{"name":"x","phases":[{"kind":"swiss_rounds","length":5,"rounds":9,"avoid_clubs":true}]}`
 	players := clubField(100, 60)
 	cfg, err := parseDirectionConfig(config)
@@ -121,6 +126,9 @@ func TestSimulate_SearchCountedNotTimed(t *testing.T) {
 // spends; one whose search ends early, a small field's among them, is answered at any number
 // of rounds.
 func TestSimulate_SwissRoundsAnswerToTheCount(t *testing.T) {
+	if raceEnabled {
+		t.Skip("plays Swiss rounds to their count: one goroutine, nothing for the race detector to see")
+	}
 	for _, tc := range []struct {
 		players, rounds int
 		refused         bool
@@ -141,8 +149,8 @@ func TestSimulate_SwissRoundsAnswerToTheCount(t *testing.T) {
 // to 11 rounds, with or without a fifth of the field sharing a club under avoid_clubs, is
 // answered. A bound that refuses them bounds the wrong thing.
 func TestSimulate_OrdinarySwissAdmitted(t *testing.T) {
-	if testing.Short() {
-		t.Skip("plays some forty first runs")
+	if raceEnabled {
+		t.Skip("plays some forty first runs: one goroutine, nothing for the race detector to see")
 	}
 	for _, n := range []int{32, 64, 100, 128, 200} {
 		for _, rounds := range []int{5, 7, 9, 11} {

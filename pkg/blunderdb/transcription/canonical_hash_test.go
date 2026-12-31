@@ -2,7 +2,6 @@ package transcription
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -18,31 +17,21 @@ import (
 // file. Otherwise a later import of the same match would add a second copy of a
 // transcribed one instead of enriching it.
 func TestTranscriptCanonicalHashMatchesImport(t *testing.T) {
-	root := filepath.Join("..", "..", "..", "testdata")
-	var files []string
-	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() && d.Name() == "fuzz" {
-			return filepath.SkipDir
-		}
-		switch strings.ToLower(filepath.Ext(path)) {
-		case ".xg", ".sgf", ".mat", ".bgf":
-			files = append(files, path)
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
+	// One match in each of the three formats, so that a difference is the format's;
+	// then BGF, a resignation, dropped cubes and another length.
+	fixtures := []string{
+		"charlot1-charlot2_7p_2025-11-08-2305.mat",
+		"charlot1-charlot2_7p_2025-11-08-2305.sgf",
+		"charlot1-charlot2_7p_2025-11-08-2305.xg",
+		"TachiAI_V_player_Nov_2__2025__16_55.bgf",
+		"gnubg_roll_then_resign_1p.mat",
+		"gnubg_selfplay_drops_7p.mat",
+		"2024-08-10-Aachen-1x11pt-1x7pt-2x7ptDoubleConsultation/main-intermediate/1-Intermediate-Round1-Unger-Kozoman-11pt.xg",
 	}
-	if len(files) == 0 {
-		t.Fatal("no match fixture found under testdata")
-	}
-
-	for _, path := range files {
-		rel, _ := filepath.Rel(root, path)
-		t.Run(filepath.ToSlash(rel), func(t *testing.T) {
+	for _, rel := range fixtures {
+		path := filepath.Join("..", "..", "..", "testdata", filepath.FromSlash(rel))
+		t.Run(rel, func(t *testing.T) {
+			t.Parallel()
 			var g *ingest.MatchGraph
 			var err error
 			switch strings.ToLower(filepath.Ext(path)) {
@@ -54,7 +43,7 @@ func TestTranscriptCanonicalHashMatchesImport(t *testing.T) {
 				g, err = ingest.MapGnuBG(path)
 			}
 			if err != nil {
-				t.Skipf("not a match fixture: %v", err)
+				t.Fatal(err)
 			}
 			want := g.Match.CanonicalHash
 

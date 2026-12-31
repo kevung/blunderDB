@@ -22,7 +22,7 @@ import (
 // 2 s on 15.6 M positions for a tenant that timed none.
 func TestDecisionTimeSearchReadsTheTimedMovesAlone(t *testing.T) {
 	ctx := context.Background()
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 
 	rec := &stmtRecorder{}
 	cfg, err := pgxpool.ParseConfig(dsn)

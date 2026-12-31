@@ -13,7 +13,7 @@ import (
 // TestBeginGuardedTx_Serialises: two handles on one database, as two processes are; the second
 // guard on a key waits until the first transaction holding it commits.
 func TestBeginGuardedTx_Serialises(t *testing.T) {
-	dsn := purgeTestDB(t)
+	dsn := NewMigratedTestDatabase(t)
 	open := func() *Storage {
 		s, err := Open(context.Background(), dsn, nil)
 		if err != nil {

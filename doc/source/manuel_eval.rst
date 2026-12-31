@@ -47,7 +47,7 @@ Tant que le moteur n'a rien rendu, le panneau le dit en une ligne :
 Seule la liste des coups candidats défile — la ligne *avant le jet*, elle
 aussi, reste épinglée au-dessus d'elle ; le reste du panneau (faits, badge,
 décision de videau) reste toujours visible, sans réglage particulier de la
-taille du panneau.
+taille du panneau. Quand le jet ne permet aucun coup légal, la liste le dit.
 
 Le tableau de faits et la décision sont calculés par un moteur embarqué,
 Grebe, sans XG ni gnubg. Le calcul suit la position sans jamais

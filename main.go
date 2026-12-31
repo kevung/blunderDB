@@ -77,7 +77,7 @@ func runCLI() {
 	c := cli.NewCLI()
 	args := os.Args[1:]
 
-	if err := c.Run(args); err != nil {
+	if err := c.Execute(args); err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
