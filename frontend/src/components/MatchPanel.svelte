@@ -800,8 +800,7 @@
         </div>
 
         <!-- Sheet, only while a match is selected (the list spans the full width otherwise).
-             The width change is not animated, so the clicked row stays under the cursor for the
-             second click of a double-click. -->
+             The list reflows as it narrows: PanelTable keeps a double-click on the row first aimed at. -->
         {#if sheetMatchId != null}
             <div
                 class="sheet-handle"
@@ -873,9 +872,6 @@
         flex-direction: column;
     }
 
-    /* No transition: the row must not travel under the cursor between the two
-       clicks of a double-click. No `#nnn` in <style>: colorTokens.sync.test.js
-       reads it as a hex colour. */
     .match-list-pane.has-detail {
         flex: 1 1 0;
     }

@@ -47,6 +47,7 @@
     import { menuRequest } from '../../services/contextMenuTrigger.js';
     import { nextSort, nextSortKeys, sortRank } from '../../utils/tableSort.js';
     import { dragReorder } from '../../utils/dragReorder.js';
+    import { anchorClick } from '../../utils/clickAnchor.js';
     import { applyColumnView, filterIsInvalid } from '../../utils/columnView.js';
     import { viewPrefs } from '../../utils/viewPrefs.js';
     import { loadTableSorts, rememberTableSort, sessionFilters, rememberSessionFilters } from '../../stores/tableViewStore.js';
@@ -130,7 +131,7 @@
         pointerRows = false,
         /** A row was clicked, or reached with j/k (then `event` is undefined). */
         onSelect = undefined,
-        /** A row was double-clicked. */
+        /** A row was double-clicked: the one the first click aimed at, even if the list reflowed since. */
         onActivate = undefined,
         /** The row's context menu, opened by a right click, the Menu key or Shift+F10: (row, index) => items. */
         rowMenu = undefined,
@@ -368,6 +369,12 @@
         return true;
     }
 
+    /** @param {any} row @param {number} index @param {MouseEvent} event */
+    function clickRow(row, index, event) {
+        if (onActivate) anchorClick(event, { click: (e) => onSelect?.(row, index, e), dblclick: (e) => onActivate(row, index, e) });
+        onSelect?.(row, index, event);
+    }
+
     /** @type {import('../../services/contextMenuTrigger.js').MenuRequest | null} */
     let rowMenuAt = $state.raw(null);
 
@@ -451,7 +458,7 @@
                         class:selected={isSelected(row)}
                         class:pointer={pointerRows}
                         tabindex={onActivate || rowMenu ? 0 : undefined}
-                        onclick={onSelect ? (e) => onSelect(row, index, e) : undefined}
+                        onclick={onSelect || onActivate ? (e) => clickRow(row, index, e) : undefined}
                         ondblclick={onActivate ? (e) => onActivate(row, index, e) : undefined}
                         oncontextmenu={rowMenu ? (e) => openRowMenu(e, row, index) : undefined}
                         onkeydown={onActivate || rowMenu
