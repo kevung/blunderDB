@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:08+0100\n"
+"POT-Creation-Date: 2027-01-01 14:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -944,20 +944,34 @@ msgstr ""
 " Μια κίνηση γραμμένη μετά το τέλος μιας παρτίδας αγνοείται."
 
 #: ../../source/annexe_transcription.rst:310
+#, no-python-format
 msgid ""
 "**La fin de partie supposée.** Quand une nouvelle partie commence avant "
-"que la précédente soit finie, l'assistant écrit, dans cet ordre de "
+"que la précédente soit finie, ou quand la vidéo s'arrête sur une partie "
+"dont l'assistant a proposé le dernier jet, Grebe lit le dernier plateau, "
+"sans videau ni score. Si le joueur au trait a moins de 50 % de chances de"
+" gagner, il abandonne. Sinon l'assistant écrit, dans cet ordre de "
 "préférence, un double du joueur au trait refusé par l'autre, puis un "
-"abandon simple de l'autre ; il garde la première fin que les règles "
-"acceptent. Ces actions sont incertaines."
+"abandon de l'autre ; il garde la première fin que les règles acceptent, "
+"même quand le joueur au trait gagnerait un gammon : dans les vidéos "
+"mesurées, le joueur très en avance a doublé et l'autre a refusé. Le "
+"niveau de l'abandon est gammon ou backgammon quand Grebe le donne à au "
+"moins une chance sur deux, simple sinon. Ces actions sont incertaines."
 msgstr ""
-"**Το υποτιθέμενο τέλος παρτίδας.** Όταν αρχίζει νέα παρτίδα πριν "
-"τελειώσει η προηγούμενη, ο βοηθός γράφει, με αυτή τη σειρά προτίμησης, "
-"έναν διπλασιασμό του παίκτη που έχει σειρά, τον οποίο απορρίπτει ο άλλος,"
-" και έπειτα μια απλή εγκατάλειψη του άλλου· κρατά το πρώτο τέλος που "
-"δέχονται οι κανόνες. Αυτές οι ενέργειες είναι αβέβαιες."
+"**Το υποτιθέμενο τέλος παρτίδας.** Όταν μια νέα παρτίδα αρχίζει πριν "
+"τελειώσει η προηγούμενη, ή όταν το βίντεο σταματά σε μια παρτίδα της "
+"οποίας την τελευταία ζαριά πρότεινε ο βοηθός, το Grebe διαβάζει την "
+"τελευταία θέση, χωρίς κύβο και σκορ. Αν ο παίκτης που έχει σειρά έχει "
+"λιγότερο από 50 % πιθανότητες νίκης, εγκαταλείπει. Διαφορετικά ο βοηθός "
+"γράφει, με αυτή τη σειρά προτίμησης, ένα διπλασιασμό του παίκτη που έχει "
+"σειρά τον οποίο ο άλλος αρνείται, και έπειτα μια εγκατάλειψη του άλλου· "
+"κρατά το πρώτο τέλος που δέχονται οι κανόνες, ακόμη κι όταν ο παίκτης που"
+" έχει σειρά θα κέρδιζε γκάμον: στα βίντεο που μετρήθηκαν, ο παίκτης με "
+"μεγάλο προβάδισμα διπλασίασε και ο άλλος αρνήθηκε. Η εγκατάλειψη είναι "
+"γκάμον ή μπακγκάμον όταν το Grebe του δίνει τουλάχιστον μία πιθανότητα "
+"στις δύο, απλή διαφορετικά. Αυτές οι ενέργειες είναι αβέβαιες."
 
-#: ../../source/annexe_transcription.rst:315
+#: ../../source/annexe_transcription.rst:319
 msgid ""
 "**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
 "les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
@@ -967,11 +981,11 @@ msgstr ""
 "άγκυρα· οι ενέργειες του χρήστη παραμένουν, ταξινομημένες κατά χρονικό "
 "σημάδι, με τον χρήστη πριν από τον βοηθό την ίδια στιγμή."
 
-#: ../../source/annexe_transcription.rst:319
+#: ../../source/annexe_transcription.rst:323
 msgid "Le coup lu pendant la saisie"
 msgstr "Η κίνηση που διαβάζεται κατά την καταχώριση"
 
-#: ../../source/annexe_transcription.rst:321
+#: ../../source/annexe_transcription.rst:325
 msgid ""
 "Quand un jet est saisi à la main, l'image de repos d'avant le jet "
 "(choisie parmi au plus douze instants) et des images prises toutes les "
@@ -1004,11 +1018,11 @@ msgstr ""
 "παιχνιδιού· όταν δύο τέτοιες εικόνες δείχνουν την ίδια απάντηση, η "
 "ανάγνωση σταματά."
 
-#: ../../source/annexe_transcription.rst:333
+#: ../../source/annexe_transcription.rst:337
 msgid "Limites"
 msgstr "Περιορισμοί"
 
-#: ../../source/annexe_transcription.rst:335
+#: ../../source/annexe_transcription.rst:339
 msgid ""
 "Les décisions de videau, les abandons et le score ne sont jamais lus à "
 "l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
@@ -1018,7 +1032,7 @@ msgstr ""
 " την εικόνα· γράφεται μόνο ο απορριφθείς διπλασιασμός ή η εγκατάλειψη του"
 " υποτιθέμενου τέλους παρτίδας, και πάντα ως αβέβαιη."
 
-#: ../../source/annexe_transcription.rst:337
+#: ../../source/annexe_transcription.rst:341
 msgid ""
 "L'a priori suppose un score de 9-9 et un videau centré ; sa température "
 "et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
@@ -1027,19 +1041,19 @@ msgstr ""
 "ανάμειξή του ρυθμίστηκαν με τις ισοτιμίες (equity) του gammonNet, όχι του"
 " Grebe."
 
-#: ../../source/annexe_transcription.rst:339
+#: ../../source/annexe_transcription.rst:343
 msgid "Un seul jet manqué est envisagé entre deux événements."
 msgstr "Εξετάζεται μόνο μία χαμένη ζαριά ανάμεσα σε δύο γεγονότα."
 
-#: ../../source/annexe_transcription.rst:340
+#: ../../source/annexe_transcription.rst:344
 msgid "Une flèche porte au plus 15 pions lus, une barre 4."
 msgstr "Ένα σημείο φέρει το πολύ 15 αναγνωσμένα πούλια, μια μπάρα 4."
 
-#: ../../source/annexe_transcription.rst:343
+#: ../../source/annexe_transcription.rst:347
 msgid "Format de la trace"
 msgstr "Μορφή του ίχνους"
 
-#: ../../source/annexe_transcription.rst:345
+#: ../../source/annexe_transcription.rst:349
 msgid ""
 "La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
 "ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "

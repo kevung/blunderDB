@@ -71,8 +71,9 @@ func TestAssist_ADoubleTakeStaysBeforeItsRoll(t *testing.T) {
 			if d != c.at || got[d].Side != roll.Side || got[d+2].RollTickMS == nil || *got[d+2].RollTickMS != *roll.RollTickMS {
 				t.Errorf("the double is at %d before %+v, want %d before %+v", d, got[d+2], c.at, roll)
 			}
-			if len(got) != len(before)+2 {
-				t.Errorf("%d actions, want %d", len(got), len(before)+2)
+			// The end the video is closed by depends on who holds the cube.
+			if n, want := len(played(got)), len(played(before))+2; n != want {
+				t.Errorf("%d actions, want %d", n, want)
 			}
 			for i := d; i < d+2; i++ {
 				if info := x.st.Annotated.Actions[i]; info.RollTickMS != nil || info.TickMS != nil || info.DecisionMS != nil {
@@ -111,4 +112,11 @@ func TestAssist_ADoubleTakeWhoseRollGoes(t *testing.T) {
 			t.Errorf("seen %v: the double is between %d and %d, want %d", seen, before, after, ms)
 		}
 	}
+}
+
+// played are the actions but the end of game supposed where the video stops.
+func played(actions []transcript.Action) []transcript.Action {
+	return slices.DeleteFunc(slices.Clone(actions), func(a transcript.Action) bool {
+		return a.Assist != nil && a.Assist.Reason == AssistReasonGameEnd
+	})
 }
