@@ -4618,6 +4618,7 @@ paths:
       operationId: gammonnet.analyzeMissing
       tags: [gammonnet]
       x-kind: custom
+      x-body: required
       responses:
         "200":
           description: OK
@@ -4709,6 +4710,7 @@ paths:
       operationId: gammonnet.sweepStale
       tags: [gammonnet]
       x-kind: custom
+      x-body: required
       responses:
         "200":
           description: OK

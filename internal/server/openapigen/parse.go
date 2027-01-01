@@ -65,6 +65,9 @@ type Route struct {
 	// Preview is true for the gestures built with rpcPreview: checked like a gesture, rolled
 	// back, so the answer carries no Direction-Version.
 	Preview bool
+	// BodyRequired is true for the routes that refuse an empty body
+	// (BodyRequiredRoutes): the Python client then takes no default payload.
+	BodyRequired bool
 
 	// Description is the "API:" comment written above the route in its
 	// handler table (apiDescription): what the route does, said where it is

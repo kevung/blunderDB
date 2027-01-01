@@ -483,7 +483,9 @@ func TestGrebeValuesWithoutACubeDecision(t *testing.T) {
 		if v.CubeVerdict != race.VerdictNoDouble || c.BestCubeAction != "No Double" || c.CubefulNoDoubleError != 0 || c.CubefulDoubleTakeEquity > c.CubefulNoDoubleEquity {
 			t.Errorf("%s: a decision made up: %s, %+v", name, v.CubeVerdict, c)
 		}
-		if want := beforeTheRoll(t, ev, pos, quick); math.Abs(c.CubefulNoDoubleEquity-want) > 0.01 {
+		// 21 evaluations, the most expensive step under -race: computed once.
+		want := beforeTheRoll(t, ev, pos, quick)
+		if math.Abs(c.CubefulNoDoubleEquity-want) > 0.01 {
 			t.Errorf("%s: %.4f, the 21 rolls give %.4f", name, c.CubefulNoDoubleEquity, want)
 		}
 		if d := c.CubefulNoDoubleEquity - tc.equity; math.Abs(d) > 0.12 {
@@ -492,7 +494,7 @@ func TestGrebeValuesWithoutACubeDecision(t *testing.T) {
 		if d := c.PlayerWinChances - tc.wins; math.Abs(d) > 4 {
 			t.Errorf("%s: %.1f %% to win, gammonNet %.1f", name, c.PlayerWinChances, tc.wins)
 		}
-		t.Logf("%s: %.4f, 21 rolls %.4f, gammonNet %.4f; cubeless %.4f", name, c.CubefulNoDoubleEquity, beforeTheRoll(t, ev, pos, quick), tc.equity, v.PreRoll.CubelessEquity)
+		t.Logf("%s: %.4f, 21 rolls %.4f, gammonNet %.4f; cubeless %.4f", name, c.CubefulNoDoubleEquity, want, tc.equity, v.PreRoll.CubelessEquity)
 	}
 }
 

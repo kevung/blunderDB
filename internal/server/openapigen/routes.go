@@ -128,6 +128,7 @@ func routeFromLit(lit *ast.CompositeLit, types map[string]typeInfo) (Route, bool
 	r.Preview = isPreview(lit.Elts[2])
 	// rpcGesture checks If-Match itself, as withIfMatch does around a handler.
 	r.IfMatchRequired = requiresIfMatch(lit.Elts[2]) || r.Gesture
+	r.BodyRequired = BodyRequiredRoutes[pattern]
 	return r, true, nil
 }
 
@@ -182,6 +183,15 @@ func classifyHandler(e ast.Expr, types map[string]typeInfo) (kind, req, resp, it
 	default:
 		return kindCustom, "", "", "", false
 	}
+}
+
+// BodyRequiredRoutes are the routes that answer 400 to an empty body because
+// an empty one would have meant everything: a sweep names its reach, or
+// "library": true. A client whose payload defaults to nothing would send
+// exactly the request they refuse. internal/server's tests post {} to each.
+var BodyRequiredRoutes = map[string]bool{
+	"/v1/gammonnet.analyzeMissing": true,
+	"/v1/gammonnet.sweepStale":     true,
 }
 
 // customRequestTypes maps a hand-written handler constructor to the request

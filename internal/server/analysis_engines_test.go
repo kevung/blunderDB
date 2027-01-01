@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/kevung/blunderdb/internal/server/middleware"
+	"github.com/kevung/blunderdb/internal/server/openapigen"
 	"github.com/kevung/blunderdb/pkg/blunderdb/batch"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
@@ -127,6 +128,16 @@ func TestRoutesChooseTheirEngine(t *testing.T) {
 	} {
 		if code, out := call("/v1/gammonnet."+tc.path, tc.body); code != tc.code || !strings.Contains(out, tc.want) {
 			t.Errorf("%s %s: %d %s; want %d with %q", tc.path, tc.body, code, out, tc.code, tc.want)
+		}
+	}
+
+	// The generated Python client takes no default payload on these routes
+	// because an empty body is refused: the set must say what the server does.
+	for pattern := range openapigen.BodyRequiredRoutes {
+		for _, body := range []string{"", "{}"} {
+			if code, out := call(pattern, body); code != http.StatusBadRequest {
+				t.Errorf("%s %q: %d %s; want 400", pattern, body, code, out)
+			}
 		}
 	}
 

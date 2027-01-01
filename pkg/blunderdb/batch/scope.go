@@ -36,12 +36,15 @@ const (
 // Scope is what an analysis batch works on. At most one of the four reaches is
 // given; none at all is the whole library. A reach given empty is a mistake
 // (Validate): a caller whose list came out empty asked for nothing, not for
-// everything; omitzero keeps it empty on the wire, where omitempty would drop it.
+// everything. Decoding keeps a list given empty whatever the tag, so omitempty
+// only drops it when Go writes one, and the daemon refuses a body that names no
+// reach without "library": true. omitempty is also the one tag Wails reads to
+// make a field optional in the TypeScript bindings.
 type Scope struct {
-	Matches     []int64 `json:"matches,omitzero"`
-	Tournaments []int64 `json:"tournaments,omitzero"`
+	Matches     []int64 `json:"matches,omitempty"`
+	Tournaments []int64 `json:"tournaments,omitempty"`
 	// Positions is a list the caller holds: a selection, the results on screen.
-	Positions []int64 `json:"positions,omitzero"`
+	Positions []int64 `json:"positions,omitempty"`
 	// Query is a search, as the search bar takes it.
 	Query *string `json:"query,omitempty"`
 	// Cover is Missing when empty.

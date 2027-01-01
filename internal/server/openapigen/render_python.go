@@ -66,6 +66,9 @@ func writePythonMethod(b *strings.Builder, r Route, name string) {
 	}
 
 	args := "self, payload: Optional[dict] = None"
+	if r.BodyRequired {
+		args = "self, payload: dict"
+	}
 	var kw, pass []string
 	if r.IfMatchRequired {
 		kw = append(kw, "if_match: Union[int, str]")
@@ -115,6 +118,9 @@ func pythonDocstring(r Route) string {
 	}
 	if r.IdempotencyKeySupported {
 		extra += " Accepts an Idempotency-Key."
+	}
+	if r.BodyRequired {
+		extra += " An empty body is refused."
 	}
 	return fmt.Sprintf("%q", fmt.Sprintf("%s %s — %s.%s", r.Method, r.Pattern, shape, extra))
 }
