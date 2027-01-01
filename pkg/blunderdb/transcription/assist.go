@@ -441,6 +441,15 @@ func readDice(e assist.Event) [2]int {
 	return d
 }
 
+// chance is a play's chance of error as a Proposition carries it: none (zero) for one
+// that is no chance, so that the batch is never refused for it.
+func chance(p float64) float64 {
+	if !(p >= 0 && p <= 1) {
+		return 0
+	}
+	return p
+}
+
 // sameRoll says whether the dice of a play, the smaller first, are those of an Action.
 func sameRoll(play, action [2]int) bool {
 	return play == action || play == [2]int{action[1], action[0]}
@@ -542,7 +551,7 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 	}
 	p.opening = false
 	a := transcript.Action{Side: play.Side, Kind: transcript.KindChecker, Dice: [2]int{play.Dice[1], play.Dice[0]}, Steps: play.Steps,
-		Assist: &transcript.Assist{State: transcript.AssistState(play.Doubt)}}
+		Assist: &transcript.Assist{State: transcript.AssistState(play.Doubt), Wrong: chance(play.Wrong)}}
 	if len(play.Steps) == 0 {
 		a.Kind = transcript.KindDance
 	}

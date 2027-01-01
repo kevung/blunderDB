@@ -1177,7 +1177,13 @@ brouillon.
 
 **Vérifier les propositions.** Une proposition est une action en italique, marquée d'un losange (à
 vérifier) ou d'un triangle (incertaine : le coup n'a pas été vu, ou la fin de partie est supposée) ;
-son info-bulle en donne la raison. Une ligne au-dessus de la transcription les compte : cliquer le
+son info-bulle en donne la raison. L'info-bulle d'un coup douteux donne aussi, en pour cent, la
+chance qu'il ne soit pas celui joué, tout ce qui précède étant juste. Sa marque en suit trois
+paliers : pâle sous 20 %, pleine de 20 à 50 %, pleine et rouge (◆ ou ▲) sur une cellule teintée
+au-delà. Sur les matchs vérifiés qui ont servi à la régler, un coup pâle est faux une fois sur cinq,
+un rouge sept fois sur dix. Sans l'a priori du moteur, cette chance n'est pas mesurée : aucun palier
+n'est montré. Une proposition de videau ou une fin de partie supposée n'a pas de chance d'erreur et
+garde sa seule forme. Une ligne au-dessus de la transcription les compte : cliquer le
 nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à l'autre. Une proposition s'accepte par
 *ENTREE* ou *Accepter*, une à une, et se retire par *Retirer celle-ci* ; la corriger la remplace par
 la saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter jusqu'ici* accepte d'un coup

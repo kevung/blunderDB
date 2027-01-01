@@ -13073,6 +13073,7 @@ export namespace transcript {
 	    reason?: string;
 	    seen?: string;
 	    play_only?: boolean;
+	    wrong?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Assist(source);
@@ -13084,6 +13085,7 @@ export namespace transcript {
 	        this.reason = source["reason"];
 	        this.seen = source["seen"];
 	        this.play_only = source["play_only"];
+	        this.wrong = source["wrong"];
 	    }
 	}
 	export class Action {
