@@ -23,7 +23,8 @@
         saveCalibrations,
         freeName,
         pictureRect,
-        pointerToPicture,
+        pointerOnPicture,
+        loupeSource,
         scaleHomography,
         ghostCheckers,
         halfHomographies,
@@ -48,7 +49,8 @@
 
     const FAILURES = { corners: 'video.calibFailed', checker: 'video.calibNoChecker', moved: 'video.calibMoved' };
     const LOUPE = 120;
-    const LOUPE_SPAN = 32;
+    /** The loupe's field, in layout pixels of the picture as shown: five times magnified. */
+    const LOUPE_FIELD = 24;
     /**
      * A paused video may report its instant a hair differently. Shorter than a frame up to 100 a
      * second; at 120 the next frame, 8 ms away, passes for the same one and shows the same board.
@@ -97,8 +99,10 @@
     /** @type {HTMLCanvasElement | null} */
     let canvas = $state(null);
     let size = $state({ w: 0, h: 0 });
-    /** @type {{ x: number, y: number, fx: number, fy: number } | null} */
+    /** @type {{ x: number, y: number, fx: number, fy: number, k: number } | null} */
     let pointer = $state(null);
+    /** Device pixels per layout pixel of the loupe, so that it is drawn as sharp as the screen allows. */
+    const density = $derived(Math.max(1, Math.round((pointer?.k ?? 1) * (globalThis.devicePixelRatio || 1) * 4) / 4));
 
     const active = $derived(set.items.find((c) => c.name === set.active) ?? null);
     const margin = $derived(capture ? CORNER_MARGIN : 0);
@@ -244,16 +248,7 @@
     function locate(e) {
         if (!box) return null;
         measure();
-        const r = box.getBoundingClientRect();
-        const [w, h] = [box.offsetWidth, box.offsetHeight];
-        // Under the interface's CSS zoom the event and the rect are in window pixels, the layout
-        // sizes are not. The ratio is measured on the box itself (turned with the video), so it
-        // holds whichever engine does the zooming.
-        const k = r.width / (rotation === 90 || rotation === 270 ? h : w) || 1;
-        const dx = (e.clientX - (r.left + r.width / 2)) / k;
-        const dy = (e.clientY - (r.top + r.height / 2)) / k;
-        const p = pointerToPicture(dx, dy, rotation, pictureRect(w, h, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale), w, h, margin);
-        return p ? { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k, fx: p[0], fy: p[1] } : null;
+        return pointerOnPicture(e.clientX, e.clientY, box.getBoundingClientRect(), box.offsetWidth, box.offsetHeight, rotation, video?.videoWidth ?? 0, video?.videoHeight ?? 0, scale, margin);
     }
 
     /** @param {PointerEvent} e */
@@ -355,15 +350,15 @@
     function drawLoupe() {
         const ctx = canvas?.getContext?.('2d');
         const p = /** @type {{ fx: number, fy: number } | null} */ (pointer);
-        if (!ctx || !video || !p || !video.videoWidth) return;
-        const half = LOUPE_SPAN / 2;
+        const src = p && video ? loupeSource(p.fx, p.fy, pic, video.videoWidth, video.videoHeight, LOUPE_FIELD) : null;
+        if (!ctx || !canvas || !video || !src) return;
+        const n = canvas.width;
         ctx.save();
-        ctx.clearRect(0, 0, LOUPE, LOUPE);
-        ctx.translate(LOUPE / 2, LOUPE / 2);
+        ctx.clearRect(0, 0, n, n);
+        ctx.translate(n / 2, n / 2);
         ctx.rotate((rotation * Math.PI) / 180);
         try {
-            const k = LOUPE / LOUPE_SPAN;
-            ctx.drawImage(video, p.fx * video.videoWidth - half, p.fy * video.videoHeight - half, LOUPE_SPAN, LOUPE_SPAN, -LOUPE / 2, -LOUPE / 2, LOUPE_SPAN * k, LOUPE_SPAN * k);
+            ctx.drawImage(video, src.sx, src.sy, src.sw, src.sh, -n / 2, -n / 2, n, n);
         } catch (_e) {
             /* the frame is not drawable yet: the loupe stays empty */
         }
@@ -504,6 +499,16 @@
                         <circle class="dot" data-testid="calibration-click" cx={m.x} cy={m.y} r="4" />
                         <text class="mark" data-testid="calibration-number" x={m.tx} y={m.ty} transform="rotate({-rotation} {m.tx} {m.ty})">{m.n}</text>
                     {/each}
+                    {#if capturing && pointer}
+                        <rect
+                            class="loupe-field"
+                            data-testid="calibration-loupe-field"
+                            x={pointer.fx * pic.w - LOUPE_FIELD / 2}
+                            y={pointer.fy * pic.h - LOUPE_FIELD / 2}
+                            width={LOUPE_FIELD}
+                            height={LOUPE_FIELD}
+                        />
+                    {/if}
                     {#each tracing ?? [] as c, i (i)}
                         <circle class="dot" data-testid="calibration-overlay-click" cx={c[0] * pic.w} cy={c[1] * pic.h} r="4" />
                     {/each}
@@ -528,7 +533,7 @@
 
     {#if capturing && pointer}
         <div class="loupe" class:right={!loupeLeft} data-testid="calibration-loupe">
-            <canvas bind:this={canvas} width={LOUPE} height={LOUPE}></canvas>
+            <canvas bind:this={canvas} width={LOUPE * density} height={LOUPE * density}></canvas>
             <span class="cross" aria-hidden="true"></span>
         </div>
     {/if}
@@ -771,8 +776,16 @@
         right: 8px;
     }
     .loupe canvas {
+        display: block;
         width: 100%;
         height: 100%;
+    }
+    /* What the loupe shows, round the pointer: the two are the same square. */
+    .loupe-field {
+        fill: none;
+        stroke: rgb(255 214 10);
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
     }
     .cross::before,
     .cross::after {

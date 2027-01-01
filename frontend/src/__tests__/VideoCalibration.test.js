@@ -9,7 +9,7 @@
 import { must } from './helpers/must.js';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
-import { loadCalibrations, saveCalibrations, pictureRect, pointerToPicture, freeName, overlayInFrame, calibrateTables } from '../services/videoCalibration.js';
+import { loadCalibrations, saveCalibrations, pictureRect, pointerToPicture, pointerOnPicture, loupeSource, freeName, overlayInFrame, calibrateTables } from '../services/videoCalibration.js';
 import { tick } from 'svelte';
 import { calibrateBoard } from '../vision/geometry/index.js';
 import { SCHEMA, clickedHomeOnRight, placeSchema, schemaScale } from '../services/calibrationSchema.js';
@@ -558,6 +558,13 @@ describe('under the interface zoom', () => {
         const [, sx, sy, sw, sh] = must(drawImage.mock.lastCall);
         expect(sx + sw / 2).toBeCloseTo(CHECKER[0] * video.videoWidth, 2);
         expect(sy + sh / 2).toBeCloseTo(CHECKER[1] * video.videoHeight, 2);
+        // The square drawn round the pointer is the loupe's field, centred on the same point.
+        const field = r.getByTestId('calibration-loupe-field');
+        const [fx, fy, fw] = ['x', 'y', 'width'].map((a) => Number(field.getAttribute(a)));
+        const pic = pictureRect(layout.box.w, layout.box.h, video.videoWidth, video.videoHeight, 1 / 1.1);
+        expect((fx + fw / 2) / pic.w).toBeCloseTo(CHECKER[0], 5);
+        expect((fy + fw / 2) / pic.h).toBeCloseTo(CHECKER[1], 5);
+        expect(sw).toBeCloseTo((fw * video.videoWidth) / pic.w, 5);
         await click(r.getByTestId('calibration-capture'), zoomed(CHECKER));
         const [saved] = loadCalibrations(1).items;
         must(saved.corners).forEach((c, i) => c.forEach((v, j) => expect(v).toBeCloseTo(CORNERS[i][j], 5)));
@@ -735,6 +742,66 @@ describe('videoCalibration service', () => {
         const p = pointerToPicture(50, 0, 90, pictureRect(200, 200, 200, 200), 200, 200);
         expect(p?.[0]).toBeCloseTo(0.5);
         expect(p?.[1]).toBeCloseTo(0.25);
+    });
+
+    // The chain from a pointer event to the picture, as WebKitGTK and Chromium give it under the
+    // interface's CSS zoom: event and bounding rect in window pixels, offsetWidth in layout pixels.
+    // The device pixel ratio enters neither. Written from the screen side: where a point of the
+    // video is drawn, then read back.
+    describe.each([1, 1.25, 1.5, 2])('zoom %f', (zoom) => {
+        test.each([
+            [640, 480, 500, 240], // bars left and right
+            [640, 480, 400, 400], // bars above and below
+            [1280, 720, 500, 240],
+            [1280, 720, 400, 400]
+        ])('video %i×%i in a %i×%i pane: the loupe is centred where the click lands', (mw, mh, bw, bh) => {
+            for (const scale of [1, 1 / 1.1]) {
+                const pic = pictureRect(bw, bh, mw, mh, scale);
+                const rect = { left: 37 * zoom, top: 52 * zoom, width: bw * zoom, height: bh * zoom };
+                for (const [vx, vy] of [
+                    [0, 0],
+                    [mw / 4, mh / 4],
+                    [mw - 1, mh / 2]
+                ]) {
+                    const clientX = rect.left + (pic.x + (vx / mw) * pic.w) * zoom;
+                    const clientY = rect.top + (pic.y + (vy / mh) * pic.h) * zoom;
+                    const p = must(pointerOnPicture(clientX, clientY, rect, bw, bh, 0, mw, mh, scale));
+                    expect(p.k).toBeCloseTo(zoom, 9);
+                    expect(p.fx * mw).toBeCloseTo(vx, 3);
+                    expect(p.fy * mh).toBeCloseTo(vy, 3);
+                    const src = must(loupeSource(p.fx, p.fy, pic, mw, mh, 24));
+                    expect(src.sx + src.sw / 2).toBeCloseTo(vx, 3);
+                    expect(src.sy + src.sh / 2).toBeCloseTo(vy, 3);
+                    // A square on screen: as many layout pixels across as down.
+                    expect((src.sw * pic.w) / mw).toBeCloseTo((src.sh * pic.h) / mh, 9);
+                }
+                // Outside the picture, in the bars, nothing is placed.
+                const bar = pic.x > 1 ? [rect.left + (pic.x / 2) * zoom, rect.top + (bh / 2) * zoom] : [rect.left + (bw / 2) * zoom, rect.top + (pic.y / 2) * zoom];
+                if (pic.x > 1 || pic.y > 1) expect(pointerOnPicture(bar[0], bar[1], rect, bw, bh, 0, mw, mh, scale)).toBeNull();
+            }
+        });
+    });
+
+    test('the loupe magnifies the screen, not the video: its field is the same on screen at any definition', () => {
+        for (const [mw, mh] of [
+            [640, 480],
+            [1920, 1080]
+        ]) {
+            const pic = pictureRect(500, 240, mw, mh);
+            const src = must(loupeSource(0.5, 0.5, pic, mw, mh, 24));
+            expect((src.sw * pic.w) / mw).toBeCloseTo(24, 9);
+        }
+        expect(loupeSource(0.5, 0.5, { w: 0, h: 0 }, 640, 480, 24)).toBeNull();
+        expect(loupeSource(0.5, 0.5, { w: 400, h: 300 }, 0, 0, 24)).toBeNull();
+    });
+
+    test('turned, the rect bounds the turned element and the zoom is still read off it', () => {
+        // An element 200×400 turned by 90 degrees shows 400×200; zoomed 1.5, 600×300 on screen.
+        const rect = { left: 10, top: 20, width: 600, height: 300 };
+        const p = must(pointerOnPicture(10 + 300, 20 + 150, rect, 200, 400, 90, 200, 400));
+        expect(p.k).toBeCloseTo(1.5, 9);
+        expect(p.fx).toBeCloseTo(0.5, 6);
+        expect(p.fy).toBeCloseTo(0.5, 6);
     });
 
     test('free names', () => {
