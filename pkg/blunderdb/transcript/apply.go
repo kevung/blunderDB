@@ -74,6 +74,16 @@ const (
 	// turned: neither Action gets a Repère, whatever instant the gesture carries, and
 	// both keep that of the roll to stay before it ([Action.RollTickMS]).
 	GestureDoubleTakeBefore GestureKind = "double_take_before"
+	// GestureCubeValue states the cube, Gesture.Cube, at the end of the game whose
+	// pass or resignation — or the double that pass answers — Gesture.At names: on a
+	// pass the cube before the offer, the points it wins; on a resignation the cube it
+	// is multiplied by. A double accepted is what a video shows least, and without it
+	// every position after it and the score are wrong. The end becomes the user's;
+	// the doubles and takes that reach the value are written as Propositions
+	// ([AssistReasonCubeValue]), in one step to undo, as late in the game as the
+	// turns allow ([statedCube]). Typing again replaces them; the user's own doubles
+	// stay, and a value below them is refused, as one the rules cannot reach.
+	GestureCubeValue GestureKind = "cube_value"
 	// GestureFlipSide gives the Action under the Cursor to the other camp.
 	GestureFlipSide GestureKind = "flip_side"
 	// GestureFlipOnward gives the Action under the Cursor and every one after it, to
@@ -167,6 +177,8 @@ type Gesture struct {
 	// the game's first Action for GestureSetScore, the roll for
 	// GestureDoubleTakeBefore.
 	At int
+	// Cube is the value GestureCubeValue states: 1, 2, 4, 8…
+	Cube int
 	// Score is the score GestureSetScore declares, points of player 1 then of
 	// player 2; nil clears the declaration.
 	Score *[2]int
@@ -225,6 +237,12 @@ var (
 	// ErrNoDoubleHere reports a double asked for before an Action whose side could
 	// not double there, or that is no roll.
 	ErrNoDoubleHere = errors.New("transcript: no double is possible before this action")
+	// ErrNoGameEnd reports a cube value stated on an Action that does not end its
+	// game by a pass or a resignation.
+	ErrNoGameEnd = errors.New("transcript: the action does not end its game by a pass or a resignation")
+	// ErrCubeValue reports a cube value the game cannot reach: below the doubles the
+	// user wrote, or past what its turns and rules allow.
+	ErrCubeValue = errors.New("transcript: the game cannot reach this cube value")
 	// ErrNotPure reports undo, redo or a seek handed to [Apply]. They are gestures
 	// of the SESSION, not of the document: only an [Editor] holds the stack they
 	// walk or keep clear of.
@@ -452,6 +470,9 @@ func apply(doc Document, g Gesture) (Document, error) {
 
 	case GestureDoubleTakeBefore:
 		return doubleTakeBefore(doc, out, g)
+
+	case GestureCubeValue:
+		return statedCube(doc, out, g)
 
 	case GestureFlipSide:
 		return flipSide(doc, out)

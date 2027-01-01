@@ -142,7 +142,14 @@ d'une seule annulation, les actions dont ` + "``Slots``" + ` donne les rangs.
 ` + "``double_take_before``" + ` écrit de même, devant le jet de rang ` + "``At``" + `, le double de son
 joueur et la prise de l'autre, sans repère : leur ` + "``roll_tick_ms``" + ` dans le document est
 l'instant de ce jet, qui les y tient, jamais le leur ; il est refusé là où l'action annotée ne
-porte pas ` + "``may_double``" + `. Une insertion
+porte pas ` + "``may_double``" + `.
+` + "``cube_value``" + ` dit la valeur du videau (` + "``Cube``" + ` : 1, 2, 4…) à la fin de la partie dont
+` + "``At``" + ` nomme la passe ou l'abandon, ou le double auquel la passe répond : sur une passe, la
+valeur avant l'offre ; sur un abandon, celle que son niveau multiplie. La fin devient celle de
+l'utilisateur ; les doubles et prises qui atteignent la valeur sont écrits en propositions
+incertaines (raison ` + "``cubeValue``" + `), devant les derniers jets de la partie que les tours
+permettent, d'une seule annulation. Retaper la valeur les remplace ; ` + "``assist_propose``" + ` ne
+les retire ni ne les répète. Une insertion
 validée au milieu du document rouvre une saisie (` + "``annotated.entry``" + `, ` + "``replacing``" + `
 à ` + "``false``" + `) devant l'action suivante, jusqu'à la fin de la partie ou un pas du
 curseur ; son champ ` + "``turn_missing``" + ` dit qu'il manque un tour à cet endroit.

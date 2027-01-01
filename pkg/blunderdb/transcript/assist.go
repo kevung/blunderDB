@@ -175,7 +175,7 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	out.Cursor = remap(clampSlot(out.Cursor, len(tail)+g.At))
 	if e := out.Entry; e != nil {
 		replacing := e.Mode == EntryReplace && e.At >= g.At && e.At < to
-		if replacing && tail[e.At-g.At].WhollyProposed() {
+		if replacing && tail[e.At-g.At].replaceable() {
 			// An unready correction of a replaced Proposition has nothing left
 			// to correct.
 			out.Entry = nil
@@ -212,7 +212,7 @@ func mergeProposed(actions []Action, at, to int, proposed []Action) (merged []Ac
 	after := at // the slot right after the last fact of the user placed so far
 	i, j := 0, 0
 	for i < len(tail) || j < len(proposed) {
-		for i < len(tail) && at+i < to && tail[i].WhollyProposed() {
+		for i < len(tail) && at+i < to && tail[i].replaceable() {
 			slotOf[i] = after
 			i++
 		}
