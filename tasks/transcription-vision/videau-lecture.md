@@ -4,7 +4,7 @@ Mesure du 2027-01-01, sans fonction : peut-on lire où est le videau (au centre,
 images au repos, à 95 % de justesse, contre la vérité des huit matchs vérifiés (R1-R4, N291, N293, N297, N299) ?
 
 **Verdict : non.** La méthode simple lit la place à 48 % (le hasard d'« au centre toujours » donne 49 %), le petit
-classifieur appris en laissant un match de côté à CNN_TOTAL. Les deux sont loin de la porte de 95 %. Le chantier
+classifieur appris en laissant un match de côté à 46 %. Les deux sont loin de la porte de 95 %. Le chantier
 « videau lu dans l'image » n'est pas à ouvrir sur ces vidéos.
 
 Prototypes jetables hors du dépôt : `~/bkgm/bancs/videau-lecture-2027-01/` (`verite.py`, `detecte.py`,
@@ -69,7 +69,38 @@ cadre blanc ; seuls R2 et N299 (videau sombre sur fond clair, orange sur barre n
 
 ## Petit classifieur, en laissant un match de côté
 
-CNN_SECTION
+La méthode simple échouant, `donnees.py` + `cnn.py` : le plateau élargi redressé par les coins (u de -0,35 à 1,35,
+v de -0,3 à 1,3, 320×240, le videau y fait 5 à 7 px), trois classes (centre, près de chaque bord), cinq convolutions à
+pas 2 (≈ 52 000 poids), normalisation par image, pondération des classes, retournements (le vertical échange les deux
+bords), gigue de couleur et de position. Huit plis : appris sur sept matchs (une image jugée sur trois, les voisines
+étant presque identiques), six époques, jugé sur le huitième seul. Rien n'est réglé sur le match jugé. La perte
+d'apprentissage reste près de ln 3 (1,10 → 0,96-1,05) : le réseau n'apprend presque rien de commun aux matchs.
+
+| Match laissé de côté | Images | Juste | Juste, lissé | Centre toujours | Prises vues | Faux changements (/h) |
+|---|---|---|---|---|---|---|
+| R1 | 205 | 36,1 % | 37,6 % | 34,1 % | 0/4 | 12 (14,4) |
+| R2 | 302 | 33,1 % | 33,8 % | 58,6 % | 0/3 | 22 (22,5) |
+| R3 | 206 | 39,3 % | 39,8 % | 36,4 % | 0/4 | 0 |
+| R4 | 296 | 65,5 % | 65,5 % | 34,5 % | 0/4 | 0 |
+| N291 | 335 | 34,6 % | 34,0 % | 41,8 % | 1/5 | 28 (23,1) |
+| N293 | 323 | 72,4 % | 72,4 % | 82,0 % | 0/3 | 1 (0,9) |
+| N297 | 243 | 35,8 % | 38,3 % | 62,1 % | 1/4 | 29 (34,2) |
+| N299 | 270 | 39,3 % | 41,1 % | 32,2 % | 0/4 | 31 (29,2) |
+| **Tous** | 2 180 | 45,5 % [43,4-47,6] | **46,2 % [44,1-48,3]** | 48,9 % | **2/31 [2-21 %]** | 123 (14,8/h) |
+
+Les deux « bons » matchs lisent une classe constante (R4 : toujours chez le joueur de droite, sa place la plus
+fréquente ; N293 : presque toujours au centre). Le classifieur ne fait pas mieux que le hasard informé.
+
+## Bilan contre la porte de 95 %
+
+| | Méthode simple | Classifieur, match laissé de côté | Porte |
+|---|---|---|---|
+| Justesse de la place (lissée) | 47,9 % [45,8-50,0] | 46,2 % [44,1-48,3] | 95 % |
+| Prises vues (changement de place) | 7/31, 23 % [11-40] | 2/31, 6 % [2-21] | 95 % |
+| Faux changements | 12,9 par heure | 14,8 par heure | < 1 par heure (synthèse § 09) |
+
+Aucun match n'approche la porte ; le meilleur (N299, méthode simple, 92 % lissé) la manque encore et y voit 3 prises
+sur 4 au prix de 11 faux changements par heure.
 
 ## Ce qu'il faudrait pour une fonction dans le binaire
 
