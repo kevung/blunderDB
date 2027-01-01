@@ -41,6 +41,9 @@ type AssistRequest struct {
 	Trace assist.Trace `json:"trace"`
 	// NoPrior leaves the engine's prior out: the pictures and the rules alone decide.
 	NoPrior bool `json:"noPrior,omitempty"`
+	// Open says the video goes on past the trace, still being read: the game it stops in
+	// is not closed, since its end is still to come.
+	Open bool `json:"open,omitempty"`
 }
 
 // AssistBatch is a run of Propositions that nothing later in the video can change.
@@ -138,7 +141,7 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	}
 	// The Propositions up to the user's first roll are replaced whatever is found, each
 	// once a batch goes past it.
-	p := &proposer{doc: doc, client: slices.Clone(doc.Actions), at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart, chances: gameChances}
+	p := &proposer{doc: doc, client: slices.Clone(doc.Actions), at: r.At, open: r.Open, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart, chances: gameChances}
 	from, until, ok := p.bounds()
 	if !ok {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrNoRepere)
@@ -188,7 +191,7 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 			return nil
 		}
 	}
-	if p.until < 0 && len(p.events) > 0 && !p.closeVideo() {
+	if p.until < 0 && !p.open && len(p.events) > 0 && !p.closeVideo() {
 		return nil
 	}
 	p.end()
@@ -235,8 +238,10 @@ type proposer struct {
 	until int
 	// untilUnseen says that no event shows that roll.
 	untilUnseen bool
-	last        AssistBatch
-	yield       func(AssistBatch) bool
+	// open says the video goes on past the trace (AssistRequest.Open).
+	open  bool
+	last  AssistBatch
+	yield func(AssistBatch) bool
 	// gone says the caller wants no more.
 	gone     bool
 	replayer transcript.Replayer

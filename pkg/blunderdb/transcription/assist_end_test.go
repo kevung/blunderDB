@@ -172,6 +172,24 @@ func TestAssist_ClosesTheGameTheVideoStopsIn(t *testing.T) {
 	}
 }
 
+// A video still being read stops nowhere: the game its trace ends in stays open.
+func TestAssist_LeavesTheGameOpenWhileTheVideoGoesOn(t *testing.T) {
+	t.Parallel()
+	doc, trace := filmed(t, 6)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true, Open: true})
+	got := st.Annotated
+	if len(got.Games) != 1 || got.Games[0].Finished {
+		t.Fatalf("games: %+v", got.Games)
+	}
+	for _, a := range got.Document.Actions {
+		if a.Assist != nil && a.Assist.Reason == AssistReasonGameEnd {
+			t.Errorf("%+v closes the game", a)
+		}
+	}
+	sameFacts(t, played(got.Document.Actions), doc.Actions[:len(doc.Actions)-1])
+}
+
 // At money play the cube is always free to turn, and a gammon given up is worth two.
 func TestCloseGame_MoneyGame(t *testing.T) {
 	t.Parallel()

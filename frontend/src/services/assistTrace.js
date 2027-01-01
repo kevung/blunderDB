@@ -3,6 +3,11 @@
  * vidéo, les événements que Go en tire, puis le plateau au repos avant chacun (ADR-0126). Une seule
  * fois par vidéo et par calibration : les passes gardent ce qu'elles ont lu, et la reprendre rend la
  * même trace sans relire. Annulée, elle rejette et ne laisse ni Worker ni `<video>`.
+ *
+ * La vidéo se lit dans l'ordre. Toutes les `CHUNK_MS` de vidéo lue, les événements sont tirés de ce
+ * qui est lu, les repos des événements que la suite ne peut plus changer sont lus, et une trace
+ * provisoire part vers `onpartial`. La trace finale est celle d'une lecture d'un seul tenant : les
+ * repos lus en route sont repris de leur magasin, ceux d'un événement qui a changé sont relus.
  */
 
 import { TranscriptionEvents } from '../../wailsjs/go/database/Database.js';
@@ -18,8 +23,16 @@ import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests', part?: 'scale' | 'background' | 'read', done: number, total: number, durationMs: number }} TraceProgress
- * @typedef {{ diceMs: number, eventsMs: number, restsMs: number }} TraceTimings
+ * @typedef {{ diceMs: number, eventsMs: number, restsMs: number, partialMs: number, firstPartialMs: number | null }} TraceTimings
+ *   `partialMs` : ce que les traces provisoires ont pris, compté aussi dans `diceMs` ; `firstPartialMs` :
+ *   du début à la première trace provisoire qui a des repos
+ * @typedef {{ trace: import('../vision/trace.js').Trace, readToMs: number }} PartialTrace
  */
+
+/** La lecture rend une trace provisoire toutes les `CHUNK_MS` de vidéo lue. */
+export const CHUNK_MS = 60000;
+/** Un événement qui finit à moins de `SETTLED_MS` de ce qui est lu peut encore changer : son repos attend. */
+export const SETTLED_MS = 20000;
 
 /** Le plateau de la calibration n'a pas de pion du joueur 1 là où l'utilisateur a cliqué. */
 export class CalibrationColorError extends Error {
@@ -38,11 +51,12 @@ const spawnChecker = () => new Worker(new URL('../vision/checkerWorker.js', impo
  * @param {string} options.key ce à quoi les passes rattachent ce qu'elles gardent : le brouillon et sa vidéo
  * @param {{ corners: [number, number][], player1: { at: [number, number], ms: number } }} options.calibration
  * @param {(progress: TraceProgress) => void} [options.onprogress]
+ * @param {(partial: PartialTrace) => void} [options.onpartial] chaque trace provisoire, dans l'ordre
  * @param {AbortSignal} [options.signal]
  * @param {any} [options.deps] ce que les tests remplacent
  * @returns {Promise<{ trace: import('../vision/trace.js').Trace, timings: TraceTimings }>}
  */
-export async function computeTrace({ src, key, calibration, onprogress = () => {}, signal, deps = {} }) {
+export async function computeTrace({ src, key, calibration, onprogress = () => {}, onpartial, signal, deps = {} }) {
     const {
         createVideo = hiddenVideo,
         createWorker = spawnChecker,
@@ -74,7 +88,60 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         });
         const duration = video.duration;
         const durationMs = duration * 1000;
-        const timings = { diceMs: 0, eventsMs: 0, restsMs: 0 };
+        const timings = { diceMs: 0, eventsMs: 0, restsMs: 0, partialMs: 0, firstPartialMs: /** @type {number | null} */ (null) };
+        const start = now();
+
+        /** @type {ReturnType<typeof createLane> | null} */
+        let own = null;
+        const ask = (/** @type {any} */ image, /** @type {object} */ message) =>
+            /** @type {ReturnType<typeof createLane>} */ (own).ask({ ...message, image: { data: image.data, width: image.width, height: image.height } }, [image.data.buffer]);
+        /** @type {{ homeRight: boolean, player1Light: boolean } | null} */
+        let view = null;
+        const viewOf = async () => {
+            if (view) return view;
+            own = lane = createLane(createWorker());
+            const color = await ask(await capture.grab(player1.ms, signal), { kind: 'calibrate', corners, at: player1.at });
+            signal?.throwIfAborted();
+            if (color === null) throw new CalibrationColorError();
+            return (view = { homeRight: homeOnRight(corners), player1Light: color === 1 });
+        };
+        /** @type {import('../vision/restPass.js').RestStore | null} */
+        let restStore = null;
+        const restsOf = async (/** @type {{ t0: number, t1: number }[]} */ found, /** @type {(p: any) => void} */ onProgress) => {
+            if (!restStore) stores.push((restStore = await openRests(key)));
+            const worker = /** @type {ReturnType<typeof createLane>} */ (own);
+            return restPass({
+                capture,
+                events: found.map((e) => ({ t0: e.t0, t1: e.t1 })),
+                corners,
+                calibrationMs: player1.ms,
+                read: (/** @type {any} */ image) => ask(image, { kind: 'board' }),
+                comparer: {
+                    add: (/** @type {any} */ image) => ask(image, { kind: 'thumbnail' }),
+                    addThumbnail: (/** @type {Uint8Array} */ thumbnail) => worker.ask({ kind: 'thumbnail', thumbnail }, [thumbnail.buffer]),
+                    choose: () => worker.ask({ kind: 'choose' })
+                },
+                store: restStore,
+                thumbnails,
+                signal,
+                onProgress
+            });
+        };
+        /** @param {import('../vision/dicePass.js').DiceCache} prefix @param {number} readToMs */
+        const partial = async (prefix, readToMs) => {
+            const t = now();
+            const found = await events(JSON.stringify(buildTrace({ durationMs: readToMs + 1, dice: prefix })));
+            signal?.throwIfAborted();
+            const settled = found.filter((/** @type {any} */ e) => e.t1 + SETTLED_MS <= readToMs);
+            if (settled.length > 0) {
+                const view = await viewOf();
+                const rests = await restsOf(settled, () => {});
+                const trace = buildTrace({ durationMs: readToMs + 1, dice: prefix, view, rests });
+                timings.firstPartialMs ??= now() - start;
+                onpartial?.({ trace, readToMs });
+            }
+            timings.partialMs += now() - t;
+        };
 
         let t = now();
         const diceStore = await openDice(key);
@@ -88,6 +155,8 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             store: diceStore,
             thumbnails,
             settingsMs: player1.ms,
+            chunkMs: onpartial ? CHUNK_MS : Infinity,
+            onRead: onpartial ? partial : undefined,
             signal,
             onProgress: (/** @type {any} */ p) => onprogress({ stage: 'dice', part: p.stage, done: p.done, total: p.total, durationMs })
         });
@@ -99,32 +168,9 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         signal?.throwIfAborted();
         timings.eventsMs = now() - t;
 
-        const own = (lane = createLane(createWorker()));
-        const ask = (/** @type {any} */ image, /** @type {object} */ message) => own.ask({ ...message, image: { data: image.data, width: image.width, height: image.height } }, [image.data.buffer]);
-        const color = await ask(await capture.grab(player1.ms, signal), { kind: 'calibrate', corners, at: player1.at });
-        signal?.throwIfAborted();
-        if (color === null) throw new CalibrationColorError();
-        const view = { homeRight: homeOnRight(corners), player1Light: color === 1 };
-
+        await viewOf();
         t = now();
-        const restStore = await openRests(key);
-        stores.push(restStore);
-        const rests = await restPass({
-            capture,
-            events: found.map((/** @type {any} */ e) => ({ t0: e.t0, t1: e.t1 })),
-            corners,
-            calibrationMs: player1.ms,
-            read: (/** @type {any} */ image) => ask(image, { kind: 'board' }),
-            comparer: {
-                add: (/** @type {any} */ image) => ask(image, { kind: 'thumbnail' }),
-                addThumbnail: (/** @type {Uint8Array} */ thumbnail) => own.ask({ kind: 'thumbnail', thumbnail }, [thumbnail.buffer]),
-                choose: () => own.ask({ kind: 'choose' })
-            },
-            store: restStore,
-            thumbnails,
-            signal,
-            onProgress: (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p, durationMs })
-        });
+        const rests = await restsOf(found, (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p, durationMs }));
         timings.restsMs = now() - t;
         return { trace: buildTrace({ durationMs, dice, view, rests }), timings };
     } finally {

@@ -8,7 +8,7 @@ import { describe, test, expect, vi } from 'vitest';
 const reader = vi.hoisted(() => ({ color: /** @type {number | null} */ (1) }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({ TranscriptionEvents: vi.fn() }));
 
-import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
+import { computeTrace, CalibrationColorError, CHUNK_MS, SETTLED_MS } from '../services/assistTrace.js';
 
 const CORNERS = /** @type {[number, number][]} */ ([
     [0.9, 0.9],
@@ -70,6 +70,39 @@ vi.mock('../vision/lane.js', () => ({
 }));
 
 describe('computeTrace', () => {
+    test('reading in order, it hands on a provisional trace once an event is settled, and ends with the whole one', async () => {
+        const { deps, log } = fakes();
+        reader.color = 1;
+        const prefix = { radius: 3, ms: new Int32Array([0]), peaks: new Float32Array(24), logp: new Float32Array(8 * 21), black: [], endMs: null };
+        deps.dicePass.mockImplementation(async (/** @type {any} */ o) => {
+            await o.onRead(prefix, 10_000);
+            await o.onRead(prefix, 40_000);
+            log.push('dice');
+            return { ...prefix, ms: new Int32Array([0, 250]) };
+        });
+        deps.events.mockImplementation(async () => (log.push('events'), [{ t0: 2000, t1: 3000 }]));
+        /** @type {any[]} */
+        const partials = [];
+        const { trace } = await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, onpartial: (p) => partials.push(p), deps });
+        const given = deps.dicePass.mock.calls[0][0];
+        expect([given.settingsMs, given.chunkMs]).toEqual([1000, CHUNK_MS]);
+        // At 10 s the event ends too close to what is read for its rest to be taken; at 40 s it is settled.
+        expect(log.filter((l) => !l.startsWith('close'))).toEqual(['video', 'events', 'events', 'rests', 'dice', 'events', 'rests', 'clear thumbnails']);
+        expect(partials.map((p) => [p.readToMs, p.trace.durationMs, p.trace.rests.length])).toEqual([[40_000, 40_001, 1]]);
+        expect(partials[0].trace.view).toEqual(trace.view);
+        expect(trace.rests).toHaveLength(1);
+        expect(trace.durationMs).toBe(10_000);
+        expect(SETTLED_MS).toBeGreaterThan(0);
+    });
+
+    test('without a listener for provisional traces, the dice are read in one go', async () => {
+        const { deps } = fakes();
+        reader.color = 1;
+        await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, deps });
+        const given = deps.dicePass.mock.calls[0][0];
+        expect([given.chunkMs, given.onRead]).toEqual([Infinity, undefined]);
+    });
+
     test('reads the dice, asks Go for the events, then the boards at rest, and says where it is', async () => {
         const { deps, log } = fakes();
         reader.color = 1;
