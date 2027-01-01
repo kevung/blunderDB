@@ -756,9 +756,19 @@ func TestAssistProposeKeepsACubeActionBehindItsRoll(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		doubler := match[3].Side
-		cube := []Action{{Side: doubler, Kind: KindDouble}, {Side: opponent(doubler), Kind: KindTake}}
-		first.Actions = append(first.Actions[:3:3], append(cube, first.Actions[3:]...)...)
+		for _, g := range []Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter},
+			{Kind: GestureDouble, Side: match[3].Side, HasSide: true}, {Kind: GestureTake}} {
+			if first, err = Apply(first, g); err != nil {
+				t.Fatalf("%s: %v", g.Kind, err)
+			}
+		}
+		if first.Actions[3].Kind != KindDouble || first.Actions[4].Kind != KindTake {
+			t.Fatalf("typed in place: %s", dumpActions(first.Actions))
+		}
+		// Placed, never timed: no duration is measured from an instant nobody saw.
+		if a := first.Actions[3]; a.TickMS != nil || a.RollTickMS == nil {
+			t.Fatalf("the double typed in place has TickMS %v, RollTickMS %v", a.TickMS, a.RollTickMS)
+		}
 		if hasInconsistency(Replay(first, 0).Actions[3], DoubleTurn) {
 			t.Fatalf("the cube typed behind its roll is already a double turn: %s", dumpActions(first.Actions))
 		}
@@ -782,5 +792,43 @@ func TestAssistProposeKeepsACubeActionBehindItsRoll(t *testing.T) {
 				t.Errorf("shift %d: action %d is a double turn", shift, i)
 			}
 		}
+	}
+}
+
+// A roll the video did not show is proposed at the instant before the next one seen;
+// decoding again may see it, seconds later. What the user typed behind it stays there.
+func TestAssistProposeKeepsACubeActionBehindAnInferredRoll(t *testing.T) {
+	match := timedMatch(t)
+	at := func(as []Action, ms ...int64) []Action {
+		out := proposed(as, AssistSure)
+		for i := range out {
+			out[i].RollTickMS, out[i].TickMS = nil, nil
+			if i == 2 && ms[i] < 0 {
+				inferred := -ms[i]
+				out[i].TickMS = &inferred
+				continue
+			}
+			roll := ms[i]
+			out[i].RollTickMS = &roll
+		}
+		return out
+	}
+	doc := Document{Header: userDraft(match).Header}
+	first, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: 0, Actions: at(match[:5], 0, 5000, -10000, 20000, 25000)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range []Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter},
+		{Kind: GestureDouble, Side: match[3].Side, HasSide: true}, {Kind: GestureTake}} {
+		if first, err = Apply(first, g); err != nil {
+			t.Fatalf("%s: %v", g.Kind, err)
+		}
+	}
+	out, err := Apply(first, Gesture{Kind: GestureAssistPropose, At: 0, Actions: at(match[:5], 0, 5000, 14000, 20000, 25000)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Actions[3].Kind != KindDouble || out.Actions[4].Kind != KindTake {
+		t.Errorf("order %s", dumpActions(out.Actions))
 	}
 }

@@ -210,27 +210,19 @@ func mergeProposed(actions []Action, at, to int, proposed []Action) (merged []Ac
 	merged = append(merged, actions[:at]...)
 	slotOf = make([]int, len(tail)+1)
 	after := at // the slot right after the last fact of the user placed so far
-	// The replaced Proposition with a Repère right before the next fact of the user: a
-	// fact without a Repère of its own was written behind it, and stays behind what
-	// replaces it.
-	var behind *Action
 	i, j := 0, 0
 	for i < len(tail) || j < len(proposed) {
 		for i < len(tail) && at+i < to && tail[i].WhollyProposed() {
-			if _, ok := repereOf(tail[i]); ok {
-				behind = &tail[i]
-			}
 			slotOf[i] = after
 			i++
 		}
 		if i >= len(tail) && j >= len(proposed) {
 			break
 		}
-		if i < len(tail) && (j >= len(proposed) || userFirstBehind(tail[i], proposed[j], behind)) {
+		if i < len(tail) && (j >= len(proposed) || userFirst(tail[i], proposed[j])) {
 			slotOf[i] = len(merged)
 			merged = append(merged, tail[i])
 			after = len(merged)
-			behind = nil
 			i++
 			continue
 		}
@@ -299,27 +291,6 @@ func userFirst(u, p Action) bool {
 	case um != pm:
 		return um < pm
 	case p.Kind == KindDouble && rolls(u.Kind):
-		return false
-	}
-	return true
-}
-
-// userFirstBehind is userFirst for a fact u written behind the replaced Proposition
-// behind (nil when none): without a Repère of its own, u goes after a Proposition up
-// to behind's instant, and after the roll of behind's side decoded again a little
-// later, which is behind once more.
-func userFirstBehind(u, p Action, behind *Action) bool {
-	if _, uok := repereOf(u); uok || behind == nil {
-		return userFirst(u, p)
-	}
-	bm, _ := repereOf(*behind)
-	pm, pok := repereOf(p)
-	switch {
-	case !pok:
-		return true
-	case pm <= bm:
-		return false
-	case rolls(behind.Kind) && rolls(p.Kind) && p.Side == behind.Side && pm-bm <= reDecodeDrift:
 		return false
 	}
 	return true
