@@ -890,6 +890,14 @@ partie change donc aussi, et avec lui le score des parties suivantes, dont les
 actions ne bougent pas. Un coup devenu illégal est gardé et marqué. Les instants
 de la vidéo restent.
 
+Un joueur qui lance puis abandonne sans jouer se note après coup : clic droit sur
+son jet, « **Dés puis abandon** », puis simple, gammon ou backgammon. Le jet reste,
+sans coup ; l'abandon de ce joueur le suit ; tout le reste de la partie, coups et
+videau, est retiré. Les parties suivantes ne bougent pas, leur score suit le
+nouveau gagnant, et un seul *CTRL-Z* rend tout. L'entrée est grisée sur une
+action qui n'est pas un jet. L'assistant de transcription s'arrête à ce geste ;
+relancé, il ne propose rien entre ce jet et la fin de sa partie.
+
 La barre du brouillon porte ses deux seules sorties, au bout à droite, après le
 menu « ⋯ ». « **Terminer** »
 (CTRL-ENTREE) écrit le match dans la bibliothèque et libère le brouillon ;

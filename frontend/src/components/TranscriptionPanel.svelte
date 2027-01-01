@@ -170,7 +170,7 @@
     /**
      * Une commande de la machine à touches, ou celle d'un coup posé par ses pas.
      *
-     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, slots?: number[], assist?: string}} PanelCommand
+     * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, slots?: number[], assist?: string, level?: number}} PanelCommand
      */
     /** @typedef {{move: any, gen: number, steps: any[]}} Candidate */
 
@@ -557,6 +557,8 @@
                 return { Kind: 'delete_many', Slots: command.slots };
             case COMMAND.DOUBLE_TAKE_BEFORE:
                 return { Kind: 'double_take_before', At: command.index };
+            case COMMAND.RESIGN_AFTER_ROLL:
+                return { Kind: 'resign_after_roll', At: command.index, Level: command.level };
             case COMMAND.FLIP_SIDE:
                 return { Kind: 'flip_side' };
             case COMMAND.FLIP_ONWARD:
@@ -2231,6 +2233,16 @@
         panelEl?.focus({ preventScroll: true });
     }
 
+    // A roll not played is still a roll a side may resign after.
+    const ROLLED = new Set([...DICE_KINDS, 'unrecorded']);
+
+    /** @param {number} index the roll resigned after @param {number} level */
+    function resignAfterRoll(index, level) {
+        if (!draft) return;
+        inTurn(COMMAND.RESIGN_AFTER_ROLL, () => editFromCursor([{ kind: COMMAND.RESIGN_AFTER_ROLL, index, level }]));
+        panelEl?.focus({ preventScroll: true });
+    }
+
     let transcriptMenuItems = $derived.by(() => {
         if (!transcriptMenu) return [];
         const { index: at, slot } = transcriptMenu;
@@ -2240,6 +2252,15 @@
             { label: $t('transcription.insertAfter'), onClick: () => menuCommand(at, COMMAND.INSERT_AFTER, slot) },
             // The engine says where a side may double; an open insertion is no roll yet.
             { label: $t('transcription.doubleTakeBefore'), onClick: () => doubleTakeBefore(at), disabled: slot || !annotated?.actions?.[at]?.may_double },
+            {
+                label: $t('transcription.resignAfterRoll'),
+                disabled: slot || !ROLLED.has(annotated?.document?.actions?.[at]?.kind),
+                submenu: [
+                    { label: $t('transcription.resignSingle'), onClick: () => resignAfterRoll(at, 1) },
+                    { label: $t('transcription.resignGammon'), onClick: () => resignAfterRoll(at, 2) },
+                    { label: $t('transcription.resignBackgammon'), onClick: () => resignAfterRoll(at, 3) }
+                ]
+            },
             { label: $t('transcription.delete'), onClick: () => menuCommand(at, COMMAND.DELETE, slot) },
             { label: $t('transcription.flipSide'), onClick: () => menuCommand(at, COMMAND.FLIP_SIDE, slot) },
             { label: $t('transcription.flipOnward'), onClick: () => menuCommand(at, COMMAND.FLIP_ONWARD, slot) }
@@ -2529,7 +2550,7 @@
     const REARMING = new Set([...WALKS, COMMAND.DOUBLE, COMMAND.TAKE, COMMAND.PASS, COMMAND.RESIGN, COMMAND.FORFEIT, ...EDITS]);
     // Commands read from the document and its Cursor alone, whatever list is on its way.
     /** @type {Set<string>} */
-    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CHOOSE, COMMAND.CURSOR_END, COMMAND.EDIT, COMMAND.DOUBLE_TAKE_BEFORE, ...EDITS]);
+    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CHOOSE, COMMAND.CURSOR_END, COMMAND.EDIT, COMMAND.DOUBLE_TAKE_BEFORE, COMMAND.RESIGN_AFTER_ROLL, ...EDITS]);
 
     /**
      * Runs one command from a key, a button or the global dispatcher.
