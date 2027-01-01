@@ -1,6 +1,8 @@
 package transcription
 
 import (
+	"context"
+	"slices"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/transcript"
@@ -46,6 +48,35 @@ func TestAssist_ARollThenAResignationSurvivesDecodingAgain(t *testing.T) {
 			if now := gamesFrom(t, ann, 0); now != ended {
 				t.Errorf("from the roll itself the draft changed:\n%s\nwant\n%s", now, ended)
 			}
+		}
+	}
+}
+
+// A roll placed by TickMS alone, as a roll the video missed is proposed: after the
+// gesture it is still placed, so decoding again from before it keeps what comes before,
+// and from the next game finds where to start.
+func TestAssist_ARollPlacedByItsPlayThenAResignation(t *testing.T) {
+	t.Parallel()
+	doc, trace := filmed(t, 6, 9)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+	acts := slices.Clone(st.Annotated.Document.Actions)
+	acts[3].TickMS, acts[3].RollTickMS = acts[3].RollTickMS, nil
+	st = draft(t, svc, doc.Header, acts)
+	later := gamesFrom(t, st.Annotated, 1)
+	st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureResignAfterRoll, At: 3, Level: 1}})
+
+	got := asked(t, svc, st, AssistRequest{At: 1, Trace: trace, NoPrior: true}, 0)
+	if g := got.Annotated.Games[0]; g.Last != 4 || got.Annotated.Document.Actions[4].Kind != transcript.KindResign {
+		t.Errorf("from before the roll: the first game is %s", gamesFrom(t, got.Annotated, 0))
+	}
+	if now := gamesFrom(t, got.Annotated, 1); now != later {
+		t.Errorf("the next game changed:\n%s\nwant\n%s", now, later)
+	}
+	ctx := context.Background()
+	for _, err := range svc.Assist(ctx, "", got.ID, AssistRequest{At: 5, Trace: trace, NoPrior: true}, nil) {
+		if err != nil {
+			t.Fatalf("from the next game: %v", err)
 		}
 	}
 }

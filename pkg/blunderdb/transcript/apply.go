@@ -981,9 +981,20 @@ func resignAfterRoll(doc, out Document, g Gesture) (Document, error) {
 		end++
 	}
 	// The roll and the cube decision before it happened; the play, and how long it
-	// took, did not.
+	// took, did not. A roll placed only by its play's instant keeps it as its own:
+	// decoding the video again finds the roll by it.
 	kept := Action{Side: roll.Side, Kind: KindUnrecorded, Dice: roll.Dice, Score: roll.Score,
-		RollTickMS: roll.RollTickMS, CubeDecisionMS: roll.CubeDecisionMS}
+		CubeDecisionMS: roll.CubeDecisionMS}
+	if ms, ok := repereOf(roll); ok {
+		kept.RollTickMS = tickOf(ms)
+	}
+	if g := ann.Games[ann.Actions[at].GameIndex]; end < len(out.Actions) && g.Winner < 0 {
+		// An unfinished game is kept apart from the next by the score declared there, the
+		// one it started at; ended now, its points would contradict it.
+		if next := &out.Actions[end]; next.Score != nil && *next.Score == g.InitialScore {
+			next.Score = nil
+		}
+	}
 	actions := slices.Concat(out.Actions[:at], []Action{kept}, out.Actions[end:])
 	resign := Action{Side: roll.Side, Kind: KindResign, Level: max(g.Level, 1),
 		RollTickMS: inheritedRepere(actions, at+1)}

@@ -146,3 +146,39 @@ func TestResignAfterRollNeedsARoll(t *testing.T) {
 		}
 	}
 }
+
+// TestResignAfterRollEndsAGameOnlyAScoreKeptApart: a game left unfinished is kept apart
+// from the next one by the score declared there, the score it started at. Ended now, it
+// gives its points, and that declaration would contradict them: it goes.
+func TestResignAfterRollEndsAGameOnlyAScoreKeptApart(t *testing.T) {
+	doc, second := twoGames(t)
+	doc.Actions = slices.Delete(doc.Actions, second-1, second)
+	second--
+	doc.Actions[second].Score = &[2]int{0, 0}
+	if ann := Replay(doc, 0); ann.Games[0].Winner >= 0 || ann.Games[1].First != second || ann.Inconsistent() {
+		t.Fatalf("not an unfinished game kept apart: %+v", ann.Games)
+	}
+	e := NewEditor(doc)
+	ann := session(t, e, resignsAfter(2, 2))
+	if s := e.Doc.Actions[4].Score; s != nil {
+		t.Errorf("the next game is still declared at %v", *s)
+	}
+	if ann.Inconsistent() || len(ann.Games) != 2 || ann.Games[1].InitialScore[opponent(doc.Actions[2].Side)] != 2 {
+		t.Errorf("inconsistent %v, games %+v", ann.Inconsistent(), ann.Games)
+	}
+}
+
+// TestResignAfterRollKeepsTheRollsOnlyRepere: a roll placed by TickMS alone keeps that
+// instant as the roll's, the only one a roll without a play can carry.
+func TestResignAfterRollKeepsTheRollsOnlyRepere(t *testing.T) {
+	doc, _ := twoGames(t)
+	doc.Actions[2].TickMS, doc.Actions[2].RollTickMS = doc.Actions[2].RollTickMS, nil
+	e := NewEditor(doc)
+	session(t, e, resignsAfter(2, 1))
+	if r := e.Doc.Actions[2].RollTickMS; r == nil || *r != *doc.Actions[2].TickMS {
+		t.Errorf("the roll is placed at %v, want %d", r, *doc.Actions[2].TickMS)
+	}
+	if r := e.Doc.Actions[3].RollTickMS; r == nil || *r <= *doc.Actions[2].TickMS {
+		t.Errorf("the resignation is placed at %v", r)
+	}
+}
