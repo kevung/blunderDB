@@ -46,6 +46,12 @@ func TestRankCandidatesJoinsByNotationAndKeepsEveryPlay(t *testing.T) {
 		if c.Index != i || c.Rank != 0 || c.Analysis != nil {
 			t.Fatalf("leftover %d = %+v, want play %d unranked in generator order", i, c, i)
 		}
+	} // The board each play leaves travels with it, ranked or not: the panel knows a written
+	// Action by it whatever notation it was written in.
+	for _, c := range got.Candidates {
+		if c.After != plays[c.Index].Result.Board {
+			t.Fatalf("play %d leaves another board than its own", c.Index)
+		}
 	}
 }
 

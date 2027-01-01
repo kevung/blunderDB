@@ -1752,7 +1752,8 @@
         const list = (answer?.candidates ?? []).map((/** @type {any} */ c) => ({
             move: c.analysis ?? { index: c.index, move: c.notation },
             gen: c.index,
-            steps: c.steps ?? []
+            steps: c.steps ?? [],
+            after: c.after
         }));
         return { list, unranked: answer?.unranked === true };
     }
@@ -1883,12 +1884,16 @@
         unranked = answer.unranked;
         danced = answer.list.length === 0;
 
-        // Recorded play found by notation. One no legal play matches — illegal, or made so by a
+        // Recorded play found by notation or, failing it, by the board it leaves: "14/12 12/6" is the
+        // candidate "14/6". One no legal play matches — illegal, or made so by a
         // correction upstream — selects no line: the board draws what was written, never a
         // candidate standing in for it.
         // A line picked but not validated yet is the engine's entry, which an undo may give back.
         const entry = ann.entry?.selected ? ann.entry.notation : '';
-        const played = ranked.findIndex((row) => row.move.move === (entry || info.notation));
+        const written = info.kind === 'checker' && info.after ? JSON.stringify(info.after) : null;
+        const played = entry
+            ? ranked.findIndex((row) => row.move.move === entry)
+            : ranked.findIndex((row) => row.move.move === info.notation || (written !== null && row.after != null && JSON.stringify(row.after) === written));
         transcriptionKeyStore.set({
             ...initialKeyState(),
             phase: PHASE.ROLL,

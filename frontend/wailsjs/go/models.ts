@@ -13226,6 +13226,22 @@ export namespace transcript {
 		    return a;
 		}
 	}
+	export class ReviewItem {
+	    index: number;
+	    reasons?: string[];
+	    done?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ReviewItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.index = source["index"];
+	        this.reasons = source["reasons"];
+	        this.done = source["done"];
+	    }
+	}
 	export class EntryInfo {
 	    at: number;
 	    replacing: boolean;
@@ -13459,6 +13475,7 @@ export namespace transcript {
 	    cursor: number;
 	    shown?: boolean;
 	    resign_side: number;
+	    review?: ReviewItem[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Annotated(source);
@@ -13477,6 +13494,7 @@ export namespace transcript {
 	        this.cursor = source["cursor"];
 	        this.shown = source["shown"];
 	        this.resign_side = source["resign_side"];
+	        this.review = this.convertValues(source["review"], ReviewItem);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -13580,6 +13598,7 @@ export namespace transcript {
 	    Actions: Action[];
 	    To: number;
 	    HasTo: boolean;
+	    Reviewed: boolean;
 	    Slots: number[];
 	
 	    static createFrom(source: any = {}) {
@@ -13618,6 +13637,7 @@ export namespace transcript {
 	        this.Actions = this.convertValues(source["Actions"], Action);
 	        this.To = source["To"];
 	        this.HasTo = source["HasTo"];
+	        this.Reviewed = source["Reviewed"];
 	        this.Slots = source["Slots"];
 	    }
 	
@@ -13641,6 +13661,7 @@ export namespace transcript {
 	}
 	
 	
+	
 
 }
 
@@ -13650,6 +13671,7 @@ export namespace transcription {
 	    index: number;
 	    notation: string;
 	    steps: domain.CheckerStep[];
+	    after: domain.Board;
 	    rank: number;
 	    analysis?: domain.CheckerMove;
 	
@@ -13662,6 +13684,7 @@ export namespace transcription {
 	        this.index = source["index"];
 	        this.notation = source["notation"];
 	        this.steps = this.convertValues(source["steps"], domain.CheckerStep);
+	        this.after = this.convertValues(source["after"], domain.Board);
 	        this.rank = source["rank"];
 	        this.analysis = this.convertValues(source["analysis"], domain.CheckerMove);
 	    }
