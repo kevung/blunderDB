@@ -6,11 +6,13 @@
  * - `{ kind: 'score', backgrounds }` — un fond par rayon ; rend, par rayon, les lectures des images gardées
  * - `{ kind: 'map', image, radius }` — rend la carte de l'image
  * - `{ kind: 'prepare', radius, backgrounds }` — fixe le rayon et les fonds, par tranche, et oublie l'échantillon
- * - `{ kind: 'read', image, slice }` — rend les pics et leurs lectures
+ * - `{ kind: 'read', image, slice, thumbnail }` — rend les pics et leurs lectures ; avec `thumbnail`, aussi la vignette
+ *   de l'image pour la passe des repos, qui n'a alors pas à la reprendre
  */
 
 import { createDiceChain, DICE_MODELS, RADII } from './nets/dice.js';
 import { averageReaders } from './nets/models.js';
+import { restThumbnail } from './geometry/index.js';
 
 /**
  * @param {object} options
@@ -57,8 +59,9 @@ export function createDiceWorkerCore({ post, loader }) {
             case 'read': {
                 const background = backgrounds.get(msg.slice);
                 if (!background) throw new Error(`vision: no dice background for slice ${msg.slice}`);
+                const thumbnail = msg.thumbnail ? restThumbnail(msg.image) : undefined;
                 const luma = dice.scale(msg.image, radius);
-                return dice.read(luma, dice.detect(luma), background, radius);
+                return { ...dice.read(luma, dice.detect(luma), background, radius), thumbnail };
             }
             default:
                 throw new Error(`vision: unknown dice worker message ${msg.kind}`);

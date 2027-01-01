@@ -1,8 +1,12 @@
 /**
- * Les couches des réseaux de vision, en JS pur et sans DOM. Une activation est un Float32Array
- * plan par plan (C, H, W) ; les sommes se font en float64. Une couche réutilise ses tampons : sa
- * sortie ne vaut que jusqu'à son prochain appel.
+ * Les couches des réseaux de vision, sans DOM. Une activation est un Float32Array plan par plan
+ * (C, H, W) ; les sommes se font en float64. La convolution de Winograd passe par le noyau WebAssembly
+ * SIMD de winograd.c là où il se charge, au bit près comme le JS, qui reste le repli. Une couche
+ * réutilise ses tampons : sa sortie ne vaut que jusqu'à son prochain appel.
  */
+
+import { WINOGRAD_WASM } from './winograd.wasm.js';
+import { logger } from '../../utils/logger.js';
 
 /**
  * @typedef {{ data: Float32Array, channels: number, height: number, width: number }} Volume
@@ -214,6 +218,107 @@ function inverseLine(t, p, s) {
 }
 
 /**
+ * Le noyau SIMD, un par fil : sa mémoire ne sert qu'à lui, et aucune sortie ne la désigne, car la
+ * faire grandir invalide toutes les vues posées dessus. null là où WebAssembly SIMD manque.
+ */
+const kernel = loadKernel();
+
+// Once per thread: where WebAssembly SIMD is missing, or where a synchronous compile is refused (WebView2 on the
+// main thread beyond 4 kB), the networks run about three times slower, which the journal should say.
+function loadKernel() {
+    try {
+        const bytes = Uint8Array.from(atob(WINOGRAD_WASM), (c) => c.charCodeAt(0));
+        if (!WebAssembly.validate(bytes)) {
+            logger.warn('vision: no WebAssembly SIMD, the convolutions run in JS');
+            return null;
+        }
+        const exports = /** @type {any} */ (new WebAssembly.Instance(new WebAssembly.Module(bytes), {}).exports);
+        exports._initialize();
+        /** @type {WebAssembly.Memory} */
+        const memory = exports.memory;
+        let top = exports.__heap_base.value;
+        logger.log('vision: the convolutions run in the WebAssembly SIMD kernel');
+        return {
+            winograd: /** @type {(...args: number[]) => void} */ (exports.winograd),
+            /** Réserve `bytes` octets ; rien ne se rend. @param {number} bytes */
+            alloc(bytes) {
+                const at = (top + 15) & ~15;
+                top = at + bytes;
+                if (top > memory.buffer.byteLength) memory.grow(Math.ceil((top - memory.buffer.byteLength) / 65536));
+                return at;
+            },
+            /** @param {number} at @param {number} length */
+            view: (at, length) => new Float32Array(memory.buffer, at, length),
+            /** @param {number} at @param {number} length */
+            view64: (at, length) => new Float64Array(memory.buffer, at, length)
+        };
+    } catch (cause) {
+        logger.warn('vision: the SIMD kernel does not load, the convolutions run in JS:', cause);
+        return null;
+    }
+}
+
+let simd = kernel !== null;
+
+/**
+ * Choisit le noyau des convolutions créées ensuite : SIMD si `on` et s'il s'est chargé, sinon JS.
+ * Rend le choix d'avant. Pour comparer les deux.
+ *
+ * @param {boolean} on
+ */
+export function useSimd(on) {
+    const before = simd;
+    simd = on && kernel !== null;
+    return before;
+}
+
+/**
+ * Winograd F(4×4, 3×3) par le noyau SIMD, mêmes tuiles et même transformée que winogradConv. Les poids
+ * vont par panneaux de huit sorties ; entrée et sortie sont copiées, la mémoire du noyau restant à lui.
+ *
+ * @param {NonNullable<typeof kernel>} k
+ * @param {Tensor} weight @param {Tensor} bias @param {number} dilation
+ * @returns {(input: Volume) => Volume}
+ */
+function simdWinogradConv(k, weight, bias, dilation) {
+    const [outputs, inputs] = weight.shape;
+    const wide = Math.ceil(outputs / 8) * 8;
+    const spectrum = wide * inputs;
+    const weightsAt = k.alloc(8 * 36 * spectrum);
+    const weights = k.view64(weightsAt, 36 * spectrum);
+    for (let f = 0; f < 36; f++) {
+        const row = KERNEL_TRANSFORM[Math.floor(f / 6)];
+        const column = KERNEL_TRANSFORM[f % 6];
+        for (let o = 0; o < outputs; o++)
+            for (let i = 0; i < inputs; i++) {
+                let s = 0;
+                for (let v = 0; v < 3; v++) for (let u = 0; u < 3; u++) s += row[v] * column[u] * weight.data[((o * inputs + i) * 3 + v) * 3 + u];
+                weights[f * spectrum + (o - (o % 8)) * inputs + i * 8 + (o % 8)] = s;
+            }
+    }
+    const biasAt = k.alloc(4 * outputs);
+    k.view(biasAt, outputs).set(bias.data.subarray(0, outputs));
+    const tilesAt = k.alloc(8 * 36 * TILE_BATCH * inputs);
+    const sumsAt = k.alloc(8 * 36 * TILE_BATCH * wide);
+    let inAt = 0;
+    let inLength = 0;
+    let outAt = 0;
+    let outLength = 0;
+    const outBuffer = scratch(Float32Array);
+
+    return ({ data, height, width }) => {
+        const plane = height * width;
+        if (inLength < inputs * plane) inAt = k.alloc(4 * (inLength = inputs * plane));
+        if (outLength < outputs * plane) outAt = k.alloc(4 * (outLength = outputs * plane));
+        k.view(inAt, inputs * plane).set(data.length > inputs * plane ? data.subarray(0, inputs * plane) : data);
+        k.winograd(inAt, height, width, inputs, outputs, dilation, weightsAt, biasAt, tilesAt, sumsAt, outAt);
+        const out = outBuffer(outputs * plane);
+        out.set(k.view(outAt, outputs * plane));
+        return { data: out, channels: outputs, height, width };
+    };
+}
+
+/**
  * Convolution 3×3 de pas 1 par Winograd F(4×4, 3×3) : quatre fois moins de produits que la forme
  * directe, sans quoi la passe des dés durerait plus longtemps que la vidéo. Une dilatation d
  * revient à d × d grilles entrelacées, convoluées chacune sans dilatation.
@@ -223,6 +328,7 @@ function inverseLine(t, p, s) {
  * @returns {(input: Volume) => Volume}
  */
 function winogradConv(weight, bias, { dilation = 1 } = {}) {
+    if (simd && kernel) return simdWinogradConv(kernel, weight, bias, dilation);
     const [outputs, inputs] = weight.shape;
     const wide = padded(outputs);
     const spectrum = wide * inputs;

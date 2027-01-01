@@ -6,7 +6,8 @@
  *   cliqués : rend la couleur de ce pion, null s'il n'y a pas de pion là, et le plateau n'est alors pas calibré
  * - `{ kind: 'board' }` — les log-probabilités des 24 bandes et de la barre, et la part vue de chaque
  *   bande ; null quand le plateau de la calibration n'est pas retrouvé dans l'image
- * - `{ kind: 'thumbnail' }` — garde la vignette de l'image pour le choix du repos, rend le nombre de vignettes gardées
+ * - `{ kind: 'thumbnail' }` — garde la vignette de l'image (ou `thumbnail`, déjà faite) pour le choix du repos, rend le
+ *   nombre de vignettes gardées
  * - `{ kind: 'choose' }` — rend `{ index, distance }` de l'image la plus proche de la médiane des vignettes gardées
  *   (null sans vignette) et les oublie : les vignettes d'une longue fenêtre restent hors du fil de la page
  *
@@ -72,7 +73,7 @@ export function createCheckerWorkerCore({ post, loader }) {
 
     /** @param {any} msg */
     async function answer(msg) {
-        if (msg.kind === 'thumbnail') return thumbnails.push(restThumbnail(msg.image));
+        if (msg.kind === 'thumbnail') return thumbnails.push(msg.thumbnail ?? restThumbnail(msg.image));
         if (msg.kind === 'choose') return choose();
         if (msg.kind === 'calibrate') return calibrate(msg);
         if (msg.kind === 'board') return read(msg);

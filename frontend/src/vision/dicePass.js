@@ -8,6 +8,7 @@
 import { BlackFrameError } from './frameCapture.js';
 import { createLane } from './lane.js';
 import { CLASSES, DICE_MODELS, medianMap, PEAKS, RADII, scoreRadius } from './nets/dice.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {import('./pixels.js').Raster} Raster
@@ -99,9 +100,11 @@ const send = (image) => [{ image: { data: image.data, width: image.width, height
  * @param {() => Worker} [options.createWorker]
  * @param {(progress: DiceProgress) => void} [options.onProgress]
  * @param {AbortSignal} [options.signal]
+ * @param {import('./restPass.js').ThumbnailStore} [options.thumbnails] reçoit la vignette de chaque image lue, que la
+ *   passe des repos compare sans reprendre l'image
  * @returns {Promise<DiceCache>}
  */
-export async function runDicePass({ capture, times, store, workers = defaultWorkers(), createWorker = spawn, onProgress = () => {}, signal }) {
+export async function runDicePass({ capture, times, store, workers = defaultWorkers(), createWorker = spawn, onProgress = () => {}, signal, thumbnails }) {
     signal?.throwIfAborted();
     const signature = JSON.stringify([CHAIN_VERSION, DICE_MODELS, capture.width, capture.height, capture.phaseMs, times.length, times[times.length - 1]]);
     let head = await store.head();
@@ -142,7 +145,7 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
             // The second round seeks again what an earlier pass took for past the last picture, when
             // this one found a picture further on. Still contradicted, an instant stays unread.
             for (let round = 0; round < 2 && unread.length > 0; round++) {
-                await readAll(context, unread, head.radius, head.backgrounds, { store, ended, unreadable }, times.length, onProgress);
+                await readAll(context, unread, head.radius, head.backgrounds, { store, ended, unreadable, thumbnails }, times.length, onProgress);
                 ({ rows, endMs, unread } = review(head, await store.readings(), times));
                 unread = unread.filter((ms) => !unreadable.has(ms));
             }
@@ -248,20 +251,31 @@ async function takeBackgrounds(context, times, head, store, onProgress) {
 /**
  * @param {Context} context @param {number[]} missing @param {number} radius
  * @param {[number, Float32Array][]} backgrounds
- * @param {{ store: DiceStore, ended: Set<number>, unreadable: Set<number> }} out `ended` : les instants après la dernière image
+ * @param {{ store: DiceStore, ended: Set<number>, unreadable: Set<number>, thumbnails?: import('./restPass.js').ThumbnailStore }} out
+ *   `ended` : les instants après la dernière image
  * @param {number} total
  * @param {(p: DiceProgress) => void} onProgress
  */
-async function readAll(context, missing, radius, backgrounds, { store, ended, unreadable }, total, onProgress) {
+async function readAll(context, missing, radius, backgrounds, { store, ended, unreadable, thumbnails }, total, onProgress) {
     await Promise.all(context.lanes.map((lane) => lane.ask({ kind: 'prepare', radius, backgrounds })));
     const nearest = (/** @type {number} */ slice) => backgrounds.reduce((best, [k]) => (Math.abs(k - slice) < Math.abs(best - slice) ? k : best), backgrounds[0][0]);
     /** @type {StoredReading[]} */
     let pending = [];
+    /** @type {{ ms: number, thumbnail: Uint8Array }[]} */
+    let seen = [];
     let done = total - missing.length;
     const flush = async () => {
         const batch = pending;
+        const shown = seen;
         pending = [];
+        seen = [];
         if (batch.length > 0) await store.put(batch);
+        // The thumbnails only spare the rest pass some seeking: a full quota stops them, not the dice.
+        if (shown.length > 0 && thumbnails)
+            await thumbnails.put(shown).catch((/** @type {unknown} */ cause) => {
+                logger.warn('vision: thumbnails are no longer kept:', cause);
+                thumbnails = undefined;
+            });
     };
     try {
         await feed({
@@ -272,7 +286,9 @@ async function readAll(context, missing, radius, backgrounds, { store, ended, un
                 let reading = { peaks: new Float32Array(0), logp: new Float32Array(0) };
                 if (image) {
                     const [message, transfer] = send(image);
-                    reading = await lane.ask({ kind: 'read', slice: nearest(Math.floor(ms / SLICE_MS)), ...message }, transfer);
+                    const read = await lane.ask({ kind: 'read', slice: nearest(Math.floor(ms / SLICE_MS)), thumbnail: Boolean(thumbnails), ...message }, transfer);
+                    reading = read;
+                    if (read.thumbnail) seen.push({ ms, thumbnail: read.thumbnail });
                 }
                 if (!unreadable.has(ms)) pending.push({ ms, peaks: reading.peaks, logp: reading.logp, ended: !image && ended.has(ms) });
                 onProgress({ stage: 'read', done: ++done, total });

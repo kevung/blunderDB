@@ -27,6 +27,9 @@ export function restInstants(previousEndMs, rollMs) {
     return instants.length > 0 ? instants : [0];
 }
 
+/** Raise when restThumbnail changes: the thumbnails kept before it are dropped. */
+export const REST_THUMBNAIL_VERSION = 1;
+
 /**
  * The 160×120 luminance a frame is compared by; a window's frames need not stay in memory.
  * @param {import('./tables.js').Frame} frame RGBA

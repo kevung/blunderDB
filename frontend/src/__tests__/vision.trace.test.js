@@ -5,7 +5,8 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BlackFrameError } from '../vision/frameCapture.js';
 import { CHECKER_MODELS } from '../vision/nets/models.js';
-import { openRestStore, runRestPass } from '../vision/restPass.js';
+import { restThumbnail } from '../vision/geometry/index.js';
+import { openRestStore, openThumbnailStore, runRestPass } from '../vision/restPass.js';
 import { buildTrace } from '../vision/trace.js';
 
 /** @type {IDBFactory} */
@@ -51,6 +52,9 @@ async function run(options) {
     }
 }
 
+/** The frame times of the dice pass over the fake video. */
+const FRAMES = Array.from({ length: 84 }, (_, i) => i * 250);
+
 const EVENTS = [
     { t0: 5000, t1: 8000 },
     { t0: 12000, t1: 15000 },
@@ -76,6 +80,7 @@ describe('rest pass', () => {
         let window = [];
         const comparer = {
             add: async (/** @type {any} */ image) => void window.push(image.ms),
+            addThumbnail: async () => {},
             choose: async () => {
                 seen.push(window.length);
                 const out = { index: window.length - 1 };
@@ -94,6 +99,57 @@ describe('rest pass', () => {
         // Ten minutes without an event: one picture every 250 ms, none left out.
         expect(seen[1]).toBeGreaterThan(2000);
         expect(rests).toHaveLength(2);
+    });
+
+    it('with the thumbnails of the dice pass, only the chosen pictures are sought, and the rests are the same', async () => {
+        const hands = [8500, 1000];
+        const alone = fakeCapture({ hands });
+        const want = await run({ capture: alone, events: EVENTS });
+
+        const capture = fakeCapture({ hands });
+        const thumbnails = /** @type {any} */ (await openThumbnailStore('video', capture, FRAMES, { indexedDB: idb }));
+        const kept = [];
+        // 9000 ms has none: the pass takes that picture itself.
+        for (let ms = 0; ms < 21000; ms += 250) if (ms !== 9000) kept.push({ ms, thumbnail: restThumbnail(await fakeCapture({ hands }).grab(ms)) });
+        await thumbnails.put(kept);
+        idb = new IDBFactory();
+        const got = await run({ capture, events: EVENTS, thumbnails });
+        expect(got).toEqual(want);
+        expect(capture.grabbed).toEqual([1250, 9000, 8750, 15500]);
+        expect(alone.grabbed).toHaveLength(36);
+
+        // Taken by another capture, they are not this one's.
+        const other = /** @type {any} */ (await openThumbnailStore('video', { ...capture, phaseMs: 0 }, FRAMES, { indexedDB: idb }));
+        expect(await other.between(0, 21000)).toEqual([]);
+    });
+
+    it('thumbnails of another sampling, or of another pass, are forgotten on opening', async () => {
+        const capture = fakeCapture();
+        const kept = [{ ms: 0, thumbnail: new Uint8Array(1) }];
+        const first = /** @type {any} */ (await openThumbnailStore('video', capture, FRAMES, { indexedDB: idb }));
+        await first.put(kept);
+        first.close();
+        const shorter = /** @type {any} */ (await openThumbnailStore('video', capture, FRAMES.slice(0, 40), { indexedDB: idb }));
+        expect(await shorter.between(0, 21000)).toEqual([]);
+        await shorter.put(kept);
+        shorter.close();
+        const draft = /** @type {any} */ (await openThumbnailStore('other draft', capture, FRAMES, { indexedDB: idb }));
+        draft.close();
+        const back = /** @type {any} */ (await openThumbnailStore('video', capture, FRAMES.slice(0, 40), { indexedDB: idb }));
+        expect(await back.between(0, 21000)).toEqual([]);
+        back.close();
+    });
+
+    it('a thumbnail store that fails costs seeking, not rests', async () => {
+        const hands = [8500, 1000];
+        const want = await run({ capture: fakeCapture({ hands }), events: EVENTS });
+        idb = new IDBFactory();
+        const failing = /** @type {any} */ ({
+            between: async () => {
+                throw new DOMException('gone', 'UnknownError');
+            }
+        });
+        expect(await run({ capture: fakeCapture({ hands }), events: EVENTS, thumbnails: failing })).toEqual(want);
     });
 
     it('a finished pass is read back without a picture, and a moved event is read again', async () => {

@@ -163,3 +163,11 @@ release-check:
 .PHONY: web
 web:
 	cd frontend && npm run build:web
+
+# Le noyau WebAssembly SIMD des réseaux de vision. Le module est VERSIONNÉ dans
+# frontend/src/vision/nets/winograd.wasm.js : le build habituel l'embarque avec
+# le reste du front, sans compilateur C. À relancer (emcc, Emscripten) quand
+# winograd.c change ; vision.nets.fidelity.test.js échoue tant qu'il est périmé.
+.PHONY: vision-wasm
+vision-wasm:
+	frontend/scripts/build-winograd-wasm.sh
