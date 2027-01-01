@@ -5,7 +5,7 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { reviewProgress, pendingFrom, reviewStretch, acceptRestGesture, REVIEW_LEAD_MS, REVIEW_TAIL_MS } from '../services/transcriptionReview.js';
+import { reviewProgress, pendingFrom, reviewStretch, acceptRestGesture, acceptRestCount, REVIEW_LEAD_MS, REVIEW_TAIL_MS } from '../services/transcriptionReview.js';
 
 const REVIEW = [
     { index: 2, reasons: ['doubtful'] },
@@ -17,9 +17,9 @@ const ann = { review: REVIEW };
 
 describe('reviewProgress', () => {
     test('what was looked at keeps its rank: the count does not shrink under the user', () => {
-        expect(reviewProgress(ann, 6)).toEqual({ rank: 3, total: 4, pending: 3 });
-        expect(reviewProgress(ann, 5)).toEqual({ rank: 0, total: 4, pending: 3 });
-        expect(reviewProgress({}, 0)).toEqual({ rank: 0, total: 0, pending: 0 });
+        expect(reviewProgress(ann, 6)).toMatchObject({ rank: 3, total: 4, pending: 3 });
+        expect(reviewProgress(ann, 5)).toMatchObject({ rank: 0, total: 4, pending: 3 });
+        expect(reviewProgress({}, 0)).toMatchObject({ rank: 0, total: 0, pending: 0 });
     });
 });
 
@@ -55,5 +55,11 @@ describe('acceptRestGesture', () => {
         const seen = [actions[0], actions[1], { kind: 'dance', assist: { state: 'sure' } }];
         expect(acceptRestGesture(doc(actions), seen)).toEqual({ Kind: 'assist_accept', To: 2, Reviewed: true });
         expect(acceptRestGesture(doc(actions), actions, 1)).toBeNull();
+    });
+    test('a decoding under way: the old suite no batch has reached is not taken as is, nor counted', () => {
+        const stale = (/** @type {number} */ i) => i >= 2;
+        expect(acceptRestGesture(doc(actions), actions, null, stale)).toEqual({ Kind: 'assist_accept', To: 2, Reviewed: true });
+        expect(acceptRestCount(doc(actions), null, stale)).toBe(1);
+        expect(acceptRestCount(doc(actions))).toBe(2);
     });
 });

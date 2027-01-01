@@ -251,7 +251,8 @@ type Annotated struct {
 	ResignSide int `json:"resign_side"`
 
 	// Review is what the review by exception stops on, and what it has looked at
-	// ([ReviewItem]), in document order.
+	// ([ReviewItem]), in document order. Replay leaves it empty; [Review] fills it
+	// for the caller that shows it.
 	Review []ReviewItem `json:"review,omitempty"`
 }
 
@@ -374,7 +375,6 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 			break
 		}
 	}
-	out.Review = reviewOf(out)
 	return out
 }
 

@@ -1559,7 +1559,7 @@
             "strip": "Avustajan ehdotukset",
             "proposals": "{n} ehdotus/ehdotusta",
             "doubtful": "{n} epävarma",
-            "doubtfulTooltip": "Siirry seuraavaan epävarmaan",
+            "doubtfulTooltip": "Siirry seuraavaan tarkistettavaan päätökseen: epävarmuus, puuttuva vuoro, tilanne, pitkä hiljaisuus (u)",
             "prior": "{n} ennakko",
             "priorTooltip": "Siirry seuraavaan moottorin ennakon muuttamaan siirtoon",
             "reason": {

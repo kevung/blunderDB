@@ -64,7 +64,7 @@
     import CubeActionRow from './CubeActionRow.svelte';
     import RepereNudge from './RepereNudge.svelte';
     import ReviewStop from './ReviewStop.svelte';
-    import { reviewProgress, reviewAt, pendingFrom, reviewStretch, acceptRestGesture, isPending, REVIEW_MARK, REVIEW_REASON_KEY } from '../services/transcriptionReview.js';
+    import { reviewProgress, reviewAt, pendingFrom, reviewStretch, acceptRestGesture, acceptRestCount, isPending, REVIEW_MARK, REVIEW_REASON_KEY } from '../services/transcriptionReview.js';
     import ResignLevelModal from './ResignLevelModal.svelte';
     import ContextMenu from './ContextMenu.svelte';
     import TranscriptView, { cursorRowNumber } from './TranscriptView.svelte';
@@ -291,10 +291,12 @@
             marks,
             why: reasons.map((r) => (REVIEW_REASON_KEY[r] ? $t(REVIEW_REASON_KEY[r]) : r)).join(' · '),
             move: cursorReview && info ? `${rolled}${info.notation ?? ''}` : '',
-            rest: assistCount.proposals,
+            rest: acceptRestCount(annotated, staleFrom, staleOf),
+            blocked: (review.items ?? []).some((/** @type {any} */ r) => isPending(r) && annotated?.document?.actions?.[r.index]?.assist),
             onNext: () => goDoubtful(1),
             onPrev: () => goDoubtful(-1),
-            onAcceptRest: acceptRest
+            // A decoding under way still replaces the old suite: nothing of it is taken as is.
+            onAcceptRest: $transcriptionDecodingStore ? null : acceptRest
         };
     });
 
@@ -810,6 +812,8 @@
         // A review stop plays from just before the roll to the play set down, then waits.
         playUntil = stretch?.to ?? null;
         if (playUntil !== null) videoPane.play?.();
+        // A player not ready has not started: no pause is owed.
+        if (playUntil !== null && videoPane.isPlaying?.() === false) playUntil = null;
     }
 
     // The next placement on a review stop plays its stretch of video.
@@ -1798,10 +1802,9 @@
      * waits for its list.
      *
      * @param {PanelCommand[]} commands
+     * @param {number | null} [from] the review stop Enter validated, to go on from once through
      */
-    function settleAfter(commands) {
-        const from = reviewEnter;
-        reviewEnter = null;
+    function settleAfter(commands, from = null) {
         const settled = settleCursorAfter(commands);
         if (from === null || !commands.some((c) => c.kind === COMMAND.VALIDATE)) return settled;
         return settled.then(() => queueMicrotask(() => advanceReview(from)));
@@ -2529,6 +2532,9 @@
      * @param {number | null} [now]
      */
     function applyResult(result, now = videoNow()) {
+        // The Enter that ran this: whatever runs next is no longer it.
+        const reviewFrom = reviewEnter;
+        reviewEnter = null;
         if (result.commands[0]?.kind === COMMAND.EDIT) {
             transcriptView?.editAtCursor();
             return;
@@ -2576,7 +2582,7 @@
         }
         // A die alone, a line picked, a roll cleared: the keyboard is already where the engine will be.
         if (!rearms && !result.state.awaitingCandidates && result.commands.at(-1)?.kind !== COMMAND.VALIDATE) return;
-        const done = order().settle(sent, () => (rearms ? settleCursor() : settleAfter(result.commands)));
+        const done = order().settle(sent, () => (rearms ? settleCursor() : settleAfter(result.commands, reviewFrom)));
         if (walks) byHand(done.then(toEnd ? seekToTyping : seekToCursor));
     }
 
@@ -2650,18 +2656,30 @@
             noticeTranscription(byReview ? 'transcription.review.done' : 'transcription.assist.noDoubtful');
             return;
         }
-        reviewPlay = !!videoSource;
-        goToAction(ann, target);
+        goToStop(ann, target);
     }
 
-    /** @param {any} ann @param {number} target */
-    function goToAction(ann, target) {
+    /**
+     * A review stop: a missing turn is reached in its hole, and the video plays the stretch.
+     *
+     * @param {any} ann
+     * @param {number} target
+     */
+    function goToStop(ann, target) {
+        reviewPlay = !!videoSource;
+        goToAction(ann, target, !!reviewAt(ann, target)?.reasons?.includes('hole'));
+    }
+
+    /** @param {any} ann @param {number} target @param {boolean} [hole] */
+    function goToAction(ann, target, hole = false) {
         resetTranscriptionKeys();
         ranked = [];
         unranked = false;
         danced = false;
-        const commands = cursorCommands(ann, target);
+        const commands = cursorCommands(ann, target, hole);
         if (commands.length) applyResult({ state: initialKeyState(), commands });
+        // Already there: nothing is sought, nothing is to play.
+        else reviewPlay = false;
         panelEl?.focus({ preventScroll: true });
     }
 
@@ -2693,7 +2711,7 @@
     function acceptRest() {
         const seen = decodedDraft().actions;
         order().settle(
-            sendGesture(() => acceptRestGesture(get(transcriptionStore)?.annotated, seen, staleFrom)),
+            sendGesture(() => acceptRestGesture(get(transcriptionStore)?.annotated, seen, staleFrom, staleOf)),
             settleCursor
         );
     }
@@ -2705,13 +2723,16 @@
      */
     function advanceReview(from) {
         const ann = get(transcriptionStore)?.annotated;
-        const target = ann ? pendingFrom(ann, from, 1) : null;
+        // A validation the engine refused leaves the stop to check: the Cursor stays on it.
+        const stop = ann ? reviewAt(ann, from) : null;
+        if (!ann || (stop && isPending(stop))) return;
+        const target = pendingFrom(ann, from, 1);
         if (target === null) {
             noticeTranscription('transcription.review.done');
             return;
         }
         reviewPlay = !!videoSource;
-        inTurn(COMMAND.CURSOR_TO, () => goToAction(get(transcriptionStore)?.annotated, target));
+        inTurn(COMMAND.CURSOR_TO, () => goToStop(get(transcriptionStore)?.annotated, target));
     }
     /** @type {number | null} The review stop Enter is validating. */
     let reviewEnter = null;
@@ -3334,7 +3355,7 @@
     });
 </script>
 
-<section class="transcription-panel" id="transcriptionPanel" aria-label={$t('transcription.title')} tabindex="-1" bind:this={panelEl}>
+<section class="transcription-panel" id="transcriptionPanel" aria-label={$t('transcription.title')} tabindex="-1" bind:this={panelEl} onpointerdowncapture={() => (reviewEnter = null)}>
     {#if !draft}
         <PanelHeader title={$t('transcription.title')}>
             {#snippet actions()}

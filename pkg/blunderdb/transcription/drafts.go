@@ -289,7 +289,7 @@ func (s *Service) failed(ctx context.Context, scope string, id int64, ss *sessio
 // Inconsistency. Caller holds ss.mu.
 func staleSession(id int64, ss *session) *StaleError {
 	view := transcript.NewEditor(ss.ed.Doc)
-	st := &State{ID: id, Revision: ss.rev, SessionID: ss.id, Annotated: view.Replay(len(view.Doc.Actions)),
+	st := &State{ID: id, Revision: ss.rev, SessionID: ss.id, Annotated: withReview(view.Replay(len(view.Doc.Actions))),
 		CanUndo: ss.ed.CanUndo(), CanRedo: ss.ed.CanRedo()}
 	return &StaleError{Revision: ss.rev, State: st}
 }
@@ -341,7 +341,7 @@ func annotate(id int64, ed *transcript.Editor, rev int64, sessionID string, from
 		ed.SeekCursor(ann.Cursor)
 		ann = ed.Replay(ed.Doc.Cursor)
 	}
-	return &State{ID: id, Revision: rev, SessionID: sessionID, Annotated: ann, CanUndo: ed.CanUndo(), CanRedo: ed.CanRedo()}
+	return &State{ID: id, Revision: rev, SessionID: sessionID, Annotated: withReview(ann), CanUndo: ed.CanUndo(), CanRedo: ed.CanRedo()}
 }
 
 // DurableJSON encodes what a crash must not lose — header and Actions — and
@@ -455,4 +455,11 @@ func refusedGesture(err error) error {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 	}
 	return err
+}
+
+// withReview adds to ann what the review by exception stops on: only a State
+// shown to the user needs it, not the Replays a decoding runs at every batch.
+func withReview(ann transcript.Annotated) transcript.Annotated {
+	ann.Review = transcript.Review(ann)
+	return ann
 }

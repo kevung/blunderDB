@@ -32,10 +32,12 @@ const (
 	silenceFactor = 3
 )
 
-// ReviewItem is one Action of the review by exception: still to look at when it
-// carries Reasons, looked at (accepted on its own) when it is Done. Done items
-// stay in the list so that the review reads as a progress, « 3 / 17 », and not
-// as a count that shrinks under the user.
+// ReviewItem is one Action of the review by exception, with the reasons it is
+// one. It is Done once the user took the Action as his: accepted on its own,
+// typed or corrected. A hole or a score that does not follow stays on the Action
+// after that, as an Inconsistency the transcript shows, but the review does not
+// stop there again. Done items stay in the list so that the review reads as a
+// progress, « 3 / 17 », and not as a count that shrinks under the user.
 type ReviewItem struct {
 	Index   int            `json:"index"`
 	Reasons []ReviewReason `json:"reasons,omitempty"`
@@ -43,7 +45,12 @@ type ReviewItem struct {
 }
 
 // Pending says the item is still to look at.
-func (r ReviewItem) Pending() bool { return len(r.Reasons) > 0 }
+func (r ReviewItem) Pending() bool { return !r.Done }
+
+// Review lists the review items of an annotated document, in document order.
+// It is computed on demand, off the incremental Replay that a decoding runs at
+// every batch.
+func Review(ann Annotated) []ReviewItem { return reviewOf(ann) }
 
 // reviewOf lists the review items of an annotated document, in document order.
 func reviewOf(ann Annotated) []ReviewItem {
@@ -70,11 +77,9 @@ func reviewOf(ann Annotated) []ReviewItem {
 		if silent[i] {
 			reasons = append(reasons, ReviewSilence)
 		}
-		switch {
-		case len(reasons) > 0:
-			out = append(out, ReviewItem{Index: i, Reasons: reasons})
-		case a.Provenance() == ProvenanceAcceptedOne:
-			out = append(out, ReviewItem{Index: i, Done: true})
+		taken := a.Verified()
+		if len(reasons) > 0 || a.Provenance() == ProvenanceAcceptedOne {
+			out = append(out, ReviewItem{Index: i, Reasons: reasons, Done: taken})
 		}
 	}
 	return out
@@ -146,8 +151,8 @@ func lastRepere(i ActionInfo) *int64 {
 // ReviewPendingBefore says whether a Proposition before slot to is still to
 // look at: what a bulk acceptance of the rest must not take for looked at.
 func ReviewPendingBefore(ann Annotated, to int) bool {
-	for _, r := range ann.Review {
-		if r.Index < to && r.Pending() && r.Index < len(ann.Document.Actions) && ann.Document.Actions[r.Index].Assist != nil {
+	for _, r := range reviewOf(ann) {
+		if r.Index < to && r.Pending() && ann.Document.Actions[r.Index].Assist != nil {
 			return true
 		}
 	}

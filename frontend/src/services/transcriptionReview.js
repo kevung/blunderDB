@@ -29,7 +29,7 @@ export function reviewItems(annotated) {
 }
 
 /** @param {ReviewItem} item */
-export const isPending = (item) => (item.reasons?.length ?? 0) > 0;
+export const isPending = (item) => !item.done;
 
 /**
  * Où en est la revue : le rang de la décision du curseur parmi les arrêts (0 hors d'eux), leur
@@ -41,7 +41,7 @@ export const isPending = (item) => (item.reasons?.length ?? 0) > 0;
 export function reviewProgress(annotated, cursor) {
     const items = reviewItems(annotated);
     const at = items.findIndex((r) => r.index === cursor);
-    return { rank: at + 1, total: items.length, pending: items.filter(isPending).length };
+    return { rank: at + 1, total: items.length, pending: items.filter(isPending).length, items };
 }
 
 /** @param {any} annotated @param {number} index @returns {ReviewItem | null} */
@@ -96,12 +96,40 @@ export function reviewStretch(info, next) {
  * @param {any} annotated
  * @param {any[]} [seen] les Actions au moment du clic
  * @param {number | null} [staleFrom]
+ * @param {((i: number) => boolean) | null} [staleOf] une Proposition de l'ancien décodage, que le lot en cours remplacera
  * @returns {object | null}
  */
-export function acceptRestGesture(annotated, seen = annotated?.document?.actions ?? [], staleFrom = null) {
+export function acceptRestGesture(annotated, seen = annotated?.document?.actions ?? [], staleFrom = null, staleOf = null) {
     const actions = annotated?.document?.actions ?? [];
+    const to = acceptRestEnd(actions, seen, staleFrom, staleOf);
+    return actions.slice(0, to).some((/** @type {any} */ a) => a?.assist) ? { Kind: 'assist_accept', To: to, Reviewed: true } : null;
+}
+
+/**
+ * Où s'arrête l'acceptation du reste : avant ce qui a changé depuis le clic, avant la suite en attente
+ * de son nouveau lot, et avant la première Proposition de l'ancien décodage qu'aucun lot n'a encore
+ * atteinte.
+ *
+ * @param {any[]} actions
+ * @param {any[]} seen
+ * @param {number | null} staleFrom
+ * @param {((i: number) => boolean) | null} staleOf
+ */
+function acceptRestEnd(actions, seen, staleFrom, staleOf) {
     const end = Math.min(actions.length, seen.length, staleFrom ?? Infinity);
     let to = 0;
-    for (; to < end; to++) if (JSON.stringify(actions[to]) !== JSON.stringify(seen[to])) break;
-    return actions.slice(0, to).some((/** @type {any} */ a) => a?.assist) ? { Kind: 'assist_accept', To: to, Reviewed: true } : null;
+    while (to < end && JSON.stringify(actions[to]) === JSON.stringify(seen[to]) && !staleOf?.(to)) to++;
+    return to;
+}
+
+/**
+ * Combien « Accepter le reste » accepterait : les Propositions avant la borne.
+ *
+ * @param {any} annotated
+ * @param {number | null} [staleFrom]
+ * @param {((i: number) => boolean) | null} [staleOf]
+ */
+export function acceptRestCount(annotated, staleFrom = null, staleOf = null) {
+    const actions = annotated?.document?.actions ?? [];
+    return actions.slice(0, acceptRestEnd(actions, actions, staleFrom, staleOf)).filter((/** @type {any} */ a) => a?.assist).length;
 }

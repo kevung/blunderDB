@@ -1559,7 +1559,7 @@
             "strip": "Propositions de l'assistant",
             "proposals": "{n} proposition(s)",
             "doubtful": "{n} douteuse(s)",
-            "doubtfulTooltip": "Aller à la douteuse suivante",
+            "doubtfulTooltip": "Aller à la décision à vérifier suivante : doute, tour manquant, score, long silence (u)",
             "prior": "{n} a priori",
             "priorTooltip": "Aller au coup suivant changé par l'a priori du moteur",
             "reason": {

@@ -1559,7 +1559,7 @@
             "strip": "Vorschläge des Assistenten",
             "proposals": "{n} Vorschlag/Vorschläge",
             "doubtful": "{n} zweifelhaft",
-            "doubtfulTooltip": "Zum nächsten zweifelhaften Vorschlag",
+            "doubtfulTooltip": "Zur nächsten zu prüfenden Entscheidung: Zweifel, fehlender Zug, Spielstand, lange Stille (u)",
             "prior": "{n} A-priori",
             "priorTooltip": "Zum nächsten Zug, den das A-priori der Engine geändert hat",
             "reason": {

@@ -110,7 +110,9 @@ function annotated(/** @type {any[]} */ actions, cursor = 0) {
 
 /** What the engine stops on: here, the doubtful Propositions, absent when there is none. */
 function reviewOf(/** @type {any[]} */ actions) {
-    const review = actions.flatMap((a, index) => (a.assist && a.assist.state !== 'sure' ? [{ index, reasons: ['doubtful'] }] : a.accepted === 'one' ? [{ index, done: true }] : []));
+    const review = actions.flatMap(
+        (a, index) => /** @type {any[]} */ (a.assist && a.assist.state !== 'sure' ? [{ index, reasons: ['doubtful'] }] : a.accepted === 'one' ? [{ index, done: true }] : [])
+    );
     return review.length ? { review } : {};
 }
 
@@ -698,6 +700,17 @@ describe('the review by exception', () => {
         await fireEvent.click(byId('review-accept-rest'));
         await settle();
         expect(gestures()).toContainEqual({ Kind: 'assist_accept', To: MIXED.length, Reviewed: true });
+    });
+
+    test('a decoding under way: no bulk acceptance is offered', async () => {
+        const reviewed = MIXED.map((a) => (a.assist && a.assist.state !== 'sure' ? { ...a, assist: undefined, accepted: 'one' } : a));
+        reviewingEngine(reviewed, 0);
+        transcriptionStore.set({ id: 1, annotated: annotated(reviewed, 0) });
+        transcriptionDecodingStore.set(/** @type {any} */ ({ id: 1, at: 0 }));
+        render(TranscriptionPanel);
+        await settle();
+        expect(byId('review-accept-rest')).toBeNull();
+        transcriptionDecodingStore.set(null);
     });
 
     test('a doubt left, no bulk acceptance is offered', async () => {

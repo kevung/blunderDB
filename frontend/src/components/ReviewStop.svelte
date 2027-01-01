@@ -13,13 +13,14 @@
      *   why?: string,
      *   move?: string,
      *   rest?: number,
+     *   blocked?: boolean,
      *   onNext: () => void,
      *   onPrev: () => void,
      *   onAcceptRest?: (() => void) | null,
      *   dark?: boolean
      * }}
      */
-    let { rank, total, pending, marks = '', why = '', move = '', rest = 0, onNext, onPrev, onAcceptRest = null, dark = false } = $props();
+    let { rank, total, pending, marks = '', why = '', move = '', rest = 0, blocked = false, onNext, onPrev, onAcceptRest = null, dark = false } = $props();
 
     /** @param {MouseEvent} event */
     const keepFocus = (event) => event.preventDefault();
@@ -46,7 +47,7 @@
     >
         ▶
     </button>
-    {#if pending === 0 && rest > 0 && onAcceptRest}
+    {#if !blocked && rest > 0 && onAcceptRest}
         <button type="button" class="review-btn" onmousedown={keepFocus} onclick={onAcceptRest} title={$t('transcription.review.acceptRestTooltip')} data-testid="review-accept-rest">
             {$t('transcription.review.acceptRest', { n: rest })}
         </button>

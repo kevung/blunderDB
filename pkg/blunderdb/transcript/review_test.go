@@ -7,9 +7,10 @@ import (
 )
 
 func reviewAt(ann Annotated, i int) *ReviewItem {
-	for k := range ann.Review {
-		if ann.Review[k].Index == i {
-			return &ann.Review[k]
+	review := Review(ann)
+	for k := range review {
+		if review[k].Index == i {
+			return &review[k]
 		}
 	}
 	return nil
@@ -27,7 +28,7 @@ func TestReviewStopsOnDoubtsAndKeepsWhatWasLookedAt(t *testing.T) {
 	ann := Replay(doc, 0)
 
 	var got []int
-	for _, r := range ann.Review {
+	for _, r := range Review(ann) {
 		got = append(got, r.Index)
 	}
 	if !slices.Equal(got, []int{3, 5, 7}) {
@@ -36,7 +37,7 @@ func TestReviewStopsOnDoubtsAndKeepsWhatWasLookedAt(t *testing.T) {
 	if r := reviewAt(ann, 3); !r.Pending() || r.Reasons[0] != ReviewDoubtful {
 		t.Fatalf("a doubtful Proposition is not a pending doubt: %+v", r)
 	}
-	if r := reviewAt(ann, 5); r.Pending() || !r.Done {
+	if r := reviewAt(ann, 5); r == nil || r.Pending() {
 		t.Fatalf("a Proposition accepted on its own is not done: %+v", r)
 	}
 }
@@ -79,7 +80,7 @@ func silentDraft(t *testing.T) (Document, int) {
 func TestReviewStopsOnALongSilenceBeforeAProposition(t *testing.T) {
 	doc, at := silentDraft(t)
 	ann := Replay(doc, 0)
-	for _, r := range ann.Review {
+	for _, r := range Review(ann) {
 		want := r.Index == at
 		if got := slices.Contains(r.Reasons, ReviewSilence); got != want {
 			t.Fatalf("silence at %d: %v, want only at %d", r.Index, got, at)
@@ -91,7 +92,7 @@ func TestReviewStopsOnALongSilenceBeforeAProposition(t *testing.T) {
 
 	// What the user wrote, he watched: no suspicion there.
 	doc.Actions[at].Assist = nil
-	if r := reviewAt(Replay(doc, 0), at); r != nil {
+	if r := reviewAt(Replay(doc, 0), at); r != nil && r.Pending() {
 		t.Fatalf("a silence before the user's own Action is a stop: %+v", r)
 	}
 }
@@ -146,5 +147,22 @@ func TestAConfirmedStopOutlivesANewDecoding(t *testing.T) {
 	}
 	if r := reviewAt(ed.Replay(0), 0); r == nil || r.Pending() {
 		t.Fatalf("the confirmed decision is a stop again: %+v", r)
+	}
+}
+
+// A hole stays on the Action as an Inconsistency, but once the user confirmed it
+// the review no longer stops there: Enter must move on.
+func TestAConfirmedHoleIsDone(t *testing.T) {
+	doc, hole := realMatch(t)
+	for i := range doc.Actions {
+		doc.Actions[i].Assist = &Assist{State: AssistSure}
+	}
+	if r := reviewAt(Replay(doc, 0), hole); r == nil || !r.Pending() {
+		t.Fatalf("a proposed Action after a hole is no pending stop: %+v", r)
+	}
+	doc.Actions[hole].accept(AcceptedOne)
+	r := reviewAt(Replay(doc, 0), hole)
+	if r == nil || r.Pending() || !slices.Contains(r.Reasons, ReviewHole) {
+		t.Fatalf("a confirmed hole is still pending, or left the list: %+v", r)
 	}
 }

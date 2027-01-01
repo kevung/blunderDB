@@ -194,7 +194,7 @@ describe('a stop of the review by exception', () => {
         const plain = annotated;
         // The first decision is a doubtful Proposition, the engine's one stop.
         const withDoubt = () => {
-            const ann = plain();
+            const ann = /** @type {any} */ (plain());
             ann.document.actions[0] = { ...ann.document.actions[0], assist: { state: 'check' } };
             ann.review = [{ index: 0, reasons: ['doubtful'] }];
             return ann;

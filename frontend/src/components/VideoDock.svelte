@@ -113,6 +113,10 @@
         pane?.togglePlay?.();
     }
 
+    export function isPlaying() {
+        return pane?.isPlaying?.() ?? false;
+    }
+
     export function play() {
         pane?.play?.();
     }

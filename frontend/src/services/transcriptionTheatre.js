@@ -42,7 +42,7 @@ export const theatreCubeStore = writable(null);
 export const theatreRepereStore = writable(null);
 
 /**
- * @typedef {{ rank: number, total: number, pending: number, marks: string, why: string, move: string, rest: number, onNext: () => void, onPrev: () => void, onAcceptRest: (() => void) | null }} TheatreReview
+ * @typedef {{ rank: number, total: number, pending: number, marks: string, why: string, move: string, rest: number, blocked?: boolean, onNext: () => void, onPrev: () => void, onAcceptRest: (() => void) | null }} TheatreReview
  * @type {import('svelte/store').Writable<TheatreReview | null>} Où en est la revue par exception, et ses
  * gestes, que le théâtre montre par-dessus la vidéo ; null hors d'elle.
  */

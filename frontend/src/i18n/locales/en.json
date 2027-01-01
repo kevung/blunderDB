@@ -1559,7 +1559,7 @@
             "strip": "Assistant proposals",
             "proposals": "{n} proposal(s)",
             "doubtful": "{n} doubtful",
-            "doubtfulTooltip": "Go to the next doubtful one",
+            "doubtfulTooltip": "Go to the next decision to check: doubt, missing turn, score, long silence (u)",
             "prior": "{n} prior",
             "priorTooltip": "Go to the next play changed by the engine's prior",
             "reason": {

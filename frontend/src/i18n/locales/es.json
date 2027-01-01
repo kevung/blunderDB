@@ -1559,7 +1559,7 @@
             "strip": "Propuestas del asistente",
             "proposals": "{n} propuesta(s)",
             "doubtful": "{n} dudosa(s)",
-            "doubtfulTooltip": "Ir a la siguiente dudosa",
+            "doubtfulTooltip": "Ir a la siguiente decisión por verificar: duda, turno que falta, marcador, largo silencio (u)",
             "prior": "{n} a priori",
             "priorTooltip": "Ir a la siguiente jugada cambiada por el a priori del motor",
             "reason": {

@@ -24,7 +24,7 @@ describe('ReviewStop', () => {
         const onNext = vi.fn();
         const onPrev = vi.fn();
         const onAcceptRest = vi.fn();
-        render(ReviewStop, { rank: 3, total: 17, pending: 14, marks: '◇', move: '62: 24/18 13/11', rest: 40, onNext, onPrev, onAcceptRest });
+        render(ReviewStop, { rank: 3, total: 17, pending: 14, blocked: true, marks: '◇', move: '62: 24/18 13/11', rest: 40, onNext, onPrev, onAcceptRest });
         expect(byId('review-progress').textContent?.trim()).toBe('3 / 17');
         expect(byId('review-move').textContent).toContain('62: 24/18 13/11');
         await fireEvent.click(byId('review-progress'));
