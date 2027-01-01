@@ -832,3 +832,57 @@ func TestAssistProposeKeepsACubeActionBehindAnInferredRoll(t *testing.T) {
 		t.Errorf("order %s", dumpActions(out.Actions))
 	}
 }
+
+// Correcting what was typed in place keeps what places it: an ending retyped as
+// another ending stays behind the roll it was written behind.
+func TestCorrectingAnEndingTypedInPlaceKeepsItsPlace(t *testing.T) {
+	match := timedMatch(t)
+	for name, tc := range map[string]struct {
+		typed []Gesture
+		at    int
+	}{
+		"a resignation retyped": {[]Gesture{{Kind: GestureResign, Level: 1}}, 3},
+		"a pass retyped as a resignation": {[]Gesture{
+			{Kind: GestureDouble, Side: match[3].Side, HasSide: true}, {Kind: GesturePass}}, 4},
+	} {
+		t.Run(name, func(t *testing.T) {
+			doc, err := Apply(Document{Header: userDraft(match).Header},
+				Gesture{Kind: GestureAssistPropose, At: 0, Actions: proposed(match[:6], AssistSure)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			gs := append([]Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter}}, tc.typed...)
+			gs = append(gs, Gesture{Kind: GestureCursorTo, At: tc.at}, Gesture{Kind: GestureCorrect},
+				Gesture{Kind: GestureResign, Level: 2})
+			for _, g := range gs {
+				if doc, err = Apply(doc, g); err != nil {
+					t.Fatalf("%s: %v", g.Kind, err)
+				}
+			}
+			if a := doc.Actions[tc.at]; a.Kind != KindResign || a.Level != 2 || a.RollTickMS == nil || a.TickMS != nil {
+				t.Fatalf("the corrected ending is %+v", a)
+			}
+		})
+	}
+}
+
+// A roll timed again takes along every action written before it by its instant, an
+// ending as a cube action.
+func TestTimingARollAgainTakesAlongTheEndingBeforeIt(t *testing.T) {
+	match := timedMatch(t)
+	doc, err := Apply(Document{Header: userDraft(match).Header},
+		Gesture{Kind: GestureAssistPropose, At: 0, Actions: proposed(match[:6], AssistSure)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range []Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter},
+		{Kind: GestureResign, Level: 1}, {Kind: GestureCursorTo, At: 4},
+		{Kind: GestureSetTimecode, RollTickMS: 3200, HasRollTick: true}} {
+		if doc, err = Apply(doc, g); err != nil {
+			t.Fatalf("%s: %v", g.Kind, err)
+		}
+	}
+	if a := doc.Actions[3]; a.Kind != KindResign || a.RollTickMS == nil || *a.RollTickMS != 3200 {
+		t.Fatalf("the ending before the roll timed again is %+v", a)
+	}
+}

@@ -785,7 +785,7 @@ func setTimecode(doc, out Document, g Gesture) (Document, error) {
 	// What was written before this roll by its instant follows it; a roll left without
 	// one leaves them the last it had.
 	if ms, ok := repereOf(*a); ok && rolls(a.Kind) {
-		for i := at - 1; i >= 0 && isCubeKind(out.Actions[i].Kind) && out.Actions[i].RollTickMS != nil; i-- {
+		for i := at - 1; i >= 0 && placedByRoll(out.Actions[i].Kind) && out.Actions[i].RollTickMS != nil; i-- {
 			out.Actions[i].RollTickMS = &ms
 		}
 	}
@@ -1337,9 +1337,14 @@ func record(doc Document, a Action) Document {
 		// (ADR-0082 rule 3).
 		// What RollTickMS says of a roll and of a cube action is not the same thing.
 		was := doc.Actions[at]
+		inherited := a.RollTickMS
 		a.RollTickMS, a.TickMS = nil, was.TickMS
-		if rolls(a.Kind) == rolls(was.Kind) && (rolls(a.Kind) || isCubeKind(a.Kind)) {
+		if rolls(a.Kind) == rolls(was.Kind) && (rolls(a.Kind) || placedByRoll(a.Kind)) {
 			a.RollTickMS = was.RollTickMS
+		}
+		if a.RollTickMS == nil && a.TickMS == nil && placedByRoll(a.Kind) {
+			// What had no instant receives the one that places it, as if typed there.
+			a.RollTickMS = inherited
 		}
 		var nextScore *[2]int
 		if at+1 < len(doc.Actions) && gameEndsAt(doc, at) {
@@ -1508,13 +1513,18 @@ func cubeGesture(doc Document, g Gesture) (Document, error) {
 	case GestureForfeit:
 		a.Kind = KindForfeit
 	}
-	if a.TickMS == nil && mode == EntryNew {
-		// Placed, not timed: the decision keeps no duration it was not seen taking.
+	if a.TickMS == nil {
+		// Placed, not timed: the decision keeps no duration it was not seen taking. A
+		// correction keeps the instant it replaces (record), when there was one.
 		a.RollTickMS = inheritedRepere(doc.Actions, at)
 	}
 	doc.Entry = &Entry{Side: side, Mode: mode, At: at}
 	return record(doc, a), nil
 }
+
+// placedByRoll says whether RollTickMS on an Action of kind k only places it, a cube
+// action or an ending having no roll of its own.
+func placedByRoll(k Kind) bool { return isCubeAction(k) || k == KindForfeit }
 
 // inheritedRepere is the instant that places a cube action or a resignation written
 // at slot at without a Repère of its own (its RollTickMS, as [GestureDoubleTakeBefore]
