@@ -20,6 +20,31 @@ func (a Action) forStatedCube() bool {
 // its own, and not one of the doubles a value stated by the user asked for.
 func (a Action) replaceable() bool { return a.WhollyProposed() && !a.forStatedCube() }
 
+// statedCubeWithdrawn is the slots [GestureAssistWithdraw] takes away among the doubles
+// and takes written for a stated cube value: none when [at, to) holds another
+// Proposition, otherwise those in it with the other half of their pair.
+func statedCubeWithdrawn(actions []Action, at, to int) map[int]bool {
+	gone := map[int]bool{}
+	for i := at; i < to; i++ {
+		switch a := actions[i]; {
+		case a.Assist == nil:
+		case !a.forStatedCube():
+			return nil
+		case a.Kind == KindDouble:
+			gone[i] = true
+			if i+1 < len(actions) && actions[i+1].forStatedCube() {
+				gone[i+1] = true
+			}
+		default:
+			gone[i] = true
+			if i > 0 && actions[i-1].forStatedCube() {
+				gone[i-1] = true
+			}
+		}
+	}
+	return gone
+}
+
 // statedCube is GestureCubeValue. The doubles that reach the value go as late in the
 // game as the turns allow, each before the last roll of its doubler that leaves room
 // for the ones after it: the positions nearest the end, where the cube weighs most,
@@ -99,8 +124,8 @@ func statedCube(doc, out Document, g Gesture) (Document, error) {
 // doublesBefore is doc's Actions with k doubles and takes written in the game whose
 // first Action is first and whose end is end, the last double by lastDoubler, the
 // sides alternating before it; ok is false when the turns do not leave room for them,
-// or when the Replay finds one, or the end, that the rules forbid, or a game that
-// does not end with points.
+// when the Replay finds more of the game the rules forbid than before, or when the
+// game does not end with points.
 func doublesBefore(doc Document, first, end, k, lastDoubler, points int) (actions []Action, ok bool) {
 	slots := make([]int, k)
 	limit := end
@@ -133,19 +158,23 @@ func doublesBefore(doc Document, first, end, k, lastDoubler, points int) (action
 	try := doc
 	try.Actions = actions
 	ann := Replay(try, 0)
-	for i, a := range actions {
-		if a.forStatedCube() && len(ann.Actions[i].Inconsistencies) > 0 {
-			return nil, false
-		}
-	}
 	endAt := end + 2*k
-	for i := max(endAt-1, 0); i <= endAt; i++ {
-		if isCubeAction(actions[i].Kind) && len(ann.Actions[i].Inconsistencies) > 0 {
-			return nil, false
-		}
+	// Nothing of the game may break that did not before: a double the rules forbid, a
+	// take of no double, a play the new cube makes no sense of.
+	if inconsistencies(ann.Actions[first:endAt+1]) > inconsistencies(Replay(doc, 0).Actions[first:end+1]) {
+		return nil, false
 	}
 	if game := ann.Games[ann.Actions[endAt].GameIndex]; !game.Finished || game.PointsWon != points {
 		return nil, false
 	}
 	return actions, true
+}
+
+// inconsistencies counts those of infos.
+func inconsistencies(infos []ActionInfo) int {
+	n := 0
+	for _, info := range infos {
+		n += len(info.Inconsistencies)
+	}
+	return n
 }

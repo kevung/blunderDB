@@ -154,6 +154,7 @@ func TestAssist_GesturesAPanelMeets(t *testing.T) {
 		"doubled":         {full, []transcript.Gesture{cube(double, 85000), cube(take, 86000), to(1), pick(4), validate, lot(2, 2, 4), lot(4, 4, 8)}},
 		"doubledBetween":  {full, []transcript.Gesture{to(4), kind(transcript.GestureInsertBefore), cube(double, 45000), cube(take, 46000), lot(2, 2, 4), lot(6, 4, 8)}},
 		"doubledBefore":   {full, []transcript.Gesture{{Kind: transcript.GestureDoubleTakeBefore, At: 4}, undo, redo}},
+		"resignedOnRoll":  {full, []transcript.Gesture{{Kind: transcript.GestureResignAfterRoll, At: 3, Level: 2}, undo, redo}},
 		"corrections":     {full, []transcript.Gesture{to(3), pick(4), validate, to(1), pick(4), validate}},
 		"closedCorrected": {closed, []transcript.Gesture{to(1), pick(4), validate}},
 		"unsureLot":       {full, []transcript.Gesture{to(1), pick(4), validate, restated}},

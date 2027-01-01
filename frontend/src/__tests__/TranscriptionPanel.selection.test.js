@@ -146,7 +146,9 @@ describe('selecting several decisions', () => {
         await click(2, { shiftKey: true });
         expect(picked()).toEqual([2, 3]);
         cleanup();
-        await mount(draftState(2, true));
+        const open = draftState(2, true);
+        /** @type {any} */ (open.annotated.entry).turn_missing = true;
+        await mount(open);
         await click(1, { shiftKey: true });
         expect(picked()).toEqual([1]);
         await click(3, { shiftKey: true });
@@ -308,6 +310,36 @@ describe('the double nobody wrote down', () => {
 
     test('greyed on an open insertion, which is no roll yet', async () => {
         await menuOf(2, 2, true);
+        await fireEvent.contextMenu(/** @type {Element} */ (document.querySelector('[data-pending]')));
+        await tick();
+        expect(menuItemNamed(LABEL).disabled).toBe(true);
+    });
+});
+
+describe('a roll, then the resignation of the side that rolled', () => {
+    const LABEL = 'Roll, then resign▸';
+
+    test('one gesture on the roll clicked, at the level picked, wherever the Cursor is', async () => {
+        await mount(draftState(0));
+        await fireEvent.contextMenu(cell(2));
+        await fireEvent.click(menuItemNamed(LABEL));
+        await settle();
+        await fireEvent.click(menuItemNamed('Gammon'));
+        await settle();
+        expect(engine.sent).toEqual([{ Kind: 'resign_after_roll', At: 2, Level: 2 }]);
+    });
+
+    test('greyed on what has no roll, and on an open insertion', async () => {
+        const state = draftState(0);
+        state.annotated.document.actions[1] = { side: 1, kind: 'take', dice: [0, 0] };
+        await mount(state);
+        await fireEvent.contextMenu(cell(1));
+        await tick();
+        expect(menuItemNamed(LABEL).disabled).toBe(true);
+        cleanup();
+        const open = draftState(2, true);
+        /** @type {any} */ (open.annotated.entry).turn_missing = true;
+        await mount(open);
         await fireEvent.contextMenu(/** @type {Element} */ (document.querySelector('[data-pending]')));
         await tick();
         expect(menuItemNamed(LABEL).disabled).toBe(true);

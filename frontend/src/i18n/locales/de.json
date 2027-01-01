@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "Der Entwurf wurde anderswo geändert: Er wurde im aktuellen Stand neu geladen, der Rückgängig-Verlauf wurde zurückgesetzt.",
+        "cubeValueRefused": "Dieser Wert des Dopplers ist hier nicht erreichbar",
         "title": "Transkriptionen",
         "new": "Neue Transkription",
         "newTooltip": "Einen Entwurf für ein zu transkribierendes Match anlegen",
@@ -1476,6 +1477,7 @@
         "insertBefore": "Davor einfügen",
         "insertAfter": "Danach einfügen",
         "doubleTakeBefore": "Doppeln, Annahme vor diesem Zug",
+        "resignAfterRoll": "Gewürfelt, dann aufgegeben",
         "delete": "Löschen",
         "deleteMany": "{n} Entscheidungen löschen",
         "flipSide": "Seite wechseln",

@@ -234,6 +234,7 @@ describe('le menu contextuel du Transcript', () => {
             'Insert before',
             'Insert after',
             'Double, take before this move',
+            'Roll, then resign▸',
             'Delete',
             'Change side',
             'Change side from here to the end of the game'

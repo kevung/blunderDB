@@ -59,8 +59,10 @@ func pairs(t *testing.T, doc Document) (before []int, doublers []int) {
 
 func wonFor(t *testing.T, ann Annotated, winner, points int) {
 	t.Helper()
-	if ann.Inconsistent() {
-		t.Fatalf("inconsistent: %+v", ann.Actions)
+	for _, info := range ann.Actions {
+		if len(info.Inconsistencies) > 0 {
+			t.Fatalf("action %d: %+v", info.Index, info.Inconsistencies)
+		}
 	}
 	if g := ann.Games[0]; !g.Finished || g.Winner != winner || g.PointsWon != points {
 		t.Errorf("game won by %d for %d points, want %d for %d", g.Winner, g.PointsWon, winner, points)
@@ -197,4 +199,49 @@ func equalInts(a, b []int) bool {
 		}
 	}
 	return true
+}
+
+// TestCubeValue_WithdrawnAndAccepted: withdrawing every Proposition keeps the value
+// typed; withdrawing one half of a pair takes the pair; accepting in bulk leaves the
+// pairs to a lower value typed later.
+func TestCubeValue_WithdrawnAndAccepted(t *testing.T) {
+	typed := func(t *testing.T) *Editor {
+		doc := passed(t)
+		doc.Actions[2].Assist = &Assist{State: AssistCheck}
+		e := NewEditor(doc)
+		session(t, e, cubeAt(9, 4))
+		return e
+	}
+
+	e := typed(t)
+	// The play withdrawn leaves a turn missing: only the cube is looked at.
+	ann := session(t, e, Gesture{Kind: GestureAssistWithdraw, At: 0, To: len(e.Doc.Actions)})
+	if g := ann.Games[0]; g.PointsWon != 4 {
+		t.Errorf("withdrawing every Proposition: %d points, want 4", g.PointsWon)
+	}
+	if before, _ := pairs(t, e.Doc); len(before) != 2 {
+		t.Errorf("withdrawing every Proposition left doubles before %v", before)
+	}
+
+	e = typed(t)
+	take := 0
+	for i, a := range e.Doc.Actions {
+		if a.forStatedCube() && a.Kind == KindTake {
+			take = i
+			break
+		}
+	}
+	ann = session(t, e, Gesture{Kind: GestureAssistWithdraw, At: take, To: take + 1})
+	wonFor(t, ann, domain.Black, 2)
+	if before, _ := pairs(t, e.Doc); len(before) != 1 {
+		t.Errorf("one take withdrawn left doubles before %v", before)
+	}
+
+	e = typed(t)
+	session(t, e, Gesture{Kind: GestureAssistAccept, To: len(e.Doc.Actions)})
+	if e.Doc.Actions[2].Assist != nil {
+		t.Error("the other Proposition was not accepted")
+	}
+	ann = session(t, e, cubeAt(len(e.Doc.Actions)-1, 2))
+	wonFor(t, ann, domain.Black, 2)
 }

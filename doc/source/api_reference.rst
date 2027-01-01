@@ -607,7 +607,10 @@ d'une seule annulation, les actions dont ``Slots`` donne les rangs.
 ``double_take_before`` écrit de même, devant le jet de rang ``At``, le double de son
 joueur et la prise de l'autre, sans repère : leur ``roll_tick_ms`` dans le document est
 l'instant de ce jet, qui les y tient, jamais le leur ; il est refusé là où l'action annotée ne
-porte pas ``may_double``.
+porte pas ``may_double``. ``resign_after_roll`` dit que le joueur du jet de rang
+``At`` a abandonné sans le jouer, au niveau ``Level`` (1 simple, 2 gammon,
+3 backgammon) : le jet reste sans coup, l'abandon le suit, et le reste de sa partie est
+retiré, d'une seule annulation ; les parties suivantes restent.
 ``cube_value`` dit la valeur du videau (``Cube`` : 1, 2, 4…) à la fin de la partie dont
 ``At`` nomme la passe ou l'abandon, ou le double auquel la passe répond : sur une passe, la
 valeur avant l'offre ; sur un abandon, celle que son niveau multiplie. La fin devient celle de

@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "Luonnosta muutettiin muualla: se ladattiin uudelleen nykyisessä muodossaan, ja kumoamishistoria nollattiin.",
+        "cubeValueRefused": "Tätä kuution arvoa ei voi saavuttaa tässä",
         "title": "Litteroinnit",
         "new": "Uusi litterointi",
         "newTooltip": "Luo luonnos litteroitavasta ottelusta",
@@ -1476,6 +1477,7 @@
         "insertBefore": "Lisää ennen",
         "insertAfter": "Lisää jälkeen",
         "doubleTakeBefore": "Tuplaus, vastaanotto ennen tätä siirtoa",
+        "resignAfterRoll": "Heitto ja luovutus",
         "delete": "Poista",
         "deleteMany": "Poista {n} päätöstä",
         "flipSide": "Vaihda puolta",

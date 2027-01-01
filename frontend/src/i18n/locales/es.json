@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "El borrador se modificó en otro lugar: se ha recargado tal como está ahora y el historial de deshacer se ha reiniciado.",
+        "cubeValueRefused": "Este valor del cubo no se puede alcanzar aquí",
         "title": "Transcripciones",
         "new": "Nueva transcripción",
         "newTooltip": "Crear un borrador de partida para transcribir",
@@ -1476,6 +1477,7 @@
         "insertBefore": "Insertar antes",
         "insertAfter": "Insertar después",
         "doubleTakeBefore": "Doblar, aceptar antes de esta jugada",
+        "resignAfterRoll": "Tirada y abandono",
         "delete": "Eliminar",
         "deleteMany": "Eliminar {n} decisiones",
         "flipSide": "Cambiar de bando",

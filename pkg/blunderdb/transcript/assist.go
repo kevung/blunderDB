@@ -355,17 +355,25 @@ func settleAssist(doc *Document, at int) {
 
 // assistWithdraw is GestureAssistWithdraw: the Propositions in [g.At, g.To) are
 // removed; nothing of the user's moves. Where he typed the roll, only the play goes.
+// The doubles written for a stated cube value go only when nothing else is withdrawn
+// with them, each with its take: withdrawing every Proposition must not silently
+// bring a value the user typed back to 1.
 func assistWithdraw(doc, out Document, g Gesture) (Document, error) {
 	n := len(out.Actions)
 	if g.At < 0 || g.To > n || g.At >= g.To {
 		return doc, badGesture("no actions in [%d, %d) of a document of %d", g.At, g.To, n)
 	}
+	pairs := statedCubeWithdrawn(out.Actions, g.At, g.To)
 	slotOf := make([]int, n+1)
 	kept := make([]Action, 0, n)
 	removed, unplayed := false, n
 	for i, a := range out.Actions {
 		slotOf[i] = len(kept)
-		if i >= g.At && i < g.To && a.Assist != nil {
+		if pairs[i] {
+			removed = true
+			continue
+		}
+		if i >= g.At && i < g.To && a.Assist != nil && !a.forStatedCube() {
 			removed = true
 			if a.WhollyProposed() {
 				continue
@@ -421,7 +429,11 @@ func assistAccept(doc, out Document, g Gesture) (Document, error) {
 		return doc, badGesture("no slot %d in a document of %d actions", g.To, len(out.Actions))
 	}
 	for i := range out.Actions[:g.To] {
-		out.Actions[i].accept(AcceptedBulk)
+		// A double written for a stated cube value stays one, so that typing a lower
+		// value can still take it back: accepting in bulk is no look at it.
+		if !out.Actions[i].forStatedCube() {
+			out.Actions[i].accept(AcceptedBulk)
+		}
 	}
 	out.HoldCursor = true
 	return out, nil

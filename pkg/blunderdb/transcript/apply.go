@@ -84,6 +84,13 @@ const (
 	// turns allow ([statedCube]). Typing again replaces them; the user's own doubles
 	// stay, and a value below them is refused, as one the rules cannot reach.
 	GestureCubeValue GestureKind = "cube_value"
+	// GestureResignAfterRoll says the side that rolled the dice at Gesture.At resigned
+	// there without playing them, at Gesture.Level: the roll stays without its play,
+	// the resignation follows it, and every later Action of that game goes, the game
+	// being over; later games are untouched. One step to undo. Both Actions are the
+	// user's, so that decoding the video again stops at that roll. Nobody timed the
+	// resignation: it is placed as any resignation written without an instant.
+	GestureResignAfterRoll GestureKind = "resign_after_roll"
 	// GestureFlipSide gives the Action under the Cursor to the other camp.
 	GestureFlipSide GestureKind = "flip_side"
 	// GestureFlipOnward gives the Action under the Cursor and every one after it, to
@@ -473,6 +480,9 @@ func apply(doc Document, g Gesture) (Document, error) {
 
 	case GestureCubeValue:
 		return statedCube(doc, out, g)
+
+	case GestureResignAfterRoll:
+		return resignAfterRoll(doc, out, g)
 
 	case GestureFlipSide:
 		return flipSide(doc, out)
@@ -971,6 +981,47 @@ func doubleTakeBefore(doc, out Document, g Gesture) (Document, error) {
 	out.Touched, out.HasTouched = at, true
 	out.Cursor, out.Entry, out.pendingBoard = at+2, nil, nil
 	loadEntry(&out)
+	out.HoldCursor = true
+	return out, nil
+}
+
+// resignAfterRoll is GestureResignAfterRoll. The Cursor stays on the resignation.
+func resignAfterRoll(doc, out Document, g Gesture) (Document, error) {
+	at := g.At
+	if at < 0 || at >= len(out.Actions) {
+		return doc, badGesture("no action %d in a document of %d actions", at, len(out.Actions))
+	}
+	out = commitCorrection(out)
+	roll := out.Actions[at]
+	if !rolls(roll.Kind) {
+		return doc, badGesture("a %s has no roll to resign after", roll.Kind)
+	}
+	ann := Replay(out, 0)
+	end := at + 1
+	for end < len(out.Actions) && ann.Actions[end].GameIndex == ann.Actions[at].GameIndex {
+		end++
+	}
+	// The roll and the cube decision before it happened; the play, and how long it
+	// took, did not. A roll placed only by its play's instant keeps it as its own:
+	// decoding the video again finds the roll by it.
+	kept := Action{Side: roll.Side, Kind: KindUnrecorded, Dice: roll.Dice, Score: roll.Score,
+		CubeDecisionMS: roll.CubeDecisionMS}
+	if ms, ok := repereOf(roll); ok {
+		kept.RollTickMS = tickOf(ms)
+	}
+	if g := ann.Games[ann.Actions[at].GameIndex]; end < len(out.Actions) && g.Winner < 0 {
+		// An unfinished game is kept apart from the next by the score declared there, the
+		// one it started at; ended now, its points would contradict it.
+		if next := &out.Actions[end]; next.Score != nil && *next.Score == g.InitialScore {
+			next.Score = nil
+		}
+	}
+	actions := slices.Concat(out.Actions[:at], []Action{kept}, out.Actions[end:])
+	resign := Action{Side: roll.Side, Kind: KindResign, Level: max(g.Level, 1),
+		RollTickMS: inheritedRepere(actions, at+1)}
+	out.Actions = slices.Insert(actions, at+1, resign)
+	out.Touched, out.HasTouched = at, true
+	out.Cursor, out.Entry, out.pendingBoard = at+1, nil, nil
 	out.HoldCursor = true
 	return out, nil
 }

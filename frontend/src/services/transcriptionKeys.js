@@ -132,6 +132,8 @@ export const COMMAND = Object.freeze({
      * `+` la double et `−` la divise (`step`).
      */
     CUBE_VALUE: 'cube_value',
+    /** Le jet `index` sans son coup, puis l'abandon de son joueur au niveau `level` : le reste de la partie part. */
+    RESIGN_AFTER_ROLL: 'resign_after_roll',
     FLIP_SIDE: 'flip_side',
     /** Cette Action et les suivantes, jusqu'à la fin de la partie : un jet oublié ou tapé deux fois. */
     FLIP_ONWARD: 'flip_onward',
@@ -383,8 +385,9 @@ export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY,
     }
 
     // Sur une fin de partie proposée, les chiffres du videau ne sont pas des dés : aucun jet
-    // ne s'y tape. Lu avant la fin du match, qui suit souvent cette fin.
-    const cube = cubeEnd ? cubeCommand(event) : null;
+    // ne s'y tape. Lu avant la fin du match, qui suit souvent cette fin. Une fin que la vidéo
+    // ne fait que montrer n'est pas choisie : les chiffres vont au jet tapé au bout.
+    const cube = cubeEnd && !shown ? cubeCommand(event) : null;
     if (cube) return { handled: true, state: initialKeyState(), commands: [cube] };
 
     // Match gagné, Cursor au bout : plus rien n'est attendu, seule la relecture reste.

@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "The draft was changed elsewhere: it has been reloaded as it now stands, and the undo history was reset.",
+        "cubeValueRefused": "This cube value cannot be reached here",
         "title": "Transcriptions",
         "new": "New transcription",
         "newTooltip": "Create a draft of a match to transcribe",
@@ -1476,6 +1477,7 @@
         "insertBefore": "Insert before",
         "insertAfter": "Insert after",
         "doubleTakeBefore": "Double, take before this move",
+        "resignAfterRoll": "Roll, then resign",
         "delete": "Delete",
         "deleteMany": "Delete {n} decisions",
         "flipSide": "Change side",

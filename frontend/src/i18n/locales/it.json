@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "La bozza è stata modificata altrove: è stata ricaricata com’è ora e la cronologia degli annullamenti è stata azzerata.",
+        "cubeValueRefused": "Questo valore del cubo non si può raggiungere qui",
         "title": "Trascrizioni",
         "new": "Nuova trascrizione",
         "newTooltip": "Creare una bozza di partita da trascrivere",
@@ -1476,6 +1477,7 @@
         "insertBefore": "Inserisci prima",
         "insertAfter": "Inserisci dopo",
         "doubleTakeBefore": "Raddoppio, accettazione prima di questa mossa",
+        "resignAfterRoll": "Lancio e abbandono",
         "delete": "Elimina",
         "deleteMany": "Elimina {n} decisioni",
         "flipSide": "Cambia campo",
