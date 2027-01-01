@@ -1892,9 +1892,9 @@
         // A line picked but not validated yet is the engine's entry, which an undo may give back.
         const entry = ann.entry?.selected ? ann.entry.notation : '';
         const written = info.kind === 'checker' && info.after ? JSON.stringify(info.after) : null;
-        const played = entry
-            ? ranked.findIndex((row) => row.move.move === entry)
-            : ranked.findIndex((row) => row.move.move === info.notation || (written !== null && row.after != null && JSON.stringify(row.after) === written));
+        // The entry a walk loads holds the Action's own steps, hence its notation: its board is the Action's.
+        const asWritten = !entry || entry === info.notation;
+        const played = ranked.findIndex((row) => row.move.move === (entry || info.notation) || (asWritten && written !== null && row.after != null && JSON.stringify(row.after) === written));
         transcriptionKeyStore.set({
             ...initialKeyState(),
             phase: PHASE.ROLL,
