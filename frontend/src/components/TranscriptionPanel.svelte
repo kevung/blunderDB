@@ -63,6 +63,8 @@
     import DiceTriangle from './DiceTriangle.svelte';
     import CubeActionRow from './CubeActionRow.svelte';
     import RepereNudge from './RepereNudge.svelte';
+    import ReviewStop from './ReviewStop.svelte';
+    import { reviewProgress, reviewAt, pendingFrom, reviewStretch, acceptRestGesture, isPending, REVIEW_MARK, REVIEW_REASON_KEY } from '../services/transcriptionReview.js';
     import ResignLevelModal from './ResignLevelModal.svelte';
     import ContextMenu from './ContextMenu.svelte';
     import TranscriptView, { cursorRowNumber } from './TranscriptView.svelte';
@@ -80,6 +82,7 @@
         theatreEndStore,
         theatreCubeStore,
         theatreRepereStore,
+        theatreReviewStore,
         REPERE_STEP_MS,
         enterTheatre
     } from '../services/transcriptionTheatre.js';
@@ -122,6 +125,7 @@
         withdrawAllGesture,
         withdrawOneGesture,
         fictiveProposeGesture,
+        ASSIST_MARK,
         REASON_PRIOR
     } from '../services/transcriptionAssist.js';
     import { databasePathStore } from '../stores/databaseStore.js';
@@ -269,6 +273,30 @@
     let priorWalk = $state(/** @type {number | null} */ (null));
     let walkedReason = $derived(assistCount.prior > 0 && priorWalk !== null && priorWalk === draftId ? REASON_PRIOR : null);
     let cursorProposal = $derived(assistShown ? proposalAt(annotated, annotated?.cursor ?? -1) : null);
+    // The review by exception (services/transcriptionReview.js): the engine says where it stops.
+    let review = $derived(assistShown ? reviewProgress(annotated, annotated?.cursor ?? -1) : null);
+    let cursorReview = $derived(assistShown ? reviewAt(annotated, annotated?.cursor ?? -1) : null);
+    let reviewShown = $derived(!!review && review.total > 0);
+    let reviewView = $derived.by(() => {
+        if (!reviewShown || !review) return null;
+        const info = annotated?.actions?.[annotated?.cursor ?? -1];
+        const dice = info?.before?.dice;
+        const rolled = dice?.[0] > 0 ? `${dice[0]}${dice[1]}: ` : '';
+        const reasons = cursorReview?.reasons ?? [];
+        const marks = reasons.map((r) => (r === 'doubtful' ? ASSIST_MARK[cursorProposal?.state ?? 'check'] : REVIEW_MARK[r])).join('');
+        return {
+            rank: review.rank,
+            total: review.total,
+            pending: review.pending,
+            marks,
+            why: reasons.map((r) => (REVIEW_REASON_KEY[r] ? $t(REVIEW_REASON_KEY[r]) : r)).join(' · '),
+            move: cursorReview && info ? `${rolled}${info.notation ?? ''}` : '',
+            rest: assistCount.proposals,
+            onNext: () => goDoubtful(1),
+            onPrev: () => goDoubtful(-1),
+            onAcceptRest: acceptRest
+        };
+    });
 
     // L'indicateur de la barre (ADR-0092) : le mode, ce qu'Entrée valide, ce que font les
     // chiffres. Le théâtre cache cette barre : il montre le même, lu dans le store.
@@ -776,8 +804,20 @@
         const ann = get(transcriptionStore)?.annotated;
         const info = ann?.actions?.[ann?.cursor ?? -1];
         const at = info?.roll_tick_ms ?? info?.tick_ms;
+        const stretch = reviewPlay ? reviewStretch(info, ann?.actions?.[(ann?.cursor ?? -1) + 1]) : null;
+        reviewPlay = false;
         if (typeof at === 'number') videoPane.seek(at - 1000);
+        // A review stop plays from just before the roll to the play set down, then waits.
+        playUntil = stretch?.to ?? null;
+        if (playUntil !== null) videoPane.play?.();
     }
+
+    // The next placement on a review stop plays its stretch of video.
+    let reviewPlay = false;
+    /** @type {number | null} The instant the review's stretch pauses at. */
+    let playUntil = null;
+    // Far from the stretch, the user took the video elsewhere: the pause is no longer his.
+    const PLAY_UNTIL_SLACK_MS = 60_000;
 
     /** @type {ReturnType<typeof createTypingPoint> | null} */
     let typingPoint = null;
@@ -840,6 +880,10 @@
                 }
                 seen = now;
                 mediaSec = now / 1000;
+                if (playUntil !== null && (now >= playUntil || now < playUntil - PLAY_UNTIL_SLACK_MS)) {
+                    if (now >= playUntil) videoPane?.pause?.();
+                    playUntil = null;
+                }
             }
             if (moving || placing > 0 || order().live()) return;
             point.see(now, get(transcriptionStore)?.annotated);
@@ -1756,6 +1800,15 @@
      * @param {PanelCommand[]} commands
      */
     function settleAfter(commands) {
+        const from = reviewEnter;
+        reviewEnter = null;
+        const settled = settleCursorAfter(commands);
+        if (from === null || !commands.some((c) => c.kind === COMMAND.VALIDATE)) return settled;
+        return settled.then(() => queueMicrotask(() => advanceReview(from)));
+    }
+
+    /** @param {PanelCommand[]} commands */
+    function settleCursorAfter(commands) {
         const correctedInPlace = commands.some((c) => c.kind === COMMAND.VALIDATE) && get(transcriptionStore)?.annotated?.entry?.replacing === true;
         const rollsNext = commands.some((c) => c.kind === COMMAND.DIE);
         return correctedInPlace && !rollsNext ? settleCursor() : settleCandidates();
@@ -2264,6 +2317,7 @@
 
     /** @param {KeyboardEvent} event */
     function handleKeyDown(event) {
+        reviewEnter = null;
         // Already handled: a dialog delegated on the app root runs first and claims its keys this way.
         if (event.defaultPrevented) return;
         // An open menu keeps its keys: Enter and Space choose an item, digits do not reach the dice.
@@ -2290,6 +2344,9 @@
 
         // While a resignation waits for its level, Enter and the digits are levels, not the board's play.
         const boardPlayKeys = keys.phase !== PHASE.RESIGN;
+        // Enter on a decision to review confirms it, or the correction typed over it, and goes on to the next.
+        const bare = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+        reviewEnter = boardPlayKeys && bare && event.key === 'Enter' && cursorReview && isPending(cursorReview) ? cursorReview.index : null;
         // Coup en cours au plateau : Retour arrière défait le dernier pas.
         if (boardPlayKeys && event.key === 'Backspace' && ($quizPlayStore?.steps?.length ?? 0) > 0) {
             event.preventDefault();
@@ -2301,7 +2358,10 @@
         if (boardPlayKeys && event.key === 'Enter' && playSettled()) {
             event.preventDefault();
             event.stopPropagation();
-            validatePlay();
+            const from = reviewEnter;
+            reviewEnter = null;
+            const recorded = validatePlay();
+            if (from !== null) recorded?.then(() => queueMicrotask(() => advanceReview(from)));
             return;
         }
         // Un coup achevé est enregistré avant que le chiffre ne commence le jet
@@ -2584,11 +2644,13 @@
     function goDoubtful(direction) {
         const ann = get(transcriptionStore)?.annotated;
         if (!ann) return;
-        const target = doubtfulFrom(ann, ann.cursor ?? 0, direction, walkedReason);
+        const byReview = walkedReason === null && ann.review !== undefined;
+        const target = byReview ? pendingFrom(ann, ann.cursor ?? 0, direction) : doubtfulFrom(ann, ann.cursor ?? 0, direction, walkedReason);
         if (target === null) {
-            noticeTranscription('transcription.assist.noDoubtful');
+            noticeTranscription(byReview ? 'transcription.review.done' : 'transcription.assist.noDoubtful');
             return;
         }
+        reviewPlay = !!videoSource;
         goToAction(ann, target);
     }
 
@@ -2626,6 +2688,34 @@
         });
         if (goTo !== null) goToAction(get(transcriptionStore)?.annotated, goTo);
     }
+    // The review over, what remains is accepted in bulk, as bulk: the engine refuses while a doubt
+    // is left, and the acceptance is one step to undo.
+    function acceptRest() {
+        const seen = decodedDraft().actions;
+        order().settle(
+            sendGesture(() => acceptRestGesture(get(transcriptionStore)?.annotated, seen, staleFrom)),
+            settleCursor
+        );
+    }
+
+    /**
+     * Enter on a review stop: once the validation is through, on to the next stop.
+     *
+     * @param {number} from the stop validated
+     */
+    function advanceReview(from) {
+        const ann = get(transcriptionStore)?.annotated;
+        const target = ann ? pendingFrom(ann, from, 1) : null;
+        if (target === null) {
+            noticeTranscription('transcription.review.done');
+            return;
+        }
+        reviewPlay = !!videoSource;
+        inTurn(COMMAND.CURSOR_TO, () => goToAction(get(transcriptionStore)?.annotated, target));
+    }
+    /** @type {number | null} The review stop Enter is validating. */
+    let reviewEnter = null;
+
     function withdrawAll() {
         order().settle(sendGesture(withdrawAllGesture(annotated)), settleCursor);
     }
@@ -2920,9 +3010,13 @@
     $effect(() => {
         theatreRepereStore.set(cursorRepere === undefined ? null : { at: cursorRepere, held: repereHeld, onShift: shiftRepere, onStamp: () => stampCursor(false), onHold: toggleRepereHold });
     });
+    $effect(() => {
+        theatreReviewStore.set(reviewView);
+    });
     onDestroy(() => {
         theatreCubeStore.set(null);
         theatreRepereStore.set(null);
+        theatreReviewStore.set(null);
     });
 
     // Chaque pas joué ne garde que les candidats encore atteignables depuis le
@@ -3521,6 +3615,9 @@
                     {#if assistShown}
                         <div class="assist-strip" role="group" aria-label={$t('transcription.assist.strip')} data-testid="assist-strip">
                             <span data-testid="assist-proposals">{$t('transcription.assist.proposals', { n: assistCount.proposals })}</span>
+                            {#if reviewView}
+                                <ReviewStop {...reviewView} />
+                            {/if}
                             <button type="button" class="new-btn" onclick={() => walkDoubtful(false)} title={$t('transcription.assist.doubtfulTooltip')} data-testid="assist-doubtful">
                                 {$t('transcription.assist.doubtful', { n: assistCount.doubtful })}
                             </button>

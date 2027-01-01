@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 00:56+0100\n"
+"POT-Creation-Date: 2027-01-01 14:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: el\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_matchs.rst:4
 msgid "Matchs et transcription"
@@ -1256,7 +1256,7 @@ msgstr ""
 "παραμένουν δυνατές, αλλά κάθε τροποποίηση είναι απενεργοποιημένη και η "
 "γραμμή τίτλου εμφανίζει «[μόνο για ανάγνωση]»."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1259
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1274
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Ανατρέξτε στο :ref:`raccourcis` για τις διαθέσιμες συντομεύσεις."
 
@@ -2935,6 +2935,50 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:1182
 msgid ""
+"**La revue par exception.** On ne relit que les décisions à vérifier ; "
+"les autres sont acceptées en bloc à la fin. Le moteur s'arrête sur quatre"
+" sortes de décisions, chacune avec sa marque : le doute de l'assistant (◇"
+" ou △), un tour manquant (⋯), un score de partie qui ne suit pas des "
+"précédentes (≠), et une proposition dont le jet vient longtemps après la "
+"décision précédente (⏸), au moins 20 secondes et trois fois l'écart "
+"habituel de la vidéo, là où un double était permis : un double et sa "
+"réponse non écrits prennent ce temps. Le compteur « 3 / 17 », à côté du "
+"nombre de propositions et par-dessus la vidéo en mode théâtre, donne le "
+"rang de la décision du curseur parmi les arrêts ; celles déjà confirmées "
+"y restent. *ENTREE* confirme la décision, ou la correction tapée dessus, "
+"et passe à la suivante à vérifier ; *u* y va sans confirmer, *MAJ-U* "
+"revient à la précédente ; cliquer le compteur fait comme *u*. À chaque "
+"arrêt, la vidéo se place une seconde avant le jet et joue jusqu'au coup "
+"posé, puis s'arrête. Plus rien à vérifier, *Accepter le reste* accepte en"
+" bloc les propositions restantes, comme acceptées en bloc et non "
+"vérifiées ; il n'apparaît pas tant qu'une proposition reste à vérifier, "
+"et *CTRL-Z* l'annule. Une décision confirmée n'est plus jamais reproposée"
+" ni effacée par un nouveau décodage."
+msgstr ""
+"**Ο έλεγχος κατ' εξαίρεση.** Ξαναδιαβάζονται μόνο οι αποφάσεις προς "
+"έλεγχο· οι υπόλοιπες γίνονται δεκτές μαζί στο τέλος. Η μηχανή σταματά σε "
+"τέσσερα είδη αποφάσεων, καθένα με το σημάδι του: την αμφιβολία του βοηθού"
+" (◇ ή △), μια κίνηση που λείπει (⋯), ένα σκορ παρτίδας που δεν προκύπτει "
+"από τα προηγούμενα (≠), και μια πρόταση της οποίας η ζαριά έρχεται πολύ "
+"μετά την προηγούμενη απόφαση (⏸), τουλάχιστον 20 δευτερόλεπτα και τρεις "
+"φορές το συνηθισμένο διάστημα του βίντεο, εκεί όπου επιτρεπόταν "
+"διπλασιασμός: ένας μη καταγεγραμμένος διπλασιασμός και η απάντησή του "
+"παίρνουν αυτόν τον χρόνο. Ο μετρητής «3 / 17», δίπλα στον αριθμό των "
+"προτάσεων και πάνω από το βίντεο στη λειτουργία θεάτρου, δίνει τη σειρά "
+"της απόφασης του δρομέα ανάμεσα στις στάσεις· όσες έχουν ήδη επιβεβαιωθεί"
+" παραμένουν σε αυτές. Το *ENTER* επιβεβαιώνει την απόφαση, ή τη διόρθωση "
+"που πληκτρολογήθηκε πάνω της, και περνά στην επόμενη προς έλεγχο· το *u* "
+"πηγαίνει εκεί χωρίς επιβεβαίωση, το *SHIFT-U* επιστρέφει στην "
+"προηγούμενη· το κλικ στον μετρητή κάνει ό,τι το *u*. Σε κάθε στάση, το "
+"βίντεο τοποθετείται ένα δευτερόλεπτο πριν από τη ζαριά, παίζει μέχρι να "
+"παιχτεί η κίνηση και μετά σταματά. Όταν δεν απομένει τίποτα για έλεγχο, "
+"το *Αποδοχή των υπολοίπων* αποδέχεται μαζί τις υπόλοιπες προτάσεις, ως "
+"αποδεκτές μαζί και μη ελεγμένες· δεν εμφανίζεται όσο μια πρόταση μένει "
+"προς έλεγχο, και το *CTRL-Z* το αναιρεί. Μια επιβεβαιωμένη απόφαση δεν "
+"προτείνεται ποτέ ξανά ούτε σβήνεται από νέα αποκωδικοποίηση."
+
+#: ../../source/manuel_matchs.rst:1197
+msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent, et "
 "chacune reste jusqu'à ce qu'une nouvelle la remplace. Accepter une "
@@ -2956,7 +3000,7 @@ msgstr ""
 "καταχωρίστηκε εκτός του βίντεο: με τον δρομέα σε αυτή τη ζαριά, το "
 "*SHIFT-V* της δίνει τη χρονική της στιγμή."
 
-#: ../../source/manuel_matchs.rst:1189
+#: ../../source/manuel_matchs.rst:1204
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2975,7 +3019,7 @@ msgstr ""
 "επιλογή γραμμής είναι καταχώριση του χρήστη και υπερισχύουν πάντα. Η "
 "τελευταία κίνηση μιας παρτίδας επικυρώνεται με *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1195
+#: ../../source/manuel_matchs.rst:1210
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2992,7 +3036,7 @@ msgstr ""
 "επιλέχθηκε και την κίνηση που φάνηκε· το κλικ στον αριθμό *a priori* "
 "περιορίζει το *u* και το *SHIFT-U* σε αυτές τις κινήσεις."
 
-#: ../../source/manuel_matchs.rst:1201
+#: ../../source/manuel_matchs.rst:1216
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -3020,7 +3064,7 @@ msgstr ""
 "(το τελευταίο προέρχεται από το RPM Fusion) — βλ. "
 ":ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1213
+#: ../../source/manuel_matchs.rst:1228
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -3039,7 +3083,7 @@ msgstr ""
 "Fedora) και προτείνει το άνοιγμα του βίντεο σε εξωτερική εφαρμογή "
 "αναπαραγωγής."
 
-#: ../../source/manuel_matchs.rst:1220
+#: ../../source/manuel_matchs.rst:1235
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -3053,7 +3097,7 @@ msgstr ""
 "αναπαραγωγή ή σε παύση όπως πριν. Μετά από τρεις ανεπιτυχείς "
 "επαναφορτώσεις, το πλαίσιο το επισημαίνει και προτείνει νέα προσπάθεια."
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1240
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -3086,7 +3130,7 @@ msgstr ""
 "πρωτότυπο ούτε τροποποιείται ούτε διαγράφεται, και ένα υγιές αντίγραφο "
 "που υπάρχει ήδη χρησιμοποιείται χωρίς νέα επισκευή."
 
-#: ../../source/manuel_matchs.rst:1236
+#: ../../source/manuel_matchs.rst:1251
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3096,7 +3140,7 @@ msgstr ""
 "προβληματικές μεταβάσεις με την αιτία και την εντολή που επισκευάζει το "
 "αρχείο, έτοιμη προς αντιγραφή:"
 
-#: ../../source/manuel_matchs.rst:1243
+#: ../../source/manuel_matchs.rst:1258
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3108,7 +3152,7 @@ msgstr ""
 "εγκαταλείπει μετά τις τρεις επαναφορτώσεις του σε ένα ``.webm`` ή ένα "
 "``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1247
+#: ../../source/manuel_matchs.rst:1262
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3127,7 +3171,7 @@ msgstr ""
 "έναν άλλο εγκατεστημένο αποκωδικοποιητή H.264 (για παράδειγμα "
 "``openh264dec`` ή έναν αποκωδικοποιητή υλικού):"
 
-#: ../../source/manuel_matchs.rst:1257
+#: ../../source/manuel_matchs.rst:1272
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

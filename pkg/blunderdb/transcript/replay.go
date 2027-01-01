@@ -249,6 +249,10 @@ type Annotated struct {
 	// ResignSide is the side a resignation made now would be given to: the one that
 	// rolled while its play is not validated.
 	ResignSide int `json:"resign_side"`
+
+	// Review is what the review by exception stops on, and what it has looked at
+	// ([ReviewItem]), in document order.
+	Review []ReviewItem `json:"review,omitempty"`
 }
 
 // Inconsistent reports whether any Action carries an Inconsistency — what the save
@@ -370,6 +374,7 @@ func (r *Replayer) Replay(doc Document, from int) Annotated {
 			break
 		}
 	}
+	out.Review = reviewOf(out)
 	return out
 }
 

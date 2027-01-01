@@ -1646,6 +1646,20 @@
             "stamp": "Zeitmarke auf den Moment des Videos (v)",
             "hold": "Diese Entscheidung zum Neusetzen festhalten: das Video bewegt den Cursor nicht mehr (c)",
             "release": "Festhalten beenden (c, Esc)"
+        },
+        "review": {
+            "group": "Prüfung nach Ausnahme",
+            "prev": "Vorherige zu prüfende Entscheidung (Umschalt+U)",
+            "next": "Nächste zu prüfende Entscheidung (u, Enter bestätigt) — {n} übrig",
+            "done": "Nichts mehr zu prüfen.",
+            "acceptRest": "Rest übernehmen ({n})",
+            "acceptRestTooltip": "Die übrigen Vorschläge gesammelt übernehmen, ohne sie als geprüft zu markieren. Strg+Z macht es rückgängig.",
+            "reason": {
+                "doubtful": "Der Assistent ist unsicher",
+                "hole": "Fehlender Zug",
+                "score": "Spielstand passt nicht",
+                "silence": "Lange Stille vor dem Wurf: ein übersehener Doppler?"
+            }
         }
     },
     "transcript": {

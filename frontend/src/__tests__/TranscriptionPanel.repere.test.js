@@ -29,7 +29,7 @@ import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
 import TranscriptionTheatre from '../components/TranscriptionTheatre.svelte';
 import { enterTheatre, exitTheatre } from '../services/transcriptionTheatre.js';
-import { transcriptionStore, transcriptionHistoryActionStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionStore, transcriptionHistoryActionStore, clearTranscription, setAssistAvailable } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { fakeVideo } from './fixtures/fakeVideo.js';
@@ -185,5 +185,36 @@ describe('moving the Repère of a decision', () => {
         await settle();
         expect(gestures().at(-1)).toEqual({ Kind: 'undo' });
         expect(screen.getByTestId('repere-at').textContent).toBe('1:10.0');
+    });
+});
+
+describe('a stop of the review by exception', () => {
+    test('the video goes to just before the roll, plays, and waits once the play is set down', async () => {
+        setAssistAvailable(true);
+        const plain = annotated;
+        // The first decision is a doubtful Proposition, the engine's one stop.
+        const withDoubt = () => {
+            const ann = plain();
+            ann.document.actions[0] = { ...ann.document.actions[0], assist: { state: 'check' } };
+            ann.review = [{ index: 0, reasons: ['doubtful'] }];
+            return ann;
+        };
+        /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ g) => {
+            if (g.Kind === 'cursor_to') at = g.At;
+            return Promise.resolve({ id: 1, annotated: withDoubt(), can_undo: false });
+        });
+        at = ACTIONS.length;
+        transcriptionStore.set({ id: 1, annotated: withDoubt() });
+        render(TranscriptionPanel);
+        await tick();
+        panel().focus();
+        await fireEvent.keyDown(panel(), { key: 'u', code: 'KeyU', bubbles: true, cancelable: true });
+        await settle();
+        expect(fakeVideo.seeks.at(-1)).toBe(69000);
+        expect(fakeVideo.playing).toBe(true);
+        fakeVideo.now = 76000 + 700;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(fakeVideo.playing).toBe(false);
+        setAssistAvailable(false);
     });
 });

@@ -1646,6 +1646,20 @@
             "stamp": "Timestamp at the video's instant (v)",
             "hold": "Hold this decision to retime it: the video no longer moves the cursor (c)",
             "release": "Stop holding (c, Esc)"
+        },
+        "review": {
+            "group": "Review by exception",
+            "prev": "Previous decision to check (Shift+U)",
+            "next": "Next decision to check (u, Enter confirms) — {n} left",
+            "done": "Nothing left to check.",
+            "acceptRest": "Accept the rest ({n})",
+            "acceptRestTooltip": "Accept the remaining proposals in bulk, without marking them as checked. Ctrl+Z undoes it.",
+            "reason": {
+                "doubtful": "The assistant is unsure",
+                "hole": "Missing turn",
+                "score": "Score does not follow",
+                "silence": "Long silence before the roll: a missed cube?"
+            }
         }
     },
     "transcript": {

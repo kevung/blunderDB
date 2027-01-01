@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 00:56+0100\n"
+"POT-Creation-Date: 2027-01-01 14:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: ../../source/manuel_matchs.rst:4
 msgid "Matchs et transcription"
@@ -964,7 +964,7 @@ msgstr ""
 "  **読み取り専用**\\ "
 "で開きます：ナビゲーション、検索、解析は引き続き可能ですが、あらゆる変更は無効になり、タイトルバーに「[読み取り専用]」と表示されます。"
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1259
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1274
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "利用可能なショートカットについては :ref:`raccourcis` を参照してください。"
 
@@ -2186,6 +2186,40 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:1182
 msgid ""
+"**La revue par exception.** On ne relit que les décisions à vérifier ; "
+"les autres sont acceptées en bloc à la fin. Le moteur s'arrête sur quatre"
+" sortes de décisions, chacune avec sa marque : le doute de l'assistant (◇"
+" ou △), un tour manquant (⋯), un score de partie qui ne suit pas des "
+"précédentes (≠), et une proposition dont le jet vient longtemps après la "
+"décision précédente (⏸), au moins 20 secondes et trois fois l'écart "
+"habituel de la vidéo, là où un double était permis : un double et sa "
+"réponse non écrits prennent ce temps. Le compteur « 3 / 17 », à côté du "
+"nombre de propositions et par-dessus la vidéo en mode théâtre, donne le "
+"rang de la décision du curseur parmi les arrêts ; celles déjà confirmées "
+"y restent. *ENTREE* confirme la décision, ou la correction tapée dessus, "
+"et passe à la suivante à vérifier ; *u* y va sans confirmer, *MAJ-U* "
+"revient à la précédente ; cliquer le compteur fait comme *u*. À chaque "
+"arrêt, la vidéo se place une seconde avant le jet et joue jusqu'au coup "
+"posé, puis s'arrête. Plus rien à vérifier, *Accepter le reste* accepte en"
+" bloc les propositions restantes, comme acceptées en bloc et non "
+"vérifiées ; il n'apparaît pas tant qu'une proposition reste à vérifier, "
+"et *CTRL-Z* l'annule. Une décision confirmée n'est plus jamais reproposée"
+" ni effacée par un nouveau décodage."
+msgstr ""
+"\\ **例外レビュー。**\\ 読み返すのは要確認の判断だけで、その他は最後に一括で承認します。エンジンは次の 4 "
+"種類の判断で停止し、それぞれに印があります。アシスタントの迷い（◇ または "
+"△）、抜けている手番（⋯）、それまでのゲームから続かないゲームのスコア（≠）、そして、ダブルが可能な場面で、直前の判断から長い時間（20 "
+"秒以上かつその動画の通常の間隔の 3 "
+"倍以上）が経ってからロールが来る提案（⏸）です。書かれていないダブルとその返答にはそれだけの時間がかかります。提案の件数の横と、シアターモードでは動画の上に表示されるカウンター「3"
+" / 17」は、カーソルの判断が停止箇所の中で何番目かを示します。確定済みの判断もその中に残ります。\\ *ENTER*\\ "
+"は判断、またはその上に入力した修正を確定して次の要確認へ進みます。\\ *u*\\ は確定せずにそこへ移動し、\\ *SHIFT-U*\\ "
+"は前の判断に戻ります。カウンターのクリックは\\ *u*\\ と同じです。停止するたびに、動画はロールの 1 "
+"秒前に移動し、ムーブが指されるまで再生して止まります。確認するものがなくなると、\\ *残りを承認*\\ "
+"が残りの提案を一括で承認し、一括承認・未確認として扱います。要確認の提案が残っている間は表示されず、\\ *CTRL-Z*\\ "
+"で取り消せます。確定した判断は、再び提案されることも、新しいデコードで消されることもありません。"
+
+#: ../../source/manuel_matchs.rst:1197
+msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent, et "
 "chacune reste jusqu'à ce qu'une nouvelle la remplace. Accepter une "
@@ -2201,7 +2235,7 @@ msgstr ""
 " *ダブルへの返答待ち*\\ は、テイクまたはパスが入力されるのを待ちます。\\ *マークのないロール*\\ "
 "は、動画の外で入力されたロールを示します。カーソルをそのロールに置いて\\ *SHIFT-V*\\ を押すと、その時刻が設定されます。"
 
-#: ../../source/manuel_matchs.rst:1189
+#: ../../source/manuel_matchs.rst:1204
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2215,7 +2249,7 @@ msgstr ""
 "再生中にロールを手で入力すると、アシスタントは合法なムーブだけの中から、画像上でそのムーブを探し、ボタンの横に表示します。はっきり読み取れたムーブは一覧で選ばれ、次のロールがそれを要確認の提案として記録します。そうでない場合は、クリックすると選べます。\\"
 " *ENTER*\\ と行の選択はユーザーの入力であり、常に優先されます。ゲームの最後のムーブは\\ *ENTER*\\ で確定します。"
 
-#: ../../source/manuel_matchs.rst:1195
+#: ../../source/manuel_matchs.rst:1210
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2229,7 +2263,7 @@ msgstr ""
 "のチェックボックスは、初期状態でオンです。オフにすると、画像とルールだけで決まります。画像だけでは得られなかったムーブは、そのことをツールチップに、選ばれたムーブと見えたムーブとともに表示します。\\"
 " *a priori*\\ の数をクリックすると、\\ *u*\\ と\\ *SHIFT-U*\\ がそれらのムーブに絞られます。"
 
-#: ../../source/manuel_matchs.rst:1201
+#: ../../source/manuel_matchs.rst:1216
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2253,7 +2287,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav``\\ (後者は RPM Fusion "
 "由来)です。:ref:`telecharge_install` を参照してください。"
 
-#: ../../source/manuel_matchs.rst:1213
+#: ../../source/manuel_matchs.rst:1228
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2269,7 +2303,7 @@ msgstr ""
 "はプレーヤーを表示する前にこのプラグインを確認します。見つからない場合、パネルはプレーヤーを表示せず、ディストリビューション（Arch、Debian"
 " とその派生、Fedora）のインストールコマンドを示し、外部プレーヤーで動画を開くことを提案します。"
 
-#: ../../source/manuel_matchs.rst:1220
+#: ../../source/manuel_matchs.rst:1235
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2281,7 +2315,7 @@ msgstr ""
 "秒後に再読み込みされ、指定した時点から同じ速度で、以前と同じく再生または一時停止の状態で再開します。3 "
 "回再読み込みしても効果がない場合は、パネルがその旨を表示し、再試行を提案します。"
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1240
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2307,7 +2341,7 @@ msgstr ""
 "のキャッシュフォルダー( "
 "``blunderDB/remux``)に書き込まれます。検証が済むと、ペインは同じ時点からコピーを再生し、コピーが試合または書き起こしの動画になります。元のファイルは変更も削除もされず、問題のないコピーがすでにあれば、修復し直さずにそれを使います。"
 
-#: ../../source/manuel_matchs.rst:1236
+#: ../../source/manuel_matchs.rst:1251
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -2316,7 +2350,7 @@ msgstr ""
 "``ffmpeg`` "
 "がない場合、または修復に失敗した場合、ペインは問題のあるシークを、その理由と、ファイルを修復するコマンドとともに、コピーできる状態で表示します:"
 
-#: ../../source/manuel_matchs.rst:1243
+#: ../../source/manuel_matchs.rst:1258
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -2326,7 +2360,7 @@ msgstr ""
 "このコマンドは同じコピーを元のファイルの隣に書き込みます。その後、コピーを試合または書き起こしに関連付けてください。 ``.webm`` や "
 "``.mkv`` で 3 回の再読み込みの後に諦めたときも、ペインは同じコマンドを提示します。"
 
-#: ../../source/manuel_matchs.rst:1247
+#: ../../source/manuel_matchs.rst:1262
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -2341,7 +2375,7 @@ msgstr ""
 "が動画内のあらゆる移動(タイムバーのクリック、マーカーへのジャンプ)を失敗させ、再生が停止するか、位置が変わりません。回避するには、このデコーダーを除外してアプリケーションを起動します。GStreamer"
 " は、インストール済みの別の H.264 デコーダー(たとえば ``openh264dec`` やハードウェアデコーダー)を使用します:"
 
-#: ../../source/manuel_matchs.rst:1257
+#: ../../source/manuel_matchs.rst:1272
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

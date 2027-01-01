@@ -1646,6 +1646,20 @@
             "stamp": "Aikamerkki videon hetkeen (v)",
             "hold": "Pidä tämä päätös uudelleenajoitusta varten: video ei enää siirrä kohdistinta (c)",
             "release": "Lopeta pito (c, Esc)"
+        },
+        "review": {
+            "group": "Poikkeuksien tarkistus",
+            "prev": "Edellinen tarkistettava päätös (Vaihto+U)",
+            "next": "Seuraava tarkistettava päätös (u, Enter vahvistaa) — {n} jäljellä",
+            "done": "Ei enää tarkistettavaa.",
+            "acceptRest": "Hyväksy loput ({n})",
+            "acceptRestTooltip": "Hyväksy jäljellä olevat ehdotukset kerralla merkitsemättä niitä tarkistetuiksi. Ctrl+Z peruu.",
+            "reason": {
+                "doubtful": "Avustaja epäröi",
+                "hole": "Puuttuva vuoro",
+                "score": "Tilanne ei täsmää",
+                "silence": "Pitkä hiljaisuus ennen heittoa: jäikö tuplaus huomaamatta?"
+            }
         }
     },
     "transcript": {

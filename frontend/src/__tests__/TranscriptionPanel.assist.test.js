@@ -103,8 +103,15 @@ function annotated(/** @type {any[]} */ actions, cursor = 0) {
         entry: null,
         next: { expects: 'checker', side: 0, position: POSITION([0, 0]), crawford: false },
         score: [0, 0],
-        cursor
+        cursor,
+        ...reviewOf(actions)
     };
+}
+
+/** What the engine stops on: here, the doubtful Propositions, absent when there is none. */
+function reviewOf(/** @type {any[]} */ actions) {
+    const review = actions.flatMap((a, index) => (a.assist && a.assist.state !== 'sure' ? [{ index, reasons: ['doubtful'] }] : a.accepted === 'one' ? [{ index, done: true }] : []));
+    return review.length ? { review } : {};
 }
 
 async function settle(times = 10) {
@@ -627,5 +634,74 @@ describe('the pure helpers', () => {
         expect(doubtfulFrom(ann, 5, 1)).toBe(2);
         expect(doubtfulFrom(ann, 2, -1)).toBe(5);
         expect(doubtfulFrom(annotated([action(0)]), 0, 1)).toBeNull();
+    });
+});
+
+describe('the review by exception', () => {
+    /** The engine: Enter on a Proposition accepts it on its own and moves on, as transcript.validate does. */
+    function reviewingEngine(/** @type {any[]} */ start, cursor = 0) {
+        let actions = start.map((a) => ({ ...a }));
+        let at = cursor;
+        /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ g) => {
+            if (g.Kind === 'cursor_to') at = Math.max(0, Math.min(actions.length, g.At));
+            if (g.Kind === 'validate' && actions[at]?.assist) {
+                actions = actions.map((a, i) => (i === at ? { ...a, assist: undefined, accepted: 'one' } : a));
+                at++;
+            }
+            if (g.Kind === 'assist_accept') actions = actions.map((a, i) => (i < g.To && a.assist ? { ...a, assist: undefined, accepted: 'bulk' } : a));
+            return Promise.resolve({ id: 1, annotated: onEntry(annotated(actions, at)), can_undo: true, can_redo: false });
+        });
+    }
+
+    /** The engine loads the Action under the Cursor to retype it in place. @param {any} ann */
+    function onEntry(ann) {
+        const a = ann.document.actions[ann.cursor];
+        return a ? { ...ann, entry: { at: ann.cursor, replacing: true, side: a.side, dice: a.dice, ...(a.assist ? { assist: a.assist } : {}) } } : ann;
+    }
+
+    test('the strip says where the Cursor is among the stops; the count, clicked, goes to the next', async () => {
+        await openedPanel(MIXED, 0);
+        expect(byId('review-progress').textContent?.trim()).toBe('– / 3');
+        await fireEvent.click(byId('review-progress'));
+        await settle();
+        expect(gestures().at(-1)).toMatchObject({ Kind: 'cursor_to', At: 2 });
+        expect(byId('review-progress').textContent?.trim()).toBe('1 / 3');
+        expect(byId('review-move').textContent).toContain('◇');
+    });
+
+    test('Enter confirms the stop and goes on to the next one to check; the one confirmed keeps its rank', async () => {
+        reviewingEngine(MIXED, 0);
+        /** @type {any} */ (TranscriptionCandidates).mockResolvedValue({ candidates: [{ index: 0, notation: '???', steps: [] }] });
+        transcriptionStore.set({ id: 1, annotated: onEntry(annotated(MIXED, 0)) });
+        render(TranscriptionPanel);
+        await settle();
+        document.getElementById('transcriptionPanel')?.focus();
+        await press('u');
+        await settle(20);
+        expect(get(transcriptionStore)?.annotated?.cursor).toBe(2);
+        await press('Enter');
+        await settle(20);
+        const sent = gestures();
+        const validated = sent.findIndex((g) => g.Kind === 'validate');
+        expect(validated).toBeGreaterThanOrEqual(0);
+        expect(sent.slice(validated)).toContainEqual({ Kind: 'cursor_to', At: 4, Hole: false });
+        expect(get(transcriptionStore)?.annotated?.cursor).toBe(4);
+        expect(byId('review-progress').textContent?.trim()).toBe('2 / 3');
+    });
+
+    test('nothing left to check: the rest is offered in bulk, marked as the end of the review', async () => {
+        const reviewed = MIXED.map((a) => (a.assist && a.assist.state !== 'sure' ? { ...a, assist: undefined, accepted: 'one' } : a));
+        reviewingEngine(reviewed, 0);
+        transcriptionStore.set({ id: 1, annotated: annotated(reviewed, 0) });
+        render(TranscriptionPanel);
+        await settle();
+        await fireEvent.click(byId('review-accept-rest'));
+        await settle();
+        expect(gestures()).toContainEqual({ Kind: 'assist_accept', To: MIXED.length, Reviewed: true });
+    });
+
+    test('a doubt left, no bulk acceptance is offered', async () => {
+        await openedPanel(MIXED, 0);
+        expect(byId('review-accept-rest')).toBeNull();
     });
 });

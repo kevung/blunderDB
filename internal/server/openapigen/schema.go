@@ -207,13 +207,15 @@ var opaqueNotes = map[string]string{
 		"each carrying assist; To with HasTo) replaces the Propositions from At on, with HasTo those of [At, To) " +
 		"only, and keeps the user's Actions there, merged by Repère; a proposed play giving only board_after gets the steps of the legal play reaching it. " +
 		"assist_withdraw (At, To) removes the Propositions of [At, To). assist_accept (To) accepts in bulk every " +
-		"Proposition before To. delete_many (Slots) removes those Actions in one step to undo. double_take_before (At) writes the double of the side that rolls and the other side's take before that roll, in one step to undo, where annotated.actions[At].may_double is true. validate on a Proposition left as it is accepts it on its own.",
+		"Proposition before To; with Reviewed it is refused while a Proposition before To is still to check in annotated.review. delete_many (Slots) removes those Actions in one step to undo. double_take_before (At) writes the double of the side that rolls and the other side's take before that roll, in one step to undo, where annotated.actions[At].may_double is true. validate on a Proposition left as it is accepts it on its own.",
 	"transcription.Candidates": "side and dice of the roll being entered (dice high first) and candidates, every legal " +
 		"play, each with index (what select_candidate names), notation, steps, rank (1 for the best, 0 when unranked) " +
 		"and analysis, its 0-ply evaluation (equity, equityError from the best, chances). Ranked plays come best " +
 		"first; unranked true lists them in the generator's order. An empty list is a dance.",
 	"transcription.State": "id, revision, sessionId, canUndo, canRedo, moved (after an undo or a redo, the kind of the gesture it took " +
-		"back or gave again) and annotated, the draft replayed as the desktop draws it. annotated.document.header.video_source is the media the Repères refer to (absent when none is " +
+		"back or gave again) and annotated, the draft replayed as the desktop draws it. annotated.review lists, in document order, " +
+		"where the review by exception stops: each item an index with reasons (doubtful, hole, score, silence) while still to check, " +
+		"or done once accepted on its own. annotated.document.header.video_source is the media the Repères refer to (absent when none is " +
 		"attached). Each annotated.actions[i] carries its Repères roll_tick_ms and tick_ms (milliseconds from the " +
 		"start of the media) and the durations they give, decision_ms and cube_decision_ms, with " +
 		"decision_estimated when a checker play's duration is an upper bound estimated up to the next action; " +

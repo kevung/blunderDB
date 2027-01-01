@@ -3,9 +3,10 @@
     // out, the floating board, and the video, which the dock stretches over the window where it
     // stands. The transcription panel keeps its player and its keys; the player is never moved.
     import { t } from '../i18n';
-    import { theatreStore, theatreTargetStore, theatreRotateStore, theatreEndStore, theatreCubeStore, theatreRepereStore, exitTheatre } from '../services/transcriptionTheatre.js';
+    import { theatreStore, theatreTargetStore, theatreRotateStore, theatreEndStore, theatreCubeStore, theatreRepereStore, theatreReviewStore, exitTheatre } from '../services/transcriptionTheatre.js';
     import CubeActionRow from './CubeActionRow.svelte';
     import RepereNudge from './RepereNudge.svelte';
+    import ReviewStop from './ReviewStop.svelte';
     import TheatreMiniBoard from './TheatreMiniBoard.svelte';
     import { transcriptionModeStore } from '../stores/transcriptionStore.js';
     import TranscriptionModeBadge from './TranscriptionModeBadge.svelte';
@@ -29,6 +30,12 @@
     <div class="theatre" data-testid="transcription-theatre" role="region" aria-label={$t('theatre.region')}>
         <div class="theatre-video" bind:this={host} hidden></div>
         <TheatreMiniBoard />
+        {#if $theatreReviewStore}
+            <!-- Over the video, where the eyes are: the play proposed and how far the review is. -->
+            <div class="theatre-review" data-testid="theatre-review">
+                <ReviewStop {...$theatreReviewStore} dark />
+            </div>
+        {/if}
         <div class="theatre-bar">
             <span class="theatre-mode"><TranscriptionModeBadge state={$transcriptionModeStore} dark onEnd={$theatreEndStore} /></span>
             {#if $transcriptionAssistProgressStore && !$transcriptionAssistProgressStore.problem}
@@ -85,6 +92,18 @@
         margin-right: auto;
     }
     .theatre-assist {
+        pointer-events: auto;
+    }
+
+    .theatre-review {
+        position: absolute;
+        top: calc(var(--theatre-bar-height, 32px) + var(--space-2));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        padding: var(--space-1) var(--space-2);
+        border-radius: 6px;
+        background: rgb(0 0 0 / 0.75);
         pointer-events: auto;
     }
 

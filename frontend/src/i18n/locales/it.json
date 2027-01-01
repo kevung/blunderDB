@@ -1646,6 +1646,20 @@
             "stamp": "Riferimento all'istante del video (v)",
             "hold": "Trattieni questa decisione per ritemporizzarla: il video non sposta più il cursore (c)",
             "release": "Rilascia (c, Esc)"
+        },
+        "review": {
+            "group": "Revisione per eccezione",
+            "prev": "Decisione da verificare precedente (Maiusc+U)",
+            "next": "Decisione da verificare successiva (u, Invio conferma) — ne restano {n}",
+            "done": "Non resta nulla da verificare.",
+            "acceptRest": "Accetta il resto ({n})",
+            "acceptRestTooltip": "Accetta in blocco le proposte rimaste, senza segnarle come verificate. Ctrl+Z lo annulla.",
+            "reason": {
+                "doubtful": "L'assistente è incerto",
+                "hole": "Turno mancante",
+                "score": "Il punteggio non torna",
+                "silence": "Lungo silenzio prima del lancio: un raddoppio mancato?"
+            }
         }
     },
     "transcript": {

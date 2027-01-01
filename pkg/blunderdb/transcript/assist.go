@@ -420,6 +420,9 @@ func assistAccept(doc, out Document, g Gesture) (Document, error) {
 	if g.To < 0 || g.To > len(out.Actions) {
 		return doc, badGesture("no slot %d in a document of %d actions", g.To, len(out.Actions))
 	}
+	if g.Reviewed && ReviewPendingBefore(Replay(out, 0), g.To) {
+		return doc, ErrReviewPending
+	}
 	for i := range out.Actions[:g.To] {
 		out.Actions[i].accept(AcceptedBulk)
 	}

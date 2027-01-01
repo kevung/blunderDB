@@ -209,6 +209,10 @@ type Gesture struct {
 	// GestureAssistPropose replaces ([At, To)).
 	To    int
 	HasTo bool
+	// Reviewed, for GestureAssistAccept, says the review by exception is over:
+	// the engine refuses the gesture while a Proposition before To is still to
+	// look at, so that no doubt is ever accepted unseen.
+	Reviewed bool
 	// Slots are the indices of the Actions GestureDeleteMany removes, in any order.
 	Slots []int
 }
@@ -232,6 +236,9 @@ var (
 	// stays, marked past the end (a shortened length, a declared score); none is added.
 	ErrMatchOver = errors.New("transcript: the match is already won")
 	ErrNotPure   = errors.New("transcript: undo, redo and seek belong to the editor, not to Apply")
+	// ErrReviewPending refuses to accept the rest in bulk while a Proposition
+	// before it is still to look at.
+	ErrReviewPending = errors.New("transcript: a proposition is still to review")
 )
 
 // BadGesture is a gesture that says something no document could take — a kind that does
