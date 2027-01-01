@@ -742,3 +742,147 @@ func TestAssistProposeReplacesOnlyUpToTo(t *testing.T) {
 		t.Error("a To before At is accepted")
 	}
 }
+
+// A cube action typed behind a proposed roll, without an instant of its own, stays
+// behind that roll whatever instant decoding it again gives the roll.
+func TestAssistProposeKeepsACubeActionBehindItsRoll(t *testing.T) {
+	match := timedMatch(t)
+	if !rolls(match[2].Kind) || !rolls(match[3].Kind) || match[3].Side == match[2].Side {
+		t.Fatalf("match starts %s, want two rolls of both sides", dumpActions(match[:4]))
+	}
+	for _, shift := range []int64{-300, 0, 300} {
+		doc := Document{Header: userDraft(match).Header}
+		first, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: 0, Actions: proposed(match[:6], AssistSure)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, g := range []Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter},
+			{Kind: GestureDouble, Side: match[3].Side, HasSide: true}, {Kind: GestureTake}} {
+			if first, err = Apply(first, g); err != nil {
+				t.Fatalf("%s: %v", g.Kind, err)
+			}
+		}
+		if first.Actions[3].Kind != KindDouble || first.Actions[4].Kind != KindTake {
+			t.Fatalf("typed in place: %s", dumpActions(first.Actions))
+		}
+		// Placed, never timed: no duration is measured from an instant nobody saw.
+		if a := first.Actions[3]; a.TickMS != nil || a.RollTickMS == nil {
+			t.Fatalf("the double typed in place has TickMS %v, RollTickMS %v", a.TickMS, a.RollTickMS)
+		}
+		if hasInconsistency(Replay(first, 0).Actions[3], DoubleTurn) {
+			t.Fatalf("the cube typed behind its roll is already a double turn: %s", dumpActions(first.Actions))
+		}
+		again := proposed(match[:6], AssistSure)
+		for i := range again {
+			for _, ms := range []*int64{again[i].RollTickMS, again[i].TickMS} {
+				if ms != nil {
+					*ms += shift
+				}
+			}
+		}
+		out, err := Apply(first, Gesture{Kind: GestureAssistPropose, At: 0, Actions: again})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out.Actions[3].Kind != KindDouble || out.Actions[4].Kind != KindTake {
+			t.Errorf("shift %d: order %s", shift, dumpActions(out.Actions))
+		}
+		for i, a := range Replay(out, 0).Actions {
+			if hasInconsistency(a, DoubleTurn) {
+				t.Errorf("shift %d: action %d is a double turn", shift, i)
+			}
+		}
+	}
+}
+
+// A roll the video did not show is proposed at the instant before the next one seen;
+// decoding again may see it, seconds later. What the user typed behind it stays there.
+func TestAssistProposeKeepsACubeActionBehindAnInferredRoll(t *testing.T) {
+	match := timedMatch(t)
+	at := func(as []Action, ms ...int64) []Action {
+		out := proposed(as, AssistSure)
+		for i := range out {
+			out[i].RollTickMS, out[i].TickMS = nil, nil
+			if i == 2 && ms[i] < 0 {
+				inferred := -ms[i]
+				out[i].TickMS = &inferred
+				continue
+			}
+			roll := ms[i]
+			out[i].RollTickMS = &roll
+		}
+		return out
+	}
+	doc := Document{Header: userDraft(match).Header}
+	first, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: 0, Actions: at(match[:5], 0, 5000, -10000, 20000, 25000)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range []Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter},
+		{Kind: GestureDouble, Side: match[3].Side, HasSide: true}, {Kind: GestureTake}} {
+		if first, err = Apply(first, g); err != nil {
+			t.Fatalf("%s: %v", g.Kind, err)
+		}
+	}
+	out, err := Apply(first, Gesture{Kind: GestureAssistPropose, At: 0, Actions: at(match[:5], 0, 5000, 14000, 20000, 25000)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Actions[3].Kind != KindDouble || out.Actions[4].Kind != KindTake {
+		t.Errorf("order %s", dumpActions(out.Actions))
+	}
+}
+
+// Correcting what was typed in place keeps what places it: an ending retyped as
+// another ending stays behind the roll it was written behind.
+func TestCorrectingAnEndingTypedInPlaceKeepsItsPlace(t *testing.T) {
+	match := timedMatch(t)
+	for name, tc := range map[string]struct {
+		typed []Gesture
+		at    int
+	}{
+		"a resignation retyped": {[]Gesture{{Kind: GestureResign, Level: 1}}, 3},
+		"a pass retyped as a resignation": {[]Gesture{
+			{Kind: GestureDouble, Side: match[3].Side, HasSide: true}, {Kind: GesturePass}}, 4},
+	} {
+		t.Run(name, func(t *testing.T) {
+			doc, err := Apply(Document{Header: userDraft(match).Header},
+				Gesture{Kind: GestureAssistPropose, At: 0, Actions: proposed(match[:6], AssistSure)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			gs := append([]Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter}}, tc.typed...)
+			gs = append(gs, Gesture{Kind: GestureCursorTo, At: tc.at}, Gesture{Kind: GestureCorrect},
+				Gesture{Kind: GestureResign, Level: 2})
+			for _, g := range gs {
+				if doc, err = Apply(doc, g); err != nil {
+					t.Fatalf("%s: %v", g.Kind, err)
+				}
+			}
+			if a := doc.Actions[tc.at]; a.Kind != KindResign || a.Level != 2 || a.RollTickMS == nil || a.TickMS != nil {
+				t.Fatalf("the corrected ending is %+v", a)
+			}
+		})
+	}
+}
+
+// A roll timed again takes along every action written before it by its instant, an
+// ending as a cube action.
+func TestTimingARollAgainTakesAlongTheEndingBeforeIt(t *testing.T) {
+	match := timedMatch(t)
+	doc, err := Apply(Document{Header: userDraft(match).Header},
+		Gesture{Kind: GestureAssistPropose, At: 0, Actions: proposed(match[:6], AssistSure)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range []Gesture{{Kind: GestureCursorTo, At: 2}, {Kind: GestureInsertAfter},
+		{Kind: GestureResign, Level: 1}, {Kind: GestureCursorTo, At: 4},
+		{Kind: GestureSetTimecode, RollTickMS: 3200, HasRollTick: true}} {
+		if doc, err = Apply(doc, g); err != nil {
+			t.Fatalf("%s: %v", g.Kind, err)
+		}
+	}
+	if a := doc.Actions[3]; a.Kind != KindResign || a.RollTickMS == nil || *a.RollTickMS != 3200 {
+		t.Fatalf("the ending before the roll timed again is %+v", a)
+	}
+}
