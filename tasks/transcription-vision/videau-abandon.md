@@ -149,13 +149,13 @@ double et voit passer ; la règle d'avant l'avait juste par hasard, le seuil à 
 doubles refusés à forme fausse sont des abandons proposés du camp au trait, derrière à 9-36 % : gagnant juste, même
 score à videau 1, forme fausse (le décodeur a perdu le dernier coup).
 
-### Trop bon pour doubler
+### Trop bon pour doubler : essayé, retiré
 
-Devant avec au moins 50 % de gammon (ou de backgammon), le camp au trait ne double pas : la règle propose d'abord
-l'abandon de l'autre à ce niveau, plus le double et la passe (qui ne vaudraient qu'un videau). Sur les 36 fins
-sondées, un seul cas : N293 P5, 78 % de gain et 58 % de gammon au trait, un double refusé en vérité. La règle y
-propose un abandon gammon de l'autre : gagnant juste, forme et score faux (2 points au lieu de 1). Doubles refusés
-bien formés : **17 → 16** sur 22 ; vainqueur inchangé (35/36).
+Dans ces vidéos, le joueur très devant a doublé et l'autre a passé. La règle « devant avec au moins 50 % de gammon,
+le camp au trait est trop bon pour doubler : l'autre abandonne à ce niveau » a été essayée puis retirée : sur les 36
+fins sondées, elle ne touche qu'un cas, N293 P5 (78 % de gain, 58 % de gammon au trait), un double refusé en vérité,
+qu'elle rend faux (abandon gammon, 2 points au lieu de 1). Doubles refusés bien formés **17 → 16** sur 22, vainqueur
+inchangé (35/36), aucun gain. L'ordre des fins proposées reste double et passe, puis abandon de l'autre.
 
 ## Ce qui reste hors de portée de la règle
 

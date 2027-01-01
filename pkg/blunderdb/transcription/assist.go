@@ -667,9 +667,8 @@ func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) tr
 // ended, the likeliest first, given side's chances c (ok false: unknown).
 //
 // A player only doubles while ahead: the side to play that is behind resigned.
-// Ahead and playing for a gammon, it is too good to double: the other resigned at
-// that level. Ahead otherwise, it doubled and the other passed, the usual way, or the
-// other resigned where the rules forbid the double. Dice seen after the last play do not tell a
+// Ahead, it doubled and the other passed, the usual way, or the other resigned where
+// the rules forbid the double. Dice seen after the last play do not tell a
 // resignation after a roll from a pass: dice picked up or rolled again show as
 // often. The level is the likeliest result of the game played out.
 func gameEndings(side int, c grebe.Probs, ok bool) [][]transcript.Action {
@@ -680,13 +679,9 @@ func gameEndings(side int, c grebe.Probs, ok bool) [][]transcript.Action {
 	if ok {
 		level = resignLevel(c[chanceWinGammon], c[chanceWinBackgammon])
 	}
-	resign := []transcript.Action{{Side: 1 - side, Kind: transcript.KindResign, Level: level}}
-	if level > 1 {
-		return [][]transcript.Action{resign}
-	}
 	return [][]transcript.Action{
 		{{Side: side, Kind: transcript.KindDouble}, {Side: 1 - side, Kind: transcript.KindPass}},
-		resign,
+		{{Side: 1 - side, Kind: transcript.KindResign, Level: level}},
 	}
 }
 

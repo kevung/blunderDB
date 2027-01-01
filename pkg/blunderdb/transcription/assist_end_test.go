@@ -76,8 +76,8 @@ func TestCloseGame_EndsAsTheBoardSays(t *testing.T) {
 		{"behind", [2]int{0, 0}, false, behind, []end{{transcript.KindResign, 0, 1}}, 1, 1},
 		{"behind, gammon", [2]int{0, 0}, false, behindGammon, []end{{transcript.KindResign, 0, 2}}, 1, 2},
 		{"behind, backgammon", [2]int{0, 0}, false, behindBackgammon, []end{{transcript.KindResign, 0, 3}}, 1, 3},
-		// Too good to double: White gave up the gammon rather than see a double.
-		{"ahead, gammon", [2]int{0, 0}, false, aheadGammon, []end{{transcript.KindResign, 1, 2}}, 0, 2},
+		// Ahead for a gammon, still the usual double and pass: the players filmed do so.
+		{"ahead, gammon", [2]int{0, 0}, false, aheadGammon, []end{{transcript.KindDouble, 0, 0}, {transcript.KindPass, 1, 0}}, 0, 1},
 		// The cube is White's: Black may not double, White gave up at the level the board says.
 		{"ahead, cube theirs", [2]int{0, 0}, true, aheadGammon, []end{{transcript.KindResign, 1, 2}}, 0, 4},
 		{"behind, cube theirs", [2]int{0, 0}, true, behind, []end{{transcript.KindResign, 0, 1}}, 1, 2},
@@ -164,6 +164,8 @@ func TestAssist_ClosesTheGameTheVideoStopsIn(t *testing.T) {
 	winner, level := side, resignLevel(c[chanceWinGammon], c[chanceWinBackgammon])
 	if c[chanceWin] < behind {
 		winner, level = 1-side, resignLevel(c[chanceLoseGammon], c[chanceLoseBackgammon])
+	} else if actions[seen].Kind == transcript.KindDouble {
+		level = 1
 	}
 	if g := got.Games[0]; g.Winner != winner || g.PointsWon != level {
 		t.Errorf("won by %d for %d points, the board says %d for %d", g.Winner, g.PointsWon, winner, level)
