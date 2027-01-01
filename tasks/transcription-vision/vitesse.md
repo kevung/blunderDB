@@ -332,3 +332,34 @@ unique lancés ensemble (`outils/triplets.sh`, instantanés `front-ref`, `front-
 l'autre. Les trois d'un triplet subissent la même charge ; le premier fini libère des cœurs pour les deux autres, ce qui
 réduit l'écart mesuré (biais prudent). Les traces doivent être identiques à celles de la référence (`outils/cmp.py`) :
 c'est à la fois le contrôle de déterminisme et la porte de qualité, plus stricte que le tableau.
+
+**Premier passage des triplets** (31/12 21 h 30 → 1/1 4 h, charge 29 au départ, puis 2 à 14 ; occupation machine 64 à
+98 %). Trois passes se sont arrêtées sans message, sans vidage mémoire ni fin du processus web signalée (`main` N297,
+`main` N291, SIMD exact R3) : le même arrêt muet qu'avait subi N293 au premier passage de la référence, donc un défaut du
+banc, pas d'un instantané. `un.sh` note désormais le code de sortie et la fin de stderr ; ces trois triplets repassent.
+
+Déterminisme et porte, sur tout ce qui a abouti : traces **identiques octet pour octet** à celles de la référence de
+l'après-midi (`main` ×2, SIMD exact ×4, lecture unique ×5). Lecture unique jugée en entier (`bilan-lux1`) : **110 faux,
+11 sûrs faux, 865 sûrs**, match par match égal à la référence. **Porte tenue** pour la lecture unique ; pour le SIMD
+exact, tenue sur les quatre matchs passés (traces identiques), R3 en cours.
+
+Durées des deux triplets complets (s ; premières propositions = trace + `NewDecoder` + premier lot) :
+
+| Match (charge) | vidéo | | dés | repos | premières propositions | × durée | mémoire web Mo |
+|---|---|---|---|---|---|---|---|
+| N293 (29 → 12) | 4033 | `main` | 4171 | 853 | 5030 | 1,25 | 817 |
+| | | SIMD exact | 4203 | 745 | 4954 | 1,23 | 987 |
+| | | lecture unique | 4181 | 273 | 4464 | 1,11 | 1022 |
+| R1 (12 → 5) | 3025 | `main` | 3104 | 700 | 3813 | 1,26 | 814 |
+| | | SIMD exact | 3052 | 658 | 3718 | 1,23 | 1011 |
+| | | lecture unique | 3046 | 214 | 3272 | 1,08 | 979 |
+
+- **Repos** : la lecture unique les divise par trois (1552 → 487 s) ; c'est le seul gain visible ici, −12,5 % sur les
+  premières propositions.
+- **Dés** : les trois instantanés d'un triplet lisent les dés dans le même temps, à 1,03 × la durée de la vidéo, alors
+  que `main` seul avait lu R1 en 0,63 ×. Le SIMD exact consomme pourtant 21 à 27 % de temps CPU de moins dans le
+  processus web (N293 : 16 208 → 11 907 s ; R1 : 10 651 → 8 410 s). Trois passes à la fois saturent la machine et la
+  lecture des dés y est cadencée par autre chose que la convolution : le triplet compare bien les repos, pas les dés.
+- **Mémoire** : pic du processus web 0,8 Go (`main`) contre 1,0 Go (SIMD exact et lecture unique) ; le surcroît vient
+  du noyau (tampons float64 des spectres et des tuiles), la lecture unique n'ajoute rien de mesurable (ses vignettes
+  vont dans IndexedDB).
