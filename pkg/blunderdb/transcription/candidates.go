@@ -51,6 +51,9 @@ type Candidate struct {
 	Index    int                  `json:"index"`
 	Notation string               `json:"notation"`
 	Steps    []domain.CheckerStep `json:"steps"`
+	// After is the board the play leaves: the one a written Action is recognised by,
+	// since the same play has several notations ("14/12 12/6" and "14/6").
+	After domain.Board `json:"after"`
 	// Rank is 1 for the best play; 0 for a play the engine did not rank, which
 	// comes after every ranked one.
 	Rank int `json:"rank"`
@@ -119,7 +122,7 @@ func RankCandidates(ctx context.Context, pos domain.Position, ply int, rank Rank
 					continue
 				}
 				out.Candidates = append(out.Candidates, Candidate{
-					Index: i, Notation: plays[i].Notation, Steps: plays[i].Steps,
+					Index: i, Notation: plays[i].Notation, Steps: plays[i].Steps, After: plays[i].Result.Board,
 					Rank: len(out.Candidates) + 1, Analysis: &m,
 				})
 			}
@@ -132,7 +135,7 @@ func RankCandidates(ctx context.Context, pos domain.Position, ply int, rank Rank
 				}
 				for i, p := range plays {
 					if !ranked[i] {
-						out.Candidates = append(out.Candidates, Candidate{Index: i, Notation: p.Notation, Steps: p.Steps})
+						out.Candidates = append(out.Candidates, Candidate{Index: i, Notation: p.Notation, Steps: p.Steps, After: p.Result.Board})
 					}
 				}
 				return out
@@ -141,7 +144,7 @@ func RankCandidates(ctx context.Context, pos domain.Position, ply int, rank Rank
 	}
 	out.Candidates = out.Candidates[:0]
 	for i, p := range plays {
-		out.Candidates = append(out.Candidates, Candidate{Index: i, Notation: p.Notation, Steps: p.Steps})
+		out.Candidates = append(out.Candidates, Candidate{Index: i, Notation: p.Notation, Steps: p.Steps, After: p.Result.Board})
 	}
 	out.Unranked = true
 	return out

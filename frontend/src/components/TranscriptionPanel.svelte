@@ -640,8 +640,9 @@
         let inPlace = entry?.replacing === true || commands.some((c) => WALKS.has(c.kind) || c.kind === COMMAND.CHOOSE);
         // The video is behind the last Repère while it only shows a play: an instant read there is
         // not the one of the roll typed at the end.
+        // The roll being typed counts as one: its own instant may be later than every Repère.
         const last = lastRepere(annotated?.actions);
-        const behind = now !== null && last !== null && now < last;
+        const behind = () => now !== null && [last, rollTick].some((ms) => ms !== null && now < ms);
         // A play typed and preselected but not validated: a cube gesture validates it on
         // the way, as the next roll's digit does, without an instant.
         const pendingPlay = !inPlace && entry?.dice?.[0] > 0 && entry?.dice?.[1] > 0;
@@ -672,13 +673,13 @@
             const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
             if (firstDie) rollTick = null;
             if (firstDie || CUBE_KINDS.has(command.kind)) {
-                rewound = (shown || undone || rewound) && behind;
+                rewound = (shown || undone || rewound) && behind();
                 undone = false;
             }
             // The video gone back past the roll being typed shows a play already seen, as a
             // play shown or undone does: between two dice or before Enter alike.
             if (rollTick !== null && now !== null && now < rollTick) rewound = true;
-            if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
+            if (now !== null && !(rewound && behind()) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).
                 const snapped = command.kind === COMMAND.DIE ? snapRollTime(get(visionEventsStore), now / 1000) : null;
@@ -1752,7 +1753,8 @@
         const list = (answer?.candidates ?? []).map((/** @type {any} */ c) => ({
             move: c.analysis ?? { index: c.index, move: c.notation },
             gen: c.index,
-            steps: c.steps ?? []
+            steps: c.steps ?? [],
+            after: c.after
         }));
         return { list, unranked: answer?.unranked === true };
     }
@@ -1883,12 +1885,16 @@
         unranked = answer.unranked;
         danced = answer.list.length === 0;
 
-        // Recorded play found by notation. One no legal play matches — illegal, or made so by a
+        // Recorded play found by notation or, failing it, by the board it leaves: "14/12 12/6" is the
+        // candidate "14/6". One no legal play matches — illegal, or made so by a
         // correction upstream — selects no line: the board draws what was written, never a
         // candidate standing in for it.
         // A line picked but not validated yet is the engine's entry, which an undo may give back.
         const entry = ann.entry?.selected ? ann.entry.notation : '';
-        const played = ranked.findIndex((row) => row.move.move === (entry || info.notation));
+        const written = info.kind === 'checker' && info.after ? JSON.stringify(info.after) : null;
+        // The entry a walk loads holds the Action's own steps, hence its notation: its board is the Action's.
+        const asWritten = !entry || entry === info.notation;
+        const played = ranked.findIndex((row) => row.move.move === (entry || info.notation) || (asWritten && written !== null && row.after != null && JSON.stringify(row.after) === written));
         transcriptionKeyStore.set({
             ...initialKeyState(),
             phase: PHASE.ROLL,
@@ -1931,13 +1937,17 @@
         const to = cursorStop(ann, index, hole);
         // Le second clic d'un double-clic (ADR-0052) arrive souvent avant le
         // retour du premier : ne pas refaire le chemin deux fois.
-        if ((to === currentStop(ann) && !ann.shown) || to === walkingTo) return;
+        // A click on the Action whose dice Escape erased gives them back: the engine reloads it.
+        const reload = ann.entry?.replacing === true && !(ann.entry.dice?.[0] > 0);
+        if ((to === currentStop(ann) && !ann.shown && !reload) || to === walkingTo) return;
         walkingTo = to;
         inTurn(COMMAND.CURSOR_TO, () => {
             supersede();
+            const now = get(transcriptionStore)?.annotated;
+            const commands = cursorCommands(now, index, hole);
             byHand(
                 order()
-                    .settle(run(cursorCommands(get(transcriptionStore)?.annotated, index, hole)), settleCursor)
+                    .settle(run(commands.length || !reload ? commands : [{ kind: COMMAND.CURSOR_TO, index, hole }]), settleCursor)
                     .then(seekToCursor)
             ).finally(() => {
                 if (walkingTo === to) walkingTo = null;
@@ -3021,17 +3031,19 @@
     // « À revoir » : le coup enregistré n'est pas du nouveau jet — dit par le moteur (fonctionnel.md §2).
     let underReview = $derived(entry?.review === true);
     let correcting = $derived(entry?.replacing === true);
+    // A finished match takes no new Action, but one reviewed is still corrected at the board.
+    let entryClosed = $derived(matchOver && !correcting);
 
     // The dice as typed, "·" for a missing one.
     let dieCells = $derived([keys.dice[0] || '·', keys.dice[1] || '·']);
 
     // Triangle seulement quand un jet est attendu : pas de cible qui ne répond à rien.
-    let diceEntryOpen = $derived(!!draft && !matchOver && !awaitingAnswer && keys.phase !== PHASE.RESIGN && DICE_KINDS.has(expects));
+    let diceEntryOpen = $derived(!!draft && !entryClosed && !awaitingAnswer && keys.phase !== PHASE.RESIGN && DICE_KINDS.has(expects));
 
     // Rangée [D][T][P][R] : annonce du camp au trait ou réponse d'en face, jamais
-    // les quatre ; masquée match fini. Le clavier, lui, accepte tout (ADR-0044).
+    // les quatre ; masquée match fini, hors d'une Action relue. Le clavier, lui, accepte tout (ADR-0044).
     let resigning = $derived(keys.phase === PHASE.RESIGN);
-    let cubeRowOpen = $derived(!!draft && !matchOver);
+    let cubeRowOpen = $derived(!!draft && !entryClosed);
     // The side on roll announces: a resignation always, a double where the rules allow one.
     let canAnnounce = $derived(cubeRowOpen && !awaitingAnswer && !resigning);
     // Dice typed for the roll being entered, the keys in flight counted.
@@ -3164,7 +3176,7 @@
     });
     // Sans jet saisi, aucun coup n'est armé : tout coup au plateau commence par les dés.
     // Un coup seulement montré par la vidéo ne se rejoue pas non plus.
-    let boardPlayOpen = $derived(!!draft && !shown && !matchOver && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
+    let boardPlayOpen = $derived(!!draft && !shown && !entryClosed && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
 
     // Clé d'armement (place, camp, position, jet) — pas le document, qui change à chaque pas.
     let boardPlayKey = $derived.by(() => {
