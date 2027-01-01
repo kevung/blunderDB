@@ -640,8 +640,9 @@
         let inPlace = entry?.replacing === true || commands.some((c) => WALKS.has(c.kind) || c.kind === COMMAND.CHOOSE);
         // The video is behind the last Repère while it only shows a play: an instant read there is
         // not the one of the roll typed at the end.
+        // The roll being typed counts as one: its own instant may be later than every Repère.
         const last = lastRepere(annotated?.actions);
-        const behind = now !== null && last !== null && now < last;
+        const behind = () => now !== null && [last, rollTick].some((ms) => ms !== null && now < ms);
         // A play typed and preselected but not validated: a cube gesture validates it on
         // the way, as the next roll's digit does, without an instant.
         const pendingPlay = !inPlace && entry?.dice?.[0] > 0 && entry?.dice?.[1] > 0;
@@ -672,13 +673,13 @@
             const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
             if (firstDie) rollTick = null;
             if (firstDie || CUBE_KINDS.has(command.kind)) {
-                rewound = (shown || undone || rewound) && behind;
+                rewound = (shown || undone || rewound) && behind();
                 undone = false;
             }
             // The video gone back past the roll being typed shows a play already seen, as a
             // play shown or undone does: between two dice or before Enter alike.
             if (rollTick !== null && now !== null && now < rollTick) rewound = true;
-            if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
+            if (now !== null && !(rewound && behind()) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).
                 const snapped = command.kind === COMMAND.DIE ? snapRollTime(get(visionEventsStore), now / 1000) : null;
