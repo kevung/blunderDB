@@ -1551,7 +1551,8 @@
             "answer": "pas de dés : répondre au videau",
             "entry": "chiffres : valider et jet suivant",
             "roll": "chiffres : jet",
-            "edit": "chiffres : retaper les dés du {n}"
+            "edit": "chiffres : retaper les dés du {n}",
+            "cube": "1 2 4 8 + − : videau {value}"
         },
         "assist": {
             "toggle": "Assistant",
@@ -1566,6 +1567,7 @@
                 "prior": "a priori",
                 "priorPlays": "a priori : choisi {chosen}, vu {seen}",
                 "gameEnd": "fin de partie supposée",
+                "cubeValue": "double supposé pour la valeur du videau",
                 "unseen": "coup non vu"
             },
             "decodingFailed": "Décodage interrompu.",

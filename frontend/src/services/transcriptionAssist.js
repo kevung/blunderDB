@@ -86,6 +86,8 @@ export function reasonText(assist, chosen, t) {
             return assist.seen ? t('transcription.assist.reason.priorPlays', { chosen, seen: assist.seen }) : t('transcription.assist.reason.prior');
         case 'gameEnd':
             return t('transcription.assist.reason.gameEnd');
+        case 'cubeValue':
+            return t('transcription.assist.reason.cubeValue');
     }
     // An uncertain play with no reason is a roll the decoder never saw played.
     if (!assist.reason && assist.state === 'uncertain') return t('transcription.assist.reason.unseen');

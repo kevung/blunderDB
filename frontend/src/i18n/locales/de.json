@@ -1551,7 +1551,8 @@
             "answer": "keine Würfel: Doppler beantworten",
             "entry": "Ziffern: übernehmen und nächster Wurf",
             "roll": "Ziffern: Wurf",
-            "edit": "Ziffern: Würfel von {n} neu eingeben"
+            "edit": "Ziffern: Würfel von {n} neu eingeben",
+            "cube": "1 2 4 8 + − : Doppler {value}"
         },
         "assist": {
             "toggle": "Assistent",
@@ -1566,6 +1567,7 @@
                 "prior": "A-priori",
                 "priorPlays": "A-priori: gewählt {chosen}, gesehen {seen}",
                 "gameEnd": "vermutetes Partieende",
+                "cubeValue": "Doppeln angenommen für den Wert des Dopplers",
                 "unseen": "Zug nicht gesehen"
             },
             "decodingFailed": "Dekodierung abgebrochen.",

@@ -1174,8 +1174,12 @@ nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à l'autre. Une propositio
 *ENTREE* ou *Accepter*, une à une, et se retire par *Retirer celle-ci* ; la corriger la remplace par
 la saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter jusqu'ici* accepte d'un coup
 les propositions sûres jusqu'à la cellule courante, et s'arrête à la première qui ne l'est pas. Relire dans l'ordre est le parcours
-prévu : une erreur laissée en place fausse ce qui la suit. Un double du videau peut manquer : le
-score de chaque partie se vérifie aussi. *Retirer les propositions* les retire
+prévu : une erreur laissée en place fausse ce qui la suit. Un double pris n'est jamais vu : le
+score de chaque partie se vérifie aussi. Sur une fin de partie supposée, *1*, *2*, *4* ou *8* disent
+la valeur du videau (sur une passe, celle d'avant l'offre), *+* la double et *−* la divise : la fin
+est acceptée, et les doubles pris qui l'atteignent s'écrivent en propositions incertaines devant
+les derniers jets de la partie, le dernier double par le camp qui passe, par le gagnant avant un
+abandon. *Retirer les propositions* les retire
 toutes, et *CTRL-Z* défait les lots un à un. *Terminer* annonce combien n'ont pas été relues,
 sans l'interdire : elles passent dans le match telles quelles.
 

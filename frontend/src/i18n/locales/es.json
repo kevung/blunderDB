@@ -1551,7 +1551,8 @@
             "answer": "sin dados: responder al cubo",
             "entry": "cifras: validar y tirada siguiente",
             "roll": "cifras: tirada",
-            "edit": "cifras: reescribir los dados de {n}"
+            "edit": "cifras: reescribir los dados de {n}",
+            "cube": "1 2 4 8 + − : cubo {value}"
         },
         "assist": {
             "toggle": "Asistente",
@@ -1566,6 +1567,7 @@
                 "prior": "a priori",
                 "priorPlays": "a priori: elegida {chosen}, vista {seen}",
                 "gameEnd": "fin de partida supuesto",
+                "cubeValue": "doblaje supuesto para el valor del cubo",
                 "unseen": "jugada no vista"
             },
             "decodingFailed": "Decodificación interrumpida.",

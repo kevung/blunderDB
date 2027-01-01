@@ -128,6 +128,7 @@
     import { anchorSlot, decodeDraft, NO_REPERE, repereOf } from '../services/assistDecoding.js';
     import { changeOf, follow, requestFrom } from '../services/assistRecalc.js';
     import { afterUserActions, bareAction, isWhollyProposed, retypedAfter } from '../services/transcriptionAssist.js';
+    import { gameEndAt, nextCubeValue } from '../services/transcriptionCube.js';
     import { assistReadingStore, startReading, stopReading as stopVideoReading } from '../services/assistReading.js';
     import Modal from './Modal.svelte';
     import { writeTextToClipboard } from '../services/clipboardService.js';
@@ -259,7 +260,22 @@
     // corrigent au rang de l'Entry. Dès qu'un dé est tapé, `t`/`p` cessent
     // d'être des réponses (`p` redevient le compte de pips global).
     let editingSlot = $derived(!!entry && !(entry.dice?.[0] > 0) && !(entry.dice?.[1] > 0));
-    let keyContext = $derived({ expects, mode, editing: editingSlot, shown });
+    // The end of game under the Cursor, and whether its cube value is typed there: on an end the
+    // assistant proposed, or one whose value the user just typed, while the Cursor stays on it.
+    let cursorEnd = $derived(gameEndAt(annotated, annotated?.cursor ?? -1));
+    let valueEnd = $state(/** @type {number | null} */ (null));
+    let valueSent = false;
+    $effect(() => {
+        const cursor = annotated?.cursor ?? null;
+        if (valueSent) {
+            valueSent = false;
+            valueEnd = cursor;
+        } else if (cursor !== untrack(() => valueEnd)) {
+            valueEnd = null;
+        }
+    });
+    let cubeEnd = $derived(!!cursorEnd && (cursorEnd.proposed || cursorEnd.end === valueEnd));
+    let keyContext = $derived({ expects, mode, editing: editingSlot, shown, cubeEnd });
 
     // The Propositions of the draft (ADR-0126): drawn, counted and walked while there is one; the
     // switch only decides whether the assistant writes more. Without any, nothing of this exists.
@@ -281,7 +297,8 @@
                   rolled: !shown && (keys.phase === PHASE.ROLL || keys.phase === PHASE.CANDIDATE),
                   phase: DICE_KINDS.has(expects) ? keys.phase : 'answer',
                   ...(shown ? { shown } : {}),
-                  ...(cursorProposal ? { proposal: cursorProposal.state } : {})
+                  ...(cursorProposal ? { proposal: cursorProposal.state } : {}),
+                  ...(cubeEnd && cursorEnd ? { cube: cursorEnd.value } : {})
               }
             : null
     );
@@ -557,6 +574,12 @@
                 return { Kind: 'delete_many', Slots: command.slots };
             case COMMAND.DOUBLE_TAKE_BEFORE:
                 return { Kind: 'double_take_before', At: command.index };
+            case COMMAND.CUBE_VALUE: {
+                const value = cursorEnd ? nextCubeValue(command, cursorEnd.value) : null;
+                if (value === null || !cursorEnd) return null;
+                valueSent = true;
+                return { Kind: 'cube_value', At: cursorEnd.end, Cube: value };
+            }
             case COMMAND.FLIP_SIDE:
                 return { Kind: 'flip_side' };
             case COMMAND.FLIP_ONWARD:
@@ -2526,10 +2549,10 @@
     // Commands after which the panel re-reads the Cursor the engine chose:
     // walking, every edit, and the cube gestures (which may correct in place).
     /** @type {Set<string>} */
-    const REARMING = new Set([...WALKS, COMMAND.DOUBLE, COMMAND.TAKE, COMMAND.PASS, COMMAND.RESIGN, COMMAND.FORFEIT, ...EDITS]);
+    const REARMING = new Set([...WALKS, COMMAND.DOUBLE, COMMAND.TAKE, COMMAND.PASS, COMMAND.RESIGN, COMMAND.FORFEIT, COMMAND.CUBE_VALUE, ...EDITS]);
     // Commands read from the document and its Cursor alone, whatever list is on its way.
     /** @type {Set<string>} */
-    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CHOOSE, COMMAND.CURSOR_END, COMMAND.EDIT, COMMAND.DOUBLE_TAKE_BEFORE, ...EDITS]);
+    const OF_THE_DOCUMENT = new Set([...WALKS, COMMAND.CHOOSE, COMMAND.CURSOR_END, COMMAND.EDIT, COMMAND.DOUBLE_TAKE_BEFORE, COMMAND.CUBE_VALUE, ...EDITS]);
 
     /**
      * Runs one command from a key, a button or the global dispatcher.

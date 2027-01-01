@@ -1551,7 +1551,8 @@
             "answer": "niente dadi: rispondere al cubo",
             "entry": "cifre: convalida e tiro successivo",
             "roll": "cifre: tiro",
-            "edit": "cifre: riscrivi i dadi di {n}"
+            "edit": "cifre: riscrivi i dadi di {n}",
+            "cube": "1 2 4 8 + − : cubo {value}"
         },
         "assist": {
             "toggle": "Assistente",
@@ -1566,6 +1567,7 @@
                 "prior": "a priori",
                 "priorPlays": "a priori: scelta {chosen}, vista {seen}",
                 "gameEnd": "fine partita presunta",
+                "cubeValue": "raddoppio presunto per il valore del cubo",
                 "unseen": "mossa non vista"
             },
             "decodingFailed": "Decodifica interrotta.",

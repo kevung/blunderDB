@@ -1551,7 +1551,8 @@
             "answer": "no dice: answer the cube",
             "entry": "digits: record and next roll",
             "roll": "digits: roll",
-            "edit": "digits: retype the dice of {n}"
+            "edit": "digits: retype the dice of {n}",
+            "cube": "1 2 4 8 + − : cube {value}"
         },
         "assist": {
             "toggle": "Assistant",
@@ -1566,6 +1567,7 @@
                 "prior": "prior",
                 "priorPlays": "prior: chose {chosen}, saw {seen}",
                 "gameEnd": "assumed end of game",
+                "cubeValue": "double assumed for the cube value",
                 "unseen": "play not seen"
             },
             "decodingFailed": "Decoding stopped.",
