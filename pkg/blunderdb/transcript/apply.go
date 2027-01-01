@@ -353,6 +353,41 @@ func pastMatchEnd(doc Document) bool {
 	return at >= len(doc.Actions) && Replay(doc, 0).Finished
 }
 
+// swapPlayers exchanges the two players and mirrors everything written for either side.
+func swapPlayers(doc, out Document) Document {
+	out.Header.Player1, out.Header.Player2 = out.Header.Player2, out.Header.Player1
+	ann := Replay(doc, 0)
+	for i := range out.Actions {
+		a := &out.Actions[i]
+		a.Side = opponent(a.Side)
+		// The dice are player 1's then player 2's on a game's first play only;
+		// any other roll keeps its cell as written.
+		if ann.Actions[i].OpensGame {
+			a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
+		}
+		if a.Score != nil {
+			a.Score[0], a.Score[1] = a.Score[1], a.Score[0]
+		}
+		for j := range a.Steps {
+			a.Steps[j].From = mirrorIndex(a.Steps[j].From)
+			a.Steps[j].To = mirrorIndex(a.Steps[j].To)
+		}
+		if a.BoardAfter != nil {
+			b := mirrorBoard(*a.BoardAfter)
+			a.BoardAfter = &b
+		}
+		if a.BoardBefore != nil {
+			b := mirrorBoard(*a.BoardBefore)
+			a.BoardBefore = &b
+		}
+	}
+	if out.NextScore != nil {
+		out.NextScore[0], out.NextScore[1] = out.NextScore[1], out.NextScore[0]
+	}
+	out.Entry = nil
+	return out
+}
+
 func apply(doc Document, g Gesture) (Document, error) {
 	out := doc.clone()
 	// Touched describes the LAST gesture and nothing else: it is cleared here and
@@ -508,37 +543,7 @@ func apply(doc Document, g Gesture) (Document, error) {
 		return out, nil
 
 	case GestureSwapPlayers:
-		out.Header.Player1, out.Header.Player2 = out.Header.Player2, out.Header.Player1
-		ann := Replay(doc, 0)
-		for i := range out.Actions {
-			a := &out.Actions[i]
-			a.Side = opponent(a.Side)
-			// The dice are player 1's then player 2's on a game's first play only;
-			// any other roll keeps its cell as written.
-			if ann.Actions[i].OpensGame {
-				a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
-			}
-			if a.Score != nil {
-				a.Score[0], a.Score[1] = a.Score[1], a.Score[0]
-			}
-			for j := range a.Steps {
-				a.Steps[j].From = mirrorIndex(a.Steps[j].From)
-				a.Steps[j].To = mirrorIndex(a.Steps[j].To)
-			}
-			if a.BoardAfter != nil {
-				b := mirrorBoard(*a.BoardAfter)
-				a.BoardAfter = &b
-			}
-			if a.BoardBefore != nil {
-				b := mirrorBoard(*a.BoardBefore)
-				a.BoardBefore = &b
-			}
-		}
-		if out.NextScore != nil {
-			out.NextScore[0], out.NextScore[1] = out.NextScore[1], out.NextScore[0]
-		}
-		out.Entry = nil
-		return out, nil
+		return swapPlayers(doc, out), nil
 
 	case GestureSetHeader:
 		out.Header = mergeHeader(out.Header, g.Header)

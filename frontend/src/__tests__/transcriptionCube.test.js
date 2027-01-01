@@ -8,7 +8,7 @@ import { COMMAND, MODE, initialKeyState, pressKey } from '../services/transcript
 import { gameEndAt, nextCubeValue } from '../services/transcriptionCube.js';
 import { key } from './helpers/transcriptionKeys.js';
 
-/** @type {{ expects: string, mode: string, cubeEnd?: boolean }} */
+/** @type {{ expects: string, mode: string, cubeEnd?: boolean, shown?: boolean }} */
 const onEnd = { expects: 'checker', mode: MODE.EDIT, cubeEnd: true };
 const press = (/** @type {KeyboardEvent} */ event, context = onEnd) => pressKey(initialKeyState(), event, context);
 
@@ -41,6 +41,14 @@ describe('les touches du videau', () => {
         expect(press(key('Digit2'), context).commands).toEqual([{ kind: COMMAND.DIE, value: 2 }]);
         expect(press(key('Equal', { key: '+', shiftKey: true }), context).handled).toBe(false);
         expect(press(key('Minus', { key: '-' }), context).handled).toBe(false);
+    });
+
+    test('sur une fin que la vidéo ne fait que montrer, les chiffres vont aux dés', () => {
+        const context = { ...onEnd, mode: MODE.ENTRY, shown: true };
+        expect(press(key('Digit2'), context).commands).toEqual([{ kind: COMMAND.DIE, value: 2 }]);
+        // AZERTY : la touche 6 sans Maj produit « - », qui ne doit pas diviser le videau.
+        expect(press(key('Digit6', { key: '-' }), context).commands).toEqual([{ kind: COMMAND.DIE, value: 6 }]);
+        expect(press(key('Equal', { key: '+', shiftKey: true }), context).handled).toBe(false);
     });
 
     test('sur une fin, 3 et Ctrl+− ne disent aucune valeur', () => {
