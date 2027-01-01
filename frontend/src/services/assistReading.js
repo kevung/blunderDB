@@ -57,8 +57,10 @@ export function stopReading() {
  * @param {string} options.passKey ce à quoi les passes rattachent ce qu'elles gardent
  * @param {any} options.calibration
  * @param {() => string | undefined} options.src l'adresse que lit le lecteur du panneau, quand il l'a
+ * @param {() => 'mux' | 'muxRepairing' | null} [options.videoProblem] ce que le lecteur sait déjà du
+ *   fichier quand la lecture échoue : un fichier mal multiplexé se nomme, pas une panne de vidéo
  */
-export function startReading({ id, key, passKey, calibration, src }) {
+export function startReading({ id, key, passKey, calibration, src, videoProblem }) {
     if (current?.key === key && !current.failed) return;
     stopReading();
     const control = new AbortController();
@@ -68,7 +70,7 @@ export function startReading({ id, key, passKey, calibration, src }) {
     const setProgress = (p) => {
         if (!control.signal.aborted) transcriptionAssistProgressStore.set({ ...p, id, key });
     };
-    /** @param {'color' | 'video' | 'failed'} problem */
+    /** @param {'color' | 'video' | 'mux' | 'muxRepairing' | 'failed'} problem */
     const fail = (problem) => {
         reading.failed = true;
         setProgress({ stage: 'prepare', problem });
@@ -94,7 +96,7 @@ export function startReading({ id, key, passKey, calibration, src }) {
             (err) => {
                 if (control.signal.aborted) return;
                 logger.error('reading the video for the assistant failed:', err);
-                fail(err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? 'video' : 'failed');
+                fail(err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? (videoProblem?.() ?? 'video') : 'failed');
             }
         );
     };

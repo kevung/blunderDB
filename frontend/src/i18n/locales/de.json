@@ -1611,6 +1611,8 @@
                 "noRepere": "Wurf ohne Marke",
                 "noRepereTooltip": "Ein Wurf hat keinen Platz im Video: mit Umschalt+V an seinem Zeitpunkt setzen",
                 "videoFailed": "Lesen des Videos abgebrochen.",
+                "videoMux": "Schlecht gemultiplextes Video: Sprünge darin schlagen fehl. Mit dem Befehl reparieren, den der Player anbietet, und die Kopie dem Entwurf zuordnen.",
+                "videoMuxRepairing": "Schlecht gemultiplextes Video: wird repariert, das Lesen beginnt auf der Kopie neu.",
                 "resume": "Fortsetzen",
                 "estimating": "Schätzung…",
                 "play": "Fortsetzen",

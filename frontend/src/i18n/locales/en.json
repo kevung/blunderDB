@@ -1611,6 +1611,8 @@
                 "noRepere": "Roll without mark",
                 "noRepereTooltip": "A roll has no place in the video: give it one with Shift+V at its instant",
                 "videoFailed": "Reading the video stopped.",
+                "videoMux": "Badly multiplexed video: seeks into it fail. Repair it with the command the player offers, then attach the copy to the draft.",
+                "videoMuxRepairing": "Badly multiplexed video: repairing it, the reading will start again on the copy.",
                 "resume": "Resume",
                 "estimating": "estimating…",
                 "play": "Resume",

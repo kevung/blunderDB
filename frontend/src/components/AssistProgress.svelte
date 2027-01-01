@@ -81,9 +81,18 @@
 {:else if progress?.problem === 'noRepere'}
     <span class="assist-progress" title={$t('transcription.assist.progress.noRepereTooltip')} data-testid="assist-progress" data-state="noRepere">{$t('transcription.assist.progress.noRepere')}</span>
 {:else if progress?.problem}
-    {@const label = $t(progress.problem === 'video' ? 'transcription.assist.progress.videoFailed' : 'transcription.assist.decodingFailed')}
+    {@const label = $t(
+        progress.problem === 'video'
+            ? 'transcription.assist.progress.videoFailed'
+            : progress.problem === 'mux'
+              ? 'transcription.assist.progress.videoMux'
+              : progress.problem === 'muxRepairing'
+                ? 'transcription.assist.progress.videoMuxRepairing'
+                : 'transcription.assist.decodingFailed'
+    )}
     <span class="assist-progress" title={label} data-testid="assist-progress" data-state={progress.problem}>{label}</span>
-    {#if progress.stage !== 'decoding'}
+    <!-- The repaired copy becomes the draft's video, and the reading starts again on it by itself. -->
+    {#if progress.stage !== 'decoding' && progress.problem !== 'muxRepairing'}
         <button type="button" class="assist-progress" onclick={onresume} data-testid="assist-resume">{$t('transcription.assist.progress.resume')}</button>
     {/if}
 {:else if progress && view}

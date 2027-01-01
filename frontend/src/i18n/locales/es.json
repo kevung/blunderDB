@@ -1611,6 +1611,8 @@
                 "noRepere": "Tirada sin marca",
                 "noRepereTooltip": "Una tirada no tiene lugar en el vídeo: ponerle uno con Mayús+V en su instante",
                 "videoFailed": "Lectura del vídeo interrumpida.",
+                "videoMux": "Vídeo mal multiplexado: los saltos fallan. Repárelo con el comando que ofrece el reproductor y asocie la copia al borrador.",
+                "videoMuxRepairing": "Vídeo mal multiplexado: reparación en curso, la lectura se reanudará en la copia.",
                 "resume": "Reanudar",
                 "estimating": "estimando…",
                 "play": "Reanudar",
