@@ -363,3 +363,42 @@ Durées des deux triplets complets (s ; premières propositions = trace + `NewDe
 - **Mémoire** : pic du processus web 0,8 Go (`main`) contre 1,0 Go (SIMD exact et lecture unique) ; le surcroît vient
   du noyau (tampons float64 des spectres et des tuiles), la lecture unique n'ajoute rien de mesurable (ses vignettes
   vont dans IndexedDB).
+
+**Second passage** (triplets N297, R3, N291). SIMD exact R3 identique à la référence : **porte du SIMD exact tenue sur
+les cinq matchs** (traces identiques octet pour octet, donc mêmes 110 faux, 11 sûrs faux, 865 sûrs). `main` N297 et
+N291 sont retombés, encore sans trace : « A connection to the bus can't be made », sortie 1. Cause : `xvfb-run -a` lancé
+trois fois au même instant donne le même numéro d'écran à deux passes ; la plus lente perd son serveur X quand l'autre
+finit (`ref1 N297` s'arrête à 01:35:48, l'instant même où le triplet suivant démarre). `un.sh` prend désormais un écran
+par passe (`-n 100 + PID % 800`). Ces deux triplets de `main` n'ont pas été refaits : la série seule ci-dessous tranche
+mieux, et la qualité de `main` sur ces matchs est celle de l'après-midi.
+
+Dans tous les triplets, les trois instantanés lisent les dés dans le même temps à la seconde près (R3 : 2539, 2541,
+2538 s, charge 2). Sur les cinq, SIMD exact contre lecture unique : dés 17 341 contre 17 305 s, repos 3205 contre 1002 s,
+premières propositions 20 586 contre 18 362 s (−10,8 %).
+
+### Étape 4 : série seule au calme, R1, deux tours (1/1, charge 1,2 à 2,5)
+
+Une passe à la fois, dans l'ordre `main`, SIMD exact, lecture unique, deux fois (`outils/solo.sh`). Les six traces sont
+identiques à la référence ; les deux tours se recoupent à 1 % près.
+
+| R1 (vidéo 3025 s) | rayon et fond | dés | repos | premières propositions | × durée | CPU web s | mémoire web Mo |
+|---|---|---|---|---|---|---|---|
+| `main` | 66 / 68 | 1715 / 1706 | 516 / 516 | 2239 / 2230 | 0,74 | 3722 / 3707 | 821 / 784 |
+| SIMD exact | 61 / 61 | 1680 / 1682 | 483 / 483 | 2170 / 2173 | 0,72 | 2977 / 2975 | 964 / 930 |
+| lecture unique | 61 / 60 | 1683 / 1679 | 101 / 100 | 1793 / 1787 | 0,59 | 2699 / 2667 | 974 / 1019 |
+
+- **SIMD exact** : −20 % de CPU dans le processus web, mais −2 % seulement sur les dés et −3 % sur les premières
+  propositions. La convolution n'est plus ce qui cadence la passe des dés.
+- **Lecture unique** : repos divisés par cinq (516 → 100 s), **premières propositions −20 %** (2235 → 1790 s,
+  0,74 → 0,59 × la durée de la vidéo), qualité identique.
+- **Mémoire** : +150 Mo pour le noyau SIMD (tampons float64 dans sa mémoire WebAssembly), +40 Mo de plus pour la lecture
+  unique ; pic du processus web autour de 1 Go.
+
+### Ce qui cadence désormais la passe des dés
+
+Les dés se lisent au même rythme quel que soit le coût des réseaux : à 0,56 × la vidéo au calme, à 1,03 × en triplet. Or
+`frameCapture.js` fait une recherche à la fois, 4 images par seconde de vidéo, et attend après chaque `seeked` la
+présentation de l'image (`requestVideoFrameCallback`), jusqu'à `PRESENT_TIMEOUT_MS` = 150 ms ; une page masquée n'en
+signale aucune. Soit jusqu'à 0,6 s d'attente par seconde de vidéo, hors recherche : c'est l'ordre de grandeur mesuré.
+Prochain levier, non traité ici car il touche aux images lues : plusieurs éléments vidéo en parallèle sur des tranches,
+ou une présentation qui n'attend pas le délai quand le canvas contrôle déjà l'image.
