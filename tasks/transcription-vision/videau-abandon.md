@@ -149,7 +149,20 @@ double et voit passer ; la règle d'avant l'avait juste par hasard, le seuil à 
 doubles refusés à forme fausse sont des abandons proposés du camp au trait, derrière à 9-36 % : gagnant juste, même
 score à videau 1, forme fausse (le décodeur a perdu le dernier coup).
 
+### Trop bon pour doubler
+
+Devant avec au moins 50 % de gammon (ou de backgammon), le camp au trait ne double pas : la règle propose d'abord
+l'abandon de l'autre à ce niveau, plus le double et la passe (qui ne vaudraient qu'un videau). Sur les 36 fins
+sondées, un seul cas : N293 P5, 78 % de gain et 58 % de gammon au trait, un double refusé en vérité. La règle y
+propose un abandon gammon de l'autre : gagnant juste, forme et score faux (2 points au lieu de 1). Doubles refusés
+bien formés : **17 → 16** sur 22 ; vainqueur inchangé (35/36).
+
 ## Ce qui reste hors de portée de la règle
+
+- **Fin de vidéo inventée** : `closeVideo` clôt la partie en cours quand la vidéo s'arrête. Sur une vidéo tronquée
+  (enregistrement coupé, fichier partiel), la partie n'est pas finie et la fin proposée est fausse ; en mode direct,
+  chaque frontière du flux reçu serait prise pour une fin de vidéo. Ce mode devra ne clore qu'à la fin réelle du
+  flux (ou sur demande), la proposition restant incertaine dans tous les cas.
 
 - **Le jet de l'abandon** : le décodeur le joue encore (N299 P3, coup inventé) ou en fait l'ouverture de la
   partie suivante (N291 P6). La règle ne voit le jet que si aucun coup n'a été inventé pour lui.

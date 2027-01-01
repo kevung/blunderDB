@@ -310,10 +310,11 @@ l'événement précédent. Un coup écrit après la fin d'une partie est ignoré
 **La fin de partie supposée.** Quand une nouvelle partie commence avant que la précédente soit
 finie, ou quand la vidéo s'arrête sur une partie dont l'assistant a proposé le dernier jet, Grebe
 lit le dernier plateau, sans videau ni score. Si le joueur au trait a moins de 50 % de chances de
-gagner, il abandonne. Sinon l'assistant écrit, dans cet ordre de préférence, un double du joueur
+gagner, il abandonne. S'il gagne un gammon ou un backgammon, il est trop bon pour doubler : l'autre
+abandonne à ce niveau. Sinon l'assistant écrit, dans cet ordre de préférence, un double du joueur
 au trait refusé par l'autre, puis un abandon de l'autre ; il garde la première fin que les règles
-acceptent. Le niveau de l'abandon est gammon ou backgammon quand Grebe le donne à plus
-d'une chance sur deux, simple sinon. Ces actions sont incertaines.
+acceptent. Le niveau de l'abandon est gammon ou backgammon quand Grebe le donne à au moins une
+chance sur deux, simple sinon. Ces actions sont incertaines.
 
 **La fusion.** Les propositions remplacent celles qui suivent l'ancre ; les actions de
 l'utilisateur restent, rangées par repère, l'utilisateur avant l'assistant au même instant.

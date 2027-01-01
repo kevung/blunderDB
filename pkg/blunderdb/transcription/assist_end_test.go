@@ -1,6 +1,7 @@
 package transcription
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/assist"
@@ -75,6 +76,8 @@ func TestCloseGame_EndsAsTheBoardSays(t *testing.T) {
 		{"behind", [2]int{0, 0}, false, behind, []end{{transcript.KindResign, 0, 1}}, 1, 1},
 		{"behind, gammon", [2]int{0, 0}, false, behindGammon, []end{{transcript.KindResign, 0, 2}}, 1, 2},
 		{"behind, backgammon", [2]int{0, 0}, false, behindBackgammon, []end{{transcript.KindResign, 0, 3}}, 1, 3},
+		// Too good to double: White gave up the gammon rather than see a double.
+		{"ahead, gammon", [2]int{0, 0}, false, aheadGammon, []end{{transcript.KindResign, 1, 2}}, 0, 2},
 		// The cube is White's: Black may not double, White gave up at the level the board says.
 		{"ahead, cube theirs", [2]int{0, 0}, true, aheadGammon, []end{{transcript.KindResign, 1, 2}}, 0, 4},
 		{"behind, cube theirs", [2]int{0, 0}, true, behind, []end{{transcript.KindResign, 0, 1}}, 1, 2},
@@ -150,5 +153,78 @@ func TestAssist_ClosesTheGameTheVideoStopsIn(t *testing.T) {
 		if a.Assist == nil || a.Assist.State != transcript.AssistUncertain || a.Assist.Reason != AssistReasonGameEnd {
 			t.Errorf("%+v is not an uncertain end of game", a)
 		}
+	}
+	// Winner and level are those of the last board.
+	before := transcript.Replay(transcript.Document{Header: doc.Header, Actions: doc.Actions[:seen]}, 0)
+	side := before.Next.Side
+	c, ok := gameChances(before.Next.Position, side)
+	if !ok {
+		t.Fatal("no chances")
+	}
+	winner, level := side, resignLevel(c[chanceWinGammon], c[chanceWinBackgammon])
+	if c[chanceWin] < behind {
+		winner, level = 1-side, resignLevel(c[chanceLoseGammon], c[chanceLoseBackgammon])
+	}
+	if g := got.Games[0]; g.Winner != winner || g.PointsWon != level {
+		t.Errorf("won by %d for %d points, the board says %d for %d", g.Winner, g.PointsWon, winner, level)
+	}
+}
+
+// At money play the cube is always free to turn, and a gammon given up is worth two.
+func TestCloseGame_MoneyGame(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name   string
+		probs  grebe.Probs
+		want   []transcript.Kind
+		winner int
+		points int
+	}{
+		{"ahead", grebe.Probs{0.8, 0.1, 0, 0.02, 0}, []transcript.Kind{transcript.KindDouble, transcript.KindPass}, 0, 1},
+		{"behind, gammon", grebe.Probs{0.02, 0, 0, 0.8, 0.1}, []transcript.Kind{transcript.KindResign}, 1, 2},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			doc, _ := filmedRollsOf(t, 4)
+			doc.Header.MatchLength = 0
+			got, game := closedWith(t, doc, c.probs)
+			kinds := make([]transcript.Kind, len(got))
+			for i, a := range got {
+				kinds[i] = a.Kind
+			}
+			if !slices.Equal(kinds, c.want) {
+				t.Errorf("proposed %v, want %v", kinds, c.want)
+			}
+			if !game.Finished || game.Winner != c.winner || game.PointsWon != c.points {
+				t.Errorf("game: winner %d, %d points; want %d, %d", game.Winner, game.PointsWon, c.winner, c.points)
+			}
+		})
+	}
+}
+
+// The user doubled after the last play the assistant proposed, and the video stops
+// there: the double is his, and the end proposed is the other's pass.
+func TestAssist_ClosesTheVideoOnTheUsersDouble(t *testing.T) {
+	t.Parallel()
+	doc, trace := filmed(t, 6)
+	seen := len(doc.Actions) - 1
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+	st = play(t, svc, "", st, []transcript.Gesture{
+		{Kind: transcript.GestureCursorTo, At: seen - 1}, {Kind: transcript.GestureInsertAfter}, {Kind: transcript.GestureDouble}})
+	st, _ = assisted(t, svc, st, AssistRequest{At: 1, Trace: trace, NoPrior: true})
+	got := st.Annotated.Document.Actions
+	if len(got) != seen+2 {
+		t.Fatalf("%d actions, want %d: %+v", len(got), seen+2, got)
+	}
+	double, end := got[seen], got[seen+1]
+	if double.Kind != transcript.KindDouble || double.Assist != nil {
+		t.Errorf("the user's double became %+v", double)
+	}
+	if end.Kind != transcript.KindPass || end.Side != 1-double.Side || end.Assist == nil || end.Assist.Reason != AssistReasonGameEnd {
+		t.Errorf("end %+v, want the other's uncertain pass", end)
+	}
+	if g := st.Annotated.Games[0]; !g.Finished || g.Winner != double.Side || g.PointsWon != 1 {
+		t.Errorf("game %+v", g)
 	}
 }
