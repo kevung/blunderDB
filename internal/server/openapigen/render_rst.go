@@ -147,6 +147,12 @@ validée au milieu du document rouvre une saisie (` + "``annotated.entry``" + `,
 à ` + "``false``" + `) devant l'action suivante, jusqu'à la fin de la partie ou un pas du
 curseur ; son champ ` + "``turn_missing``" + ` dit qu'il manque un tour à cet endroit.
 
+Un double, une prise, une passe ou un abandon écrit sans instant
+reçoit de même un ` + "``roll_tick_ms``" + ` qui le place : le milieu entre les repères des actions
+qui l'entourent, l'instant du videau qu'il suit, ou le dernier repère plus une
+milliseconde en fin de document. Ce n'est pas son instant : aucune durée ne s'en déduit,
+et décoder à nouveau la vidéo le laisse derrière le jet qui le précédait.
+
 Une ` + "``decision_ms``" + ` accompagnée de ` + "``decision_estimated``" + ` est une estimation : un coup
 sans repère d'action, mesuré du jet au premier instant de l'action suivante.
 
