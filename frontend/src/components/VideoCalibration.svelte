@@ -102,7 +102,10 @@
     /** @type {{ x: number, y: number, fx: number, fy: number, k: number } | null} */
     let pointer = $state(null);
     /** Device pixels per layout pixel of the loupe, so that it is drawn as sharp as the screen allows. */
-    const density = $derived(Math.max(1, Math.round((pointer?.k ?? 1) * (globalThis.devicePixelRatio || 1) * 4) / 4));
+    const density = $derived.by(() => {
+        const p = /** @type {{ k: number } | null} */ (pointer);
+        return Math.max(1, Math.round((p?.k ?? 1) * (globalThis.devicePixelRatio || 1) * 4) / 4);
+    });
 
     const active = $derived(set.items.find((c) => c.name === set.active) ?? null);
     const margin = $derived(capture ? CORNER_MARGIN : 0);
