@@ -6,6 +6,7 @@
  */
 
 import { WINOGRAD_WASM } from './winograd.wasm.js';
+import { logger } from '../../utils/logger.js';
 
 /**
  * @typedef {{ data: Float32Array, channels: number, height: number, width: number }} Volume
@@ -222,15 +223,21 @@ function inverseLine(t, p, s) {
  */
 const kernel = loadKernel();
 
+// Once per thread: where WebAssembly SIMD is missing, or where a synchronous compile is refused (WebView2 on the
+// main thread beyond 4 kB), the networks run about three times slower, which the journal should say.
 function loadKernel() {
     try {
         const bytes = Uint8Array.from(atob(WINOGRAD_WASM), (c) => c.charCodeAt(0));
-        if (!WebAssembly.validate(bytes)) return null;
+        if (!WebAssembly.validate(bytes)) {
+            logger.warn('vision: no WebAssembly SIMD, the convolutions run in JS');
+            return null;
+        }
         const exports = /** @type {any} */ (new WebAssembly.Instance(new WebAssembly.Module(bytes), {}).exports);
         exports._initialize();
         /** @type {WebAssembly.Memory} */
         const memory = exports.memory;
         let top = exports.__heap_base.value;
+        logger.log('vision: the convolutions run in the WebAssembly SIMD kernel');
         return {
             winograd: /** @type {(...args: number[]) => void} */ (exports.winograd),
             /** Réserve `bytes` octets ; rien ne se rend. @param {number} bytes */
@@ -245,7 +252,8 @@ function loadKernel() {
             /** @param {number} at @param {number} length */
             view64: (at, length) => new Float64Array(memory.buffer, at, length)
         };
-    } catch {
+    } catch (cause) {
+        logger.warn('vision: the SIMD kernel does not load, the convolutions run in JS:', cause);
         return null;
     }
 }

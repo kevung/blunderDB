@@ -171,11 +171,28 @@ describe('dice pass', () => {
 
     it('keeps the thumbnail of every picture it reads, for the rest pass', async () => {
         const capture = fakeCapture();
-        const thumbnails = await openThumbnailStore('video', capture, { indexedDB: idb });
+        const thumbnails = /** @type {any} */ (await openThumbnailStore('video', capture, TIMES, { indexedDB: idb }));
         const cache = await run({ capture, createWorker: fakeWorkers(capture).create, thumbnails });
         const kept = await thumbnails.between(0, Infinity);
-        expect(kept.map((t) => t.ms)).toEqual(Array.from(cache.ms));
-        expect(kept.every((t) => t.thumbnail.length === 1)).toBe(true);
+        expect(kept.map((/** @type {any} */ t) => t.ms)).toEqual(Array.from(cache.ms));
+        expect(kept.every((/** @type {any} */ t) => t.thumbnail.length === 1)).toBe(true);
+    });
+
+    // A full quota under WebKitGTK: the thumbnails only spare the rest pass some seeking, the dice are read the same.
+    it('a thumbnail store that refuses to write changes nothing to the dice', async () => {
+        const capture = fakeCapture();
+        const want = await run({ capture, createWorker: fakeWorkers(capture).create });
+        idb = new IDBFactory();
+        const again = fakeCapture();
+        let puts = 0;
+        const thumbnails = /** @type {any} */ ({
+            put: async () => {
+                puts++;
+                throw new DOMException('full', 'QuotaExceededError');
+            }
+        });
+        expect(await run({ capture: again, createWorker: fakeWorkers(again).create, thumbnails })).toEqual(want);
+        expect(puts).toBe(1);
     });
 
     it('a finished pass is read back without a worker nor a frame', async () => {

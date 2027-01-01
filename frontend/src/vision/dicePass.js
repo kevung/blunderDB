@@ -8,6 +8,7 @@
 import { BlackFrameError } from './frameCapture.js';
 import { createLane } from './lane.js';
 import { CLASSES, DICE_MODELS, medianMap, PEAKS, RADII, scoreRadius } from './nets/dice.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {import('./pixels.js').Raster} Raster
@@ -269,7 +270,12 @@ async function readAll(context, missing, radius, backgrounds, { store, ended, un
         pending = [];
         seen = [];
         if (batch.length > 0) await store.put(batch);
-        if (shown.length > 0) await thumbnails?.put(shown);
+        // The thumbnails only spare the rest pass some seeking: a full quota stops them, not the dice.
+        if (shown.length > 0 && thumbnails)
+            await thumbnails.put(shown).catch((/** @type {unknown} */ cause) => {
+                logger.warn('vision: thumbnails are no longer kept:', cause);
+                thumbnails = undefined;
+            });
     };
     try {
         await feed({

@@ -85,7 +85,31 @@ describe('computeTrace', () => {
         expect(trace.rests).toHaveLength(1);
         expect(trace.view).toEqual({ homeRight: expect.any(Boolean), player1Light: true });
         expect(progress[0]).toEqual({ stage: 'dice', part: 'read', done: 5, total: 10, durationMs: 10_000 });
-        expect(log.filter((l) => l.startsWith('close'))).toEqual(['close dice', 'close thumbnails', 'close rests']);
+        expect(log.filter((l) => l.startsWith('close'))).toEqual(['close thumbnails', 'close dice', 'close rests']);
+    });
+
+    test('a thumbnail store that cannot be cleared does not cost the trace', async () => {
+        const { deps } = fakes();
+        reader.color = 1;
+        deps.openThumbnails = async () =>
+            /** @type {any} */ ({
+                close: () => {},
+                clear: async () => {
+                    throw new DOMException('gone', 'UnknownError');
+                }
+            });
+        const { trace } = await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, deps });
+        expect(trace.rests).toHaveLength(1);
+    });
+
+    test('failed, the thumbnails it kept are cleared all the same', async () => {
+        const { deps, log } = fakes();
+        reader.color = 1;
+        deps.events = vi.fn(async () => {
+            throw new Error('no events');
+        });
+        await expect(computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, deps })).rejects.toThrow('no events');
+        expect(log).toContain('clear thumbnails');
     });
 
     test('a calibration click on no checker stops it with a word the panel can act on', async () => {
@@ -107,6 +131,7 @@ describe('computeTrace', () => {
         await expect(computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, signal: control.signal, deps })).rejects.toThrow('cancelled');
         expect(deps.events).not.toHaveBeenCalled();
         expect(log).toContain('close dice');
+        expect(log).toContain('clear thumbnails');
     });
 
     test('gives the capture a way to open the video again, which is of no use once it is over', async () => {

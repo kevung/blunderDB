@@ -62,6 +62,8 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     let lane = null;
     /** @type {{ close: () => void }[]} */
     const stores = [];
+    /** @type {import('../vision/restPass.js').ThumbnailStore | undefined} */
+    let thumbnails;
     try {
         const video = await source.open(signal);
         const capture = createCapture(video, {
@@ -78,11 +80,11 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         const diceStore = await openDice(key);
         stores.push(diceStore);
         // The rest pass compares the frames the dice pass read by their thumbnails, without seeking them again.
-        const thumbnails = await openThumbnails(key, capture);
-        stores.push(thumbnails);
+        const times = frameTimes(duration);
+        thumbnails = await openThumbnails(key, capture, times);
         const dice = await dicePass({
             capture,
-            times: frameTimes(duration),
+            times,
             store: diceStore,
             thumbnails,
             signal,
@@ -123,11 +125,21 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             onProgress: (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p, durationMs })
         });
         timings.restsMs = now() - t;
-        // Read rests stay in their store: the thumbnails only serve another calibration, which takes the frames again.
-        await thumbnails.clear();
         return { trace: buildTrace({ durationMs, dice, view, rests }), timings };
     } finally {
         lane?.close();
+        // The thumbnails serve this computation only, finished, stopped or failed: read rests stay in their store, and
+        // another calibration takes the frames again. Not awaited, so a failing clear cannot cost the trace; the database
+        // closes once the clear is committed.
+        if (thumbnails) {
+            const unclear = (/** @type {unknown} */ cause) => logger.warn('vision: thumbnails not cleared:', cause);
+            try {
+                thumbnails.clear().catch(unclear);
+            } catch (cause) {
+                unclear(cause);
+            }
+            thumbnails.close();
+        }
         stores.forEach((s) => s.close());
         source.close();
     }

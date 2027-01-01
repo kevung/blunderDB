@@ -4,9 +4,10 @@
  */
 
 import { BlackFrameError } from './frameCapture.js';
-import { chooseRest, restInstants, restThumbnail } from './geometry/index.js';
+import { chooseRest, REST_THUMBNAIL_VERSION, restInstants, restThumbnail } from './geometry/index.js';
 import { CHECKER_MODELS } from './nets/models.js';
-import { openPassStore } from './passStore.js';
+import { forgivingStore, openPassStore } from './passStore.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {import('./pixels.js').Raster} Raster
@@ -64,19 +65,27 @@ const CHAIN_VERSION = 2;
 export const openRestStore = (pass, options) => openPassStore(REST_DB_NAME, pass, options);
 
 /**
- * Les vignettes de `pass` prises par `capture` ; celles d'une autre prise sont oubliées.
+ * Les vignettes de `pass` prises par `capture` aux instants `times` ; celles d'une autre prise, et
+ * celles des autres passes, sont oubliées : elles ne servent qu'au calcul en cours. Un magasin qui
+ * échoue ne fait pas échouer la passe (undefined s'il ne s'ouvre pas) : les repos reprennent les images.
  *
- * @param {string} pass @param {{ width: number, height: number, phaseMs: number }} capture
- * @param {{ indexedDB?: IDBFactory }} [options] @returns {Promise<ThumbnailStore>}
+ * @param {string} pass @param {{ width: number, height: number, phaseMs: number }} capture @param {number[]} times
+ * @param {{ indexedDB?: IDBFactory }} [options] @returns {Promise<ThumbnailStore | undefined>}
  */
-export async function openThumbnailStore(pass, { width, height, phaseMs }, options) {
-    const store = await openPassStore(THUMBNAIL_DB_NAME, pass, options);
-    const signature = JSON.stringify([width, height, phaseMs]);
-    if ((await store.head())?.signature !== signature) {
-        await store.clear();
-        await store.putHead({ signature });
+export async function openThumbnailStore(pass, { width, height, phaseMs }, times, options) {
+    try {
+        const store = forgivingStore(await openPassStore(THUMBNAIL_DB_NAME, pass, options), 'thumbnail');
+        await store.clearOthers();
+        const signature = JSON.stringify([REST_THUMBNAIL_VERSION, width, height, phaseMs, times.length, times[times.length - 1]]);
+        if ((await store.head().catch(() => undefined))?.signature !== signature) {
+            await store.clear();
+            await store.putHead({ signature }).catch(() => {});
+        }
+        return store;
+    } catch (cause) {
+        logger.warn('vision: no thumbnail store, the rest pass takes the frames again:', cause);
+        return undefined;
     }
-    return store;
 }
 
 /**
@@ -97,7 +106,8 @@ export async function openThumbnailStore(pass, { width, height, phaseMs }, optio
  * @param {ThumbnailStore} [options.thumbnails] celles de la passe des dés ; une image qui n'y est pas est reprise
  * @returns {Promise<Rest[]>}
  */
-export async function runRestPass({ capture, events, corners, calibrationMs, read, store, comparer = inlineComparer(), onProgress = () => {}, signal, thumbnails }) {
+export async function runRestPass({ capture, events, corners, calibrationMs, read, store, comparer = inlineComparer(), onProgress = () => {}, signal, thumbnails: given }) {
+    const thumbnails = given && forgivingStore(given, 'thumbnail');
     signal?.throwIfAborted();
     const signature = JSON.stringify([CHAIN_VERSION, CHECKER_MODELS, capture.width, capture.height, capture.phaseMs, corners, calibrationMs]);
     if ((await store.head())?.signature !== signature) {

@@ -402,3 +402,11 @@ présentation de l'image (`requestVideoFrameCallback`), jusqu'à `PRESENT_TIMEOU
 signale aucune. Soit jusqu'à 0,6 s d'attente par seconde de vidéo, hors recherche : c'est l'ordre de grandeur mesuré.
 Prochain levier, non traité ici car il touche aux images lues : plusieurs éléments vidéo en parallèle sur des tranches,
 ou une présentation qui n'attend pas le délai quand le canvas contrôle déjà l'image.
+
+### Après contre-revue : le magasin des vignettes ne peut plus faire échouer l'assistant
+
+Une écriture, une lecture ou un effacement des vignettes qui échoue (quota plein sous WebKitGTK : ~19 ko par image, ~320 Mo
+pour 70 min) est noté une fois et la passe continue sans elles ; les repos reprennent alors les images. Les vignettes sont
+effacées aussi après annulation ou échec, sans attendre l'effacement pour rendre la trace ; celles des autres brouillons
+sont oubliées à l'ouverture. Leur signature porte la version de `restThumbnail`, le nombre d'instants et le dernier.
+Le noyau retenu (SIMD ou JS) est journalisé une fois par fil. Trace de l'extrait A identique à la référence.
