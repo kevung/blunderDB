@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { runDicePass } from '../vision/dicePass.js';
+import { runDicePass, SETTINGS_MS, settingsWindow } from '../vision/dicePass.js';
 import { openDiceStore } from '../vision/diceStore.js';
 import { BlackFrameError } from '../vision/frameCapture.js';
 import { DICE_MODELS, RADII } from '../vision/nets/dice.js';
@@ -39,8 +39,8 @@ function fakeCapture() {
 }
 
 /**
- * Workers answering at once: the third radius scores best, a map is worth its slice, and a reading
- * says which frame and which slice it came from.
+ * Workers answering at once: the third radius scores best, and a reading says which frame it came from
+ * and which background it was given.
  * @param {ReturnType<typeof fakeCapture>} capture
  * @param {{ kinds?: string[], delay?: number }} [options] `delay`: ms before a reading
  */
@@ -84,7 +84,7 @@ async function run(options) {
 }
 
 describe('dice pass', () => {
-    it('reads every instant once, in order, with the background of its slice', async () => {
+    it('reads every instant once, in order, with the one background', async () => {
         const capture = fakeCapture();
         const { create, made } = fakeWorkers(capture);
         /** @type {string[]} */
@@ -92,8 +92,8 @@ describe('dice pass', () => {
         const cache = await run({ capture, createWorker: create, onProgress: ({ stage, done, total }) => void (done === total && stages.push(`${stage} ${total}`)) });
         expect(cache.radius).toBe(RADII[2]);
         expect(Array.from(cache.ms)).toEqual(TIMES);
-        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
-        expect(stages).toEqual(['scale 80', 'background 40', 'read 1600']);
+        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === 0)).toBe(true);
+        expect(stages).toEqual(['scale 80', 'background 30', 'read 1600']);
         expect(made.map((w) => w.terminated)).toEqual([true, true, true]);
     });
 
@@ -148,25 +148,36 @@ describe('dice pass', () => {
         expect(Array.from(whole.ms)).toEqual(TIMES);
     });
 
-    it('stopped while it prepares, it keeps the slices whose background is made', async () => {
-        const cut = fakeCapture();
-        let background = false;
-        cut.before = (ms) => {
-            if (background && ms >= 350000) throw new Error('the video failed');
-        };
-        const onProgress = (/** @type {any} */ { stage }) => void (background = stage === 'background');
-        await expect(run({ capture: cut, createWorker: fakeWorkers(cut).create, onProgress })).rejects.toThrow('the video failed');
+    it('takes its settings in the two minutes from the calibration, and nothing further', async () => {
+        const capture = fakeCapture();
+        await run({ capture, settingsMs: 100000, createWorker: fakeWorkers(capture).create });
+        const settings = capture.grabbed.slice(0, 80 + 30);
+        expect(capture.grabbed[80 + 30]).toBe(0);
+        expect(Math.min(...settings)).toBe(100000);
+        expect(Math.max(...settings)).toBeLessThan(100000 + SETTINGS_MS);
 
-        const again = fakeCapture();
-        /** @type {string[]} */
-        const kinds = [];
-        /** @type {any[]} */
-        const progress = [];
-        const cache = await run({ capture: again, createWorker: fakeWorkers(again, { kinds }).create, onProgress: (p) => void progress.push(p) });
-        expect(kinds).not.toContain('sample');
-        expect(kinds.filter((k) => k === 'map')).toHaveLength(10);
-        expect(progress[0]).toEqual({ stage: 'background', done: 31, total: 40 });
-        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
+        // Calibrated near the end, the window is moved back to hold before it.
+        expect(settingsWindow(TIMES, 390000)).toEqual(TIMES.filter((ms) => ms >= TIMES[TIMES.length - 1] - SETTINGS_MS && ms < TIMES[TIMES.length - 1]));
+        expect(settingsWindow(TIMES.slice(0, 100), 0)).toEqual(TIMES.slice(0, 100));
+    });
+
+    it('hands what it read so far to onRead, chunk by chunk, before reading on', async () => {
+        const capture = fakeCapture();
+        /** @type {[number, number, number][]} */
+        const seen = [];
+        const cache = await run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            chunkMs: 60000,
+            async onRead(prefix, to) {
+                seen.push([to, prefix.ms.length, capture.grabbed.filter((ms) => ms > to).length]);
+            }
+        });
+        expect(seen.map(([to]) => to)).toEqual([59750, 119750, 179750, 239750, 299750, 359750, 399750]);
+        // Each prefix is every instant up to its end, and nothing was read beyond it but the settings.
+        expect(seen.map(([to, n]) => n === TIMES.filter((ms) => ms <= to).length)).toEqual(seen.map(() => true));
+        expect(seen[0][2]).toBeLessThanOrEqual(80 + 30);
+        expect(Array.from(cache.ms)).toEqual(TIMES);
     });
 
     it('keeps the thumbnail of every picture it reads, for the rest pass', async () => {

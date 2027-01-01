@@ -1,8 +1,9 @@
 /**
  * La passe des dés : toute la vidéo, une image tous les quarts de seconde, lue par plusieurs
- * Workers et gardée au fil de l'eau. Trois étapes, celles de la chaîne de la campagne : le rayon
- * (80 images réparties, notées à chaque échelle), le fond (une image sur quarante, médiane par
- * tranche de cinq minutes), puis chaque image.
+ * Workers et gardée au fil de l'eau. Trois étapes : le rayon (80 images, notées à chaque échelle) et
+ * le fond (médiane de 30 images), tous deux pris dans les deux minutes qui suivent la calibration,
+ * puis chaque image, dans l'ordre de la vidéo. Rien n'est réglé sur la suite : la lecture peut avancer
+ * au fil de la vidéo, sans rien attendre de ce qui vient après.
  */
 
 import { BlackFrameError } from './frameCapture.js';
@@ -29,13 +30,12 @@ import { logger } from '../utils/logger.js';
  */
 
 /** À augmenter quand le calcul change à poids égaux : les caches d'avant sont refaits. */
-const CHAIN_VERSION = 1;
+const CHAIN_VERSION = 2;
 
 const SAMPLES = 80;
-const BACKGROUND_STEP = 40;
-const SLICE_MS = 300000;
-/** Une tranche plus courte emprunte le fond de la plus proche. */
-const SLICE_MIN_MAPS = 10;
+const BACKGROUND_SAMPLES = 30;
+/** Les réglages se prennent là : assez pour des médianes stables, assez peu pour lire tôt. */
+export const SETTINGS_MS = 120000;
 /** Images confiées d'avance à chaque Worker : de quoi l'occuper, sans empiler des images. */
 const QUEUED = 2;
 /** Lectures gardées en mémoire avant une écriture : ce qu'une coupure peut faire perdre. */
@@ -102,11 +102,16 @@ const send = (image) => [{ image: { data: image.data, width: image.width, height
  * @param {AbortSignal} [options.signal]
  * @param {import('./restPass.js').ThumbnailStore} [options.thumbnails] reçoit la vignette de chaque image lue, que la
  *   passe des repos compare sans reprendre l'image
+ * @param {number} [options.settingsMs] l'image de la calibration : les réglages se prennent à partir d'elle
+ * @param {number} [options.chunkMs] la lecture rend la main à `onRead` toutes les `chunkMs` de vidéo lue
+ * @param {(prefix: DiceCache, readToMs: number) => Promise<void>} [options.onRead] les dés lus jusqu'à
+ *   `readToMs` compris, dans l'ordre ; la lecture attend sa fin pour reprendre, et sa première erreur l'arrête
  * @returns {Promise<DiceCache>}
  */
-export async function runDicePass({ capture, times, store, workers = defaultWorkers(), createWorker = spawn, onProgress = () => {}, signal, thumbnails }) {
+export async function runDicePass({ capture, times, store, workers = defaultWorkers(), createWorker = spawn, onProgress = () => {}, signal, thumbnails, settingsMs = 0, chunkMs = Infinity, onRead }) {
     signal?.throwIfAborted();
-    const signature = JSON.stringify([CHAIN_VERSION, DICE_MODELS, capture.width, capture.height, capture.phaseMs, times.length, times[times.length - 1]]);
+    const window = settingsWindow(times, settingsMs);
+    const signature = JSON.stringify([CHAIN_VERSION, DICE_MODELS, capture.width, capture.height, capture.phaseMs, times.length, times[times.length - 1], SETTINGS_MS, window[0]]);
     let head = await store.head();
     if (head?.signature !== signature) {
         await store.clear();
@@ -134,18 +139,34 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
         try {
             while (lanes.length < workers) lanes.push(createLane(createWorker()));
             if (head.radius === undefined) {
-                head.radius = await chooseRadius(context, times, onProgress);
+                head.radius = await chooseRadius(context, window, onProgress);
                 await store.putHead(head);
             }
             if (!head.backgrounds) {
-                head.backgrounds = await takeBackgrounds(context, times, head, store, onProgress);
-                delete head.slices;
+                head.backgrounds = await takeBackground(context, window, head.radius, onProgress);
                 await store.putHead(head);
             }
+            const radius = head.radius;
+            const out = { store, ended, unreadable, thumbnails };
             // The second round seeks again what an earlier pass took for past the last picture, when
             // this one found a picture further on. Still contradicted, an instant stays unread.
             for (let round = 0; round < 2 && unread.length > 0; round++) {
-                await readAll(context, unread, head.radius, head.backgrounds, { store, ended, unreadable, thumbnails }, times.length, onProgress);
+                for (const part of chunks(unread, round === 0 ? chunkMs : Infinity)) {
+                    const done = times.length - unread.length + unread.indexOf(part[0]);
+                    await readAll(context, part, radius, head.backgrounds, out, times.length, done, onProgress);
+                    if (round > 0 || !onRead) continue;
+                    const to = part[part.length - 1];
+                    const seen = review(head, await store.readings(), times);
+                    await onRead(
+                        assemble(
+                            radius,
+                            seen.rows.filter((r) => r.ms <= to),
+                            seen.endMs !== null && seen.endMs <= to ? seen.endMs : null
+                        ),
+                        to
+                    );
+                    signal?.throwIfAborted();
+                }
                 ({ rows, endMs, unread } = review(head, await store.readings(), times));
                 unread = unread.filter((ms) => !unreadable.has(ms));
             }
@@ -175,10 +196,40 @@ function review(head, readings, times) {
 
 /** @typedef {Pick<Parameters<typeof feed>[0], 'lanes' | 'grab' | 'signal'>} Context */
 
-/** @param {Context} context @param {number[]} times @param {(p: DiceProgress) => void} onProgress */
-async function chooseRadius(context, times, onProgress) {
-    const step = Math.max(Math.floor(times.length / SAMPLES), 1);
-    const sample = times.filter((_, i) => i % step === 0).slice(0, SAMPLES);
+/**
+ * Les instants où se prennent les réglages : `SETTINGS_MS` depuis la calibration, avancés pour tenir
+ * avant la fin de la vidéo.
+ * @param {number[]} times @param {number} settingsMs @returns {number[]}
+ */
+export function settingsWindow(times, settingsMs) {
+    const last = times[times.length - 1];
+    const start = Math.max(times[0], Math.min(settingsMs, last - SETTINGS_MS));
+    const from = times.findIndex((ms) => ms >= start);
+    const to = times.findIndex((ms) => ms >= start + SETTINGS_MS);
+    return times.slice(from, to < 0 ? undefined : to);
+}
+
+/** `count` instants répartis sur `times`, au pas entier. @param {number[]} times @param {number} count */
+const spread = (times, count) => {
+    const step = Math.max(Math.floor(times.length / count), 1);
+    return times.filter((_, i) => i % step === 0).slice(0, count);
+};
+
+/** Les instants à lire, par morceaux de `chunkMs` de vidéo. @param {number[]} times @param {number} chunkMs */
+function chunks(times, chunkMs) {
+    /** @type {number[][]} */
+    const parts = [];
+    for (const ms of times) {
+        const last = parts[parts.length - 1];
+        if (last && ms < last[0] - (last[0] % chunkMs) + chunkMs) last.push(ms);
+        else parts.push([ms]);
+    }
+    return parts;
+}
+
+/** @param {Context} context @param {number[]} window @param {(p: DiceProgress) => void} onProgress */
+async function chooseRadius(context, window, onProgress) {
+    const sample = spread(window, SAMPLES);
     /** Les cartes, par rayon puis par image. @type {Float32Array[][]} */
     const maps = RADII.map(() => []);
     let done = 0;
@@ -203,48 +254,27 @@ async function chooseRadius(context, times, onProgress) {
 }
 
 /**
- * Le fond de chaque tranche ; celui d'une tranche finie est gardé aussitôt, et n'est plus à refaire.
- * @param {Context} context @param {number[]} times @param {import('./diceStore.js').DicePassHead} head
- * @param {DiceStore} store @param {(p: DiceProgress) => void} onProgress
+ * Le fond, médiane des cartes de `BACKGROUND_SAMPLES` images de la fenêtre des réglages.
+ * @param {Context} context @param {number[]} window @param {number} radius @param {(p: DiceProgress) => void} onProgress
  * @returns {Promise<[number, Float32Array][]>}
  */
-async function takeBackgrounds(context, times, head, store, onProgress) {
-    const { radius } = head;
-    const sliceOf = (/** @type {number} */ ms) => Math.floor(ms / SLICE_MS);
-    const kept = new Map(head.slices);
-    const all = times.filter((_, i) => i % BACKGROUND_STEP === 0);
-    const sample = all.filter((ms) => !kept.has(sliceOf(ms)));
-    /** Images encore attendues, par tranche. @type {Map<number, number>} */
-    const awaited = new Map();
-    for (const ms of sample) awaited.set(sliceOf(ms), (awaited.get(sliceOf(ms)) ?? 0) + 1);
-    /** @type {Map<number, Float32Array[]>} */
-    const slices = new Map();
-    let done = all.length - sample.length;
+async function takeBackground(context, window, radius, onProgress) {
+    const sample = spread(window, BACKGROUND_SAMPLES);
+    /** @type {Float32Array[]} */
+    const maps = [];
+    let done = 0;
     await feed({
         ...context,
         times: sample,
-        async handle(ms, image, lane) {
-            const slice = sliceOf(ms);
+        async handle(_ms, image, lane) {
             if (image) {
                 const [message, transfer] = send(image);
-                const map = await lane.ask({ kind: 'map', radius, ...message }, transfer);
-                slices.set(slice, [...(slices.get(slice) ?? []), map]);
+                maps.push(await lane.ask({ kind: 'map', radius, ...message }, transfer));
             }
-            const left = /** @type {number} */ (awaited.get(slice)) - 1;
-            awaited.set(slice, left);
-            const maps = slices.get(slice) ?? [];
-            if (left === 0 && maps.length >= SLICE_MIN_MAPS) {
-                kept.set(slice, medianMap(maps));
-                slices.delete(slice);
-                head.slices = [...kept];
-                await store.putHead(head);
-            }
-            onProgress({ stage: 'background', done: ++done, total: all.length });
+            onProgress({ stage: 'background', done: ++done, total: sample.length });
         }
     });
-    if (kept.size > 0) return [...kept].sort(([a], [b]) => a - b);
-    const maps = [...slices.values()].flat();
-    if (maps.length === 0) throw new BlackFrameError(all[0], 'black');
+    if (maps.length === 0) throw new BlackFrameError(sample[0], 'black');
     return [[0, medianMap(maps)]];
 }
 
@@ -254,16 +284,17 @@ async function takeBackgrounds(context, times, head, store, onProgress) {
  * @param {{ store: DiceStore, ended: Set<number>, unreadable: Set<number>, thumbnails?: import('./restPass.js').ThumbnailStore }} out
  *   `ended` : les instants après la dernière image
  * @param {number} total
+ * @param {number} done les instants déjà lus, pour la progression
  * @param {(p: DiceProgress) => void} onProgress
  */
-async function readAll(context, missing, radius, backgrounds, { store, ended, unreadable, thumbnails }, total, onProgress) {
+async function readAll(context, missing, radius, backgrounds, out, total, done, onProgress) {
+    const { store, ended, unreadable } = out;
     await Promise.all(context.lanes.map((lane) => lane.ask({ kind: 'prepare', radius, backgrounds })));
-    const nearest = (/** @type {number} */ slice) => backgrounds.reduce((best, [k]) => (Math.abs(k - slice) < Math.abs(best - slice) ? k : best), backgrounds[0][0]);
+    const slice = backgrounds[0][0];
     /** @type {StoredReading[]} */
     let pending = [];
     /** @type {{ ms: number, thumbnail: Uint8Array }[]} */
     let seen = [];
-    let done = total - missing.length;
     const flush = async () => {
         const batch = pending;
         const shown = seen;
@@ -271,10 +302,10 @@ async function readAll(context, missing, radius, backgrounds, { store, ended, un
         seen = [];
         if (batch.length > 0) await store.put(batch);
         // The thumbnails only spare the rest pass some seeking: a full quota stops them, not the dice.
-        if (shown.length > 0 && thumbnails)
-            await thumbnails.put(shown).catch((/** @type {unknown} */ cause) => {
+        if (shown.length > 0 && out.thumbnails)
+            await out.thumbnails.put(shown).catch((/** @type {unknown} */ cause) => {
                 logger.warn('vision: thumbnails are no longer kept:', cause);
-                thumbnails = undefined;
+                out.thumbnails = undefined;
             });
     };
     try {
@@ -286,7 +317,7 @@ async function readAll(context, missing, radius, backgrounds, { store, ended, un
                 let reading = { peaks: new Float32Array(0), logp: new Float32Array(0) };
                 if (image) {
                     const [message, transfer] = send(image);
-                    const read = await lane.ask({ kind: 'read', slice: nearest(Math.floor(ms / SLICE_MS)), thumbnail: Boolean(thumbnails), ...message }, transfer);
+                    const read = await lane.ask({ kind: 'read', slice, thumbnail: Boolean(out.thumbnails), ...message }, transfer);
                     reading = read;
                     if (read.thumbnail) seen.push({ ms, thumbnail: read.thumbnail });
                 }

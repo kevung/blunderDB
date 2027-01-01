@@ -87,6 +87,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             times,
             store: diceStore,
             thumbnails,
+            settingsMs: player1.ms,
             signal,
             onProgress: (/** @type {any} */ p) => onprogress({ stage: 'dice', part: p.stage, done: p.done, total: p.total, durationMs })
         });

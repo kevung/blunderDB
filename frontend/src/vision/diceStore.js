@@ -9,7 +9,6 @@ export const DICE_DB_NAME = 'blunderdb-vision-dice';
  * @property {string} signature ce dont les lectures dépendent ; un en-tête d'une autre signature est périmé
  * @property {number} [radius]
  * @property {[number, Float32Array][]} [backgrounds] le fond de chaque tranche de la vidéo
- * @property {[number, Float32Array][]} [slices] les fonds déjà faits, tant qu'il en manque
  * @property {number} [endMs] dans les caches dont les lectures ne portent pas `ended` : les vides à partir de là le sont
  *
  * @typedef {{ ms: number, peaks: Float32Array, logp: Float32Array, ended?: boolean }} StoredReading

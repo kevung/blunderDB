@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runDicePass } from '../vision/dicePass.js';
+import { runDicePass, settingsWindow } from '../vision/dicePass.js';
 import { openDiceStore } from '../vision/diceStore.js';
 import { createDiceChain, medianMap, RADII, scoreRadius } from '../vision/nets/dice.js';
 import { averageReaders } from '../vision/nets/models.js';
@@ -26,8 +26,6 @@ const imageAt = (ms) => ((ms / FIXTURE.pas_ms) % FIXTURE.periode) + (ms >= 30000
 
 /** @param {ArrayLike<number>} a @param {ArrayLike<number>} b */
 const gap = (a, b) => Array.from(a).reduce((m, v, i) => Math.max(m, Math.abs(v - b[i])), 0);
-/** @param {Float32Array} row */
-const argmax = (row) => row.indexOf(Math.max(...row));
 
 // The reference is the Python chain, unchanged, run on the same drawn images (ADR-0110).
 describe('dice chain against the Python chain', { timeout: 30000 }, () => {
@@ -62,34 +60,41 @@ describe('dice chain against the Python chain', { timeout: 30000 }, () => {
         expect(scoreRadius([{ peaks, logp }])).toBeCloseTo(0.9, 6);
     });
 
-    it('the pass picks the same radius, peaks and readings on the whole video', async () => {
+    // The pass takes its settings in the window after the calibration, where the Python chain takes them over the
+    // whole video: its readings are those of the same networks given that window's radius and background.
+    it('the pass reads every frame with the radius and the background of its window', async () => {
+        const reader = averageReaders([await loader.load('dice-reader-a'), await loader.load('dice-reader-b')]);
+        const chain = createDiceChain({ detector: await loader.load('dice-detector'), reader });
+        const window = settingsWindow(TIMES, 0);
+        const spread = (/** @type {number} */ count) =>
+            window
+                .filter((_, i) => i % Math.max(Math.floor(window.length / count), 1) === 0)
+                .slice(0, count)
+                .map(imageAt);
+        const scores = RADII.map((radius) => {
+            const lumas = IMAGES.map((image) => chain.scale(image, radius));
+            const maps = lumas.map(chain.detect);
+            const sample = spread(80);
+            const background = medianMap(sample.map((n) => maps[n].data));
+            return scoreRadius(sample.map((n) => chain.read(lumas[n], maps[n], background, radius)));
+        });
+        const radius = RADII[scores.indexOf(Math.max(...scores))];
+        const lumas = IMAGES.map((image) => chain.scale(image, radius));
+        const maps = lumas.map(chain.detect);
+        const background = medianMap(spread(30).map((n) => maps[n].data));
+
         const store = await openDiceStore('synthetic');
         const capture = { width: WIDTH, height: HEIGHT, phaseMs: 62, grab: async (/** @type {number} */ ms) => IMAGES[imageAt(ms)] };
         const cache = await runDicePass({ capture, times: TIMES, store, workers: 3, createWorker: realWorkers(loader) });
         store.close();
-        expect(cache.radius).toBe(FIXTURE.des.rayon);
+        expect(cache.radius).toBe(radius);
         expect(Array.from(cache.ms)).toEqual(TIMES);
-
-        const instants = new Int32Array(bytes(FIXTURE.des.ms).buffer);
-        const peaks = new Float32Array(bytes(FIXTURE.des.P).buffer);
-        const logp = new Float32Array(bytes(FIXTURE.des.lp).buffer);
-        const row = new Map(Array.from(instants, (ms, i) => [imageAt(ms), i]));
-        expect(row.size).toBe(COUNT);
-        let place = 0;
         let delta = 0;
-        let changed = 0;
         TIMES.forEach((ms, i) => {
-            const j = /** @type {number} */ (row.get(imageAt(ms)));
-            place = Math.max(place, gap(cache.peaks.subarray(i * 24, i * 24 + 24), peaks.subarray(j * 24, j * 24 + 24)));
-            for (let k = 0; k < 8; k++) {
-                const got = cache.logp.subarray((i * 8 + k) * 7, (i * 8 + k + 1) * 7);
-                const want = logp.subarray((j * 8 + k) * 7, (j * 8 + k + 1) * 7);
-                delta = Math.max(delta, gap(got, want));
-                if (argmax(got) !== argmax(want)) changed++;
-            }
+            const n = imageAt(ms);
+            const want = chain.read(lumas[n], maps[n], background, radius);
+            delta = Math.max(delta, gap(cache.peaks.subarray(i * 24, i * 24 + 24), want.peaks), gap(cache.logp.subarray(i * 56, i * 56 + 56), want.logp));
         });
-        expect(place).toBeLessThanOrEqual(TOLERANCE);
         expect(delta).toBeLessThanOrEqual(TOLERANCE);
-        expect(changed).toBe(0);
     });
 });
