@@ -564,6 +564,16 @@
         return video ? Math.round(video.currentTime * 1000) : null;
     }
 
+    /**
+     * Why seeks into the file played fail, when the pane knows: its clusters open on delta frames,
+     * and a sound copy is being written or cannot be.
+     * @returns {'mux' | 'muxRepairing' | null}
+     */
+    export function muxProblem() {
+        if (repair?.state === 'running') return 'muxRepairing';
+        return muxFaulty ? 'mux' : null;
+    }
+
     /** @returns {HTMLVideoElement | null} the file's <video>, null for a streamed source */
     export function videoElement() {
         return kind === 'file' ? video : null;

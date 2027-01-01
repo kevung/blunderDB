@@ -785,7 +785,7 @@ func setTimecode(doc, out Document, g Gesture) (Document, error) {
 	// What was written before this roll by its instant follows it; a roll left without
 	// one leaves them the last it had.
 	if ms, ok := repereOf(*a); ok && rolls(a.Kind) {
-		for i := at - 1; i >= 0 && isCubeKind(out.Actions[i].Kind) && out.Actions[i].RollTickMS != nil; i-- {
+		for i := at - 1; i >= 0 && placedByRoll(out.Actions[i].Kind) && out.Actions[i].RollTickMS != nil; i-- {
 			out.Actions[i].RollTickMS = &ms
 		}
 	}
@@ -1337,9 +1337,14 @@ func record(doc Document, a Action) Document {
 		// (ADR-0082 rule 3).
 		// What RollTickMS says of a roll and of a cube action is not the same thing.
 		was := doc.Actions[at]
+		inherited := a.RollTickMS
 		a.RollTickMS, a.TickMS = nil, was.TickMS
-		if rolls(a.Kind) == rolls(was.Kind) && (rolls(a.Kind) || isCubeKind(a.Kind)) {
+		if rolls(a.Kind) == rolls(was.Kind) && (rolls(a.Kind) || placedByRoll(a.Kind)) {
 			a.RollTickMS = was.RollTickMS
+		}
+		if a.RollTickMS == nil && a.TickMS == nil && placedByRoll(a.Kind) {
+			// What had no instant receives the one that places it, as if typed there.
+			a.RollTickMS = inherited
 		}
 		var nextScore *[2]int
 		if at+1 < len(doc.Actions) && gameEndsAt(doc, at) {
@@ -1508,8 +1513,49 @@ func cubeGesture(doc Document, g Gesture) (Document, error) {
 	case GestureForfeit:
 		a.Kind = KindForfeit
 	}
+	if a.TickMS == nil {
+		// Placed, not timed: the decision keeps no duration it was not seen taking. A
+		// correction keeps the instant it replaces (record), when there was one.
+		a.RollTickMS = inheritedRepere(doc.Actions, at)
+	}
 	doc.Entry = &Entry{Side: side, Mode: mode, At: at}
 	return record(doc, a), nil
+}
+
+// placedByRoll says whether RollTickMS on an Action of kind k only places it, a cube
+// action or an ending having no roll of its own.
+func placedByRoll(k Kind) bool { return isCubeAction(k) || k == KindForfeit }
+
+// inheritedRepere is the instant that places a cube action or a resignation written
+// at slot at without a Repère of its own (its RollTickMS, as [GestureDoubleTakeBefore]
+// places one): halfway between the Repères around it, the last one plus a
+// millisecond at the end, that of a cube action it follows. Decoding the video again moves the instants of the actions
+// around it, a little either way; halfway keeps it between them, where it was written,
+// for the decoder reading the draft as for the merge of what it proposes. Nil when
+// nothing before it has a Repère.
+func inheritedRepere(actions []Action, at int) *int64 {
+	var prev int64
+	found, last := false, -1
+	for i := min(at, len(actions)) - 1; i >= 0 && !found; i-- {
+		prev, found = repereOf(actions[i])
+		last = i
+	}
+	if !found {
+		return nil
+	}
+	if !rolls(actions[last].Kind) {
+		// The take of a double, or what follows a cube action, shares its instant.
+		return tickOf(prev)
+	}
+	for i := at; i < len(actions); i++ {
+		if next, ok := repereOf(actions[i]); ok {
+			if next > prev+1 {
+				return tickOf(prev + (next-prev)/2)
+			}
+			break
+		}
+	}
+	return tickOf(prev + 1)
 }
 
 // lastActionOfKind returns the index of the last Action before the Cursor of that

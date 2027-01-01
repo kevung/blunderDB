@@ -727,3 +727,44 @@ func TestAssist_WritesNothing(t *testing.T) {
 		t.Fatalf("revision %d, was %d (%v)", rev, st.Revision, err)
 	}
 }
+
+// What the user types behind a proposed roll, without the video, stays behind it when
+// the decoding starts again higher up: a game he ends there keeps every roll before.
+func TestAssist_KeepsWhatTheUserTypedBehindAProposedRoll(t *testing.T) {
+	t.Parallel()
+	for name, typed := range map[string][]transcript.Gesture{
+		"a resignation":   {{Kind: transcript.GestureResign, Level: 1}},
+		"a double passed": {{Kind: transcript.GestureDouble}, {Kind: transcript.GesturePass}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			doc, trace := filmed(t, 6, 9)
+			svc := New(newStore(t), Options{})
+			st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+			st = play(t, svc, "", st, append([]transcript.Gesture{
+				{Kind: transcript.GestureCursorTo, At: 3}, {Kind: transcript.GestureInsertAfter}}, typed...))
+			st, _ = assisted(t, svc, st, AssistRequest{At: 1, Trace: trace, NoPrior: true})
+			got := st.Annotated.Document.Actions
+			if len(got) < 4+len(typed) {
+				t.Fatalf("%d actions left: %+v", len(got), got)
+			}
+			for i := range 4 {
+				if got[i].Kind != transcript.KindChecker || got[i].Dice != doc.Actions[i].Dice {
+					t.Fatalf("action %d is %+v, want the roll %v", i, got[i], doc.Actions[i].Dice)
+				}
+			}
+			for i, g := range typed {
+				if k := got[4+i]; k.Assist != nil || string(k.Kind) != string(g.Kind) {
+					t.Fatalf("action %d is %+v, want the user's %s", 4+i, k, g.Kind)
+				}
+			}
+			for i, a := range st.Annotated.Actions {
+				for _, x := range a.Inconsistencies {
+					if x.Kind == transcript.DoubleTurn {
+						t.Errorf("action %d: %s", i, x.Detail)
+					}
+				}
+			}
+		})
+	}
+}

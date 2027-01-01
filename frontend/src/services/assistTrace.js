@@ -11,7 +11,7 @@ import { hiddenVideo, videoSource } from '../vision/hiddenVideo.js';
 import { createLane } from '../vision/lane.js';
 import { openDiceStore } from '../vision/diceStore.js';
 import { runDicePass } from '../vision/dicePass.js';
-import { openRestStore, runRestPass } from '../vision/restPass.js';
+import { openRestStore, openThumbnailStore, runRestPass } from '../vision/restPass.js';
 import { buildTrace } from '../vision/trace.js';
 import { homeOnRight } from '../vision/geometry/index.js';
 import { logger } from '../utils/logger.js';
@@ -49,6 +49,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         createCapture = createFrameCapture,
         openDice = openDiceStore,
         openRests = openRestStore,
+        openThumbnails = openThumbnailStore,
         dicePass = runDicePass,
         restPass = runRestPass,
         events = (/** @type {string} */ trace) => TranscriptionEvents(trace),
@@ -61,6 +62,8 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     let lane = null;
     /** @type {{ close: () => void }[]} */
     const stores = [];
+    /** @type {import('../vision/restPass.js').ThumbnailStore | undefined} */
+    let thumbnails;
     try {
         const video = await source.open(signal);
         const capture = createCapture(video, {
@@ -76,10 +79,14 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         let t = now();
         const diceStore = await openDice(key);
         stores.push(diceStore);
+        // The rest pass compares the frames the dice pass read by their thumbnails, without seeking them again.
+        const times = frameTimes(duration);
+        thumbnails = await openThumbnails(key, capture, times);
         const dice = await dicePass({
             capture,
-            times: frameTimes(duration),
+            times,
             store: diceStore,
+            thumbnails,
             signal,
             onProgress: (/** @type {any} */ p) => onprogress({ stage: 'dice', part: p.stage, done: p.done, total: p.total, durationMs })
         });
@@ -107,8 +114,13 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             corners,
             calibrationMs: player1.ms,
             read: (/** @type {any} */ image) => ask(image, { kind: 'board' }),
-            comparer: { add: (/** @type {any} */ image) => ask(image, { kind: 'thumbnail' }), choose: () => own.ask({ kind: 'choose' }) },
+            comparer: {
+                add: (/** @type {any} */ image) => ask(image, { kind: 'thumbnail' }),
+                addThumbnail: (/** @type {Uint8Array} */ thumbnail) => own.ask({ kind: 'thumbnail', thumbnail }, [thumbnail.buffer]),
+                choose: () => own.ask({ kind: 'choose' })
+            },
             store: restStore,
+            thumbnails,
             signal,
             onProgress: (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p, durationMs })
         });
@@ -116,6 +128,18 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         return { trace: buildTrace({ durationMs, dice, view, rests }), timings };
     } finally {
         lane?.close();
+        // The thumbnails serve this computation only, finished, stopped or failed: read rests stay in their store, and
+        // another calibration takes the frames again. Not awaited, so a failing clear cannot cost the trace; the database
+        // closes once the clear is committed.
+        if (thumbnails) {
+            const unclear = (/** @type {unknown} */ cause) => logger.warn('vision: thumbnails not cleared:', cause);
+            try {
+                thumbnails.clear().catch(unclear);
+            } catch (cause) {
+                unclear(cause);
+            }
+            thumbnails.close();
+        }
         stores.forEach((s) => s.close());
         source.close();
     }

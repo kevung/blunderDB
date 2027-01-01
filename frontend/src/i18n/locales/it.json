@@ -1611,6 +1611,8 @@
                 "noRepere": "Tiro senza marca",
                 "noRepereTooltip": "Un tiro non ha posto nel video: dargliene uno con Maiusc+V al suo istante",
                 "videoFailed": "Lettura del video interrotta.",
+                "videoMux": "Video mal multiplexato: i salti non riescono. Ripararlo con il comando proposto dal lettore, poi associare la copia alla bozza.",
+                "videoMuxRepairing": "Video mal multiplexato: riparazione in corso, la lettura riprenderà sulla copia.",
                 "resume": "Riprendi",
                 "estimating": "stima…",
                 "play": "Riprendi",

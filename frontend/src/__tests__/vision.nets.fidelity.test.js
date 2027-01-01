@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { averageReaders, createModelLoader } from '../vision/nets/models.js';
+import { conv, useSimd } from '../vision/nets/layers.js';
+import { WINOGRAD_SOURCE_SHA256 } from '../vision/nets/winograd.wasm.js';
 
 const FIXTURES = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'vision', 'f0', 'synthetic-nets.json'), 'utf8'));
 const WEIGHTS = join(__dirname, '..', '..', 'public', 'vision');
@@ -43,8 +46,53 @@ function expectFaithful({ delta, argmaxChanged, inputs }) {
     expect(delta).toBeLessThanOrEqual(TOLERANCE);
 }
 
-// Level 1 of the fidelity bench: torch computed these outputs from the original weights.
-describe('vision networks against their torch references', () => {
+// Node has WebAssembly SIMD: without the kernel, every user would get the slow fallback unseen.
+it('the SIMD kernel loads', () => {
+    expect(useSimd(true)).toBe(true);
+});
+
+// The module is committed: a kernel edited without `make vision-wasm` would not be the one that runs.
+it('the SIMD kernel is built from its source', () => {
+    const source = readFileSync(join(__dirname, '..', 'vision', 'nets', 'winograd.c'));
+    expect(createHash('sha256').update(source).digest('hex')).toBe(WINOGRAD_SOURCE_SHA256);
+});
+
+// The kernel repeats the float64 operations of the JS in the same order: every decision downstream stays the
+// one the JS would make, which a tolerance could not promise. Odd sizes reach the borders and the padded panels.
+it('the SIMD kernel computes what the JS computes, bit for bit', () => {
+    let seed = 7;
+    const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648) * 2 - 1;
+    const tensor = (/** @type {number[]} */ shape) => ({ shape, data: Float32Array.from({ length: shape.reduce((a, b) => a * b) }, random) });
+    for (const [inputs, outputs, height, width, dilation] of [
+        [3, 13, 23, 37, 1],
+        [16, 8, 17, 9, 2],
+        [5, 21, 40, 31, 3]
+    ]) {
+        const weight = tensor([outputs, inputs, 3, 3]);
+        const bias = tensor([outputs]);
+        const input = { ...tensor([inputs, height, width]), channels: inputs, height, width };
+        const before = useSimd(true);
+        const simd = Float32Array.from(conv(weight, bias, { dilation })(input).data);
+        useSimd(false);
+        const js = conv(weight, bias, { dilation })(input).data;
+        useSimd(before);
+        expect(simd).toEqual(js);
+    }
+});
+
+// Level 1 of the fidelity bench: torch computed these outputs from the original weights. The SIMD
+// kernel and its JS fallback both answer for it.
+describe.each([
+    ['SIMD', true],
+    ['JS', false]
+])('vision networks against their torch references, %s', (_, on) => {
+    let before = true;
+    beforeAll(() => {
+        before = useSimd(on);
+    });
+    afterAll(() => {
+        useSimd(before);
+    });
     const loader = createModelLoader([async (kind, version) => new Uint8Array(readFileSync(join(WEIGHTS, `${kind}.v${version}.safetensors`))).buffer]);
 
     it('checker reader', async () => {

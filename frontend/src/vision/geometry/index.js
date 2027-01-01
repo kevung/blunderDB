@@ -9,4 +9,4 @@ export { presenceScore, presenceMask, nextPresence, createPresenceTracker, PRESE
 export { boardRois, WITNESS_MAX } from './rois.js';
 export { BOARD_SIZE, IDENTITY, TABLE_CORNERS, bandAt, checkerColor, cutBands, homeOnRight, rectifyBoard, tablesFromCorners } from './tables.js';
 export { prepareRegistration, registerFrame } from './registration.js';
-export { chooseRest, restInstants, restThumbnail } from './rest.js';
+export { chooseRest, REST_THUMBNAIL_VERSION, restInstants, restThumbnail } from './rest.js';

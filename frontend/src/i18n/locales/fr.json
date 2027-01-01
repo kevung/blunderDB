@@ -1611,6 +1611,8 @@
                 "noRepere": "Jet sans repère",
                 "noRepereTooltip": "Un jet n'a pas de place dans la vidéo : lui en donner une avec Maj+V à son instant",
                 "videoFailed": "Lecture de la vidéo interrompue.",
+                "videoMux": "Vidéo mal multiplexée : les sauts y échouent. La réparer avec la commande que propose le lecteur, puis l'associer au brouillon.",
+                "videoMuxRepairing": "Vidéo mal multiplexée : réparation en cours, la lecture reprendra sur la copie.",
                 "resume": "Reprendre",
                 "estimating": "estimation…",
                 "play": "Reprendre",

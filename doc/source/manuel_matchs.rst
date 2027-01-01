@@ -1161,6 +1161,12 @@ rallume pour décoder la suite.
 Une vidéo qui cesse de répondre est rouverte au même instant. Si la panne dure, *Lecture de la vidéo
 interrompue* s'affiche à côté du bouton ; *Reprendre* continue là où la lecture s'est arrêtée.
 
+Un fichier ``.webm`` ou ``.mkv`` mal multiplexé, décrit avec le lecteur vidéo plus bas, fait
+échouer les sauts de la lecture. Pendant que le volet vidéo le répare, la ligne affiche *Vidéo mal
+multiplexée : réparation en cours* et la lecture reprend d'elle-même sur la copie. Sans ``ffmpeg``,
+elle invite à réparer le fichier avec la commande que propose le volet, puis à associer la copie au
+brouillon.
+
 **Vérifier les propositions.** Une proposition est une action en italique, marquée d'un losange (à
 vérifier) ou d'un triangle (incertaine : le coup n'a pas été vu, ou la fin de partie est supposée) ;
 son info-bulle en donne la raison. Une ligne au-dessus de la transcription les compte : cliquer le

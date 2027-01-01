@@ -1139,7 +1139,9 @@
         if (held?.id === id && held.decoded === undefined) owe({ ...held, stopped: undefined });
         if (held) untrack(() => transcriptionDecodingStore.set(null));
         // The reading belongs to the application: leaving the tab does not stop it.
-        untrack(() => startReading({ id, key, passKey: `${id}|${videoSource}`, calibration, src: () => videoPane?.videoElement?.()?.currentSrc }));
+        untrack(() =>
+            startReading({ id, key, passKey: `${id}|${videoSource}`, calibration, src: () => videoPane?.videoElement?.()?.currentSrc, videoProblem: () => videoPane?.muxProblem?.() ?? null })
+        );
     });
 
     // The video read, its trace is decoded from the user's last action, or from what was owed before it.

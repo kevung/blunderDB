@@ -225,3 +225,188 @@ Pour 70 minutes (coût fixe compté une fois, le reste × 17,5, aux charges mesu
 
 Une vidéo qui relit 77 % de ses images ajoute aujourd'hui 14 à 21 min (calculé), que l'étape 2 supprime. Au
 calme, les deux colonnes baisseraient ; de combien n'est pas mesuré.
+
+## 6. Mesures sur les matchs vérifiés (2026-12-31)
+
+Banc jetable hors dépôt : `~/bkgm/bancs/vitesse-assistant-2026-12-31/` (`outils/` : `chain.html` appelle `computeTrace` de
+l'application tel quel, sur un instantané du frontend de chaque étape ; `un.sh` / `serie.sh` lancent WebKitGTK 4.1 sous Xvfb,
+HOME isolé, sink nul, trois matchs à la fois au plus ; `banc` (Go, `.banc/` exclu de git) donne les événements comme
+`TranscriptionEvents` et chronomètre `NewDecoder` + `Decode` depuis le début ; `convertit.py` fait de la trace un dossier de
+match pour `TestWholeMatches_TraitsOfEveryPlay` ; `juge.py` juge chaque match avec la carte de P6 ajustée sans lui).
+
+### Ce qui manque ou ne passe pas
+
+- **N299** : la vidéo n'est plus sur le disque (`v35-match299/video.webm` pointe sur un fichier effacé).
+- **R2 et R4** (AV1 en WebM) : la chaîne actuelle s'arrête, deux fois de suite et au même instant, sur « the seek timed out »
+  (R2 à 7062 ms, R4 vers 191 s), au calme comme sous charge. C'est un défaut de la chaîne sur ces fichiers, pas du banc ; non
+  corrigé ici. Restent **cinq matchs : R1, R3, N291, N293, N297**.
+- Un premier passage de N293 s'est arrêté sans message (sous une charge de 57) ; relancé au calme, il a abouti.
+
+### Méthode
+
+- La vérité est celle de P6 (`assist-p5/<M>/oracle.json`), appariée aux événements Python ; elle est reportée sur les
+  événements de la webview par recouvrement des intervalles (un coup sur un événement Python va à l'événement webview qui le
+  recouvre le plus ; sans recouvrement, il passe « avant » le suivant : un coup par match au plus).
+- Chaque match est jugé par la carte de P6 ajustée sans lui sur les traces Python (`fit.py`, cartes de l'étape ci-dessous) :
+  la carte embarquée n'a vu aucune trace de la webview. Le réajustement à cinq matchs seulement ne tient pas (séparation
+  complète, aucun sûr) : il n'est pas utilisé.
+- **Contrôle** : `main` (169c16832) sur les traces Python des huit matchs redonne `assist-p6-4/mesure.txt` à l'identique
+  (tous : 1943 coups, 213 faux, 1360 sûrs, 18 sûrs faux, AUC 0,895). Les tableaux de `plan-E-livrees.md` (P6) datent de
+  l'a priori gammonNet ; sous Grebe, la référence est `assist-p6-4`. Rien n'a été recalé.
+- Durées : « premières propositions » = trace complète (dés, événements, repos) + `NewDecoder` + premier lot de `Decode` ;
+  « total » = trace + décodage entier. Le décodage est mesuré par `banc`, hors webview. La machine n'était pas au calme : la
+  charge est notée à chaque match, les durées en dépendent du simple au double.
+
+### Référence : `main`, chaîne de la webview
+
+Qualité (rejeu assisté, chaque match jugé par la carte ajustée sans lui) ; entre parenthèses, les traces Python des mêmes
+matchs :
+
+| Match | Coups | Faux | Incertains | Basculés | Sûrs | Sûrs faux | IC 95 % | AUC |
+|---|---|---|---|---|---|---|---|---|
+| R1 | 215 | 20 (17) | 17 (28) | 16 | 168, 78 % (166) | 0 (0) | 0,0-2,2 | 0,947 (0,957) |
+| R3 | 181 | 16 (15) | 21 (18) | 8 | 137, 76 % (126) | 4 (0) | 0,8-7,3 | 0,843 (0,919) |
+| N291 | 304 | 28 (43) | 25 (34) | 44 | 201, 66 % (186) | 1 (6) | 0,0-2,7 | 0,872 (0,865) |
+| N293 | 293 | 33 (32) | 19 (19) | 21 | 227, 77 % (232) | 5 (4) | 0,7-5,1 | 0,856 (0,866) |
+| N297 | 182 | 13 (15) | 13 (15) | 8 | 132, 73 % (132) | 1 (0) | 0,0-4,1 | 0,958 (0,965) |
+| **Tous** | 1175 | 110 (122) | 95 (114) | | 865, 74 % (842) | 11, 1,3 % (10, 1,2 %) | 0,6-2,3 | 0,879 (0,896) |
+
+La chaîne de la webview fait moins de faux que les traces Python (110 contre 122) et autant de sûrs faux à un près ; R3
+en concentre quatre.
+
+Durées, en secondes (charge au début → à la fin) :
+
+| Match (charge) | vidéo | rayon et fond | lecture des dés | événements | repos | décodage, 1er lot | premières propositions | total | × durée |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 (10 → 5) | 3025 | 102 | 1896 | 0,4 | 629 | 1,6 | 2630 | 2650 | 0,88 |
+| R3 (57 → 10) | 3416 | 278 | 5357 | 0,7 | 754 | 2,4 | 6394 | 6410 | 1,88 |
+| N291 (37 → 10) | 4369 | 299 | 5980 | 1,4 | 1298 | 3,1 | 7587 | 7634 | 1,75 |
+| N293 (5 → 6) | 4033 | 152 | 2268 | 0,5 | 723 | 1,0 | 3147 | 3180 | 0,79 |
+| N297 (28 → 12) | 3065 | 216 | 4136 | 0,3 | 847 | 0,6 | 5202 | 5220 | 1,70 |
+
+Le décodage pèse peu : 0,6 à 3 s jusqu'au premier lot, 18 à 47 s en tout. Les premières propositions attendent la trace
+entière : dés 75 à 80 %, repos 14 à 24 %.
+
+### Étape 2 : Winograd en WebAssembly SIMD float32 (c26ca7213)
+
+Charge 10 à 18 pendant toute la série. Qualité :
+
+| Match | Coups | Faux | Incertains | Basculés | Sûrs | Sûrs faux | IC 95 % | AUC |
+|---|---|---|---|---|---|---|---|---|
+| R1 | 215 | 20 | 17 | 16 | 168 | 0 | 0,0-2,2 | 0,947 |
+| R3 | 181 | 16 | 21 | 8 | 137 | 4 | 0,8-7,3 | 0,842 |
+| N291 | 304 | 28 | 26 | 43 | 200 (201) | 1 | 0,0-2,8 | 0,871 |
+| N293 | 293 | 33 | 20 | 21 | 226 (227) | 5 | 0,7-5,1 | 0,856 |
+| N297 | 182 | 13 | 13 | 8 | 132 | 1 | 0,0-4,1 | 0,958 |
+| **Tous** | 1175 | 110 | 97 | | 863 (865) | 11 | 0,6-2,3 | 0,879 |
+
+**Porte non tenue à la lettre** : faux et sûrs faux égaux, mais deux sûrs de moins (N291 et N293, un chacun, devenus
+incertains). Écart des log-probabilités en float32 ; à décider : accepter, ou sommes en f64 (`multiply()` f64, bit à bit
+selon le prototype, moins rapide).
+
+Durées (s) : total 20 901 contre 25 093 ; lecture des dés 16 194 contre 19 636 ; rayon et fond 656 contre 1047 ; repos
+3908 contre 4251. La référence a tourné sous des charges de 5 à 60, celle-ci de 10 à 18 : l'écart n'est pas un gain
+mesuré. Il faut relancer la référence au même régime (elle doit aussi redonner ses propres résultats, contrôle de
+déterminisme).
+
+### Étape 2 bis : Winograd SIMD exact, en float64 (024221746)
+
+Le noyau refait les opérations float64 de `winogradConv` (JS) dans le même ordre : une voie f64x2 par sortie, sommée dans
+l'ordre des entrées, transformées en float64, biais et ReLU comme le JS, `-ffp-contract=off`. Ses sorties sont **celles du
+JS au bit près** (nouveau test : trois couches, bords, dilatations 1 à 3, panneaux incomplets ; `toEqual`). La tolérance
+des log-probabilités du test de fidélité des dés revient à 1e-3, et `CHAIN_VERSION` des dés et des repos à leurs valeurs
+de `main` : les lectures en cache restent valables, puisqu'elles sont les mêmes.
+
+Vitesse (Node, convolution 32 → 32 sur 64 × 64, charge 5) : JS 8,9 ms, SIMD float64 2,6 ms (× 3,4), SIMD float32 1,7 ms
+(× 5,5). On garde un peu plus de la moitié du gain du float32, sans rien changer aux décisions.
+
+Contrôle sur l'extrait A (4 min, charge 34, les trois en même temps) : traces de `main`, du SIMD exact et de la lecture
+unique **identiques octet pour octet** (et identiques au passage de `main` de l'après-midi). Repos : 68,7 s (`main`),
+63,7 s (SIMD exact), 33,7 s (lecture unique).
+
+### Étape 3 : triplets au même moment
+
+La machine ne retombe pas au calme (une campagne diceFork tient environ trois cœurs en continu). Plutôt que trois séries
+l'une après l'autre sous des charges différentes, chaque match passe en **triplet** : `main`, SIMD exact et lecture
+unique lancés ensemble (`outils/triplets.sh`, instantanés `front-ref`, `front-simdx`, `front-lux`), un match après
+l'autre. Les trois d'un triplet subissent la même charge ; le premier fini libère des cœurs pour les deux autres, ce qui
+réduit l'écart mesuré (biais prudent). Les traces doivent être identiques à celles de la référence (`outils/cmp.py`) :
+c'est à la fois le contrôle de déterminisme et la porte de qualité, plus stricte que le tableau.
+
+**Premier passage des triplets** (31/12 21 h 30 → 1/1 4 h, charge 29 au départ, puis 2 à 14 ; occupation machine 64 à
+98 %). Trois passes se sont arrêtées sans message, sans vidage mémoire ni fin du processus web signalée (`main` N297,
+`main` N291, SIMD exact R3) : le même arrêt muet qu'avait subi N293 au premier passage de la référence, donc un défaut du
+banc, pas d'un instantané. `un.sh` note désormais le code de sortie et la fin de stderr ; ces trois triplets repassent.
+
+Déterminisme et porte, sur tout ce qui a abouti : traces **identiques octet pour octet** à celles de la référence de
+l'après-midi (`main` ×2, SIMD exact ×4, lecture unique ×5). Lecture unique jugée en entier (`bilan-lux1`) : **110 faux,
+11 sûrs faux, 865 sûrs**, match par match égal à la référence. **Porte tenue** pour la lecture unique ; pour le SIMD
+exact, tenue sur les quatre matchs passés (traces identiques), R3 en cours.
+
+Durées des deux triplets complets (s ; premières propositions = trace + `NewDecoder` + premier lot) :
+
+| Match (charge) | vidéo | | dés | repos | premières propositions | × durée | mémoire web Mo |
+|---|---|---|---|---|---|---|---|
+| N293 (29 → 12) | 4033 | `main` | 4171 | 853 | 5030 | 1,25 | 817 |
+| | | SIMD exact | 4203 | 745 | 4954 | 1,23 | 987 |
+| | | lecture unique | 4181 | 273 | 4464 | 1,11 | 1022 |
+| R1 (12 → 5) | 3025 | `main` | 3104 | 700 | 3813 | 1,26 | 814 |
+| | | SIMD exact | 3052 | 658 | 3718 | 1,23 | 1011 |
+| | | lecture unique | 3046 | 214 | 3272 | 1,08 | 979 |
+
+- **Repos** : la lecture unique les divise par trois (1552 → 487 s) ; c'est le seul gain visible ici, −12,5 % sur les
+  premières propositions.
+- **Dés** : les trois instantanés d'un triplet lisent les dés dans le même temps, à 1,03 × la durée de la vidéo, alors
+  que `main` seul avait lu R1 en 0,63 ×. Le SIMD exact consomme pourtant 21 à 27 % de temps CPU de moins dans le
+  processus web (N293 : 16 208 → 11 907 s ; R1 : 10 651 → 8 410 s). Trois passes à la fois saturent la machine et la
+  lecture des dés y est cadencée par autre chose que la convolution : le triplet compare bien les repos, pas les dés.
+- **Mémoire** : pic du processus web 0,8 Go (`main`) contre 1,0 Go (SIMD exact et lecture unique) ; le surcroît vient
+  du noyau (tampons float64 des spectres et des tuiles), la lecture unique n'ajoute rien de mesurable (ses vignettes
+  vont dans IndexedDB).
+
+**Second passage** (triplets N297, R3, N291). SIMD exact R3 identique à la référence : **porte du SIMD exact tenue sur
+les cinq matchs** (traces identiques octet pour octet, donc mêmes 110 faux, 11 sûrs faux, 865 sûrs). `main` N297 et
+N291 sont retombés, encore sans trace : « A connection to the bus can't be made », sortie 1. Cause : `xvfb-run -a` lancé
+trois fois au même instant donne le même numéro d'écran à deux passes ; la plus lente perd son serveur X quand l'autre
+finit (`ref1 N297` s'arrête à 01:35:48, l'instant même où le triplet suivant démarre). `un.sh` prend désormais un écran
+par passe (`-n 100 + PID % 800`). Ces deux triplets de `main` n'ont pas été refaits : la série seule ci-dessous tranche
+mieux, et la qualité de `main` sur ces matchs est celle de l'après-midi.
+
+Dans tous les triplets, les trois instantanés lisent les dés dans le même temps à la seconde près (R3 : 2539, 2541,
+2538 s, charge 2). Sur les cinq, SIMD exact contre lecture unique : dés 17 341 contre 17 305 s, repos 3205 contre 1002 s,
+premières propositions 20 586 contre 18 362 s (−10,8 %).
+
+### Étape 4 : série seule au calme, R1, deux tours (1/1, charge 1,2 à 2,5)
+
+Une passe à la fois, dans l'ordre `main`, SIMD exact, lecture unique, deux fois (`outils/solo.sh`). Les six traces sont
+identiques à la référence ; les deux tours se recoupent à 1 % près.
+
+| R1 (vidéo 3025 s) | rayon et fond | dés | repos | premières propositions | × durée | CPU web s | mémoire web Mo |
+|---|---|---|---|---|---|---|---|
+| `main` | 66 / 68 | 1715 / 1706 | 516 / 516 | 2239 / 2230 | 0,74 | 3722 / 3707 | 821 / 784 |
+| SIMD exact | 61 / 61 | 1680 / 1682 | 483 / 483 | 2170 / 2173 | 0,72 | 2977 / 2975 | 964 / 930 |
+| lecture unique | 61 / 60 | 1683 / 1679 | 101 / 100 | 1793 / 1787 | 0,59 | 2699 / 2667 | 974 / 1019 |
+
+- **SIMD exact** : −20 % de CPU dans le processus web, mais −2 % seulement sur les dés et −3 % sur les premières
+  propositions. La convolution n'est plus ce qui cadence la passe des dés.
+- **Lecture unique** : repos divisés par cinq (516 → 100 s), **premières propositions −20 %** (2235 → 1790 s,
+  0,74 → 0,59 × la durée de la vidéo), qualité identique.
+- **Mémoire** : +150 Mo pour le noyau SIMD (tampons float64 dans sa mémoire WebAssembly), +40 Mo de plus pour la lecture
+  unique ; pic du processus web autour de 1 Go.
+
+### Ce qui cadence désormais la passe des dés
+
+Les dés se lisent au même rythme quel que soit le coût des réseaux : à 0,56 × la vidéo au calme, à 1,03 × en triplet. Or
+`frameCapture.js` fait une recherche à la fois, 4 images par seconde de vidéo, et attend après chaque `seeked` la
+présentation de l'image (`requestVideoFrameCallback`), jusqu'à `PRESENT_TIMEOUT_MS` = 150 ms ; une page masquée n'en
+signale aucune. Soit jusqu'à 0,6 s d'attente par seconde de vidéo, hors recherche : c'est l'ordre de grandeur mesuré.
+Prochain levier, non traité ici car il touche aux images lues : plusieurs éléments vidéo en parallèle sur des tranches,
+ou une présentation qui n'attend pas le délai quand le canvas contrôle déjà l'image.
+
+### Après contre-revue : le magasin des vignettes ne peut plus faire échouer l'assistant
+
+Une écriture, une lecture ou un effacement des vignettes qui échoue (quota plein sous WebKitGTK : ~19 ko par image, ~320 Mo
+pour 70 min) est noté une fois et la passe continue sans elles ; les repos reprennent alors les images. Les vignettes sont
+effacées aussi après annulation ou échec, sans attendre l'effacement pour rendre la trace ; celles des autres brouillons
+sont oubliées à l'ouverture. Leur signature porte la version de `restThumbnail`, le nombre d'instants et le dernier.
+Le noyau retenu (SIMD ou JS) est journalisé une fois par fil. Trace de l'extrait A identique à la référence.
