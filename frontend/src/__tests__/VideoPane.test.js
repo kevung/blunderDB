@@ -532,8 +532,9 @@ describe('VideoPane', () => {
         test('runs in the background, then plays the copy from the same instant and hands it to the caller', async () => {
             const onrelocate = vi.fn();
             vi.mocked(MediaURL).mockResolvedValueOnce('http://127.0.0.1:1/media/orig').mockResolvedValueOnce('http://127.0.0.1:1/media/copy');
-            const { container, rerender } = render(VideoPane, { props: { source: '/v/round2.webm', onrelocate } });
+            const { container, rerender, component } = render(VideoPane, { props: { source: '/v/round2.webm', onrelocate } });
             await vi.waitFor(() => expect(container.querySelector('[data-testid="video-repairing"]')).not.toBeNull());
+            expect(component.muxProblem()).toBe('muxRepairing');
             expect(RepairVideoMux).toHaveBeenCalledWith('/v/round2.webm');
             expect(container.querySelector('[data-testid="video-mux-warning"]')).toBeNull();
             let video = must(container.querySelector('video'));
@@ -551,6 +552,7 @@ describe('VideoPane', () => {
             expect(video.currentTime).toBe(42);
             expect(container.querySelector('[data-testid="video-repairing"]')).toBeNull();
             expect(container.querySelector('[data-testid="video-mux-warning"]')).toBeNull();
+            expect(component.muxProblem()).toBeNull();
 
             // The caller storing the copy as its source does not reload it.
             await rerender({ source: '/v/round2.remux.webm', onrelocate });
@@ -559,13 +561,14 @@ describe('VideoPane', () => {
         });
 
         test('without ffmpeg the warning and its command stay, with the reason on one line', async () => {
-            const { container } = render(VideoPane, { props: { source: '/v/round2.webm' } });
+            const { container, component } = render(VideoPane, { props: { source: '/v/round2.webm' } });
             await vi.waitFor(() => expect(answer).toBeDefined());
             reply({ noFFmpeg: true });
             const note = await vi.waitFor(() => container.querySelector('[data-testid="video-mux-warning"]') ?? expect.fail('no warning'));
             expect(note.textContent).toContain(REMUX);
             expect(must(container.querySelector('[data-testid="video-repair-failed"]')).textContent).toContain('ffmpeg not found');
             expect(container.querySelector('[data-testid="video-repairing"]')).toBeNull();
+            expect(component.muxProblem()).toBe('mux');
         });
 
         test('a failed repair names its cause beside the command', async () => {

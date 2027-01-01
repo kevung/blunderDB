@@ -95,6 +95,11 @@
         return pane?.videoElement?.() ?? null;
     }
 
+    /** @returns {'mux' | 'muxRepairing' | null} */
+    export function muxProblem() {
+        return pane?.muxProblem?.() ?? null;
+    }
+
     export function startCalibration() {
         pane?.startCalibration?.();
     }

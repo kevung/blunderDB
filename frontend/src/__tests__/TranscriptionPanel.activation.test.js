@@ -265,6 +265,26 @@ describe('the assistant turned on in the middle of a transcription', () => {
         expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
     });
 
+    test('a video the player is repairing names that, and its reading waits for the copy', async () => {
+        await opened(typed(3));
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        fakeVideo.muxProblem = 'muxRepairing';
+        passes.runs[0].reject(new BlackFrameError(500, 'unpainted'));
+        await settle();
+        expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('muxRepairing');
+        expect(document.querySelector('[data-testid="assist-resume"]')).toBeNull();
+    });
+
+    test('a badly multiplexed video left unrepaired says so, and can be read again on request', async () => {
+        await opened(typed(3));
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        fakeVideo.muxProblem = 'mux';
+        passes.runs[0].reject(new BlackFrameError(500, 'unpainted'));
+        await settle();
+        expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('mux');
+        expect(document.querySelector('[data-testid="assist-resume"]')).not.toBeNull();
+    });
+
     test('a roll with no mark on the video: the user is told what to do', async () => {
         await opened(typed(3));
         passes.runs[0].resolve({ trace: { v: 1 }, timings: {} });

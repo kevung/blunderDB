@@ -13,6 +13,10 @@
         return fakeVideo;
     }
 
+    export function muxProblem() {
+        return fakeVideo.muxProblem;
+    }
+
     export function currentTimeMs() {
         return fakeVideo.now;
     }

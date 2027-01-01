@@ -1611,6 +1611,8 @@
                 "noRepere": "Heitolla ei merkkiä",
                 "noRepereTooltip": "Heitolla ei ole paikkaa videolla: aseta merkki näppäimillä Vaihto+V sen hetkellä",
                 "videoFailed": "Videon lukeminen keskeytyi.",
+                "videoMux": "Huonosti multipleksattu video: siirtymät epäonnistuvat. Korjaa se soittimen tarjoamalla komennolla ja liitä kopio luonnokseen.",
+                "videoMuxRepairing": "Huonosti multipleksattu video: korjataan, luku alkaa uudelleen kopiosta.",
                 "resume": "Jatka",
                 "estimating": "arvioidaan…",
                 "play": "Jatka",
