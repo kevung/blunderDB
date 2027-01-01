@@ -64,7 +64,7 @@ export function changeOf(kind, moved, before, after) {
             // The Propositions come back; what stopped with them does not start again.
             if (moved === 'assist_withdraw') return { kind: 'none' };
             // What a deletion left was not decoded again; giving it back asks for nothing more.
-            if (moved === 'swap_players' || moved === 'delete' || moved === 'delete_many') return { kind: 'stop' };
+            if (moved === 'swap_players' || moved === 'delete' || moved === 'delete_many' || moved === 'resign_after_roll') return { kind: 'stop' };
             return { kind: 'edit', at: isWhollyProposed(after[at]) || !after[at] ? at : at + 1, moved: 'undo' };
         case 'redo': {
             const again = changeOf(moved ?? '', undefined, before, after);
@@ -74,9 +74,11 @@ export function changeOf(kind, moved, before, after) {
             const typed = newFact(before, after);
             return typed < 0 ? { kind: 'none', lot: 1 } : { kind: 'edit', at: typed + 1, restart: true };
         }
+        // A roll then a resignation takes the rest of its game away: decoding on would propose it again.
         case 'assist_withdraw':
         case 'delete':
         case 'delete_many':
+        case 'resign_after_roll':
             return { kind: 'stop' };
         case 'swap_players':
             // The calibration says which checkers are player 1's: read on, the video would be read the wrong way.

@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "Der Entwurf wurde anderswo geändert: Er wurde im aktuellen Stand neu geladen, der Rückgängig-Verlauf wurde zurückgesetzt.",
+        "cubeValueRefused": "Dieser Wert des Dopplers ist hier nicht erreichbar",
         "title": "Transkriptionen",
         "new": "Neue Transkription",
         "newTooltip": "Einen Entwurf für ein zu transkribierendes Match anlegen",
@@ -1476,6 +1477,7 @@
         "insertBefore": "Davor einfügen",
         "insertAfter": "Danach einfügen",
         "doubleTakeBefore": "Doppeln, Annahme vor diesem Zug",
+        "resignAfterRoll": "Gewürfelt, dann aufgegeben",
         "delete": "Löschen",
         "deleteMany": "{n} Entscheidungen löschen",
         "flipSide": "Seite wechseln",
@@ -1551,7 +1553,8 @@
             "answer": "keine Würfel: Doppler beantworten",
             "entry": "Ziffern: übernehmen und nächster Wurf",
             "roll": "Ziffern: Wurf",
-            "edit": "Ziffern: Würfel von {n} neu eingeben"
+            "edit": "Ziffern: Würfel von {n} neu eingeben",
+            "cube": "1 2 4 8 + − : Doppler {value}"
         },
         "assist": {
             "toggle": "Assistent",
@@ -1566,6 +1569,7 @@
                 "prior": "A-priori",
                 "priorPlays": "A-priori: gewählt {chosen}, gesehen {seen}",
                 "gameEnd": "vermutetes Partieende",
+                "cubeValue": "Doppeln angenommen für den Wert des Dopplers",
                 "unseen": "Zug nicht gesehen"
             },
             "decodingFailed": "Dekodierung abgebrochen.",

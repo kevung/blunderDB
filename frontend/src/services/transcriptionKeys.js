@@ -127,6 +127,13 @@ export const COMMAND = Object.freeze({
     DELETE_MANY: 'delete_many',
     /** Le double et la prise que personne n'a notés, devant le jet `index`, d'un seul geste. */
     DOUBLE_TAKE_BEFORE: 'double_take_before',
+    /**
+     * Sur une fin de partie proposée : `1`/`2`/`4`/`8` disent la valeur du videau (`value`),
+     * `+` la double et `−` la divise (`step`).
+     */
+    CUBE_VALUE: 'cube_value',
+    /** Le jet `index` sans son coup, puis l'abandon de son joueur au niveau `level` : le reste de la partie part. */
+    RESIGN_AFTER_ROLL: 'resign_after_roll',
     FLIP_SIDE: 'flip_side',
     /** Cette Action et les suivantes, jusqu'à la fin de la partie : un jet oublié ou tapé deux fois. */
     FLIP_ONWARD: 'flip_onward',
@@ -181,7 +188,7 @@ export const FORFEIT_LEVEL = 4;
  */
 
 /**
- * @typedef {{kind: string, value?: number, index?: number}} KeyCommand
+ * @typedef {{kind: string, value?: number, index?: number, step?: number}} KeyCommand
  */
 
 /**
@@ -334,15 +341,16 @@ const clamp = (n, max) => Math.min(Math.max(n, 0), max);
 /**
  * @param {KeyState} state - l'état rendu par `initialKeyState` ou par un appel précédent
  * @param {KeyboardEvent} event
- * @param {{expects?: string, mode?: string, editing?: boolean, shown?: boolean}} context -
+ * @param {{expects?: string, mode?: string, editing?: boolean, shown?: boolean, cubeEnd?: boolean}} context -
  *   `expects` : la sorte d'Action attendue au Cursor, vide après le match (`annotated.entry.kind`,
  *   à défaut `annotated.next.expects`) ; `mode` : [MODE] au Cursor
  *   ([transcriptionMode]) ; `editing` : le Cursor tient une cellule sans dé
  *   tapé ; `shown` : l'Action sous le Cursor est seulement montrée par la vidéo,
- *   le reste du contexte étant celui du bout du document, où va ce qui est tapé.
+ *   le reste du contexte étant celui du bout du document, où va ce qui est tapé ;
+ *   `cubeEnd` : le Cursor est sur une fin de partie proposée, les chiffres y disent le videau.
  * @returns {KeyResult}
  */
-export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY, editing = false, shown = false } = {}) {
+export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY, editing = false, shown = false, cubeEnd = false } = {}) {
     // PHASE.RESIGN capte tout jusqu'à son niveau : les chiffres y sont des
     // niveaux, pas des dés.
     if (state.phase === PHASE.RESIGN) return resignLevel(state, event);
@@ -375,6 +383,12 @@ export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY,
     if (edit) {
         return { handled: true, state: initialKeyState(), commands: [{ kind: edit }] };
     }
+
+    // Sur une fin de partie proposée, les chiffres du videau ne sont pas des dés : aucun jet
+    // ne s'y tape. Lu avant la fin du match, qui suit souvent cette fin. Une fin que la vidéo
+    // ne fait que montrer n'est pas choisie : les chiffres vont au jet tapé au bout.
+    const cube = cubeEnd && !shown ? cubeCommand(event) : null;
+    if (cube) return { handled: true, state: initialKeyState(), commands: [cube] };
 
     // Match gagné, Cursor au bout : plus rien n'est attendu, seule la relecture reste.
     if (!expects) return ignored(state);
@@ -440,6 +454,22 @@ export function pressKey(state, event, { expects = 'checker', mode = MODE.ENTRY,
     }
 
     return ignored(state);
+}
+
+/**
+ * La valeur du videau d'une touche, ou null : `1`/`2`/`4`/`8` par `event.code` (pavé compris),
+ * `+`/`-` par le caractère produit, qui ne dépend pas de la disposition (le `-` d'AZERTY est
+ * sur la touche `Digit6`, d'où le caractère lu avant le code).
+ *
+ * @param {KeyboardEvent} event
+ * @returns {KeyCommand | null}
+ */
+function cubeCommand(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return null;
+    if (event.key === '+' || event.code === 'NumpadAdd') return { kind: COMMAND.CUBE_VALUE, step: 1 };
+    if (event.key === '-' || event.code === 'NumpadSubtract') return { kind: COMMAND.CUBE_VALUE, step: -1 };
+    const m = /^(?:Digit|Numpad)([1248])$/.exec(event.code ?? '');
+    return m ? { kind: COMMAND.CUBE_VALUE, value: Number(m[1]) } : null;
 }
 
 /**

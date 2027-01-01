@@ -3,7 +3,7 @@
     // sur celle du théâtre : la frappe change de sens selon la place du Cursor.
     import { t } from '../i18n';
 
-    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string, proposal?: string, shown?: boolean} | null, dark?: boolean, onEnd?: (() => void) | null }} */
+    /** @type {{ state: {mode: string, n: number, move: string, rolled: boolean, phase?: string, proposal?: string, shown?: boolean, cube?: number} | null, dark?: boolean, onEnd?: (() => void) | null }} */
     let { state: badge = null, dark = false, onEnd = null } = $props();
 
     let label = $derived(!badge ? '' : badge.mode === 'edit' ? $t('transcription.mode.edit', { n: badge.n }) : $t('transcription.mode.entry'));
@@ -15,15 +15,17 @@
     let digits = $derived(
         !badge
             ? ''
-            : badge.phase === 'answer'
-              ? $t('transcription.modeDigits.answer')
-              : badge.phase === 'die1'
-                ? $t('transcription.modeDigits.die1')
-                : badge.mode === 'edit' && !badge.shown
-                  ? $t('transcription.modeDigits.edit', { n: badge.n })
-                  : badge.rolled
-                    ? $t('transcription.modeDigits.entry')
-                    : $t('transcription.modeDigits.roll')
+            : badge.cube
+              ? $t('transcription.modeDigits.cube', { value: badge.cube })
+              : badge.phase === 'answer'
+                ? $t('transcription.modeDigits.answer')
+                : badge.phase === 'die1'
+                  ? $t('transcription.modeDigits.die1')
+                  : badge.mode === 'edit' && !badge.shown
+                    ? $t('transcription.modeDigits.edit', { n: badge.n })
+                    : badge.rolled
+                      ? $t('transcription.modeDigits.entry')
+                      : $t('transcription.modeDigits.roll')
     );
 </script>
 

@@ -175,7 +175,7 @@ func assistPropose(doc, out Document, g Gesture) (Document, error) {
 	out.Cursor = remap(clampSlot(out.Cursor, len(tail)+g.At))
 	if e := out.Entry; e != nil {
 		replacing := e.Mode == EntryReplace && e.At >= g.At && e.At < to
-		if replacing && tail[e.At-g.At].WhollyProposed() {
+		if replacing && tail[e.At-g.At].replaceable() {
 			// An unready correction of a replaced Proposition has nothing left
 			// to correct.
 			out.Entry = nil
@@ -212,7 +212,7 @@ func mergeProposed(actions []Action, at, to int, proposed []Action) (merged []Ac
 	after := at // the slot right after the last fact of the user placed so far
 	i, j := 0, 0
 	for i < len(tail) || j < len(proposed) {
-		for i < len(tail) && at+i < to && tail[i].WhollyProposed() {
+		for i < len(tail) && at+i < to && tail[i].replaceable() {
 			slotOf[i] = after
 			i++
 		}
@@ -355,17 +355,25 @@ func settleAssist(doc *Document, at int) {
 
 // assistWithdraw is GestureAssistWithdraw: the Propositions in [g.At, g.To) are
 // removed; nothing of the user's moves. Where he typed the roll, only the play goes.
+// The doubles written for a stated cube value go only when nothing else is withdrawn
+// with them, each with its take: withdrawing every Proposition must not silently
+// bring a value the user typed back to 1.
 func assistWithdraw(doc, out Document, g Gesture) (Document, error) {
 	n := len(out.Actions)
 	if g.At < 0 || g.To > n || g.At >= g.To {
 		return doc, badGesture("no actions in [%d, %d) of a document of %d", g.At, g.To, n)
 	}
+	pairs := statedCubeWithdrawn(out.Actions, g.At, g.To)
 	slotOf := make([]int, n+1)
 	kept := make([]Action, 0, n)
 	removed, unplayed := false, n
 	for i, a := range out.Actions {
 		slotOf[i] = len(kept)
-		if i >= g.At && i < g.To && a.Assist != nil {
+		if pairs[i] {
+			removed = true
+			continue
+		}
+		if i >= g.At && i < g.To && a.Assist != nil && !a.forStatedCube() {
 			removed = true
 			if a.WhollyProposed() {
 				continue
@@ -424,7 +432,11 @@ func assistAccept(doc, out Document, g Gesture) (Document, error) {
 		return doc, ErrReviewPending
 	}
 	for i := range out.Actions[:g.To] {
-		out.Actions[i].accept(AcceptedBulk)
+		// A double written for a stated cube value stays one, so that typing a lower
+		// value can still take it back: accepting in bulk is no look at it.
+		if !out.Actions[i].forStatedCube() {
+			out.Actions[i].accept(AcceptedBulk)
+		}
 	}
 	out.HoldCursor = true
 	return out, nil

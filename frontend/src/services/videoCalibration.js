@@ -177,10 +177,63 @@ export function pointerToPicture(dx, dy, rotation, pic, boxW, boxH, margin = 0) 
     const a = (-rotation * Math.PI) / 180;
     const lx = dx * Math.cos(a) - dy * Math.sin(a) + boxW / 2;
     const ly = dx * Math.sin(a) + dy * Math.cos(a) + boxH / 2;
-    const fx = (lx - pic.x) / pic.w;
-    const fy = (ly - pic.y) / pic.h;
+    // Rounded before the bounds are checked: a pointer on the picture's very edge, brought back
+    // through a zoom, lands a rounding error outside it.
+    const fx = Math.round(((lx - pic.x) / pic.w) * 1e6) / 1e6 || 0;
+    const fy = Math.round(((ly - pic.y) / pic.h) * 1e6) / 1e6 || 0;
     if (!(Math.min(fx, fy) >= -margin && Math.max(fx, fy) <= 1 + margin)) return null;
-    return [Math.round(fx * 1e6) / 1e6, Math.round(fy * 1e6) / 1e6];
+    return [fx, fy];
+}
+
+/**
+ * The point of the picture under a pointer event: the one chain from the event to the picture,
+ * for the loupe and the click alike, so that what the loupe shows is what a click places.
+ * The event and the bounding rect are in window pixels; the element's layout size is not when an
+ * ancestor zooms (the interface's CSS zoom) or scales it (a transform). Their ratio, measured on
+ * the element itself, is that factor whatever applies it, and the device pixel ratio is in
+ * neither. The rect bounds the element as turned.
+ * @param {number} clientX
+ * @param {number} clientY
+ * @param {{ left: number, top: number, width: number, height: number }} rect the element's getBoundingClientRect()
+ * @param {number} boxW the element's layout width, unturned (offsetWidth)
+ * @param {number} boxH
+ * @param {number} rotation 0, 90, 180 or 270
+ * @param {number} mediaW the video's width (videoWidth); 0 when unknown
+ * @param {number} mediaH
+ * @param {number} [scale] the picture's scale about the element's centre
+ * @param {number} [margin] share of the picture accepted around it
+ * @returns {{ x: number, y: number, fx: number, fy: number, k: number } | null} `x`,`y` from the
+ *   rect's corner in layout pixels, `fx`,`fy` fractions of the unturned picture, `k` window
+ *   pixels per layout pixel; null off the picture
+ */
+export function pointerOnPicture(clientX, clientY, rect, boxW, boxH, rotation, mediaW, mediaH, scale = 1, margin = 0) {
+    const sideways = rotation === 90 || rotation === 270;
+    const k = rect.width / (sideways ? boxH : boxW) || 1;
+    const dx = (clientX - (rect.left + rect.width / 2)) / k;
+    const dy = (clientY - (rect.top + rect.height / 2)) / k;
+    const p = pointerToPicture(dx, dy, rotation, pictureRect(boxW, boxH, mediaW, mediaH, scale), boxW, boxH, margin);
+    return p ? { x: (clientX - rect.left) / k, y: (clientY - rect.top) / k, fx: p[0], fy: p[1], k } : null;
+}
+
+/**
+ * What the loupe magnifies: a square of `field` layout pixels of the picture as shown, centred on
+ * the point, in the video's pixels. Measured on screen rather than in the video, the loupe
+ * magnifies by the same factor whatever the video's definition, the pane's size or the zoom: one
+ * step of the mouse moves it by the same amount, and the square drawn round the pointer on the
+ * picture is exactly what it shows.
+ * @param {number} fx
+ * @param {number} fy
+ * @param {{ w: number, h: number }} pic the picture in layout pixels (pictureRect)
+ * @param {number} mediaW
+ * @param {number} mediaH
+ * @param {number} field
+ * @returns {{ sx: number, sy: number, sw: number, sh: number } | null} null while the video's size is unknown
+ */
+export function loupeSource(fx, fy, pic, mediaW, mediaH, field) {
+    if (!(mediaW > 0 && mediaH > 0 && pic.w > 0 && pic.h > 0)) return null;
+    const sw = (field * mediaW) / pic.w;
+    const sh = (field * mediaH) / pic.h;
+    return { sx: fx * mediaW - sw / 2, sy: fy * mediaH - sh / 2, sw, sh };
 }
 
 /**

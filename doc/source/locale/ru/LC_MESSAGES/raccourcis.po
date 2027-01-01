@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 14:08+0100\n"
+"POT-Creation-Date: 2027-01-01 16:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -1996,6 +1996,27 @@ msgstr ""
 "текущую партию и матч, и ничего не может последовать."
 
 #: ../../source/raccourcis.rst:1
+msgid "1, 2, 4, 8 puis + / − (curseur sur une passe ou un abandon supposés)"
+msgstr "1, 2, 4, 8, затем + / − (курсор на предполагаемом отказе или сдаче)"
+
+#: ../../source/raccourcis.rst:1
+msgid ""
+"Dire la valeur du videau à la fin de la partie : sur une passe, celle "
+"d'avant l'offre ; + la double, − la divise. La fin est acceptée ; les "
+"doubles et prises qui atteignent la valeur s'écrivent en propositions "
+"incertaines devant les derniers jets de la partie, le dernier double par "
+"le camp qui passe, par le gagnant avant un abandon. Retaper la valeur les"
+" remplace, CTRL-Z l'annule. Ailleurs, les chiffres restent des dés."
+msgstr ""
+"Задать значение куба в конце партии: при пасе — значение до предложения; "
+"+ удваивает его, − делит пополам. Конец партии принимается; удвоения и "
+"принятия, достигающие этого значения, записываются как неуверенные "
+"предложения перед последними бросками партии; последнее удвоение делает "
+"пасующая сторона, а перед сдачей — победитель. Повторный ввод значения "
+"заменяет их, CTRL-Z отменяет это. В остальных местах цифры остаются "
+"костями."
+
+#: ../../source/raccourcis.rst:1
 msgid "Clic (sur le videau)"
 msgstr "Щелчок (по кубу)"
 
@@ -2129,14 +2150,16 @@ msgstr "Щелчок правой кнопкой (по ячейке)"
 #: ../../source/raccourcis.rst:1
 msgid ""
 "Ouvrir les corrections de cette action : insérer avant, insérer après, "
-"noter le double et la prise avant ce coup, supprimer, changer de camp, "
-"changer de camp d'ici à la fin de la partie. Le curseur est amené sur la "
-"cellule au passage."
+"noter le double et la prise avant ce coup, noter ce jet suivi de "
+"l'abandon de son joueur (simple, gammon, backgammon ; le reste de la "
+"partie est retiré), supprimer, changer de camp, changer de camp d'ici à "
+"la fin de la partie. Le curseur est amené sur la cellule au passage."
 msgstr ""
 "Открыть исправления этого действия: вставить перед, вставить после, "
-"записать удвоение и принятие перед этим ходом, удалить, сменить сторону, "
-"сменить сторону отсюда до конца партии. Курсор при этом переводится на "
-"ячейку."
+"записать удвоение и принятие перед этим ходом, записать этот бросок с "
+"последующей сдачей его игрока (простая, гаммон, бэкгаммон; остаток партии"
+" удаляется), удалить, сменить сторону, сменить сторону отсюда до конца "
+"партии. Курсор при этом переводится на ячейку."
 
 #: ../../source/raccourcis.rst:1
 msgid "CTRL-ENTREE"
@@ -2352,7 +2375,7 @@ msgstr ""
 "него. ESC тоже выходит; в режиме кинотеатра BACKSPACE стирает введённые "
 "кости (:ref:`подробнее <transcription_theatre>`)."
 
-#: ../../source/raccourcis.rst:465
+#: ../../source/raccourcis.rst:466
 msgid ""
 "Un jet qui n'autorise aucun coup enregistre la danse de lui-même, sans "
 "touche supplémentaire."
@@ -2360,7 +2383,7 @@ msgstr ""
 "Бросок, не допускающий ни одного хода, записывает пропуск сам, без "
 "дополнительной клавиши."
 
-#: ../../source/raccourcis.rst:468
+#: ../../source/raccourcis.rst:469
 msgid ""
 "Avec une vidéo attachée, seule une validation explicite — *ENTREE*, le "
 "double-clic sur un candidat, le coup achevé au plateau — pose l'instant "
@@ -2378,7 +2401,7 @@ msgstr ""
 "включая *ALTGR* на клавиатуре, которая размещает их так. Без видео эти "
 "клавиши сохраняют обычное значение."
 
-#: ../../source/raccourcis.rst:476
+#: ../../source/raccourcis.rst:477
 msgid ""
 "Un indicateur permanent, au-dessus du triangle et sur la barre du mode "
 "théâtre, dit l'effet d'ENTREE et des chiffres à l'instant. Aucune touche "
@@ -2388,7 +2411,7 @@ msgstr ""
 "показывает действие ENTER и цифр в данный момент. Ни одна клавиша не "
 "заблокирована:"
 
-#: ../../source/raccourcis.rst:479
+#: ../../source/raccourcis.rst:480
 msgid ""
 "**Saisie** — le curseur est au bout du document, ou sur une insertion. La"
 " première ligne de l'analyse est présélectionnée et dessinée ; le chiffre"
@@ -2402,7 +2425,7 @@ msgstr ""
 "ничего больше, его подтверждение берёт на себя первая клавиша следующего "
 "хода."
 
-#: ../../source/raccourcis.rst:484
+#: ../../source/raccourcis.rst:485
 msgid ""
 "**Coup N** — le curseur est sur une action déjà écrite. *j*/*k*, les "
 "flèches, le plateau et les clics sur l'analyse la corrigent ; le chiffre "
@@ -2414,7 +2437,7 @@ msgstr ""
 "бросок на месте, а ENTER подтверждает исправление, и курсор переходит к "
 "следующему решению. End возвращает во «Ввод»."
 
-#: ../../source/raccourcis.rst:489
+#: ../../source/raccourcis.rst:490
 msgid ""
 "Un coup que la vidéo ne fait que montrer a un contour sans fond plein. Le"
 " jet tapé ne le remplace pas : il s'ajoute au bout du document. *Suppr*, "
@@ -2426,7 +2449,7 @@ msgstr ""
 "*Del*, *x*, *s*, *Enter*, *j* и *k*, а также щелчок по анализу сначала "
 "выбирают его и лишь затем действуют."
 
-#: ../../source/raccourcis.rst:493
+#: ../../source/raccourcis.rst:494
 msgid ""
 "Ce qui est en train d'être tapé se dessine dans le transcript, en "
 "pointillés, à la place où il sera écrit : une correction recouvre la "
@@ -2439,7 +2462,7 @@ msgstr ""
 "открывает ячейку между двумя соседними, а сторона читается по столбцу. До"
 " подтверждения ничего не записывается."
 
-#: ../../source/raccourcis.rst:498
+#: ../../source/raccourcis.rst:499
 msgid ""
 "Une insertion au milieu du document continue d'insérer : l'action "
 "suivante s'insère à son tour au lieu d'écraser celle d'après. "
@@ -2452,7 +2475,7 @@ msgstr ""
 "ячейка, если там не хватает хода, иначе просто черта между двумя "
 "решениями. Конец партии или перемещение курсора это прекращает."
 
-#: ../../source/raccourcis.rst:503
+#: ../../source/raccourcis.rst:504
 msgid ""
 "Un geste qui n'a rien à faire le dit, une fois, dans la barre d'état : « "
 "rien à annuler » sur une pile vide, « aucune action sous le curseur » en "
@@ -2464,7 +2487,7 @@ msgstr ""
 "действия» в конце документа. Фраза стирается сама и возвращает место "
 "ожидаемому действию."
 
-#: ../../source/raccourcis.rst:508
+#: ../../source/raccourcis.rst:509
 msgid ""
 "Reculer le curseur sur une action, la rouvrir puis ressaisir la corrige "
 "**en place** : la validation remplace l'action et le curseur passe à la "
@@ -2484,7 +2507,7 @@ msgstr ""
 "проверку» до подтверждения. Перемещение курсора вперёд или назад после "
 "изменения записывает исправление попутно."
 
-#: ../../source/raccourcis.rst:516
+#: ../../source/raccourcis.rst:517
 msgid ""
 "Rien n'est refusé ni supprimé : insérer une action du même camp que sa "
 "voisine crée un double trait, supprimer une action peut en créer un "
@@ -2510,7 +2533,7 @@ msgstr ""
 "бросок, набранный там, вставляется за ту сторону, которой он недоставал. "
 "Стек отмены живёт в памяти: он теряется при закрытии черновика."
 
-#: ../../source/raccourcis.rst:527
+#: ../../source/raccourcis.rst:528
 msgid ""
 "Le panneau lui-même — la liste des brouillons, la création, la saisie, le"
 " transcript et la barre du brouillon — est décrit dans "
@@ -2519,7 +2542,7 @@ msgstr ""
 "Сама панель — список черновиков, создание, ввод, запись и панель "
 "черновика — описана в :ref:`panneau_transcription`."
 
-#: ../../source/raccourcis.rst:534
+#: ../../source/raccourcis.rst:535
 msgid "Planche-contact"
 msgstr "Контактный лист"
 
@@ -2567,7 +2590,7 @@ msgstr "Открыть позицию на доске и закрыть лист
 msgid "Refermer la planche."
 msgstr "Закрыть лист."
 
-#: ../../source/raccourcis.rst:551
+#: ../../source/raccourcis.rst:552
 msgid "Planche de vérification (import de document)"
 msgstr "Лист проверки (импорт документа)"
 
@@ -2784,7 +2807,7 @@ msgstr ""
 msgid "Ouvrir l'aide sur ces raccourcis, par-dessus l'assistant."
 msgstr "Открыть справку по этим клавишам поверх мастера."
 
-#: ../../source/raccourcis.rst:587
+#: ../../source/raccourcis.rst:588
 msgid "Panneau d'aide"
 msgstr "Панель справки"
 

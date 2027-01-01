@@ -74,6 +74,23 @@ const (
 	// turned: neither Action gets a Repère, whatever instant the gesture carries, and
 	// both keep that of the roll to stay before it ([Action.RollTickMS]).
 	GestureDoubleTakeBefore GestureKind = "double_take_before"
+	// GestureCubeValue states the cube, Gesture.Cube, at the end of the game whose
+	// pass or resignation — or the double that pass answers — Gesture.At names: on a
+	// pass the cube before the offer, the points it wins; on a resignation the cube it
+	// is multiplied by. A double accepted is what a video shows least, and without it
+	// every position after it and the score are wrong. The end becomes the user's;
+	// the doubles and takes that reach the value are written as Propositions
+	// ([AssistReasonCubeValue]), in one step to undo, as late in the game as the
+	// turns allow ([statedCube]). Typing again replaces them; the user's own doubles
+	// stay, and a value below them is refused, as one the rules cannot reach.
+	GestureCubeValue GestureKind = "cube_value"
+	// GestureResignAfterRoll says the side that rolled the dice at Gesture.At resigned
+	// there without playing them, at Gesture.Level: the roll stays without its play,
+	// the resignation follows it, and every later Action of that game goes, the game
+	// being over; later games are untouched. One step to undo. Both Actions are the
+	// user's, so that decoding the video again stops at that roll. Nobody timed the
+	// resignation: it is placed as any resignation written without an instant.
+	GestureResignAfterRoll GestureKind = "resign_after_roll"
 	// GestureFlipSide gives the Action under the Cursor to the other camp.
 	GestureFlipSide GestureKind = "flip_side"
 	// GestureFlipOnward gives the Action under the Cursor and every one after it, to
@@ -167,6 +184,8 @@ type Gesture struct {
 	// the game's first Action for GestureSetScore, the roll for
 	// GestureDoubleTakeBefore.
 	At int
+	// Cube is the value GestureCubeValue states: 1, 2, 4, 8…
+	Cube int
 	// Score is the score GestureSetScore declares, points of player 1 then of
 	// player 2; nil clears the declaration.
 	Score *[2]int
@@ -229,6 +248,12 @@ var (
 	// ErrNoDoubleHere reports a double asked for before an Action whose side could
 	// not double there, or that is no roll.
 	ErrNoDoubleHere = errors.New("transcript: no double is possible before this action")
+	// ErrNoGameEnd reports a cube value stated on an Action that does not end its
+	// game by a pass or a resignation.
+	ErrNoGameEnd = errors.New("transcript: the action does not end its game by a pass or a resignation")
+	// ErrCubeValue reports a cube value the game cannot reach: below the doubles the
+	// user wrote, or past what its turns and rules allow.
+	ErrCubeValue = errors.New("transcript: the game cannot reach this cube value")
 	// ErrNotPure reports undo, redo or a seek handed to [Apply]. They are gestures
 	// of the SESSION, not of the document: only an [Editor] holds the stack they
 	// walk or keep clear of.
@@ -333,6 +358,41 @@ func pastMatchEnd(doc Document) bool {
 		at = doc.Entry.At
 	}
 	return at >= len(doc.Actions) && Replay(doc, 0).Finished
+}
+
+// swapPlayers exchanges the two players and mirrors everything written for either side.
+func swapPlayers(doc, out Document) Document {
+	out.Header.Player1, out.Header.Player2 = out.Header.Player2, out.Header.Player1
+	ann := Replay(doc, 0)
+	for i := range out.Actions {
+		a := &out.Actions[i]
+		a.Side = opponent(a.Side)
+		// The dice are player 1's then player 2's on a game's first play only;
+		// any other roll keeps its cell as written.
+		if ann.Actions[i].OpensGame {
+			a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
+		}
+		if a.Score != nil {
+			a.Score[0], a.Score[1] = a.Score[1], a.Score[0]
+		}
+		for j := range a.Steps {
+			a.Steps[j].From = mirrorIndex(a.Steps[j].From)
+			a.Steps[j].To = mirrorIndex(a.Steps[j].To)
+		}
+		if a.BoardAfter != nil {
+			b := mirrorBoard(*a.BoardAfter)
+			a.BoardAfter = &b
+		}
+		if a.BoardBefore != nil {
+			b := mirrorBoard(*a.BoardBefore)
+			a.BoardBefore = &b
+		}
+	}
+	if out.NextScore != nil {
+		out.NextScore[0], out.NextScore[1] = out.NextScore[1], out.NextScore[0]
+	}
+	out.Entry = nil
+	return out
 }
 
 func apply(doc Document, g Gesture) (Document, error) {
@@ -460,6 +520,12 @@ func apply(doc Document, g Gesture) (Document, error) {
 	case GestureDoubleTakeBefore:
 		return doubleTakeBefore(doc, out, g)
 
+	case GestureCubeValue:
+		return statedCube(doc, out, g)
+
+	case GestureResignAfterRoll:
+		return resignAfterRoll(doc, out, g)
+
 	case GestureFlipSide:
 		return flipSide(doc, out)
 
@@ -484,37 +550,7 @@ func apply(doc Document, g Gesture) (Document, error) {
 		return out, nil
 
 	case GestureSwapPlayers:
-		out.Header.Player1, out.Header.Player2 = out.Header.Player2, out.Header.Player1
-		ann := Replay(doc, 0)
-		for i := range out.Actions {
-			a := &out.Actions[i]
-			a.Side = opponent(a.Side)
-			// The dice are player 1's then player 2's on a game's first play only;
-			// any other roll keeps its cell as written.
-			if ann.Actions[i].OpensGame {
-				a.Dice[0], a.Dice[1] = a.Dice[1], a.Dice[0]
-			}
-			if a.Score != nil {
-				a.Score[0], a.Score[1] = a.Score[1], a.Score[0]
-			}
-			for j := range a.Steps {
-				a.Steps[j].From = mirrorIndex(a.Steps[j].From)
-				a.Steps[j].To = mirrorIndex(a.Steps[j].To)
-			}
-			if a.BoardAfter != nil {
-				b := mirrorBoard(*a.BoardAfter)
-				a.BoardAfter = &b
-			}
-			if a.BoardBefore != nil {
-				b := mirrorBoard(*a.BoardBefore)
-				a.BoardBefore = &b
-			}
-		}
-		if out.NextScore != nil {
-			out.NextScore[0], out.NextScore[1] = out.NextScore[1], out.NextScore[0]
-		}
-		out.Entry = nil
-		return out, nil
+		return swapPlayers(doc, out), nil
 
 	case GestureSetHeader:
 		out.Header = mergeHeader(out.Header, g.Header)
@@ -957,6 +993,47 @@ func doubleTakeBefore(doc, out Document, g Gesture) (Document, error) {
 	out.Touched, out.HasTouched = at, true
 	out.Cursor, out.Entry, out.pendingBoard = at+2, nil, nil
 	loadEntry(&out)
+	out.HoldCursor = true
+	return out, nil
+}
+
+// resignAfterRoll is GestureResignAfterRoll. The Cursor stays on the resignation.
+func resignAfterRoll(doc, out Document, g Gesture) (Document, error) {
+	at := g.At
+	if at < 0 || at >= len(out.Actions) {
+		return doc, badGesture("no action %d in a document of %d actions", at, len(out.Actions))
+	}
+	out = commitCorrection(out)
+	roll := out.Actions[at]
+	if !rolls(roll.Kind) {
+		return doc, badGesture("a %s has no roll to resign after", roll.Kind)
+	}
+	ann := Replay(out, 0)
+	end := at + 1
+	for end < len(out.Actions) && ann.Actions[end].GameIndex == ann.Actions[at].GameIndex {
+		end++
+	}
+	// The roll and the cube decision before it happened; the play, and how long it
+	// took, did not. A roll placed only by its play's instant keeps it as its own:
+	// decoding the video again finds the roll by it.
+	kept := Action{Side: roll.Side, Kind: KindUnrecorded, Dice: roll.Dice, Score: roll.Score,
+		CubeDecisionMS: roll.CubeDecisionMS}
+	if ms, ok := repereOf(roll); ok {
+		kept.RollTickMS = tickOf(ms)
+	}
+	if g := ann.Games[ann.Actions[at].GameIndex]; end < len(out.Actions) && g.Winner < 0 {
+		// An unfinished game is kept apart from the next by the score declared there, the
+		// one it started at; ended now, its points would contradict it.
+		if next := &out.Actions[end]; next.Score != nil && *next.Score == g.InitialScore {
+			next.Score = nil
+		}
+	}
+	actions := slices.Concat(out.Actions[:at], []Action{kept}, out.Actions[end:])
+	resign := Action{Side: roll.Side, Kind: KindResign, Level: max(g.Level, 1),
+		RollTickMS: inheritedRepere(actions, at+1)}
+	out.Actions = slices.Insert(actions, at+1, resign)
+	out.Touched, out.HasTouched = at, true
+	out.Cursor, out.Entry, out.pendingBoard = at+1, nil, nil
 	out.HoldCursor = true
 	return out, nil
 }

@@ -890,6 +890,14 @@ partie change donc aussi, et avec lui le score des parties suivantes, dont les
 actions ne bougent pas. Un coup devenu illégal est gardé et marqué. Les instants
 de la vidéo restent.
 
+Un joueur qui lance puis abandonne sans jouer se note après coup : clic droit sur
+son jet, « **Dés puis abandon** », puis simple, gammon ou backgammon. Le jet reste,
+sans coup ; l'abandon de ce joueur le suit ; tout le reste de la partie, coups et
+videau, est retiré. Les parties suivantes ne bougent pas, leur score suit le
+nouveau gagnant, et un seul *CTRL-Z* rend tout. L'entrée est grisée sur une
+action qui n'est pas un jet. L'assistant de transcription s'arrête à ce geste ;
+relancé, il ne propose rien entre ce jet et la fin de sa partie.
+
 La barre du brouillon porte ses deux seules sorties, au bout à droite, après le
 menu « ⋯ ». « **Terminer** »
 (CTRL-ENTREE) écrit le match dans la bibliothèque et libère le brouillon ;
@@ -1111,7 +1119,7 @@ L'algorithme, ses hypothèses et ses seuils sont décrits dans l':ref:`annexe_tr
 **Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la vidéo, met la lecture en
 pause et demande neuf clics dans l'image. Les contrôles du lecteur s'effacent pendant ce temps ; avant
 le premier clic, le curseur de la barre choisit l'image. Un schéma du plateau, à côté de la loupe,
-montre le coin attendu.
+montre le coin attendu ; un carré autour du pointeur cerne ce que la loupe agrandit.
 
 .. figure:: img/calibration_schema.png
    :width: 70%
@@ -1174,8 +1182,12 @@ nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à l'autre. Une propositio
 *ENTREE* ou *Accepter*, une à une, et se retire par *Retirer celle-ci* ; la corriger la remplace par
 la saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter jusqu'ici* accepte d'un coup
 les propositions sûres jusqu'à la cellule courante, et s'arrête à la première qui ne l'est pas. Relire dans l'ordre est le parcours
-prévu : une erreur laissée en place fausse ce qui la suit. Un double du videau peut manquer : le
-score de chaque partie se vérifie aussi. *Retirer les propositions* les retire
+prévu : une erreur laissée en place fausse ce qui la suit. Un double pris n'est jamais vu : le
+score de chaque partie se vérifie aussi. Sur une fin de partie supposée, *1*, *2*, *4* ou *8* disent
+la valeur du videau (sur une passe, celle d'avant l'offre), *+* la double et *−* la divise : la fin
+est acceptée, et les doubles pris qui l'atteignent s'écrivent en propositions incertaines devant
+les derniers jets de la partie, le dernier double par le camp qui passe, par le gagnant avant un
+abandon. *Retirer les propositions* les retire
 toutes, et *CTRL-Z* défait les lots un à un. *Terminer* annonce combien n'ont pas été relues,
 sans l'interdire : elles passent dans le match telles quelles.
 

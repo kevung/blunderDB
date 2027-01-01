@@ -51,6 +51,7 @@ describe('reasonText', () => {
         expect(reasonText({ state: 'uncertain' }, '', t)).toBe('transcription.assist.reason.unseen');
         expect(reasonText({ state: 'check' }, '', t)).toBe('');
         expect(reasonText({ state: 'uncertain', reason: 'gameEnd' }, '', t)).toBe('transcription.assist.reason.gameEnd');
+        expect(reasonText({ state: 'uncertain', reason: 'cubeValue' }, '', t)).toBe('transcription.assist.reason.cubeValue');
     });
 });
 
