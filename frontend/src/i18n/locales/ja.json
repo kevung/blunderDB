@@ -1476,6 +1476,7 @@
         "insertBefore": "前に挿入",
         "insertAfter": "後に挿入",
         "doubleTakeBefore": "この手の前にダブル、テイク",
+        "resignAfterRoll": "ダイスの後に投了",
         "delete": "削除",
         "deleteMany": "{n}件の決定を削除",
         "flipSide": "手番を入れ替え",

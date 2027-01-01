@@ -1476,6 +1476,7 @@
         "insertBefore": "Inserisci prima",
         "insertAfter": "Inserisci dopo",
         "doubleTakeBefore": "Raddoppio, accettazione prima di questa mossa",
+        "resignAfterRoll": "Lancio e abbandono",
         "delete": "Elimina",
         "deleteMany": "Elimina {n} decisioni",
         "flipSide": "Cambia campo",

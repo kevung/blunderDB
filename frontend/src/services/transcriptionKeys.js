@@ -127,6 +127,8 @@ export const COMMAND = Object.freeze({
     DELETE_MANY: 'delete_many',
     /** Le double et la prise que personne n'a notés, devant le jet `index`, d'un seul geste. */
     DOUBLE_TAKE_BEFORE: 'double_take_before',
+    /** Le jet `index` sans son coup, puis l'abandon de son joueur au niveau `level` : le reste de la partie part. */
+    RESIGN_AFTER_ROLL: 'resign_after_roll',
     FLIP_SIDE: 'flip_side',
     /** Cette Action et les suivantes, jusqu'à la fin de la partie : un jet oublié ou tapé deux fois. */
     FLIP_ONWARD: 'flip_onward',

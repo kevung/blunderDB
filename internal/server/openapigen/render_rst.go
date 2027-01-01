@@ -142,7 +142,10 @@ d'une seule annulation, les actions dont ` + "``Slots``" + ` donne les rangs.
 ` + "``double_take_before``" + ` écrit de même, devant le jet de rang ` + "``At``" + `, le double de son
 joueur et la prise de l'autre, sans repère : leur ` + "``roll_tick_ms``" + ` dans le document est
 l'instant de ce jet, qui les y tient, jamais le leur ; il est refusé là où l'action annotée ne
-porte pas ` + "``may_double``" + `. Une insertion
+porte pas ` + "``may_double``" + `. ` + "``resign_after_roll``" + ` dit que le joueur du jet de rang
+` + "``At``" + ` a abandonné sans le jouer, au niveau ` + "``Level``" + ` (1 simple, 2 gammon,
+3 backgammon) : le jet reste sans coup, l'abandon le suit, et le reste de sa partie est
+retiré, d'une seule annulation ; les parties suivantes restent. Une insertion
 validée au milieu du document rouvre une saisie (` + "``annotated.entry``" + `, ` + "``replacing``" + `
 à ` + "``false``" + `) devant l'action suivante, jusqu'à la fin de la partie ou un pas du
 curseur ; son champ ` + "``turn_missing``" + ` dit qu'il manque un tour à cet endroit.

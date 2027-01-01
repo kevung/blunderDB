@@ -54,6 +54,10 @@ describe('changeOf', () => {
         expect(changeIn(story, step)).toEqual({ kind: 'stop' });
     });
 
+    test('a roll then a resignation takes the rest of the game away: it stops, undone and redone', () => {
+        for (const step of [1, 2, 3]) expect(changeIn('resignedOnRoll', step), `step ${step}`).toEqual({ kind: 'stop' });
+    });
+
     test('confirming, one at a time or in bulk, undone and redone: nothing', () => {
         for (const [story, step] of /** @type {[string, number][]} */ ([
             ['confirm', 2],

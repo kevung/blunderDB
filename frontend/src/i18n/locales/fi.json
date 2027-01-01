@@ -1476,6 +1476,7 @@
         "insertBefore": "Lisää ennen",
         "insertAfter": "Lisää jälkeen",
         "doubleTakeBefore": "Tuplaus, vastaanotto ennen tätä siirtoa",
+        "resignAfterRoll": "Heitto ja luovutus",
         "delete": "Poista",
         "deleteMany": "Poista {n} päätöstä",
         "flipSide": "Vaihda puolta",

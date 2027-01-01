@@ -1476,6 +1476,7 @@
         "insertBefore": "Insert before",
         "insertAfter": "Insert after",
         "doubleTakeBefore": "Double, take before this move",
+        "resignAfterRoll": "Roll, then resign",
         "delete": "Delete",
         "deleteMany": "Delete {n} decisions",
         "flipSide": "Change side",
