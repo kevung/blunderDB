@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 22:14+0100\n"
+"POT-Creation-Date: 2027-01-01 22:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1231,7 +1231,7 @@ msgstr ""
 "e l'analisi restano possibili, ma qualsiasi modifica è disattivata e la "
 "barra del titolo mostra « [sola lettura] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1290
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1292
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Fare riferimento a :ref:`raccourcis` per le scorciatoie disponibili."
 
@@ -2864,22 +2864,24 @@ msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
 ": le coup n'a pas été vu, ou la fin de partie est supposée) ; son info-"
-"bulle en donne la raison. Sa marque est graduée par la chance que le coup"
-" proposé ne soit pas celui joué, en supposant juste tout ce qui précède, "
-"que l'info-bulle donne en pour cent : pâle sous 20 %, pleine de 20 à 50 "
-"%, rouge sur une cellule teintée au-delà. Sur les matchs vérifiés qui ont"
-" servi à la régler, une douteuse pâle est fausse une fois sur cinq, une "
-"rouge sept fois sur dix ; une fin de partie supposée n'en a pas et garde "
-"sa seule forme. Une ligne au-dessus de la transcription les compte : "
-"cliquer le nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à "
-"l'autre. Une proposition s'accepte par *ENTREE* ou *Accepter*, une à une,"
-" et se retire par *Retirer celle-ci* ; la corriger la remplace par la "
-"saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter "
-"jusqu'ici* accepte d'un coup les propositions sûres jusqu'à la cellule "
-"courante, et s'arrête à la première qui ne l'est pas. Relire dans l'ordre"
-" est le parcours prévu : une erreur laissée en place fausse ce qui la "
-"suit. Un double pris n'est jamais vu : le score de chaque partie se "
-"vérifie aussi. Sur une fin de partie supposée, *1*, *2*, *4* ou *8* "
+"bulle en donne la raison. L'info-bulle d'un coup douteux donne aussi, en "
+"pour cent, la chance qu'il ne soit pas celui joué, tout ce qui précède "
+"étant juste. Sa marque en suit trois paliers : pâle sous 20 %, pleine de "
+"20 à 50 %, pleine et rouge (◆ ou ▲) sur une cellule teintée au-delà. Sur "
+"les matchs vérifiés qui ont servi à la régler, un coup pâle est faux une "
+"fois sur cinq, un rouge sept fois sur dix. Sans l'a priori du moteur, "
+"cette chance n'est pas mesurée : aucun palier n'est montré. Une "
+"proposition de videau ou une fin de partie supposée n'a pas de chance "
+"d'erreur et garde sa seule forme. Une ligne au-dessus de la transcription"
+" les compte : cliquer le nombre de douteuses, *u* et *MAJ-U*, mènent de "
+"l'une à l'autre. Une proposition s'accepte par *ENTREE* ou *Accepter*, "
+"une à une, et se retire par *Retirer celle-ci* ; la corriger la remplace "
+"par la saisie de l'utilisateur, que l'assistant ne modifie jamais. "
+"*Accepter jusqu'ici* accepte d'un coup les propositions sûres jusqu'à la "
+"cellule courante, et s'arrête à la première qui ne l'est pas. Relire dans"
+" l'ordre est le parcours prévu : une erreur laissée en place fausse ce "
+"qui la suit. Un double pris n'est jamais vu : le score de chaque partie "
+"se vérifie aussi. Sur une fin de partie supposée, *1*, *2*, *4* ou *8* "
 "disent la valeur du videau (sur une passe, celle d'avant l'offre), *+* la"
 " double et *−* la divise : la fin est acceptée, et les doubles pris qui "
 "l'atteignent s'écrivent en propositions incertaines devant les derniers "
@@ -2892,17 +2894,19 @@ msgstr ""
 "**Verificare le proposte.** Una proposta è un'azione in corsivo, "
 "contrassegnata da un rombo (da verificare) o da un triangolo (incerta: la"
 " mossa non è stata vista, o il termine della partita è supposto); il "
-"suggerimento ne dà il motivo. Il suo contrassegno è graduato in base alla"
-" probabilità che la mossa proposta non sia quella giocata, supponendo "
-"corretto tutto ciò che precede, e il suggerimento la indica in "
-"percentuale: pallido sotto il 20%, pieno dal 20 al 50%, rosso su una "
-"cella colorata oltre. Nei match verificati usati per regolarlo, una "
-"proposta dubbia pallida è sbagliata una volta su cinque, una rossa sette "
-"volte su dieci; un termine di partita supposto non ne ha e conserva solo "
-"la sua forma. Una riga sopra la trascrizione le conta: cliccare il numero"
-" di quelle dubbie, *u* e *MAIUSC-U*, portano dall'una all'altra. Una "
-"proposta si accetta con *INVIO* o *Accetta*, una alla volta, e si ritira "
-"con *Ritira questa*; correggerla la sostituisce con l'inserimento "
+"suggerimento ne dà il motivo. Il suggerimento di una mossa dubbia indica "
+"inoltre, in percentuale, la probabilità che non sia quella giocata, "
+"essendo corretto tutto ciò che precede. Il suo contrassegno segue tre "
+"livelli: pallido sotto il 20%, pieno dal 20 al 50%, pieno e rosso (◆ o ▲)"
+" su una cella colorata oltre. Nei match verificati usati per regolarlo, "
+"una mossa pallida è sbagliata una volta su cinque, una rossa sette volte "
+"su dieci. Senza l'a priori del motore, questa probabilità non è misurata:"
+" non viene mostrato alcun livello. Una proposta di cubo o un termine di "
+"partita supposto non ha una probabilità di errore e conserva solo la sua "
+"forma. Una riga sopra la trascrizione le conta: cliccare il numero di "
+"quelle dubbie, *u* e *MAIUSC-U*, portano dall'una all'altra. Una proposta"
+" si accetta con *INVIO* o *Accetta*, una alla volta, e si ritira con "
+"*Ritira questa*; correggerla la sostituisce con l'inserimento "
 "dell'utente, che l'assistente non modifica mai. *Accetta fin qui* accetta"
 " in un colpo solo le proposte sicure fino alla cella corrente e si ferma "
 "alla prima che non lo è. Rileggere in ordine è il percorso previsto: un "
@@ -2917,7 +2921,7 @@ msgstr ""
 "gruppi uno alla volta. *Termina* annuncia quante non sono state rilette, "
 "senza vietarlo: passano nel match così come sono."
 
-#: ../../source/manuel_matchs.rst:1198
+#: ../../source/manuel_matchs.rst:1200
 msgid ""
 "**La revue par exception.** On ne relit que les décisions à vérifier ; "
 "les autres sont acceptées en bloc à la fin. Le moteur s'arrête sur quatre"
@@ -2960,7 +2964,7 @@ msgstr ""
 "annulla. Una decisione confermata non viene mai più riproposta né "
 "cancellata da una nuova decodifica."
 
-#: ../../source/manuel_matchs.rst:1213
+#: ../../source/manuel_matchs.rst:1215
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent, et "
@@ -2982,7 +2986,7 @@ msgstr ""
 "*Tiro senza marca* indica un tiro inserito fuori dal video: con il "
 "cursore su quel tiro, *MAIUSC-V* gli dà il suo istante."
 
-#: ../../source/manuel_matchs.rst:1220
+#: ../../source/manuel_matchs.rst:1222
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -3001,7 +3005,7 @@ msgstr ""
 "dell'utente e prevalgono sempre. L'ultima mossa di una partita si "
 "convalida con *INVIO*."
 
-#: ../../source/manuel_matchs.rst:1226
+#: ../../source/manuel_matchs.rst:1228
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -3018,7 +3022,7 @@ msgstr ""
 "mossa vista; cliccare il numero *a priori* limita *u* e *MAIUSC-U* a "
 "quelle mosse."
 
-#: ../../source/manuel_matchs.rst:1232
+#: ../../source/manuel_matchs.rst:1234
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -3044,7 +3048,7 @@ msgstr ""
 "-plugins-good gstreamer1-plugins-bad-free gstreamer1-libav`` "
 "(quest'ultimo proviene da RPM Fusion) — vedere :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1244
+#: ../../source/manuel_matchs.rst:1246
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -3062,7 +3066,7 @@ msgstr ""
 "della distribuzione (Arch, Debian e derivate, Fedora) e propone di aprire"
 " il video nel lettore esterno."
 
-#: ../../source/manuel_matchs.rst:1251
+#: ../../source/manuel_matchs.rst:1253
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -3076,7 +3080,7 @@ msgstr ""
 "in pausa come prima. Dopo tre ricaricamenti senza effetto, il riquadro lo"
 " segnala e propone di riprovare."
 
-#: ../../source/manuel_matchs.rst:1256
+#: ../../source/manuel_matchs.rst:1258
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -3108,7 +3112,7 @@ msgstr ""
 "della trascrizione. L'originale non viene né modificato né eliminato, e "
 "una copia sana già presente viene ripresa senza nuova riparazione."
 
-#: ../../source/manuel_matchs.rst:1267
+#: ../../source/manuel_matchs.rst:1269
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3118,7 +3122,7 @@ msgstr ""
 "salti difettosi con il motivo e il comando che ripara il file, pronto da "
 "copiare:"
 
-#: ../../source/manuel_matchs.rst:1274
+#: ../../source/manuel_matchs.rst:1276
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3130,7 +3134,7 @@ msgstr ""
 "quando rinuncia dopo i suoi tre ricaricamenti su un ``.webm`` o un "
 "``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1278
+#: ../../source/manuel_matchs.rst:1280
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3148,7 +3152,7 @@ msgstr ""
 "decodificatore; GStreamer usa allora un altro decodificatore H.264 "
 "installato (per esempio ``openh264dec``, o un decodificatore hardware):"
 
-#: ../../source/manuel_matchs.rst:1288
+#: ../../source/manuel_matchs.rst:1290
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

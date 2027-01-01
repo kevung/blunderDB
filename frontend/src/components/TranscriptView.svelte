@@ -165,7 +165,7 @@
     import { closeOnEscape } from '../services/escapeService.js';
     import { flawText } from '../utils/transcriptFlaws.js';
     import { diceMoveText } from '../services/transcriptionPlay.js';
-    import { ASSIST_MARK, doubtLevel, reasonText } from '../services/transcriptionAssist.js';
+    import { assistMark, chanceText, doubtLevel, reasonText } from '../services/transcriptionAssist.js';
 
     let {
         /** A `transcript.Annotated`, verbatim. */
@@ -548,9 +548,7 @@
      */
     function cellTitle(flaws, times, assist = null, notation = '', follows = false) {
         const state = follows ? $t('transcription.assist.follows') : assist ? $t('transcription.assist.state.' + assist.state) : '';
-        const level = doubtLevel(assist);
-        const chance = level ? Math.round((assist?.wrong ?? 0) * 100) + ' %' : '';
-        const proposal = assist ? [state, chance, reasonText(assist, notation, $t)].filter(Boolean).join(' · ') : '';
+        const proposal = assist ? [state, chanceText(assist), reasonText(assist, notation, $t)].filter(Boolean).join(' · ') : '';
         return [flaws.length ? flawTitle(flaws) : '', times, proposal].filter(Boolean).join('\n') || undefined;
     }
 
@@ -745,7 +743,7 @@
                         class="assist-mark"
                         aria-hidden="true"
                     >
-                        {ASSIST_MARK[assist.state] ?? ''}
+                        {assistMark(assist)}
                     </span>{/if}
             </button>
         {:else}
@@ -771,7 +769,7 @@
                         class="assist-mark"
                         aria-hidden="true"
                     >
-                        {ASSIST_MARK[assist.state] ?? ''}
+                        {assistMark(assist)}
                     </span>{/if}
             </span>
         {/if}

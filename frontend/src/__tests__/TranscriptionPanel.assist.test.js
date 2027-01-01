@@ -291,10 +291,13 @@ describe('the doubt is visible', () => {
             action(1, { state: 'check', wrong: 0.1 }),
             action(2, { state: 'check', wrong: 0.3 }),
             action(3, { state: 'uncertain', wrong: 0.76 }),
-            action(4, { state: 'uncertain', reason: 'gameEnd' })
+            action(4, { state: 'uncertain', reason: 'gameEnd' }),
+            action(5, { state: 'check', wrong: 0.003 })
         ]);
-        expect(cells().map((c) => c.getAttribute('data-doubt'))).toEqual([null, '1', '2', '3', null]);
-        expect(cells()[3].getAttribute('title')).toMatch(/76 %/);
+        expect(cells().map((c) => c.getAttribute('data-doubt'))).toEqual([null, '1', '2', '3', null, '1']);
+        expect(cells().map((c) => c.querySelector('.assist-mark')?.textContent?.trim())).toEqual(['○', '◇', '◇', '▲', '△', '◇']);
+        expect(cells()[3].getAttribute('title')).toMatch(/76\s?%/);
+        expect(cells()[5].getAttribute('title')).toMatch(/<1\s?%/);
         expect(cells()[0].getAttribute('title')).not.toMatch(/%/);
     });
 

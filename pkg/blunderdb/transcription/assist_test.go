@@ -366,7 +366,7 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 			t.Fatal("no play")
 		}
 		if noPrior {
-			if !samePlay(actions[0].Steps, blunder.Steps) || len(seen) > 0 || *actions[0].Assist != (transcript.Assist{State: transcript.AssistCheck, Wrong: actions[0].Assist.Wrong}) {
+			if !samePlay(actions[0].Steps, blunder.Steps) || len(seen) > 0 || *actions[0].Assist != (transcript.Assist{State: transcript.AssistCheck}) {
 				t.Errorf("without the prior: %v, seen %v, %+v", actions[0].Steps, seen, actions[0].Assist)
 			}
 			continue
