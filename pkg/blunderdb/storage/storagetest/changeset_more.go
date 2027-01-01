@@ -104,6 +104,12 @@ func CheckChangeSetScenarios(t *testing.T, a storage.Storage, ca context.Context
 	t.Run("Position", func(t *testing.T) { scenarioPosition(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb}) })
 	t.Run("MembersAfterTheirPositions", func(t *testing.T) { scenarioMembersFirst(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb}) })
 	t.Run("Match", func(t *testing.T) { scenarioMatch(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb}) })
+	t.Run("MatchVideoClearedByAPeer", func(t *testing.T) {
+		scenarioMatchVideoClearedByAPeer(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb})
+	})
+	t.Run("MatchVideoFromAnOlderPeer", func(t *testing.T) {
+		scenarioMatchVideoFromAnOlderPeer(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb})
+	})
 	t.Run("PublicID", func(t *testing.T) { scenarioPublicID(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb}) })
 	t.Run("WritesAdvance", func(t *testing.T) { scenarioWritesAdvance(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb}) })
 	t.Run("ClampOverHeld", func(t *testing.T) { scenarioClampOverHeld(&csPair{t: t, a: a, ca: ca, sa: sa, b: b, cb: cb, sb: sb}) })

@@ -31,10 +31,15 @@ func (p *columnProbe) has(ctx context.Context, db execer, table, column string) 
 }
 
 // matchColumns is matchSelectCols, the result read as unknown (no final
-// score, no winner) from a file whose match table predates it.
+// score, no winner) and the video's pieces as none from a file whose schema
+// predates them.
 func matchColumns(ctx context.Context, db execer, cols *columnProbe) string {
-	if cols.has(ctx, db, "match", "final_score_1") {
-		return matchSelectCols
+	out := matchSelectCols
+	if !cols.has(ctx, db, "match", "final_score_1") {
+		out = strings.Replace(out, "m.final_score_1, m.final_score_2, COALESCE(m.winner,0)", "NULL, NULL, 0", 1)
 	}
-	return strings.Replace(matchSelectCols, "m.final_score_1, m.final_score_2, COALESCE(m.winner,0)", "NULL, NULL, 0", 1)
+	if !cols.has(ctx, db, "match_videos", "match_id") {
+		out = strings.Replace(out, firstVideoCols, "NULL, NULL, NULL, NULL", 1)
+	}
+	return out
 }

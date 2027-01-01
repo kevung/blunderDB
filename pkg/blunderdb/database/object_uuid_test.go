@@ -67,8 +67,9 @@ func rewindToBeforeUUIDs(t *testing.T, d *Database) {
 			t.Fatal(err)
 		}
 	}
-	// The triggers of the drawing and the derivation name position.uuid.
-	for _, tbl := range []string{"position_drawing", "position_derivation"} {
+	// The triggers of the drawing and the derivation name position.uuid, those
+	// of a match's video pieces match.uuid.
+	for _, tbl := range []string{"position_drawing", "position_derivation", "match_videos"} {
 		for _, sfx := range []string{"_i", "_u", "_d"} {
 			if _, err := d.db.Exec(`DROP TRIGGER IF EXISTS change_log_` + tbl + sfx); err != nil {
 				t.Fatal(err)

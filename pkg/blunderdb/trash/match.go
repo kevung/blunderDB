@@ -277,8 +277,8 @@ func rebuildMatch(ctx context.Context, s storage.Stores, scope string, p *domain
 	if err := giveBackUUID(ctx, s, scope, "match", matchID, p.UUID); err != nil {
 		return 0, nil, err
 	}
-	if m.VideoSource != nil {
-		if err := ms.SetVideoSource(ctx, scope, matchID, *m.VideoSource); err != nil {
+	if m.HasVideo() {
+		if err := ms.SetVideo(ctx, scope, matchID, m.Video()); err != nil {
 			return 0, nil, err
 		}
 	}
@@ -509,8 +509,8 @@ func RebuildMatchAs(ctx context.Context, s storage.Stores, scope string, p *doma
 	if err != nil {
 		return 0, err
 	}
-	if m.VideoSource != nil {
-		if err := ms.SetVideoSource(ctx, scope, matchID, *m.VideoSource); err != nil {
+	if m.HasVideo() {
+		if err := ms.SetVideo(ctx, scope, matchID, m.Video()); err != nil {
 			return 0, err
 		}
 	}

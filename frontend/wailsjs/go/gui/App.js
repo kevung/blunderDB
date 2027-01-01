@@ -406,6 +406,10 @@ export function PlanTransferToGroup(arg1, arg2) {
   return window['go']['gui']['App']['PlanTransferToGroup'](arg1, arg2);
 }
 
+export function PlayableVideoSource(arg1, arg2) {
+  return window['go']['gui']['App']['PlayableVideoSource'](arg1, arg2);
+}
+
 export function PrefetchRollMaps(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['gui']['App']['PrefetchRollMaps'](arg1, arg2, arg3, arg4, arg5);
 }

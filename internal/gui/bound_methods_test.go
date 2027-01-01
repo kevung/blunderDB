@@ -136,6 +136,7 @@ var boundAppMethods = []string{
 	"PrefetchRollMaps",
 	"PickTranscriptionFile",
 	"VideoSourceKind",
+	"PlayableVideoSource",
 	"YouTubeEmbedURL",
 	"YouTubeWatchURL",
 	"PickIdentityFile",

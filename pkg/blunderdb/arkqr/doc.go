@@ -25,6 +25,11 @@
 // text for the strings, program names and whole ratings in short, and dates
 // by the day.
 //
+// Format version 3 adds the rest of the match's video to the header: the
+// internet link read when the source file is missing, and the Match's bounds
+// within the media. A paper archive stands for the whole match, so what the
+// library records about its video travels with it.
+//
 // A legal play is written back with the steps this package's own generator
 // finds for the board it leaves: two spellings of one play are one archive.
 //

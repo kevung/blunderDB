@@ -5005,6 +5005,35 @@ Examples:
   blunderdb match sheet --db database.db --match 12,15 --opponent-blunders --reimport-code=false
 ```
 
+### `blunderdb match video`
+
+```
+Usage: blunderdb match video --db FILE --id N [--source S] [--url U] [--start T] [--end T] [--clear]
+
+Shows, then sets, the video of a match. Without a setting flag it prints
+the video as JSON. A flag left out keeps that part.
+
+Options:
+  -clear
+    	Detach the whole video: source, link and interval
+  -db string
+    	Path to the database file (required)
+  -end string
+    	Where the match ends in the video: seconds, m:ss or h:mm:ss ("" for the video's end)
+  -id int
+    	Match ID (required)
+  -source string
+    	Local video file, or an http(s) URL ("" detaches it)
+  -start string
+    	Where the match begins in the video: seconds, m:ss or h:mm:ss ("" for the video's start)
+  -url string
+    	Internet link played when the local file is missing ("" detaches it)
+
+Examples:
+  blunderdb match video --db base.db --id 42 --url https://youtu.be/dQw4w9WgXcQ
+  blunderdb match video --db base.db --id 42 --start 2:15 --end 1:04:30
+```
+
 ### `blunderdb mcp`
 
 ```

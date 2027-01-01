@@ -27,8 +27,20 @@
     // `rotation`: 0, 90, 180 or 270 degrees clockwise. The media turns inside the box (the
     // player's own controls with it); at 90 and 270 it takes the box's height as its width and
     // the reverse, so the picture stays whole.
-    /** @type {{ source: string, startMs?: number, rotation?: number, onrelocate?: (path: string) => void, onended?: () => void, calibrationKey?: string | number | null, calibrationPlayer?: string, viewLost?: boolean, oncalibration?: (c: any) => void }} */
-    let { source, startMs = 0, rotation = 0, onrelocate = undefined, onended = undefined, calibrationKey = null, calibrationPlayer = '', viewLost = false, oncalibration = undefined } = $props();
+    /** @type {{ source: string, startMs?: number, endMs?: number | null, rotation?: number, onrelocate?: (path: string) => void, onended?: () => void, calibrationKey?: string | number | null, calibrationPlayer?: string, viewLost?: boolean, oncalibration?: (c: any) => void, onduration?: (ms: number) => void }} */
+    let {
+        source,
+        startMs = 0,
+        endMs = null,
+        rotation = 0,
+        onrelocate = undefined,
+        onended = undefined,
+        calibrationKey = null,
+        calibrationPlayer = '',
+        viewLost = false,
+        oncalibration = undefined,
+        onduration = undefined
+    } = $props();
 
     /** @type {'' | 'file' | 'youtube' | 'url'} */
     let kind = $state('');
@@ -207,7 +219,13 @@
         if (!ytOrigin || event.origin !== ytOrigin || event.source !== frame?.contentWindow) return;
         const m = event.data;
         if (!m || m.source !== 'blunderdb-yt') return;
-        if (typeof m.time === 'number' && m.type !== 'ready' && reportLanded(m.time)) ytTime = m.time;
+        if (typeof m.time === 'number' && m.type !== 'ready' && reportLanded(m.time)) {
+            ytTime = m.time;
+            if (ytPlaying && pastEnd(ytTime * 1000)) {
+                postToPlayer({ type: 'pause' });
+                ytPlaying = false;
+            }
+        }
         if (Array.isArray(m.rates) && m.rates.length) rates = m.rates;
         if (m.type === 'ready') {
             status = 'ready';
@@ -362,6 +380,9 @@
         if (stalledOut) return;
         status = 'ready';
         queuedMs = null;
+        // The media's length, read from its metadata: the end of the match until one is set.
+        const length = durationMs();
+        if (length != null) onduration?.(length);
         const resume = reloading ?? swapResume;
         reloading = null;
         swapResume = null;
@@ -555,6 +576,11 @@
         return () => clearInterval(timer);
     });
 
+    /** @param {number} ms */
+    function pastEnd(ms) {
+        return endMs != null && ms >= endMs;
+    }
+
     /** @returns {number | null} the player's current instant in ms, null when unknown. */
     export function currentTimeMs() {
         if (status !== 'ready') return null;
@@ -700,6 +726,10 @@
             onseeked={onSeeked}
             onerror={onVideoError}
             onended={() => onended?.()}
+            ontimeupdate={() => {
+                // The match ends there: playing on would show what is not the match.
+                if (video && !video.paused && pastEnd(video.currentTime * 1000)) video.pause();
+            }}
             onfocus={reclaimFocus}
             class:turned={rotation !== 0}
             class:sideways={rotation === 90 || rotation === 270}

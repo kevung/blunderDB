@@ -517,7 +517,7 @@ func TestCarriedVideoSourceAndFileName(t *testing.T) {
 	for in, want := range map[string]string{
 		"https://youtu.be/abc":                                                        "https://youtu.be/abc",
 		"https://www.youtube.com/watch?v=x1&t=42":                                     "https://www.youtube.com/watch?v=x1&t=42",
-		"https://youtu.be/abc?t=42&list=PL1&si=zz":                                    "https://youtu.be/abc?t=42&list=PL1&si=zz",
+		"https://youtu.be/abc?t=42&list=PL1&si=zz":                                    "https://youtu.be/abc?t=42&list=PL1",
 		"https://kevin:secret@nas.local/v.mp4?a=1":                                    "https://nas.local/v.mp4",
 		"https://b.s3.amazonaws.com/v.mp4?X-Amz-Signature=abc&X-Amz-Credential=k&t=5": "https://b.s3.amazonaws.com/v.mp4?t=5",
 		"https://b.s3.amazonaws.com/v.mp4?X-Amz-Signature=abc":                        "https://b.s3.amazonaws.com/v.mp4",

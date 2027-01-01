@@ -5721,3 +5721,79 @@ func TestMigrate_2_66_0_to_2_67_0_ScoresTheMatBearoffs(t *testing.T) {
 		t.Errorf("change_log seq %s -> %s", seq, got)
 	}
 }
+
+// TestMigrate_2_69_0_to_2_70_0_MatchVideos opens a 2.69.0 library whose match
+// has a video source and checks the source becomes the match's first piece,
+// with no link and no interval — NULL, the whole media, never 0 — that the
+// piece takes both afterwards, and that a binary older than 2.70.0 rewriting
+// match.video_source alone leaves a match whose stale link and interval are
+// not applied to the other video.
+func TestMigrate_2_69_0_to_2_70_0_MatchVideos(t *testing.T) {
+	t.Parallel()
+	dbPath := filepath.Join(tempDir(t), "test_v2690.db")
+	createOldDatabase(t, dbPath, "2.31.0")
+	d := NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	ctx := context.Background()
+	src := "/videos/finale.mp4"
+	matchID, err := d.store.Matches().Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 3, MatchHash: "match-video-link", VideoSource: &src})
+	if err != nil {
+		t.Fatalf("save match: %v", err)
+	}
+	for _, stmt := range []string{
+		`DROP TABLE match_videos`,
+		`UPDATE metadata SET value = '2.69.0' WHERE key = 'database_version'`,
+	} {
+		if _, err := d.db.Exec(stmt); err != nil {
+			t.Fatalf("%s: %v", stmt, err)
+		}
+	}
+	if err := d.Close(); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+
+	d = NewDatabase()
+	if err := d.OpenDatabase(dbPath); err != nil {
+		t.Fatalf("open v2.69.0 database: %v", err)
+	}
+	closeOnCleanup(t, d)
+	if v, err := d.CheckDatabaseVersion(); err != nil || v != DatabaseVersion {
+		t.Fatalf("version after migration = %q, %v; want %q", v, err, DatabaseVersion)
+	}
+	var pieces int
+	var pieceSource string
+	if err := d.db.QueryRow(`SELECT COUNT(*), COALESCE(MAX(source), '') FROM match_videos WHERE match_id = ? AND rank = 0 AND url IS NULL AND start_ms IS NULL AND end_ms IS NULL`, matchID).Scan(&pieces, &pieceSource); err != nil || pieces != 1 || pieceSource != src {
+		t.Fatalf("first piece after migration: %d rows, source %q, %v; want the source alone", pieces, pieceSource, err)
+	}
+	get := func() *domain.Match {
+		t.Helper()
+		m, err := d.store.Matches().Get(ctx, "", matchID)
+		if err != nil {
+			t.Fatalf("get match: %v", err)
+		}
+		return m
+	}
+	if m := get(); m.VideoSource == nil || *m.VideoSource != src || m.VideoURL != nil || m.VideoStartMS != nil || m.VideoEndMS != nil {
+		t.Fatalf("a match stored before 2.70.0 reads video %+v, want its source alone", m.Video())
+	}
+	start, end := int64(0), int64(120_000)
+	if err := d.SetMatchVideo(matchID, MatchVideo{Source: src, URL: "https://youtu.be/x", StartMS: &start, EndMS: &end}); err != nil {
+		t.Fatalf("set the link and interval on a migrated library: %v", err)
+	}
+	if err := d.SetMatchVideo(matchID, MatchVideo{Source: src, StartMS: &end, EndMS: &start}); err == nil {
+		t.Error("an interval ending before its start was written")
+	}
+	if m := get(); m.VideoURL == nil || m.VideoStartMS == nil || *m.VideoStartMS != 0 || m.VideoEndMS == nil || *m.VideoEndMS != end {
+		t.Fatalf("after SetMatchVideo the match reads video %+v", m.Video())
+	}
+
+	other := "/videos/other.mp4"
+	if _, err := d.db.Exec(`UPDATE match SET video_source = ? WHERE id = ?`, other, matchID); err != nil {
+		t.Fatalf("older binary's write: %v", err)
+	}
+	if m := get(); m.VideoSource == nil || *m.VideoSource != other || m.VideoURL != nil || m.VideoStartMS != nil || m.VideoEndMS != nil {
+		t.Errorf("after an older binary attached another video the match reads %+v, want that source alone", m.Video())
+	}
+}

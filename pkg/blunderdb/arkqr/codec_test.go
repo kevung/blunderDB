@@ -149,6 +149,19 @@ func TestRoundTripDegenerate(t *testing.T) {
 	roundTrip(t, "empty", Match{Doc: empty})
 }
 
+// TestRoundTripVideo carries the whole video of a match: the local file, the
+// link read when it is missing, and the Match's bounds in the media — the
+// start at zero kept apart from no start at all.
+func TestRoundTripVideo(t *testing.T) {
+	m := timedMatch(t)
+	start, end := int64(0), int64(3_605_250)
+	h := &m.Doc.Header
+	h.VideoURL, h.VideoStartMS, h.VideoEndMS = "https://www.youtube.com/watch?v=abc", &start, &end
+	roundTrip(t, "video", m)
+	h.VideoStartMS = nil
+	roundTrip(t, "video without a start", m)
+}
+
 func degenerateMatch(t *testing.T) Match {
 	doc := loadCorpus(t)[0].doc
 	acts := append([]transcript.Action(nil), doc.Actions...)
@@ -217,6 +230,7 @@ func TestArchiveSize(t *testing.T) {
 	want := map[byte]map[string]int{
 		1: {"test.mat": 364, "charlot1-charlot2_7p_2025-11-08-2305.mat": 202, "": 799},
 		2: {"test.mat": 305, "charlot1-charlot2_7p_2025-11-08-2305.mat": 180, "": 689},
+		3: {"test.mat": 306, "charlot1-charlot2_7p_2025-11-08-2305.mat": 180, "": 690},
 	}
 	if len(want) != FormatVersion {
 		t.Fatalf("sizes for %d versions, want %d", len(want), FormatVersion)

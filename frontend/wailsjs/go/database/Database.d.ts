@@ -885,6 +885,8 @@ export function SetMainPlayer(arg1:string):Promise<storage.MainPlayerPlan>;
 
 export function SetMatchTournamentByName(arg1:number,arg2:string):Promise<void>;
 
+export function SetMatchVideo(arg1:number,arg2:domain.MatchVideo):Promise<void>;
+
 export function SetMatchVideoSource(arg1:number,arg2:string):Promise<void>;
 
 export function SetMigrationProgress(arg1:any):Promise<void>;

@@ -3899,6 +3899,9 @@ export namespace domain {
 	    has_beaver?: boolean;
 	    engine_version?: string;
 	    video_source?: string;
+	    video_url?: string;
+	    video_start_ms?: number;
+	    video_end_ms?: number;
 	    post_crawford?: boolean;
 	    final_score?: number[];
 	    winner: number;
@@ -3945,6 +3948,9 @@ export namespace domain {
 	        this.has_beaver = source["has_beaver"];
 	        this.engine_version = source["engine_version"];
 	        this.video_source = source["video_source"];
+	        this.video_url = source["video_url"];
+	        this.video_start_ms = source["video_start_ms"];
+	        this.video_end_ms = source["video_end_ms"];
 	        this.post_crawford = source["post_crawford"];
 	        this.final_score = source["final_score"];
 	        this.winner = source["winner"];
@@ -4049,6 +4055,24 @@ export namespace domain {
 		    }
 		    return a;
 		}
+	}
+	export class MatchVideo {
+	    source?: string;
+	    url?: string;
+	    start_ms?: number;
+	    end_ms?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new MatchVideo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.source = source["source"];
+	        this.url = source["url"];
+	        this.start_ms = source["start_ms"];
+	        this.end_ms = source["end_ms"];
+	    }
 	}
 	export class Move {
 	    id: number;
@@ -13385,6 +13409,9 @@ export namespace transcript {
 	    tournament_id?: number;
 	    match_id?: number;
 	    video_source?: string;
+	    video_url?: string;
+	    video_start_ms?: number;
+	    video_end_ms?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Header(source);
@@ -13407,6 +13434,9 @@ export namespace transcript {
 	        this.tournament_id = source["tournament_id"];
 	        this.match_id = source["match_id"];
 	        this.video_source = source["video_source"];
+	        this.video_url = source["video_url"];
+	        this.video_start_ms = source["video_start_ms"];
+	        this.video_end_ms = source["video_end_ms"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -13592,6 +13622,9 @@ export namespace transcript {
 	    RollTickMS: number;
 	    HasRollTick: boolean;
 	    VideoSource: string;
+	    VideoURL: string;
+	    VideoStartMS?: number;
+	    VideoEndMS?: number;
 	    PostCrawford: boolean;
 	    Shown: boolean;
 	    Hole: boolean;
@@ -13631,6 +13664,9 @@ export namespace transcript {
 	        this.RollTickMS = source["RollTickMS"];
 	        this.HasRollTick = source["HasRollTick"];
 	        this.VideoSource = source["VideoSource"];
+	        this.VideoURL = source["VideoURL"];
+	        this.VideoStartMS = source["VideoStartMS"];
+	        this.VideoEndMS = source["VideoEndMS"];
 	        this.PostCrawford = source["PostCrawford"];
 	        this.Shown = source["Shown"];
 	        this.Hole = source["Hole"];

@@ -50,7 +50,7 @@ var wantTables = []string{
 	"command_history", "comment", "direction", "direction_event",
 	"direction_pair_member", "duel", "event_alias",
 	"filter_library", "game", "import_batch", "import_batch_file",
-	"lesson", "lesson_progress", "lesson_step", "library_settings", "match", "match_equity_table", "match_origin", "match_stats", "match_stats_cell", "match_stats_position",
+	"lesson", "lesson_progress", "lesson_step", "library_settings", "match", "match_equity_table", "match_origin", "match_stats", "match_stats_cell", "match_stats_position", "match_videos",
 	"metadata", "move", "move_analysis", "move_verification",
 	"player_alias", "position", "position_derivation", "position_drawing", "position_part_fact", "position_source_view", "rencontre", "schema_migrations", "search_history", "session_state", "study_mark",
 	"table_setting", "tournament", "training_item", "training_session", "transcription",

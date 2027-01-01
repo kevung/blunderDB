@@ -144,6 +144,23 @@ les mêmes défauts que la commande.
    ./blunderdb match sheet --db base.db --match 12 --lang fr --output feuille.pdf
    ./blunderdb match sheet --db base.db --match 12,15 --opponent-blunders --reimport-code=false
 
+**match video** — Lit puis règle la vidéo d'un match, comme les lignes **Vidéo**,
+**Lien internet** et **Dans la vidéo** de sa fiche : ``--source`` pour le fichier
+local ou une URL, ``--url`` pour le lien internet lu quand le fichier est
+introuvable, ``--start`` et ``--end`` pour le début et la fin du match dans la
+vidéo (secondes, *m:ss* ou *h:mm:ss* ; vide, la borne de la vidéo). Une option
+absente garde sa part ; ``--clear`` retire la vidéo entière. Une fin qui ne
+suit pas le début est refusée. La commande écrit la vidéo obtenue en JSON.
+
+.. code-block:: bash
+
+   ./blunderdb match video --db <chemin> --id <ID> [--source <fichier|URL>] [--url <URL>] [--start <instant>] [--end <instant>] [--clear]
+
+.. code-block:: bash
+
+   ./blunderdb match video --db base.db --id 42 --url https://youtu.be/dQw4w9WgXcQ
+   ./blunderdb match video --db base.db --id 42 --start 2:15 --end 1:04:30
+
 tournament — Lire un tournoi dirigé
 ------------------------------------
 

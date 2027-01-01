@@ -8,7 +8,7 @@ import { describe, test, expect, vi } from 'vitest';
 const reader = vi.hoisted(() => ({ color: /** @type {number | null} */ (1) }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({ TranscriptionEvents: vi.fn() }));
 
-import { computeTrace, CalibrationColorError } from '../services/assistTrace.js';
+import { computeTrace, CalibrationColorError, IntervalOutsideVideoError } from '../services/assistTrace.js';
 
 const CORNERS = /** @type {[number, number][]} */ ([
     [0.9, 0.9],
@@ -88,6 +88,16 @@ describe('computeTrace', () => {
         expect(log.filter((l) => l.startsWith('close'))).toEqual(['close thumbnails', 'close dice', 'close rests']);
     });
 
+    test('given the match within the video, only the frames of that interval are read', async () => {
+        const { deps } = fakes();
+        reader.color = 1;
+        await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, interval: { startMs: 2000, endMs: 4000 }, deps });
+        const times = deps.dicePass.mock.calls[0][0].times;
+        expect(times.length).toBeGreaterThan(0);
+        expect(Math.min(...times)).toBeGreaterThanOrEqual(2000);
+        expect(Math.max(...times)).toBeLessThanOrEqual(4000);
+    });
+
     test('a thumbnail store that cannot be cleared does not cost the trace', async () => {
         const { deps } = fakes();
         reader.color = 1;
@@ -110,6 +120,13 @@ describe('computeTrace', () => {
         });
         await expect(computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, deps })).rejects.toThrow('no events');
         expect(log).toContain('clear thumbnails');
+    });
+
+    test('bounds past the end of the media stop it with a word of its own, before any pass', async () => {
+        const { deps } = fakes();
+        reader.color = 1;
+        await expect(computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, interval: { startMs: 99_000_000, endMs: null }, deps })).rejects.toBeInstanceOf(IntervalOutsideVideoError);
+        expect(deps.dicePass).not.toHaveBeenCalled();
     });
 
     test('a calibration click on no checker stops it with a word the panel can act on', async () => {

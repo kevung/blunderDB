@@ -75,6 +75,11 @@ type matchVideoSourceReq struct {
 	Source string `json:"source"`
 }
 
+type matchVideoReq struct {
+	ID int64 `json:"id"`
+	domain.MatchVideo
+}
+
 type mergePlayersReq struct {
 	Names     []string `json:"names"`
 	Canonical string   `json:"canonical"`
@@ -255,6 +260,9 @@ func (s *Server) matchRoutes() []route {
 		})},
 		{http.MethodPost, "/v1/matches.setVideoSource", rpcVoid(func(ctx context.Context, scope string, req matchVideoSourceReq) error {
 			return ms().SetVideoSource(ctx, scope, req.ID, strings.TrimSpace(req.Source))
+		})},
+		{http.MethodPost, "/v1/matches.setVideo", rpcVoid(func(ctx context.Context, scope string, req matchVideoReq) error {
+			return ms().SetVideo(ctx, scope, req.ID, req.MatchVideo.Trimmed())
 		})},
 		{http.MethodPost, "/v1/matches.delete", rpcVoid(func(ctx context.Context, scope string, req idReq) error {
 			return ms().DeleteCascade(ctx, scope, req.ID)

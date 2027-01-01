@@ -5,9 +5,10 @@
     import { untrack } from 'svelte';
 
     /** @type {{ source: string, startMs?: number, viewLost?: boolean, onrelocate?: (path: string) => void, oncalibration?: (c: any) => void }} */
-    let { source, startMs = 0, viewLost = false, oncalibration = undefined } = $props();
+    let { source, startMs = 0, viewLost = false, oncalibration = undefined, onrelocate = undefined } = $props();
     fakeVideo.startMs = untrack(() => startMs);
     fakeVideo.oncalibration = untrack(() => oncalibration) ?? null;
+    fakeVideo.onrelocate = untrack(() => onrelocate) ?? null;
 
     export function videoElement() {
         return fakeVideo;

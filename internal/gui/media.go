@@ -454,6 +454,24 @@ func (a *App) VideoSourceKind(source string) string {
 	return "file"
 }
 
+// PlayableVideoSource is what the player opens for a match's video: the
+// source, unless it is a local file this machine cannot find and an internet
+// link stands in; then the link. Without a link a missing file is still
+// returned, for the player to offer its relocation.
+func (a *App) PlayableVideoSource(source, link string) string {
+	s, l := strings.TrimSpace(source), strings.TrimSpace(link)
+	if s == "" {
+		return l
+	}
+	if l == "" || a.VideoSourceKind(s) != "file" {
+		return s
+	}
+	if st, err := os.Stat(s); err == nil && st.Mode().IsRegular() {
+		return s
+	}
+	return l
+}
+
 // YouTubeEmbedURL registers the source's video and returns the loopback
 // player page; the page is served only for a source attached this way.
 func (a *App) YouTubeEmbedURL(source string) (string, error) {

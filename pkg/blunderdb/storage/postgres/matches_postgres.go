@@ -53,7 +53,15 @@ const matchSelectCols = `m.id, COALESCE(m.player1_name,''), COALESCE(m.player2_n
 	COALESCE(m.match_hash,''), COALESCE(m.canonical_hash,''), COALESCE(m.dice_hash,''),
 	m.player1_elo, m.player2_elo, m.player1_experience, m.player2_experience,
 	COALESCE(m.transcriber,''), m.has_jacoby, m.has_beaver, COALESCE(m.engine_version,''), m.video_source,
+	` + firstVideoCols + `,
 	m.final_score_1, m.final_score_2, COALESCE(m.winner,0)`
+
+// firstVideoCols read the first piece of a match's video (match_videos, rank
+// 0) beside match.video_source, for storage.FirstVideoOf.
+const firstVideoCols = `(SELECT v.source FROM match_videos v WHERE v.tenant_id = m.tenant_id AND v.match_id = m.id AND v.rank = 0),
+	(SELECT v.url FROM match_videos v WHERE v.tenant_id = m.tenant_id AND v.match_id = m.id AND v.rank = 0),
+	(SELECT v.start_ms FROM match_videos v WHERE v.tenant_id = m.tenant_id AND v.match_id = m.id AND v.rank = 0),
+	(SELECT v.end_ms FROM match_videos v WHERE v.tenant_id = m.tenant_id AND v.match_id = m.id AND v.rank = 0)`
 
 // scanMatch reconstructs a domain.Match from a row selected with
 // matchSelectCols. match_date is nullable; tournament_id is nullable.
@@ -62,6 +70,8 @@ func scanMatch(sc scanner) (domain.Match, error) {
 	var matchDate *time.Time
 	var tournamentID *int64
 	var final1, final2 *int32
+	var pieceSource, videoURL *string
+	var videoStart, videoEnd *int64
 	if err := sc.Scan(
 		&m.ID, &m.Player1Name, &m.Player2Name,
 		&m.Event, &m.Location, &m.Round,
@@ -73,10 +83,12 @@ func scanMatch(sc scanner) (domain.Match, error) {
 		&m.MatchHash, &m.CanonicalHash, &m.DiceHash,
 		&m.Player1Elo, &m.Player2Elo, &m.Player1Experience, &m.Player2Experience,
 		&m.Transcriber, &m.HasJacoby, &m.HasBeaver, &m.EngineVersion, &m.VideoSource,
+		&pieceSource, &videoURL, &videoStart, &videoEnd,
 		&final1, &final2, &m.Winner,
 	); err != nil {
 		return domain.Match{}, err
 	}
+	storage.FirstVideoOf(&m, pieceSource, videoURL, videoStart, videoEnd)
 	if final1 != nil && final2 != nil {
 		m.FinalScore = &[2]int32{*final1, *final2}
 	}
@@ -101,10 +113,44 @@ RETURNING id, import_date`
 // sourceMetadataArgs are the eight source-metadata columns, then the video
 // source, in the order matchInsertSQL and ReplaceHeader list them. A nil
 // pointer stays NULL, except the video source, which ReplaceHeader keeps when
-// nil and clears when "" (storage.MatchStore).
+// nil and clears when "" (storage.MatchStore). The rest of the video goes to
+// match_videos through writeFirstVideo.
 func sourceMetadataArgs(m *domain.Match) []any {
 	return []any{m.Player1Elo, m.Player2Elo, m.Player1Experience, m.Player2Experience,
 		m.Transcriber, m.HasJacoby, m.HasBeaver, m.EngineVersion, m.VideoSource}
+}
+
+// writeFirstVideo stores v as the first piece of match id's video
+// (match_videos, rank 0), deleting the piece when v holds nothing, and copies
+// its source into match.video_source, the column a binary older than 2.70.0
+// reads. False when the tenant has no match with this id.
+func writeFirstVideo(ctx context.Context, db execer, tenant, id int64, v domain.MatchVideo) (bool, error) {
+	if err := storage.ValidMatchVideo(v); err != nil {
+		return false, err
+	}
+	tag, err := db.Exec(ctx, `UPDATE match SET video_source = NULLIF($1, '') WHERE id = $2 AND tenant_id = $3`, v.Source, id, tenant)
+	if err != nil || tag.RowsAffected() == 0 {
+		return false, err
+	}
+	if v == (domain.MatchVideo{}) {
+		_, err = db.Exec(ctx, `DELETE FROM match_videos WHERE tenant_id = $1 AND match_id = $2 AND rank = 0`, tenant, id)
+		return true, err
+	}
+	_, err = db.Exec(ctx, `INSERT INTO match_videos (tenant_id, match_id, rank, source, url, start_ms, end_ms)
+		VALUES ($1, $2, 0, NULLIF($3, ''), NULLIF($4, ''), $5, $6)
+		ON CONFLICT (tenant_id, match_id, rank) DO UPDATE SET source = EXCLUDED.source, url = EXCLUDED.url,
+			start_ms = EXCLUDED.start_ms, end_ms = EXCLUDED.end_ms`,
+		tenant, id, v.Source, v.URL, v.StartMS, v.EndMS)
+	return true, err
+}
+
+// withMatchWrite is withResultFloor in one transaction with the match's
+// video pieces, when m states a video.
+func withMatchWrite(ctx context.Context, db execer, m *domain.Match, fn func(execer) error) error {
+	if m.VideoSource == nil && !m.HasVideo() {
+		return withResultFloor(ctx, db, m, fn)
+	}
+	return withTx(ctx, db, func(tx execer) error { return withResultFloor(ctx, tx, m, fn) })
 }
 
 // resultArgs are the match's result columns, after the video source in
@@ -160,9 +206,14 @@ func (s *matchStore) Save(ctx context.Context, scope string, m *domain.Match) (i
 		nullableString(m.MatchHash), nullableString(m.CanonicalHash), nullableID(m.ImportBatchID),
 		nullableString(m.DiceHash)}, sourceMetadataArgs(m)...)
 	args = append(args, resultArgs(m)...)
-	err := withResultFloor(ctx, s.db, m, func(db execer) error {
+	err := withMatchWrite(ctx, s.db, m, func(db execer) error {
 		if err := db.QueryRow(ctx, matchInsertSQL, args...).Scan(&id, &importDate); err != nil {
 			return fmt.Errorf("postgres: save match: %w", referenced(err))
+		}
+		if m.HasVideo() {
+			if _, err := writeFirstVideo(ctx, db, tenantID(scope), id, m.Video()); err != nil {
+				return fmt.Errorf("postgres: save match video: %w", err)
+			}
 		}
 		return nil
 	})
@@ -233,12 +284,17 @@ func (s *matchStore) Reinstate(ctx context.Context, scope string, m *domain.Matc
 		nullableString(m.DiceHash)}, sourceMetadataArgs(m)...)
 	args = append(args, resultArgs(m)...)
 	args = append(args, m.ID, nullableTime(m.ImportDate))
-	return withResultFloor(ctx, s.db, m, func(db execer) error {
+	return withMatchWrite(ctx, s.db, m, func(db execer) error {
 		if _, err := db.Exec(ctx, matchReinstateSQL, args...); err != nil {
 			if isUniqueViolation(err) {
 				return fmt.Errorf("postgres: reinstate match %d: %w", m.ID, storage.ErrConflict)
 			}
 			return fmt.Errorf("postgres: reinstate match %d: %w", m.ID, referenced(err))
+		}
+		if m.HasVideo() {
+			if _, err := writeFirstVideo(ctx, db, tenantID(scope), m.ID, m.Video()); err != nil {
+				return fmt.Errorf("postgres: reinstate match %d video: %w", m.ID, err)
+			}
 		}
 		return nil
 	})
@@ -377,7 +433,12 @@ func buildMatchListWhere(opts storage.MatchListOpts, next int) (whereSQL string,
 
 // Get returns the match with the given id, or ErrNotFound.
 func (s *matchStore) Get(ctx context.Context, scope string, id int64) (*domain.Match, error) {
-	row := s.db.QueryRow(ctx,
+	return s.getIn(ctx, s.db, scope, id)
+}
+
+// getIn is Get read through db, a transaction of the caller's.
+func (s *matchStore) getIn(ctx context.Context, db execer, scope string, id int64) (*domain.Match, error) {
+	row := db.QueryRow(ctx,
 		`SELECT `+matchSelectCols+` FROM match m
 		 LEFT JOIN tournament t ON m.tournament_id = t.id
 		 WHERE m.id = $1 AND m.tenant_id = $2`,
@@ -498,7 +559,7 @@ func (s *matchStore) Update(ctx context.Context, scope string, id int64, player1
 // reason Save does it: their UNIQUE index counts two empty strings as a
 // duplicate, where two NULLs are two unknowns.
 func (s *matchStore) ReplaceHeader(ctx context.Context, scope string, id int64, m *domain.Match) error {
-	return withResultFloor(ctx, s.db, m, func(db execer) error {
+	return withMatchWrite(ctx, s.db, m, func(db execer) error {
 		tag, err := db.Exec(ctx,
 			`UPDATE match SET player1_name = $1, player2_name = $2, event = $3, location = $4,
 		                  round = $5, match_length = $6, match_date = $7, game_count = $8,
@@ -522,6 +583,11 @@ func (s *matchStore) ReplaceHeader(ctx context.Context, scope string, id int64, 
 		if tag.RowsAffected() == 0 {
 			return fmt.Errorf("postgres: replace match %d header: %w", id, storage.ErrNotFound)
 		}
+		if m.VideoSource != nil {
+			if _, err := writeFirstVideo(ctx, db, tenantID(scope), id, m.Video()); err != nil {
+				return fmt.Errorf("postgres: replace match %d video: %w", id, err)
+			}
+		}
 		if err := refreshMatchPositionDates(ctx, db, tenantID(scope), id); err != nil {
 			return fmt.Errorf("postgres: replace match %d header: %w", id, err)
 		}
@@ -529,16 +595,42 @@ func (s *matchStore) ReplaceHeader(ctx context.Context, scope string, id int64, 
 	})
 }
 
-// SetVideoSource attaches or detaches (empty) a match's video source.
+// SetVideo writes the first piece of a match's video — see
+// storage.MatchStore.
+func (s *matchStore) SetVideo(ctx context.Context, scope string, id int64, v domain.MatchVideo) error {
+	if err := storage.ValidMatchVideo(v); err != nil {
+		return fmt.Errorf("postgres: set match %d video: %w", id, err)
+	}
+	err := withTx(ctx, s.db, func(tx execer) error {
+		switch found, err := writeFirstVideo(ctx, tx, tenantID(scope), id, v); {
+		case err != nil:
+			return err
+		case !found:
+			return storage.ErrNotFound
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("postgres: set match %d video: %w", id, err)
+	}
+	return nil
+}
+
+// SetVideoSource attaches or detaches (empty) the source of a match's first
+// video piece, its link and interval kept.
 func (s *matchStore) SetVideoSource(ctx context.Context, scope string, id int64, source string) error {
-	tag, err := s.db.Exec(ctx,
-		`UPDATE match SET video_source = NULLIF($1, '') WHERE id = $2 AND tenant_id = $3`,
-		source, id, tenantID(scope))
+	err := withTx(ctx, s.db, func(tx execer) error {
+		m, err := s.getIn(ctx, tx, scope, id)
+		if err != nil {
+			return err
+		}
+		v := m.Video()
+		v.Source = source
+		_, err = writeFirstVideo(ctx, tx, tenantID(scope), id, v)
+		return err
+	})
 	if err != nil {
 		return fmt.Errorf("postgres: set match %d video source: %w", id, err)
-	}
-	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("postgres: set match %d video source: %w", id, storage.ErrNotFound)
 	}
 	return nil
 }

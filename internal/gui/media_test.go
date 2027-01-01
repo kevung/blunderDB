@@ -318,3 +318,27 @@ func TestMediaHostCORS(t *testing.T) {
 		t.Fatal("allow-origin set without an Origin")
 	}
 }
+
+// TestPlayableVideoSource: the file plays where it is found; missing, its
+// internet link stands in, and without a link the missing file is still what
+// the player is given, for it to offer the relocation.
+func TestPlayableVideoSource(t *testing.T) {
+	a := &App{}
+	file := filepath.Join(t.TempDir(), "finale.mp4")
+	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gone := filepath.Join(t.TempDir(), "gone.mp4")
+	link := "https://youtu.be/dQw4w9WgXcQ"
+	for _, c := range []struct{ source, link, want string }{
+		{file, link, file},
+		{gone, link, link},
+		{gone, "", gone},
+		{"", link, link},
+		{"https://example.org/v.mp4", link, "https://example.org/v.mp4"},
+	} {
+		if got := a.PlayableVideoSource(c.source, c.link); got != c.want {
+			t.Errorf("PlayableVideoSource(%q, %q) = %q, want %q", c.source, c.link, got, c.want)
+		}
+	}
+}

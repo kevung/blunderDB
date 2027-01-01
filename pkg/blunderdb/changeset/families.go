@@ -674,6 +674,7 @@ var matchCodec = codec{
 			return nil, err
 		}
 		portableMatch(p)
+		p.VideoStated = true
 		return p, nil
 	},
 	// Two notes of one tie are both kept.
@@ -721,16 +722,20 @@ var matchCodec = codec{
 				return err
 			}
 		}
+		if p.VideoStated {
+			// The sender stated the whole video: a source absent is a video
+			// detached, which ReplaceHeader writes from an empty source.
+			if m.VideoSource == nil {
+				none := ""
+				m.VideoSource = &none
+			}
+		} else {
+			storage.KeepStoredVideoDetails(&m, &cur.Match)
+		}
 		if err := s.Matches().ReplaceHeader(ctx, scope, id, &m); err != nil {
 			return err
 		}
-		if err := s.Matches().UpdateComment(ctx, scope, id, m.Comment); err != nil {
-			return err
-		}
-		if m.VideoSource != nil {
-			return s.Matches().SetVideoSource(ctx, scope, id, *m.VideoSource)
-		}
-		return nil
+		return s.Matches().UpdateComment(ctx, scope, id, m.Comment)
 	},
 	remove: func(ctx context.Context, s storage.Stores, scope string, id int64, toTrash bool) error {
 		if toTrash {

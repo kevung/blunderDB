@@ -115,8 +115,10 @@ const (
 	// GestureSetPostCrawford states (Gesture.PostCrawford) whether the document
 	// starts after the Crawford game ([Header.PostCrawford]).
 	GestureSetPostCrawford GestureKind = "set_post_crawford"
-	// GestureSetVideo attaches the media the Repères refer to
-	// (Gesture.VideoSource); an empty source detaches it (ADR-0082 rule 4).
+	// GestureSetVideo states the whole video the Repères refer to: the media
+	// (Gesture.VideoSource), its internet link (Gesture.VideoURL) and the
+	// match's interval in it (Gesture.VideoStartMS, VideoEndMS), each part
+	// the gesture leaves empty being cleared (ADR-0082 rule 4).
 	GestureSetVideo GestureKind = "set_video"
 	// GestureSetTimecode posts Repères on the Action under the Cursor: the
 	// instant of the action (Gesture.TickMS, when HasTick) and the instant of
@@ -201,8 +203,13 @@ type Gesture struct {
 	HasTick     bool
 	RollTickMS  int64
 	HasRollTick bool
-	// VideoSource is the media GestureSetVideo attaches, "" to detach.
-	VideoSource string
+	// VideoSource is the media GestureSetVideo attaches, "" to detach;
+	// VideoURL its internet link, VideoStartMS and VideoEndMS the match's
+	// interval in it, in milliseconds (nil: the media's start, its end).
+	VideoSource  string
+	VideoURL     string
+	VideoStartMS *int64
+	VideoEndMS   *int64
 	// PostCrawford is what GestureSetPostCrawford declares.
 	PostCrawford bool
 	// Shown, for GestureSeekCursor, says the Cursor only shows the Action, nobody
@@ -565,7 +572,12 @@ func apply(doc Document, g Gesture) (Document, error) {
 		return out, nil
 
 	case GestureSetVideo:
-		out.Header.VideoSource = strings.TrimSpace(g.VideoSource)
+		v := domain.MatchVideo{Source: g.VideoSource, URL: g.VideoURL, StartMS: g.VideoStartMS, EndMS: g.VideoEndMS}.Trimmed()
+		if err := v.Validate(); err != nil {
+			return doc, err
+		}
+		out.Header.VideoSource, out.Header.VideoURL = v.Source, v.URL
+		out.Header.VideoStartMS, out.Header.VideoEndMS = v.StartMS, v.EndMS
 		out.HoldCursor = true
 		return out, nil
 

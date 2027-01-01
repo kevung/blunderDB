@@ -19,7 +19,7 @@
         GetGamesByMatch,
         LoadAnalysis,
         SetMatchTournamentByName,
-        SetMatchVideoSource,
+        SetMatchVideo,
         RepairMatch,
         SaveLastVisitedPosition,
         GetMatchDetailStats,
@@ -30,7 +30,8 @@
         GetMatchTimeSummary,
         GetMatchOrigin
     } from '../../wailsjs/go/database/Database.js';
-    import { VideoSourceKind, OpenVideoExternally, PickTranscriptionVideo } from '../../wailsjs/go/gui/App.js';
+    import { VideoSourceKind, OpenVideoExternally, PickTranscriptionVideo, PlayableVideoSource } from '../../wailsjs/go/gui/App.js';
+    import { boundsOf, boundsValid, clampToBounds, formatVideoTime, parseVideoTime } from '../utils/videoBounds.js';
     import VideoDock from './VideoDock.svelte';
     import { rateKeyDirection } from '../utils/videoRate.js';
     import { isBareLetter } from '../utils/keys.js';
@@ -148,8 +149,44 @@
     /** @type {any} */
     let videoPane = $state(null);
     let videoOnBoard = $state(false);
-    let videoDraft = $state('');
-    const videoSource = $derived(detailMatch?.video_source || '');
+    let videoLinkDraft = $state('');
+    let videoStartDraft = $state('');
+    let videoEndDraft = $state('');
+    // The match's file or source, and the internet link played when that file is missing here.
+    const videoStored = $derived(detailMatch?.video_source || '');
+    const videoLink = $derived(detailMatch?.video_url || '');
+    const videoBounds = $derived(boundsOf(detailMatch));
+    // The media's length once its player read it, kept with the source it belongs to: the
+    // match's end until one is set.
+    let videoLength = $state({ source: '', ms: /** @type {number | null} */ (null) });
+    let videoSource = $state('');
+    const videoDurationMs = $derived(videoLength.source === videoSource ? videoLength.ms : null);
+    // What the field shows: the stored source until the user types over it.
+    let videoDraft = $derived(videoStored);
+
+    // A file with a link waits for the answer: loading the file first would fail on a machine
+    // where it is missing.
+    $effect(() => {
+        const [stored, link] = [videoStored, videoLink];
+        if (!stored || !link || /^https?:\/\//i.test(stored)) {
+            videoSource = stored || link;
+            return;
+        }
+        videoSource = '';
+        let cancelled = false;
+        PlayableVideoSource(stored, link)
+            .then((to) => !cancelled && (videoSource = to || stored))
+            .catch(() => !cancelled && (videoSource = stored));
+        return () => {
+            cancelled = true;
+        };
+    });
+
+    $effect(() => {
+        videoLinkDraft = videoLink;
+        videoStartDraft = formatVideoTime(videoBounds.startMs);
+        videoEndDraft = formatVideoTime(videoBounds.endMs);
+    });
 
     // The pane belongs to the match shown: another match closes it, a new source for the same
     // match (a relocated file) keeps it open.
@@ -160,7 +197,6 @@
 
     $effect(() => {
         const source = videoSource;
-        videoDraft = source;
         if (!source) {
             videoKind = '';
             return;
@@ -190,7 +226,8 @@
         await openVideoAt(Math.max(0, tick - 1000));
     }
 
-    async function openVideoAt(/** @type {number} */ ms) {
+    async function openVideoAt(/** @type {number} */ at) {
+        const ms = clampToBounds(at, videoBounds);
         if (videoKind === 'file') {
             videoStartMs = ms;
             if (videoOpen && videoPane) videoPane.seek(ms);
@@ -207,22 +244,59 @@
 
     function toggleVideo() {
         if (videoKind === 'file' && videoOpen) videoOpen = false;
-        else openVideoAt(0);
+        else openVideoAt(videoBounds.startMs ?? 0);
     }
 
-    async function saveVideoSource(/** @type {string} */ source) {
+    /**
+     * Writes the match's whole video, the parts not named kept as they are.
+     * @param {{ source?: string, url?: string, start_ms?: number | null, end_ms?: number | null }} patch
+     */
+    async function saveVideo(patch) {
         if (!detailMatch) return;
         const id = detailMatch.id;
-        const value = source.trim();
+        const v = { source: videoStored, url: videoLink, start_ms: videoBounds.startMs, end_ms: videoBounds.endMs, ...patch };
+        v.source = (v.source ?? '').trim();
+        v.url = (v.url ?? '').trim();
         try {
-            await SetMatchVideoSource(id, value);
-            const video_source = value || undefined;
-            Object.assign(detailMatch, { video_source });
-            matchListStore.patchRow(id, { video_source });
-            statusBarTextStore.set(tMsg(value ? 'match.videoSet' : 'match.videoDetached'));
+            await SetMatchVideo(id, /** @type {any} */ ({ source: v.source, url: v.url, start_ms: v.start_ms ?? undefined, end_ms: v.end_ms ?? undefined }));
+            const row = { video_source: v.source || undefined, video_url: v.url || undefined, video_start_ms: v.start_ms ?? undefined, video_end_ms: v.end_ms ?? undefined };
+            Object.assign(detailMatch, row);
+            matchListStore.patchRow(id, row);
+            statusBarTextStore.set(tMsg(v.source || v.url ? 'match.videoSet' : 'match.videoDetached'));
         } catch (error) {
-            logger.error('Error setting the video source:', error);
+            logger.error('Error setting the video:', error);
             statusBarTextStore.set(tMsg('match.errorVideo'));
+        }
+    }
+
+    /**
+     * Another video chosen: the link and the bounds of the previous one do not describe it.
+     * @param {string} source a local path or an http(s) URL; '' detaches the whole video
+     */
+    function saveVideoSource(source) {
+        if (source.trim() === videoStored) return saveVideo({ source });
+        return saveVideo({ source, url: '', start_ms: null, end_ms: null });
+    }
+
+    function saveVideoBounds() {
+        const b = { startMs: parseVideoTime(videoStartDraft), endMs: parseVideoTime(videoEndDraft) };
+        if (b.startMs === undefined || b.endMs === undefined || !boundsValid(/** @type {any} */ (b))) {
+            statusBarTextStore.set(tMsg('match.videoBoundsInvalid'));
+            return;
+        }
+        return saveVideo({ start_ms: b.startMs, end_ms: b.endMs });
+    }
+
+    /**
+     * Enter commits through the change event, once; Escape gives the stored value back.
+     * @param {KeyboardEvent} e
+     * @param {() => void} reset
+     */
+    function videoFieldKey(e, reset) {
+        if (e.key === 'Enter') e.stopPropagation();
+        else if (e.key === 'Escape') {
+            e.stopPropagation();
+            reset();
         }
     }
 
@@ -803,7 +877,16 @@
         {#if videoOpen && videoKind === 'file'}
             <!-- Folded to nothing while the video sits beside the board. -->
             <div class="match-video-slot" class:empty={videoOnBoard}>
-                <VideoDock bind:this={videoPane} bind:onBoard={videoOnBoard} owner="match" source={videoSource} startMs={videoStartMs} onrelocate={saveVideoSource} />
+                <VideoDock
+                    bind:this={videoPane}
+                    bind:onBoard={videoOnBoard}
+                    owner="match"
+                    source={videoSource}
+                    startMs={videoStartMs}
+                    endMs={videoBounds.endMs}
+                    onduration={(/** @type {number} */ ms) => (videoLength = { source: videoSource, ms })}
+                    onrelocate={(/** @type {string} */ path) => saveVideo({ source: path })}
+                />
             </div>
         {/if}
 
@@ -1051,21 +1134,56 @@
                                     class="match-video-input"
                                     bind:value={videoDraft}
                                     placeholder={$t('match.videoPlaceholder')}
-                                    onkeydown={(e) => {
-                                        // Enter commits through the change event, once.
-                                        if (e.key === 'Enter') {
-                                            e.stopPropagation();
-                                        } else if (e.key === 'Escape') {
-                                            e.stopPropagation();
-                                            videoDraft = videoSource;
-                                        }
-                                    }}
+                                    onkeydown={(e) => videoFieldKey(e, () => (videoDraft = videoStored))}
                                     onchange={() => saveVideoSource(videoDraft)}
                                 />
                                 <button class="detail-tab" onclick={pickVideoFile}>{$t('match.videoChoose')}</button>
-                                {#if videoSource}<button class="detail-tab" data-testid="video-detach" onclick={() => saveVideoSource('')}>{$t('match.videoDetach')}</button>{/if}
+                                {#if videoStored || videoLink}<button class="detail-tab" data-testid="video-detach" onclick={() => saveVideoSource('')}>{$t('match.videoDetach')}</button>{/if}
                             </td>
                         </tr>
+                        <tr data-testid="meta-video-link">
+                            <td class="meta-label">{$t('match.videoLink')}</td>
+                            <td class="meta-value">
+                                <input
+                                    type="url"
+                                    class="match-video-input"
+                                    bind:value={videoLinkDraft}
+                                    placeholder={$t('match.videoLinkPlaceholder')}
+                                    onkeydown={(e) => videoFieldKey(e, () => (videoLinkDraft = videoLink))}
+                                    onchange={() => saveVideo({ url: videoLinkDraft })}
+                                />
+                            </td>
+                        </tr>
+                        {#if videoStored || videoLink}
+                            <tr data-testid="meta-video-bounds">
+                                <td class="meta-label">{$t('match.videoBounds')}</td>
+                                <td class="meta-value video-bounds">
+                                    <input
+                                        type="text"
+                                        class="match-video-input"
+                                        data-testid="video-start"
+                                        bind:value={videoStartDraft}
+                                        placeholder="0:00"
+                                        aria-label={$t('match.videoStart')}
+                                        title={$t('match.videoStart')}
+                                        onkeydown={(e) => videoFieldKey(e, () => (videoStartDraft = formatVideoTime(videoBounds.startMs)))}
+                                        onchange={saveVideoBounds}
+                                    />
+                                    –
+                                    <input
+                                        type="text"
+                                        class="match-video-input"
+                                        data-testid="video-end"
+                                        bind:value={videoEndDraft}
+                                        placeholder={formatVideoTime(videoDurationMs) || '—'}
+                                        aria-label={$t('match.videoEnd')}
+                                        title={$t('match.videoEnd')}
+                                        onkeydown={(e) => videoFieldKey(e, () => (videoEndDraft = formatVideoTime(videoBounds.endMs)))}
+                                        onchange={saveVideoBounds}
+                                    />
+                                </td>
+                            </tr>
+                        {/if}
                         <tr>
                             <td class="meta-label">{$t('match.comment')}</td>
                             <td class="meta-value">
@@ -1526,6 +1644,16 @@
         font-size: var(--font-size-small);
         font-weight: 600;
         color: var(--color-text);
+    }
+
+    .video-bounds {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .video-bounds .match-video-input {
+        width: 7em;
     }
 
     .match-video-input,
