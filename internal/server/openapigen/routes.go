@@ -123,7 +123,7 @@ func routeFromLit(lit *ast.CompositeLit, types map[string]typeInfo) (Route, bool
 	family, op := familyOf(pattern)
 	r := Route{Method: method, Pattern: pattern, Family: family, Op: op}
 	r.Kind, r.ReqType, r.RespType, r.ItemType, r.IdempotencyKeySupported = classifyHandler(lit.Elts[2], types)
-	r.handler = handlerMethod(lit.Elts[2])
+	r.handler = lit.Elts[2]
 	r.Conditional = isConditional(lit.Elts[2])
 	r.Gesture = isGesture(lit.Elts[2])
 	r.Preview = isPreview(lit.Elts[2])
@@ -360,7 +360,8 @@ func extractLoopRoutes(f *ast.File, loopPatterns map[string][]string) []Route {
 			return true
 		}
 
-		var method, handler string
+		var method string
+		var handler ast.Expr
 		ast.Inspect(rs.Body, func(n2 ast.Node) bool {
 			lit, ok := n2.(*ast.CompositeLit)
 			if !ok || !isRouteIdentType(lit.Type) || len(lit.Elts) != 3 {
@@ -375,7 +376,7 @@ func extractLoopRoutes(f *ast.File, loopPatterns map[string][]string) []Route {
 				return true
 			}
 			method = methodFromExpr(lit.Elts[0])
-			handler = handlerMethod(lit.Elts[2])
+			handler = lit.Elts[2]
 			return false
 		})
 		if method == "" {
