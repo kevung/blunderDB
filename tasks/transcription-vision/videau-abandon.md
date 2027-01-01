@@ -78,17 +78,15 @@ chance de gammon 1,00).
 
 ## Correctif de la règle
 
-Décisions de l'utilisateur (2027-01-01) : seuil à 50 % ; après un jet vu, le lanceur devant, l'autre abandonne ;
-la dernière partie se clôt en fin de vidéo.
+Décisions de l'utilisateur (2027-01-01) : seuil à 50 % ; la dernière partie se clôt en fin de vidéo. La règle « après
+un jet vu, l'autre abandonne », essayée d'abord, est retirée sur mesure (voir plus bas) : elle ne détecte aucun des 7
+abandons et se déclenche à tort sur 3 doubles refusés sur 22.
 
 `closeGame` (`transcription/assist.go`) demande à Grebe, à 0 coup, sans videau ni score, les chances du camp au
 trait sur le dernier plateau (`gameEndings`) :
 
-- moins de 50 % de gain : **le camp au trait abandonne**, qu'il ait lancé ou non ;
-- devant, après un **jet vu sans coup** (un événement dont le jet le plus probable atteint 70 %, entre le dernier
-  jet proposé et la remise en place : `Decoder.RollChance`, `rollSeen`) : **l'autre abandonne** ; on ne double pas
-  après avoir lancé ;
-- devant, sans jet vu : double et passe, ou abandon de l'autre si les règles interdisent le double (Crawford,
+- moins de 50 % de gain : **le camp au trait abandonne** ;
+- devant : double et passe, ou abandon de l'autre si les règles interdisent le double (Crawford,
   videau à l'autre) ;
 - niveau : gammon ou backgammon du gagnant à 50 % ou plus, simple sinon ; toujours incertain (`gameEnd`) ;
 - sans réponse du moteur, la règle d'avant ;
@@ -99,11 +97,11 @@ trait sur le dernier plateau (`gameEndings`) :
 Les fins passent par `add`/`send` comme tout lot : leur `To` ne couvre que ce qu'elles remplacent.
 
 Tests : `TestCloseGame_EndsAsTheBoardSays` (en avance, à égalité, juste derrière, en retard simple, gammon,
-backgammon ; videau à l'autre ; Crawford ; jet vu devant et derrière ; abandon gammon qui finit le match à 5-5 en
+backgammon ; videau à l'autre ; Crawford ; abandon gammon qui finit le match à 5-5 en
 7), `TestGameEndings_WithoutChances`, `TestGameChances_ReadTheBoardForEitherSide` (Grebe réel),
 `TestAssist_ClosesTheGameTheVideoStopsIn`.
 
-### Justesse des fins sur les huit matchs
+### Justesse des fins sur les huit matchs (avec le jet vu, retiré depuis)
 
 Rejeu du décodage enregistré (`full.json`, `rolls.npz`), sans calcul vision ; Grebe sondé sur les plateaux où la
 règle intervient.
@@ -129,9 +127,27 @@ règle intervient.
   juste sur les trois abandons de gammon (R1 P6 fin de gammon, R2 P8, N299 P6) ; faux sur R4 P6 (46 % au trait,
   abandon de backgammon de l'autre en vérité).
 
-**Porte de fidélité.** Le décodeur n'a pas changé (seul `RollChance`, en lecture, s'ajoute) et ne lit rien du
+**Porte de fidélité.** Le décodeur n'a pas changé et ne lit rien du
 brouillon une fois lancé : coups, doute, faux, sûrs et sûrs faux des huit matchs sont identiques par construction.
 Le rejeu `TraitsOfEveryPlay` (une heure de calcul) n'a pas été relancé pour laisser la machine au calme.
+
+### Après retrait du « jet vu »
+
+Même rejeu, même sonde Grebe (`hyp3.py` : `hyp2.py` sans la branche du jet vu). Doubles refusés suivis d'une partie :
+
+| | n | Gagnant juste | Gagnant et forme justes |
+|---|---|---|---|
+| Règle d'avant (double et passe toujours) | 22 | 18 | 18 |
+| Seuil 50 % + jet vu | 22 | 21 | 14 |
+| **Seuil 50 % seul (retenu)** | 22 | 21 | **17** |
+
+Abandons : gagnant 7/7, forme juste 3/7 (inchangé, le jet vu ne se déclenchait sur aucun). Fins aux dés : gagnant 7/7.
+Vainqueur sur les 36 fins : **24 → 35** (le jet vu ne changeait pas le vainqueur, seulement la forme).
+
+La forme ne revient pas à 18 : la 18e est R4 P3, où le camp au trait, à 38 % après un coup perdu par le décodeur,
+double et voit passer ; la règle d'avant l'avait juste par hasard, le seuil à 50 % la donne perdante. Les 4 autres
+doubles refusés à forme fausse sont des abandons proposés du camp au trait, derrière à 9-36 % : gagnant juste, même
+score à videau 1, forme fausse (le décodeur a perdu le dernier coup).
 
 ## Ce qui reste hors de portée de la règle
 

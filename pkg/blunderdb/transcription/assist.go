@@ -138,7 +138,7 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	}
 	// The Propositions up to the user's first roll are replaced whatever is found, each
 	// once a batch goes past it.
-	p := &proposer{doc: doc, client: slices.Clone(doc.Actions), at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart, chances: gameChances, rollChance: decoder.RollChance}
+	p := &proposer{doc: doc, client: slices.Clone(doc.Actions), at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart, chances: gameChances}
 	from, until, ok := p.bounds()
 	if !ok {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrNoRepere)
@@ -147,7 +147,6 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 		p.end()
 		return nil
 	}
-	p.rolled = from - 1
 	a := assist.Anchor{Event: from, Board: ann.Next.Position.Board, Side: ann.Next.Side}
 	if ann.Next.GameStart {
 		a.Board, a.Side, a.NewGame = domain.InitializePosition().Board, domain.None, r.At > 0
@@ -252,10 +251,6 @@ type proposer struct {
 	noPrior bool
 	// chances are a side's chances on a board, gameChances unless a test says otherwise.
 	chances func(pos domain.Position, side int) (grebe.Probs, bool)
-	// rollChance is the chance of the likeliest roll of an event, from its dice alone.
-	rollChance func(e int) float64
-	// rolled is the last event a Proposition took its roll from, or passed by.
-	rolled int
 }
 
 // stopSlot is the slot of the user's roll the decoding stops at, the end of doc without one.
@@ -583,11 +578,6 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 		b.Seen = append(b.Seen, seen)
 	}
 	p.add(b, a)
-	if play.Kind == assist.PlaySeen {
-		p.rolled = max(p.rolled, play.Event)
-	} else {
-		p.rolled = max(p.rolled, play.Event-1)
-	}
 	return true
 }
 
@@ -643,7 +633,7 @@ func (p *proposer) replay(e int) transcript.Annotated {
 func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) transcript.Annotated {
 	side := ann.Next.Side
 	c, ok := p.chances(ann.Next.Position, side)
-	endings := gameEndings(side, c, ok, p.rollSeen(e))
+	endings := gameEndings(side, c, ok)
 	if ann.Next.Expects == transcript.KindTake {
 		endings = [][]transcript.Action{{{Side: side, Kind: transcript.KindPass}}}
 	}
@@ -673,40 +663,21 @@ func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) tr
 	return ann
 }
 
-// rollSeen says the dice show a roll after the last one proposed and before event e:
-// a roll nobody played.
-func (p *proposer) rollSeen(e int) bool {
-	for k := p.rolled + 1; k < e; k++ {
-		if p.rollChance(k) >= rollSeenChance {
-			return true
-		}
-	}
-	return false
-}
-
-// rollSeenChance is the chance of its likeliest roll from which an event shows a roll,
-// not a hand or a die picked up: few cube gestures reach it.
-const rollSeenChance = 0.7
-
 // gameEndings are the ways a game left unfinished with side to play may have
-// ended, the likeliest first, given side's chances c (ok false: unknown) and whether
-// side rolled without playing.
+// ended, the likeliest first, given side's chances c (ok false: unknown).
 //
-// A player doubles before rolling, never after, and only while ahead: the side to
-// play that is behind resigned, whether it had rolled or not. Ahead after rolling,
-// the other resigned. Ahead before rolling, it doubled and the other passed, the
-// usual way, or the other resigned where the rules forbid the double. The level is
-// the likeliest result of the game played out.
-func gameEndings(side int, c grebe.Probs, ok, rolled bool) [][]transcript.Action {
+// A player only doubles while ahead: the side to play that is behind resigned.
+// Ahead, it doubled and the other passed, the usual way, or the other resigned where
+// the rules forbid the double. Dice seen after the last play do not tell a
+// resignation after a roll from a pass: dice picked up or rolled again show as
+// often. The level is the likeliest result of the game played out.
+func gameEndings(side int, c grebe.Probs, ok bool) [][]transcript.Action {
 	if ok && c[chanceWin] < behind {
 		return [][]transcript.Action{{{Side: side, Kind: transcript.KindResign, Level: resignLevel(c[chanceLoseGammon], c[chanceLoseBackgammon])}}}
 	}
 	level := 1
 	if ok {
 		level = resignLevel(c[chanceWinGammon], c[chanceWinBackgammon])
-	}
-	if rolled {
-		return [][]transcript.Action{{{Side: 1 - side, Kind: transcript.KindResign, Level: level}}}
 	}
 	return [][]transcript.Action{
 		{{Side: side, Kind: transcript.KindDouble}, {Side: 1 - side, Kind: transcript.KindPass}},
