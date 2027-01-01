@@ -35,6 +35,12 @@ Piste 3 retenue, sur consigne de l'utilisateur (ne jamais dégrader le résultat
   tiendrait de toute façon).
 - `timings.firstSettledPartialMs` : première trace partielle réglée sur toute la vidéo.
 
+Série `ordre3` (instantané `front-ordre3`, 2255ae36a) contre `main3` (`front-main3`, main 371ee09f1) lancée le
+2027-01-01 à 21 h 45, par paires du même match, 3 à la fois (script `paires.sh`, fin : `res/paires3.FIN`) ; charge
+de départ 3,6, mais les trois passes la montent à ~19 (une autre session lance aussi svelte-check). `chain.html` garde
+désormais la dernière trace provisoire (`res/<tag>_<M>.provisoire.json`) et la première réglée (`reglee1.json`) ;
+copie d'avant : `chain.html.avant-1166b`. Outil `.banc/props` (hors git) : coups décodés d'une trace depuis le début.
+
 Reste : série au calme (charge < 10) — délai calibration → premières propositions contre `main`, identité des
 traces finales avec `bilan-ref`, part des propositions provisoires corrigées par la passe finale.
 
