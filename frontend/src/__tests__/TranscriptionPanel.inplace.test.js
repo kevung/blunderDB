@@ -199,7 +199,7 @@ describe('Échap sur une Action relue', () => {
         await settle();
         /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ gesture) => {
             const ann = annotated(0);
-            if (gesture.Kind === 'clear_dice') ann.entry = { ...ann.entry, dice: [0, 0] };
+            if (gesture.Kind === 'clear_dice' && ann.entry) ann.entry = { ...ann.entry, dice: [0, 0] };
             return Promise.resolve({ id: 1, annotated: ann });
         });
         /** @type {any} */ (ApplyTranscriptionGesture).mockClear();

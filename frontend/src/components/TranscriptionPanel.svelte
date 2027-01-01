@@ -177,7 +177,7 @@
      *
      * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, slots?: number[], assist?: string, level?: number}} PanelCommand
      */
-    /** @typedef {{move: any, gen: number, steps: any[]}} Candidate */
+    /** @typedef {{move: any, gen: number, steps: any[], after?: import('../../wailsjs/go/models').domain.Board}} Candidate */
 
     const DEFAULT_MATCH_LENGTH = 7;
 

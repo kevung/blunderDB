@@ -182,11 +182,13 @@ describe('le Cursor au clavier', () => {
         });
         const split = (/** @type {number} */ at) => {
             const ann = annotated(at);
-            ann.actions[1] = { ...ann.actions[1], notation: '8/7 7/5 6/5', after: board(11) };
+            const actions = ann.actions.map((a, i) => (i === 1 ? { ...a, notation: '8/7 7/5 6/5', after: board(11) } : a));
             // The entry the engine loads on an Action it walks to: its steps, written as they were.
-            if (at < ACTIONS.length)
-                ann.entry = { at, replacing: true, side: ACTIONS[at].side, dice: ACTIONS[at].dice, selected: true, review: false, kind: 'checker', notation: ann.actions[at].notation };
-            return { id: 1, annotated: ann };
+            const entry =
+                at < ACTIONS.length
+                    ? { at, replacing: true, side: ACTIONS[at].side, dice: ACTIONS[at].dice, selected: true, review: false, kind: 'checker', notation: actions[at].notation }
+                    : undefined;
+            return { id: 1, annotated: { ...ann, actions, entry } };
         };
         /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ gesture) => Promise.resolve(split(gesture.At ?? 1)));
         transcriptionStore.set(split(3));
