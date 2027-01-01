@@ -121,6 +121,12 @@ describe('the decoding of a draft', () => {
         expect(phases).toEqual(['waiting', 'landing', 'done']);
     });
 
+    test('a provisional trace is asked for open, so that Go leaves its last game unfinished', async () => {
+        decode([roll(1000)], { id: ++lastId, trace: { v: 1 }, at: 1, open: true });
+        await flush();
+        expect(asked()).toEqual([{ at: 1, noPrior: false, trace: { v: 1 }, open: true, tag: expect.any(Number) }]);
+    });
+
     test('asks from the anchor with the setting, and records each batch, the last one included', async () => {
         const { recorded, request } = decode([roll(1000)], undefined, true);
         await flush();

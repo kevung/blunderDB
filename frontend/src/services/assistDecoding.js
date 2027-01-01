@@ -24,6 +24,7 @@ import { logger } from '../utils/logger.js';
  * @property {string} [key] la vidéo et la calibration dont la trace est la lecture
  * @property {boolean} [stopped] retirer une Proposition ou annuler un lot l'arrête : rien ne repart d'elle tant qu'une nouvelle demande ne la remplace pas
  * @property {boolean} [failed] son décodage a échoué : il ne repart plus de lui-même
+ * @property {boolean} [open] la trace est provisoire, la vidéo se lit encore : Go laisse ouverte la partie où elle s'arrête
  */
 
 /** Ce que Go dit d'un jet que personne n'a placé dans la vidéo (`transcription.ErrNoRepere`). */
@@ -253,7 +254,7 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
                 .map(repereOf)
                 .findLast((ms) => ms !== null) ?? -Infinity;
         leave(key, from, repereOf(doc.actions.slice(at).find((a) => isUserRoll(a) && repereOf(a) !== null)) ?? Infinity);
-        const body = JSON.stringify({ at, noPrior, trace: request.trace });
+        const body = JSON.stringify({ at, noPrior, trace: request.trace, ...(request.open ? { open: true } : {}) });
         calls = calls.then(() => (current(t) ? StartTranscriptionAssist(id, body, t) : undefined)).catch((err) => current(t) && fail(err));
     };
     const fromAnchor = () => {
