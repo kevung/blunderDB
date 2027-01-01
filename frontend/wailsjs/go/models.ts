@@ -311,9 +311,9 @@ export namespace assistant {
 export namespace batch {
 	
 	export class Scope {
-	    matches: number[];
-	    tournaments: number[];
-	    positions: number[];
+	    matches?: number[];
+	    tournaments?: number[];
+	    positions?: number[];
 	    query?: string;
 	    cover?: string;
 	
@@ -13565,6 +13565,7 @@ export namespace transcript {
 	    Beaver: boolean;
 	    Header: Header;
 	    At: number;
+	    Cube: number;
 	    Score?: number[];
 	    TickMS: number;
 	    HasTick: boolean;
@@ -13578,6 +13579,7 @@ export namespace transcript {
 	    Confirmed: boolean;
 	    Actions: Action[];
 	    To: number;
+	    HasTo: boolean;
 	    Slots: number[];
 	
 	    static createFrom(source: any = {}) {
@@ -13601,6 +13603,7 @@ export namespace transcript {
 	        this.Beaver = source["Beaver"];
 	        this.Header = this.convertValues(source["Header"], Header);
 	        this.At = source["At"];
+	        this.Cube = source["Cube"];
 	        this.Score = source["Score"];
 	        this.TickMS = source["TickMS"];
 	        this.HasTick = source["HasTick"];
@@ -13614,6 +13617,7 @@ export namespace transcript {
 	        this.Confirmed = source["Confirmed"];
 	        this.Actions = this.convertValues(source["Actions"], Action);
 	        this.To = source["To"];
+	        this.HasTo = source["HasTo"];
 	        this.Slots = source["Slots"];
 	    }
 	

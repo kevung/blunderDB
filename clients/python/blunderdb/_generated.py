@@ -726,8 +726,8 @@ class GeneratedAPI(BaseClient):
         "POST /v1/filters.update — JSON."
         return self._call("/v1/filters.update", payload)
 
-    def gammonnet_analyze_missing(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/gammonnet.analyzeMissing — hand-written handler — see openapi.yaml."
+    def gammonnet_analyze_missing(self, payload: dict) -> Optional[Any]:
+        "POST /v1/gammonnet.analyzeMissing — hand-written handler — see openapi.yaml. An empty body is refused."
         return self._call("/v1/gammonnet.analyzeMissing", payload)
 
     def gammonnet_analyze_missing_cancel(self, payload: Optional[dict] = None) -> Optional[Any]:
@@ -754,8 +754,8 @@ class GeneratedAPI(BaseClient):
         "POST /v1/gammonnet.scoreMap — hand-written handler — see openapi.yaml."
         return self._call("/v1/gammonnet.scoreMap", payload)
 
-    def gammonnet_sweep_stale(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/gammonnet.sweepStale — hand-written handler — see openapi.yaml."
+    def gammonnet_sweep_stale(self, payload: dict) -> Optional[Any]:
+        "POST /v1/gammonnet.sweepStale — hand-written handler — see openapi.yaml. An empty body is refused."
         return self._call("/v1/gammonnet.sweepStale", payload)
 
     def history_clear(self, payload: Optional[dict] = None) -> Optional[Any]:
