@@ -264,7 +264,11 @@ export async function installTranscriptionEngine(page, opts = {}) {
                 }
                 if (kind === 'assist_propose') {
                     doc.document.actions.forEach((a, i) => i >= gesture.At && delete a.assist);
-                    gesture.Actions.forEach((a, i) => (doc.document.actions[gesture.At + i].assist = a.assist));
+                    // The decoder may close the game past the end of this frozen draft: those slots have no row here.
+                    gesture.Actions.forEach((a, i) => {
+                        const row = doc.document.actions[gesture.At + i];
+                        if (row) row.assist = a.assist;
+                    });
                 }
                 if (kind === 'double') waiting = 'take';
                 if (kind === 'take' || kind === 'pass') waiting = 'checker';
