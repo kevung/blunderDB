@@ -46,6 +46,13 @@ type Route struct {
 	RespType string
 	ItemType string
 
+	// NDJSON is true when the answer is one JSON object per line: every
+	// "stream" route, and the "custom" ones ndjsonHandlers recognises.
+	NDJSON bool
+	// handler is the method behind a hand-written route, what NDJSON is
+	// derived from.
+	handler string
+
 	// IdempotencyKeySupported is true for the routes whose handler is wrapped
 	// with internal/server's withIdempotency — detected structurally (the
 	// wrapper call itself), not guessed, so this can never silently drift
@@ -170,6 +177,12 @@ func Parse(dir string) (*Model, error) {
 			return nil, fmt.Errorf("openapigen: %s: %w", path, err)
 		}
 		routes = append(routes, rs...)
+	}
+
+	ndjson := ndjsonHandlers(files)
+	for i := range routes {
+		r := &routes[i]
+		r.NDJSON = r.Kind == kindStream || (r.Kind == kindCustom && ndjson[r.handler])
 	}
 
 	sort.Slice(routes, func(i, j int) bool { return routes[i].Pattern < routes[j].Pattern })
