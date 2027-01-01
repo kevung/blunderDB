@@ -594,6 +594,11 @@ func TestAssistantsPickIsAPropositionUntilConfirmed(t *testing.T) {
 	if err := ed.Apply(Gesture{Kind: GestureSelectCandidate, Assist: &Assist{State: "certain"}}); err == nil {
 		t.Error("an unknown state is kept")
 	}
+	for _, wrong := range []float64{-0.1, 1.5} {
+		if err := ed.Apply(Gesture{Kind: GestureSelectCandidate, Assist: &Assist{State: AssistCheck, Wrong: wrong}}); err == nil {
+			t.Errorf("a chance of error of %v is kept", wrong)
+		}
+	}
 	before := len(ed.past)
 	if err := ed.Apply(auto); err != nil {
 		t.Fatal(err)

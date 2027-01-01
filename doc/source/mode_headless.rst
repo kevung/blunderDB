@@ -531,7 +531,8 @@ est celle de ``create`` : l'état du brouillon, sa révision et son
 Une action écrite par un assistant est une *proposition* : elle porte
 ``assist`` (``state`` : ``sure``, ``check`` ou ``uncertain`` ; ``reason``, une
 clé, ``prior`` ou ``gameEnd``, ou un texte libre ; ``seen``, joint à la raison
-``prior``). Une action sans ``assist`` est un fait de l'utilisateur, qu'aucune
+``prior`` ; ``wrong``, la chance de 0 à 1 que le coup proposé ne soit pas celui
+joué, tout ce qui le précède étant juste, absente hors d'un coup décodé). Une action sans ``assist`` est un fait de l'utilisateur, qu'aucune
 proposition ne modifie. Trois gestes de ``apply`` les manient, sous la même
 révision et la même pile d'annulation que les autres :
 

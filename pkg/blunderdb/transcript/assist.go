@@ -45,6 +45,10 @@ type Assist struct {
 	// PlayOnly says the user typed the roll: the play alone is proposed, and the
 	// roll and its Repère outlive it. The engine sets it, never the caller.
 	PlayOnly bool `json:"play_only,omitempty"`
+	// Wrong is the chance, from 0 to 1, that the play is not the one played, all
+	// that precedes it being right: the panel grades its doubtful ones by it. The
+	// State is not drawn from it alone, so a play to check may have a low one.
+	Wrong float64 `json:"wrong,omitempty"`
 }
 
 // Check refuses a state that does not exist, and a sure one on a play the prior
@@ -55,6 +59,9 @@ func (a Assist) Check() error {
 	}
 	if a.State == AssistSure && (a.Reason == AssistReasonPrior || a.Seen != "") {
 		return badGesture("a play the engine's prior changed is never sure")
+	}
+	if !(a.Wrong >= 0 && a.Wrong <= 1) {
+		return badGesture("assist wrong %v is no chance between 0 and 1", a.Wrong)
 	}
 	return nil
 }

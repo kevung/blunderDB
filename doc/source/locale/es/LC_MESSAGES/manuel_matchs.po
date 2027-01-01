@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 16:12+0100\n"
+"POT-Creation-Date: 2027-01-01 22:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1231,7 +1231,7 @@ msgstr ""
 "análisis siguen siendo posibles, pero toda modificación queda desactivada"
 " y la barra de título muestra « [solo lectura] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1286
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1290
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Consulte :ref:`raccourcis` para ver los atajos disponibles."
 
@@ -2864,11 +2864,17 @@ msgid ""
 "**Vérifier les propositions.** Une proposition est une action en "
 "italique, marquée d'un losange (à vérifier) ou d'un triangle (incertaine "
 ": le coup n'a pas été vu, ou la fin de partie est supposée) ; son info-"
-"bulle en donne la raison. Une ligne au-dessus de la transcription les "
-"compte : cliquer le nombre de douteuses, *u* et *MAJ-U*, mènent de l'une "
-"à l'autre. Une proposition s'accepte par *ENTREE* ou *Accepter*, une à "
-"une, et se retire par *Retirer celle-ci* ; la corriger la remplace par la"
-" saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter "
+"bulle en donne la raison. Sa marque est graduée par la chance que le coup"
+" proposé ne soit pas celui joué, en supposant juste tout ce qui précède, "
+"que l'info-bulle donne en pour cent : pâle sous 20 %, pleine de 20 à 50 "
+"%, rouge sur une cellule teintée au-delà. Sur les matchs vérifiés qui ont"
+" servi à la régler, une douteuse pâle est fausse une fois sur cinq, une "
+"rouge sept fois sur dix ; une fin de partie supposée n'en a pas et garde "
+"sa seule forme. Une ligne au-dessus de la transcription les compte : "
+"cliquer le nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à "
+"l'autre. Une proposition s'accepte par *ENTREE* ou *Accepter*, une à une,"
+" et se retire par *Retirer celle-ci* ; la corriger la remplace par la "
+"saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter "
 "jusqu'ici* accepte d'un coup les propositions sûres jusqu'à la cellule "
 "courante, et s'arrête à la première qui ne l'est pas. Relire dans l'ordre"
 " est le parcours prévu : une erreur laissée en place fausse ce qui la "
@@ -2886,25 +2892,32 @@ msgstr ""
 "**Comprobar las propuestas.** Una propuesta es una acción en cursiva, "
 "marcada con un rombo (por comprobar) o con un triángulo (incierta: la "
 "jugada no se ha visto, o se supone el final de la partida); su "
-"información emergente da la razón. Una línea encima de la transcripción "
-"las cuenta: hacer clic en el número de dudosas, *u* y *MAYÚS-U*, llevan "
-"de una a otra. Una propuesta se acepta con *INTRO* o *Aceptar*, una a "
-"una, y se retira con *Retirar esta*; corregirla la sustituye por la "
-"entrada del usuario, que el asistente nunca modifica. *Aceptar hasta "
-"aquí* acepta de una vez las propuestas seguras hasta la celda actual y se"
-" detiene en la primera que no lo es. Releer en orden es el recorrido "
-"previsto: un error dejado en su sitio falsea lo que le sigue. Un doble "
-"aceptado no se ve nunca: hay que comprobar también el marcador de cada "
-"partida. En un final de partida supuesto, *1*, *2*, *4* u *8* indican el "
-"valor del cubo (en un paso, el anterior a la oferta), *+* lo dobla y *−* "
-"lo divide: el final queda aceptado y los dobles aceptados que lo alcanzan"
-" se escriben como propuestas inciertas delante de las últimas tiradas de "
-"la partida, el último doble por el bando que pasa, por el ganador antes "
-"de un abandono. *Retirar las propuestas* las retira todas, y *CTRL-Z* "
-"deshace los lotes uno a uno. *Terminar* anuncia cuántas no se han "
-"releído, sin prohibirlo: pasan al match tal cual."
+"información emergente da la razón. Su marca se gradúa según la "
+"probabilidad de que la jugada propuesta no sea la jugada realizada, "
+"suponiendo correcto todo lo anterior, y la información emergente la da en"
+" porcentaje: pálida por debajo del 20 %, plena del 20 al 50 %, roja sobre"
+" una celda teñida por encima. En los matches verificados que sirvieron "
+"para ajustarla, una dudosa pálida es errónea una vez de cada cinco, una "
+"roja siete veces de cada diez; un final de partida supuesto no la tiene y"
+" conserva solo su forma. Una línea encima de la transcripción las cuenta:"
+" hacer clic en el número de dudosas, *u* y *MAYÚS-U*, llevan de una a "
+"otra. Una propuesta se acepta con *INTRO* o *Aceptar*, una a una, y se "
+"retira con *Retirar esta*; corregirla la sustituye por la entrada del "
+"usuario, que el asistente nunca modifica. *Aceptar hasta aquí* acepta de "
+"una vez las propuestas seguras hasta la celda actual y se detiene en la "
+"primera que no lo es. Releer en orden es el recorrido previsto: un error "
+"dejado en su sitio falsea lo que le sigue. Un doble aceptado no se ve "
+"nunca: hay que comprobar también el marcador de cada partida. En un final"
+" de partida supuesto, *1*, *2*, *4* u *8* indican el valor del cubo (en "
+"un paso, el anterior a la oferta), *+* lo dobla y *−* lo divide: el final"
+" queda aceptado y los dobles aceptados que lo alcanzan se escriben como "
+"propuestas inciertas delante de las últimas tiradas de la partida, el "
+"último doble por el bando que pasa, por el ganador antes de un abandono. "
+"*Retirar las propuestas* las retira todas, y *CTRL-Z* deshace los lotes "
+"uno a uno. *Terminar* anuncia cuántas no se han releído, sin prohibirlo: "
+"pasan al match tal cual."
 
-#: ../../source/manuel_matchs.rst:1194
+#: ../../source/manuel_matchs.rst:1198
 msgid ""
 "**La revue par exception.** On ne relit que les décisions à vérifier ; "
 "les autres sont acceptées en bloc à la fin. Le moteur s'arrête sur quatre"
@@ -2947,7 +2960,7 @@ msgstr ""
 "confirmada no vuelve a proponerse nunca ni la borra una nueva "
 "decodificación."
 
-#: ../../source/manuel_matchs.rst:1209
+#: ../../source/manuel_matchs.rst:1213
 msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent, et "
@@ -2969,7 +2982,7 @@ msgstr ""
 "rechazo. *Tirada sin marca* designa una tirada introducida fuera del "
 "vídeo: con el cursor sobre esa tirada, *MAYÚS-V* le da su instante."
 
-#: ../../source/manuel_matchs.rst:1216
+#: ../../source/manuel_matchs.rst:1220
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2987,7 +3000,7 @@ msgstr ""
 " y cualquier elección de una línea son una entrada del usuario y siempre "
 "prevalecen. La última jugada de una partida se valida con *INTRO*."
 
-#: ../../source/manuel_matchs.rst:1222
+#: ../../source/manuel_matchs.rst:1226
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -3004,7 +3017,7 @@ msgstr ""
 "vista; hacer clic en el número *a priori* restringe *u* y *MAYÚS-U* a "
 "esas jugadas."
 
-#: ../../source/manuel_matchs.rst:1228
+#: ../../source/manuel_matchs.rst:1232
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -3031,7 +3044,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (este último procede de RPM Fusion) "
 "— véase :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1240
+#: ../../source/manuel_matchs.rst:1244
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -3049,7 +3062,7 @@ msgstr ""
 "de instalación de la distribución (Arch, Debian y derivadas, Fedora) y "
 "propone abrir el vídeo en el reproductor externo."
 
-#: ../../source/manuel_matchs.rst:1247
+#: ../../source/manuel_matchs.rst:1251
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -3063,7 +3076,7 @@ msgstr ""
 " en pausa como antes. Tras tres recargas sin efecto, el panel lo indica y"
 " propone reintentar."
 
-#: ../../source/manuel_matchs.rst:1252
+#: ../../source/manuel_matchs.rst:1256
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -3095,7 +3108,7 @@ msgstr ""
 "transcripción. El original no se modifica ni se borra, y una copia sana "
 "ya presente se reutiliza sin nueva reparación."
 
-#: ../../source/manuel_matchs.rst:1263
+#: ../../source/manuel_matchs.rst:1267
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3105,7 +3118,7 @@ msgstr ""
 "defectuosos con el motivo y el comando que repara el archivo, listo para "
 "copiar:"
 
-#: ../../source/manuel_matchs.rst:1270
+#: ../../source/manuel_matchs.rst:1274
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3116,7 +3129,7 @@ msgstr ""
 "partido o a la transcripción. El panel ofrece el mismo comando cuando "
 "desiste tras sus tres recargas en un ``.webm`` o un ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1274
+#: ../../source/manuel_matchs.rst:1278
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3134,7 +3147,7 @@ msgstr ""
 "decodificador; GStreamer usa entonces otro decodificador H.264 instalado "
 "(por ejemplo ``openh264dec``, o un decodificador por hardware):"
 
-#: ../../source/manuel_matchs.rst:1284
+#: ../../source/manuel_matchs.rst:1288
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."
@@ -3418,3 +3431,4 @@ msgstr ""
 #~ "acciones introducidas y las propuestas "
 #~ "ya colocadas se quedan en el "
 #~ "borrador."
+

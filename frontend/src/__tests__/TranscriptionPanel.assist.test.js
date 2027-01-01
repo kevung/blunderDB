@@ -285,6 +285,19 @@ describe('the doubt is visible', () => {
         expect(cells()[0].querySelector('.assist-mark')).toBeNull();
     });
 
+    test('a doubtful Proposition is graded by its chance of error, a sure one and one without a chance are not', async () => {
+        await openedPanel([
+            action(0, { state: 'sure', wrong: 0.03 }),
+            action(1, { state: 'check', wrong: 0.1 }),
+            action(2, { state: 'check', wrong: 0.3 }),
+            action(3, { state: 'uncertain', wrong: 0.76 }),
+            action(4, { state: 'uncertain', reason: 'gameEnd' })
+        ]);
+        expect(cells().map((c) => c.getAttribute('data-doubt'))).toEqual([null, '1', '2', '3', null]);
+        expect(cells()[3].getAttribute('title')).toMatch(/76 %/);
+        expect(cells()[0].getAttribute('title')).not.toMatch(/%/);
+    });
+
     test('the strip counts the Propositions and the doubtful ones', async () => {
         await openedPanel(MIXED);
         expect(byId('assist-proposals').textContent).toMatch(/4/);
