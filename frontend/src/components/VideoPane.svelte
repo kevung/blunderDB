@@ -642,6 +642,22 @@
         return rate;
     }
 
+    /** @returns {boolean} whether the source is playing */
+    export function isPlaying() {
+        if (status !== 'ready') return false;
+        if (kind === 'youtube') return ytPlaying;
+        if (reloading) return reloading.playing;
+        return !!video && !video.paused;
+    }
+
+    export function play() {
+        if (!isPlaying()) togglePlay();
+    }
+
+    export function pause() {
+        if (isPlaying()) togglePlay();
+    }
+
     export function togglePlay() {
         if (status !== 'ready') return;
         if (kind === 'youtube') {

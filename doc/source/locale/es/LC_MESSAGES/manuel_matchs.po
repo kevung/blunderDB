@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 15:14+0100\n"
+"POT-Creation-Date: 2027-01-01 16:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1231,7 +1231,7 @@ msgstr ""
 "análisis siguen siendo posibles, pero toda modificación queda desactivada"
 " y la barra de título muestra « [solo lectura] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1271
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1286
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Consulte :ref:`raccourcis` para ver los atajos disponibles."
 
@@ -2906,6 +2906,49 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:1194
 msgid ""
+"**La revue par exception.** On ne relit que les décisions à vérifier ; "
+"les autres sont acceptées en bloc à la fin. Le moteur s'arrête sur quatre"
+" sortes de décisions, chacune avec sa marque : le doute de l'assistant (◇"
+" ou △), un tour manquant (⋯), un score de partie qui ne suit pas des "
+"précédentes (≠), et une proposition dont le jet vient longtemps après la "
+"décision précédente (⏸), au moins 20 secondes et trois fois l'écart "
+"habituel de la vidéo, là où un double était permis : un double et sa "
+"réponse non écrits prennent ce temps. Le compteur « 3 / 17 », à côté du "
+"nombre de propositions et par-dessus la vidéo en mode théâtre, donne le "
+"rang de la décision du curseur parmi les arrêts ; celles déjà confirmées "
+"y restent. *ENTREE* confirme la décision, ou la correction tapée dessus, "
+"et passe à la suivante à vérifier ; *u* y va sans confirmer, *MAJ-U* "
+"revient à la précédente ; cliquer le compteur fait comme *u*. À chaque "
+"arrêt, la vidéo se place une seconde avant le jet et joue jusqu'au coup "
+"posé, puis s'arrête. Plus rien à vérifier, *Accepter le reste* accepte en"
+" bloc les propositions restantes, comme acceptées en bloc et non "
+"vérifiées ; il n'apparaît pas tant qu'une proposition reste à vérifier, "
+"et *CTRL-Z* l'annule. Une décision confirmée n'est plus jamais reproposée"
+" ni effacée par un nouveau décodage."
+msgstr ""
+"**La revisión por excepción.** Solo se releen las decisiones por "
+"verificar; las demás se aceptan en bloque al final. El motor se detiene "
+"en cuatro clases de decisiones, cada una con su marca: la duda del "
+"asistente (◇ o △), un turno que falta (⋯), un marcador de partida que no "
+"se sigue de los anteriores (≠), y una propuesta cuya tirada llega mucho "
+"después de la decisión anterior (⏸), al menos 20 segundos y tres veces el"
+" intervalo habitual del vídeo, allí donde se permitía un doble: un doble "
+"no escrito y su respuesta tardan ese tiempo. El contador «3 / 17», junto "
+"al número de propuestas y sobre el vídeo en modo teatro, da el orden de "
+"la decisión del cursor entre las paradas; las ya confirmadas permanecen "
+"en él. *INTRO* confirma la decisión, o la corrección tecleada sobre ella,"
+" y pasa a la siguiente por verificar; *u* va a ella sin confirmar, "
+"*MAYÚS-U* vuelve a la anterior; hacer clic en el contador hace lo mismo "
+"que *u*. En cada parada, el vídeo se sitúa un segundo antes de la tirada "
+"y reproduce hasta la jugada hecha, y luego se detiene. Cuando no queda "
+"nada por verificar, *Aceptar el resto* acepta en bloque las propuestas "
+"restantes, como aceptadas en bloque y no verificadas; no aparece mientras"
+" quede una propuesta por verificar, y *CTRL-Z* lo anula. Una decisión "
+"confirmada no vuelve a proponerse nunca ni la borra una nueva "
+"decodificación."
+
+#: ../../source/manuel_matchs.rst:1209
+msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent, et "
 "chacune reste jusqu'à ce qu'une nouvelle la remplace. Accepter une "
@@ -2926,7 +2969,7 @@ msgstr ""
 "rechazo. *Tirada sin marca* designa una tirada introducida fuera del "
 "vídeo: con el cursor sobre esa tirada, *MAYÚS-V* le da su instante."
 
-#: ../../source/manuel_matchs.rst:1201
+#: ../../source/manuel_matchs.rst:1216
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2944,7 +2987,7 @@ msgstr ""
 " y cualquier elección de una línea son una entrada del usuario y siempre "
 "prevalecen. La última jugada de una partida se valida con *INTRO*."
 
-#: ../../source/manuel_matchs.rst:1207
+#: ../../source/manuel_matchs.rst:1222
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2961,7 +3004,7 @@ msgstr ""
 "vista; hacer clic en el número *a priori* restringe *u* y *MAYÚS-U* a "
 "esas jugadas."
 
-#: ../../source/manuel_matchs.rst:1213
+#: ../../source/manuel_matchs.rst:1228
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2988,7 +3031,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (este último procede de RPM Fusion) "
 "— véase :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1240
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -3006,7 +3049,7 @@ msgstr ""
 "de instalación de la distribución (Arch, Debian y derivadas, Fedora) y "
 "propone abrir el vídeo en el reproductor externo."
 
-#: ../../source/manuel_matchs.rst:1232
+#: ../../source/manuel_matchs.rst:1247
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -3020,7 +3063,7 @@ msgstr ""
 " en pausa como antes. Tras tres recargas sin efecto, el panel lo indica y"
 " propone reintentar."
 
-#: ../../source/manuel_matchs.rst:1237
+#: ../../source/manuel_matchs.rst:1252
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -3052,7 +3095,7 @@ msgstr ""
 "transcripción. El original no se modifica ni se borra, y una copia sana "
 "ya presente se reutiliza sin nueva reparación."
 
-#: ../../source/manuel_matchs.rst:1248
+#: ../../source/manuel_matchs.rst:1263
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3062,7 +3105,7 @@ msgstr ""
 "defectuosos con el motivo y el comando que repara el archivo, listo para "
 "copiar:"
 
-#: ../../source/manuel_matchs.rst:1255
+#: ../../source/manuel_matchs.rst:1270
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3073,7 +3116,7 @@ msgstr ""
 "partido o a la transcripción. El panel ofrece el mismo comando cuando "
 "desiste tras sus tres recargas en un ``.webm`` o un ``.mkv``."
 
-#: ../../source/manuel_matchs.rst:1259
+#: ../../source/manuel_matchs.rst:1274
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3091,7 +3134,7 @@ msgstr ""
 "decodificador; GStreamer usa entonces otro decodificador H.264 instalado "
 "(por ejemplo ``openh264dec``, o un decodificador por hardware):"
 
-#: ../../source/manuel_matchs.rst:1269
+#: ../../source/manuel_matchs.rst:1284
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

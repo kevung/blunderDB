@@ -37,6 +37,19 @@
 
     export function togglePlay() {
         fakeVideo.toggles++;
+        fakeVideo.playing = !fakeVideo.playing;
+    }
+
+    export function isPlaying() {
+        return fakeVideo.playing;
+    }
+
+    export function play() {
+        fakeVideo.playing = true;
+    }
+
+    export function pause() {
+        fakeVideo.playing = false;
     }
 </script>
 

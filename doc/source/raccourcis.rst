@@ -458,7 +458,8 @@ veille ne demande pas la souris.
    "c (vidéo attachée)", "Tenir la décision du curseur pour la recaler : la lecture de la vidéo ne déplace plus le curseur. *v* ou *MAJ-V* pose l'instant et la lâche ; *c* ou ÉCHAP abandonne."
    ", / . (vidéo attachée)", "Reculer ou avancer de 0,25 seconde le repère de la décision du curseur, jet et action ensemble ; la vidéo montre le nouvel instant."
    "[ / ] (vidéo attachée)", "Ralentir ou accélérer la lecture, par pas de 0,25 entre 0,25× et 4× (jusqu'à 2× pour YouTube)."
-   "u / MAJ-U (assistant de transcription)", "Aller à la proposition douteuse suivante / précédente, en bouclant. Expérimental, à cocher dans les paramètres (:ref:`détail <transcription_assistant>`)."
+   "u / MAJ-U (assistant de transcription)", "Aller à la décision à vérifier suivante / précédente, en bouclant : doute de l'assistant, tour manquant, score qui ne suit pas, long silence avant le jet. La vidéo joue du jet au coup, puis s'arrête. Expérimental, à cocher dans les paramètres (:ref:`détail <transcription_assistant>`)."
+   "ENTREE (décision à vérifier)", "Confirmer la décision du curseur, ou la correction tapée dessus, et passer à la suivante à vérifier."
    "o (vidéo attachée)", "Faire pivoter la vidéo d'un quart de tour (0°, 90°, 180°, 270°), comme le bouton ⟳ de la barre vidéo."
    "F11 (vidéo attachée)", "Passer en mode théâtre — la vidéo en plein écran, un petit plateau flottant par-dessus, le clavier de saisie toujours actif — ou en sortir. ÉCHAP en sort aussi ; dans le théâtre, RETOUR ARRIERE efface les dés saisis (:ref:`détail <transcription_theatre>`)."
 

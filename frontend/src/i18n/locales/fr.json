@@ -1562,7 +1562,7 @@
             "strip": "Propositions de l'assistant",
             "proposals": "{n} proposition(s)",
             "doubtful": "{n} douteuse(s)",
-            "doubtfulTooltip": "Aller à la douteuse suivante",
+            "doubtfulTooltip": "Aller à la décision à vérifier suivante : doute, tour manquant, score, long silence (u)",
             "prior": "{n} a priori",
             "priorTooltip": "Aller au coup suivant changé par l'a priori du moteur",
             "reason": {
@@ -1650,6 +1650,20 @@
             "stamp": "Repère à l'instant de la vidéo (v)",
             "hold": "Garder ce coup pour le recaler : la vidéo ne déplace plus le curseur (c)",
             "release": "Abandonner le recalage (c, Échap)"
+        },
+        "review": {
+            "group": "Revue par exception",
+            "prev": "Décision à vérifier précédente (MAJ-U)",
+            "next": "Décision à vérifier suivante (u, ENTRÉE confirme) — {n} restantes",
+            "done": "Plus rien à vérifier.",
+            "acceptRest": "Accepter le reste ({n})",
+            "acceptRestTooltip": "Accepter en bloc les propositions qui restent, sans les tenir pour vérifiées. Ctrl+Z l'annule.",
+            "reason": {
+                "doubtful": "Doute de l'assistant",
+                "hole": "Tour manquant",
+                "score": "Score qui ne suit pas",
+                "silence": "Long silence avant le jet : un videau manqué ?"
+            }
         }
     },
     "transcript": {

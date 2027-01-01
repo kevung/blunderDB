@@ -1562,7 +1562,7 @@
             "strip": "Propuestas del asistente",
             "proposals": "{n} propuesta(s)",
             "doubtful": "{n} dudosa(s)",
-            "doubtfulTooltip": "Ir a la siguiente dudosa",
+            "doubtfulTooltip": "Ir a la siguiente decisión por verificar: duda, turno que falta, marcador, largo silencio (u)",
             "prior": "{n} a priori",
             "priorTooltip": "Ir a la siguiente jugada cambiada por el a priori del motor",
             "reason": {
@@ -1650,6 +1650,20 @@
             "stamp": "Marca en el instante del vídeo (v)",
             "hold": "Retener esta decisión para volver a marcarla: el vídeo ya no mueve el cursor (c)",
             "release": "Soltar (c, Esc)"
+        },
+        "review": {
+            "group": "Revisión por excepción",
+            "prev": "Decisión por verificar anterior (Mayús+U)",
+            "next": "Siguiente decisión por verificar (u, Intro confirma) — quedan {n}",
+            "done": "No queda nada por verificar.",
+            "acceptRest": "Aceptar el resto ({n})",
+            "acceptRestTooltip": "Aceptar en bloque las propuestas restantes, sin darlas por verificadas. Ctrl+Z lo deshace.",
+            "reason": {
+                "doubtful": "El asistente duda",
+                "hole": "Turno que falta",
+                "score": "El marcador no cuadra",
+                "silence": "Largo silencio antes de la tirada: ¿un doble omitido?"
+            }
         }
     },
     "transcript": {

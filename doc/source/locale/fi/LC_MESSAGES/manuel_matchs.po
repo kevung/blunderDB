@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 15:14+0100\n"
+"POT-Creation-Date: 2027-01-01 16:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -1205,7 +1205,7 @@ msgstr ""
 "mahdollisia, mutta kaikki muokkaus on poistettu käytöstä ja "
 "otsikkopalkissa lukee « [vain luku] »."
 
-#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1271
+#: ../../source/manuel_matchs.rst:509 ../../source/manuel_matchs.rst:1286
 msgid "Se référer à :ref:`raccourcis` pour les raccourcis disponibles."
 msgstr "Katso saatavilla olevat pikanäppäimet kohdasta :ref:`raccourcis`."
 
@@ -2854,6 +2854,48 @@ msgstr ""
 
 #: ../../source/manuel_matchs.rst:1194
 msgid ""
+"**La revue par exception.** On ne relit que les décisions à vérifier ; "
+"les autres sont acceptées en bloc à la fin. Le moteur s'arrête sur quatre"
+" sortes de décisions, chacune avec sa marque : le doute de l'assistant (◇"
+" ou △), un tour manquant (⋯), un score de partie qui ne suit pas des "
+"précédentes (≠), et une proposition dont le jet vient longtemps après la "
+"décision précédente (⏸), au moins 20 secondes et trois fois l'écart "
+"habituel de la vidéo, là où un double était permis : un double et sa "
+"réponse non écrits prennent ce temps. Le compteur « 3 / 17 », à côté du "
+"nombre de propositions et par-dessus la vidéo en mode théâtre, donne le "
+"rang de la décision du curseur parmi les arrêts ; celles déjà confirmées "
+"y restent. *ENTREE* confirme la décision, ou la correction tapée dessus, "
+"et passe à la suivante à vérifier ; *u* y va sans confirmer, *MAJ-U* "
+"revient à la précédente ; cliquer le compteur fait comme *u*. À chaque "
+"arrêt, la vidéo se place une seconde avant le jet et joue jusqu'au coup "
+"posé, puis s'arrête. Plus rien à vérifier, *Accepter le reste* accepte en"
+" bloc les propositions restantes, comme acceptées en bloc et non "
+"vérifiées ; il n'apparaît pas tant qu'une proposition reste à vérifier, "
+"et *CTRL-Z* l'annule. Une décision confirmée n'est plus jamais reproposée"
+" ni effacée par un nouveau décodage."
+msgstr ""
+"**Poikkeuksien tarkistus.** Uudelleen luetaan vain tarkistettavat "
+"päätökset; muut hyväksytään lopuksi kerralla. Moottori pysähtyy "
+"neljänlaisiin päätöksiin, joilla kullakin on merkkinsä: avustajan epäilys"
+" (◇ tai △), puuttuva vuoro (⋯), pelin tilanne, joka ei seuraa aiemmista "
+"(≠), ja ehdotus, jonka heitto tulee kauan edellisen päätöksen jälkeen "
+"(⏸), vähintään 20 sekuntia ja kolme kertaa videon tavallinen väli, "
+"kohdassa, jossa tuplaus oli sallittu: kirjaamatta jäänyt tuplaus ja "
+"vastaus siihen vievät tämän ajan. Laskuri ”3 / 17” ehdotusten määrän "
+"vieressä ja teatteritilassa videon päällä kertoo, monesko kohdistimen "
+"päätös on pysähdysten joukossa; jo vahvistetut pysyvät mukana. *ENTER* "
+"vahvistaa päätöksen tai sen päälle kirjoitetun korjauksen ja siirtyy "
+"seuraavaan tarkistettavaan; *u* siirtyy sinne vahvistamatta, *VAIHTO-U* "
+"palaa edelliseen; laskurin napsautus toimii kuten *u*. Jokaisessa "
+"pysähdyksessä video siirtyy sekunnin ennen heittoa, toistaa tehtyyn "
+"siirtoon asti ja pysähtyy. Kun tarkistettavaa ei enää ole, *Hyväksy "
+"loput* hyväksyy jäljellä olevat ehdotukset kerralla, kerralla "
+"hyväksyttyinä ja tarkistamattomina; se ei näy niin kauan kuin jokin "
+"ehdotus on tarkistamatta, ja *CTRL-Z* peruu sen. Vahvistettua päätöstä ei"
+" enää koskaan ehdoteta uudelleen eikä uusi purku poista sitä."
+
+#: ../../source/manuel_matchs.rst:1209
+msgid ""
 "**Corriger en cours de route.** Corriger ou insérer une action avant des "
 "propositions décode de nouveau la suite : les anciennes se grisent, et "
 "chacune reste jusqu'à ce qu'une nouvelle la remplace. Accepter une "
@@ -2874,7 +2916,7 @@ msgstr ""
 "*Heitolla ei merkkiä* tarkoittaa videon ulkopuolella syötettyä heittoa: "
 "kun kohdistin on tällä heitolla, *VAIHTO-V* antaa sille hetken."
 
-#: ../../source/manuel_matchs.rst:1201
+#: ../../source/manuel_matchs.rst:1216
 msgid ""
 "**Le coup lu pendant la saisie.** Quand un jet est saisi à la main "
 "pendant la lecture, l'assistant cherche son coup dans l'image, parmi les "
@@ -2892,7 +2934,7 @@ msgstr ""
 " ja rivin jokainen valinta ovat käyttäjän syöte, ja ne voittavat aina. "
 "Pelin viimeinen siirto vahvistetaan näppäimellä *ENTER*."
 
-#: ../../source/manuel_matchs.rst:1207
+#: ../../source/manuel_matchs.rst:1222
 msgid ""
 "**L'a priori du moteur.** En décodant, l'assistant favorise légèrement "
 "les bons coups. La case *A priori du moteur*, sous celle de l'assistant, "
@@ -2908,7 +2950,7 @@ msgstr ""
 "työkaluvihjeessään valitun ja nähdyn siirron kanssa; *ennakko*-luvun "
 "napsautus rajaa *u* ja *VAIHTO-U* näihin siirtoihin."
 
-#: ../../source/manuel_matchs.rst:1213
+#: ../../source/manuel_matchs.rst:1228
 msgid ""
 "L'application ne décode pas la vidéo elle-même : les formats lus sont "
 "ceux du webview. Un format qu'il ne lit pas, ou un fichier dont le "
@@ -2935,7 +2977,7 @@ msgstr ""
 "-plugins-bad-free gstreamer1-libav`` (viimeksi mainittu tulee RPM "
 "Fusionista) — katso :ref:`telecharge_install`."
 
-#: ../../source/manuel_matchs.rst:1225
+#: ../../source/manuel_matchs.rst:1240
 msgid ""
 "Sous Linux, le lecteur intégré exige le greffon ``autoaudiosink`` de "
 "``gst-plugins-good`` : sans lui, le webview s'arrête dès qu'une vidéo, "
@@ -2953,7 +2995,7 @@ msgstr ""
 "ja sen johdannaiset, Fedora) ja tarjoaa videon avaamista ulkoisessa "
 "soittimessa."
 
-#: ../../source/manuel_matchs.rst:1232
+#: ../../source/manuel_matchs.rst:1247
 msgid ""
 "Une vidéo qui se fige — un saut qui n'aboutit pas, une image immobile "
 "pendant la lecture — est rechargée au bout de trois secondes, puis "
@@ -2967,7 +3009,7 @@ msgstr ""
 "ennen. Kolmen tuloksettoman uudelleenlatauksen jälkeen ruutu ilmoittaa "
 "siitä ja tarjoaa uutta yritystä."
 
-#: ../../source/manuel_matchs.rst:1237
+#: ../../source/manuel_matchs.rst:1252
 msgid ""
 "Un fichier ``.webm`` ou ``.mkv`` mal multiplexé fige la vidéo sur "
 "certains sauts : un groupe d'images du fichier commence par une image non"
@@ -2999,7 +3041,7 @@ msgstr ""
 " poisteta, ja valmiiksi olemassa oleva ehjä kopio otetaan käyttöön ilman "
 "uutta korjausta."
 
-#: ../../source/manuel_matchs.rst:1248
+#: ../../source/manuel_matchs.rst:1263
 msgid ""
 "Sans ``ffmpeg``, ou si la réparation échoue, le volet annonce les sauts "
 "fautifs avec la raison et la commande qui répare le fichier, prête à "
@@ -3009,7 +3051,7 @@ msgstr ""
 "virheelliset hypyt syyn kera sekä komennon, joka korjaa tiedoston, "
 "valmiina kopioitavaksi:"
 
-#: ../../source/manuel_matchs.rst:1255
+#: ../../source/manuel_matchs.rst:1270
 msgid ""
 "La commande écrit la même copie à côté de l'original ; associez-la "
 "ensuite au match ou à la transcription. Le volet propose la même commande"
@@ -3021,7 +3063,7 @@ msgstr ""
 "luovuttaa kolmen uudelleenlatauksensa jälkeen ``.webm``- tai "
 "``.mkv``-tiedostolla."
 
-#: ../../source/manuel_matchs.rst:1259
+#: ../../source/manuel_matchs.rst:1274
 msgid ""
 "Sous Linux, l'application lit les vidéos par GStreamer (WebKitGTK). Avec "
 "``gst-libav`` 1.28.9, le décodeur H.264 ``avdec_h264`` fait échouer tout "
@@ -3039,7 +3081,7 @@ msgstr ""
 "silloin jotakin toista asennettua H.264-dekooderia (esimerkiksi "
 "``openh264dec`` tai laitteistodekooderia):"
 
-#: ../../source/manuel_matchs.rst:1269
+#: ../../source/manuel_matchs.rst:1284
 msgid ""
 "Revenir à ``gst-libav`` 1.28.8 convient aussi. Windows et macOS ne sont "
 "pas concernés."

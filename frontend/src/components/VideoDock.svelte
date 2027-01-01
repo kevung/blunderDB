@@ -113,6 +113,18 @@
         pane?.togglePlay?.();
     }
 
+    export function isPlaying() {
+        return pane?.isPlaying?.() ?? false;
+    }
+
+    export function play() {
+        pane?.play?.();
+    }
+
+    export function pause() {
+        pane?.pause?.();
+    }
+
     /** @param {-1 | 1} direction */
     export function stepRate(direction) {
         pane?.stepRate?.(direction);

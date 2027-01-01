@@ -1191,6 +1191,21 @@ abandon. *Retirer les propositions* les retire
 toutes, et *CTRL-Z* défait les lots un à un. *Terminer* annonce combien n'ont pas été relues,
 sans l'interdire : elles passent dans le match telles quelles.
 
+**La revue par exception.** On ne relit que les décisions à vérifier ; les autres sont acceptées en
+bloc à la fin. Le moteur s'arrête sur quatre sortes de décisions, chacune avec sa marque : le doute
+de l'assistant (◇ ou △), un tour manquant (⋯), un score de partie qui ne suit pas des précédentes
+(≠), et une proposition dont le jet vient longtemps après la décision précédente (⏸), au moins
+20 secondes et trois fois l'écart habituel de la vidéo, là où un double était permis : un double et
+sa réponse non écrits prennent ce temps. Le compteur « 3 / 17 », à côté du nombre de propositions et
+par-dessus la vidéo en mode théâtre, donne le rang de la décision du curseur parmi les arrêts ;
+celles déjà confirmées y restent. *ENTREE* confirme la décision, ou la correction tapée dessus, et
+passe à la suivante à vérifier ; *u* y va sans confirmer, *MAJ-U* revient à la précédente ; cliquer
+le compteur fait comme *u*. À chaque arrêt, la vidéo se place une seconde avant le jet et joue
+jusqu'au coup posé, puis s'arrête. Plus rien à vérifier, *Accepter le reste* accepte en bloc les
+propositions restantes, comme acceptées en bloc et non vérifiées ; il n'apparaît pas tant qu'une
+proposition reste à vérifier, et *CTRL-Z* l'annule. Une décision confirmée n'est plus jamais
+reproposée ni effacée par un nouveau décodage.
+
 **Corriger en cours de route.** Corriger ou insérer une action avant des propositions décode de
 nouveau la suite : les anciennes se grisent, et chacune reste jusqu'à ce qu'une nouvelle la remplace.
 Accepter une proposition ne relance rien. En retirer une, ou supprimer une ou plusieurs décisions, arrête le décodage : ce qui suit

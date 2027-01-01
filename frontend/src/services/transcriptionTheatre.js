@@ -41,6 +41,13 @@ export const theatreCubeStore = writable(null);
  */
 export const theatreRepereStore = writable(null);
 
+/**
+ * @typedef {{ rank: number, total: number, pending: number, marks: string, why: string, move: string, rest: number, blocked?: boolean, onNext: () => void, onPrev: () => void, onAcceptRest: (() => void) | null }} TheatreReview
+ * @type {import('svelte/store').Writable<TheatreReview | null>} Où en est la revue par exception, et ses
+ * gestes, que le théâtre montre par-dessus la vidéo ; null hors d'elle.
+ */
+export const theatreReviewStore = writable(null);
+
 /** How far `,`, `.` and the arrows of a Repère move it: a decision is rarely more than a few frames off. */
 export const REPERE_STEP_MS = 250;
 

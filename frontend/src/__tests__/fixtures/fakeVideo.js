@@ -10,6 +10,7 @@ export const fakeVideo = {
     /** @type {number[]} */
     seeks: [],
     toggles: 0,
+    playing: false,
     /** @type {number | null} */
     duration: null,
     /** @type {number[]} */
@@ -23,6 +24,7 @@ export const fakeVideo = {
         this.startMs = null;
         this.seeks = [];
         this.toggles = 0;
+        this.playing = false;
         this.duration = null;
         this.rateSteps = [];
         this.oncalibration = null;
