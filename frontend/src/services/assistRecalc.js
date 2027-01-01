@@ -133,8 +133,8 @@ export function follow(decoding, change, actions) {
  * @param {any[]} actions
  * @returns {import('./assistDecoding.js').DecodingRequest}
  */
-export function requestFrom({ id, key, trace }, at, actions) {
-    const next = { id, key, trace, at };
+export function requestFrom({ id, key, trace, open }, at, actions) {
+    const next = { id, key, trace, at, ...(open ? { open } : {}) };
     // The anchor is held by its instant from now on: the next gesture may move the slots.
     anchorSlot(next, actions);
     return next;

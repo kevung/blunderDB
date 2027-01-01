@@ -306,8 +306,11 @@ export function decodeDraft(request, { noPrior, draft, record, onerror, onphase 
         if (!batch.done) return;
         const { until } = batch;
         if (until == null) {
-            covered(key, from, Infinity);
-            request.decoded = noPrior;
+            // A provisional trace stops where the reading is: what comes after is still to decode.
+            if (!request.open) {
+                covered(key, from, Infinity);
+                request.decoded = noPrior;
+            }
             end();
             return;
         }

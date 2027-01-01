@@ -139,6 +139,11 @@ describe('follow', () => {
         expect(next.request.decoded).toBeUndefined();
     });
 
+    test('asked again, a provisional trace stays open', () => {
+        expect(requestFrom({ id: 1, key: 'k', trace, at: 0, open: true }, 2, doc).open).toBe(true);
+        expect('open' in requestFrom({ id: 1, key: 'k', trace, at: 0 }, 2, doc)).toBe(false);
+    });
+
     test('a confirmation leaves the very same request', () => {
         expect(through('confirm', decoded).request).toBe(decoded.request);
         expect(through('bulk', decoded)).toEqual(decoded);

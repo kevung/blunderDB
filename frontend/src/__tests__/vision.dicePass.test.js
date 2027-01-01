@@ -39,8 +39,8 @@ function fakeCapture() {
 }
 
 /**
- * Workers answering at once: the third radius scores best, and a reading says which frame it came from
- * and which background it was given.
+ * Workers answering at once: the third radius scores best, a map is worth its slice, and a reading
+ * says which frame and which slice it came from.
  * @param {ReturnType<typeof fakeCapture>} capture
  * @param {{ kinds?: string[], delay?: number }} [options] `delay`: ms before a reading
  */
@@ -84,7 +84,7 @@ async function run(options) {
 }
 
 describe('dice pass', () => {
-    it('reads every instant once, in order, with the one background', async () => {
+    it('reads every instant once, in order, with the background of its slice', async () => {
         const capture = fakeCapture();
         const { create, made } = fakeWorkers(capture);
         /** @type {string[]} */
@@ -92,8 +92,8 @@ describe('dice pass', () => {
         const cache = await run({ capture, createWorker: create, onProgress: ({ stage, done, total }) => void (done === total && stages.push(`${stage} ${total}`)) });
         expect(cache.radius).toBe(RADII[2]);
         expect(Array.from(cache.ms)).toEqual(TIMES);
-        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === 0)).toBe(true);
-        expect(stages).toEqual(['scale 80', 'background 30', 'read 1600']);
+        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
+        expect(stages).toEqual(['scale 80', 'background 40', 'read 1600']);
         expect(made.map((w) => w.terminated)).toEqual([true, true, true]);
     });
 
@@ -148,36 +148,96 @@ describe('dice pass', () => {
         expect(Array.from(whole.ms)).toEqual(TIMES);
     });
 
-    it('takes its settings in the two minutes from the calibration, and nothing further', async () => {
-        const capture = fakeCapture();
-        await run({ capture, settingsMs: 100000, createWorker: fakeWorkers(capture).create });
-        const settings = capture.grabbed.slice(0, 80 + 30);
-        expect(capture.grabbed[80 + 30]).toBe(0);
-        expect(Math.min(...settings)).toBe(100000);
-        expect(Math.max(...settings)).toBeLessThan(100000 + SETTINGS_MS);
+    it('stopped while it prepares, it keeps the slices whose background is made', async () => {
+        const cut = fakeCapture();
+        let background = false;
+        cut.before = (ms) => {
+            if (background && ms >= 350000) throw new Error('the video failed');
+        };
+        const onProgress = (/** @type {any} */ { stage }) => void (background = stage === 'background');
+        await expect(run({ capture: cut, createWorker: fakeWorkers(cut).create, onProgress })).rejects.toThrow('the video failed');
 
-        // Calibrated near the end, the window is moved back to hold before it.
-        expect(settingsWindow(TIMES, 390000)).toEqual(TIMES.filter((ms) => ms >= TIMES[TIMES.length - 1] - SETTINGS_MS && ms < TIMES[TIMES.length - 1]));
-        expect(settingsWindow(TIMES.slice(0, 100), 0)).toEqual(TIMES.slice(0, 100));
+        const again = fakeCapture();
+        /** @type {string[]} */
+        const kinds = [];
+        /** @type {any[]} */
+        const progress = [];
+        const cache = await run({ capture: again, createWorker: fakeWorkers(again, { kinds }).create, onProgress: (p) => void progress.push(p) });
+        expect(kinds).not.toContain('sample');
+        expect(kinds.filter((k) => k === 'map')).toHaveLength(10);
+        expect(progress[0]).toEqual({ stage: 'background', done: 31, total: 40 });
+        expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
     });
 
     it('hands what it read so far to onRead, chunk by chunk, before reading on', async () => {
         const capture = fakeCapture();
-        /** @type {[number, number, number][]} */
+        /** @type {[number, number, number, boolean][]} */
         const seen = [];
         const cache = await run({
             capture,
             createWorker: fakeWorkers(capture).create,
             chunkMs: 60000,
-            async onRead(prefix, to) {
-                seen.push([to, prefix.ms.length, capture.grabbed.filter((ms) => ms > to).length]);
+            async onRead(prefix, to, provisional) {
+                seen.push([to, prefix.ms.length, capture.grabbed.filter((ms) => ms > to).length, provisional]);
             }
         });
         expect(seen.map(([to]) => to)).toEqual([59750, 119750, 179750, 239750, 299750, 359750, 399750]);
-        // Each prefix is every instant up to its end, and nothing was read beyond it but the settings.
-        expect(seen.map(([to, n]) => n === TIMES.filter((ms) => ms <= to).length)).toEqual(seen.map(() => true));
-        expect(seen[0][2]).toBeLessThanOrEqual(80 + 30);
+        expect(seen.every(([to, n, , provisional]) => !provisional && n === TIMES.filter((ms) => ms <= to).length)).toBe(true);
+        // Nothing was read beyond a prefix but the settings.
+        expect(seen[0][2]).toBeLessThanOrEqual(80 + 40);
         expect(Array.from(cache.ms)).toEqual(TIMES);
+    });
+
+    it('reads the start first with the settings of the calibration, then the whole video as without it', async () => {
+        const plain = fakeCapture();
+        const expected = await run({ capture: plain, createWorker: fakeWorkers(plain).create });
+        idb = new IDBFactory();
+
+        const capture = fakeCapture();
+        /** @type {[number, boolean, number][]} */
+        const seen = [];
+        const cache = await run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(prefix, to, provisional) {
+                seen.push([to, provisional, prefix.ms.length]);
+            }
+        });
+        expect(seen.map(([to, provisional]) => `${to} ${provisional}`)).toEqual([
+            '59750 true',
+            '119750 true',
+            '119750 false',
+            '179750 false',
+            '239750 false',
+            '299750 false',
+            '359750 false',
+            '399750 false'
+        ]);
+        // Before the first proposals, only the two minutes from the calibration were sought.
+        const settings = capture.grabbed.slice(0, 80 + 30);
+        expect(Math.min(...settings)).toBe(100000);
+        expect(Math.max(...settings)).toBeLessThan(100000 + SETTINGS_MS);
+        expect(capture.grabbed.slice(80 + 30, 80 + 30 + 240)).toEqual(TIMES.slice(0, 240));
+        expect(settingsWindow(TIMES, 390000)).toEqual(TIMES.filter((ms) => ms >= TIMES[TIMES.length - 1] - SETTINGS_MS && ms < TIMES[TIMES.length - 1]));
+
+        expect(cache.radius).toBe(expected.radius);
+        expect([Array.from(cache.ms), Array.from(cache.peaks), Array.from(cache.logp)]).toEqual([Array.from(expected.ms), Array.from(expected.peaks), Array.from(expected.logp)]);
+        // The cache holds the settled readings only: a new pass reads nothing and proposes nothing provisional.
+        const again = fakeCapture();
+        /** @type {boolean[]} */
+        const later = [];
+        await run({
+            capture: again,
+            createWorker: fakeWorkers(again).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            onRead: async (_p, _to, provisional) => void later.push(provisional)
+        });
+        expect([again.grabbed.length, later.length]).toEqual([0, 0]);
     });
 
     it('keeps the thumbnail of every picture it reads, for the rest pass', async () => {

@@ -127,6 +127,13 @@ describe('the decoding of a draft', () => {
         expect(asked()).toEqual([{ at: 1, noPrior: false, trace: { v: 1 }, open: true, tag: expect.any(Number) }]);
     });
 
+    test('decoded to its end, a provisional trace leaves the decoding unfinished', async () => {
+        const { request } = decode([roll(1000)], { id: ++lastId, trace: { v: 1 }, at: 1, open: true });
+        await flush();
+        await answer({ at: 1, done: true });
+        expect(request.decoded).toBeUndefined();
+    });
+
     test('asks from the anchor with the setting, and records each batch, the last one included', async () => {
         const { recorded, request } = decode([roll(1000)], undefined, true);
         await flush();

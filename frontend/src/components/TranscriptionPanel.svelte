@@ -1212,16 +1212,21 @@
     });
 
     // The video read, its trace is decoded from the user's last action, or from what was owed before it.
+    // While it is read, each partial trace is decoded the same way, open at its end; the next one, and
+    // the whole trace at last, take its Propositions over.
     $effect(() => {
         const read = $assistReadingStore;
-        if (!read?.trace || read.key !== readingKey || read.id !== draftId || !assistOn || assistPaused) return;
+        const trace = read?.trace ?? read?.partial?.trace;
+        if (!read || !trace || read.key !== readingKey || read.id !== draftId || !assistOn || assistPaused) return;
         untrack(() => {
             const held = get(transcriptionDecodingStore);
-            if (held?.id === read.id && held.key === read.key) return;
+            if (held?.id === read.id && held.key === read.key && (!held.open || held.trace === trace)) return;
             const { actions } = decodedDraft();
             const at = afterUserActions(actions);
             const owed = owedTo(read.id);
-            ask(requestFrom({ id: read.id, key: read.key, trace: read.trace, at }, owed ? Math.min(at, anchorSlot(owed, actions)) : at, actions));
+            // What a partial trace proposed is taken over from where it started.
+            const before = held?.id === read.id && held.key === read.key ? held : owed;
+            ask(requestFrom({ id: read.id, key: read.key, trace, at, open: !read.trace }, before ? Math.min(at, anchorSlot(before, actions)) : at, actions));
         });
     });
 

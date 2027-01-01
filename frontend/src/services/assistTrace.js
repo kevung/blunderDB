@@ -6,8 +6,11 @@
  *
  * La vidéo se lit dans l'ordre. Toutes les `CHUNK_MS` de vidéo lue, les événements sont tirés de ce
  * qui est lu, les repos des événements que la suite ne peut plus changer sont lus, et une trace
- * provisoire part vers `onpartial`. La trace finale est celle d'une lecture d'un seul tenant : les
- * repos lus en route sont repris de leur magasin, ceux d'un événement qui a changé sont relus.
+ * partielle part vers `onpartial`. Les premières, `PROVISIONAL_MS` de vidéo, sont lues avec des
+ * réglages pris près de la calibration, pour proposer avant que les réglages de toute la vidéo soient
+ * faits ; la lecture réglée sur toute la vidéo les remplace. La trace finale est celle d'une lecture
+ * d'un seul tenant : les repos lus en route sont repris de leur magasin, ceux d'un événement qui a
+ * changé sont relus.
  */
 
 import { TranscriptionEvents } from '../../wailsjs/go/database/Database.js';
@@ -23,14 +26,18 @@ import { logger } from '../utils/logger.js';
 
 /**
  * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests', part?: 'scale' | 'background' | 'read', done: number, total: number, durationMs: number }} TraceProgress
- * @typedef {{ diceMs: number, eventsMs: number, restsMs: number, partialMs: number, firstPartialMs: number | null }} TraceTimings
- *   `partialMs` : ce que les traces provisoires ont pris, compté aussi dans `diceMs` ; `firstPartialMs` :
- *   du début à la première trace provisoire qui a des repos
- * @typedef {{ trace: import('../vision/trace.js').Trace, readToMs: number }} PartialTrace
+ * @typedef {{ diceMs: number, eventsMs: number, restsMs: number, partialMs: number, firstPartialMs: number | null, firstSettledPartialMs: number | null }} TraceTimings
+ *   `partialMs` : ce que les traces partielles ont pris, compté aussi dans `diceMs` ; `firstPartialMs` :
+ *   du début à la première trace partielle qui a des repos ; `firstSettledPartialMs` : à la première
+ *   lue avec les réglages de toute la vidéo
+ * @typedef {{ trace: import('../vision/trace.js').Trace, readToMs: number, provisional: boolean }} PartialTrace
+ *   `provisional` : lue avec les réglages de la calibration, pas encore ceux de toute la vidéo
  */
 
 /** La lecture rend une trace provisoire toutes les `CHUNK_MS` de vidéo lue. */
 export const CHUNK_MS = 60000;
+/** Le début de la vidéo lu avec les réglages de la calibration, le temps que se fassent ceux de toute la vidéo. */
+export const PROVISIONAL_MS = 2 * CHUNK_MS;
 /** Un événement qui finit à moins de `SETTLED_MS` de ce qui est lu peut encore changer : son repos attend. */
 export const SETTLED_MS = 20000;
 
@@ -72,8 +79,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
     const { corners, player1 } = calibration;
     signal?.throwIfAborted();
     const source = videoSource(src, createVideo);
-    /** @type {ReturnType<typeof createLane> | null} */
-    let lane = null;
+    let lane = /** @type {ReturnType<typeof createLane> | null} */ (null);
     /** @type {{ close: () => void }[]} */
     const stores = [];
     /** @type {import('../vision/restPass.js').ThumbnailStore | undefined} */
@@ -88,7 +94,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         });
         const duration = video.duration;
         const durationMs = duration * 1000;
-        const timings = { diceMs: 0, eventsMs: 0, restsMs: 0, partialMs: 0, firstPartialMs: /** @type {number | null} */ (null) };
+        const timings = { diceMs: 0, eventsMs: 0, restsMs: 0, partialMs: 0, firstPartialMs: /** @type {number | null} */ (null), firstSettledPartialMs: /** @type {number | null} */ (null) };
         const start = now();
 
         /** @type {ReturnType<typeof createLane> | null} */
@@ -127,8 +133,8 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
                 onProgress
             });
         };
-        /** @param {import('../vision/dicePass.js').DiceCache} prefix @param {number} readToMs */
-        const partial = async (prefix, readToMs) => {
+        /** @param {import('../vision/dicePass.js').DiceCache} prefix @param {number} readToMs @param {boolean} provisional */
+        const partial = async (prefix, readToMs, provisional) => {
             const t = now();
             const found = await events(JSON.stringify(buildTrace({ durationMs: readToMs + 1, dice: prefix })));
             signal?.throwIfAborted();
@@ -138,7 +144,8 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
                 const rests = await restsOf(settled, () => {});
                 const trace = buildTrace({ durationMs: readToMs + 1, dice: prefix, view, rests });
                 timings.firstPartialMs ??= now() - start;
-                onpartial?.({ trace, readToMs });
+                if (!provisional) timings.firstSettledPartialMs ??= now() - start;
+                onpartial?.({ trace, readToMs, provisional });
             }
             timings.partialMs += now() - t;
         };
@@ -156,6 +163,7 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
             thumbnails,
             settingsMs: player1.ms,
             chunkMs: onpartial ? CHUNK_MS : Infinity,
+            provisionalMs: onpartial ? PROVISIONAL_MS : 0,
             onRead: onpartial ? partial : undefined,
             signal,
             onProgress: (/** @type {any} */ p) => onprogress({ stage: 'dice', part: p.stage, done: p.done, total: p.total, durationMs })
@@ -168,11 +176,11 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         signal?.throwIfAborted();
         timings.eventsMs = now() - t;
 
-        await viewOf();
+        const seen = await viewOf();
         t = now();
         const rests = await restsOf(found, (/** @type {any} */ p) => onprogress({ stage: 'rests', ...p, durationMs }));
         timings.restsMs = now() - t;
-        return { trace: buildTrace({ durationMs, dice, view, rests }), timings };
+        return { trace: buildTrace({ durationMs, dice, view: seen, rests }), timings };
     } finally {
         lane?.close();
         // The thumbnails serve this computation only, finished, stopped or failed: read rests stay in their store, and

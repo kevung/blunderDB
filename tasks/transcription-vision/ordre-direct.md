@@ -18,6 +18,26 @@ Branche `feat/ordre-direct-1166`, worktree `/home/unger/src/blunderDB-ordre-1166
 - Tranche 3 : `vision/liveCapture.js`, direct simulé (une image n'est donnée qu'une fois son instant atteint, au
   rythme `rate`) ; compte les retours en arrière et leur profondeur.
 
+## Tranche 1b : deux régimes (reprise du 2027-01-01, soir)
+
+Piste 3 retenue, sur consigne de l'utilisateur (ne jamais dégrader le résultat final) :
+- `dicePass.js` redevient celui de `main` (signature, `CHAIN_VERSION` 1, rayon et fonds sur toute la vidéo) : le
+  cache et la trace finale sont ceux de `main`. Par-dessus, `provisionalMs` : avant les réglages de toute la vidéo,
+  rayon et fond pris dans la fenêtre de 120 s depuis la calibration (`settingsWindow`, 80 + 30 images), puis
+  `PROVISIONAL_MS` = 120 s depuis le début lus avec eux, **en mémoire seulement** (jamais dans le cache), chaque
+  morceau rendu à `onRead(prefix, to, true)`. Ensuite la passe de `main`, par morceaux, `onRead(…, false)` à partir
+  du dernier instant provisoire. Cache déjà réglé : pas de provisoire.
+- Test `vision.dicePass` : le cache d'une passe avec provisoire est identique à celui d'une passe sans.
+- Panneau : une trace partielle (`partial`) est décodée `open: true` ; la suivante, et la finale, la remplacent
+  depuis l'ancre de la précédente. Décodée jusqu'au bout, une demande ouverte ne finit pas l'assistant
+  (`decoded` reste indéfini). `requestFrom` garde `open`.
+- Rayon à ±1 cran autour des coins : non fait (le worker note toutes les échelles d'un coup ; N291 14 → 12 y
+  tiendrait de toute façon).
+- `timings.firstSettledPartialMs` : première trace partielle réglée sur toute la vidéo.
+
+Reste : série au calme (charge < 10) — délai calibration → premières propositions contre `main`, identité des
+traces finales avec `bilan-ref`, part des propositions provisoires corrigées par la passe finale.
+
 ## Porte de la tranche 1 : NON TENUE (2027-01-01, 21 h 30)
 
 `bilan-ordre1/qualite.txt` contre `bilan-ref/qualite.txt` (même juge, carte de P6 ajustée sans le match) :
