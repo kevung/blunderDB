@@ -230,3 +230,30 @@ func TestAssist_ClosesTheVideoOnTheUsersDouble(t *testing.T) {
 		t.Errorf("game %+v", g)
 	}
 }
+
+// The cube value typed on the end the assistant supposed survives decoding the video
+// again: its doubles are neither removed nor written twice, and no other end is added.
+func TestAssist_KeepsTheCubeValueTyped(t *testing.T) {
+	t.Parallel()
+	doc, trace := filmed(t, 6)
+	svc := New(newStore(t), Options{})
+	st, _ := assisted(t, svc, draft(t, svc, doc.Header, nil), AssistRequest{Trace: trace, NoPrior: true})
+	end := len(st.Annotated.Document.Actions) - 1
+	st = play(t, svc, "", st, []transcript.Gesture{{Kind: transcript.GestureCubeValue, At: end, Cube: 4}})
+	typed := st.Annotated.Document.Actions
+	level := max(typed[len(typed)-1].Level, 1)
+	st, _ = assisted(t, svc, st, AssistRequest{At: 1, Trace: trace, NoPrior: true})
+	got := st.Annotated.Document.Actions
+	pairs := 0
+	for _, a := range got {
+		if a.Assist != nil && a.Assist.Reason == transcript.AssistReasonCubeValue {
+			pairs++
+		}
+	}
+	if len(got) != len(typed) || pairs != 4 {
+		t.Fatalf("%d actions, %d for the cube; want %d and 4", len(got), pairs, len(typed))
+	}
+	if g := st.Annotated.Games[0]; !g.Finished || g.PointsWon != 4*level {
+		t.Errorf("game %+v, want %d points", g, 4*level)
+	}
+}

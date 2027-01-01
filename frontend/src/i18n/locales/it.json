@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "La bozza è stata modificata altrove: è stata ricaricata com’è ora e la cronologia degli annullamenti è stata azzerata.",
+        "cubeValueRefused": "Questo valore del cubo non si può raggiungere qui",
         "title": "Trascrizioni",
         "new": "Nuova trascrizione",
         "newTooltip": "Creare una bozza di partita da trascrivere",
@@ -1552,7 +1553,8 @@
             "answer": "niente dadi: rispondere al cubo",
             "entry": "cifre: convalida e tiro successivo",
             "roll": "cifre: tiro",
-            "edit": "cifre: riscrivi i dadi di {n}"
+            "edit": "cifre: riscrivi i dadi di {n}",
+            "cube": "1 2 4 8 + − : cubo {value}"
         },
         "assist": {
             "toggle": "Assistente",
@@ -1567,6 +1569,7 @@
                 "prior": "a priori",
                 "priorPlays": "a priori: scelta {chosen}, vista {seen}",
                 "gameEnd": "fine partita presunta",
+                "cubeValue": "raddoppio presunto per il valore del cubo",
                 "unseen": "mossa non vista"
             },
             "decodingFailed": "Decodifica interrotta.",

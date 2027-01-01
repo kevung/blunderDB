@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "Luonnosta muutettiin muualla: se ladattiin uudelleen nykyisessä muodossaan, ja kumoamishistoria nollattiin.",
+        "cubeValueRefused": "Tätä kuution arvoa ei voi saavuttaa tässä",
         "title": "Litteroinnit",
         "new": "Uusi litterointi",
         "newTooltip": "Luo luonnos litteroitavasta ottelusta",
@@ -1552,7 +1553,8 @@
             "answer": "ei noppia: vastaa tuplaukseen",
             "entry": "numerot: vahvista ja seuraava heitto",
             "roll": "numerot: heitto",
-            "edit": "numerot: kirjoita siirron {n} nopat uudelleen"
+            "edit": "numerot: kirjoita siirron {n} nopat uudelleen",
+            "cube": "1 2 4 8 + − : kuutio {value}"
         },
         "assist": {
             "toggle": "Avustaja",
@@ -1567,6 +1569,7 @@
                 "prior": "ennakko",
                 "priorPlays": "ennakko: valittu {chosen}, nähty {seen}",
                 "gameEnd": "oletettu pelin loppu",
+                "cubeValue": "oletettu tuplaus kuution arvoa varten",
                 "unseen": "siirtoa ei nähty"
             },
             "decodingFailed": "Tulkinta keskeytyi.",

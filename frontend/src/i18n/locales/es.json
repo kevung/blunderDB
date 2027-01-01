@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "El borrador se modificó en otro lugar: se ha recargado tal como está ahora y el historial de deshacer se ha reiniciado.",
+        "cubeValueRefused": "Este valor del cubo no se puede alcanzar aquí",
         "title": "Transcripciones",
         "new": "Nueva transcripción",
         "newTooltip": "Crear un borrador de partida para transcribir",
@@ -1552,7 +1553,8 @@
             "answer": "sin dados: responder al cubo",
             "entry": "cifras: validar y tirada siguiente",
             "roll": "cifras: tirada",
-            "edit": "cifras: reescribir los dados de {n}"
+            "edit": "cifras: reescribir los dados de {n}",
+            "cube": "1 2 4 8 + − : cubo {value}"
         },
         "assist": {
             "toggle": "Asistente",
@@ -1567,6 +1569,7 @@
                 "prior": "a priori",
                 "priorPlays": "a priori: elegida {chosen}, vista {seen}",
                 "gameEnd": "fin de partida supuesto",
+                "cubeValue": "doblaje supuesto para el valor del cubo",
                 "unseen": "jugada no vista"
             },
             "decodingFailed": "Decodificación interrumpida.",

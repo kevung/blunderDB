@@ -1398,6 +1398,7 @@
     },
     "transcription": {
         "conflict": "The draft was changed elsewhere: it has been reloaded as it now stands, and the undo history was reset.",
+        "cubeValueRefused": "This cube value cannot be reached here",
         "title": "Transcriptions",
         "new": "New transcription",
         "newTooltip": "Create a draft of a match to transcribe",
@@ -1552,7 +1553,8 @@
             "answer": "no dice: answer the cube",
             "entry": "digits: record and next roll",
             "roll": "digits: roll",
-            "edit": "digits: retype the dice of {n}"
+            "edit": "digits: retype the dice of {n}",
+            "cube": "1 2 4 8 + − : cube {value}"
         },
         "assist": {
             "toggle": "Assistant",
@@ -1567,6 +1569,7 @@
                 "prior": "prior",
                 "priorPlays": "prior: chose {chosen}, saw {seen}",
                 "gameEnd": "assumed end of game",
+                "cubeValue": "double assumed for the cube value",
                 "unseen": "play not seen"
             },
             "decodingFailed": "Decoding stopped.",
