@@ -18,19 +18,44 @@ Branche `feat/ordre-direct-1166`, worktree `/home/unger/src/blunderDB-ordre-1166
 - Tranche 3 : `vision/liveCapture.js`, direct simulé (une image n'est donnée qu'une fois son instant atteint, au
   rythme `rate`) ; compte les retours en arrière et leur profondeur.
 
+## Porte de la tranche 1 : NON TENUE (2027-01-01, 21 h 30)
+
+`bilan-ordre1/qualite.txt` contre `bilan-ref/qualite.txt` (même juge, carte de P6 ajustée sans le match) :
+
+| Match | rayon ref → ordre1 | faux | sûrs | sûrs faux | AUC |
+|---|---|---|---|---|---|
+| R1 | 14 → 16 | 20 → 15 | 168 → 165 | 0 → 0 | 0,947 → 0,938 |
+| R3 | 16 → 16 | 16 → 20 | 137 → 124 | 4 → 2 | 0,843 → 0,829 |
+| N291 | 14 → 12 | 28 → **43** | 201 → **174** | 1 → 5 | 0,872 → 0,853 |
+| N293 | 12 → 12 | 33 → 32 | 227 → 217 | 5 → 3 | 0,856 → 0,869 |
+| N297 | 12 → 14 | 13 → 9 | 132 → 134 | 1 → 1 | 0,958 → 0,928 |
+| **Tous** | | 110 → **119** | 865 → **814** | 11 → 11 | 0,879 → 0,876 |
+
+Le rayon change sur trois matchs sur cinq : deux minutes après la calibration ne le fixent pas comme toute la
+vidéo. N291 (rayon 14 → 12) fait l'essentiel de la perte ; N293 et R3, à rayon égal, perdent des sûrs : le fond
+unique coûte aussi. Les tranches 2 et 3 ne changent rien aux dés ; elles héritent de ce défaut.
+
+Pistes, dans l'ordre (chacune une série de 5 matchs, ~2 h au calme, 3 à la fois) :
+1. Rayon : fenêtre plus longue (5 à 10 min), ou rayons limités à ±1 cran autour de celui que donnent les coins de
+   la calibration (`vitesse.md` §5.4) — l'échelle d'un pion se lit sur les coins.
+2. Fond par tranche de 5 min, causal : la tranche k lue avec le fond fait sur la tranche k − 1 (la première avec
+   celui de la fenêtre), mis à jour au fil de la lecture.
+3. Si rien ne tient : garder en a posteriori les réglages sur toute la vidéo (coût fixe de quelques dizaines de
+   secondes) et n'appliquer la fenêtre qu'au direct, la passe finale relisant avec les réglages de toute la vidéo.
+
 ## Reste à faire
 
-1. **Porte** : bilan de `ordre1`. Si elle ne tient pas (faux ou sûrs faux en hausse, sûrs en baisse), essayer le
-   fond par tranche causal (fond de la tranche précédente) avant d'allonger la fenêtre.
-2. Série `ordre2` (instantané de la tranche 2, au calme, charge < 10) : délai calibration → première trace
+1. **Porte** : non tenue par la tranche 1 (ci-dessus) ; une des pistes, puis `bilan.sh` + `juge.py` (`bilan2.sh`).
+2. Série `ordre2` (instantané `front-ordre2` prêt, bb99e49af ; au calme, charge < 10 ; non lancée) : délai calibration → première trace
    provisoire (`temps.json` : `timings.firstPartialMs`, `partiels` = [ms depuis le début, lu jusqu'à, repos]) ;
    décodage de `res/ordre2_<M>.partiel1.json` par `outils/banc decode` pour les premières propositions.
 3. Direct simulé : `un.sh <tag> <front> <M> direct=1` (ou `direct=4`). Mesurer retard jet → proposition
    (instant d'horloge × rate − `readToMs` des partiels), retours en arrière (`direct.backs`, `depths`), qualité à
    chaud (décoder chaque partiel), part de propositions corrigées ensuite.
-4. Panneau : décoder les traces provisoires (`partial`) avec `open: true`, propositions provisoires remplacées à
+4. Panneau : décoder les traces provisoires (`partial`) avec `open: true` (`DecodingRequest.open`, c992bd059), propositions provisoires remplacées à
    la trace suivante, sans doublon ; la finale décode comme aujourd'hui. Pas encore fait : le panneau ignore
-   `partial`.
+   `partial`. Piège : l'effet du panneau ne redécode pas une demande de même `key`, et une demande finie passe
+   à `done` (`finishAssist`) : une provisoire ne doit ni bloquer la finale ni finir l'assistant.
 5. Vrai direct sans retour : cache de ce qu'une passe redemande (image de la calibration, image choisie de chaque
    repos, images sans vignette). Les retours mesurés en 3 en donnent la taille.
 
