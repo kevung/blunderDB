@@ -712,3 +712,33 @@ func TestAssistWithdrawUnderAClearedEntryUndoesAtOnce(t *testing.T) {
 		t.Errorf("undone once, %s; want the Proposition back", dump(e.Doc))
 	}
 }
+
+// With HasTo only the Propositions before To go: To 0 at slot 0 replaces nothing, unlike a
+// gesture without it, which replaces them all.
+func TestAssistProposeReplacesOnlyUpToTo(t *testing.T) {
+	match := timedMatch(t)
+	doc := Document{Header: userDraft(match).Header}
+	first, err := Apply(doc, Gesture{Kind: GestureAssistPropose, At: 0, Actions: proposed(match[:4], AssistSure)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		g    Gesture
+		want int
+	}{
+		{Gesture{Kind: GestureAssistPropose, At: 0, HasTo: true}, 4},
+		{Gesture{Kind: GestureAssistPropose, At: 0, To: 2, HasTo: true}, 2},
+		{Gesture{Kind: GestureAssistPropose, At: 0}, 0},
+	} {
+		out, err := Apply(first, tc.g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(out.Actions) != tc.want {
+			t.Errorf("%+v leaves %d actions, want %d", tc.g, len(out.Actions), tc.want)
+		}
+	}
+	if _, err := Apply(first, Gesture{Kind: GestureAssistPropose, At: 2, To: 1, HasTo: true}); err == nil {
+		t.Error("a To before At is accepted")
+	}
+}

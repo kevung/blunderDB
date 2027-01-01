@@ -78,50 +78,68 @@ chance de gammon 1,00).
 
 ## Correctif de la règle
 
+Décisions de l'utilisateur (2027-01-01) : seuil à 50 % ; après un jet vu, le lanceur devant, l'autre abandonne ;
+la dernière partie se clôt en fin de vidéo.
+
 `closeGame` (`transcription/assist.go`) demande à Grebe, à 0 coup, sans videau ni score, les chances du camp au
 trait sur le dernier plateau (`gameEndings`) :
 
-- moins de 40 % de gain : **le camp au trait abandonne**, jamais de double ; c'est le seul cas où un joueur à qui
-  revient le jet perd la partie, qu'il ait lancé ou non ;
-- sinon : double du camp au trait et passe, ou, si les règles l'interdisent (Crawford, videau à l'autre), abandon de
-  l'autre, comme avant ;
+- moins de 50 % de gain : **le camp au trait abandonne**, qu'il ait lancé ou non ;
+- devant, après un **jet vu sans coup** (un événement dont le jet le plus probable atteint 70 %, entre le dernier
+  jet proposé et la remise en place : `Decoder.RollChance`, `rollSeen`) : **l'autre abandonne** ; on ne double pas
+  après avoir lancé ;
+- devant, sans jet vu : double et passe, ou abandon de l'autre si les règles interdisent le double (Crawford,
+  videau à l'autre) ;
 - niveau : gammon ou backgammon du gagnant à 50 % ou plus, simple sinon ; toujours incertain (`gameEnd`) ;
-- sans réponse du moteur (plateau illisible), la règle d'avant.
+- sans réponse du moteur, la règle d'avant ;
+- **fin de vidéo** (`closeVideo`) : la même règle, quand la vidéo s'arrête sur une partie en cours dont le dernier
+  jet est une proposition. Si l'utilisateur a tapé ce jet, il transcrit au fil de la vidéo et la fin lui revient :
+  rien n'est proposé (sinon chaque décodage jusqu'au bout de la vidéo clorait la partie qu'il est en train d'écrire).
 
-Le seuil de 40 % (et non 50 %) garde la règle d'avant près de l'égalité : on n'abandonne pas une partie à 45 %, et
-les parties fantômes, décodées sur l'ouverture refaite, sont toutes entre 46 et 55 %. Il a été **choisi après avoir
-vu la mesure** : sur les 36 fins, 0,40 donne 35 justes (R4 P3, à 38 %, devient faux ; R1 P5 et N291 P4, à 36 %,
-deviennent justes), comme 0,50. Un seuil entre 0,36 et 0,38 en donnerait 36 : c'est du sur-mesure, écarté.
+Les fins passent par `add`/`send` comme tout lot : leur `To` ne couvre que ce qu'elles remplacent.
 
-Tests : `TestCloseGame_EndsAsTheBoardSays` (en avance, à égalité, en retard simple, gammon, backgammon ; videau à
-l'autre en avance et en retard ; Crawford en avance et en retard ; abandon gammon qui finit le match à 5-5 en 7),
-`TestGameEndings_WithoutChances`, `TestGameChances_ReadTheBoardForEitherSide` (Grebe réel, les deux camps).
+Tests : `TestCloseGame_EndsAsTheBoardSays` (en avance, à égalité, juste derrière, en retard simple, gammon,
+backgammon ; videau à l'autre ; Crawford ; jet vu devant et derrière ; abandon gammon qui finit le match à 5-5 en
+7), `TestGameEndings_WithoutChances`, `TestGameChances_ReadTheBoardForEitherSide` (Grebe réel),
+`TestAssist_ClosesTheGameTheVideoStopsIn`.
 
-**Porte de fidélité.** Le décodeur ne lit rien du brouillon une fois lancé (l'ancre ne porte que plateau et camp,
-l'a priori suppose 9-9 et un videau centré) : les coups de pions, leur doute et donc faux, sûrs et sûrs faux des
-huit matchs sont inchangés par construction. Les seules propositions qui changent sont les fins de partie, toutes
-incertaines. Sur les huit, le gagnant proposé passe de 24 à 35 justes sur 36.
+### Justesse des fins sur les huit matchs
+
+Rejeu du décodage enregistré (`full.json`, `rolls.npz`), sans calcul vision ; Grebe sondé sur les plateaux où la
+règle intervient.
+
+| | n | Gagnant juste, avant | Gagnant juste, après | Gagnant et forme justes, avant | Gagnant et forme justes, après |
+|---|---|---|---|---|---|
+| Fins suivies d'une partie, double refusé | 22 | 18 | 21 | 18 | 14 |
+| Fins suivies d'une partie, abandon | 7 | 4 | 7 | 0 | 3 |
+| Fins suivies d'une partie, fin aux dés | 7 | 2 | 7 | — | — |
+| **Sous-total** | **36** | **24** | **35** | | |
+| Dernières parties (rien avant) | 7 | 0 | 6 | | |
+
+- Le seul gagnant faux reste R4 P3 (38 % au trait, qui double et voit passer) : erreur de décodage avant la fin.
+- **La forme recule sur les doubles refusés** (18 → 14) : 4 fois le décodeur a perdu le dernier coup, le camp au
+  trait est le perdant et la règle propose son abandon (gagnant juste, forme fausse) ; 3 fois un jet vu fait
+  proposer l'abandon de l'autre au lieu du double et de la passe (même gagnant, même score à videau 1).
+- **Le signal « jet vu » n'aide aucun abandon mesuré** : il ne se déclenche sur aucun des 7, et sur 3 doubles
+  refusés sur 22 (sans seuil de 70 %, sur 19). Les 4 abandons proposés en double et passe le sont parce que le
+  décodeur a mis le dernier coup au mauvais camp, ou en a inventé un pour le jet de l'abandon (N299 P3).
+- Les parties fantômes (13, de 46 à 55 % au trait) : les 4 sous 50 % se closent désormais par un abandon du camp au
+  trait au lieu d'un double et d'une passe ; elles restent fausses de toute façon.
+- Fin de vidéo : 7 dernières parties à clore (N291 finit aux dés dans le décodage). Gagnant juste 6 fois ; niveau
+  juste sur les trois abandons de gammon (R1 P6 fin de gammon, R2 P8, N299 P6) ; faux sur R4 P6 (46 % au trait,
+  abandon de backgammon de l'autre en vérité).
+
+**Porte de fidélité.** Le décodeur n'a pas changé (seul `RollChance`, en lecture, s'ajoute) et ne lit rien du
+brouillon une fois lancé : coups, doute, faux, sûrs et sûrs faux des huit matchs sont identiques par construction.
+Le rejeu `TraitsOfEveryPlay` (une heure de calcul) n'a pas été relancé pour laisser la machine au calme.
 
 ## Ce qui reste hors de portée de la règle
 
-- **Le jet de l'abandon** : le décodeur le joue (N299 P3, coup inventé, puis une partie fantôme) ou en fait
-  l'ouverture de la partie suivante (N291 P6). La règle ne sait pas qu'un jet a précédé : c'est au décodeur de
-  le signaler (un jet vu sur l'ancien plateau, sans coup). La mesure ne permet pas de le distinguer des jets
-  d'ouverture refaits (10 passes sur 24 en montrent un aussi).
+- **Le jet de l'abandon** : le décodeur le joue encore (N299 P3, coup inventé) ou en fait l'ouverture de la
+  partie suivante (N291 P6). La règle ne voit le jet que si aucun coup n'a été inventé pour lui.
 - **Le score** : 27 parties sur 49 ont un videau à 2 ou plus, jamais vu ; le score de toutes ces parties reste faux,
   et la passe d'un redouble vaut 1 au lieu de 2 (7 cas).
-- **La dernière partie** : la vidéo s'arrête, le match reste ouvert (8 matchs sur 8 ; 4 finissent par un abandon,
-  dont trois de gammon ou backgammon).
-- **Les parties fantômes** (13) : closes comme avant, chacune par un double et une passe.
-
-## Questions pour l'utilisateur
-
-1. Après un jet, qui abandonne ? Les 11 abandons mesurés sont tous du camp au trait (celui qui lance). La règle ne
-   propose jamais l'abandon de l'autre (qui verrait un jet décisif de l'adversaire) quand le lanceur est devant :
-   elle propose alors double et passe, impossible après un jet. Faut-il proposer, devant, l'abandon de l'autre en
-   premier ?
-2. Le seuil de 40 % convient-il, ou préférez-vous 50 % (même résultat sur les huit matchs) ?
-3. Fermer le match en fin de vidéo (dernière partie non finie) par la même règle ?
+- **Les parties fantômes** (13) : closes comme des fins vraies.
 
 ## Avis sur la lecture de la place du videau (c)
 

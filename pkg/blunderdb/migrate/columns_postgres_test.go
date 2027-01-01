@@ -53,9 +53,6 @@ func readAnalysisColumns(t *testing.T, rows rowScanner) (map[int64]string, int) 
 		out[hash] = fmt.Sprintf("cube=%q cube_error=%d best_move_equity_error=%d rates=%d/%d/%d/%d/%d/%d forced=%d close=%d engine=%q depth=%d best_move=%q",
 			cube, cubeErr, moveErr, w1, g1, b1, w2, g2, b2, forced, close, eng, depth, best)
 	}
-	if err := rows.Err(); err != nil {
-		t.Fatal(err)
-	}
 	return out, scored
 }
 
@@ -108,8 +105,11 @@ func TestMigrateKeepsAnalysisColumns_Postgres(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer srcRows.Close()
 	want, scored := readAnalysisColumns(t, srcRows)
-	srcRows.Close()
+	if err := srcRows.Err(); err != nil {
+		t.Fatal(err)
+	}
 	if scored == 0 {
 		t.Fatal("no source analysis scores a played move: the test would not bite")
 	}
@@ -147,8 +147,11 @@ func sameColumns(t *testing.T, when string, want map[int64]string, conn *pgx.Con
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer rows.Close()
 	got, _ := readAnalysisColumns(t, rows)
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
 	if len(got) != len(want) {
 		t.Fatalf("%s: %d analyses, source holds %d", when, len(got), len(want))
 	}

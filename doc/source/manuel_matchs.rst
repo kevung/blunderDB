@@ -1174,8 +1174,8 @@ toutes, et *CTRL-Z* défait les lots un à un. *Terminer* annonce combien n'ont 
 sans l'interdire : elles passent dans le match telles quelles.
 
 **Corriger en cours de route.** Corriger ou insérer une action avant des propositions décode de
-nouveau la suite : les anciennes se grisent jusqu'aux nouvelles. Accepter une proposition ne relance
-rien. En retirer une, ou supprimer une ou plusieurs décisions, arrête le décodage : ce qui suit
+nouveau la suite : les anciennes se grisent, et chacune reste jusqu'à ce qu'une nouvelle la remplace.
+Accepter une proposition ne relance rien. En retirer une, ou supprimer une ou plusieurs décisions, arrête le décodage : ce qui suit
 reste écrit jusqu'à la prochaine correction, ou jusqu'à ce que l'assistant soit rallumé. *Double
 sans réponse* attend que la prise ou le refus soit saisi. *Jet sans repère* désigne un jet saisi
 hors de la vidéo : le curseur sur ce jet, *MAJ-V* lui donne son instant.

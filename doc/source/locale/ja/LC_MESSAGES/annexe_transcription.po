@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:06+0100\n"
+"POT-Creation-Date: 2027-01-01 00:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -795,20 +795,25 @@ msgstr "**書き込み。** 見えた手のタイムスタンプはイベント�
 #, no-python-format
 msgid ""
 "**La fin de partie supposée.** Quand une nouvelle partie commence avant "
-"que la précédente soit finie, Grebe lit le dernier plateau, sans videau "
-"ni score. Si le joueur au trait a moins de 40 % de chances de gagner, il "
-"abandonne. Sinon l'assistant écrit, dans cet ordre de préférence, un "
-"double du joueur au trait refusé par l'autre, puis un abandon de l'autre "
-"; il garde la première fin que les règles acceptent. Le niveau de "
-"l'abandon est gammon ou backgammon quand Grebe le donne à plus d'une "
-"chance sur deux, simple sinon. Ces actions sont incertaines."
+"que la précédente soit finie, ou quand la vidéo s'arrête sur une partie "
+"dont l'assistant a proposé le dernier jet, Grebe lit le dernier plateau, "
+"sans videau ni score. Si le joueur au trait a moins de 50 % de chances de"
+" gagner, il abandonne. S'il a lancé les dés sans jouer (un jet lu à 70 % "
+"au moins après le dernier coup), l'autre abandonne. Sinon l'assistant "
+"écrit, dans cet ordre de préférence, un double du joueur au trait refusé "
+"par l'autre, puis un abandon de l'autre ; il garde la première fin que "
+"les règles acceptent. Le niveau de l'abandon est gammon ou backgammon "
+"quand Grebe le donne à plus d'une chance sur deux, simple sinon. Ces "
+"actions sont incertaines."
 msgstr ""
-"**推定されたゲーム終了。** 前のゲームが終わる前に新しいゲームが始まると、Grebe "
-"がキューブとスコアを除いて最後の盤面を読みます。手番のプレイヤーの勝率が 40 % "
-"未満なら、そのプレイヤーが投了します。そうでなければアシスタントは、この優先順に、手番のプレイヤーのダブルと相手のパス、次に相手の投了を書き、ルールが認める最初の終わり方を残します。投了のレベルは、Grebe"
+"**推定されたゲーム終了。** "
+"前のゲームが終わる前に新しいゲームが始まったとき、またはアシスタントが最後の出目を提案したゲームの途中でビデオが終わったとき、Grebe "
+"がキューブとスコアを除いて最後の盤面を読みます。手番のプレイヤーの勝率が 50 % "
+"未満なら、そのプレイヤーが投了します。ダイスを振って動かしていない場合（最後の手の後に 70 % "
+"以上で読まれた出目）、相手が投了します。そうでなければアシスタントは、この優先順に、手番のプレイヤーのダブルと相手のパス、次に相手の投了を書き、ルールが認める最初の終わり方を残します。投了のレベルは、Grebe"
 " がギャモンまたはバックギャモンを五分より高く見るときはそのレベル、そうでなければシングルです。これらのアクションは不確かです。"
 
-#: ../../source/annexe_transcription.rst:317
+#: ../../source/annexe_transcription.rst:319
 msgid ""
 "**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
 "les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
@@ -817,11 +822,11 @@ msgstr ""
 "**統合。** "
 "提案はアンカーより後の内容を置き換えます。ユーザーの操作は残り、タイムスタンプ順に並びます。同時刻ではユーザーがアシスタントより前です。"
 
-#: ../../source/annexe_transcription.rst:321
+#: ../../source/annexe_transcription.rst:323
 msgid "Le coup lu pendant la saisie"
 msgstr "入力中に読み取る手"
 
-#: ../../source/annexe_transcription.rst:323
+#: ../../source/annexe_transcription.rst:325
 msgid ""
 "Quand un jet est saisi à la main, l'image de repos d'avant le jet "
 "(choisie parmi au plus douze instants) et des images prises toutes les "
@@ -844,36 +849,36 @@ msgstr ""
 "**明瞭に読めた**\\ と判断し、その手を選んで\\ *要確認*\\ として書き込みます。相手の応手後の盤面が 6 の差で優勢で、上限から 10"
 " 以内にある画像は、ゲームの続きを示します。そのような画像 2 枚が同じ応手を示すと、読み取りを終了します。"
 
-#: ../../source/annexe_transcription.rst:335
+#: ../../source/annexe_transcription.rst:337
 msgid "Limites"
 msgstr "制限事項"
 
-#: ../../source/annexe_transcription.rst:337
+#: ../../source/annexe_transcription.rst:339
 msgid ""
 "Les décisions de videau, les abandons et le score ne sont jamais lus à "
 "l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
 "est écrit, et toujours incertain."
 msgstr "キューブの判断、投了、スコアは画像から読み取りません。推定したゲーム終了のダブルのパスまたは投了のみを書き込み、常に不確実とします。"
 
-#: ../../source/annexe_transcription.rst:339
+#: ../../source/annexe_transcription.rst:341
 msgid ""
 "L'a priori suppose un score de 9-9 et un videau centré ; sa température "
 "et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
 msgstr "事前確率はスコア 9-9 と中央のキューブを仮定します。その温度と混合率は、Grebe ではなく gammonNet のエクイティで調整しました。"
 
-#: ../../source/annexe_transcription.rst:341
+#: ../../source/annexe_transcription.rst:343
 msgid "Un seul jet manqué est envisagé entre deux événements."
 msgstr "2 つのイベントの間に想定する見落としたロールは 1 つだけです。"
 
-#: ../../source/annexe_transcription.rst:342
+#: ../../source/annexe_transcription.rst:344
 msgid "Une flèche porte au plus 15 pions lus, une barre 4."
 msgstr "読み取るチェッカーは、ポイントでは最大 15 個、バーでは最大 4 個です。"
 
-#: ../../source/annexe_transcription.rst:345
+#: ../../source/annexe_transcription.rst:347
 msgid "Format de la trace"
 msgstr "トレースの形式"
 
-#: ../../source/annexe_transcription.rst:347
+#: ../../source/annexe_transcription.rst:349
 msgid ""
 "La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
 "ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "

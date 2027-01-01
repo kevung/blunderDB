@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:06+0100\n"
+"POT-Creation-Date: 2027-01-01 00:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -916,24 +916,30 @@ msgstr ""
 #, no-python-format
 msgid ""
 "**La fin de partie supposée.** Quand une nouvelle partie commence avant "
-"que la précédente soit finie, Grebe lit le dernier plateau, sans videau "
-"ni score. Si le joueur au trait a moins de 40 % de chances de gagner, il "
-"abandonne. Sinon l'assistant écrit, dans cet ordre de préférence, un "
-"double du joueur au trait refusé par l'autre, puis un abandon de l'autre "
-"; il garde la première fin que les règles acceptent. Le niveau de "
-"l'abandon est gammon ou backgammon quand Grebe le donne à plus d'une "
-"chance sur deux, simple sinon. Ces actions sont incertaines."
+"que la précédente soit finie, ou quand la vidéo s'arrête sur une partie "
+"dont l'assistant a proposé le dernier jet, Grebe lit le dernier plateau, "
+"sans videau ni score. Si le joueur au trait a moins de 50 % de chances de"
+" gagner, il abandonne. S'il a lancé les dés sans jouer (un jet lu à 70 % "
+"au moins après le dernier coup), l'autre abandonne. Sinon l'assistant "
+"écrit, dans cet ordre de préférence, un double du joueur au trait refusé "
+"par l'autre, puis un abandon de l'autre ; il garde la première fin que "
+"les règles acceptent. Le niveau de l'abandon est gammon ou backgammon "
+"quand Grebe le donne à plus d'une chance sur deux, simple sinon. Ces "
+"actions sont incertaines."
 msgstr ""
 "**Oletettu pelin loppu.** Kun uusi peli alkaa ennen kuin edellinen on "
-"päättynyt, Grebe lukee viimeisen laudan ilman kuutiota ja tilannetta. Jos"
-" vuorossa olevan pelaajan voittomahdollisuus on alle 40 %, hän luovuttaa."
-" Muuten avustaja kirjoittaa tässä järjestyksessä vuorossa olevan pelaajan"
-" tuplauksen, jonka toinen hylkää, ja sitten toisen luovutuksen; se pitää "
-"ensimmäisen lopun, jonka säännöt hyväksyvät. Luovutus on gammon tai "
-"backgammon, kun Grebe antaa sille yli puolet mahdollisuuksista, muuten "
-"yksinkertainen. Nämä toiminnot ovat epävarmoja."
+"päättynyt, tai kun video pysähtyy peliin, jonka viimeisen heiton avustaja"
+" ehdotti, Grebe lukee viimeisen laudan ilman kuutiota ja tilannetta. Jos "
+"vuorossa olevan pelaajan voittomahdollisuus on alle 50 %, hän luovuttaa. "
+"Jos hän heitti nopat siirtämättä (heitto, joka luetaan vähintään 70 %:n "
+"varmuudella viimeisen siirron jälkeen), toinen luovuttaa. Muuten avustaja"
+" kirjoittaa tässä järjestyksessä vuorossa olevan pelaajan tuplauksen, "
+"jonka toinen hylkää, ja sitten toisen luovutuksen; se pitää ensimmäisen "
+"lopun, jonka säännöt hyväksyvät. Luovutus on gammon tai backgammon, kun "
+"Grebe antaa sille yli puolet mahdollisuuksista, muuten yksinkertainen. "
+"Nämä toiminnot ovat epävarmoja."
 
-#: ../../source/annexe_transcription.rst:317
+#: ../../source/annexe_transcription.rst:319
 msgid ""
 "**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
 "les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
@@ -943,11 +949,11 @@ msgstr ""
 "käyttäjän toiminnot säilyvät merkinnän mukaan järjestettyinä, samalla "
 "hetkellä käyttäjä ennen avustajaa."
 
-#: ../../source/annexe_transcription.rst:321
+#: ../../source/annexe_transcription.rst:323
 msgid "Le coup lu pendant la saisie"
 msgstr "Syöttämisen aikana luettava siirto"
 
-#: ../../source/annexe_transcription.rst:323
+#: ../../source/annexe_transcription.rst:325
 msgid ""
 "Quand un jet est saisi à la main, l'image de repos d'avant le jet "
 "(choisie parmi au plus douze instants) et des images prises toutes les "
@@ -977,11 +983,11 @@ msgstr ""
 "6:lla ylivoimainen ja jää alle 10:n päähän katosta, näyttää pelin jatkon;"
 " kun kaksi tällaista kuvaa näyttää saman vastauksen, luku lopetetaan."
 
-#: ../../source/annexe_transcription.rst:335
+#: ../../source/annexe_transcription.rst:337
 msgid "Limites"
 msgstr "Rajoitukset"
 
-#: ../../source/annexe_transcription.rst:337
+#: ../../source/annexe_transcription.rst:339
 msgid ""
 "Les décisions de videau, les abandons et le score ne sont jamais lus à "
 "l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
@@ -991,7 +997,7 @@ msgstr ""
 " vain oletetun erän lopun hylätty tuplaus tai luovutus kirjoitetaan, ja "
 "aina epävarmana."
 
-#: ../../source/annexe_transcription.rst:339
+#: ../../source/annexe_transcription.rst:341
 msgid ""
 "L'a priori suppose un score de 9-9 et un videau centré ; sa température "
 "et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
@@ -1000,21 +1006,21 @@ msgstr ""
 "lämpötila ja sekoitus on säädetty gammonNetin eikä Greben equityjen "
 "perusteella."
 
-#: ../../source/annexe_transcription.rst:341
+#: ../../source/annexe_transcription.rst:343
 msgid "Un seul jet manqué est envisagé entre deux événements."
 msgstr ""
 "Kahden tapahtuman väliin oletetaan enintään yksi huomaamatta jäänyt "
 "heitto."
 
-#: ../../source/annexe_transcription.rst:342
+#: ../../source/annexe_transcription.rst:344
 msgid "Une flèche porte au plus 15 pions lus, une barre 4."
 msgstr "Kärjellä luetaan enintään 15 nappulaa, palkilla 4."
 
-#: ../../source/annexe_transcription.rst:345
+#: ../../source/annexe_transcription.rst:347
 msgid "Format de la trace"
 msgstr "Jäljen muoto"
 
-#: ../../source/annexe_transcription.rst:347
+#: ../../source/annexe_transcription.rst:349
 msgid ""
 "La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
 "ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "

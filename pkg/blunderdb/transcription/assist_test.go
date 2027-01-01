@@ -83,7 +83,8 @@ func assisted(t *testing.T, svc *Service, st *State, r AssistRequest) (*State, A
 		if b.Revision != st.Revision && last.Revision == 0 {
 			t.Fatalf("the first batch is for revision %d, the draft is at %d", b.Revision, st.Revision)
 		}
-		if st, err = svc.Apply(ctx, "", st.ID, Expect{}, transcript.Gesture{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}); err != nil {
+		g := proposal(b)
+		if st, err = svc.Apply(ctx, "", st.ID, Expect{}, g); err != nil {
 			t.Fatal(err)
 		}
 		last = b
@@ -253,7 +254,7 @@ func TestAssist_ResumesBetweenTheRollsTheUserConfirmed(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if st, err = svc.Apply(context.Background(), "", st.ID, Expect{Revision: st.Revision}, transcript.Gesture{Kind: transcript.GestureAssistPropose, At: b.At, Actions: b.Actions}); err != nil {
+			if st, err = svc.Apply(context.Background(), "", st.ID, Expect{Revision: st.Revision}, proposal(b)); err != nil {
 				t.Fatal(err)
 			}
 			run.Batches = append(run.Batches, b)
@@ -396,6 +397,9 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 		// The setting turned off, the same slot decoded again leaves none of it.
 		st, _ = assisted(t, svc, st, AssistRequest{Trace: trace, NoPrior: true})
 		for i, a := range st.Annotated.Document.Actions {
+			if a.Assist.Reason == AssistReasonGameEnd {
+				continue
+			}
 			if i == 0 && !samePlay(a.Steps, blunder.Steps) || a.Assist.Reason != "" || a.Assist.Seen != "" {
 				t.Errorf("decoded again without the prior, action %d: %v, %+v", i, a.Steps, a.Assist)
 			}

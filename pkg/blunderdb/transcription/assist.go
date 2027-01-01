@@ -52,7 +52,10 @@ type AssistBatch struct {
 	// each next one on the revision the previous gesture left.
 	Revision int64 `json:"revision"`
 	// At is the slot of the batch once the batches before it are recorded.
-	At      int                 `json:"at"`
+	At int `json:"at"`
+	// To is the slot the Propositions the batch replaces end at, the gesture's To with
+	// HasTo: those it has not gone past stay until a batch does. Absent, all from At on.
+	To      *int                `json:"to,omitempty"`
 	Actions []transcript.Action `json:"actions"`
 	// Seen lists the rolls and the plays the prior changed; each one's Action says it too.
 	// It is silent where the prior only added or took away a roll beside the play: the
@@ -109,7 +112,9 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	ann := transcript.Replay(known, r.At)
 	last := AssistBatch{Revision: rev, At: r.At, Actions: []transcript.Action{}, DurationMS: r.Trace.DurationMS, Done: true}
 	if ann.Next.MatchOver {
-		last.MS = last.DurationMS
+		// Nothing can follow: the Propositions up to the user's first roll go.
+		to := firstUserRoll(doc.Actions, r.At)
+		last.MS, last.To = last.DurationMS, &to
 		yield(last)
 		return nil
 	}
@@ -131,9 +136,9 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 	if err != nil {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, err)
 	}
-	// The Propositions from the slot on are replaced whatever is found.
-	doc.Actions = transcript.MergeProposed(doc.Actions, r.At, nil)
-	p := &proposer{doc: doc, at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart, chances: gameChances}
+	// The Propositions up to the user's first roll are replaced whatever is found, each
+	// once a batch goes past it.
+	p := &proposer{doc: doc, client: slices.Clone(doc.Actions), at: r.At, events: decoder.Events(), last: last, yield: yield, opening: ann.Next.GameStart, chances: gameChances, rollChance: decoder.RollChance}
 	from, until, ok := p.bounds()
 	if !ok {
 		return fmt.Errorf("%w: %w", storage.ErrInvalid, ErrNoRepere)
@@ -142,6 +147,7 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 		p.end()
 		return nil
 	}
+	p.rolled = from - 1
 	a := assist.Anchor{Event: from, Board: ann.Next.Position.Board, Side: ann.Next.Side}
 	if ann.Next.GameStart {
 		a.Board, a.Side, a.NewGame = domain.InitializePosition().Board, domain.None, r.At > 0
@@ -164,7 +170,7 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 				break
 			}
 		}
-		if len(b.Actions) > 0 && !yield(b) {
+		if len(b.Actions) > 0 && !p.send(&b) {
 			p.gone = true
 		}
 		return more && !p.gone
@@ -179,19 +185,51 @@ func assistFrom(ctx context.Context, doc transcript.Document, rev int64, r Assis
 				p.take(*p.held, &b)
 			}
 		}
-		if len(b.Actions) > 0 && !yield(b) {
+		if len(b.Actions) > 0 && !p.send(&b) {
 			return nil
 		}
+	}
+	if p.until < 0 && len(p.events) > 0 && !p.closeVideo() {
+		return nil
 	}
 	p.end()
 	return nil
 }
 
+// closeVideo ends the game the video stops in, as closeGame does at a new game, when
+// its last roll is a Proposition: a user who typed it transcribes as the video goes,
+// and the end is his to write. false when the caller wants no more.
+func (p *proposer) closeVideo() bool {
+	e := len(p.events)
+	ann := p.replay(e)
+	if ann.Next.GameStart || ann.Next.MatchOver {
+		return true
+	}
+	v := p.view()
+	for _, a := range slices.Backward(v.Actions[:p.reach(v, e)]) {
+		if a.HasRoll() {
+			if !a.WhollyProposed() {
+				return true
+			}
+			break
+		}
+	}
+	b := AssistBatch{Revision: p.last.Revision, At: p.at, MS: p.last.MS, DurationMS: p.last.DurationMS}
+	p.closeGame(e, ann, &b)
+	return len(b.Actions) == 0 || p.send(&b)
+}
+
 // proposer turns plays into Propositions, on a copy of the draft that receives
 // them as the client's will.
 type proposer struct {
-	doc    transcript.Document
-	at     int
+	doc transcript.Document
+	at  int
+	// client is the draft as the client holds it once the batches sent are recorded;
+	// doc is it once the batch being made is too, computed from client by the very
+	// gesture the client will apply: the two cannot part. Every slot is one of doc's.
+	// The Propositions no batch has gone past are still in both; the decoder reads
+	// view, without them.
+	client []transcript.Action
 	events []assist.Event
 	// until is the first roll of the user at or after the slot asked for, in doc; -1
 	// when there is none.
@@ -214,18 +252,92 @@ type proposer struct {
 	noPrior bool
 	// chances are a side's chances on a board, gameChances unless a test says otherwise.
 	chances func(pos domain.Position, side int) (grebe.Probs, bool)
+	// rollChance is the chance of the likeliest roll of an event, from its dice alone.
+	rollChance func(e int) float64
+	// rolled is the last event a Proposition took its roll from, or passed by.
+	rolled int
+}
+
+// stopSlot is the slot of the user's roll the decoding stops at, the end of doc without one.
+func (p *proposer) stopSlot() int {
+	if p.until >= 0 {
+		return p.until
+	}
+	return len(p.doc.Actions)
+}
+
+// firstUserRoll is the slot of the first roll of the user from at on, len(actions)
+// without one.
+func firstUserRoll(actions []transcript.Action, at int) int {
+	for at < len(actions) && (!actions[at].HasRoll() || actions[at].WhollyProposed()) {
+		at++
+	}
+	return at
+}
+
+// toOf is the To of b in client: the first Proposition past its last Action; for the
+// last batch, the user's roll the decoding stops at, nothing being left to decode
+// before it.
+func (p *proposer) toOf(b *AssistBatch) int {
+	end := len(p.client) - (len(p.doc.Actions) - p.stopSlot())
+	if b.Done {
+		return end
+	}
+	var reach int64
+	for _, a := range b.Actions {
+		if ms, ok := a.Repere(); ok {
+			reach = max(reach, ms)
+		}
+	}
+	for i := b.At; i < end; i++ {
+		if ms, ok := p.client[i].Repere(); ok && p.client[i].WhollyProposed() && ms > reach {
+			return i
+		}
+	}
+	return end
+}
+
+// record makes doc client with b recorded, the gesture the client applies, and
+// returns the gesture's To.
+func (p *proposer) record(b *AssistBatch) int {
+	rest := len(p.doc.Actions) - p.stopSlot()
+	to := p.toOf(b)
+	p.doc.Actions = transcript.MergeProposedUntil(p.client, b.At, to, b.Actions)
+	if p.until >= 0 {
+		p.until = len(p.doc.Actions) - rest
+	}
+	written := len(p.doc.Actions) - (len(p.client) - to)
+	p.at = afterProposed(p.doc.Actions[:written], b.At)
+	return to
+}
+
+// send yields b, recorded as the client will.
+func (p *proposer) send(b *AssistBatch) bool {
+	to := p.record(b)
+	b.To = &to
+	// The client reads Until on the draft the batch leaves, not on the one it found.
+	if b.Done && p.until >= 0 {
+		at := p.until
+		b.Until = &at
+	}
+	p.client = slices.Clone(p.doc.Actions)
+	return p.yield(*b)
+}
+
+// view is the draft the decoder reads: doc without the Propositions it decodes again.
+func (p *proposer) view() transcript.Document {
+	v := p.doc
+	v.Actions = transcript.MergeProposedUntil(p.doc.Actions, p.at, p.stopSlot(), nil)
+	return v
 }
 
 // end yields the last batch.
 func (p *proposer) end() {
 	p.last.At = p.at
-	if p.until >= 0 {
-		at := p.until
-		p.last.Until = &at
-	} else {
+	if p.until < 0 {
 		p.last.MS = p.last.DurationMS
 	}
-	p.yield(p.last)
+	p.send(&p.last)
 }
 
 // bounds is the first event after what the draft holds before the slot, and the one
@@ -471,6 +583,11 @@ func (p *proposer) take(play assist.Play, b *AssistBatch) bool {
 		b.Seen = append(b.Seen, seen)
 	}
 	p.add(b, a)
+	if play.Kind == assist.PlaySeen {
+		p.rolled = max(p.rolled, play.Event)
+	} else {
+		p.rolled = max(p.rolled, play.Event-1)
+	}
 	return true
 }
 
@@ -485,12 +602,7 @@ func (p *proposer) before(e int) int64 {
 // add puts actions in b and on the copy of the draft.
 func (p *proposer) add(b *AssistBatch, actions ...transcript.Action) {
 	b.Actions = append(b.Actions, actions...)
-	rest := len(p.doc.Actions) - p.until
-	p.doc.Actions = transcript.MergeProposed(p.doc.Actions, p.at, actions)
-	p.at = afterProposed(p.doc.Actions, p.at)
-	if p.until >= 0 {
-		p.until = len(p.doc.Actions) - rest
-	}
+	p.record(b)
 }
 
 // afterProposed is the slot after the last Proposition from at on. What the user
@@ -506,10 +618,10 @@ func afterProposed(actions []transcript.Action, at int) int {
 
 // reach is the slot after the Propositions so far and what the user did after them,
 // before event e.
-func (p *proposer) reach(e int) int {
+func (p *proposer) reach(v transcript.Document, e int) int {
 	at := p.at
-	for at < len(p.doc.Actions) && !p.doc.Actions[at].HasRoll() {
-		if ms, ok := p.doc.Actions[at].Repere(); ok && ms > p.events[e].T0 {
+	for at < len(v.Actions) && !v.Actions[at].HasRoll() {
+		if ms, ok := v.Actions[at].Repere(); ok && e < len(p.events) && ms > p.events[e].T0 {
 			break
 		}
 		at++
@@ -519,34 +631,36 @@ func (p *proposer) reach(e int) int {
 
 // replay is the draft before event e.
 func (p *proposer) replay(e int) transcript.Annotated {
-	doc := p.doc
-	doc.Actions = doc.Actions[:p.reach(e)]
+	doc := p.view()
+	doc.Actions = doc.Actions[:p.reach(doc, e)]
 	return p.replayer.Replay(doc, len(doc.Actions))
 }
 
 // closeGame ends the game the video leaves unfinished when the board is set up
-// again before event e. Nobody saw how: the side Grebe sees ahead is taken for the
-// winner, the endings of gameEndings tried in turn.
+// again before event e, or when the video stops (e the number of events). Nobody saw
+// how: the side Grebe sees ahead is taken for the winner, the endings of gameEndings
+// tried in turn.
 func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) transcript.Annotated {
 	side := ann.Next.Side
 	c, ok := p.chances(ann.Next.Position, side)
-	endings := gameEndings(side, c, ok)
+	endings := gameEndings(side, c, ok, p.rollSeen(e))
 	if ann.Next.Expects == transcript.KindTake {
 		endings = [][]transcript.Action{{{Side: side, Kind: transcript.KindPass}}}
 	}
-	ms, at := p.before(e), p.reach(e)
+	v := p.view()
+	ms, at := p.before(e), p.reach(v, e)
 	if at > 0 {
-		if last, ok := p.doc.Actions[at-1].Repere(); ok {
+		if last, ok := v.Actions[at-1].Repere(); ok {
 			ms = max(ms, last)
 		}
 	}
-	doc := p.doc
+	doc := v
 	for _, ending := range endings {
 		for i := range ending {
 			ending[i].TickMS = &ms
 			ending[i].Assist = &transcript.Assist{State: transcript.AssistUncertain, Reason: AssistReasonGameEnd}
 		}
-		doc.Actions = append(slices.Clone(p.doc.Actions[:at]), ending...)
+		doc.Actions = append(slices.Clone(v.Actions[:at]), ending...)
 		closed := p.replayer.Replay(doc, len(doc.Actions))
 		forbidden := slices.ContainsFunc(closed.Actions[at:], func(i transcript.ActionInfo) bool {
 			return slices.ContainsFunc(i.Inconsistencies, func(x transcript.Inconsistency) bool { return x.Kind == transcript.ImpossibleCube })
@@ -559,22 +673,40 @@ func (p *proposer) closeGame(e int, ann transcript.Annotated, b *AssistBatch) tr
 	return ann
 }
 
+// rollSeen says the dice show a roll after the last one proposed and before event e:
+// a roll nobody played.
+func (p *proposer) rollSeen(e int) bool {
+	for k := p.rolled + 1; k < e; k++ {
+		if p.rollChance(k) >= rollSeenChance {
+			return true
+		}
+	}
+	return false
+}
+
+// rollSeenChance is the chance of its likeliest roll from which an event shows a roll,
+// not a hand or a die picked up: few cube gestures reach it.
+const rollSeenChance = 0.7
+
 // gameEndings are the ways a game left unfinished with side to play may have
-// ended, the likeliest first, given side's chances c (ok false: unknown).
+// ended, the likeliest first, given side's chances c (ok false: unknown) and whether
+// side rolled without playing.
 //
 // A player doubles before rolling, never after, and only while ahead: the side to
-// play that is clearly behind resigned, whether it had rolled or not. Otherwise it
-// doubled and the other passed, the usual way, or the other resigned where the rules
-// forbid the double. Near even, the usual way is kept: a game is seldom given up
-// there, and a new game the decoder saw by mistake is closed as before. The level is
+// play that is behind resigned, whether it had rolled or not. Ahead after rolling,
+// the other resigned. Ahead before rolling, it doubled and the other passed, the
+// usual way, or the other resigned where the rules forbid the double. The level is
 // the likeliest result of the game played out.
-func gameEndings(side int, c grebe.Probs, ok bool) [][]transcript.Action {
+func gameEndings(side int, c grebe.Probs, ok, rolled bool) [][]transcript.Action {
 	if ok && c[chanceWin] < behind {
 		return [][]transcript.Action{{{Side: side, Kind: transcript.KindResign, Level: resignLevel(c[chanceLoseGammon], c[chanceLoseBackgammon])}}}
 	}
 	level := 1
 	if ok {
 		level = resignLevel(c[chanceWinGammon], c[chanceWinBackgammon])
+	}
+	if rolled {
+		return [][]transcript.Action{{{Side: 1 - side, Kind: transcript.KindResign, Level: level}}}
 	}
 	return [][]transcript.Action{
 		{{Side: side, Kind: transcript.KindDouble}, {Side: 1 - side, Kind: transcript.KindPass}},
@@ -583,7 +715,7 @@ func gameEndings(side int, c grebe.Probs, ok bool) [][]transcript.Action {
 }
 
 // behind is the chance to win under which the side to play is taken for the loser.
-const behind = 0.4
+const behind = 0.5
 
 // The places of grebe.Probs.
 const (

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:06+0100\n"
+"POT-Creation-Date: 2027-01-01 00:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -912,24 +912,29 @@ msgstr ""
 #, no-python-format
 msgid ""
 "**La fin de partie supposée.** Quand une nouvelle partie commence avant "
-"que la précédente soit finie, Grebe lit le dernier plateau, sans videau "
-"ni score. Si le joueur au trait a moins de 40 % de chances de gagner, il "
-"abandonne. Sinon l'assistant écrit, dans cet ordre de préférence, un "
-"double du joueur au trait refusé par l'autre, puis un abandon de l'autre "
-"; il garde la première fin que les règles acceptent. Le niveau de "
-"l'abandon est gammon ou backgammon quand Grebe le donne à plus d'une "
-"chance sur deux, simple sinon. Ces actions sont incertaines."
+"que la précédente soit finie, ou quand la vidéo s'arrête sur une partie "
+"dont l'assistant a proposé le dernier jet, Grebe lit le dernier plateau, "
+"sans videau ni score. Si le joueur au trait a moins de 50 % de chances de"
+" gagner, il abandonne. S'il a lancé les dés sans jouer (un jet lu à 70 % "
+"au moins après le dernier coup), l'autre abandonne. Sinon l'assistant "
+"écrit, dans cet ordre de préférence, un double du joueur au trait refusé "
+"par l'autre, puis un abandon de l'autre ; il garde la première fin que "
+"les règles acceptent. Le niveau de l'abandon est gammon ou backgammon "
+"quand Grebe le donne à plus d'une chance sur deux, simple sinon. Ces "
+"actions sont incertaines."
 msgstr ""
 "**The assumed end of game.** When a new game starts before the previous "
-"one is finished, Grebe reads the last board, without cube or score. If "
-"the player on roll has less than a 40 % chance of winning, they resign. "
-"Otherwise the assistant writes, in this order of preference, a double by "
-"the player on roll passed by the other, then a resignation by the other; "
-"it keeps the first ending that the rules accept. The resignation is a "
-"gammon or a backgammon when Grebe gives it more than an even chance, "
-"single otherwise. These actions are uncertain."
+"one is finished, or when the video stops in a game whose last roll the "
+"assistant proposed, Grebe reads the last board, without cube or score. If"
+" the player on roll has less than a 50 % chance of winning, they resign. "
+"If they rolled without playing (a roll read at 70 % or more after the "
+"last play), the other resigns. Otherwise the assistant writes, in this "
+"order of preference, a double by the player on roll passed by the other, "
+"then a resignation by the other; it keeps the first ending that the rules"
+" accept. The resignation is a gammon or a backgammon when Grebe gives it "
+"more than an even chance, single otherwise. These actions are uncertain."
 
-#: ../../source/annexe_transcription.rst:317
+#: ../../source/annexe_transcription.rst:319
 msgid ""
 "**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
 "les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
@@ -939,11 +944,11 @@ msgstr ""
 "user's actions remain, ordered by mark, the user before the assistant at "
 "the same instant."
 
-#: ../../source/annexe_transcription.rst:321
+#: ../../source/annexe_transcription.rst:323
 msgid "Le coup lu pendant la saisie"
 msgstr "The move read during entry"
 
-#: ../../source/annexe_transcription.rst:323
+#: ../../source/annexe_transcription.rst:325
 msgid ""
 "Quand un jet est saisi à la main, l'image de repos d'avant le jet "
 "(choisie parmi au plus douze instants) et des images prises toutes les "
@@ -972,11 +977,11 @@ msgstr ""
 " 6 and stays within 10 of the ceiling shows the rest of the play; when "
 "two such frames show the same reply, the reading stops."
 
-#: ../../source/annexe_transcription.rst:335
+#: ../../source/annexe_transcription.rst:337
 msgid "Limites"
 msgstr "Limitations"
 
-#: ../../source/annexe_transcription.rst:337
+#: ../../source/annexe_transcription.rst:339
 msgid ""
 "Les décisions de videau, les abandons et le score ne sont jamais lus à "
 "l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
@@ -986,7 +991,7 @@ msgstr ""
 "picture; only the refused double or the resignation of the assumed end of"
 " game is written, and always as uncertain."
 
-#: ../../source/annexe_transcription.rst:339
+#: ../../source/annexe_transcription.rst:341
 msgid ""
 "L'a priori suppose un score de 9-9 et un videau centré ; sa température "
 "et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
@@ -994,19 +999,19 @@ msgstr ""
 "The prior assumes a score of 9-9 and a centred cube; its temperature and "
 "its mixture were tuned on gammonNet equities, not Grebe's."
 
-#: ../../source/annexe_transcription.rst:341
+#: ../../source/annexe_transcription.rst:343
 msgid "Un seul jet manqué est envisagé entre deux événements."
 msgstr "Only one missed roll is considered between two events."
 
-#: ../../source/annexe_transcription.rst:342
+#: ../../source/annexe_transcription.rst:344
 msgid "Une flèche porte au plus 15 pions lus, une barre 4."
 msgstr "A point carries at most 15 checkers read, a bar 4."
 
-#: ../../source/annexe_transcription.rst:345
+#: ../../source/annexe_transcription.rst:347
 msgid "Format de la trace"
 msgstr "Trace format"
 
-#: ../../source/annexe_transcription.rst:347
+#: ../../source/annexe_transcription.rst:349
 msgid ""
 "La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
 "ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "

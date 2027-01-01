@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:06+0100\n"
+"POT-Creation-Date: 2027-01-01 00:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -912,24 +912,30 @@ msgstr ""
 #, no-python-format
 msgid ""
 "**La fin de partie supposée.** Quand une nouvelle partie commence avant "
-"que la précédente soit finie, Grebe lit le dernier plateau, sans videau "
-"ni score. Si le joueur au trait a moins de 40 % de chances de gagner, il "
-"abandonne. Sinon l'assistant écrit, dans cet ordre de préférence, un "
-"double du joueur au trait refusé par l'autre, puis un abandon de l'autre "
-"; il garde la première fin que les règles acceptent. Le niveau de "
-"l'abandon est gammon ou backgammon quand Grebe le donne à plus d'une "
-"chance sur deux, simple sinon. Ces actions sont incertaines."
+"que la précédente soit finie, ou quand la vidéo s'arrête sur une partie "
+"dont l'assistant a proposé le dernier jet, Grebe lit le dernier plateau, "
+"sans videau ni score. Si le joueur au trait a moins de 50 % de chances de"
+" gagner, il abandonne. S'il a lancé les dés sans jouer (un jet lu à 70 % "
+"au moins après le dernier coup), l'autre abandonne. Sinon l'assistant "
+"écrit, dans cet ordre de préférence, un double du joueur au trait refusé "
+"par l'autre, puis un abandon de l'autre ; il garde la première fin que "
+"les règles acceptent. Le niveau de l'abandon est gammon ou backgammon "
+"quand Grebe le donne à plus d'une chance sur deux, simple sinon. Ces "
+"actions sont incertaines."
 msgstr ""
 "**Предполагаемый конец партии.** Когда новая партия начинается до "
-"окончания предыдущей, Grebe читает последнюю позицию без куба и счёта. "
-"Если у игрока, чей ход, меньше 40 % шансов на победу, он сдаётся. Иначе "
+"окончания предыдущей или когда видео обрывается на партии, последний "
+"бросок которой предложил помощник, Grebe читает последнюю позицию без "
+"куба и счёта. Если у игрока, чей ход, меньше 50 % шансов на победу, он "
+"сдаётся. Если он бросил кости, не сходив (бросок, прочитанный с "
+"вероятностью не ниже 70 % после последнего хода), сдаётся другой. Иначе "
 "помощник записывает, в таком порядке предпочтения, удвоение игрока, чей "
 "ход, отклонённое другим, затем сдачу другого; он оставляет первый конец, "
 "который допускают правила. Сдача — марс или домашний марс, когда Grebe "
 "даёт ему больше одного шанса из двух, иначе простая. Эти действия "
 "неуверенны."
 
-#: ../../source/annexe_transcription.rst:317
+#: ../../source/annexe_transcription.rst:319
 msgid ""
 "**La fusion.** Les propositions remplacent celles qui suivent l'ancre ; "
 "les actions de l'utilisateur restent, rangées par repère, l'utilisateur "
@@ -939,11 +945,11 @@ msgstr ""
 "пользователя остаются и упорядочиваются по меткам времени, при равном "
 "моменте пользователь идёт раньше помощника."
 
-#: ../../source/annexe_transcription.rst:321
+#: ../../source/annexe_transcription.rst:323
 msgid "Le coup lu pendant la saisie"
 msgstr "Ход, читаемый во время ввода"
 
-#: ../../source/annexe_transcription.rst:323
+#: ../../source/annexe_transcription.rst:325
 msgid ""
 "Quand un jet est saisi à la main, l'image de repos d'avant le jet "
 "(choisie parmi au plus douze instants) et des images prises toutes les "
@@ -972,11 +978,11 @@ msgstr ""
 " и отстоит от потолка менее чем на 10, показывает продолжение игры; когда"
 " два таких кадра показывают один и тот же ответ, чтение прекращается."
 
-#: ../../source/annexe_transcription.rst:335
+#: ../../source/annexe_transcription.rst:337
 msgid "Limites"
 msgstr "Ограничения"
 
-#: ../../source/annexe_transcription.rst:337
+#: ../../source/annexe_transcription.rst:339
 msgid ""
 "Les décisions de videau, les abandons et le score ne sont jamais lus à "
 "l'image ; seul le double refusé ou l'abandon de fin de partie supposée "
@@ -986,7 +992,7 @@ msgstr ""
 "записывается только отклонённый дубль или сдача при предполагаемом конце "
 "партии, и всегда как неуверенные."
 
-#: ../../source/annexe_transcription.rst:339
+#: ../../source/annexe_transcription.rst:341
 msgid ""
 "L'a priori suppose un score de 9-9 et un videau centré ; sa température "
 "et son mélange ont été réglés sur les équités de gammonNet, non de Grebe."
@@ -994,19 +1000,19 @@ msgstr ""
 "Априорная оценка предполагает счёт 9-9 и центральный куб; её температура "
 "и смешивание настроены на эквити gammonNet, а не Grebe."
 
-#: ../../source/annexe_transcription.rst:341
+#: ../../source/annexe_transcription.rst:343
 msgid "Un seul jet manqué est envisagé entre deux événements."
 msgstr "Между двумя событиями рассматривается только один пропущенный бросок."
 
-#: ../../source/annexe_transcription.rst:342
+#: ../../source/annexe_transcription.rst:344
 msgid "Une flèche porte au plus 15 pions lus, une barre 4."
 msgstr "На пункте читается не более 15 шашек, на баре — 4."
 
-#: ../../source/annexe_transcription.rst:345
+#: ../../source/annexe_transcription.rst:347
 msgid "Format de la trace"
 msgstr "Формат трассы"
 
-#: ../../source/annexe_transcription.rst:347
+#: ../../source/annexe_transcription.rst:349
 msgid ""
 "La trace est un objet JSON de version 1 ; les tableaux sont des float32 "
 "ou int32 petit-boutistes codés en base64. ``durationMs`` est la durée ; "

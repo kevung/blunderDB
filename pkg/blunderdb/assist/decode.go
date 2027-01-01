@@ -98,6 +98,9 @@ func OnCores(c *cores.Cores) EachFunc {
 // Events are the rolls seen in the video, in order; the fields of a Play index them.
 func (d *Decoder) Events() []Event { return d.events }
 
+// RollChance is the chance of the likeliest roll of event e, from its dice alone.
+func (d *Decoder) RollChance(e int) float64 { return math.Exp(slices.Max(d.d.dice[e][:])) }
+
 // Anchor is the known state a decoding starts from.
 type Anchor struct {
 	// Event is the first one not yet played.
