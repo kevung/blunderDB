@@ -1936,13 +1936,17 @@
         const to = cursorStop(ann, index, hole);
         // Le second clic d'un double-clic (ADR-0052) arrive souvent avant le
         // retour du premier : ne pas refaire le chemin deux fois.
-        if ((to === currentStop(ann) && !ann.shown) || to === walkingTo) return;
+        // A click on the Action whose dice Escape erased gives them back: the engine reloads it.
+        const reload = ann.entry?.replacing === true && !(ann.entry.dice?.[0] > 0);
+        if ((to === currentStop(ann) && !ann.shown && !reload) || to === walkingTo) return;
         walkingTo = to;
         inTurn(COMMAND.CURSOR_TO, () => {
             supersede();
+            const now = get(transcriptionStore)?.annotated;
+            const commands = cursorCommands(now, index, hole);
             byHand(
                 order()
-                    .settle(run(cursorCommands(get(transcriptionStore)?.annotated, index, hole)), settleCursor)
+                    .settle(run(commands.length || !reload ? commands : [{ kind: COMMAND.CURSOR_TO, index, hole }]), settleCursor)
                     .then(seekToCursor)
             ).finally(() => {
                 if (walkingTo === to) walkingTo = null;
@@ -3026,17 +3030,19 @@
     // « À revoir » : le coup enregistré n'est pas du nouveau jet — dit par le moteur (fonctionnel.md §2).
     let underReview = $derived(entry?.review === true);
     let correcting = $derived(entry?.replacing === true);
+    // A finished match takes no new Action, but one reviewed is still corrected at the board.
+    let entryClosed = $derived(matchOver && !correcting);
 
     // The dice as typed, "·" for a missing one.
     let dieCells = $derived([keys.dice[0] || '·', keys.dice[1] || '·']);
 
     // Triangle seulement quand un jet est attendu : pas de cible qui ne répond à rien.
-    let diceEntryOpen = $derived(!!draft && !matchOver && !awaitingAnswer && keys.phase !== PHASE.RESIGN && DICE_KINDS.has(expects));
+    let diceEntryOpen = $derived(!!draft && !entryClosed && !awaitingAnswer && keys.phase !== PHASE.RESIGN && DICE_KINDS.has(expects));
 
     // Rangée [D][T][P][R] : annonce du camp au trait ou réponse d'en face, jamais
-    // les quatre ; masquée match fini. Le clavier, lui, accepte tout (ADR-0044).
+    // les quatre ; masquée match fini, hors d'une Action relue. Le clavier, lui, accepte tout (ADR-0044).
     let resigning = $derived(keys.phase === PHASE.RESIGN);
-    let cubeRowOpen = $derived(!!draft && !matchOver);
+    let cubeRowOpen = $derived(!!draft && !entryClosed);
     // The side on roll announces: a resignation always, a double where the rules allow one.
     let canAnnounce = $derived(cubeRowOpen && !awaitingAnswer && !resigning);
     // Dice typed for the roll being entered, the keys in flight counted.
@@ -3169,7 +3175,7 @@
     });
     // Sans jet saisi, aucun coup n'est armé : tout coup au plateau commence par les dés.
     // Un coup seulement montré par la vidéo ne se rejoue pas non plus.
-    let boardPlayOpen = $derived(!!draft && !shown && !matchOver && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
+    let boardPlayOpen = $derived(!!draft && !shown && !entryClosed && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
 
     // Clé d'armement (place, camp, position, jet) — pas le document, qui change à chaque pas.
     let boardPlayKey = $derived.by(() => {

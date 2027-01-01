@@ -38,7 +38,7 @@ import { LegalMoves } from '../../wailsjs/go/gui/App.js';
 
 import { candidatesAnswer } from './helpers/transcriptionCandidates.js';
 import TranscriptionPanel from '../components/TranscriptionPanel.svelte';
-import { transcriptionStore, clearTranscription } from '../stores/transcriptionStore.js';
+import { transcriptionStore, transcriptionKeyStore, clearTranscription } from '../stores/transcriptionStore.js';
 import { positionStore } from '../stores/positionStore.js';
 import { selectedMoveStore } from '../stores/analysisStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -63,6 +63,8 @@ const ACTIONS = [
 ];
 const NOTATIONS = ['24/18 13/10', '13/8 13/11', '', ''];
 const END = 99;
+/** Le match que le dernier coup a fini, pour le test qui le demande. */
+let over = false;
 
 /**
  * L'annoté du moteur : le Cursor où on le lui demande, et l'Entry que
@@ -106,6 +108,8 @@ function annotated(cursor) {
         next: { expects: 'checker', game_start: true, side: 0, position: POSITION(END), crawford: false },
         entry,
         score: [0, 1],
+        finished: over,
+        winner: over ? 1 : -1,
         cursor
     };
 }
@@ -142,6 +146,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    over = false;
     cleanup();
     clearTranscription();
     selectedMoveStore.set(null);
@@ -168,6 +173,45 @@ describe('le plateau suit le Cursor', () => {
         await settle();
 
         expect(/** @type {any} */ (get(positionStore)).score).toEqual([2, 2]);
+    });
+});
+
+describe('le match fini', () => {
+    test('une Action relue se corrige encore au plateau : rangée de videau et triangle reviennent', async () => {
+        over = true;
+        const { container } = await openedPanel();
+        await settle();
+        expect(container.querySelector('[data-testid^="cube-"]')).toBeNull();
+
+        await fireEvent.click(/** @type {Element} */ (container.querySelector('.cell[data-index="0"]')));
+        await settle();
+
+        expect(container.querySelector('[data-testid^="cube-"]')).not.toBeNull();
+        expect(container.querySelector('.die-cell')).not.toBeNull();
+    });
+});
+
+describe('Échap sur une Action relue', () => {
+    test('efface ses dés, et un clic sur la même cellule les rend', async () => {
+        const { container } = await openedPanel();
+        await settle();
+        await fireEvent.click(/** @type {Element} */ (container.querySelector('.cell[data-index="0"]')));
+        await settle();
+        /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ gesture) => {
+            const ann = annotated(0);
+            if (gesture.Kind === 'clear_dice') ann.entry = { ...ann.entry, dice: [0, 0] };
+            return Promise.resolve({ id: 1, annotated: ann });
+        });
+        /** @type {any} */ (ApplyTranscriptionGesture).mockClear();
+
+        await fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
+        await settle();
+        expect(gestures().map((/** @type {any} */ g) => g.Kind)).toEqual(['clear_dice']);
+
+        await fireEvent.click(/** @type {Element} */ (container.querySelector('.cell[data-index="0"]')));
+        await settle();
+        expect(gestures()[1]).toEqual({ Kind: 'cursor_to', At: 0, Hole: false });
+        expect(get(transcriptionKeyStore).dice).toEqual([6, 3]);
     });
 });
 
