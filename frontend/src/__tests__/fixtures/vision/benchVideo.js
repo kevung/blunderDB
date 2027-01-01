@@ -120,7 +120,9 @@ export function recordingCanvas() {
         }),
         getImageData: () => {
             const data = new Uint8ClampedArray(8);
-            if (drawn) data.set(drawn.look === 'black' ? [0, 0, 0, 255, 0, 0, 0, 255] : [0, 0, 0, 255, 90, 80, 70, 255]);
+            // Each instant has its own pixels, as a real video's frames do.
+            const ms = Math.round((drawn?.at ?? 0) * 1000);
+            if (drawn) data.set(drawn.look === 'black' ? [0, 0, 0, 255, 0, 0, 0, 255] : [ms & 255, ms >> 8, 0, 255, 90, 80, 70, 255]);
             return { width: 2, height: 1, data, at: drawn?.at };
         }
     };

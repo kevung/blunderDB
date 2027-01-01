@@ -196,14 +196,20 @@ function later(ms, durationMs) {
 /** @param {number} width @param {number} height */
 const pageCanvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
 
-/** @param {Uint8ClampedArray} data @returns {'unpainted' | 'black' | 'ok'} */
+/**
+ * Ce que montre l'image, et son empreinte (FNV-1a des pixels) : deux empreintes différentes sont
+ * deux images différentes ; deux égales, sans doute la même.
+ * @param {Uint8ClampedArray} data @returns {{ look: 'unpainted' | 'black' | 'ok', print: number }}
+ */
 function content(data) {
     let bright = false;
+    let print = 0x811c9dc5;
     for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] !== 255) return 'unpainted';
+        if (data[i + 3] !== 255) return { look: 'unpainted', print: 0 };
         bright ||= data[i] > BLACK_LEVEL || data[i + 1] > BLACK_LEVEL || data[i + 2] > BLACK_LEVEL;
+        print = Math.imul(print ^ (data[i] | (data[i + 1] << 8) | (data[i + 2] << 16)), 0x01000193);
     }
-    return bright ? 'ok' : 'black';
+    return { look: bright ? 'ok' : 'black', print };
 }
 
 /**
@@ -248,6 +254,8 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
     /** Le dernier instant rendu. @type {number | null} */
     let lastRead = null;
     let unreadable = 0;
+    /** L'empreinte de l'image que l'élément montre, quand on la connaît. @type {number | null} */
+    let shownPrint = null;
 
     /** Un élément neuf. @param {unknown} cause @param {AbortSignal} [signal] */
     async function replace(cause, signal) {
@@ -257,6 +265,7 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
             renewals++;
             try {
                 video = await renew(broken, signal);
+                shownPrint = null;
                 broken = null;
                 return;
             } catch (err) {
@@ -288,22 +297,26 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
         }
     }
 
-    /** @param {number} t @param {AbortSignal} [signal] */
-    async function show(t, signal) {
-        const presented = presentation(video, t);
-        try {
-            const arrived = settled(video, signal);
-            video.currentTime = t;
-            await arrived;
-            await presented.expire();
-        } finally {
-            presented.cancel();
-        }
+    /**
+     * L'image peinte sur le canvas, lue.
+     * @returns {{ image: ImageData, look: 'unpainted' | 'black' | 'ok', print: number }}
+     */
+    function draw() {
+        // Nothing painted must not read as the previous frame.
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(video, 0, 0, width, height);
+        const image = ctx.getImageData(0, 0, width, height);
+        return { image, ...content(image.data) };
     }
 
     /**
      * L'image de l'instant `ms`, en au plus `attempts` recherches, de plus en plus espacées : une
      * machine chargée peut mettre des secondes à peindre.
+     *
+     * Attendre la présentation coûte un tour d'affichage par image, et le délai entier quand la page
+     * n'en signale pas. L'image lue dès `seeked` est gardée si elle n'est pas celle que l'élément
+     * montrait avant la recherche : un affichage en retard ne peut montrer que celle-là. Identique,
+     * noire ou vide, elle est relue après la présentation, comme avant.
      * @param {number} ms @param {number} attempts @param {AbortSignal} [signal] @returns {Promise<ImageData>}
      */
     async function attempt(ms, attempts, signal) {
@@ -313,20 +326,37 @@ export function createFrameCapture(first, { phaseMs = FRAME_PHASE_MS, createCanv
             if (n > 0) await pause(RETRY_MS * 2 ** (n - 1));
             signal?.throwIfAborted();
             video.pause();
-            await show(t, signal);
-            if (video.seeking || Math.abs(video.currentTime - t) > 1e-3) {
-                seen = 'moved';
-                continue;
+            const before = shownPrint;
+            // Until this seek is drawn, what the element shows is unknown.
+            shownPrint = null;
+            const presented = presentation(video, t);
+            let drawn;
+            try {
+                const arrived = settled(video, signal);
+                video.currentTime = t;
+                await arrived;
+                if (video.seeking || Math.abs(video.currentTime - t) > 1e-3) {
+                    seen = 'moved';
+                    continue;
+                }
+                drawn = before === null ? null : draw();
+                if (!drawn || drawn.look !== 'ok' || drawn.print === before) {
+                    await presented.expire();
+                    if (video.seeking || Math.abs(video.currentTime - t) > 1e-3) {
+                        seen = 'moved';
+                        continue;
+                    }
+                    drawn = draw();
+                }
+            } finally {
+                presented.cancel();
             }
-            // Nothing painted must not read as the previous frame.
-            ctx.clearRect(0, 0, width, height);
-            ctx.drawImage(video, 0, 0, width, height);
-            const image = ctx.getImageData(0, 0, width, height);
-            const before = seen;
-            seen = content(image.data);
-            if (seen === 'ok') return image;
+            shownPrint = drawn.print;
+            const last = seen;
+            seen = drawn.look;
+            if (seen === 'ok') return drawn.image;
             // Read twice alike, a black frame is the video's own.
-            if (seen === 'black' && before === 'black') throw new BlackFrameError(ms, 'black');
+            if (seen === 'black' && last === 'black') throw new BlackFrameError(ms, 'black');
         }
         throw seen === 'moved' ? new VideoBusyError(ms, video.currentTime) : new BlackFrameError(ms, 'unpainted');
     }

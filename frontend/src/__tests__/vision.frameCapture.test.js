@@ -69,6 +69,22 @@ describe('frame capture', () => {
         expect(await at(capture.grab(1000))).toBeCloseTo(1.062, 9);
     });
 
+    it('does not wait for a presentation once the frame drawn is a new one', async () => {
+        vi.useFakeTimers();
+        try {
+            const { capture } = open({ presents: false });
+            const first = capture.grab(0);
+            await vi.advanceTimersByTimeAsync(200);
+            expect(await at(first)).toBeCloseTo(0.062, 9);
+            let got = NaN;
+            void at(capture.grab(250)).then((t) => (got = t));
+            await vi.advanceTimersByTimeAsync(1);
+            expect(got).toBeCloseTo(0.312, 9);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('reads the last instant, whose phase falls past the end', async () => {
         const { capture } = open({ duration: 1.03, look: (t) => (t < 1.03 ? 'ok' : 'unpainted') });
         expect(await at(capture.grab(1000))).toBeCloseTo(1.02, 9);
