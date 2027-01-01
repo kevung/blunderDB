@@ -410,3 +410,33 @@ pour 70 min) est noté une fois et la passe continue sans elles ; les repos repr
 effacées aussi après annulation ou échec, sans attendre l'effacement pour rendre la trace ; celles des autres brouillons
 sont oubliées à l'ouverture. Leur signature porte la version de `restThumbnail`, le nombre d'instants et le dernier.
 Le noyau retenu (SIMD ou JS) est journalisé une fois par fil. Trace de l'extrait A identique à la référence.
+
+### Étape 5 : ne plus attendre la présentation (2027-01-01)
+
+**Diagnostic** (`presentation/` du banc, `outils/diag.html` : par instant, durée de la recherche, image lue dès `seeked`,
+image lue après la présentation ou le délai, image lue 400 ms plus tard). L'hypothèse ci-dessus ne tient qu'à moitié :
+sous le banc, `requestVideoFrameCallback` rappelle pour 85 à 98 % des instants, un tour d'affichage après `seeked`
+(p50 7 ms) ; le délai de 150 ms n'est atteint que là où il ne rappelle pas, par plages (23 instants d'affilée sur R1
+sous charge). Ce qui cadence la passe, c'est la recherche elle-même : R1 est en H.264 à 24 img/s avec une image clé
+toutes les 5,625 s, et chaque recherche exacte décode depuis la précédente (7 ms juste après une clé, 250 ms juste
+avant ; p50 151 ms au calme).
+
+| 1500 instants, pas de 750 ms, charge ~40 | R1 | N291 | N297 |
+|---|---|---|---|
+| rappel de présentation reçu | 1474 | 1277 | 1422 |
+| attente de la présentation, somme | 6 s | 37 s | 15 s |
+| recherches, somme | 495 s | 311 s | 403 s |
+| image lue dès `seeked` peinte et différente de celle d'après la présentation | **0** | **0** | **0** |
+| image lue dès `seeked` vide (rien de peint) | 28 | 224 | 79 |
+| image peinte identique à la précédente | 0 | 0 | 0 |
+
+Sur 4500 instants, sous forte charge, l'image peinte dès `seeked` est toujours la bonne ; quand elle n'est pas encore
+là, l'affichage est vide, jamais l'image d'avant. L'attente pèse 2 à 11 % de la capture.
+
+**Changement** (`frameCapture.js`) : l'image est lue dès `seeked` ; elle est gardée si elle est peinte et que son
+empreinte (FNV-1a des pixels) diffère de celle de l'image que l'élément montrait avant la recherche — seule image qu'un
+affichage en retard puisse montrer. Vide, noire ou identique, elle est relue après la présentation, comme avant. Pas
+d'empreinte connue (premier instant, élément renouvelé, vidéo déplacée par ailleurs) : chemin d'avant. Le faux
+`late` du banc de tests (affichage qui garde l'image d'avant) reste vert et rougit si la comparaison d'empreinte
+saute ; un nouveau test rougit si la lecture dès `seeked` saute. Les images rendues ne changent pas : `CHAIN_VERSION`
+ne bouge pas.
