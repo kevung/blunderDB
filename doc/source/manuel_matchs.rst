@@ -1111,7 +1111,7 @@ L'algorithme, ses hypothèses et ses seuils sont décrits dans l':ref:`annexe_tr
 **Calibrer le plateau.** Le bouton ⌖ de la barre de calibration, dans la vidéo, met la lecture en
 pause et demande neuf clics dans l'image. Les contrôles du lecteur s'effacent pendant ce temps ; avant
 le premier clic, le curseur de la barre choisit l'image. Un schéma du plateau, à côté de la loupe,
-montre le coin attendu.
+montre le coin attendu ; un carré autour du pointeur cerne ce que la loupe agrandit.
 
 .. figure:: img/calibration_schema.png
    :width: 70%
