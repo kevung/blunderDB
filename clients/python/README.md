@@ -1,8 +1,8 @@
 # blunderdb — a minimal Python client
 
 A thin client for the `blunderdb serve` engine API. No dependency beyond the
-standard library: the daemon speaks POST + JSON (NDJSON for a streaming list),
-which `urllib` and `json` cover entirely.
+standard library: the daemon speaks POST + JSON (NDJSON for a streaming list
+or a progress report), which `urllib` and `json` cover entirely.
 
 ```python
 from blunderdb import Client
@@ -13,6 +13,10 @@ print(api.metadata_counts())
 for position in api.positions_list({"limit": 10}):
     print(position["id"])
 ```
+
+A route that answers NDJSON returns an iterator, and nothing is sent until it
+is read: iterate a sweep (`gammonnet_sweep_stale`, `maintenance_run`) to its
+`done` event to run it.
 
 ## Two halves, on purpose
 

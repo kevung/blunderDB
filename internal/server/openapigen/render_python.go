@@ -59,7 +59,7 @@ func GeneratePythonClient(model *Model) string {
 
 // writePythonMethod renders one route.
 func writePythonMethod(b *strings.Builder, r Route, name string) {
-	stream := r.Kind == kindStream
+	stream := r.NDJSON
 	ret := "Optional[Any]"
 	if stream {
 		ret = "Iterator[Any]"
@@ -103,7 +103,7 @@ func callVerb(stream bool) string {
 // paraphrased it would be a second contract to keep in step.
 func pythonDocstring(r Route) string {
 	shape := "JSON"
-	if r.Kind == kindStream {
+	if r.NDJSON {
 		shape = "NDJSON stream"
 	} else if r.Kind == kindCustom {
 		shape = "hand-written handler — see openapi.yaml"
