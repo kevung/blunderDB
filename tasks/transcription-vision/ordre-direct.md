@@ -43,7 +43,9 @@ copie d'avant : `chain.html.avant-1166b`. Outil `.banc/props` (hors git) : coups
 
 Résultats `ordre3` contre `main3` (2027-01-02) — traces finales **identiques octet pour octet** à `main3` (et à
 `ref`) sur R1, N293, N297, R3. N291 `ordre3` : échec à 6 min sous une charge de 72 (autre session), « The string did
-not match the expected pattern » ; relancé seul.
+not match the expected pattern » ; relancé seul au calme le 2027-01-02 (charge 1 à 5) : trace finale **identique
+octet pour octet** à `main3` et à `ref`, premières propositions à 57 s, première trace réglée à 263 s, total 2898 s
+(`main3` 3995 s, mais sous charge 55 : non comparable). L'échec de la première passe ne s'est pas reproduit.
 
 | Match | 1res propositions ordre3 s | main3 s | 1re trace réglée s | total ordre3 / main3 s | provisoires (≤ 100 s) | corrigées |
 |---|---|---|---|---|---|---|
