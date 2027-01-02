@@ -135,3 +135,9 @@ Pistes, dans l'ordre (chacune une série de 5 matchs, ~2 h au calme, 3 à la foi
   `res/<tag>_<M>.partiel1.json`) ; `&direct=<rate>` enveloppe la capture dans `liveCapture` (stats dans
   `temps.json`). Sans effet sur les anciens instantanés. Copie d'avant : `chain.html.avant-1166`.
 - `outils/un.sh` : quatrième argument facultatif, ajouté à la requête (`direct=1`).
+
+Série `ordre4` (instantané `front-ordre4`, 4b412d34c : lectures provisoires triées, reprise après pause, arrêts
+respectés) le 2027-01-02, N291 R1 R3 **en parallèle** (charge 7 à 61, autres sessions comprises) : traces finales
+**identiques octet pour octet** à `main3` et `ref` sur les trois ; phase provisoire sans erreur sous charge (l'échec
+« picture 1 at 0 ms, after one at 250 » de N291 ne se reproduit pas) ; premières propositions à 93 s (N291),
+105 s (R1), 104 s (R3) ; première trace réglée à 497, 566, 590 s. beebb220a ne touche que le chemin d'erreur.
