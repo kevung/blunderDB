@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  blunderDB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:27+0100\n"
+"POT-Creation-Date: 2027-01-02 22:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fi\n"
@@ -191,10 +191,212 @@ msgstr ""
 "koske."
 
 #: ../../source/historique.rst:63
+msgid "0.70.0 (2027-01-02)"
+msgstr "0.70.0 (2027-01-02)"
+
+#: ../../source/historique.rst:65
+msgid ""
+"**La vidéo d'un match** : la fiche d'un match garde le fichier local, un "
+"**lien internet** lu quand le fichier est introuvable sur le poste, et le"
+" début et la fin du match dans la vidéo. Le lecteur s'ouvre au début du "
+"match et se met en pause à sa fin ; l'assistant de transcription ne lit "
+"que ce qui est entre les deux. Le menu vidéo du brouillon pose ces bornes"
+" à l'instant courant ; en ligne de commande, ``match video``, en mode "
+"serveur, ``matches.setVideo``."
+msgstr ""
+"**Ottelun video**: ottelun kortti säilyttää paikallisen tiedoston, "
+"**internetlinkin**, jota toistetaan, kun tiedostoa ei löydy tältä "
+"koneelta, sekä ottelun alun ja lopun videossa. Soitin avautuu ottelun "
+"alusta ja pysähtyy sen loppuun; litterointiavustaja lukee vain niiden "
+"välisen osan. Luonnoksen videovalikko asettaa nämä rajat nykyiseen "
+"hetkeen; komentorivillä ``match video``, palvelintilassa "
+"``matches.setVideo``."
+
+#: ../../source/historique.rst:66
+msgid ""
+"**Des propositions pendant la lecture** : l'assistant pose des "
+"propositions provisoires à mesure qu'il lit la vidéo, les premières en "
+"une à deux minutes après la calibration sur les matchs vérifiés ; celles "
+"de la vidéo lue en entier les remplacent."
+msgstr ""
+"**Ehdotuksia lukemisen aikana**: avustaja asettaa alustavia ehdotuksia "
+"sitä mukaa kuin se lukee videota, ensimmäiset tarkistetuilla otteluilla "
+"yhdestä kahteen minuuttia kalibroinnin jälkeen; kokonaan luetun videon "
+"ehdotukset korvaavat ne."
+
+#: ../../source/historique.rst:67
+msgid ""
+"**Des propositions sûres sous Grebe** : la carte de doute est refaite "
+"sous l'a priori de Grebe, et l'assistant propose de nouveau des coups "
+"sûrs ; elle vise au plus deux coups sûrs faux sur cent quand tout ce qui "
+"les précède est juste."
+msgstr ""
+"**Varmoja ehdotuksia Greben kanssa**: epäilyskartta on tehty uudelleen "
+"Greben ennakon alla, ja avustaja ehdottaa taas varmoja siirtoja; se "
+"tähtää enintään kahteen väärään varmaan siirtoon sadasta, kun kaikki "
+"niitä edeltävä on oikein."
+
+#: ../../source/historique.rst:68
+msgid ""
+"**Un doute gradué** : l'info-bulle d'un coup douteux donne, en pour cent,"
+" la chance qu'il ne soit pas celui joué ; sa marque est pâle sous 20 %, "
+"pleine de 20 à 50 %, rouge au-delà."
+msgstr ""
+"**Porrastettu epäily**: epäilyttävän siirron työkaluvihje antaa "
+"prosentteina todennäköisyyden, ettei se ole pelattu siirto; sen merkki on"
+" vaalea alle 20 %:ssa, täysi 20–50 %:ssa ja punainen sen yli."
+
+#: ../../source/historique.rst:69
+msgid ""
+"**La revue par exception** : le compteur « 3 / 17 » parcourt les seules "
+"décisions à vérifier, doute de l'assistant, tour manquant, score qui ne "
+"suit pas et long silence avant un jet. *ENTREE* confirme et passe à la "
+"suivante, *u* et *MAJ-U* y vont sans confirmer, et la vidéo joue chaque "
+"fois du jet au coup. *Accepter le reste* accepte les autres en bloc."
+msgstr ""
+"**Poikkeuksiin perustuva läpikäynti**: laskuri « 3 / 17 » käy läpi vain "
+"tarkistettavat päätökset: avustajan epäilyn, puuttuvan vuoron, tilanteen,"
+" joka ei seuraa edellisistä, ja pitkän hiljaisuuden ennen heittoa. "
+"*ENTER* vahvistaa ja siirtyy seuraavaan, *u* ja *VAIHTO-U* menevät sinne "
+"vahvistamatta, ja video toistuu joka kerta heitosta siirtoon. *Hyväksy "
+"loput* hyväksyy muut kerralla."
+
+#: ../../source/historique.rst:70
+msgid ""
+"**Suivre et piloter la lecture** : une ligne donne l'étape (*2/4*), "
+"l'avancement, le temps restant et le nombre de décisions écrites et à "
+"vérifier ; ⏸ met en pause, ▶ reprend, ⏹ éteint l'assistant. La lecture "
+"continue sur un autre onglet, avec un témoin dans la barre d'état ; une "
+"vidéo qui cesse de répondre est rouverte au même instant."
+msgstr ""
+"**Lukemisen seuraaminen ja ohjaaminen**: rivi kertoo vaiheen (*2/4*), "
+"edistymisen, jäljellä olevan ajan sekä kirjoitettujen ja tarkistettavien "
+"päätösten määrän; ⏸ keskeyttää, ▶ jatkaa, ⏹ sammuttaa avustajan. "
+"Lukeminen jatkuu toisella välilehdellä, ja tilapalkin ilmaisin näyttää "
+"sen; video, joka lakkaa vastaamasta, avataan uudelleen samasta hetkestä."
+
+#: ../../source/historique.rst:71
+msgid ""
+"**La valeur du videau à la fin d'une partie** : sur une fin de partie "
+"proposée, *1*, *2*, *4* ou *8* disent la valeur du videau, *+* la double "
+"et *−* la divise ; la fin est acceptée et les doubles pris qui y mènent "
+"s'écrivent en propositions à vérifier."
+msgstr ""
+"**Kuution arvo pelin lopussa**: ehdotetussa pelin lopussa *1*, *2*, *4* "
+"tai *8* kertovat kuution arvon, *+* tuplaa sen ja *−* puolittaa sen; "
+"loppu hyväksytään, ja siihen johtavat vastaanotetut tuplaukset "
+"kirjoitetaan tarkistettaviksi ehdotuksiksi."
+
+#: ../../source/historique.rst:72
+msgid ""
+"**Le videau dans le théâtre** : la barre du haut du mode théâtre propose "
+"**Doubler**, **Prendre**, **Passer** et **Abandonner** quand ils "
+"répondent à quelque chose, avec le repère de la décision du curseur."
+msgstr ""
+"**Kuutio teatteritilassa**: teatteritilan yläpalkki tarjoaa **Tuplaa**, "
+"**Ota vastaan**, **Passaa** ja **Luovuta**, kun ne vastaavat johonkin, "
+"sekä kohdistimen päätöksen aikaleiman."
+
+#: ../../source/historique.rst:73
+msgid ""
+"**Deux corrections d'un geste** au clic droit d'un jet : « **Double, "
+"prise avant ce coup** » note un double et sa prise oubliés ; « **Dés puis"
+" abandon** » note un joueur qui lance puis abandonne, et retire le reste "
+"de la partie. Un seul *CTRL-Z* défait chacune."
+msgstr ""
+"**Kaksi korjausta yhdellä eleellä** heiton hiiren oikean painikkeen "
+"valikosta: « **Tuplaus, vastaanotto ennen tätä siirtoa** » merkitsee "
+"unohtuneen tuplauksen ja sen vastaanoton; « **Heitto ja luovutus** » "
+"merkitsee pelaajan, joka heittää ja luovuttaa, ja poistaa pelin "
+"loppuosan. Yksi *CTRL-Z* kumoaa kumman tahansa."
+
+#: ../../source/historique.rst:74
+msgid ""
+"**Recaler l'instant d'une décision** : *,* et *.* déplacent son repère de"
+" 0,25 seconde ; *c* tient la décision du curseur pendant que l'on cherche"
+" le bon instant dans la vidéo, et *v* le pose."
+msgstr ""
+"**Päätöksen hetken tarkentaminen**: *,* ja *.* siirtävät sen aikaleimaa "
+"0,25 sekuntia; *c* pitää kohdistimen päätöstä paikallaan, kun oikeaa "
+"hetkeä etsitään videosta, ja *v* asettaa sen."
+
+#: ../../source/historique.rst:75
+msgid ""
+"**Plusieurs décisions à la fois** : *MAJ*-clic et *CTRL*-clic "
+"sélectionnent des décisions, *Suppr* ou *x* les retire, un seul *CTRL-Z* "
+"les rend. Une insertion au milieu du document continue d'insérer jusqu'à "
+"un déplacement du curseur ou la fin de la partie."
+msgstr ""
+"**Useita päätöksiä kerralla**: *VAIHTO*-napsautus ja *CTRL*-napsautus "
+"valitsevat päätöksiä, *Del* tai *x* poistaa ne, yksi *CTRL-Z* palauttaa "
+"ne. Lisäys keskelle asiakirjaa jatkaa lisäämistä, kunnes kohdistinta "
+"siirretään tai peli päättyy."
+
+#: ../../source/historique.rst:76
+msgid ""
+"**La calibration montre où cliquer** : un schéma du plateau, en mode "
+"théâtre le petit plateau, montre le coin attendu ; les contrôles du "
+"lecteur s'effacent pendant les neuf clics."
+msgstr ""
+"**Kalibrointi näyttää, mihin napsauttaa**: laudan kaavio, teatteritilassa"
+" pieni lauta, näyttää odotetun kulman; soittimen säätimet katoavat "
+"yhdeksän napsautuksen ajaksi."
+
+#: ../../source/historique.rst:77
+msgid ""
+"**Le sens de jeu** : le réglage *Sens de jeu* fait circuler les pions "
+"dans le sens antihoraire, par défaut, ou horaire, sur tous les plateaux "
+"de l'interface ; *CTRL-GAUCHE* et *CTRL-DROITE* le changent, et il est "
+"conservé d'un lancement à l'autre."
+msgstr ""
+"**Pelisuunta**: asetus *Pelisuunta* kuljettaa nappuloita vastapäivään, "
+"oletuksena, tai myötäpäivään kaikilla käyttöliittymän laudoilla; *CTRL-"
+"VASEN* ja *CTRL-OIKEA* vaihtavat sitä, ja se säilyy käynnistyskerrasta "
+"toiseen."
+
+#: ../../source/historique.rst:78
+msgid ""
+"**Compatibilité** : la base passe au schéma 2.70.0 à l'ouverture. Les "
+"versions qui pouvaient la rouvrir la rouvrent encore, mais n'y voient que"
+" le fichier de la vidéo, sans lien ni bornes."
+msgstr ""
+"**Yhteensopivuus**: tietokanta siirtyy avattaessa skeemaan 2.70.0. "
+"Versiot, jotka pystyivät avaamaan sen, avaavat sen edelleen, mutta "
+"näkevät vain videotiedoston ilman linkkiä ja rajoja."
+
+#: ../../source/historique.rst:79
+msgid ""
+"**Corrections notables** : « Doubler » est éteint là où le moteur "
+"interdit le double ; une panne du lecteur vidéo ou un instant illisible "
+"n'arrête plus la lecture de l'assistant ; un fichier mal multiplexé est "
+"nommé au lieu d'une lecture interrompue ; la loupe de calibration suit le"
+" pointeur sous le zoom de l'interface ; le petit plateau ne couvre plus "
+"le coin à cliquer ; le panneau Calculs rend le résultat entier d'une "
+"analyse reprise ; un double-clic dans une liste ouvre la ligne cliquée."
+msgstr ""
+"**Merkittävät korjaukset**: « Tuplaa » on pois päältä siellä, missä "
+"moottori kieltää tuplauksen; videosoittimen vika tai lukukelvoton hetki "
+"ei enää pysäytä avustajan lukemista; väärin multipleksattu tiedosto "
+"nimetään keskeytyneen lukemisen sijaan; kalibroinnin suurennuslasi seuraa"
+" osoitinta käyttöliittymän zoomauksessa; pieni lauta ei enää peitä "
+"napsautettavaa kulmaa; Laskennat-paneeli antaa jatketun analyysin koko "
+"tuloksen; kaksoisnapsautus luettelossa avaa napsautetun rivin."
+
+#: ../../source/historique.rst:80
+msgid ""
+"Voir :ref:`panneau_transcription`, :ref:`transcription_assistant`, "
+":ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` "
+"et :ref:`cli_matchs_chapitre`."
+msgstr ""
+"Katso :ref:`panneau_transcription`, :ref:`transcription_assistant`, "
+":ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` "
+"ja :ref:`cli_matchs_chapitre`."
+
+#: ../../source/historique.rst:83
 msgid "0.69.0 (2026-12-26)"
 msgstr "0.69.0 (2026-12-26)"
 
-#: ../../source/historique.rst:65
+#: ../../source/historique.rst:85
 msgid ""
 "**Grebe est le moteur d'analyse** : `Grebe "
 "<https://github.com/chalkstreamdev/grebe>`__, de BackgammonDB, porté en "
@@ -208,7 +410,7 @@ msgstr ""
 "Kaksintaistelun, harjoittelun ja siirtojen järjestyksen litteroinnin "
 "aikana, ottelun pistetilanteessa Kazaross-XG2-taulukolla."
 
-#: ../../source/historique.rst:66
+#: ../../source/historique.rst:86
 msgid ""
 "**Trois niveaux** : le 0-ply répond aussitôt, puis le panneau Eval affine"
 " en 1-ply (Quick) ; les analyses par lot se font en 2-ply (Smart). Une "
@@ -219,7 +421,7 @@ msgstr ""
 "1-ply-tasolle (Quick); eräanalyysit tehdään 2-ply-tasolla (Smart). 0-ply-"
 "vastausta ei koskaan tallenneta. 2-ply-tason jälkeen jatkaa rollout."
 
-#: ../../source/historique.rst:67
+#: ../../source/historique.rst:87
 msgid ""
 "**Grebe remplace gammonNet** : les analyses, les rollouts et les Duels de"
 " l'ancien moteur restent lisibles sous ce nom et comptent dans les "
@@ -232,7 +434,7 @@ msgstr ""
 "tilastoihin. Sen 3-ply- ja 4-ply-tasot ja karsinta-asetus poistuvat; "
 "asetuksesta 0 tai 1-ply tulee 1-ply, syvemmästä 2-ply."
 
-#: ../../source/historique.rst:68
+#: ../../source/historique.rst:88
 msgid ""
 "**Analyser depuis ce que l'on regarde** : *Analyser…* se trouve sur un "
 "match, un tournoi, une collection, une sélection de positions et le "
@@ -251,7 +453,7 @@ msgstr ""
 "Greben arvion tuodun analyysin rinnalle. Komentorivillä: ``analyze "
 "--match``, ``--tournament``, ``--position``, ``--query`` ja ``--others``."
 
-#: ../../source/historique.rst:69
+#: ../../source/historique.rst:89
 msgid ""
 "**Le résultat d'une analyse se retrouve** : la tâche compte les positions"
 " analysées, les erreurs jouées, les refus avec leur motif et les échecs "
@@ -263,7 +465,7 @@ msgstr ""
 "jokainen luku avaa asemansa, ja *Käynnistä uudelleen* jatkaa siitä, mikä "
 "jäi puuttumaan."
 
-#: ../../source/historique.rst:70
+#: ../../source/historique.rst:90
 msgid ""
 "**Le panneau Calculs à côté du plateau** : il ne recouvre plus l'écran et"
 " range les analyses à part des tâches de service, avec la vitesse et le "
@@ -277,7 +479,7 @@ msgstr ""
 "sulkemisen pysäyttämää analyysia voi jatkaa, kun sen kirjasto avataan "
 "uudelleen."
 
-#: ../../source/historique.rst:71
+#: ../../source/historique.rst:91
 msgid ""
 "**Assistant de transcription, expérimental** : décoché par défaut, il se "
 "coche dans les paramètres, onglet *Interface*. Sur une vidéo locale "
@@ -291,7 +493,7 @@ msgstr ""
 "ehdottaa ottelun heitot ja siirrot; kaikki, mitä se ehdottaa, on "
 "tarkistettava (katso :ref:`lisätiedot <transcription_assistant>`)."
 
-#: ../../source/historique.rst:72
+#: ../../source/historique.rst:92
 msgid ""
 "**À savoir avant la mise à jour** : le schéma passe à 2.69.0 et la "
 "première ouverture répare les analyses de la base, de l'ordre de six "
@@ -305,7 +507,7 @@ msgstr ""
 " ei sen jälkeen enää avaudu aiemmalla versiolla, eikä myöskään "
 "keskeneräinen Kaksintaistelu, jota Grebe on jatkanut: säilytä kopio."
 
-#: ../../source/historique.rst:73
+#: ../../source/historique.rst:93
 msgid ""
 "**Ce qui ne se répare pas sur place** : réimporter les fichiers ``.xg`` "
 "rend l'équité sans videau du double telle qu'XG l'a évaluée, réimporter "
@@ -320,7 +522,7 @@ msgstr ""
 " repair`` ja sitten ``blunderdb repair --stats`` korjaa tuhannesosan "
 "poikenneet virheet."
 
-#: ../../source/historique.rst:74
+#: ../../source/historique.rst:94
 msgid ""
 "**Une seule table d'équité courante** : une table importée se lit encore,"
 " mais seule Kazaross-XG2 peut devenir la courante. Une base qui en "
@@ -334,7 +536,7 @@ msgstr ""
 "pistetilanteessa lasketa sen tilastoihin: ``blunderdb met --use 0`` ja "
 "sitten ``blunderdb analyze --others`` palauttavat ne."
 
-#: ../../source/historique.rst:75
+#: ../../source/historique.rst:95
 msgid ""
 "**Scripts et mode serveur** : demander l'ancien moteur ou un élagage est "
 "une erreur, en ligne de commande (``--engine``, ``--prune-k``) comme sur "
@@ -355,7 +557,7 @@ msgstr ""
 "``gammonNet`` tulee ``computed``, ja ``engine`` ja ``level`` nimeävät "
 "verrattavan moottorin ja sen tason."
 
-#: ../../source/historique.rst:76
+#: ../../source/historique.rst:96
 msgid ""
 "**Corrections notables** : les équités sans videau sont celles du joueur "
 "au trait, y compris après un double, et ne restent plus à zéro ; un "
@@ -377,7 +579,7 @@ msgstr ""
 "näyttää taas uudet asemat ja painikkeen *Analysoi nyt*; *Esc* sulkee "
 "ikkunan sen painikkeen napsautuksen jälkeen."
 
-#: ../../source/historique.rst:77
+#: ../../source/historique.rst:97
 msgid ""
 "Voir :ref:`Lancer une analyse <lancer_analyse>`, :ref:`manuel_interface`,"
 " :ref:`manuel_eval`, :ref:`cli_analyse_chapitre`, :ref:`cli_met` et "
@@ -387,11 +589,11 @@ msgstr ""
 ":ref:`manuel_interface`, :ref:`manuel_eval`, :ref:`cli_analyse_chapitre`,"
 " :ref:`cli_met` ja :ref:`headless`."
 
-#: ../../source/historique.rst:80
+#: ../../source/historique.rst:100
 msgid "0.68.0 (2026-12-21)"
 msgstr "0.68.0 (2026-12-21)"
 
-#: ../../source/historique.rst:82
+#: ../../source/historique.rst:102
 msgid ""
 "**Changer de camp jusqu'à la fin de la partie** : dans la transcription, "
 "le clic droit sur une action propose « Changer de camp d'ici à la fin de "
@@ -409,7 +611,7 @@ msgstr ""
 "voittaja ja seuraavien pelien tilanne muuttuvat niiden mukana, ja videon "
 "aikaleimat säilyvät."
 
-#: ../../source/historique.rst:83
+#: ../../source/historique.rst:103
 msgid ""
 "**Une annulation par tour** : *CTRL-Z* défait un tour entier, les dés, le"
 " choix du coup et sa validation ; tant que le jet n'est pas validé, il "
@@ -423,7 +625,7 @@ msgstr ""
 "käsin tai videon mukana, eivät maksa yhtään kumoamista: kumoaminen "
 "palauttaa kohdistimen sinne, missä kumottu tehtiin."
 
-#: ../../source/historique.rst:84
+#: ../../source/historique.rst:104
 msgid ""
 "**Un coup montré n'est pas un coup choisi** : un coup que la vidéo ne "
 "fait que montrer a un contour sans fond plein ; un jet, un geste de "
@@ -437,7 +639,7 @@ msgstr ""
 "siirto, napsautuksella sen soluun, *h* tai *l*, korjataan paikallaan. "
 "Kaksoisnapsautus analyysissa valitsee siirron."
 
-#: ../../source/historique.rst:85
+#: ../../source/historique.rst:105
 msgid ""
 "**La vidéo revient au bout** : *FIN*, ou un clic sur l'indicateur **Coup "
 "N**, ramène le curseur au bout du document et la vidéo où elle était "
@@ -447,7 +649,7 @@ msgstr ""
 "palauttaa kohdistimen asiakirjan loppuun ja videon sinne, missä se oli "
 "ennen katselua, muuten viimeiseen aikaleimaan."
 
-#: ../../source/historique.rst:86
+#: ../../source/historique.rst:106
 msgid ""
 "**L'abandon sur un jet tapé** : des dés tapés sans *ENTREE*, puis *r*, "
 "font abandonner celui qui a lancé ; son jet est noté et le coup proposé "
@@ -460,7 +662,7 @@ msgstr ""
 " siirto on vahvistettu *ENTER*-näppäimellä, luovuttaa seuraava pelaaja. "
 "Kehote nimeää luovuttajan."
 
-#: ../../source/historique.rst:87
+#: ../../source/historique.rst:107
 msgid ""
 "**Le plateau joue les deux dés d'un pion** : cliqué une seconde fois, le "
 "même pion joue l'autre dé, même quand le moteur écrit le coup par un "
@@ -472,7 +674,7 @@ msgstr ""
 "reittiä. Pois pelattaessa napsautus ottaa nappulan tarkan nopan ennen "
 "suurempaa."
 
-#: ../../source/historique.rst:88
+#: ../../source/historique.rst:108
 msgid ""
 "**Compatibilité** : la base passe au schéma 2.66.0 à l'ouverture ; chaque"
 " coup d'un match enregistré par la transcription y garde un bit "
@@ -494,7 +696,7 @@ msgstr ""
 "kirjoittanut, kuuluvat heittäneelle puolelle: pelin voittaja muuttuu "
 "versioon 0.67.0 verrattuna."
 
-#: ../../source/historique.rst:89
+#: ../../source/historique.rst:109
 msgid ""
 "**Corrections notables** : changer de camp s'arrête à la fin de la partie"
 " une fois les camps corrigés ; tant que la vidéo est revenue derrière le "
@@ -512,15 +714,15 @@ msgstr ""
 "loppua painettu näppäin odottaa vuoroaan; avoin ikkuna säilyttää "
 "*Esc*-näppäimensä, kun luonnos muuttuu sen alla."
 
-#: ../../source/historique.rst:90 ../../source/historique.rst:279
+#: ../../source/historique.rst:110 ../../source/historique.rst:299
 msgid "Voir :ref:`panneau_transcription`, :ref:`raccourcis` et :ref:`headless`."
 msgstr "Katso :ref:`panneau_transcription`, :ref:`raccourcis` ja :ref:`headless`."
 
-#: ../../source/historique.rst:93
+#: ../../source/historique.rst:113
 msgid "0.67.0 (2026-12-14)"
 msgstr "0.67.0 (2026-12-14)"
 
-#: ../../source/historique.rst:95
+#: ../../source/historique.rst:115
 msgid ""
 "**L'ArkID numérote chaque camp depuis sa propre sortie** : ``f`` est le "
 "point 6 du joueur au trait, ``F`` le point 6 de l'adversaire, et la "
@@ -533,7 +735,7 @@ msgstr ""
 " kirjoitetaan ``(ymhfYMHF)m3hf3M3HF3``, samat kirjaimet pienin ja isoin. "
 "Aiemman version kirjoittama ArkID luetaan eri asemaksi."
 
-#: ../../source/historique.rst:96
+#: ../../source/historique.rst:116
 msgid ""
 "**Une position collée depuis XG se souvient de son orientation** : en y "
 "revenant, elle est dessinée comme dans XG, le joueur au trait en haut ou "
@@ -547,7 +749,7 @@ msgstr ""
 "*kuten lähteessä* ja *vuorossa oleva pelaaja alhaalla*, ja sen "
 "muuttaminen piirtää aseman heti uudelleen."
 
-#: ../../source/historique.rst:97
+#: ../../source/historique.rst:117
 msgid ""
 "**L'orientation du board au clic droit** : sur une position de la "
 "bibliothèque, le menu du board propose joueur au trait en haut ou en bas "
@@ -559,7 +761,7 @@ msgstr ""
 "uloslähtölokerot vasemmalle tai oikealle, kuten *CTRL-YLÖS*, *CTRL-ALAS*,"
 " *CTRL-VASEN* ja *CTRL-OIKEA*."
 
-#: ../../source/historique.rst:98
+#: ../../source/historique.rst:118
 msgid ""
 "**Les chances des coups XG se réparent** : ``blunderdb repair --xg-"
 "checker-sides`` et la ligne *Chances des coups XG inversées* de la "
@@ -573,7 +775,7 @@ msgstr ""
 "olivat väärällä puolella; epäselvä analyysi listataan ja jätetään "
 "ennalleen."
 
-#: ../../source/historique.rst:99
+#: ../../source/historique.rst:119
 msgid ""
 "**Corrections notables** : un texte XG où le joueur du haut a le trait "
 "s'affiche comme dans XG ; les chances des coups collés depuis XG restent "
@@ -583,7 +785,7 @@ msgstr ""
 "näytetään kuten XG:ssä; XG:stä liitettyjen siirtojen todennäköisyydet "
 "pysyvät vuorossa olevan pelaajan puolella."
 
-#: ../../source/historique.rst:100
+#: ../../source/historique.rst:120
 msgid ""
 "Voir :ref:`glossaire`, :ref:`manuel_interface`, :ref:`raccourcis` et "
 ":ref:`cli_repair`."
@@ -591,11 +793,11 @@ msgstr ""
 "Katso :ref:`glossaire`, :ref:`manuel_interface`, :ref:`raccourcis` ja "
 ":ref:`cli_repair`."
 
-#: ../../source/historique.rst:103
+#: ../../source/historique.rst:123
 msgid "0.66.0 (2026-12-14)"
 msgstr "0.66.0 (2026-12-14)"
 
-#: ../../source/historique.rst:105
+#: ../../source/historique.rst:125
 msgid ""
 "**Le joueur au trait en haut ou en bas** : *CTRL-HAUT* affiche le joueur "
 "au trait en haut du board pour les positions de la bibliothèque, *CTRL-"
@@ -609,7 +811,7 @@ msgstr ""
 "näkymä muuttuu, ja analyysipaneeli seuraa lautaa. XG:stä liitetty teksti "
 "säilyttää XG:n suunnan."
 
-#: ../../source/historique.rst:106
+#: ../../source/historique.rst:126
 msgid ""
 "**Les chances de videau XG se réparent** : ``blunderdb repair --xg-cube-"
 "sides`` et la ligne *Chances de videau XG inversées* de la maintenance "
@@ -621,7 +823,7 @@ msgstr ""
 "palauttavat XG:stä O:n vuorolla liitetyt kuutioanalyysit, joiden "
 "todennäköisyydet olivat väärällä puolella."
 
-#: ../../source/historique.rst:107
+#: ../../source/historique.rst:127
 msgid ""
 "**L'en-tête de provenance mène au match** : au-dessus du board, un clic "
 "sur le tournoi et la date ouvre le match au coup qui a joué la position, "
@@ -632,7 +834,7 @@ msgstr ""
 "pelattiin, ja merkki *+N* avaa luettelon kaikista otteluista, joissa se "
 "pelattiin."
 
-#: ../../source/historique.rst:108
+#: ../../source/historique.rst:128
 msgid ""
 "**Une profondeur d'analyse pour la transcription** : un réglage de "
 "l'onglet gammonNet de la configuration fixe la profondeur des coups "
@@ -645,7 +847,7 @@ msgstr ""
 "oletuksena 0-ply, enintään 2-ply; muut analyysit säilyttävät asetuksensa,"
 " ja tallennettu ottelu analysoidaan tavallisella analyysisyvyydellä."
 
-#: ../../source/historique.rst:109
+#: ../../source/historique.rst:129
 msgid ""
 "**Corrections notables** : un collage XG d'une action de videau garde les"
 " chances du joueur au trait de son côté ; une vidéo tournée de côté ne "
@@ -659,15 +861,15 @@ msgstr ""
 "suurennettu; teatteritilan pieni lauta seuraa teemaa; videopaneelin "
 "kopiointipainikkeet kopioivat oikean komennon."
 
-#: ../../source/historique.rst:110
+#: ../../source/historique.rst:130
 msgid "Voir :ref:`raccourcis`, :ref:`guide_utilisateur` et :ref:`manuel`."
 msgstr "Katso :ref:`raccourcis`, :ref:`guide_utilisateur` ja :ref:`manuel`."
 
-#: ../../source/historique.rst:113
+#: ../../source/historique.rst:133
 msgid "0.65.0 (2026-12-07)"
 msgstr "0.65.0 (2026-12-07)"
 
-#: ../../source/historique.rst:115
+#: ../../source/historique.rst:135
 msgid ""
 "**Le panneau Autres bases, poste d'échange** : une barre *Quoi* → *Vers* "
 "→ *Copier* copie la position affichée, la liste parcourue, le lot ou "
@@ -682,7 +884,7 @@ msgstr ""
 "mitä se lisää ja mikä on jo olemassa, ja jokainen luku avaa asemansa. "
 "Valitun ottelun *Lähetä*-valikko lähettää koko valinnan erään."
 
-#: ../../source/historique.rst:116
+#: ../../source/historique.rst:136
 msgid ""
 "**Une nouvelle base depuis le panneau** : *+ Nouvelle base…* crée une "
 "base vierge, l'ouvre dans un nouveau groupe sans changer la base active "
@@ -694,7 +896,7 @@ msgstr ""
 " ja tekee siitä kopioinnin kohteen; olemassa olevaa tai avointa tiedostoa"
 " ei koskaan korvata."
 
-#: ../../source/historique.rst:117
+#: ../../source/historique.rst:137
 msgid ""
 "**Les familles qui partent se choisissent** : *Familles ▸* coche "
 "analyses, coups joués, commentaires, matchs, transcriptions, alias, "
@@ -708,7 +910,7 @@ msgstr ""
 "-komennon valinnat; valitsematta jätetty perhe jää lähtötietokantaan, ja "
 "esikatselu ottaa tämän huomioon."
 
-#: ../../source/historique.rst:118
+#: ../../source/historique.rst:138
 msgid ""
 "**Fusion et export passent par le panneau** : *De : Fichier…* fusionne un"
 " fichier ``.db`` ou ``.dbx`` dans la base active, avec son aperçu et ses "
@@ -723,7 +925,7 @@ msgstr ""
 "johtavat sinne. Yhdistäminen lukee tiedoston paikallaan, myös vain luku "
 "-kansiossa."
 
-#: ../../source/historique.rst:119
+#: ../../source/historique.rst:139
 msgid ""
 "**Une liste en ligne de commande** : ``export`` et ``transfer`` prennent "
 "``--position-ids`` et ``--search`` pour ne copier que les positions "
@@ -733,7 +935,7 @@ msgstr ""
 "valitsimet ``--position-ids`` ja ``--search``, jotta vain nimetyt tai "
 "haulla löydetyt asemat kopioidaan."
 
-#: ../../source/historique.rst:120
+#: ../../source/historique.rst:140
 msgid ""
 "**L'erreur d'un coup se mesure dans un seul moteur** : XG s'il a jugé la "
 "position, sinon GNU Backgammon, sinon un autre ; statistiques, "
@@ -747,7 +949,7 @@ msgstr ""
 "siirto ja Anki-kortti tulevat samasta moottorista. Skeeman 2.64.0 "
 "migraatio laskee uudelleen useamman moottorin arvioimat asemat."
 
-#: ../../source/historique.rst:121
+#: ../../source/historique.rst:141
 msgid ""
 "**Anki : nouvelles cartes par jour** : un quota de nouvelles cartes par "
 "jour, dont la journée commence à 4 h ; six réglages ont une valeur par "
@@ -759,7 +961,7 @@ msgstr ""
 "oletusarvo asetusten *Jaksotettu kertaus* -välilehdellä, ja jokainen "
 "pakka voi säilyttää oman arvonsa."
 
-#: ../../source/historique.rst:122
+#: ../../source/historique.rst:142
 msgid ""
 "**Reprendre la vérification d'un document** : fermée avant l'import, la "
 "vérification reste proposée par la puce **Vérification inachevée**, et "
@@ -773,7 +975,7 @@ msgstr ""
 "tiiviimpi, ja *Ctrl+Z* kumoaa myös joukkona asetetun kontekstin sekä "
 "ruudukosta että arkista."
 
-#: ../../source/historique.rst:123
+#: ../../source/historique.rst:143
 msgid ""
 "**L'ArkID dans l'interface** : l'onglet *ArkID* de la configuration "
 "affiche une pastille au-dessus du plateau, qu'un clic copie et dont "
@@ -785,7 +987,7 @@ msgstr ""
 "korostaa pisteensä, asettaa ArkID-kirjaimet laudan pisteille ja avaa "
 "ArkID-kortin (``arkid ?``)."
 
-#: ../../source/historique.rst:124
+#: ../../source/historique.rst:144
 msgid ""
 "**Une seule palette par image exportée** : *Images exportées* peint "
 "plateau, texte et bande d'analyse comme à l'écran, ou sur fond clair quel"
@@ -795,7 +997,7 @@ msgstr ""
 "tekstin ja analyysipalkin kuten näytöllä tai vaalealla taustalla teemasta"
 " riippumatta."
 
-#: ../../source/historique.rst:125
+#: ../../source/historique.rst:145
 msgid ""
 "**Le panneau Calculs** défile d'un seul tenant, et son groupe *Terminés* "
 "se replie tant qu'une tâche est en cours ou en attente."
@@ -804,7 +1006,7 @@ msgstr ""
 "*Valmiit*-ryhmä sulkeutuu niin kauan kuin tehtävä on käynnissä tai "
 "odottaa."
 
-#: ../../source/historique.rst:126
+#: ../../source/historique.rst:146
 msgid ""
 "**Mode serveur : aperçu et retrait d'un résultat** : "
 "``directions.previewCorrection`` et ``directions.previewWithdrawal`` "
@@ -818,7 +1020,7 @@ msgstr ""
 "``directions.withdrawResult`` peruu erehdyksessä syötetyn tuloksen ja "
 "ilmoittaa siitä jo käynnistetyt ottelut."
 
-#: ../../source/historique.rst:127
+#: ../../source/historique.rst:147
 msgid ""
 "**Windows** : une variante ``-noupx``, non compressée, est publiée à côté"
 " de l'exécutable, pour l'antivirus qui bloque ce dernier."
@@ -826,7 +1028,7 @@ msgstr ""
 "**Windows**: pakkaamaton ``-noupx``-versio julkaistaan suoritettavan "
 "tiedoston rinnalla virustorjuntaa varten, joka estää jälkimmäisen."
 
-#: ../../source/historique.rst:128
+#: ../../source/historique.rst:148
 msgid ""
 "**Corrections notables** : à l'égalité exacte de *pas de double* et de "
 "*double, passe*, une position où *double, prise* vaut plus se lit « trop "
@@ -844,7 +1046,7 @@ msgstr ""
 "tulostetut arkit lukevat XG:n ranskankieliset nimikkeet; viennin "
 "peruminen sulkee tiedoston ennen sen poistamista."
 
-#: ../../source/historique.rst:129
+#: ../../source/historique.rst:149
 msgid ""
 "Voir :ref:`vue_ailleurs`, :ref:`cli_transfer`, :ref:`panneau_anki`, "
 ":ref:`assistant_import_document`, :ref:`configuration`, "
@@ -854,11 +1056,11 @@ msgstr ""
 ":ref:`assistant_import_document`, :ref:`configuration`, "
 ":ref:`headless_direction` ja :ref:`annexe_windows_malware`."
 
-#: ../../source/historique.rst:132
+#: ../../source/historique.rst:152
 msgid "0.64.0 (2026-12-05)"
 msgstr "0.64.0 (2026-12-05)"
 
-#: ../../source/historique.rst:134
+#: ../../source/historique.rst:154
 msgid ""
 "**L'import d'un document en trois étapes** : l'assistant montre **1 "
 "Lecture**, **2 Vérification** et **3 Import**, occupe la hauteur de la "
@@ -880,7 +1082,7 @@ msgstr ""
 "laskee, mitä tuodaan. **Tuo asiakirja…** kuuluu nyt työkalupalkin "
 "työkalujen joukkoon kirjakuvakkeella."
 
-#: ../../source/historique.rst:135
+#: ../../source/historique.rst:155
 msgid ""
 "**La position lue s'édite en place** : un clic sur une flèche pose un "
 "pion, un clic droit en retire un, *Maj+clic* pose un pion de l'autre camp"
@@ -894,7 +1096,7 @@ msgstr ""
 "olevat kentät muuttavat nopat, vuorossa olevan, kuution ja "
 "pistetilanteen, ja **Hyväksy korjauksineen** kirjoittaa korjauksen."
 
-#: ../../source/historique.rst:136
+#: ../../source/historique.rst:156
 msgid ""
 "**Corrections de masse** : sur une sélection (*Maj+clic*, *Ctrl+clic*, "
 "*Ctrl+A*), une barre pose dés, videau, trait et score et valide toutes "
@@ -919,7 +1121,7 @@ msgstr ""
 "verify``, ``--sampled`` ja ``--reject`` sekä ``document import "
 "--partial``."
 
-#: ../../source/historique.rst:137
+#: ../../source/historique.rst:157
 msgid ""
 "**Vérifier pendant la lecture** : les entrées des pages déjà lues se "
 "vérifient pendant que la lecture continue ; une entrée provisoire est "
@@ -933,7 +1135,7 @@ msgstr ""
 "kadonneet merkinnät ja uudelleen ehdotetun tilanteen (``document analyze "
 "--live``)."
 
-#: ../../source/historique.rst:138
+#: ../../source/historique.rst:158
 msgid ""
 "**Saisie à la chaîne au clavier** : les deux chiffres des dés valident "
 "l'entrée, *0* la valide sans dés et *Entrée* telle qu'elle est montrée ; "
@@ -949,7 +1151,7 @@ msgstr ""
 "toistaa viimeisen korjauksen. Jono lajittelee käsiteltävät merkinnät "
 "epäilyn syyn mukaan muuttamatta kokoelman järjestystä."
 
-#: ../../source/historique.rst:139
+#: ../../source/historique.rst:159
 msgid ""
 "**Une correction se rejoue sur sa famille** : corriger le chiffre d'un "
 "pion de pile ou la face d'un videau propose de rejouer la règle sur les "
@@ -963,7 +1165,7 @@ msgstr ""
 "tarkistettaviksi, ja *Ctrl+Z* palauttaa ne sellaisina kuin ne luettiin "
 "(``document verify --replay``)."
 
-#: ../../source/historique.rst:140
+#: ../../source/historique.rst:160
 msgid ""
 "**Repli assisté** : quand la lecture rend peu, **⌖ Calibrer** ouvre une "
 "étape sur une page du document (plateau, un pion de chaque camp, côté du "
@@ -977,7 +1179,7 @@ msgstr ""
 " asiakirjan uudelleen tällä profiililla, joka säilytetään luettelossa "
 "(``document analyze --calibration``)."
 
-#: ../../source/historique.rst:141
+#: ../../source/historique.rst:161
 msgid ""
 "**Rien de lu ne se perd** : le bouton **+** ouvre la page entière pour "
 "tracer la zone d'un diagramme que la lecture a manqué, et **Relire la "
@@ -993,7 +1195,7 @@ msgstr ""
 "Skannatun kirjan sivut luetaan rinnakkain, ja tuodut asemat seuraavat "
 "kirjan järjestystä tuontikerrasta riippumatta."
 
-#: ../../source/historique.rst:142
+#: ../../source/historique.rst:162
 msgid ""
 "**Une détection plus large** : les dés dessinés se lisent sur l'image, un"
 " videau en chiffres clairs sur un carré plein aussi ; les pions dessinés "
@@ -1008,7 +1210,7 @@ msgstr ""
 "nappulan selvä numero antaa; kehys todistetaan kärjillä, ja selite antaa "
 "vuorossa olevan puolen ja heiton, luettuna kuten nopan silmäluvut."
 
-#: ../../source/historique.rst:143
+#: ../../source/historique.rst:163
 msgid ""
 "**Export PDF amélioré** : feuilles de match, listes de positions et "
 "archive papier s'écrivent en PDF A4 par blunderDB lui-même, le même sous "
@@ -1027,7 +1229,7 @@ msgstr ""
 "palvelintila arvolla ``\"format\": \"pdf\"``; turnauksen voi tulostaa "
 "myös napsauttamalla sen riviä hiiren oikealla."
 
-#: ../../source/historique.rst:144
+#: ../../source/historique.rst:164
 msgid ""
 "**Stats : catégories mesurables** : une carte classe vos décisions par "
 "des critères lus sur le plateau — structure (ouverture, course, sortie, "
@@ -1043,7 +1245,7 @@ msgstr ""
 "lasketaan tasollesi palautettuun kantaan nähden, taustalla laskettuun "
 "vertailuun etenemisen kera (``stats categories``)."
 
-#: ../../source/historique.rst:145
+#: ../../source/historique.rst:165
 msgid ""
 "**Stats : plans de jeu fiables** : blitz, amorce contre amorce et ace-"
 "point ne sont plus calculés, leurs règles se trompant sur deux positions "
@@ -1057,7 +1259,7 @@ msgstr ""
 " ``gt:`` ja ``--game-type``. Kanta merkitään uudelleen avattaessa, kun "
 "säännöt muuttuvat."
 
-#: ../../source/historique.rst:146
+#: ../../source/historique.rst:166
 msgid ""
 "**« Trop bon » reconnu** : les analyses d'eXtreme Gammon, GNUbg, HedgeHog"
 " et BGBlitz distinguent « trop bon pour doubler » de « pas de double », "
@@ -1071,7 +1273,7 @@ msgstr ""
 "ehdokas; ``blunderdb repair`` kirjoittaa uudelleen kannassa jo olevat "
 "analyysit, ja kuutiovirheellä liian hyvässä asemassa on oma teemansa."
 
-#: ../../source/historique.rst:147
+#: ../../source/historique.rst:167
 msgid ""
 "**Recherche PostgreSQL plus rapide** : sur une base de 15,6 millions de "
 "positions, le 95e centile d'une recherche d'erreur passe d'environ 34 s à"
@@ -1083,7 +1285,7 @@ msgstr ""
 "rakenteen 39 sekunnista 2,4 sekuntiin, voitollisen 20 sekunnista 2,3 "
 "sekuntiin ja pip-kaistan kanssa 18 sekunnista 0,16 sekuntiin."
 
-#: ../../source/historique.rst:148
+#: ../../source/historique.rst:168
 msgid ""
 "**Tri multi-critères** : *Maj+clic* sur un en-tête ajoute la colonne "
 "comme critère suivant ou inverse son sens, dans les tableaux triables "
@@ -1095,7 +1297,7 @@ msgstr ""
 "taulukoissa (analyysi, tilastot, turnaukset, heittokartta); kriteerin "
 "järjestys näkyy otsikossa ja lajittelu muistetaan."
 
-#: ../../source/historique.rst:149
+#: ../../source/historique.rst:169
 msgid ""
 "**La légende des graphes d'un match est retenue** : les joueurs décochés "
 "dans la légende du panneau Match le restent d'une session à l'autre, "
@@ -1104,7 +1306,7 @@ msgstr ""
 "**Ottelun kuvaajien selite muistetaan**: Ottelu-paneelin selitteestä pois"
 " otetut pelaajat pysyvät pois istunnosta toiseen, ottelu kerrallaan."
 
-#: ../../source/historique.rst:150
+#: ../../source/historique.rst:170
 msgid ""
 "**Huit thèmes et un onglet Couleurs** : *référence*, *crème léger*, "
 "*sobre*, *graphite*, *nuit*, *monochrome*, *contraste élevé* et "
@@ -1117,7 +1319,7 @@ msgstr ""
 "nappuloiden ääriviivaa, ja *Paitsi*-haun poissulkema pykälä merkitään "
 "magentalla."
 
-#: ../../source/historique.rst:151
+#: ../../source/historique.rst:171
 msgid ""
 "**Duel** : une bande porte Pile, Abandonner, Pause et Annuler ; "
 "**Répéter** rejoue le même Duel en série, avec un bilan ; une cadence "
@@ -1131,7 +1333,7 @@ msgstr ""
 " hyppyseltä, noppien ympärillä oleva hohde hyväksyy siirron, ja ilman "
 "avattua kantaa Kaksintaistelu pelataan muistissa."
 
-#: ../../source/historique.rst:152
+#: ../../source/historique.rst:172
 msgid ""
 "**Corrections notables** : un XGID copié depuis blunderDB écrit le "
 "plafond de videau 10, comme XG, qui n'annonce plus de videau invalide ; "
@@ -1143,7 +1345,7 @@ msgstr ""
 "kuutiota; pelatun aseman pistetilanne pysyy sen pelin pistetilanteena; "
 "Statsin edistymistavoite tallentuu ja luetaan takaisin."
 
-#: ../../source/historique.rst:153
+#: ../../source/historique.rst:173
 msgid ""
 "Voir :ref:`assistant_import_document`, :ref:`cli_document`, "
 ":ref:`categories_mesurables`, :ref:`configuration`, :ref:`duel_serie` et "
@@ -1153,11 +1355,11 @@ msgstr ""
 ":ref:`categories_mesurables`, :ref:`configuration`, :ref:`duel_serie` ja "
 ":ref:`cli_repair`."
 
-#: ../../source/historique.rst:156
+#: ../../source/historique.rst:176
 msgid "0.63.0 (2026-11-28)"
 msgstr "0.63.0 (2026-11-28)"
 
-#: ../../source/historique.rst:158
+#: ../../source/historique.rst:178
 msgid ""
 "**Documents rédigés lus** : l'import d'un document lit aussi les "
 "diagrammes des fichiers DOCX, ODT, EPUB et des pages HTML, image par "
@@ -1171,7 +1373,7 @@ msgstr ""
 "Word 97-2003 -tiedosto hylätään ja ehdotetaan sen tallentamista PDF- tai "
 "DOCX-muodossa."
 
-#: ../../source/historique.rst:159
+#: ../../source/historique.rst:179
 msgid ""
 "**Planche de vérification** : l'assistant d'import d'un document montre "
 "chaque diagramme à côté du plateau redessiné ; *V* valide, *E* corrige, "
@@ -1185,7 +1387,7 @@ msgstr ""
 "vieressä myöhempää jatkamista varten; ``blunderdb document verify`` tekee"
 " saman komentorivillä."
 
-#: ../../source/historique.rst:160
+#: ../../source/historique.rst:180
 msgid ""
 "**Lecture d'un document suivie et annulable** : la lecture affiche sa "
 "progression et le temps restant, *Annuler* l'arrête, et les pips imprimés"
@@ -1195,7 +1397,7 @@ msgstr ""
 "edistymisensä ja jäljellä olevan ajan, *Peruuta* pysäyttää sen, ja "
 "kaukana laudasta tai puolen kirjaimen jälkeen painetut pipit luetaan."
 
-#: ../../source/historique.rst:161
+#: ../../source/historique.rst:181
 msgid ""
 "**Le panneau Calculs porte les longues tâches** : la lecture d'un "
 "document, l'export, l'archive papier et les impressions y montrent leur "
@@ -1205,7 +1407,7 @@ msgstr ""
 "paperiarkisto ja tulosteet näyttävät siellä edistymisensä ja peruutetaan "
 "siellä."
 
-#: ../../source/historique.rst:162
+#: ../../source/historique.rst:182
 msgid ""
 "**Feuilles imprimées en PDF réimportable** (Linux) : l'interface imprime "
 "ses feuilles en PDF A4 qui portent leur code de réimport ; l'import "
@@ -1215,7 +1417,7 @@ msgstr ""
 "käyttöliittymä tulostaa lomakkeensa A4-PDF:iksi, jotka kantavat "
 "uudelleentuontikoodinsa; arkiston tuonti lukee tämän PDF:n takaisin."
 
-#: ../../source/historique.rst:163
+#: ../../source/historique.rst:183
 msgid ""
 "**Sélection multiple de matchs** : *Ctrl+clic* et *Maj+clic* "
 "sélectionnent plusieurs matchs, que l'on imprime ou met en archive papier"
@@ -1225,7 +1427,7 @@ msgstr ""
 "valitsevat useita otteluita, jotka voi tulostaa tai viedä paperiarkistoon"
 " yhdellä eleellä; myös turnauksen voi tulostaa."
 
-#: ../../source/historique.rst:164
+#: ../../source/historique.rst:184
 msgid ""
 "**Panneau Eval** : l'évaluation la plus profonde de chaque position se "
 "réaffiche sans recalcul ; un sélecteur de profondeur réévalue la position"
@@ -1236,7 +1438,7 @@ msgstr ""
 "uutta laskentaa; syvyysvalitsin arvioi uudelleen aseman tai vain valitut "
 "siirrot; kaksi kuvaketta palauttaa alkuaseman tai tyhjentää laudan."
 
-#: ../../source/historique.rst:165
+#: ../../source/historique.rst:185
 msgid ""
 "**Carte des jets** : sélectionner un jet pose ses dés et dessine son "
 "meilleur coup sur le plateau, le fil d'Ariane montre les jets en petits "
@@ -1246,7 +1448,7 @@ msgstr ""
 "parhaan siirron laudalle, navigointipolku näyttää heitot pieninä noppina,"
 " ja muut siirrot avautuvat."
 
-#: ../../source/historique.rst:166
+#: ../../source/historique.rst:186
 msgid ""
 "**Carte des scores** : un clic sur une case des pions évalue les coups "
 "candidats à ce score ; la grille se lit en ordre croissant."
@@ -1254,7 +1456,7 @@ msgstr ""
 "**Tilannekartta**: napsautus nappuloiden ruutuun arvioi ehdokassiirrot "
 "kyseisellä tilanteella; ruudukko luetaan nousevassa järjestyksessä."
 
-#: ../../source/historique.rst:167
+#: ../../source/historique.rst:187
 msgid ""
 "**Copier une collection entière** : une collection se copie d'un geste, "
 "vers une nouvelle collection ou à la suite d'une collection existante, "
@@ -1264,7 +1466,7 @@ msgstr ""
 "kokoelmaan tai olemassa olevan perään, lähteen järjestyksessä ja ilman "
 "kaksoiskappaleita."
 
-#: ../../source/historique.rst:168
+#: ../../source/historique.rst:188
 msgid ""
 "**Recherche par motif de coup plus rapide** : le motif se préfiltre sur "
 "le meilleur coup de chaque analyse, gardé dans une colonne dérivée ; le "
@@ -1278,7 +1480,7 @@ msgstr ""
 "palvelintila taustalla palvelun käynnistyttyä, ja haku pysyy oikeana "
 "tämän täydennyksen ajan."
 
-#: ../../source/historique.rst:169
+#: ../../source/historique.rst:189
 msgid ""
 "Voir :ref:`cli_document`, :ref:`manuel_eval`, :ref:`manuel_matchs`, "
 ":ref:`manuel_bibliotheque` et :ref:`manuel_partage`."
@@ -1286,11 +1488,11 @@ msgstr ""
 "Katso :ref:`cli_document`, :ref:`manuel_eval`, :ref:`manuel_matchs`, "
 ":ref:`manuel_bibliotheque` ja :ref:`manuel_partage`."
 
-#: ../../source/historique.rst:172
+#: ../../source/historique.rst:192
 msgid "0.62.0 (2026-11-27)"
 msgstr "0.62.0 (2026-11-27)"
 
-#: ../../source/historique.rst:174
+#: ../../source/historique.rst:194
 msgid ""
 "**Moteur de tournoi Nicomaque 0.12.0** : une consolante se joue en "
 "parallèle du tableau principal, et la direction peut renoncer à une "
@@ -1302,7 +1504,7 @@ msgstr ""
 "kuin yhtäkään sen otteluista ei ole käynnistetty; liian myöhäinen "
 "luopuminen hylätään ja hylkäys kerrotaan."
 
-#: ../../source/historique.rst:175
+#: ../../source/historique.rst:195
 msgid ""
 "**La simulation joue dans la salle demandée** : le nombre de tables borne"
 " la simulation d'un tournoi, un match attend qu'une table se libère, et "
@@ -1314,7 +1516,7 @@ msgstr ""
 "kesto on tämän salin kesto; varoitus ``tables_exceeded`` poistuu "
 "tarpeettomana."
 
-#: ../../source/historique.rst:176
+#: ../../source/historique.rst:196
 msgid ""
 "**Mode serveur : un geste refusé répond 422** : un geste de direction "
 "bien formé que les règles ou le moteur refusent répond ``422`` avec le "
@@ -1326,7 +1528,7 @@ msgstr ""
 "``refused``, ``details.reason`` ennallaan; virheellinen pyyntö on "
 "edelleen ``400`` ``invalid``."
 
-#: ../../source/historique.rst:177
+#: ../../source/historique.rst:197
 msgid ""
 "**Tri par pips d'une recherche de structure plus rapide en PostgreSQL** :"
 " sous l'isolement par tenant, une recherche de structure triée par pips "
@@ -1339,15 +1541,15 @@ msgstr ""
 "persentiilissä se laskee noin 1,8 sekunnista 0,1 sekuntiin 15,6 miljoonan"
 " aseman tietokannassa."
 
-#: ../../source/historique.rst:178
+#: ../../source/historique.rst:198
 msgid "Voir :ref:`manuel_tournois` et :ref:`headless`."
 msgstr "Katso :ref:`manuel_tournois` ja :ref:`headless`."
 
-#: ../../source/historique.rst:181
+#: ../../source/historique.rst:201
 msgid "0.61.0 (2026-11-27)"
 msgstr "0.61.0 (2026-11-27)"
 
-#: ../../source/historique.rst:183
+#: ../../source/historique.rst:203
 msgid ""
 "**Le videau dessiné se lit mieux dans un document** : un carré vierge est"
 " lu comme un videau centré quand le document le dessine ainsi ailleurs, "
@@ -1359,7 +1561,7 @@ msgstr ""
 "muualla, ja nopat hyväksytään vain, jos heitto tai tekstiin kirjoitettu "
 "siirto vahvistaa ne (:ref:`cli_document`)."
 
-#: ../../source/historique.rst:184
+#: ../../source/historique.rst:204
 msgid ""
 "**Diagrammes en police de plateau Snowie** : les PDF dont les diagrammes "
 "sont dessinés avec une police de plateau de Snowie se lisent d'après la "
@@ -1369,7 +1571,7 @@ msgstr ""
 "piirretty Snowien lautafontilla, luetaan glyfien muodoista, ja painetut "
 "pipit vahvistavat luennan."
 
-#: ../../source/historique.rst:185
+#: ../../source/historique.rst:205
 msgid ""
 "**Plateau de sortie lu** : le plateau de sortie dessiné en barres "
 "complète le compte d'un camp, mais seulement quand les pips imprimés le "
@@ -1379,7 +1581,7 @@ msgstr ""
 "alue täydentää puolen laskennan, mutta vain kun painetut pipit "
 "vahvistavat sen."
 
-#: ../../source/historique.rst:186
+#: ../../source/historique.rst:206
 msgid ""
 "**Pions en lettres refusés en le disant** : un document dont les pions "
 "sont dessinés en lettres X et O n'est pas lu, et la cause est nommée sur "
@@ -1389,7 +1591,7 @@ msgstr ""
 " nappulat on piirretty kirjaimina X ja O, ei lueta, ja syy mainitaan "
 "jokaisessa kaaviossa."
 
-#: ../../source/historique.rst:187
+#: ../../source/historique.rst:207
 msgid ""
 "**Légende et score lus dans l'image** : la légende d'un diagramme et son "
 "score se lisent dans l'image, et le score n'est retenu que s'il est lu en"
@@ -1399,7 +1601,7 @@ msgstr ""
 "pistetilanne luetaan kuvasta, ja pistetilanne hyväksytään vain, jos se "
 "luetaan kokonaan."
 
-#: ../../source/historique.rst:188
+#: ../../source/historique.rst:208
 msgid ""
 "**Flèches de coup et comptes du plateau** : une flèche de coup n'est plus"
 " prise pour un pion, ni un nombre de quinze ou moins imprimé à côté du "
@@ -1408,7 +1610,7 @@ msgstr ""
 "**Siirtonuolet ja laudan luvut**: siirtonuolta ei oteta enää nappulaksi, "
 "eikä laudan viereen painettua enintään viidentoista lukua pipeiksi."
 
-#: ../../source/historique.rst:189
+#: ../../source/historique.rst:209
 msgid ""
 "**Décodeurs JPEG 2000 et JBIG2 environ 3,5 fois plus rapides** : les PDF "
 "scannés qui portent ces images s'ouvrent plus vite."
@@ -1416,7 +1618,7 @@ msgstr ""
 "**JPEG 2000- ja JBIG2-dekooderit noin 3,5 kertaa nopeammat**: näitä kuvia"
 " sisältävät skannatut PDF:t avautuvat nopeammin."
 
-#: ../../source/historique.rst:190
+#: ../../source/historique.rst:210
 msgid ""
 "**Archive papier, format 2** : un match tient dans environ un tiers "
 "d'octets en moins, donc dans moins de codes ; les pages imprimées au "
@@ -1426,15 +1628,15 @@ msgstr ""
 "ja siten vähemmän koodeja; muodossa 1 tulostetut sivut luetaan edelleen "
 "(:ref:`cli_import_export_chapitre`)."
 
-#: ../../source/historique.rst:191
+#: ../../source/historique.rst:211
 msgid "Voir :ref:`cli_document` et :ref:`cli_import_export_chapitre`."
 msgstr "Katso :ref:`cli_document` ja :ref:`cli_import_export_chapitre`."
 
-#: ../../source/historique.rst:194
+#: ../../source/historique.rst:214
 msgid "0.60.0 (2026-11-26)"
 msgstr "0.60.0 (2026-11-26)"
 
-#: ../../source/historique.rst:196
+#: ../../source/historique.rst:216
 msgid ""
 "**ArkID, une position en texte lisible** : ``blunderdb arkid`` écrit et "
 "lit une position dans la notation textuelle de blunderDB, lisible et "
@@ -1446,7 +1648,7 @@ msgstr ""
 "ja lausuttava (:ref:`cli_arkid`), XGID:stä, OGID:stä tai ArkID:stä "
 "lähtien."
 
-#: ../../source/historique.rst:197
+#: ../../source/historique.rst:217
 msgid ""
 "**Archive papier d'une base** : ``blunderdb archive export`` et ``archive"
 " import``, et la boîte *Archive papier…* du panneau Matchs, impriment les"
@@ -1462,7 +1664,7 @@ msgstr ""
 "myös tyhjästä otteluluettelosta, komentotilassa "
 "``import_archive``-komennolla, ja palvelinprosessi tarjoaa sen."
 
-#: ../../source/historique.rst:198
+#: ../../source/historique.rst:218
 msgid ""
 "**Feuille de match imprimable** : *Imprimer…* met un match sur une page "
 "A4 sans diagramme, avec son en-tête, le PR, les erreurs et le temps de "
@@ -1474,7 +1676,7 @@ msgstr ""
 "siirrolta etenevä kirjaus sekä kerrattavat asemat ArkID-muodossa, "
 "numeroituina kuten kirjauksessa."
 
-#: ../../source/historique.rst:199
+#: ../../source/historique.rst:219
 msgid ""
 "**Listes de positions imprimables, avec leur code de réimport** : "
 "``blunderdb sheet`` et ``positions.sheet`` impriment une liste de "
@@ -1486,7 +1688,7 @@ msgstr ""
 "ArkID-muodossa, jota myös Kirjasto-paneeli tarjoaa; lomakkeen mukana "
 "tulee koodi, jonka avulla se voidaan tuoda uudelleen."
 
-#: ../../source/historique.rst:200
+#: ../../source/historique.rst:220
 msgid ""
 "**Import d'un document** : ``blunderdb document analyze`` lit un PDF "
 "(diagrammes d'eXtreme Gammon reconnus par leurs glyphes, PDF scannés, "
@@ -1504,7 +1706,7 @@ msgstr ""
 "Jokaisella merkinnällä on kaksi varmuutta, skannauksesta luettua "
 "merkintää ei koskaan pidetä varmana, ja lukematta jääneet nimetään."
 
-#: ../../source/historique.rst:201
+#: ../../source/historique.rst:221
 msgid ""
 "**Images JPEG 2000 et JBIG2** : les PDF qui portent ces images "
 "(``JPXDecode``, ``.jp2`` et ``.j2k``, JBIG2) se lisent sans bibliothèque "
@@ -1515,7 +1717,7 @@ msgstr ""
 "(``JPXDecode``, ``.jp2`` ja ``.j2k``, JBIG2) luetaan ilman ulkoista "
 "kirjastoa muistin ja ajan rajoin; hylätty sivu ei estä lukemasta muita."
 
-#: ../../source/historique.rst:202
+#: ../../source/historique.rst:222
 msgid ""
 "**Assistant graphique de l'import de document** : l'interface guide "
 "l'import d'un document pas à pas, avec une revue des entrées douteuses, "
@@ -1525,7 +1727,7 @@ msgstr ""
 "asiakirjan tuonnin vaihe vaiheelta, epäilyttävien merkintöjen "
 "tarkistuksella, selitetyin hylkäyksin ja käännetyin huomautuksin."
 
-#: ../../source/historique.rst:203
+#: ../../source/historique.rst:223
 msgid ""
 "**Défauts appris par document** : quand un document n'imprime pas son "
 "contexte (sens de jeu, score, cube), le défaut le plus sûr est proposé et"
@@ -1537,7 +1739,7 @@ msgstr ""
 "ehdotetaan ja vahvistetaan erikseen, kerran asiakirjaa kohti; avustettu "
 "tuonti tarjoaa varakeinon, kun lukeminen ei riitä."
 
-#: ../../source/historique.rst:204
+#: ../../source/historique.rst:224
 msgid ""
 "**Carte des jets** : pour une position, les 21 jets avec le meilleur "
 "coup, l'équité et le marché perdu de chacun (``blunderdb rolls``), dans "
@@ -1546,7 +1748,7 @@ msgstr ""
 "**Heittokartta**: asemalle 21 heittoa, kunkin paras siirto, equity ja "
 "menetetty markkina (``blunderdb rolls``), arviointipaneelissa."
 
-#: ../../source/historique.rst:205
+#: ../../source/historique.rst:225
 msgid ""
 "**Carte des scores** : la meilleure décision de cube à tous les scores "
 "d'un match, Crawford compris (``blunderdb scoremap``)."
@@ -1554,7 +1756,7 @@ msgstr ""
 "**Tilannekartta**: paras kuutiopäätös ottelun jokaisessa tilanteessa, "
 "Crawford mukaan lukien (``blunderdb scoremap``)."
 
-#: ../../source/historique.rst:206
+#: ../../source/historique.rst:226
 msgid ""
 "**Les cartes se calculent en fond et se gardent** : un cache garde les "
 "cartes des jets et des scores, un précalcul en fond prépare celles du jet"
@@ -1566,7 +1768,7 @@ msgstr ""
 "seuraavan heiton kartat, ja näytettävä laskenta ohittaa muut koneen "
 "ytimillä."
 
-#: ../../source/historique.rst:207
+#: ../../source/historique.rst:227
 msgid ""
 "**Panneau Calculs** : une puce unique de la barre d'état résume les "
 "tâches de fond (analyses, rollouts, imports, maintenance, transferts) ; "
@@ -1581,7 +1783,7 @@ msgstr ""
 "ja tarjoaa tauon, peruutuksen, prioriteetin sekä käytettyjen ytimien "
 "määrän. Toisen työn aikana pyydetty työ asettuu kirjaston jonoon."
 
-#: ../../source/historique.rst:208
+#: ../../source/historique.rst:228
 msgid ""
 "**Corrections notables** : l'ouverture d'une base tenue par une autre "
 "instance est refusée en le disant, et la bibliothèque vide n'est pas "
@@ -1592,7 +1794,7 @@ msgstr ""
 "avaaminen evätään selkeällä viestillä, eikä tyhjää kirjastoa kosketa; "
 "näkymätön OCR-tekstikerros ei enää käy eXtreme Gammonin lautafontista."
 
-#: ../../source/historique.rst:209
+#: ../../source/historique.rst:229
 msgid ""
 "Voir :ref:`cli_arkid`, :ref:`panneau_matchs`, :ref:`liste_imprimable`, "
 ":ref:`assistant_import_document`, :ref:`cli_document`, "
@@ -1604,11 +1806,11 @@ msgstr ""
 ":ref:`eval_cartes`, :ref:`cli_scoremap`, :ref:`cli_rolls` ja "
 ":ref:`manuel_interface`."
 
-#: ../../source/historique.rst:212
+#: ../../source/historique.rst:232
 msgid "0.59.0 (2026-11-21)"
 msgstr "0.59.0 (2026-11-21)"
 
-#: ../../source/historique.rst:214
+#: ../../source/historique.rst:234
 msgid ""
 "**Les piles d'étude dans la liste des positions** : ``blunderdb search`` "
 "ajoute une colonne *Decks* (clé ``decks`` en JSON) et ``blunderdb list "
@@ -1622,7 +1824,7 @@ msgstr ""
 "palvelintila palauttaa ne kutsulla ``positions.listFields`` (kenttä "
 "``decks``)."
 
-#: ../../source/historique.rst:215
+#: ../../source/historique.rst:235
 msgid ""
 "**Le meilleur coup sur les coups d'un match** : en mode serveur, "
 "``matches.moves`` et ``matches.movesByMatch`` rendent à côté de l'erreur "
@@ -1634,7 +1836,7 @@ msgstr ""
 "``best_cube_action``-kentät, sen minkä tallennettu analyysi asettaa "
 "päätöksessä ensimmäiseksi; ilman analyysiä ne puuttuvat."
 
-#: ../../source/historique.rst:216
+#: ../../source/historique.rst:236
 msgid ""
 "**Les piles d'une page de positions se lisent par un index** (migration "
 "075 sur PostgreSQL), aussi en SQLite ; le schéma ne change pas."
@@ -1642,15 +1844,15 @@ msgstr ""
 "**Asemasivun pakat luetaan indeksistä** (migraatio 075 PostgreSQL:ssä), "
 "myös SQLitessä; skeema ei muutu."
 
-#: ../../source/historique.rst:217
+#: ../../source/historique.rst:237
 msgid "Voir :ref:`cli_bibliotheque_chapitre` et :ref:`api_reference`."
 msgstr "Katso :ref:`cli_bibliotheque_chapitre` ja :ref:`api_reference`."
 
-#: ../../source/historique.rst:220
+#: ../../source/historique.rst:240
 msgid "0.58.0 (2026-11-21)"
 msgstr "0.58.0 (2026-11-21)"
 
-#: ../../source/historique.rst:222
+#: ../../source/historique.rst:242
 msgid ""
 "**Le résultat d'un match est conservé** : l'import garde le score final "
 "et le vainqueur, la migration les déduit pour les matchs déjà présents. "
@@ -1664,7 +1866,7 @@ msgstr ""
 "pisteet lihavoituna, keskeneräinen ottelu harmaana), ja ``blunderdb list "
 "matches`` näyttää tuloksen tai ``unfinished``."
 
-#: ../../source/historique.rst:223
+#: ../../source/historique.rst:243
 msgid ""
 "**Trier les matchs par PR** : la colonne **PR** du panneau Matchs se trie"
 " sur toute la bibliothèque, comme ``blunderdb list matches --sort pr1`` ;"
@@ -1678,7 +1880,7 @@ msgstr ""
 "hänen vastustajansa PR:n mukaan. Ottelu ilman tätä PR:ää tulee "
 "viimeiseksi kumpaankin suuntaan."
 
-#: ../../source/historique.rst:224
+#: ../../source/historique.rst:244
 msgid ""
 "**Les chances de gagner le match au fil des décisions** : un troisième "
 "graphique de l'onglet *Graphes* d'un match trace les chances de gagner du"
@@ -1693,7 +1895,7 @@ msgstr ""
 "``json``-muodossa (``win_trace``) ja ``text``-muodossa, palvelintila "
 "kutsulla ``stats.matchWinTrace``."
 
-#: ../../source/historique.rst:225
+#: ../../source/historique.rst:245
 msgid ""
 "**Histogramme des durées de décision** : à côté du résumé des durées, "
 "l'onglet *Graphes* compte les décisions de chaque joueur par tranche de "
@@ -1707,7 +1909,7 @@ msgstr ""
 "-komennon ``text``-tuloste ja ``stats.matchTimeSummary`` antavat samat "
 "luokat."
 
-#: ../../source/historique.rst:226
+#: ../../source/historique.rst:246
 msgid ""
 "**Chaque évaluation de pions est gardée par source** : quand plusieurs "
 "moteurs ou profondeurs ont évalué une position (XG, GNU Backgammon, "
@@ -1723,7 +1925,7 @@ msgstr ""
 "``allCheckerAnalyses``. Jo olemassa olevan lähteen uudelleentuonti ei "
 "kirjoita mitään."
 
-#: ../../source/historique.rst:227
+#: ../../source/historique.rst:247
 msgid ""
 "**L'origine d'un tournoi** : la colonne **Origine** du panneau Tournois "
 "dit d'où vient le tournoi (« importé », « plateforme », « club »…), se "
@@ -1737,7 +1939,7 @@ msgstr ""
 "turnauksen mukana viennissä ja synkronoinnissa; "
 "``tournaments.updateOrigin`` muuttaa sitä palvelintilassa."
 
-#: ../../source/historique.rst:228
+#: ../../source/historique.rst:248
 msgid ""
 "**Deux critères de provenance pour les collections vivantes** : ``s i`` "
 "garde les positions apportées une à une plutôt qu'avec un match, ``s fl``"
@@ -1749,7 +1951,7 @@ msgstr ""
 "lähdeohjelma oli merkinnyt; molemmat yhdistyvät mihin tahansa muuhun "
 "ehtoon."
 
-#: ../../source/historique.rst:229
+#: ../../source/historique.rst:249
 msgid ""
 "**La liste des positions porte l'erreur jouée, la date et les "
 "collections** : ``blunderdb search`` et ``blunderdb list positions`` "
@@ -1762,7 +1964,7 @@ msgstr ""
 "*Error* (pelatun päätöksen menettämä equity), *Date* ja *Collections*; "
 "palvelintila palauttaa ne kutsulla ``positions.listFields``."
 
-#: ../../source/historique.rst:230
+#: ../../source/historique.rst:250
 msgid ""
 "**Recherche plus rapide sur les grandes bases PostgreSQL** : une "
 "structure triée par pips se lit dans l'ordre par un index qui porte ses "
@@ -1782,7 +1984,7 @@ msgstr ""
 "suurinta sallittua ottelun pituutta pidempi etäisyys ei palauta mitään "
 "lukematta."
 
-#: ../../source/historique.rst:231
+#: ../../source/historique.rst:251
 msgid ""
 "**Mode d'exécution des requêtes PostgreSQL** : "
 "``BLUNDERDB_POSTGRES_QUERY_EXEC_MODE`` le choisit ; par défaut "
@@ -1794,7 +1996,7 @@ msgstr ""
 "``cache_describe`` ei jätä nimettyä suunnitelmaa muistiin poolin "
 "yhteyksille."
 
-#: ../../source/historique.rst:232
+#: ../../source/historique.rst:252
 msgid ""
 "**Simulation d'un tournoi, verdict reproductible** (nicomaque 0.10.0) : "
 "``directions.simulate`` compte le travail du premier ``run``, sans "
@@ -1810,7 +2012,7 @@ msgstr ""
 "kierroksittaisen sveitsiläisen parinmuodostushaku sisältyy laskentaan "
 "kierrosmäärän rajan sijaan."
 
-#: ../../source/historique.rst:233
+#: ../../source/historique.rst:253
 msgid ""
 "**Compatibilité** : une base qui a reçu une évaluation de pions de "
 "plusieurs sources (schéma 2.58.0) ou un résultat de match (schéma 2.59.0)"
@@ -1822,7 +2024,7 @@ msgstr ""
 "ei enää aukea blunderDB 0.57.0:lla tai sitä vanhemmalla versiolla; "
 "tietokanta, joka ei ole saanut kumpaakaan, aukeaa."
 
-#: ../../source/historique.rst:234
+#: ../../source/historique.rst:254
 msgid ""
 "**Corrections notables** : la conversion de l'équité en chances de gagner"
 " le match donne les mêmes chiffres sur toutes les architectures (arm64 et"
@@ -1832,7 +2034,7 @@ msgstr ""
 "voittomahdollisuuksiksi antaa samat luvut kaikilla arkkitehtuureilla "
 "(arm64 ja uudet amd64 mukaan lukien)."
 
-#: ../../source/historique.rst:235
+#: ../../source/historique.rst:255
 msgid ""
 "Voir :ref:`manuel_matchs`, :ref:`manuel_tournois`, "
 ":ref:`panneau_collections`, :ref:`metrique_trace_mwc`, :ref:`cli`, "
@@ -1842,11 +2044,11 @@ msgstr ""
 ":ref:`panneau_collections`, :ref:`metrique_trace_mwc`, :ref:`cli`, "
 ":ref:`api_reference` ja :ref:`headless_postgres`."
 
-#: ../../source/historique.rst:238
+#: ../../source/historique.rst:258
 msgid "0.57.0 (2026-11-16)"
 msgstr "0.57.0 (2026-11-16)"
 
-#: ../../source/historique.rst:240
+#: ../../source/historique.rst:260
 msgid ""
 "**Coller un identifiant GNU Backgammon** : le collage et "
 "``positions.parseText`` lisent l'ID de position seul, l'ID de position "
@@ -1864,7 +2066,7 @@ msgstr ""
 "``ogid``, ``gnubgid``), ja teksti, jossa ei ole XGID:tä, OGID:tä eikä "
 "GNUbg ID:tä, hylätään syy kertoen."
 
-#: ../../source/historique.rst:241
+#: ../../source/historique.rst:261
 msgid ""
 "**Recherche plus rapide sous PostgreSQL** : les filtres de blot se "
 "décident en SQL (quatre index partiels, migration 069), le filtre "
@@ -1882,17 +2084,17 @@ msgstr ""
 "neutraalia ehtoa. Lukukelvoton blot-suodattimen muoto (``bo3``) hylätään "
 "nyt sen sijaan, että se ei palauttaisi mitään."
 
-#: ../../source/historique.rst:242
+#: ../../source/historique.rst:262
 msgid "Voir :ref:`manuel_eval`, :ref:`panneau_recherche` et :ref:`api_reference`."
 msgstr ""
 "Katso :ref:`manuel_eval`, :ref:`panneau_recherche` ja "
 ":ref:`api_reference`."
 
-#: ../../source/historique.rst:245
+#: ../../source/historique.rst:265
 msgid "0.56.0 (2026-11-13)"
 msgstr "0.56.0 (2026-11-13)"
 
-#: ../../source/historique.rst:247
+#: ../../source/historique.rst:267
 msgid ""
 "**La relation « proche » compte des jets légaux** : la distance de deux "
 "positions est le plus petit nombre de jets légaux qui mènent de la "
@@ -1911,7 +2113,7 @@ msgstr ""
 "olevilla asemilla; järjestys, jota tietokanta ei palvele, evätään. "
 "Luokka, kohteen ottelun poissulkeminen ja tähtimuoto ``like*`` poistuvat."
 
-#: ../../source/historique.rst:248
+#: ../../source/historique.rst:268
 msgid ""
 "**« like » ne se sert que dans une recherche classée, et se refuse "
 "ailleurs** : une requête portant ``like`` passée à une collection, à une "
@@ -1946,7 +2148,7 @@ msgstr ""
 " tai ``like<2`` tarkoittaa nyt 1 tai 2 heittoa eli laajempaa "
 "ulottuvuutta. Epäämiset kerrotaan käyttöliittymän kielellä."
 
-#: ../../source/historique.rst:249
+#: ../../source/historique.rst:269
 msgid ""
 "**Confirmer une liste de propositions d'un coup, en mode serveur** : "
 "``directions.confirmProposals`` enregistre la liste telle que le "
@@ -1960,7 +2162,7 @@ msgstr ""
 "ajanhetkellä, kaikki tai ei mitään; epäämisillä on vakaa koodi kentässä "
 "``error.details.reason`` (katso :ref:`headless_direction_gestures`)."
 
-#: ../../source/historique.rst:250
+#: ../../source/historique.rst:270
 msgid ""
 "**Recherche plus rapide sous PostgreSQL** : un filtre de structure "
 "combiné à un autre filtre lit sa page par une sonde bornée dans l'ordre "
@@ -1978,7 +2180,7 @@ msgstr ""
 "siirtoja), ja tuonnin kysymys ”onko tenantilla jo rivejä?” luetaan "
 "avaimella."
 
-#: ../../source/historique.rst:251
+#: ../../source/historique.rst:271
 msgid ""
 "**Un import ne retire plus les statistiques des matchs dont il partage "
 "une position** : les statistiques d'un match déjà calculé restent en "
@@ -1988,7 +2190,7 @@ msgstr ""
 "jakaa aseman**: jo lasketun ottelun tilastot pysyvät paikallaan sen "
 "sijaan, että ensimmäinen lukija laskisi ne uudelleen."
 
-#: ../../source/historique.rst:252
+#: ../../source/historique.rst:272
 msgid ""
 "**Dépannage de la lecture vidéo sous Linux** : avec ``gst-libav`` 1.28.9,"
 " le décodeur H.264 ``avdec_h264`` fait échouer les déplacements dans la "
@@ -2000,7 +2202,7 @@ msgstr ""
 "kiertotapa (kyseisen dekooderin poissulkeminen) on kuvattu otteluiden "
 "oppaassa."
 
-#: ../../source/historique.rst:253
+#: ../../source/historique.rst:273
 msgid ""
 "Voir :ref:`panneau_recherche`, :ref:`panneau_collections`, "
 ":ref:`headless_direction_gestures`, :ref:`api_reference` et "
@@ -2010,11 +2212,11 @@ msgstr ""
 ":ref:`headless_direction_gestures`, :ref:`api_reference` ja "
 ":ref:`manuel_matchs`."
 
-#: ../../source/historique.rst:256
+#: ../../source/historique.rst:276
 msgid "0.55.0 (2026-11-13)"
 msgstr "0.55.0 (2026-11-13)"
 
-#: ../../source/historique.rst:258
+#: ../../source/historique.rst:278
 msgid ""
 "**Une recherche se lit page après page, par un curseur** : en mode "
 "serveur, ``search.page`` et ``search.idsPage`` rendent une page de "
@@ -2038,7 +2240,7 @@ msgstr ""
 " 8,1 miljoonan testissä suodattimen ``E>50`` ensimmäinen sivu nopeutuu 1 "
 "461 ms:stä 43 ms:iin."
 
-#: ../../source/historique.rst:259
+#: ../../source/historique.rst:279
 msgid ""
 "**Un tenant neuf s'importe vite dans une base PostgreSQL déjà grosse** : "
 "sous RLS, les statistiques de match, la lecture des analyses des "
@@ -2054,15 +2256,15 @@ msgstr ""
 "nopeutuu 0,31:stä yli 4,5 tiedostoon sekunnissa, ja ottelun tilastojen "
 "laskenta keskimäärin 4 575 ms:stä 16 ms:iin."
 
-#: ../../source/historique.rst:260
+#: ../../source/historique.rst:280
 msgid "Voir :ref:`api_reference`, :ref:`headless` et :ref:`cli`."
 msgstr "Katso :ref:`api_reference`, :ref:`headless` ja :ref:`cli`."
 
-#: ../../source/historique.rst:263
+#: ../../source/historique.rst:283
 msgid "0.54.0 (2026-11-13)"
 msgstr "0.54.0 (2026-11-13)"
 
-#: ../../source/historique.rst:265
+#: ../../source/historique.rst:285
 msgid ""
 "**Exporter sans la provenance** : ``blunderdb export "
 "--provenance=false``, comme ``\"omitProvenance\": true`` en mode serveur,"
@@ -2082,7 +2284,7 @@ msgstr ""
 " yhtään merkkiä, joka lukisi lähteeseen jäävää, ja kommentit lähtevät "
 "vain ``--comments``-valitsimella pyydettyinä."
 
-#: ../../source/historique.rst:266
+#: ../../source/historique.rst:286
 msgid ""
 "**Les gestes de nicomaque 0.9 en mode serveur** : sous ``serve "
 "--direction``, les routes ``directions.*`` servent la phase à appariement"
@@ -2106,7 +2308,7 @@ msgstr ""
 "Turnauksenjohdon paneeli nimeää formaatit kierroksittainen sveitsiläinen "
 "ja käsin paritus sekä lohkojen välisen loppuuusinnan."
 
-#: ../../source/historique.rst:267
+#: ../../source/historique.rst:287
 msgid ""
 "**Un tournoi qui a reçu un geste de nicomaque 0.9** (demi-exemption, "
 "remplacement ou échange d'inscrits, phase manuelle, suisse par rondes) ne"
@@ -2119,7 +2321,7 @@ msgstr ""
 "0.53.1:llä tai sitä vanhemmalla versiolla; tietokanta ja turnausluettelo "
 "avautuvat niissä edelleen."
 
-#: ../../source/historique.rst:268
+#: ../../source/historique.rst:288
 msgid ""
 "**« Est-ce que je joue ? » par l'API** : ``directions.statuses`` rend, "
 "pour chaque inscrit, son état en codes (``playing``, ``bye``, "
@@ -2133,7 +2335,7 @@ msgstr ""
 "ottelun aikana pöydän ja vastustajan; ``directions.freeSlots`` palauttaa "
 "vapaakierrospaikat, jotka myöhästyjä voi vielä ottaa."
 
-#: ../../source/historique.rst:269
+#: ../../source/historique.rst:289
 msgid ""
 "**Simuler un format de tournoi** : ``directions.simulate`` joue une "
 "configuration sans tournoi ni base, pour un effectif et un nombre de "
@@ -2149,7 +2351,7 @@ msgstr ""
 "odottaa, sekä otteluiden määrän pelaajaa kohden. Liian raskas pyyntö "
 "hylätään ennen laskentaa."
 
-#: ../../source/historique.rst:270
+#: ../../source/historique.rst:290
 msgid ""
 "Corrections notables : un geste de transcription illisible ou refusé rend"
 " ``400`` avec son motif, et non plus ``500`` ; le démon est construit "
@@ -2159,7 +2361,7 @@ msgstr ""
 "palauttaa ``400`` syineen eikä enää ``500``; palveluprosessi käännetään "
 "Go 1.27.4:llä, joka korjaa ``net/http``-haavoittuvuuden (GO-2026-6859)."
 
-#: ../../source/historique.rst:271
+#: ../../source/historique.rst:291
 msgid ""
 "Voir :ref:`headless_direction`, :ref:`headless_direction_gestures`, "
 ":ref:`headless` et :ref:`cli`."
@@ -2167,11 +2369,11 @@ msgstr ""
 "Katso :ref:`headless_direction`, :ref:`headless_direction_gestures`, "
 ":ref:`headless` ja :ref:`cli`."
 
-#: ../../source/historique.rst:274
+#: ../../source/historique.rst:294
 msgid "0.53.0 (2026-11-09)"
 msgstr "0.53.0 (2026-11-09)"
 
-#: ../../source/historique.rst:276
+#: ../../source/historique.rst:296
 msgid ""
 "**Abandonner face à un double en transcription** : quand un double attend"
 " sa réponse, le bouton « Abandonner » s'allume pour le répondant, comme "
@@ -2185,7 +2387,7 @@ msgstr ""
 " tarjousta edeltäneen kuution arvoinen, kuten passaus; ottelun "
 "luovuttaminen antaa pelin ja ottelun tuplaajalle."
 
-#: ../../source/historique.rst:277
+#: ../../source/historique.rst:297
 msgid ""
 "**Un clic dans la transcription pose le curseur d'un seul geste** : "
 "cliquer une cellule, ou appuyer sur *Fin*, déplace le curseur en un appel"
@@ -2199,7 +2401,7 @@ msgstr ""
 "turnausottelun lopusta alkuun napsautus vei yli sekunnin. Kumoaminen "
 "peruu sen yhdellä askeleella."
 
-#: ../../source/historique.rst:278
+#: ../../source/historique.rst:298
 msgid ""
 "Corrections notables : sous PostgreSQL sans ``--rls``, le mode par défaut"
 " de ``serve``, les statistiques par match, le score des coups à l'import,"
@@ -2215,11 +2417,11 @@ msgstr ""
 "läpi kaikkien tenanttien indeksin, ja tuonti hidastui tietokannan "
 "kasvaessa."
 
-#: ../../source/historique.rst:282
+#: ../../source/historique.rst:302
 msgid "0.52.0 (2026-11-09)"
 msgstr "0.52.0 (2026-11-09)"
 
-#: ../../source/historique.rst:284
+#: ../../source/historique.rst:304
 msgid ""
 "**gammonNet v1.9.0 analyse avec un réseau plus grand** : le réseau par "
 "défaut est ``strehl-prob5-768-768-256-256-256``, à cinq couches ; "
@@ -2237,7 +2439,7 @@ msgstr ""
 " *Vanhentuneet gammonNet-analyysit* kirjoittaa sen uudelleen. *(Korvattu "
 "versiossa 0.69.0: Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:285
+#: ../../source/historique.rst:305
 msgid ""
 "**Le livre d'ouverture est calculé au réglage standard** : ses 32 scores "
 "(13 836 lignes) sont des rollouts de 1296 parties tronquées à 11 demi-"
@@ -2253,7 +2455,7 @@ msgstr ""
 "ruudukon kahdellakymmenellä pistetilanteella 28 parasta avaussiirtoa "
 "480:stä muuttuu, joka kerta viereiseksi siirroksi."
 
-#: ../../source/historique.rst:286
+#: ../../source/historique.rst:306
 msgid ""
 "**Une vidéo mal multiplexée se répare d'elle-même** : quand le volet "
 "vidéo trouve des sauts fautifs dans un fichier .webm ou .mkv et que "
@@ -2267,7 +2469,7 @@ msgstr ""
 "alkuperäisen viereen tai blunderDB:n välimuistiin ja toistaa sen samasta "
 "hetkestä; alkuperäistä ei muuteta eikä poisteta."
 
-#: ../../source/historique.rst:287
+#: ../../source/historique.rst:307
 msgid ""
 "**Abandonner le match en transcription** : « Le match » rejoint les "
 "options d'abandon (*r* puis *4*, aussi dans le mode théâtre). "
@@ -2281,7 +2483,7 @@ msgstr ""
 "ottelun pituuteen, mikään toiminto ei voi seurata, ja ottelu tallennetaan"
 " ja viedään hänen voittamanaan."
 
-#: ../../source/historique.rst:288
+#: ../../source/historique.rst:308
 msgid ""
 "Corrections notables : une synchronisation dont l'envoi est arrêté par le"
 " plafond du serveur (402) n'affiche plus « Jamais synchronisée » quand la"
@@ -2293,7 +2495,7 @@ msgstr ""
 "vastaanotto on valmis, eikä päivämäärän kirjoittamisen epäonnistuminen "
 "enää peitä pysähtymisen syytä."
 
-#: ../../source/historique.rst:289
+#: ../../source/historique.rst:309
 msgid ""
 "Voir :ref:`panneau_matchs`, :ref:`manuel_entrainement`, :ref:`raccourcis`"
 " et :ref:`synchronisation_distante`."
@@ -2301,11 +2503,11 @@ msgstr ""
 "Katso :ref:`panneau_matchs`, :ref:`manuel_entrainement`, "
 ":ref:`raccourcis` ja :ref:`synchronisation_distante`."
 
-#: ../../source/historique.rst:292
+#: ../../source/historique.rst:312
 msgid "0.51.0 (2026-11-06)"
 msgstr "0.51.0 (2026-11-06)"
 
-#: ../../source/historique.rst:294
+#: ../../source/historique.rst:314
 msgid ""
 "**Une bibliothèque se synchronise avec un serveur distant** : l'onglet "
 "*Synchronisation* des paramètres reçoit l'adresse du serveur et un jeton "
@@ -2319,7 +2521,7 @@ msgstr ""
 "lähetys ja sen jälkeen vastaanotto tapahtuvat käynnistyksessä tai "
 "pyydettäessä, yksi sivu kerrallaan, ja tuorein muutos voittaa."
 
-#: ../../source/historique.rst:295
+#: ../../source/historique.rst:315
 msgid ""
 "**Une limite du serveur n'arrête pas la réception** : quand un plafond "
 "refuse l'envoi, l'envoi seul est suspendu et la réception continue ; un "
@@ -2331,7 +2533,7 @@ msgstr ""
 "lähetys jaetaan yhteen tietueeseen asti, ja se, minkä palvelin hylkää, "
 "pysyy luettelossa välilehdellä ja yritetään uudelleen jokaisella ajolla."
 
-#: ../../source/historique.rst:296
+#: ../../source/historique.rst:316
 msgid ""
 "**La recherche tient sur de très grosses bases** : une page se coupe sur "
 "les identifiants, ``search.countUpTo`` compte jusqu'à une borne, et de "
@@ -2342,7 +2544,7 @@ msgstr ""
 " ``search.countUpTo`` laskee rajaan asti, ja uudet indeksit palvelevat "
 "virhe-, koko lauta- ja voittoprosenttisuodattimia."
 
-#: ../../source/historique.rst:297
+#: ../../source/historique.rst:317
 msgid ""
 "**Une base occupe environ moitié moins de place sur PostgreSQL** : "
 "colonnes plus étroites, journal des changements plus léger, clés "
@@ -2354,7 +2556,7 @@ msgstr ""
 "migraatio kirjoittaa uudelleen enintään 512 Mt asemia ja nimeää sen "
 "ylittävän käsin tehtävän vaiheen."
 
-#: ../../source/historique.rst:298
+#: ../../source/historique.rst:318
 msgid ""
 "**Le journal se coupe pour un tenant** : ``changeset.setJournalOff`` "
 "l'arrête, ``changeset.export`` et ``changeset.import`` refusent alors par"
@@ -2365,7 +2567,7 @@ msgstr ""
 "silloin nimetyllä koodilla, ja uudelleen käynnistys palauttaa katkon "
 "aikana kirjoitetut kohteet."
 
-#: ../../source/historique.rst:299
+#: ../../source/historique.rst:319
 msgid ""
 "**La base reste au schéma 2.57.0** : les migrations de cette version "
 "ajoutent des index et rétrécissent des colonnes, sans changer le format "
@@ -2374,7 +2576,7 @@ msgstr ""
 "**Tietokanta pysyy skeemassa 2.57.0**: tämän version migraatiot lisäävät "
 "indeksejä ja kaventavat sarakkeita muuttamatta SQLite-tiedoston muotoa."
 
-#: ../../source/historique.rst:300
+#: ../../source/historique.rst:320
 msgid ""
 "Voir :ref:`synchronisation_distante`, :ref:`headless` et "
 ":ref:`annexe_db_migration`."
@@ -2382,11 +2584,11 @@ msgstr ""
 "Katso :ref:`synchronisation_distante`, :ref:`headless` ja "
 ":ref:`annexe_db_migration`."
 
-#: ../../source/historique.rst:303
+#: ../../source/historique.rst:323
 msgid "0.50.0 (2026-11-05)"
 msgstr "0.50.0 (2026-11-05)"
 
-#: ../../source/historique.rst:305
+#: ../../source/historique.rst:325
 msgid ""
 "**La synchronisation couvre les paquets Anki, les transcriptions et les "
 "tournois** : ``changeset.export`` et ``changeset.import`` les échangent, "
@@ -2398,7 +2600,7 @@ msgstr ""
 " kanssa, molempiin suuntiin; päivämäärän ollessa sama kukin ryhmä "
 "yhdistetään menettämättä tietoa."
 
-#: ../../source/historique.rst:306
+#: ../../source/historique.rst:326
 msgid ""
 "**Un transfert sans commentaires n'emporte rien de privé** : ni la note "
 "du match, ni le nom du fichier source, ni le lien vidéo, ni le "
@@ -2408,7 +2610,7 @@ msgstr ""
 "muistiinpano, lähdetiedoston nimi, videolinkki ja turnauksen kommentti "
 "jäävät pois; vastaanotettu ottelu tuodaan silti."
 
-#: ../../source/historique.rst:307
+#: ../../source/historique.rst:327
 msgid ""
 "**L'import est plus rapide sur PostgreSQL** : les positions s'écrivent "
 "par groupes, les statistiques d'un tenant se calculent dès ses premières "
@@ -2418,7 +2620,7 @@ msgstr ""
 "tenantin tilastot lasketaan sen ensimmäisistä riveistä alkaen, ja "
 "päivätystä ottelusta syntynyt asema saa ottelun päivämäärän."
 
-#: ../../source/historique.rst:308
+#: ../../source/historique.rst:328
 msgid ""
 "**Chaque fichier refusé à l'import porte un code stable** "
 "(``unknown_format``, ``truncated``, ``corrupt``, ``too_large``, ``empty``"
@@ -2431,7 +2633,7 @@ msgstr ""
 "pois viimeisestä tapahtumasta, ja ``imports.report`` palauttaa sen "
 "pyynnöstä."
 
-#: ../../source/historique.rst:309
+#: ../../source/historique.rst:329
 msgid ""
 "**L'espace disque des imports est borné** : l'option ``--max-spool-"
 "bytes`` fixe ce que les imports en cours occupent ensemble, et une "
@@ -2441,11 +2643,11 @@ msgstr ""
 " paljonko käynnissä olevat tuonnit varaavat yhdessä, ja arkisto, joka "
 "ylittää ilmoittamansa koon, hylätään ja poistetaan."
 
-#: ../../source/historique.rst:310
+#: ../../source/historique.rst:330
 msgid "**Une base passe au schéma 2.57.0** à l'ouverture."
 msgstr "**Tietokanta siirtyy skeemaan 2.57.0** avattaessa."
 
-#: ../../source/historique.rst:311
+#: ../../source/historique.rst:331
 msgid ""
 "Corrections notables : ``imports.batch`` garde le tenant de la requête "
 "sous RLS, et ``imports.db`` n'échoue plus avec ``out of shared memory`` "
@@ -2455,15 +2657,15 @@ msgstr ""
 "RLS:n alla, eikä ``imports.db`` enää epäonnistu virheeseen ``out of "
 "shared memory`` suurella tietokannalla."
 
-#: ../../source/historique.rst:312 ../../source/historique.rst:323
+#: ../../source/historique.rst:332 ../../source/historique.rst:343
 msgid "Voir :ref:`headless` et :ref:`annexe_db_migration`."
 msgstr "Katso :ref:`headless` ja :ref:`annexe_db_migration`."
 
-#: ../../source/historique.rst:315
+#: ../../source/historique.rst:335
 msgid "0.49.0 (2026-11-02)"
 msgstr "0.49.0 (2026-11-02)"
 
-#: ../../source/historique.rst:317
+#: ../../source/historique.rst:337
 msgid ""
 "**Deux bibliothèques se synchronisent** : côté serveur, "
 "``changeset.export`` et ``changeset.import`` échangent ce qui a changé "
@@ -2477,7 +2679,7 @@ msgstr ""
 "siirto välittyy sellaisena, ja tuonnin korvaama muistiinpano jää "
 "roskakoriin."
 
-#: ../../source/historique.rst:318
+#: ../../source/historique.rst:338
 msgid ""
 "**Un dessin par position** : ``positions.drawing`` et "
 "``positions.setDrawing`` posent des flèches et des cases sur une position"
@@ -2487,7 +2689,7 @@ msgstr ""
 "``positions.setDrawing`` asettavat asemaan nuolia ja ruutuja; piirros "
 "seuraa kommentteja viennissä ja siirrossa."
 
-#: ../../source/historique.rst:319
+#: ../../source/historique.rst:339
 msgid ""
 "**Le lien d'une variante à son origine** : ``positions.setDerivedFrom``, "
 "``positions.derivedFrom`` et ``positions.variants`` disent de quelle "
@@ -2497,7 +2699,7 @@ msgstr ""
 "``positions.derivedFrom`` ja ``positions.variants`` kertovat, mistä "
 "asemasta toinen syntyi ja millä siirrolla."
 
-#: ../../source/historique.rst:320
+#: ../../source/historique.rst:340
 msgid ""
 "**Un libellé par position** : ``positions.publicId`` et "
 "``positions.setPublicId`` posent un libellé que blunderDB conserve sans "
@@ -2507,7 +2709,7 @@ msgstr ""
 "``positions.setPublicId`` asettavat tunnisteen, jonka blunderDB säilyttää"
 " tulkitsematta sitä."
 
-#: ../../source/historique.rst:321
+#: ../../source/historique.rst:341
 msgid ""
 "**Leçons et articles en Markdown** : ``lessons.markdown`` les exporte en "
 "texte, ``lessons.importMarkdown`` les crée depuis ce texte."
@@ -2515,7 +2717,7 @@ msgstr ""
 "**Oppitunnit ja artikkelit Markdownina**: ``lessons.markdown`` vie ne "
 "tekstiksi, ``lessons.importMarkdown`` luo ne tästä tekstistä."
 
-#: ../../source/historique.rst:322
+#: ../../source/historique.rst:342
 msgid ""
 "**Une base passe au schéma 2.55.0** à l'ouverture, et tient désormais un "
 "journal de ses changements."
@@ -2523,11 +2725,11 @@ msgstr ""
 "**Tietokanta siirtyy skeemaan 2.55.0** avattaessa ja pitää nyt "
 "päiväkirjaa muutoksistaan."
 
-#: ../../source/historique.rst:326
+#: ../../source/historique.rst:346
 msgid "0.48.0 (2026-11-02)"
 msgstr "0.48.0 (2026-11-02)"
 
-#: ../../source/historique.rst:328
+#: ../../source/historique.rst:348
 msgid ""
 "**L'application s'ouvre directement** : l'écran d'accueil disparaît ; le "
 "plateau et les panneaux sont visibles dès le démarrage, avec ou sans "
@@ -2539,7 +2741,7 @@ msgstr ""
 "Viimeisin tietokanta avautuu uudelleen itsestään, ja tietokanta luodaan "
 "tai avataan työkalupalkista tai paneelin tyhjästä tilasta."
 
-#: ../../source/historique.rst:329
+#: ../../source/historique.rst:349
 msgid ""
 "**Des propositions pour les métadonnées d'une transcription** : "
 "l'événement et le lieu proposent ceux des matchs déjà en base, les plus "
@@ -2554,7 +2756,7 @@ msgstr ""
 " ja luettelosta puuttuva teksti jää sellaiseksi kuin se kirjoitettiin. "
 "Palvelinmoodissa ``stats.matchTextValues`` palauttaa nämä arvot."
 
-#: ../../source/historique.rst:330
+#: ../../source/historique.rst:350
 msgid ""
 "**Import d'une base .db : compter, puis plafonner** : ``import --type "
 "database --analyze`` et ``imports.dbAnalyze`` comptent ce que le fichier "
@@ -2575,7 +2777,7 @@ msgstr ""
 "``imports.db``-tuonnin ensimmäinen ``progress``-tapahtuma ilmoittaa "
 "``total_positions`` ennen kirjoitusta."
 
-#: ../../source/historique.rst:331
+#: ../../source/historique.rst:351
 msgid ""
 "**Côté serveur** : ``training.generateBearoff`` et "
 "``training.generateEvaluation`` rendent des questions des exercices "
@@ -2593,7 +2795,7 @@ msgstr ""
 "on rajattu (50 ja 10), ja Arviointi kulkee jaettujen "
 "analyysityöntekijöiden kautta ja lasketaan analyysikiintiöön."
 
-#: ../../source/historique.rst:332
+#: ../../source/historique.rst:352
 msgid ""
 "``transcribe --marks`` écrit le manifeste des repères des vidéos locales,"
 " une ligne JSON par coup horodaté ; ``--match`` le limite à un match."
@@ -2602,7 +2804,7 @@ msgstr ""
 " manifestin, yksi JSON-rivi aikaleimattua siirtoa kohti; ``--match`` "
 "rajaa sen yhteen matchiin."
 
-#: ../../source/historique.rst:333
+#: ../../source/historique.rst:353
 msgid ""
 "**Un identifiant stable pour chaque objet** : la base passe au schéma "
 "2.51.0 ; chaque position, commentaire, collection, match, transcription, "
@@ -2616,7 +2818,7 @@ msgstr ""
 "kokonaislukutunnisteet eivät muutu. Kaksi erikseen migroitua tietokantaa "
 "antavat samalle objektille saman UUID:n."
 
-#: ../../source/historique.rst:334
+#: ../../source/historique.rst:354
 msgid ""
 "**Corrections notables** : un match gagné en transcription n'attend plus "
 "rien : le plateau reste sur la dernière position, au score de la dernière"
@@ -2640,15 +2842,15 @@ msgstr ""
 "blunderDB:n; roskakorista palautettu positio, kokoelma tai kommentti saa "
 "UUID:nsä takaisin."
 
-#: ../../source/historique.rst:335
+#: ../../source/historique.rst:355
 msgid "Voir :ref:`panneau_matchs`, :ref:`cli` et :ref:`headless`."
 msgstr "Katso :ref:`panneau_matchs`, :ref:`cli` ja :ref:`headless`."
 
-#: ../../source/historique.rst:338
+#: ../../source/historique.rst:358
 msgid "0.47.0 (2026-10-26)"
 msgstr "0.47.0 (2026-10-26)"
 
-#: ../../source/historique.rst:340
+#: ../../source/historique.rst:360
 msgid ""
 "**Une base ouverte par 0.47.0 ne sert plus aux versions antérieures** : "
 "elle passe au schéma 2.50.0, sans retour, et n'est plus utilisable avec "
@@ -2664,7 +2866,7 @@ msgstr ""
 " koko tietokannan analyysi- ja siirtosarakkeet uudelleen "
 "(:ref:`annexe_db_migration`)."
 
-#: ../../source/historique.rst:341
+#: ../../source/historique.rst:361
 msgid ""
 "**La migration se suit et s'annule** : avec *CTRL-O* comme dans un "
 "nouveau groupe, la barre d'état affiche l'étape en cours et sa "
@@ -2676,7 +2878,7 @@ msgstr ""
 "ja *Esc* peruuttaa sen. Peruutetun tai epäonnistuneen avauksen jälkeen "
 "*CTRL-O* avaa uudelleen kirjaston, joka ryhmällä oli."
 
-#: ../../source/historique.rst:342
+#: ../../source/historique.rst:362
 msgid ""
 "**Une base plus récente que le binaire est refusée** : chaque base note "
 "la version de schéma minimale qu'un blunderDB doit lire pour l'ouvrir ; "
@@ -2691,7 +2893,7 @@ msgstr ""
 "lähteen käännetyllä viestillä, joka kertoo vaaditun version. Tietokanta "
 "jää koskemattomaksi."
 
-#: ../../source/historique.rst:343
+#: ../../source/historique.rst:363
 msgid ""
 "**Recherche par distance au gain** : ``aw`` borne les points qu'il reste "
 "au joueur pour gagner le match, ``AW`` ceux de l'adversaire, quelle que "
@@ -2705,7 +2907,7 @@ msgstr ""
 " Crawford-pelin, ``pcr`` sitä seuraavat pelit. Komentorivillä: "
 "``--away``, ``--opponent-away`` ja ``--crawford game|post``."
 
-#: ../../source/historique.rst:344
+#: ../../source/historique.rst:364
 msgid ""
 "**Recherche par difficulté de la décision** : ``mg`` borne l'écart, en "
 "millipoints, entre le meilleur choix et le suivant dans l'analyse "
@@ -2718,7 +2920,7 @@ msgstr ""
 "(``mg<20``: tiukka päätös, ``mg>100``: ilmeinen); ``E<1 mg<20`` valitsee "
 "hyvin pelatut tiukat päätökset. Komentorivillä: ``--margin``."
 
-#: ../../source/historique.rst:345
+#: ../../source/historique.rst:365
 msgid ""
 "**Les écritures d'un autre programme sont relues** : ce que ``blunderdb``"
 " en ligne de commande ou un démon ``serve`` écrit dans une bibliothèque "
@@ -2730,7 +2932,7 @@ msgstr ""
 "näkyy käyttöliittymässä, kun ikkuna palaa etualalle, tai muutama sekunti "
 "kirjoituksen päättymisen jälkeen."
 
-#: ../../source/historique.rst:346
+#: ../../source/historique.rst:366
 msgid ""
 "**Retraits** : la base d'exemple (commande ``demo``) et les visites "
 "guidées (commande ``tour``) ; le bouton *Noter les coups* de l'onglet "
@@ -2744,7 +2946,7 @@ msgstr ""
 "tarpeettomia, koska pelatun siirron virhe pidetään ajan tasalla "
 "jokaisella kirjoituksella."
 
-#: ../../source/historique.rst:347
+#: ../../source/historique.rst:367
 msgid ""
 "**Corrections notables** : une décision de videau compte une fois, quelle"
 " que soit sa graphie (« Double No » est lu comme pas de double) ; les "
@@ -2768,7 +2970,7 @@ msgstr ""
 "toimivat kuten sovellus; PostgreSQL:ssä tenantille torjuttu kirjoitus "
 "palauttaa virheensä."
 
-#: ../../source/historique.rst:348
+#: ../../source/historique.rst:368
 msgid ""
 "Voir :ref:`cmd_mode`, :ref:`groupes_bibliotheques` et "
 ":ref:`cli_bibliotheque_chapitre`."
@@ -2776,11 +2978,11 @@ msgstr ""
 "Katso :ref:`cmd_mode`, :ref:`groupes_bibliotheques` ja "
 ":ref:`cli_bibliotheque_chapitre`."
 
-#: ../../source/historique.rst:351
+#: ../../source/historique.rst:371
 msgid "0.46.0 (2026-10-23)"
 msgstr "0.46.0 (2026-10-23)"
 
-#: ../../source/historique.rst:353
+#: ../../source/historique.rst:373
 msgid ""
 "**gammonNet v1.8.1, en demi-précision** : le réseau embarqué est stocké "
 "en float16 (format BGN6) et l'application pèse 1,1 Mo de moins. Le moteur"
@@ -2796,7 +2998,7 @@ msgstr ""
 "*Vanhentuneet gammonNet-analyysit* kirjoittaa sen uudelleen. *(Korvattu "
 "versiossa 0.69.0: Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:354
+#: ../../source/historique.rst:374
 msgid ""
 "**Les mêmes évaluations sur toutes les machines** : une analyse gammonNet"
 " donne le même résultat au bit près sur un processeur x86-64 ou ARM "
@@ -2806,7 +3008,7 @@ msgstr ""
 "saman tuloksen x86-64- ja ARM-suorittimella (arm64). *(Korvattu versiossa"
 " 0.69.0: Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:355
+#: ../../source/historique.rst:375
 msgid ""
 "**Le panneau Autres bases** (*CTRL-MAJ-A*, qui remplace l'onglet "
 "Ailleurs) est le poste d'échange entre les bases ouvertes : pour chacune,"
@@ -2826,7 +3028,7 @@ msgstr ""
 "*Lähetä*-ryhmä lisäävät siihen asemia, otteluita ja turnauksia, jotka "
 "kopioidaan kerralla valittuun kohdetietokantaan."
 
-#: ../../source/historique.rst:356
+#: ../../source/historique.rst:376
 msgid ""
 "**Le panneau Autres bases suit la sélection** : pour le match, le "
 "tournoi, la collection ou la leçon sélectionné dans son panneau, il dit "
@@ -2842,7 +3044,7 @@ msgstr ""
 "``--collection`` tai ``--lesson`` ja reitti ``across.objectElsewhere`` "
 "vastaavat samoin."
 
-#: ../../source/historique.rst:357
+#: ../../source/historique.rst:377
 msgid ""
 "**Annuler une copie** : chaque copie de la session entre deux bases — "
 "position, match, tournoi, collection ou lot — s'annule depuis la barre "
@@ -2855,7 +3057,7 @@ msgstr ""
 "(*Kumoa kopio (n)*), uusin ensin. Kumoaminen poistaa vain sen, minkä "
 "kopio loi, ja se torjutaan, jos luotu on sen jälkeen muuttunut."
 
-#: ../../source/historique.rst:358
+#: ../../source/historique.rst:378
 msgid ""
 "**L'écran partagé coupe la seule zone du plateau en deux** : chaque volet"
 " garde sa base et son côté, le volet actif est cerné de sa couleur et "
@@ -2869,7 +3071,7 @@ msgstr ""
 " vetäminen ruudusta toiseen kopioi sen, ja paneelit sekä tilarivi "
 "seuraavat aktiivista tietokantaa."
 
-#: ../../source/historique.rst:359
+#: ../../source/historique.rst:379
 msgid ""
 "**Le menu contextuel en sous-menus** : le plateau et les lignes des "
 "panneaux Matchs, Tournois et Collections tirent leurs actions d'un même "
@@ -2889,7 +3091,7 @@ msgstr ""
 "ottelun, jossa asema pelattiin. ``blunderdb gnubgid`` ja reitti "
 "``positions.gnubgId`` laskevat saman tunnuksen."
 
-#: ../../source/historique.rst:360
+#: ../../source/historique.rst:380
 msgid ""
 "**Les onglets** : quand ils ne tiennent plus dans la largeur, la rangée "
 "défile entre deux flèches, un dégradé marque le bord où des onglets sont "
@@ -2903,7 +3105,7 @@ msgstr ""
 "kunkin tietokannan näkymät. Välilehden vetäminen järjestää sen ryhmän "
 "näkymät uudelleen, ryhmän otsakkeen vetäminen siirtää koko ryhmän."
 
-#: ../../source/historique.rst:361
+#: ../../source/historique.rst:381
 msgid ""
 "**CTRL-S enregistre aussi l'évaluation gammonNet affichée** dans le "
 "panneau Eval : le verdict du plateau (les coups avec des dés, le videau "
@@ -2915,7 +3117,7 @@ msgstr ""
 "kirjoitetaan aseman mukana; analyysi, joka tietokannassa jo on, säilyy "
 "sellaisenaan."
 
-#: ../../source/historique.rst:362
+#: ../../source/historique.rst:382
 msgid ""
 "**Les nombres de Neil exacts pour chaque n de 3 à 25** dans le panneau "
 "Données de référence, en fraction exacte, les points d'ancrage en "
@@ -2925,7 +3127,7 @@ msgstr ""
 "paneelissa, tarkkoina murtolukuina, ankkuripisteet pystykirjaimin ja "
 "interpoloidut arvot kursiivilla."
 
-#: ../../source/historique.rst:363
+#: ../../source/historique.rst:383
 msgid ""
 "**Transcription** : les coups candidats d'un jet sont tous ses coups "
 "légaux, classés au 0-ply ; le bouton *Importer* (touche *i* dans la liste"
@@ -2942,7 +3144,7 @@ msgstr ""
 "palauttama litteroinnin tila sisältää kentän ``video_source`` sekä kunkin"
 " toiminnon merkit ja kestot."
 
-#: ../../source/historique.rst:364
+#: ../../source/historique.rst:384
 msgid ""
 "**Statistiques** : ``stats summary`` et la route ``stats.summary`` "
 "rendent la part publique des statistiques, sans les pires erreurs ni le "
@@ -2960,7 +3162,7 @@ msgstr ""
 "``stats.tournamentReviews`` palauttaa usean pelaajan katsauksen yhdellä "
 "kutsulla."
 
-#: ../../source/historique.rst:365
+#: ../../source/historique.rst:385
 msgid ""
 "**Direction de tournoi** : un barème de prix en pourcentages se paie à "
 "l'unité, par la méthode du plus fort reste ; la somme versée égale la "
@@ -2972,7 +3174,7 @@ msgstr ""
 "maksettu summa on pyöristetty jaettava summa, ja laskeva asteikko antaa "
 "laskevat summat."
 
-#: ../../source/historique.rst:366
+#: ../../source/historique.rst:386
 msgid ""
 "Corrections notables : la commande ``#tag`` garde le ``#`` dans le "
 "commentaire, que la recherche ``#tag`` retrouve, et n'ajoute pas une "
@@ -2986,7 +3188,7 @@ msgstr ""
 "myös asemat, joiden analyysissa on vain XGID; ryhmän vaihtaminen ei enää "
 "liikuta lautaa."
 
-#: ../../source/historique.rst:367
+#: ../../source/historique.rst:387
 msgid ""
 "Voir :ref:`vue_ailleurs`, :ref:`menu_contextuel_actions`, "
 ":ref:`groupes_bibliotheques`, :ref:`panneau_reference`, "
@@ -2998,11 +3200,11 @@ msgstr ""
 ":ref:`panneau_transcription`, :ref:`diriger_un_tournoi` ja "
 ":ref:`headless`."
 
-#: ../../source/historique.rst:370
+#: ../../source/historique.rst:390
 msgid "0.45.0 (2026-10-21)"
 msgstr "0.45.0 (2026-10-21)"
 
-#: ../../source/historique.rst:372
+#: ../../source/historique.rst:392
 msgid ""
 "**Plusieurs bibliothèques ouvertes à la fois** : chaque base ouverte "
 "forme un groupe d'onglets, sous un en-tête de couleur au nom du fichier, "
@@ -3020,7 +3222,7 @@ msgstr ""
 "siirtyvät kirjastosta toiseen; tuonti, valvottu kansio ja eräanalyysi "
 "pysyvät sidottuina kirjastoon, joka ne käynnisti."
 
-#: ../../source/historique.rst:373
+#: ../../source/historique.rst:393
 msgid ""
 "**Copier d'une bibliothèque dans une autre** : une position, un match, "
 "une collection ou une leçon glissés sur l'en-tête d'un autre groupe y "
@@ -3034,7 +3236,7 @@ msgstr ""
 "ryhmään. ``blunderdb transfer`` ja palvelimen reitti "
 "``across.transferPull`` tekevät saman kopion."
 
-#: ../../source/historique.rst:374
+#: ../../source/historique.rst:394
 msgid ""
 "**L'onglet Ailleurs** (*CTRL-MAJ-A*) dit, pour la position affichée, ce "
 "qu'en savent les autres bibliothèques ouvertes : analyse jugée avec les "
@@ -3052,7 +3254,7 @@ msgstr ""
 "aseman laudan paikalle. ``blunderdb elsewhere`` ja reitti "
 "``across.positionElsewhere`` ovat sen muut muodot."
 
-#: ../../source/historique.rst:375
+#: ../../source/historique.rst:395
 msgid ""
 "**L'écran partagé** (bouton ◫, *CTRL-MAJ-X*) montre côte à côte le groupe"
 " actif et une visionneuse en lecture d'un autre groupe ; cliquer la "
@@ -3062,7 +3264,7 @@ msgstr ""
 "aktiivisen ryhmän ja toisen ryhmän vain luku -katselimen; katselimen "
 "napsautus vaihtaa roolit. Se vaatii vähintään 1280 pikselin leveyden."
 
-#: ../../source/historique.rst:376
+#: ../../source/historique.rst:396
 msgid ""
 "**Synchroniser deux machines** : un export incrémental (``export --type "
 "database --incremental``) n'emporte que ce qui est entré depuis le "
@@ -3074,7 +3276,7 @@ msgstr ""
 "samaan kohteeseen tehdyn viennin jälkeen, ja valvottu kansio yhdistää "
 "siihen saapuvat ``.db``-tiedostot; vain lisäykset kulkevat."
 
-#: ../../source/historique.rst:377
+#: ../../source/historique.rst:397
 msgid ""
 "**Les commentaires sont signés** : un export marqué signe vos "
 "commentaires avec votre identité d'émetteur, et le destinataire voit qui "
@@ -3084,7 +3286,7 @@ msgstr ""
 "kommenttisi julkaisijatunnisteellasi, ja vastaanottaja näkee, kuka ne "
 "kirjoitti ja onko niitä muutettu matkalla."
 
-#: ../../source/historique.rst:378
+#: ../../source/historique.rst:398
 msgid ""
 "**Le panneau Données de référence** (*CTRL-MAJ-R*, ``reference`` ou "
 "``ref``) réunit la MET Kazaross-XG2, les points de prise (videaux 2 et 4,"
@@ -3100,7 +3302,7 @@ msgstr ""
 "kaksintaistelun aikana; ``met``, ``tp…`` ja ``gv…`` avaavat sen omalle "
 "välilehdelleen."
 
-#: ../../source/historique.rst:379
+#: ../../source/historique.rst:399
 msgid ""
 "**Exporter une leçon en page HTML autonome** : titre, description, chaque"
 " étape avec son texte et son plateau, l'analyse de chaque position "
@@ -3112,7 +3314,7 @@ msgstr ""
 "taitettuna kuin tietovisan vastaus. ``blunderdb lesson export --html`` ja"
 " palvelimen reitti ``lessons.html`` tuottavat saman sivun."
 
-#: ../../source/historique.rst:380
+#: ../../source/historique.rst:400
 msgid ""
 "**Afficher un tournoi sur le réseau du club** : la Direction lance un "
 "petit serveur web et montre le QR code de son adresse ; un téléphone du "
@@ -3124,7 +3326,7 @@ msgstr ""
 "oleva puhelin seuraa siellä kaaviota, parituksia, tuloksia ja "
 "sarjataulukkoa kymmenen sekunnin välein päivittyvinä."
 
-#: ../../source/historique.rst:381
+#: ../../source/historique.rst:401
 msgid ""
 "**Plus rapide** : l'application démarre plus vite et pèse 3 Mo de moins ;"
 " le filtre E (``E>n``) ne compare plus les coups de chaque position, les "
@@ -3145,7 +3347,7 @@ msgstr ""
 "heti avattaessa sen sijaan, että ne pidättäisivät Turnaukset- ja "
 "Pelaajat-paneeleja."
 
-#: ../../source/historique.rst:382
+#: ../../source/historique.rst:402
 msgid ""
 "**Côté serveur** : ``blunderdb call --backend remote --dsn <URL>`` fait "
 "passer ses appels par un démon ``serve`` ; le démon SQLite chargé répond "
@@ -3163,7 +3365,7 @@ msgstr ""
 " minuuttia yli kahden tunnin sijaan 300 000 aseman tietokannassa) ja "
 "siirtää myös oppitunnit."
 
-#: ../../source/historique.rst:383
+#: ../../source/historique.rst:403
 msgid ""
 "Corrections notables : rouvrir l'aide intégrée ne la fige plus ; "
 "modifier, supprimer ou figer une collection inexistante est refusé comme "
@@ -3174,7 +3376,7 @@ msgstr ""
 "jäädyttämisen palvelin hylkää sellaisenaan, ei enää sisäisellä virheellä "
 "tai näennäisellä onnistumisella."
 
-#: ../../source/historique.rst:384
+#: ../../source/historique.rst:404
 msgid ""
 "Voir :ref:`groupes_bibliotheques`, :ref:`vue_ailleurs`, "
 ":ref:`synchroniser_deux_machines`, :ref:`panneau_reference`, "
@@ -3186,11 +3388,11 @@ msgstr ""
 ":ref:`lecons`, :ref:`diriger_un_tournoi`, :ref:`cli_transfer` ja "
 ":ref:`headless`."
 
-#: ../../source/historique.rst:387
+#: ../../source/historique.rst:407
 msgid "0.44.0 (2026-10-19)"
 msgstr "0.44.0 (2026-10-19)"
 
-#: ../../source/historique.rst:389
+#: ../../source/historique.rst:409
 msgid ""
 "**L'exercice Ouverture choisit entre deux modes** : *Catégories XG* "
 "(*Money*, *DMP*, *Gammon save* et *Gammon go*, combinables) ou *Match en "
@@ -3205,7 +3407,7 @@ msgstr ""
 " lukien, ilman valittavaa pistetilannetta. 7 pisteen ottelun "
 "pistetilanteiden ruudukko poistuu."
 
-#: ../../source/historique.rst:390
+#: ../../source/historique.rst:410
 msgid ""
 "**Le livre d'ouverture embarqué tient les vingt-cinq scores d'un match en"
 " 5** : 2-4, 4-2, 2-5, 5-2, 3-5, 5-3 et les parties Crawford 1-3, 3-1, 1-5"
@@ -3218,7 +3420,7 @@ msgstr ""
 "palvelimen ``openingbook.*``-reitit tarjoavat ne kuten muutkin "
 "pistetilanteet."
 
-#: ../../source/historique.rst:391
+#: ../../source/historique.rst:411
 msgid ""
 "**Côté serveur** : ``search.find`` trie par compte de pips et par date, "
 "``analyses.queueStatus`` décrit la file d'analyse, les statistiques se "
@@ -3234,7 +3436,7 @@ msgstr ""
 "viimeksi avatun ottelun eikä enää viimeksi tuotua; ``blunderdb stats`` "
 "hyväksyy valitsimen ``--opponent``."
 
-#: ../../source/historique.rst:392
+#: ../../source/historique.rst:412
 msgid ""
 "Voir :ref:`panneau_entrainement`, :ref:`cli_openingbook` et "
 ":ref:`api_reference`."
@@ -3242,11 +3444,11 @@ msgstr ""
 "Katso :ref:`panneau_entrainement`, :ref:`cli_openingbook` ja "
 ":ref:`api_reference`."
 
-#: ../../source/historique.rst:395
+#: ../../source/historique.rst:415
 msgid "0.43.0 (2026-10-18)"
 msgstr "0.43.0 (2026-10-18)"
 
-#: ../../source/historique.rst:397
+#: ../../source/historique.rst:417
 msgid ""
 "**L'exercice Ouverture tire par catégories** : *Money*, *DMP*, *Gammon "
 "save* (l'ouvreur à 1 away Crawford, le répondeur à 2 away) et *Gammon go*"
@@ -3263,7 +3465,7 @@ msgstr ""
 "edelleen valinta, joka on aluksi pois päältä, koska 4:stä 7:ään away "
 "parhaat siirrot muuttuvat tuskin lainkaan pistetilanteesta toiseen."
 
-#: ../../source/historique.rst:398
+#: ../../source/historique.rst:418
 msgid ""
 "**Le livre d'ouverture embarqué tient la partie d'argent et le DMP** : "
 "``blunderdb openingbook`` et les routes ``openingbook.*`` du serveur les "
@@ -3273,7 +3475,7 @@ msgstr ""
 "openingbook`` ja palvelimen ``openingbook.*``-reitit tarjoavat ne kuten "
 "muutkin pistetilanteet."
 
-#: ../../source/historique.rst:399
+#: ../../source/historique.rst:419
 msgid ""
 "Voir :ref:`panneau_entrainement`, :ref:`cli_openingbook` et "
 ":ref:`metrique_livre_ouverture`."
@@ -3281,11 +3483,11 @@ msgstr ""
 "Katso :ref:`panneau_entrainement`, :ref:`cli_openingbook` ja "
 ":ref:`metrique_livre_ouverture`."
 
-#: ../../source/historique.rst:402
+#: ../../source/historique.rst:422
 msgid "0.42.0 (2026-10-17)"
 msgstr "0.42.0 (2026-10-17)"
 
-#: ../../source/historique.rst:404
+#: ../../source/historique.rst:424
 msgid ""
 "**Quel coup à ce score ? L'exercice Ouverture** : l'onglet Entraînement "
 "pose le coup d'ouverture (*1st roll*) ou la réponse (*2nd roll*) d'une "
@@ -3308,7 +3510,7 @@ msgstr ""
 "openingbook`` ja palvelimen ``openingbook.*``-reitit ovat sen muut "
 "muodot."
 
-#: ../../source/historique.rst:405
+#: ../../source/historique.rst:425
 msgid ""
 "**ENTRÉE enchaîne les questions d'entraînement** : pendant une *Décision*"
 " ou une *Ouverture*, ENTRÉE valide le coup joué au plateau, où que soit "
@@ -3323,7 +3525,7 @@ msgstr ""
 "istunnon, kun tuomio on näytetty; kaksi nopeaa peräkkäistä painallusta ei"
 " arvioi vastausta kahdesti."
 
-#: ../../source/historique.rst:406
+#: ../../source/historique.rst:426
 msgid ""
 "**Côté serveur** : la route ``matches.byPosition`` liste les matchs où un"
 " coup a été joué sur une position, et l'import d'un fichier XG dans une "
@@ -3335,7 +3537,7 @@ msgstr ""
 "tietokantaan tekee puolet vähemmän kyselyjä asemaa kohden ja on kaksi "
 "kertaa nopeampi."
 
-#: ../../source/historique.rst:407
+#: ../../source/historique.rst:427
 msgid ""
 "Corrections notables : un fichier de match dont une position porte seize "
 "pions d'un camp est refusé par le serveur comme invalide, et non plus par"
@@ -3345,7 +3547,7 @@ msgstr ""
 "puolella on kuusitoista nappulaa, hylätään palvelimella virheellisenä "
 "eikä enää sisäisellä virheellä."
 
-#: ../../source/historique.rst:408
+#: ../../source/historique.rst:428
 msgid ""
 "Voir :ref:`panneau_entrainement`, :ref:`raccourcis`, "
 ":ref:`cli_openingbook`, :ref:`metrique_livre_ouverture` et "
@@ -3355,11 +3557,11 @@ msgstr ""
 ":ref:`cli_openingbook`, :ref:`metrique_livre_ouverture` ja "
 ":ref:`api_reference`."
 
-#: ../../source/historique.rst:411
+#: ../../source/historique.rst:431
 msgid "0.41.0 (2026-10-16)"
 msgstr "0.41.0 (2026-10-16)"
 
-#: ../../source/historique.rst:413
+#: ../../source/historique.rst:433
 msgid ""
 "**Lire une position depuis une capture d'écran** : coller, glisser ou "
 "ouvrir une capture du plateau d'eXtreme Gammon sur le plateau d'édition "
@@ -3375,7 +3577,7 @@ msgstr ""
 "tavallista elettä. ``blunderdb capture`` ja palvelimen reitti "
 "``positions.fromImage`` ovat muut muodot."
 
-#: ../../source/historique.rst:414
+#: ../../source/historique.rst:434
 msgid ""
 "**Le joueur principal et la fenêtre Gérer les joueurs** : l'étoile d'un "
 "joueur le désigne comme joueur principal, placé au siège 1 à l'import, et"
@@ -3395,7 +3597,7 @@ msgstr ""
 "muodot. Turnaukset-paneelissa rivin PR ja MWC ovat pääpelaajan, heti kun "
 "hän on siinä pelannut."
 
-#: ../../source/historique.rst:415
+#: ../../source/historique.rst:435
 msgid ""
 "**Importer une base reprend aussi les matchs** : avec leurs parties, "
 "coups, analyses et origine, les tournois (avec leur Direction et leur "
@@ -3413,7 +3615,7 @@ msgstr ""
 "uudelleen vastaanottavaa tietokantaa varten. ``blunderdb import --type "
 "database`` ja palvelin tekevät samoin."
 
-#: ../../source/historique.rst:416
+#: ../../source/historique.rst:436
 msgid ""
 "**Un aperçu avant d'exporter** : la fenêtre d'export compte, famille par "
 "famille, ce que le fichier contiendra, avant de l'écrire ; ``blunderdb "
@@ -3427,7 +3629,7 @@ msgstr ""
 "aina mukanaan ottelunsa, ja turnauksen Johto ja Kohtaaminen lähtevät sen "
 "mukana."
 
-#: ../../source/historique.rst:417
+#: ../../source/historique.rst:437
 msgid ""
 "**Annuler la dernière révision Anki** : le bouton **Annuler** de la "
 "révision, ou la touche *u*, reprend la dernière note de la séance et "
@@ -3439,7 +3641,7 @@ msgstr ""
 "uudelleen; ``blunderdb anki card --action undo`` ja palvelimen reitti "
 "``anki.undoReview`` tekevät saman eleen."
 
-#: ../../source/historique.rst:418
+#: ../../source/historique.rst:438
 msgid ""
 "**La recherche gammonNet s'étale sur les cœurs libres** : gammonNet "
 "v1.8.0 découpe une recherche à 2 plis et plus sur plusieurs cœurs, avec "
@@ -3455,7 +3657,7 @@ msgstr ""
 "varaamansa ytimen ajan. *(Korvattu versiossa 0.69.0: Grebe on ainoa "
 "analyysimoottori.)*"
 
-#: ../../source/historique.rst:419
+#: ../../source/historique.rst:439
 msgid ""
 "**Cocher les joueurs dans la légende des graphes d'un match** : décocher "
 "un joueur masque ses marques dans les trois graphes, et le survol, le "
@@ -3467,7 +3669,7 @@ msgstr ""
 "napsautus ja nuolet kohdistuvat vain toiseen; asetus muistetaan "
 "otteluittain."
 
-#: ../../source/historique.rst:420
+#: ../../source/historique.rst:440
 msgid ""
 "**Les comptes des statistiques ouvrent leurs positions** : les panneaux "
 "Biais, Avant/après et Temps ajoutent à chaque compte de décisions une "
@@ -3477,7 +3679,7 @@ msgstr ""
 "paneelit lisäävät jokaiseen päätösten lukuun *Asemat*-sarakkeen, joka "
 "avaa kyseiset erilliset asemat."
 
-#: ../../source/historique.rst:421
+#: ../../source/historique.rst:441
 msgid ""
 "**Une transcription plus lisible** : la touche chiffrée dit son effet par"
 " un indicateur de mode (Saisie ou Édition) et l'effet d'*Entrée* ; les "
@@ -3491,7 +3693,7 @@ msgstr ""
 "siirtoa harmaina, ja laiton askel piirretään punaisella katkoviivalla; "
 "analyysin ensimmäisen rivin valinta korvaa päätöksen."
 
-#: ../../source/historique.rst:422
+#: ../../source/historique.rst:442
 msgid ""
 "**La vidéo ne fige plus l'application** : le volet vidéo reprend sa "
 "lecture après un saut qui n'aboutit pas, ne recharge jamais une vidéo en "
@@ -3505,7 +3707,7 @@ msgstr ""
 "multipleksattu ``.webm``- tai ``.mkv``-tiedosto ilmoitetaan avattaessa "
 "sen ilman uudelleenkoodausta korjaavan ``ffmpeg``-komennon kanssa."
 
-#: ../../source/historique.rst:423
+#: ../../source/historique.rst:443
 msgid ""
 "Corrections notables : un coup joué est apparié à ses candidats par le "
 "plateau où il arrive et non par sa notation, de sorte que deux coups de "
@@ -3519,7 +3721,7 @@ msgstr ""
 "murtoluvun mittakaavassa otettu kuvakaappaus luetaan oikein; taukotilassa"
 " olevaa videota ei enää ladata uudelleen."
 
-#: ../../source/historique.rst:424
+#: ../../source/historique.rst:444
 msgid ""
 "Voir :ref:`manuel`, :ref:`raccourcis`, :ref:`cli`, :ref:`headless` et "
 ":ref:`api_reference`."
@@ -3527,11 +3729,11 @@ msgstr ""
 "Katso :ref:`manuel`, :ref:`raccourcis`, :ref:`cli`, :ref:`headless` ja "
 ":ref:`api_reference`."
 
-#: ../../source/historique.rst:427
+#: ../../source/historique.rst:447
 msgid "0.40.0 (2026-10-12)"
 msgstr "0.40.0 (2026-10-12)"
 
-#: ../../source/historique.rst:429
+#: ../../source/historique.rst:449
 msgid ""
 "**La recherche gammonNet à 3 et 4 plis va plusieurs fois plus vite** : "
 "une seule réplique par nœud intérieur, et une racine étagée qui ne pousse"
@@ -3551,7 +3753,7 @@ msgstr ""
 "pelaa 3-ply:llä, ei enää anna samoja lukuja. *(Korvattu versiossa 0.69.0:"
 " Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:430
+#: ../../source/historique.rst:450
 msgid ""
 "**Une analyse gammonNet s'annule en cours de recherche** : la barre "
 "d'état affiche sa profondeur et sa progression, et son bouton "
@@ -3562,7 +3764,7 @@ msgstr ""
 "syvyyden ja edistymisen, ja sen peruutuspainike keskeyttää myös jo "
 "alkaneen syvän haun, käyttöliittymässä, komentorivillä ja palvelimessa."
 
-#: ../../source/historique.rst:431
+#: ../../source/historique.rst:451
 msgid ""
 "**L'onglet Maintenance** de la configuration montre l'état de santé de la"
 " base, une ligne par opération (positions sans analyse, analyses "
@@ -3582,7 +3784,7 @@ msgstr ""
 "kirjoita sinne mitään: ottelun tilastot lasketaan ensimmäisellä "
 "lukukerralla tai tältä välilehdeltä."
 
-#: ../../source/historique.rst:432
+#: ../../source/historique.rst:452
 msgid ""
 "**Une seule opération longue écrit dans la base à la fois** : pendant une"
 " opération de maintenance, une analyse gammonNet ou un rollout, une autre"
@@ -3596,7 +3798,7 @@ msgstr ""
 "automaattinen analyysi (tuonnin, transkription tai Kaksintaistelun "
 "jälkeen) odottaa vuoroaan."
 
-#: ../../source/historique.rst:433
+#: ../../source/historique.rst:453
 msgid ""
 "**L'export Anki .apkg** : un paquet d'étude ou une collection s'écrit en "
 "paquet Anki ``.apkg``, que l'application Anki importe sur ordinateur ou "
@@ -3616,7 +3818,7 @@ msgstr ""
 "palvelimen reitti ``anki.exportApkg`` ovat sen kolme muotoa, ja "
 "uudelleenvienti päivittää kortit Ankissa kaksoiskappaleiden sijaan."
 
-#: ../../source/historique.rst:434
+#: ../../source/historique.rst:454
 msgid ""
 "**Le Duel part d'où l'on veut** : la bande d'en-tête du panneau Duel "
 "règle le Départ — la position initiale, ou le plateau édité comme dans le"
@@ -3636,7 +3838,7 @@ msgstr ""
 "``blunderdb duel create`` ottaa vastaan valinnat ``--away``, "
 "``--reroll``, ``--after-cube`` ja ``--single-game``."
 
-#: ../../source/historique.rst:435
+#: ../../source/historique.rst:455
 msgid ""
 "**Les cadences en minutes par point** : Standard (2 min par point + 12 "
 "s), Speed (0,4 min par point + 10 s) ou une cadence enregistrée sous un "
@@ -3648,7 +3850,7 @@ msgstr ""
 "peliaika; kunkin pelaajan varanto lasketaan ottelun pituudesta tai "
 "aloituspistetilanteesta pelattavana olevasta osasta."
 
-#: ../../source/historique.rst:436
+#: ../../source/historique.rst:456
 msgid ""
 "**Le pipcount masqué pendant un Duel** : décoché au lancement, il reste "
 "caché même par le bouton de la barre d'outils ou *P*, et revient à la "
@@ -3658,7 +3860,7 @@ msgstr ""
 "poistettuna se pysyy piilossa myös työkalupalkin painikkeella tai *P*:llä"
 " ja palaa Kaksintaistelusta poistuttaessa."
 
-#: ../../source/historique.rst:437
+#: ../../source/historique.rst:457
 msgid ""
 "**Faire pivoter la vidéo** : le bouton ⟳ de la barre vidéo, présent aussi"
 " dans la barre du mode théâtre, ou la touche *o* tourne la vidéo d'un "
@@ -3670,7 +3872,7 @@ msgstr ""
 "paikallista tiedostoa että YouTube-linkkiä; kulma muistetaan luonnokselle"
 " tällä tietokoneella."
 
-#: ../../source/historique.rst:438
+#: ../../source/historique.rst:458
 msgid ""
 "**La date d'un tournoi déduite de ses matchs** : un tournoi sans date "
 "prend celle de son plus ancien match, affichée en grisé et proposée par "
@@ -3684,7 +3886,7 @@ msgstr ""
 " Turnaukset-paneelin rivi alkaa merkeillä # ja Date kuten Ottelut-"
 "paneelissa, ja Progression järjestää turnaukset aikajärjestykseen."
 
-#: ../../source/historique.rst:439
+#: ../../source/historique.rst:459
 msgid ""
 "**La fiche du match dans le panneau Tournois** : un clic sur un match "
 "d'un tournoi affiche sous la table la fiche du panneau Matchs, avec ses "
@@ -3695,7 +3897,7 @@ msgstr ""
 "näyttää taulukon alla Ottelut-paneelin kortin välilehtineen, ja "
 "suodatinkenttä rajaa turnauslistan kirjoitettaessa."
 
-#: ../../source/historique.rst:440
+#: ../../source/historique.rst:460
 msgid ""
 "**Toute la bibliothèque s'exporte de la même façon partout** : la "
 "nouvelle fenêtre d'export — une ligne par famille avec son compte, le "
@@ -3728,7 +3930,7 @@ msgstr ""
 "URL ilman sen sisältämiä tunnistetietoja. Suodatettu lista vie vain "
 "ottelut, joissa sen asemat on pelattu, kunkin kaikkine asemineen."
 
-#: ../../source/historique.rst:441
+#: ../../source/historique.rst:461
 msgid ""
 "**Réparer un match depuis son fichier source** : le bouton ⟲ de la ligne "
 "*Fichier source* de la fiche, ou ``blunderdb match repair``, relit le "
@@ -3748,7 +3950,7 @@ msgstr ""
 "tiedostostaan, ja palvelimen reitti ``matches.repair`` tekee saman eleen "
 "palvelimella."
 
-#: ../../source/historique.rst:442
+#: ../../source/historique.rst:462
 msgid ""
 "**Le panneau Stats** : un seul filtre, partagé par tous les onglets, avec"
 " un champ joueur qui cherche à la frappe ; le filtre de dates compte son "
@@ -3778,7 +3980,7 @@ msgstr ""
 "välilehdelle PR:n mukaan lajiteltuna (``stats ranking`` antaa sen yhä "
 "komentorivillä); taulukon osoitettu rivi sävytetään."
 
-#: ../../source/historique.rst:443
+#: ../../source/historique.rst:463
 msgid ""
 "**La fenêtre Fusion de joueurs reste ouverte** entre deux fusions ; "
 "*Fermer* ou *ÉCHAP* la referme."
@@ -3786,7 +3988,7 @@ msgstr ""
 "**Pelaajien yhdistämisikkuna pysyy auki** kahden yhdistämisen välillä; "
 "*Sulje* tai *ESC* sulkee sen."
 
-#: ../../source/historique.rst:444
+#: ../../source/historique.rst:464
 msgid ""
 "**La danse se saisit d'une touche dans la Transcription** : quand le "
 "joueur au trait est sur la barre, *f* saisit un jet qui ne le fait pas "
@@ -3800,7 +4002,7 @@ msgstr ""
 "kirjoitettavaa siirtoa; palkin ulkopuolella, tai jos jokainen heitto "
 "pääsee sisään, mitään ei syötetä ja tilarivi kertoo sen."
 
-#: ../../source/historique.rst:445
+#: ../../source/historique.rst:465
 msgid ""
 "**L'abandon se saisit d'une touche dans la Transcription** : *r* ouvre le"
 " choix du niveau (simple, gammon, backgammon) ; dans le mode théâtre, une"
@@ -3810,7 +4012,7 @@ msgstr ""
 "valinnan (yksinkertainen, gammon, backgammon); teatteritilassa pieni "
 "ikkuna tarjoaa sen, ja näppäimet *1*, *2* ja *3* vahvistavat sen."
 
-#: ../../source/historique.rst:446
+#: ../../source/historique.rst:466
 msgid ""
 "**Le coup se joue sur le mini-plateau du mode théâtre** : mêmes gestes "
 "que sur le plateau, clic droit pour reprendre le coup ; les flèches du "
@@ -3820,7 +4022,7 @@ msgstr ""
 "laudalla, hiiren oikea painike peruu siirron; edellisen siirron nuolet "
 "häviävät ensimmäisestä askeleesta alkaen."
 
-#: ../../source/historique.rst:447
+#: ../../source/historique.rst:467
 msgid ""
 "**La case Post-Crawford de la Transcription** apparaît au score de départ"
 " quand un joueur est à L-1 ; chaque marque d'incohérence de la "
@@ -3830,7 +4032,7 @@ msgstr ""
 "on L-1-tilassa; jokainen transkription epäjohdonmukaisuusmerkintä näyttää"
 " syynsä."
 
-#: ../../source/historique.rst:448
+#: ../../source/historique.rst:468
 msgid ""
 "**L'échelle de l'interface se règle au clavier** : *Ctrl++*, *Ctrl+-* et "
 "*Ctrl+0* l'agrandissent, la réduisent et la rétablissent, comme dans un "
@@ -3840,11 +4042,11 @@ msgstr ""
 "*Ctrl+-* ja *Ctrl+0* suurentavat, pienentävät ja palauttavat sen, kuten "
 "selaimessa; zoomattu käyttöliittymä täyttää koko ikkunan."
 
-#: ../../source/historique.rst:449
+#: ../../source/historique.rst:469
 msgid "**Le rollout passe sur MAJ-R** ; *r* reste la position aléatoire."
 msgstr "**Rollout siirtyy näppäimelle VAIHTO-R**; *r* pysyy satunnaisena asemana."
 
-#: ../../source/historique.rst:450
+#: ../../source/historique.rst:470
 msgid ""
 "Corrections notables : inverser les joueurs d'un match, en 0.39.0 et "
 "avant, remplaçait ses positions par d'autres, sans analyse, et retirait "
@@ -3879,16 +4081,16 @@ msgstr ""
 "sarjallistettu; korjaus ei enää jätä ylimääräisiä nappuloita, ja "
 "seuraavien asemien ketju lasketaan uudelleen muutoksen jälkeen."
 
-#: ../../source/historique.rst:451 ../../source/historique.rst:509
-#: ../../source/historique.rst:527
+#: ../../source/historique.rst:471 ../../source/historique.rst:529
+#: ../../source/historique.rst:547
 msgid "Voir :ref:`manuel`, :ref:`cli` et :ref:`headless`."
 msgstr "Katso :ref:`manuel`, :ref:`cli` ja :ref:`headless`."
 
-#: ../../source/historique.rst:454
+#: ../../source/historique.rst:474
 msgid "0.39.0 (2026-10-10)"
 msgstr "0.39.0 (2026-10-10)"
 
-#: ../../source/historique.rst:456
+#: ../../source/historique.rst:476
 msgid ""
 "**La vidéo d'un match** : un fichier local ou un lien YouTube s'attache à"
 " un match, et le panneau Matchs ouvre la vidéo une seconde avant le jet "
@@ -3898,7 +4100,7 @@ msgstr ""
 "otteluun, ja Ottelut-paneeli avaa videon sekunnin ennen tutkittavan "
 "päätöksen heittoa (rivin kuvake tai *v*-näppäin)."
 
-#: ../../source/historique.rst:457
+#: ../../source/historique.rst:477
 msgid ""
 "**La vidéo à côté du plateau** : la zone du plateau se partage entre la "
 "vidéo et le plateau, de part et d'autre d'une poignée dont la place est "
@@ -3910,7 +4112,7 @@ msgstr ""
 "valitsee videon puolen, *[* ja *]* säätävät sen nopeutta, jonka suuri "
 "ilmaisin näyttää videon keskellä."
 
-#: ../../source/historique.rst:458
+#: ../../source/historique.rst:478
 msgid ""
 "**La Transcription suit une vidéo** : le volet vidéo pose les repères de "
 "chaque action (instant du jet, instant de l'action), *ESPACE*, *MAJ* avec"
@@ -3923,7 +4125,7 @@ msgstr ""
 "kanssa, *v* ja *VAIHTO-V* ohjaavat toistoa ja merkkejä, solun napsautus "
 "vie videon sen merkkiin, ja Kohdistin seuraa videota toiston aikana."
 
-#: ../../source/historique.rst:459
+#: ../../source/historique.rst:479
 msgid ""
 "**La durée de chaque coup** se lit dans une colonne de la transcription, "
 "déduite des repères ; un coup sans instant d'action a une durée estimée, "
@@ -3933,7 +4135,7 @@ msgstr ""
 "päätellään merkeistä; siirrolla, jolla ei ole toiminta-ajankohtaa, on "
 "arvioitu kesto, joka näytetään kuten muut."
 
-#: ../../source/historique.rst:460
+#: ../../source/historique.rst:480
 msgid ""
 "**La barre de la Transcription** se lit en trois groupes : les "
 "brouillons, la saisie avec le menu *Vidéo* (fichier local, lien YouTube, "
@@ -3945,7 +4147,7 @@ msgstr ""
 "sitten *Valmis*, *Luovuta* ja ⋯-valikko, joka sisältää tekstin ja "
 "``.mat``-viennin."
 
-#: ../../source/historique.rst:461
+#: ../../source/historique.rst:481
 msgid ""
 "**Le mode théâtre** : *F11* passe la fenêtre en plein écran avec la "
 "vidéo, un mini-plateau flottant par-dessus, le clavier de saisie restant "
@@ -3955,7 +4157,7 @@ msgstr ""
 " pieni kelluva minilauta sen päällä, ja syöttönäppäimistö pysyy "
 "aktiivisena."
 
-#: ../../source/historique.rst:462
+#: ../../source/historique.rst:482
 msgid ""
 "**La fiche d'un match en onglets** : l'en-tête et la synthèse du bilan "
 "par joueur restent en haut, et dessous les onglets *Transcription*, "
@@ -3969,7 +4171,7 @@ msgstr ""
 "vierivät kukin erikseen; valittu välilehti muistetaan, ja kaaviot jakavat"
 " *Kaaviot*-välilehden korkeuden."
 
-#: ../../source/historique.rst:463
+#: ../../source/historique.rst:483
 msgid ""
 "**Le bilan du match** : les décisions à revoir, le résultat ajusté de la "
 "chance converti en MWC, le rythme des erreurs (précipitées ou réfléchies,"
@@ -3983,7 +4185,7 @@ msgstr ""
 "luottamusväleineen; ``blunderdb match --format summary`` ja reitti "
 "``stats.matchReview`` antavat sen myös."
 
-#: ../../source/historique.rst:464
+#: ../../source/historique.rst:484
 msgid ""
 "**La perte MWC rapportée à un match en 7 points** (L₇) se lit à côté du "
 "PR dans la liste des matchs, les statistiques du match, les tournois, le "
@@ -3995,7 +4197,7 @@ msgstr ""
 "edistymisessä sekä komennoissa ``blunderdb stats``, ``stats progression``"
 " ja ``match``."
 
-#: ../../source/historique.rst:465
+#: ../../source/historique.rst:485
 msgid ""
 "**La difficulté de chaque décision** et l'**erreur évitable** : la "
 "transcription et le graphique de perte les montrent, et l'en-tête du "
@@ -4007,7 +4209,7 @@ msgstr ""
 "pelaajakohtaisesti vaikeuden, ylityksen, suhteen ja vältettävissä olevien"
 " virheiden määrän."
 
-#: ../../source/historique.rst:466
+#: ../../source/historique.rst:486
 msgid ""
 "**Un intervalle à 95 %** accompagne le PR et chaque cellule des "
 "ventilations, rééchantillonné par matchs."
@@ -4015,7 +4217,7 @@ msgstr ""
 "**95 %:n luottamusväli** liittyy PR:ään ja jokaiseen erittelyn soluun, "
 "uudelleenotantana otteluittain."
 
-#: ../../source/historique.rst:467
+#: ../../source/historique.rst:487
 msgid ""
 "**Le bilan d'un tournoi** : le bouton *Bilan* du panneau Tournois compare"
 " le tournoi d'un joueur à son niveau habituel, ventilé par ronde, par "
@@ -4029,7 +4231,7 @@ msgstr ""
 "tahdin mukaan sekä sitten virheryhmittäin; ``blunderdb stats tournament``"
 " ja palvelin antavat sen myös."
 
-#: ../../source/historique.rst:468
+#: ../../source/historique.rst:488
 msgid ""
 "**La carte Plan d'étude** du tableau de bord classe les familles "
 "d'erreurs par MWC récupérable, et chacune alimente la file d'étude, un "
@@ -4040,7 +4242,7 @@ msgstr ""
 "saatavan MWC:n mukaan, ja jokainen syöttää opintojonoa, tietovisaa tai "
 "Anki-pakkaa; ``blunderdb stats plan`` on sen komentorivimuoto."
 
-#: ../../source/historique.rst:469
+#: ../../source/historique.rst:489
 msgid ""
 "**Avant/après l'étude et biais signés** : le tableau de bord mesure si ce"
 " qui a été étudié coûte moins en match, et dans quel sens le joueur se "
@@ -4051,7 +4253,7 @@ msgstr ""
 " maksaako opiskeltu ottelussa vähemmän, ja mihin suuntaan pelaaja "
 "erehtyy; ``blunderdb stats effect`` ja ``stats biases`` antavat ne myös."
 
-#: ../../source/historique.rst:470
+#: ../../source/historique.rst:490
 msgid ""
 "**Les positions de référence** : le bouton *Proposer…* du panneau "
 "Collections propose les positions à étudier sur une portée (base, match "
@@ -4065,7 +4267,7 @@ msgstr ""
 "pakka tai tietovisa; ``blunderdb collection suggest`` on sen toinen "
 "muoto."
 
-#: ../../source/historique.rst:471
+#: ../../source/historique.rst:491
 msgid ""
 "**Un match passe par la corbeille** : supprimé, il se restaure à "
 "l'identique, avec son numéro, sa date d'import, ses parties, ses analyses"
@@ -4076,7 +4278,7 @@ msgstr ""
 "sellaisenaan numeroineen, tuontipäivämäärineen, pelineen, analyyseineen "
 "ja asemineen; ``blunderdb trash delete --kind match`` tekee saman."
 
-#: ../../source/historique.rst:472
+#: ../../source/historique.rst:492
 msgid ""
 "**Une page Métriques** donne la définition, la formule et les limites de "
 "chaque mesure : erreur, PR, perte MWC, difficulté, intervalles, bilans, "
@@ -4086,7 +4288,7 @@ msgstr ""
 "virhe, PR, MWC-menetys, vaikeus, luottamusvälit, yhteenvedot, "
 "opintosuunnitelma, vertailuasemat, ennen/jälkeen ja vinoumat."
 
-#: ../../source/historique.rst:473
+#: ../../source/historique.rst:493
 msgid ""
 "**Un coup se saisit au plateau de la même façon partout** : dans le Duel,"
 " l'Entraînement, la réponse au damier d'Anki et la Transcription, un clic"
@@ -4102,7 +4304,7 @@ msgstr ""
 "vahvistaa sitten valmiin siirron, kuten *ENTER*, ja hiiren oikea painike "
 "peruu keskeneräisen siirron; lähteen ja sitten kohteen syöttö poistuu."
 
-#: ../../source/historique.rst:474
+#: ../../source/historique.rst:494
 msgid ""
 "**Anki et l'Entraînement valident au plateau** : *ENTRÉE* ou un clic sur "
 "les dés juge le coup joué, à la place du bouton *Valider*."
@@ -4110,7 +4312,7 @@ msgstr ""
 "**Anki ja Harjoittelu vahvistavat laudalla**: *ENTER* tai napsautus "
 "noppiin arvioi pelatun siirron *Tarkista*-painikkeen sijaan."
 
-#: ../../source/historique.rst:475
+#: ../../source/historique.rst:495
 msgid ""
 "**La Transcription demande les dés avant le coup** : sans dés saisis, le "
 "damier ne joue rien ; les deux dés saisis, le coup se joue au plateau "
@@ -4120,7 +4322,7 @@ msgstr ""
 "lauta ei pelaa mitään; kun molemmat nopat on syötetty, siirto pelataan "
 "laudalla kuten muissa tiloissa."
 
-#: ../../source/historique.rst:476
+#: ../../source/historique.rst:496
 msgid ""
 "**Évaluer dans un nouvel onglet** : le clic droit sur le plateau ouvre "
 "une vue *Variante de #n* dans le panneau Eval, sur la position affichée, "
@@ -4132,7 +4334,7 @@ msgstr ""
 "alkuperäinen näkymä säilyttää asemansa, listansa ja analyysinsa; jokainen"
 " näkymä löytää oman Eval-lautansa uudelleen."
 
-#: ../../source/historique.rst:477
+#: ../../source/historique.rst:497
 msgid ""
 "**Le défi** : le bouton *Défi* de la barre d'outils (touche *m*) recouvre"
 " l'analyse du panneau Analyse jusqu'à un clic, à chaque changement de "
@@ -4144,7 +4346,7 @@ msgstr ""
 "vaihdossa; ottelun läpikäynnissä se piilottaa myös siirtolistan "
 "merkinnät, menetykset ja vaikeuden."
 
-#: ../../source/historique.rst:478
+#: ../../source/historique.rst:498
 msgid ""
 "**Chaque compte de positions s'ouvre d'un clic** : les colonnes "
 "*Positions* et *Bourdes* des ventilations, les familles du plan d'étude "
@@ -4159,7 +4361,7 @@ msgstr ""
 "(erääntyneet, uudet, käynnissä, kertauksessa), turnauksen lukumäärä ja "
 "pelin merkinnät lataavat täsmälleen lasketut asemat."
 
-#: ../../source/historique.rst:479
+#: ../../source/historique.rst:499
 msgid ""
 "**Les panneaux partagent une même bande d'en-tête** : titre, compteur et "
 "filtres à gauche, action primaire au bout droit (*Rechercher*, "
@@ -4171,7 +4373,7 @@ msgstr ""
 "*Aloita*, *Pelaa*…); Haku sijoittaa *Ehdot*, *Historia* ja *Tallennetut* "
 "kaistalleen."
 
-#: ../../source/historique.rst:480
+#: ../../source/historique.rst:500
 msgid ""
 "**Une collection vivante se crée avec sa requête** : ``blunderdb "
 "collection create --query`` et la route ``collections.create`` ; "
@@ -4185,7 +4387,7 @@ msgstr ""
 "elävästä kokoelmasta poimittu Anki-pakka toistaa kyselynsä joka "
 "istunnolla."
 
-#: ../../source/historique.rst:481
+#: ../../source/historique.rst:501
 msgid ""
 "**Le formulaire Metadata de la Transcription** occupe le corps du "
 "brouillon, en deux colonnes quand la largeur le permet, la transcription "
@@ -4195,11 +4397,11 @@ msgstr ""
 "sarakkeena kun leveys sallii, ja transkriptio pysyy näkyvissä; sama "
 "painike tai *ESC* palauttaa syötön."
 
-#: ../../source/historique.rst:482
+#: ../../source/historique.rst:502
 msgid "**La recherche de l'aide** compte et surligne les occurrences à la frappe."
 msgstr "**Ohjeen haku** laskee ja korostaa esiintymät kirjoitettaessa."
 
-#: ../../source/historique.rst:483
+#: ../../source/historique.rst:503
 msgid ""
 "**Schéma 2.41.0** : la source vidéo du match et les repères de chaque "
 "coup ; chaque coup porte l'erreur de sa propre décision, et le PR des "
@@ -4213,7 +4415,7 @@ msgstr ""
 "Siirtymä versiosta 2.36.0 on automaattinen avattaessa eikä sitä voi "
 "peruuttaa (:ref:`annexe_db_migration`)."
 
-#: ../../source/historique.rst:484
+#: ../../source/historique.rst:504
 msgid ""
 "Corrections notables : gammonNet analyse une prise ou un refus comme la "
 "décision du doubleur avant le double, rollouts compris, et la migration "
@@ -4234,15 +4436,15 @@ msgstr ""
 "valintaikkunasta alkanut ja taustalla vapautettu veto ei enää sulje sitä;"
 " jokainen asetusten välilehti säilyttää vierityskohtansa."
 
-#: ../../source/historique.rst:485
+#: ../../source/historique.rst:505
 msgid "Voir :ref:`manuel`, :ref:`metriques`, :ref:`cli` et :ref:`headless`."
 msgstr "Katso :ref:`manuel`, :ref:`metriques`, :ref:`cli` ja :ref:`headless`."
 
-#: ../../source/historique.rst:488
+#: ../../source/historique.rst:508
 msgid "0.38.0 (2026-10-06)"
 msgstr "0.38.0 (2026-10-06)"
 
-#: ../../source/historique.rst:490
+#: ../../source/historique.rst:510
 msgid ""
 "**Le Duel** : un match entier se joue contre le Bot, qui joue la "
 "politique de gammonNet, sous l'arbitrage de blunderDB — dés tirés d'un "
@@ -4265,7 +4467,7 @@ msgstr ""
 "``duels.*``-reitit ovat sen kaksi muuta muotoa. *(Korvattu versiossa "
 "0.69.0: Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:491
+#: ../../source/historique.rst:511
 msgid ""
 "**Le Duel se joue au plateau** : avant le lancer, un clic sur le plateau "
 "ou sur les dés les lance et un clic sur le videau propose de doubler ; un"
@@ -4281,7 +4483,7 @@ msgstr ""
 "painike peruu keskeneräisen siirron tai avaa kaksintaistelun valikon "
 "(Pino, luovutus, keskeytys, lopetus)."
 
-#: ../../source/historique.rst:492
+#: ../../source/historique.rst:512
 msgid ""
 "**La Cadence et la durée de décision** : une réserve par joueur et un "
 "délai gratuit à chaque tour, le temps écoulé étant noté ou faisant perdre"
@@ -4297,7 +4499,7 @@ msgstr ""
 "kaavio), jonka haku suodattaa ehdolla ``tm>x``, yhdistettävissä ehtoon "
 "``E>x``, ja jonka Tilastot-välilehti ristiintaulukoi virheen kanssa."
 
-#: ../../source/historique.rst:493
+#: ../../source/historique.rst:513
 msgid ""
 "**L'origine d'un Match joué ici** se relit en tête de sa transcription : "
 "départ, cadence, perte au temps ou arrêt, niveau du Bot et version de "
@@ -4310,7 +4512,7 @@ msgstr ""
 "riittävästi jokaisen heiton uudelleenlaskemiseen ilman että blunderDB:hen"
 " tarvitsee luottaa."
 
-#: ../../source/historique.rst:494
+#: ../../source/historique.rst:514
 msgid ""
 "**La Pile** : la touche *b*, le marque-page de la barre d'outils ou un "
 "double-clic hors du plateau met la position affichée de côté, dans tous "
@@ -4322,7 +4524,7 @@ msgstr ""
 "sama ele poistaa sen; kirjanmerkki laudan kulmassa näyttää sen. "
 "``blunderdb collection pile`` tekee saman eleen."
 
-#: ../../source/historique.rst:495
+#: ../../source/historique.rst:515
 msgid ""
 "**Les rollouts se lancent d'un clic droit**, depuis la table des coups du"
 " panneau Analyse comme depuis le panneau Eval, sur une sélection de coups"
@@ -4336,7 +4538,7 @@ msgstr ""
 " — Nopea, Vakio tai Vapaa — joka säilyy istunnosta toiseen. Sama valikko "
 "kopioi aseman analyyseineen tai valittujen siirtojen kanssa."
 
-#: ../../source/historique.rst:496
+#: ../../source/historique.rst:516
 msgid ""
 "**Sans base ouverte**, le panneau Eval pose, colle, évalue, roule et "
 "copie une position, l'onglet Entraînement offre *Scores*, *Pions*, "
@@ -4348,7 +4550,7 @@ msgstr ""
 "*Nappulat*, *Bearoff* ja *Arviointi*, ja ``import XGID=…`` asettaa aseman"
 " luonnoslaudalle."
 
-#: ../../source/historique.rst:497
+#: ../../source/historique.rst:517
 msgid ""
 "**Le clic droit hors du plateau** propose *Effacer la position* et "
 "*Position de départ* en édition et en Eval ; sur un coup joué au plateau "
@@ -4359,7 +4561,7 @@ msgstr ""
 "pelatussa siirrossa (tietovisa, Litterointi) sen valikko alkaa kohdalla "
 "*Recommencer*."
 
-#: ../../source/historique.rst:498
+#: ../../source/historique.rst:518
 msgid ""
 "**Les invites du Duel** se posent au milieu de la moitié droite du "
 "plateau, à l'échelle typographique de l'application ; le joueur 1 reste "
@@ -4371,7 +4573,7 @@ msgstr ""
 "olevasta riippumatta, ja siemenen sormenjälki näkyy kehoterivin "
 "työkaluvihjeessä."
 
-#: ../../source/historique.rst:499
+#: ../../source/historique.rst:519
 msgid ""
 "**Abandonner, suspendre, annuler** : le menu du Duel abandonne le match, "
 "le met en pause ou l'annule ; en argent, l'abandon perd la partie en "
@@ -4383,7 +4585,7 @@ msgstr ""
 "kuution arvolla. Pisteottelu tallentuu vain kokonaisena, eikä kesken "
 "olevan Duelin siemen poistu mistään viennistä."
 
-#: ../../source/historique.rst:500
+#: ../../source/historique.rst:520
 msgid ""
 "**Le sélecteur de niveau du Bot dit la profondeur** de chaque niveau, lue"
 " dans la table de gammonNet. *(Remplacé en 0.69.0 : Grebe est le seul "
@@ -4393,7 +4595,7 @@ msgstr ""
 "gammonNetin taulukosta. *(Korvattu versiossa 0.69.0: Grebe on ainoa "
 "analyysimoottori.)*"
 
-#: ../../source/historique.rst:501
+#: ../../source/historique.rst:521
 msgid ""
 "**Le Duel se joue contre un Côté externe** : un Côté externe déclare le "
 "Bot qui joue derrière lui (``--side external:<configuration>@<engine>``, "
@@ -4411,7 +4613,7 @@ msgstr ""
 "``duels.contribute``) kunkin ulkoisen Puolen panos lisätään sinetöityyn "
 "siemeneen ja heitot tulevat siitä, kaava on julkaistu."
 
-#: ../../source/historique.rst:502
+#: ../../source/historique.rst:522
 msgid ""
 "**Plusieurs Duels ouverts à la fois** : ouvrir un Duel n'en suspend aucun"
 " autre, et un Duel ouvert fait courir ses horloges jusqu'à ce qu'on le "
@@ -4425,7 +4627,7 @@ msgstr ""
 "yhden Duelin ja keskeyttää sen, josta se siirtyy pois, koskematta niihin,"
 " joita palvelin tai komentorivi pitää auki samassa tietokannassa."
 
-#: ../../source/historique.rst:503
+#: ../../source/historique.rst:523
 msgid ""
 "**La transcription d'un match** gagne les colonnes *Videau*, *Jeu* et "
 "*Horloge* ; la cadence et la banque de temps figurent dans les "
@@ -4435,7 +4637,7 @@ msgstr ""
 "kadenssi ja aikapankki näkyvät ottelun tiedoissa, ja aikasolussa, jolla "
 "ei ole kestoa, on viiva."
 
-#: ../../source/historique.rst:504
+#: ../../source/historique.rst:524
 msgid ""
 "**La barre d'état** : le lien des blunders lance la recherche, et ses "
 "deux chiffres sont des liens distincts, les blunders de la liste à "
@@ -4445,7 +4647,7 @@ msgstr ""
 "erilliset linkit, näytöllä olevan luettelon blunderit ja koko kirjaston "
 "blunderit."
 
-#: ../../source/historique.rst:505
+#: ../../source/historique.rst:525
 msgid ""
 "**Le moteur passe à gammonNet v1.6.0** (réseau strehl-"
 "prob5-512-512-256-256) ; les coups légaux sortent dans l'ordre de "
@@ -4457,7 +4659,7 @@ msgstr ""
 "järjestyksessä, pienempi noppa ensin. *(Korvattu versiossa 0.69.0: Grebe "
 "on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:506
+#: ../../source/historique.rst:526
 msgid ""
 "**Matérialiser une transcription** d'un seul appel, en mode strict : "
 "``blunderdb transcribe --materialize`` et la route "
@@ -4470,7 +4672,7 @@ msgstr ""
 "ensimmäisen virheellisen Toiminnon kertoen sen järjestysluvun ja syyn, "
 "kirjoittamatta mitään."
 
-#: ../../source/historique.rst:507
+#: ../../source/historique.rst:527
 msgid ""
 "**Schéma 2.36.0** : les tables du Duel, la durée de chaque décision, le "
 "Bot déclaré, les apports des Côtés externes et l'état ouvert de chaque "
@@ -4482,7 +4684,7 @@ msgstr ""
 " versiosta 2.31.0 on automaattinen avattaessa eikä sitä voi peruuttaa "
 "(:ref:`annexe_db_migration`)."
 
-#: ../../source/historique.rst:508
+#: ../../source/historique.rst:528
 msgid ""
 "Corrections notables : un fichier d'import illisible est refusé avec le "
 "code ``invalid``, ``internal`` restant réservé aux pannes ; sous Windows,"
@@ -4496,11 +4698,11 @@ msgstr ""
 "selaimen kopiointi ei enää kilpaile *CTRL-C*:stä, ja *CTRL-X CTRL-X* "
 "kopioi gammonNetin arvion EVAL-tilassa."
 
-#: ../../source/historique.rst:512
+#: ../../source/historique.rst:532
 msgid "0.37.0 (2026-10-05)"
 msgstr "0.37.0 (5.10.2026)"
 
-#: ../../source/historique.rst:514
+#: ../../source/historique.rst:534
 msgid ""
 "**La transcription** d'un match papier : un onglet et un mode TRANSCRIBE "
 "où le match se saisit coup par coup — dés, triangle des 21 jets, coup "
@@ -4516,7 +4718,7 @@ msgstr ""
 "pysyvä luonnos. ``blunderdb transcribe`` ja palvelimen "
 "``transcriptions.*``-reitit ovat sen kaksi muuta muotoa."
 
-#: ../../source/historique.rst:515
+#: ../../source/historique.rst:535
 msgid ""
 "**La Direction de tournoi** : un tournoi de club se mène depuis le "
 "panneau Tournoi — annuaire des joueurs, propositions d'appariements "
@@ -4533,7 +4735,7 @@ msgstr ""
 "usean lajin Kohtaamiset yhteisessä salissa. ``blunderdb tournament`` ja "
 "``serve --direction`` ovat sen kaksi muuta muotoa."
 
-#: ../../source/historique.rst:516
+#: ../../source/historique.rst:536
 msgid ""
 "**L'entraînement** : un onglet Entraînement (Scores, Pions, Bearoff, "
 "Évaluation, Décision) et son journal, un mode quiz dont le PR est sur "
@@ -4549,7 +4751,7 @@ msgstr ""
 "selitys Anki-kortin kääntöpuolella, pistekortit ja tuplauspäätökset "
 "kahtena korttina."
 
-#: ../../source/historique.rst:517
+#: ../../source/historique.rst:537
 msgid ""
 "**Les Leçons** : un parcours rédigé au bureau, lu depuis l'application, "
 "la ligne de commande (``blunderdb lesson``) ou le serveur, exporté avec "
@@ -4561,7 +4763,7 @@ msgstr ""
 "tietokannan mukana; eteneminen tallentuu vain oppilaan nimenomaisesta "
 "eleestä."
 
-#: ../../source/historique.rst:518
+#: ../../source/historique.rst:538
 msgid ""
 "**La recherche interroge un corpus** : jetons de joueur, d'adversaire, de"
 " tournoi, de ronde, de longueur, de date et de PR, ``like`` qui classe "
@@ -4577,7 +4779,7 @@ msgstr ""
 "sumea komentopaletti (CTRL-VAIHTO-P), pienoislaudoista koostuva "
 "kontaktilehti ja elävät kokoelmat."
 
-#: ../../source/historique.rst:519
+#: ../../source/historique.rst:539
 msgid ""
 "**Le panneau Stats** gagne l'onglet Corpus (face-à-face, PR par fenêtre, "
 "classement, alias de joueurs et d'événements, doublons probables), deux "
@@ -4593,7 +4795,7 @@ msgstr ""
 "edistymistavoitteen, itsenäisen HTML-raportin ja CSV-viennin; ilman "
 "analyysia tuotu ottelu saa PR:n."
 
-#: ../../source/historique.rst:520
+#: ../../source/historique.rst:540
 msgid ""
 "**L'évaluateur passe à gammonNet v1.4.0** — filtre de coups en triplet, "
 "*beaver* et *raccoon* en money game seulement — et gagne des **rollouts**"
@@ -4610,7 +4812,7 @@ msgstr ""
 "taulukon, joka on kunkin tietokannan oma. *(Korvattu versiossa 0.69.0: "
 "Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:521
+#: ../../source/historique.rst:541
 msgid ""
 "**L'import** devient parallèle, avec un mode masse pour les gros lots, un"
 " journal et la reprise d'un lot interrompu, un dossier surveillé, les "
@@ -4624,7 +4826,7 @@ msgstr ""
 "(Elo, litteroija, kommentit); täsmälleen sama kaksoiskappale tuo mukanaan"
 " syvemmät analyysinsa."
 
-#: ../../source/historique.rst:522
+#: ../../source/historique.rst:542
 msgid ""
 "**Les commentaires sont signés** : le réglage « Votre nom » (``--author``"
 " en ligne de commande) nomme leur auteur, qui voyage à l'export."
@@ -4632,7 +4834,7 @@ msgstr ""
 "**Kommentit allekirjoitetaan**: asetus « Votre nom » (``--author`` "
 "komentorivillä) nimeää niiden tekijän, joka kulkee mukana viennissä."
 
-#: ../../source/historique.rst:523
+#: ../../source/historique.rst:543
 msgid ""
 "Dans l'interface : un écran d'accueil, quatre thèmes nommés, l'image du "
 "plateau en SVG, une aide où l'on cherche, une suppression annulable, des "
@@ -4645,7 +4847,7 @@ msgstr ""
 "säädettävät virherajat sekä kirjasto, haku ja ottelulista, joita selataan"
 " ikkunoittain ilman kaiken lataamista."
 
-#: ../../source/historique.rst:524
+#: ../../source/historique.rst:544
 msgid ""
 "**Un assistant par MCP** : l'application et le serveur offrent leurs "
 "outils à un assistant (Model Context Protocol). Côté serveur : une file "
@@ -4661,7 +4863,7 @@ msgstr ""
 "Anki-pakkojen ja kokoelmien jakaminen tenanttien kesken sekä generoitu "
 "Python-asiakas."
 
-#: ../../source/historique.rst:525
+#: ../../source/historique.rst:545
 msgid ""
 "**Schéma 2.31.0** : dates en entiers, position et analyse en binaire, "
 "libellés d'action codés — une base plus légère. La migration depuis "
@@ -4673,7 +4875,7 @@ msgstr ""
 "Migraatio versiosta 2.18.0 tapahtuu automaattisesti avattaessa eikä sitä "
 "voi peruuttaa (:ref:`annexe_db_migration`)."
 
-#: ../../source/historique.rst:526
+#: ../../source/historique.rst:546
 msgid ""
 "Corrections notables : un ``.mat`` tronqué ou un ``.txt`` BGBlitz sans "
 "position est refusé au lieu d'entrer à moitié, les marques XG d'un "
@@ -4690,11 +4892,11 @@ msgstr ""
 "salinäyttöpainike avaa sivun järjestelmän selaimessa ja ilmoittaa "
 "epäonnistumisesta."
 
-#: ../../source/historique.rst:530
+#: ../../source/historique.rst:550
 msgid "0.36.0 (2026-09-05)"
 msgstr "0.36.0 (5.9.2026)"
 
-#: ../../source/historique.rst:532
+#: ../../source/historique.rst:552
 msgid ""
 "Le binaire **maigrit de 7,3 Mo** : les tables de sortie ne sont plus "
 "embarquées ni téléchargées, mais calculées à la première ouverture, en "
@@ -4708,7 +4910,7 @@ msgstr ""
 "tarkistettuna. Laajennettu TS-06-11-taulukko lasketaan "
 "*Bearoff*-välilehdellä 1,2 Gt:n latauksen sijaan."
 
-#: ../../source/historique.rst:533
+#: ../../source/historique.rst:553
 msgid ""
 "**Les tournois se remplissent à l'import** : un match entre dans le "
 "tournoi que son fichier nomme, créé au besoin ; un match déjà rangé n'est"
@@ -4718,7 +4920,7 @@ msgstr ""
 "turnaukseen, jonka sen tiedosto nimeää ja joka luodaan tarvittaessa; jo "
 "sijoitettua ottelua ei koskaan siirretä."
 
-#: ../../source/historique.rst:534
+#: ../../source/historique.rst:554
 msgid ""
 "**Une seule grammaire de recherche**, désormais lisible depuis la ligne "
 "de commande (``blunderdb search --query``) autant que depuis "
@@ -4727,7 +4929,7 @@ msgstr ""
 "**Yksi ainoa hakukielioppi**, nyt luettavissa komentoriviltä (``blunderdb"
 " search --query``) yhtä lailla kuin sovelluksesta."
 
-#: ../../source/historique.rst:535
+#: ../../source/historique.rst:555
 msgid ""
 "La ligne de commande gagne ``--format json`` sur neuf commandes, la "
 "**complétion pour bash, zsh et fish**, la commande ``repair`` et les "
@@ -4737,7 +4939,7 @@ msgstr ""
 "**täydennyksen bashille, zsh:lle ja fishille**, ``repair``-komennon sekä "
 "``anki card``- ja ``anki log``-alikomennot."
 
-#: ../../source/historique.rst:536
+#: ../../source/historique.rst:556
 msgid ""
 "Les onglets **Raccourcis** et **Commandes** de l'aide intégrée sont "
 "engendrés depuis les pages du manuel qui les décrivent : ils ne peuvent "
@@ -4753,7 +4955,7 @@ msgstr ""
 "täydellisestä käsikirjasta. Kolme opastettua kierrosta lisää (Eval, Anki,"
 " Stats). *(Opastetut kierrokset poistettu versiossa 0.47.0.)*"
 
-#: ../../source/historique.rst:537
+#: ../../source/historique.rst:557
 msgid ""
 "Un **binaire Linux arm64**, livré en archive, ``.deb``, ``.rpm`` et "
 "paquet AUR."
@@ -4761,7 +4963,7 @@ msgstr ""
 "**Linux arm64 -ohjelmatiedosto**, toimitettuna tar-pakettina sekä "
 "``.deb``-, ``.rpm``- ja AUR-pakettina."
 
-#: ../../source/historique.rst:538
+#: ../../source/historique.rst:558
 msgid ""
 "Le panneau **Eval** retrouve le plateau sur lequel on l'a quitté, "
 "distingue l'équité *money* de l'équité *match*, et se parcourt au "
@@ -4770,7 +4972,7 @@ msgstr ""
 "**Eval**-paneeli löytää taas laudan, johon se jätettiin, erottaa "
 "*money*-equityn *match*-equitystä ja on selattavissa näppäimistöltä."
 
-#: ../../source/historique.rst:539
+#: ../../source/historique.rst:559
 #, no-python-format
 msgid ""
 "Côté serveur : **contrat d'API engendré du code** (``openapi.yaml`` et "
@@ -4785,7 +4987,7 @@ msgstr ""
 "koosta), ja kaksi tenantin ylittävää kutsua — vacuum ja purge — siirtyvät"
 " ``/ops/``-etuliitteen alle."
 
-#: ../../source/historique.rst:540
+#: ../../source/historique.rst:560
 msgid ""
 "**Schéma 2.18.0** : Jacoby et beaver quittent l'identité de la position, "
 "si bien qu'une même position d'argent n'entre plus deux fois par des "
@@ -4797,7 +4999,7 @@ msgstr ""
 "Migraatio tapahtuu automaattisesti avattaessa eikä sitä voi peruuttaa "
 "(:ref:`annexe_db_migration`)."
 
-#: ../../source/historique.rst:541
+#: ../../source/historique.rst:561
 msgid ""
 "Corrections notables : le volet de détail du panneau Matchs n'occupe plus"
 " la moitié de l'écran quand rien n'est sélectionné, la première partie "
@@ -4811,15 +5013,15 @@ msgstr ""
 "tahansa paneelista, ja kahdeksan ”näytä/piilota”-pikanäppäintä vihdoin "
 "piilottaa."
 
-#: ../../source/historique.rst:542 ../../source/historique.rst:553
+#: ../../source/historique.rst:562 ../../source/historique.rst:573
 msgid "Voir :ref:`cli`, :ref:`headless` et :ref:`manuel`."
 msgstr "Katso :ref:`cli`, :ref:`headless` ja :ref:`manuel`."
 
-#: ../../source/historique.rst:545
+#: ../../source/historique.rst:565
 msgid "0.35.0 (2026-09-02)"
 msgstr "0.35.0 (2026-09-02)"
 
-#: ../../source/historique.rst:547
+#: ../../source/historique.rst:567
 msgid ""
 "La ligne de commande gagne deux familles : ``blunderdb collection`` "
 "(lister, afficher, créer, renommer, supprimer, exporter une collection) "
@@ -4831,7 +5033,7 @@ msgstr ""
 "``blunderdb anki`` (pakat, tilastot, kertausennuste, pakan "
 "uudelleensynkronointi)."
 
-#: ../../source/historique.rst:548
+#: ../../source/historique.rst:568
 msgid ""
 "Le mode serveur est publié en **image Docker** (``ghcr.io/kevung"
 "/blunderdb-serve``, amd64 et arm64), gagne la route "
@@ -4843,7 +5045,7 @@ msgstr ""
 "**vesileimaa vientinsä** palvelimen liikkeeseenlaskijan identiteetillä "
 "(``--identity-dir``)."
 
-#: ../../source/historique.rst:549
+#: ../../source/historique.rst:569
 msgid ""
 "L'évaluateur gammonNet **value ses feuilles avec le videau** : au score, "
 "les verdicts de la recherche se rapprochent de ceux d'eXtreme Gammon. "
@@ -4853,7 +5055,7 @@ msgstr ""
 "tuloksessa haun tuomiot lähestyvät eXtreme Gammonin antamia. *(Korvattu "
 "versiossa 0.69.0: Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:550
+#: ../../source/historique.rst:570
 msgid ""
 "Chaque release livre désormais les **manifestes winget et Homebrew** et "
 "un bundle Flatpak, en plus des paquets Debian, RPM et AUR."
@@ -4861,7 +5063,7 @@ msgstr ""
 "Jokainen julkaisu toimittaa nyt **winget- ja Homebrew-manifestit** ja "
 "Flatpak-paketin, Debian-, RPM- ja AUR-pakettien lisäksi."
 
-#: ../../source/historique.rst:551
+#: ../../source/historique.rst:571
 msgid ""
 "Dans l'interface, la bibliothèque est **paginée** (une base de 50 000 "
 "positions ne charge plus tout en mémoire à chaque rafraîchissement), les "
@@ -4875,7 +5077,7 @@ msgstr ""
 "piirtää uudelleen vain sen, mikä muuttuu, ja upotettu japanilainen fontti"
 " on karsittu hyödylliseen osajoukkoonsa (5,5 Mt vähemmän)."
 
-#: ../../source/historique.rst:552
+#: ../../source/historique.rst:572
 msgid ""
 "Corrections notables : une base importée par « Importer une base » "
 "gardait des positions invisibles aux filtres et dédoublées au second "
@@ -4891,11 +5093,11 @@ msgstr ""
 "Windowsissa ladatun bearoff-tietokannan poistaminen sekä ``create "
 "--force`` epäonnistuivat."
 
-#: ../../source/historique.rst:556
+#: ../../source/historique.rst:576
 msgid "0.34.0 (2026-09-02)"
 msgstr "0.34.0 (2026-09-02)"
 
-#: ../../source/historique.rst:558
+#: ../../source/historique.rst:578
 msgid ""
 "Un **évaluateur embarqué** : gammonNet, porté en Go et compilé dans "
 "blunderDB, évalue n'importe quelle position hors ligne, sans XG ni gnuBG "
@@ -4911,7 +5113,7 @@ msgstr ""
 "ekviteettitaulukon mukaan, sekä haku, joka kunnioittaa ottelun tulosta. "
 "*(Korvattu versiossa 0.69.0: Grebe on ainoa analyysimoottori.)*"
 
-#: ../../source/historique.rst:559
+#: ../../source/historique.rst:579
 msgid ""
 "Le panneau Bearoff devient le panneau **Eval** : il présente les faits de"
 " la position (chances de gain, gammon et backgammon des deux camps, "
@@ -4926,7 +5128,7 @@ msgstr ""
 "**normalisoituja**, ja tuomio ”liian hyvä tuplattavaksi” on jälleen "
 "näkyvissä."
 
-#: ../../source/historique.rst:560
+#: ../../source/historique.rst:580
 msgid ""
 "L'évaluation est **progressive** : 0-ply immédiat au geste, puis 2-ply au"
 " repos, annulable par tout nouveau geste, l'étiquette de profondeur "
@@ -4936,7 +5138,7 @@ msgstr ""
 "sitten 2-ply levossa, peruutettavissa millä tahansa uudella eleellä, "
 "syvyysmerkinnän ilmoittaessa aina sen, joka tuotti luvun."
 
-#: ../../source/historique.rst:561
+#: ../../source/historique.rst:581
 msgid ""
 "Le plateau entier, les dés et le score s'y éditent, au clic comme au "
 "clavier, et une position de la bibliothèque entre dans le panneau et en "
@@ -4945,7 +5147,7 @@ msgstr ""
 "Koko lauta, nopat ja tulos ovat siellä muokattavissa, hiirellä tai "
 "näppäimistöllä, ja kirjaston asema siirtyy paneeliin ja pois siitä."
 
-#: ../../source/historique.rst:562
+#: ../../source/historique.rst:582
 msgid ""
 "Sur une course au-delà de la base bi-face, un troisième régime **évalué**"
 " fournit le verdict de videau au score que le panneau ne donnait pas."
@@ -4954,7 +5156,7 @@ msgstr ""
 "**arvioitu** tila tarjoaa kuutiotuomion ottelun tuloksessa, jota paneeli "
 "ei aiemmin antanut."
 
-#: ../../source/historique.rst:563
+#: ../../source/historique.rst:583
 msgid ""
 "Un onglet **gammonNet** de la configuration sépare la profondeur "
 "d'affichage de la profondeur d'analyse."
@@ -4962,7 +5164,7 @@ msgstr ""
 "Asetusten **gammonNet**-välilehti erottaa näyttösyvyyden "
 "analyysisyvyydestä."
 
-#: ../../source/historique.rst:564
+#: ../../source/historique.rst:584
 msgid ""
 "Après un import, un **lot d'analyse** borné, visible, annulable et "
 "reprenable comble les positions sans aucune analyse, sans jamais écraser "
@@ -4976,7 +5178,7 @@ msgstr ""
 "täydentäminen** käynnistetään käyttöliittymästä, uudella ``blunderdb "
 "analyze``-komennolla tai palvelintilassa."
 
-#: ../../source/historique.rst:565
+#: ../../source/historique.rst:585
 msgid ""
 "Corrections notables : la réponse à un videau importée d'eXtreme Gammon "
 "héritait de l'analyse du doubleur sans être retournée, la notation des "
@@ -4989,15 +5191,15 @@ msgstr ""
 "baarista tulon merkintä noudattaa nyt gnuBG:tä ja XG:tä, gnuBG-analyysin "
 "syvyys luetaan oikein, ja sivupaneelin koko muistetaan."
 
-#: ../../source/historique.rst:566
+#: ../../source/historique.rst:586
 msgid "Voir :ref:`panneau_epc`, :ref:`manuel` et :ref:`cli`."
 msgstr "Katso :ref:`panneau_epc`, :ref:`manuel` ja :ref:`cli`."
 
-#: ../../source/historique.rst:569
+#: ../../source/historique.rst:589
 msgid "0.33.0 (2026-08-26)"
 msgstr "0.33.0 (2026-08-26)"
 
-#: ../../source/historique.rst:571
+#: ../../source/historique.rst:591
 msgid ""
 "Le panneau Stats gagne un onglet **Joueurs** : les trois onglets "
 "précédents décrivent un joueur, celui-ci les compare tous, une ligne par "
@@ -5021,7 +5223,7 @@ msgstr ""
 "myös komentoriviltä (``blunderdb list --type players``, tekstinä, JSON- "
 "tai CSV-muodossa) ja palvelintilassa."
 
-#: ../../source/historique.rst:572
+#: ../../source/historique.rst:592
 msgid ""
 "La **chance** de chaque lancer est désormais conservée en base et "
 "affichée : chance moyenne par lancer, en millièmes de point, signée. Elle"
@@ -5038,7 +5240,7 @@ msgstr ""
 "lähdetiedostot on tuotava uudelleen sen saamiseksi; muodot, jotka eivät "
 "sitä kuljeta (BGF, Jellyfish ``.mat``), eivät sitä koskaan tarjoa."
 
-#: ../../source/historique.rst:573
+#: ../../source/historique.rst:593
 msgid ""
 "L'onglet **Erreurs** indique désormais dans quel *sens* se trompent les "
 "décisions de videau, et non plus seulement combien elles coûtent : une "
@@ -5056,7 +5258,7 @@ msgstr ""
 "löysästi. Kussakin ruudussa on lukumäärä, työkaluvihjeessä menetetty "
 "equity, ja napsautus lataa vastaavat asemat."
 
-#: ../../source/historique.rst:574
+#: ../../source/historique.rst:594
 msgid ""
 "Nouvelle commande **Compacter la base**, qui récupère l'espace laissé par"
 " les suppressions : bouton dans les paramètres et sous-commande "
@@ -5066,7 +5268,7 @@ msgstr ""
 "jättämän tilan: painike asetuksissa ja alikomento ``blunderdb vacuum``. "
 "Se ei käynnisty koskaan itsestään."
 
-#: ../../source/historique.rst:575
+#: ../../source/historique.rst:595
 msgid ""
 "Ergonomie : les actions destructives demandent confirmation, une "
 "recherche en cours est signalée, une commande inconnue reçoit un message "
@@ -5079,7 +5281,7 @@ msgstr ""
 "sijaan, ja välilehtiä, telakoituja paneeleja ja pieniä valintaikkunoita "
 "voi käyttää täysin näppäimistöllä. Haku on lisäksi tuntuvasti nopeampi."
 
-#: ../../source/historique.rst:576
+#: ../../source/historique.rst:596
 msgid ""
 "Corrections notables : les non-doubles étiquetés « Double No » par gnuBG "
 "étaient comptés comme des doubles, ce qui faussait le PR videau (une base"
@@ -5095,15 +5297,15 @@ msgstr ""
 "viennit kirjoittivat vanhentuneen skeeman; ja ``blunderdb vacuum`` avasi "
 "graafisen käyttöliittymän tietokannan tiivistämisen sijaan."
 
-#: ../../source/historique.rst:577
+#: ../../source/historique.rst:597
 msgid "Voir :ref:`stats` et :ref:`cli`."
 msgstr "Katso :ref:`stats` ja :ref:`cli`."
 
-#: ../../source/historique.rst:580
+#: ../../source/historique.rst:600
 msgid "0.32.0 (2026-08-09)"
 msgstr "0.32.0 (2026-08-09)"
 
-#: ../../source/historique.rst:582
+#: ../../source/historique.rst:602
 msgid ""
 "Le panneau EPC devient le panneau **Bearoff** et gagne l'analyse de "
 "course complète. *(Renommé panneau Eval en 0.34.0.)*"
@@ -5111,7 +5313,7 @@ msgstr ""
 "EPC-paneelista tulee **Bearoff**-paneeli, ja se saa täyden "
 "juoksuanalyysin. *(Nimetty Eval-paneeliksi versiossa 0.34.0.)*"
 
-#: ../../source/historique.rst:583
+#: ../../source/historique.rst:603
 msgid ""
 "Sur une position de bearoff pur, il affiche — en plus de l'EPC, du pip "
 "count, du wastage et du nombre moyen de lancers de chaque joueur, "
@@ -5127,7 +5329,7 @@ msgstr ""
 "tuplaus/hylkäys, kunkin päätöksen erolla parhaaseen) sekä **parhaan "
 "kuutiopäätöksen**."
 
-#: ../../source/historique.rst:584
+#: ../../source/historique.rst:604
 msgid ""
 "Deux régimes clairement distingués : *exact* (lecture dans une base two-"
 "sided ; base TS-06-06 de GNUbg intégrée, couvrant jusqu'à 6 pions par "
@@ -5139,7 +5341,7 @@ msgstr ""
 "enintään 6 tammaa pelaajaa kohti) ja *arvioitu* (kalibroitu konvoluutio, "
 "virhemarginaali näytetään — kuutiotuomiota ei koskaan arvioida)."
 
-#: ../../source/historique.rst:585
+#: ../../source/historique.rst:605
 msgid ""
 "La base étendue TS-06-11 (verdict exact jusqu'à 11 pions par joueur, 1,2 "
 "Go) se télécharge depuis le nouvel onglet *Bearoff* de la configuration, "
@@ -5155,7 +5357,7 @@ msgstr ""
 "voidaan osoittaa. *(Korvattu versiossa 0.36.0: taulukko lasketaan "
 "koneella, latauksia ei enää ole.)*"
 
-#: ../../source/historique.rst:586
+#: ../../source/historique.rst:606
 msgid ""
 "**Mode défi** pour l'entraînement : les résultats se masquent à chaque "
 "modification et se révèlent zone par zone, d'un clic."
@@ -5164,7 +5366,7 @@ msgstr ""
 "muutoksen yhteydessä ja paljastetaan alue kerrallaan yhdellä "
 "napsautuksella."
 
-#: ../../source/historique.rst:587
+#: ../../source/historique.rst:607
 msgid ""
 "Édition entièrement au plateau : pions des deux jans, joueur au trait "
 "(clic sur le rectangle sortie/score) et position du videau (clic sur le "
@@ -5174,7 +5376,7 @@ msgstr ""
 "pelaaja (napsauta bearoff/tulos-suorakulmiota) ja kuution sijainti "
 "(napsauta kuutiota)."
 
-#: ../../source/historique.rst:588
+#: ../../source/historique.rst:608
 msgid ""
 "Le clic sur le plateau est désormais exact à toute échelle d'interface "
 "(un clic sur le point 1 pouvait atterrir sur le point 2)."
@@ -5182,7 +5384,7 @@ msgstr ""
 "Laudalle napsauttaminen on nyt tarkkaa millä tahansa käyttöliittymän "
 "skaalauksella (napsautus pisteeseen 1 saattoi osua pisteeseen 2)."
 
-#: ../../source/historique.rst:589
+#: ../../source/historique.rst:609
 msgid ""
 "Nouvelle commande ``blunderdb epc`` en ligne de commande et option "
 "``--bearoff-ts`` du mode serveur."
@@ -5190,7 +5392,7 @@ msgstr ""
 "Uusi ``blunderdb epc``-komento komentorivillä ja ``--bearoff-"
 "ts``-valitsin palvelintilassa."
 
-#: ../../source/historique.rst:590
+#: ../../source/historique.rst:610
 msgid ""
 "Une nouvelle section du manuel, « Méthodologie et hypothèses du panneau "
 "Bearoff », énonce exhaustivement les hypothèses derrière chaque valeur "
@@ -5200,15 +5402,15 @@ msgstr ""
 " tyhjentävästi jokaisen näytetyn arvon taustalla olevat oletukset. *(Osio"
 " nimetty uudelleen paneelin mukana versiossa 0.34.0.)*"
 
-#: ../../source/historique.rst:591
+#: ../../source/historique.rst:611
 msgid "Voir :ref:`panneau_epc` et :ref:`epc_methodologie`."
 msgstr "Katso :ref:`panneau_epc` ja :ref:`epc_methodologie`."
 
-#: ../../source/historique.rst:594
+#: ../../source/historique.rst:614
 msgid "0.31.0 (2026-08-04)"
 msgstr "0.31.0 (2026-08-04)"
 
-#: ../../source/historique.rst:596
+#: ../../source/historique.rst:616
 msgid ""
 "Diffusion d'une base à des tiers : deux mécanismes indépendants, tous "
 "deux facultatifs et choisis au moment de l'export."
@@ -5216,7 +5418,7 @@ msgstr ""
 "Tietokannan jakaminen kolmansille osapuolille: kaksi riippumatonta "
 "mekanismia, molemmat valinnaisia ja valittavissa viennin yhteydessä."
 
-#: ../../source/historique.rst:597
+#: ../../source/historique.rst:617
 msgid ""
 "Le **filigrane d'origine** inscrit dans le fichier ce qu'il est et d'où "
 "il vient, signé par une identité d'émetteur créée toute seule au premier "
@@ -5232,7 +5434,7 @@ msgstr ""
 "kirjoittamatta koskaan tiedostoon) eikä tallenna mitään vastaanottajan "
 "puolelle — ei lokia, ei seurantaa."
 
-#: ../../source/historique.rst:598
+#: ../../source/historique.rst:618
 msgid ""
 "La **protection par mot de passe** produit un fichier ``.dbx`` chiffré "
 "(AES-256-GCM, clé dérivée par Argon2id), vérifié à chaque ouverture, dont"
@@ -5244,7 +5446,7 @@ msgstr ""
 "otsikko pysyy selväkielisenä; identiteetti viedään ja tuodaan yhtenä "
 "tiedostona asetuksista."
 
-#: ../../source/historique.rst:599
+#: ../../source/historique.rst:619
 msgid ""
 "Fenêtre d'export refondue : un seul écran au lieu de quatre, rappel de ce"
 " qui part réellement (les positions affichées), part couverte de chaque "
@@ -5257,7 +5459,7 @@ msgstr ""
 "punaisella merkittynä, kun se on osittainen, turnaukset vietävissä vain "
 "otteluidensa kanssa — ja vienti kolme kertaa nopeampi."
 
-#: ../../source/historique.rst:600
+#: ../../source/historique.rst:620
 msgid ""
 "Fenêtre de configuration réorganisée en trois onglets (Interface, "
 "Couleurs du plateau, Identité d'émetteur), de taille et de position "
@@ -5267,15 +5469,15 @@ msgstr ""
 "Laudan värit, Liikkeeseenlaskijan identiteetti), vakaalla koolla ja "
 "sijainnilla."
 
-#: ../../source/historique.rst:601
+#: ../../source/historique.rst:621
 msgid "Panneau Métadonnées redisposé en une seule grille."
 msgstr "Metatiedot-paneeli järjestetty uudelleen yhdeksi ruudukoksi."
 
-#: ../../source/historique.rst:602
+#: ../../source/historique.rst:622
 msgid "Le panneau Journal, qui ne recevait que l'écho des commandes, est retiré."
 msgstr "Loki-paneeli, joka vastaanotti vain komentojen kaiun, poistetaan."
 
-#: ../../source/historique.rst:603
+#: ../../source/historique.rst:623
 msgid ""
 "Corrections notables : un mot de passe erroné n'ouvre plus une base "
 "protégée, les champs des fenêtres modales ne perdent plus le focus au "
@@ -5289,15 +5491,15 @@ msgstr ""
 "pelissä, ja väliaikaiset tiedostot (``-wal``, ``-shm``, lukko) siivotaan "
 "suljettaessa."
 
-#: ../../source/historique.rst:604
+#: ../../source/historique.rst:624
 msgid "Voir :ref:`diffusion_controlee` et :ref:`manuel`."
 msgstr "Katso :ref:`diffusion_controlee` ja :ref:`manuel`."
 
-#: ../../source/historique.rst:607
+#: ../../source/historique.rst:627
 msgid "0.30.0 (2026-07-26)"
 msgstr "0.30.0 (2026-07-26)"
 
-#: ../../source/historique.rst:609
+#: ../../source/historique.rst:629
 msgid ""
 "Recherche par commentaire : le filtre « Texte de recherche » devient le "
 "filtre « Commentaire » et propose trois modes exclusifs — *contient le "
@@ -5313,7 +5515,7 @@ msgstr ""
 "``xco``) — löytääkseen yhdellä eleellä kommentoidut asemat, tai "
 "päinvastoin ne, jotka on vielä kommentoitava."
 
-#: ../../source/historique.rst:610
+#: ../../source/historique.rst:630
 msgid ""
 "Positions marquées dans eXtreme Gammon : les marques (*flags*) posées "
 "lors de l'analyse d'un match XG sont désormais lues à l'import et "
@@ -5327,7 +5529,7 @@ msgstr ""
 "muuhun kriteeriin; merkitty kuutiopäätös antaa kaksi merkittyä asemaa, "
 "tuplauksen ja oton/hylkäyksen."
 
-#: ../../source/historique.rst:611
+#: ../../source/historique.rst:631
 msgid ""
 "Le marquage n'étant pas rétroactif, il suffit de réimporter le fichier "
 "``.xg`` concerné pour que ses marques rejoignent la base, sans toucher "
@@ -5337,7 +5539,7 @@ msgstr ""
 "tuodaan uudelleen, jotta sen merkinnät liittyvät tietokantaan, koskematta"
 " olemassa oleviin kommentteihin tai analyyseihin."
 
-#: ../../source/historique.rst:612
+#: ../../source/historique.rst:632
 msgid ""
 "Corrections notables : le PR affiché sur le badge d'un tournoi se "
 "rapporte au joueur de référence et non plus au cumul des deux joueurs, "
@@ -5353,15 +5555,15 @@ msgstr ""
 "päivämäärä, pelatun siirron virhe) yhdistämisestä johtuva haun "
 "jumiutuminen on korjattu."
 
-#: ../../source/historique.rst:613
+#: ../../source/historique.rst:633
 msgid "Voir :ref:`cmd_mode` et :ref:`manuel`."
 msgstr "Katso :ref:`cmd_mode` ja :ref:`manuel`."
 
-#: ../../source/historique.rst:616
+#: ../../source/historique.rst:636
 msgid "0.29.0 (2026-07-18)"
 msgstr "0.29.0 (2026-07-18)"
 
-#: ../../source/historique.rst:618
+#: ../../source/historique.rst:638
 msgid ""
 "Export d'un match au format Jellyfish/gnubg (``.mat``) depuis l'interface"
 " (panneau Matchs) comme en ligne de commande, avec la route serveur "
@@ -5372,7 +5574,7 @@ msgstr ""
 "(Ottelut-paneeli) sekä komentoriviltä, vastaavalla palvelinreitillä — "
 "kätevä ottelun uudelleenpelaamiseen toisessa backgammon-ohjelmassa."
 
-#: ../../source/historique.rst:619
+#: ../../source/historique.rst:639
 msgid ""
 "Recherche : nouveau discriminateur « dés exclus » (jeton ``xD65``, "
 "plusieurs autorisés) qui écarte les positions dont le lancer correspond à"
@@ -5382,7 +5584,7 @@ msgstr ""
 "sallitaan), joka sulkee pois asemat, joiden heitto vastaa annettua "
 "heittoa."
 
-#: ../../source/historique.rst:620
+#: ../../source/historique.rst:640
 msgid ""
 "Ouverture concurrente sécurisée : une base déjà ouverte en écriture dans "
 "une autre fenêtre de blunderDB s'ouvre désormais en lecture seule "
@@ -5396,7 +5598,7 @@ msgstr ""
 "”[vain luku]” -maininta otsikkopalkissa) korruption riskeeraamisen "
 "sijaan."
 
-#: ../../source/historique.rst:621
+#: ../../source/historique.rst:641
 msgid ""
 "Provenance des positions : hors mode match, la barre d'informations au-"
 "dessus du plateau indique le match — et son tournoi — d'où provient la "
@@ -5407,7 +5609,7 @@ msgstr ""
 "tietopalkki näyttää ottelun — ja sen turnauksen — josta tutkittava asema "
 "on peräisin, ”+N”-merkillä, kun se esiintyy useassa ottelussa."
 
-#: ../../source/historique.rst:622
+#: ../../source/historique.rst:642
 msgid ""
 "Robustesse accrue face à l'environnement : repli automatique lorsqu'une "
 "police, le presse-papier ou la dernière base ouverte ne sont pas "
@@ -5417,7 +5619,7 @@ msgstr ""
 "toiminta, kun fontti, leikepöytä tai viimeksi avattu tietokanta eivät ole"
 " käytettävissä."
 
-#: ../../source/historique.rst:623
+#: ../../source/historique.rst:643
 msgid ""
 "Un rechargement explicite de la bibliothèque (``CTRL-R``, bouton de la "
 "barre d'outils ou commande ``e``) rouvre le panneau d'analyse de la "
@@ -5427,7 +5629,7 @@ msgstr ""
 " tai komento ``e``) avaa uudelleen analyysipaneelin näkyvillä olevaan "
 "asemaan."
 
-#: ../../source/historique.rst:624
+#: ../../source/historique.rst:644
 msgid ""
 "Corrections notables : suppression d'un blocage à l'export de grosses "
 "bases, bouton « Aucun » de l'export qui n'exportait pas réellement aucun "
@@ -5441,15 +5643,15 @@ msgstr ""
 "turnauksen kahdennuksen poisto tietopalkista, sekä useita "
 "näyttömuutoksia."
 
-#: ../../source/historique.rst:625
+#: ../../source/historique.rst:645
 msgid "Voir :ref:`cmd_mode`, :ref:`panneau_matchs` et :ref:`manuel`."
 msgstr "Katso :ref:`cmd_mode`, :ref:`panneau_matchs` ja :ref:`manuel`."
 
-#: ../../source/historique.rst:628
+#: ../../source/historique.rst:648
 msgid "0.28.0 (2026-07-15)"
 msgstr "0.28.0 (2026-07-15)"
 
-#: ../../source/historique.rst:630
+#: ../../source/historique.rst:650
 msgid ""
 "Panneau de recherche : filtre unifié « Matchs & Tournois » remplaçant les"
 " champs de saisie d'identifiants par une fenêtre de sélection (listes à "
@@ -5467,7 +5669,7 @@ msgstr ""
 "otteluille; ``cli list --type tournaments`` sulkee vastaavan "
 "pariteettiaukon."
 
-#: ../../source/historique.rst:631
+#: ../../source/historique.rst:651
 msgid ""
 "Nouveau filtre « Importée individuellement » (case à cocher du groupe "
 "Autre, ou jeton ``i`` en ligne de commande, ``s i`` ; disponible aussi en"
@@ -5479,7 +5681,7 @@ msgstr ""
 "``--individual``-valitsimella) löytääkseen aseman, joka on tallennettu "
 "tai tuotu yksinään sen sijaan, että se hukkuisi ottelun tuontiin."
 
-#: ../../source/historique.rst:632
+#: ../../source/historique.rst:652
 msgid ""
 "Correction d'une perte de données : la suppression d'un match ne supprime"
 " plus les positions individuellement importées, mises en collection ou "
@@ -5489,7 +5691,7 @@ msgstr ""
 "tuotuja, kokoelmaan sijoitettuja tai Anki-pakkaan sisällytettyjä asemia, "
 "jotka ottelu myös sisälsi."
 
-#: ../../source/historique.rst:633
+#: ../../source/historique.rst:653
 msgid ""
 "Mode serveur (headless) : six nouvelles méthodes pour le planificateur "
 "Anki à répétition espacée — journal des révisions (``anki.reviewLog``), "
@@ -5516,7 +5718,7 @@ msgstr ""
 "``matches.list`` (suodatus/lajittelu/sivutus) ja ``stats.matchBadges`` "
 "(PR/MWC-indikaattorit rajattuna ottelulistaan)."
 
-#: ../../source/historique.rst:634
+#: ../../source/historique.rst:654
 msgid ""
 "Distribution Linux native : paquets ``.deb``/``.rpm``, qui conservent le "
 "bit d'exécution perdu lors du téléchargement du binaire brut."
@@ -5524,7 +5726,7 @@ msgstr ""
 "Natiivi Linux-jakelu: ``.deb``/``.rpm``-paketit, jotka säilyttävät "
 "suoritusbitin, joka katosi raakabinäärin latauksessa."
 
-#: ../../source/historique.rst:635
+#: ../../source/historique.rst:655
 msgid ""
 "Import : après l'import d'un match, l'onglet Matchs s'affiche et les "
 "positions importées sont immédiatement visibles ; après l'import d'une "
@@ -5543,15 +5745,15 @@ msgstr ""
 "eXtreme Gammon -analyysin liittäminen macOS:stä, joka jäi aiemmin "
 "tyhjäksi (järjestelmän leikepöytä hajotti aksentit)."
 
-#: ../../source/historique.rst:636
+#: ../../source/historique.rst:656
 msgid "Voir :ref:`headless`, :ref:`cmd_mode` et :ref:`telecharge_install`."
 msgstr "Katso :ref:`headless`, :ref:`cmd_mode` ja :ref:`telecharge_install`."
 
-#: ../../source/historique.rst:639
+#: ../../source/historique.rst:659
 msgid "0.27.0 (2026-06-13)"
 msgstr "0.27.0 (2026-06-13)"
 
-#: ../../source/historique.rst:641
+#: ../../source/historique.rst:661
 msgid ""
 "Panneau Anki : ajout d'un mode « entraînement libre » (*cram*), "
 "accessible par le bouton *Cram* à côté de *Study*, qui présente des "
@@ -5565,7 +5767,7 @@ msgstr ""
 "lämmittelyyn ennen turnausta tai pakan tehokkaaseen kertaamiseen sen "
 "järjestystä häiritsemättä."
 
-#: ../../source/historique.rst:642
+#: ../../source/historique.rst:662
 msgid ""
 "Recherche : nouvelle commande ``blunders`` (alias ``bl``) qui charge "
 "directement les pires erreurs (équité/MWC) dans la vue d'analyse, avec un"
@@ -5582,7 +5784,7 @@ msgstr ""
 "kummalla tahansa puolella; ja työkaluvihjeet, jotka hakupaneelin kutakin "
 "suodatinta osoitettaessa näyttävät vastaavan komentotunnuksen."
 
-#: ../../source/historique.rst:643
+#: ../../source/historique.rst:663
 msgid ""
 "Mode serveur (headless) : nouvelles méthodes ``matches.movesByMatch`` "
 "(tous les coups d'un match en un seul appel) et ``positions.epc`` "
@@ -5592,15 +5794,15 @@ msgstr ""
 "kaikki siirrot yhdellä kutsulla) ja ``positions.epc`` (molempien "
 "pelaajien Effective Pip Count)."
 
-#: ../../source/historique.rst:644
+#: ../../source/historique.rst:664
 msgid "Voir :ref:`panneau_anki` et :ref:`cmd_mode`."
 msgstr "Katso :ref:`panneau_anki` ja :ref:`cmd_mode`."
 
-#: ../../source/historique.rst:647
+#: ../../source/historique.rst:667
 msgid "0.26.0 (2026-06-09)"
 msgstr "0.26.0 (2026-06-09)"
 
-#: ../../source/historique.rst:649
+#: ../../source/historique.rst:669
 msgid ""
 "Réglages d'affichage de l'interface dans la fenêtre de configuration : un"
 " curseur d'échelle pour agrandir ou réduire l'ensemble de l'interface, et"
@@ -5612,7 +5814,7 @@ msgstr ""
 "sijainnin valinta (alhaalla, sivulla tai automaattinen) leveiden "
 "näyttöjen paremmaksi hyödyntämiseksi."
 
-#: ../../source/historique.rst:650
+#: ../../source/historique.rst:670
 msgid ""
 "Ajout d'une barre d'informations au-dessus du plateau rappelant les "
 "joueurs et le contexte du match (événement, lieu, ronde, date, longueur)."
@@ -5620,7 +5822,7 @@ msgstr ""
 "Lisätty laudan yläpuolelle tietopalkki, joka muistuttaa pelaajista ja "
 "ottelun kontekstista (tapahtuma, paikka, kierros, päivämäärä, pituus)."
 
-#: ../../source/historique.rst:651
+#: ../../source/historique.rst:671
 msgid ""
 "À l'ouverture d'une base, le panneau des matchs est affiché d'emblée et "
 "la revue débute sur la première position."
@@ -5628,7 +5830,7 @@ msgstr ""
 "Tietokantaa avattaessa Ottelut-paneeli näytetään nyt heti, ja tarkastelu "
 "alkaa ensimmäisestä asemasta."
 
-#: ../../source/historique.rst:652
+#: ../../source/historique.rst:672
 msgid ""
 "Les raccourcis clavier sont désormais indépendants de la disposition du "
 "clavier (AZERTY, QWERTY, QWERTZ…)."
@@ -5636,13 +5838,13 @@ msgstr ""
 "Näppäinoikotiet ovat nyt riippumattomia näppäimistöasettelusta (AZERTY, "
 "QWERTY, QWERTZ…)."
 
-#: ../../source/historique.rst:653
+#: ../../source/historique.rst:673
 msgid ""
 "Correction du décodage XGID (indicateurs Jacoby/Beaver et valeur du "
 "videau)."
 msgstr "Korjattu XGID:n dekoodaus (Jacoby/Beaver-liput ja kuution arvo)."
 
-#: ../../source/historique.rst:654
+#: ../../source/historique.rst:674
 msgid ""
 "Ajout des onglets de vues multiples : plusieurs espaces de travail "
 "indépendants (liste de positions, position courante, recherche) avec les "
@@ -5655,15 +5857,15 @@ msgstr ""
 "näkymä), *CTRL-W* (sulje), *CTRL-PageUp*/*CTRL-PageDown* (vaihda näkymää)"
 " ja uudelleennimeäminen kaksoisnapsauttamalla välilehteä."
 
-#: ../../source/historique.rst:655
+#: ../../source/historique.rst:675
 msgid "Voir :ref:`configuration` et :ref:`onglets_vues`."
 msgstr "Katso :ref:`configuration` ja :ref:`onglets_vues`."
 
-#: ../../source/historique.rst:658
+#: ../../source/historique.rst:678
 msgid "0.25.0 (2026-06-07)"
 msgstr "0.25.0 (2026-06-07)"
 
-#: ../../source/historique.rst:660
+#: ../../source/historique.rst:680
 msgid ""
 "Mode serveur (headless) : deux nouvelles méthodes pour reconstruire une "
 "position sans l'enregistrer — ``positions.fromXGID`` décode une chaîne "
@@ -5675,16 +5877,16 @@ msgstr ""
 "asemaksi ja ``positions.fromXGP`` lukee yksittäisen aseman "
 "``.xgp``-tiedoston."
 
-#: ../../source/historique.rst:661 ../../source/historique.rst:667
-#: ../../source/historique.rst:685
+#: ../../source/historique.rst:681 ../../source/historique.rst:687
+#: ../../source/historique.rst:705
 msgid "Voir :ref:`headless`."
 msgstr "Katso :ref:`headless`."
 
-#: ../../source/historique.rst:664
+#: ../../source/historique.rst:684
 msgid "0.24.0 (2026-06-06)"
 msgstr "0.24.0 (2026-06-06)"
 
-#: ../../source/historique.rst:666
+#: ../../source/historique.rst:686
 msgid ""
 "Ajout d'une image conteneur (Docker) pour le mode headless : un point "
 "d'entrée dédié ``serve`` et un ``Dockerfile.serve`` produisant un binaire"
@@ -5696,11 +5898,11 @@ msgstr ""
 "binaarin ilman graafista käyttöliittymää, jotta blunderDB-moottori "
 "voidaan ottaa käyttöön palveluna käänteisvälityspalvelimen takana."
 
-#: ../../source/historique.rst:670
+#: ../../source/historique.rst:690
 msgid "0.23.0 (2026-06-05)"
 msgstr "0.23.0 (2026-06-05)"
 
-#: ../../source/historique.rst:672
+#: ../../source/historique.rst:692
 msgid ""
 "Ajout de visites guidées de l'interface (tour général, recherche, matchs,"
 " tournois), rejouables depuis la barre d'outils ou la commande ``tour``, "
@@ -5714,7 +5916,7 @@ msgstr ""
 "``demo``-komennolla työkalun tutustumiseksi tuomatta omia pelejä. "
 "*(Poistettu versiossa 0.47.0.)*"
 
-#: ../../source/historique.rst:673
+#: ../../source/historique.rst:693
 msgid ""
 "Personnalisation des couleurs du plateau (fond, bordure, flèches, pions, "
 "dés, videau) depuis la fenêtre de configuration."
@@ -5722,11 +5924,11 @@ msgstr ""
 "Laudan värien mukauttaminen (tausta, reunus, nuolet, tammat, nopat, "
 "kuutio) asetusikkunasta."
 
-#: ../../source/historique.rst:674
+#: ../../source/historique.rst:694
 msgid "Autocomplétion de la ligne de commande (touche *TAB*)."
 msgstr "Komentorivin automaattinen täydentäminen (*TAB*-näppäin)."
 
-#: ../../source/historique.rst:675
+#: ../../source/historique.rst:695
 msgid ""
 "Panneau de recherche : contrôle explicite du type de décision (Pions / "
 "Videau), avec un sous-type Double / Pas de double ou Prise / Passe pour "
@@ -5738,19 +5940,19 @@ msgstr ""
 "synkronoituna laudan kanssa; tarjottu kuutio näytetään laudan keskellä "
 "otto/hylkäys-päätöksille."
 
-#: ../../source/historique.rst:676
+#: ../../source/historique.rst:696
 msgid "Recherche d'une position par son identifiant (filtre ``id``)."
 msgstr "Aseman haku sen tunnisteen perusteella (suodatin ``id``)."
 
-#: ../../source/historique.rst:677
+#: ../../source/historique.rst:697
 msgid "Correction de l'attribution de l'erreur de videau au joueur 1."
 msgstr "Korjattu kuutiovirheen kohdistuminen pelaajalle 1."
 
-#: ../../source/historique.rst:680
+#: ../../source/historique.rst:700
 msgid "0.22.0 (2026-06-02)"
 msgstr "0.22.0 (2026-06-02)"
 
-#: ../../source/historique.rst:682
+#: ../../source/historique.rst:702
 msgid ""
 "Ajout d'un mode headless (serveur), avancé et facultatif, qui complète "
 "l'application de bureau : un démon ``serve`` exposant le moteur en HTTP +"
@@ -5768,7 +5970,7 @@ msgstr ""
 "siirtämiseen PostgreSQL:ään, sekä yleiskäyttöinen ``call``-välittäjä, "
 "joka antaa komentoriviltä pääsyn kaikkiin tallennustoimintoihin."
 
-#: ../../source/historique.rst:683
+#: ../../source/historique.rst:703
 msgid ""
 "Import de positions uniques depuis de nouveaux formats (eXtreme Gammon "
 "``.xgp``, BGBlitz texte, bibliothèque native ``.db``) avec enrichissement"
@@ -5778,7 +5980,7 @@ msgstr ""
 "BGBlitz-teksti, natiivi ``.db``-kirjasto) muotojen välisten duplikaattien"
 " rikastamisella."
 
-#: ../../source/historique.rst:684
+#: ../../source/historique.rst:704
 msgid ""
 "Corrections : les panneaux ne provoquent plus d'erreur lorsqu'aucune base"
 " n'est ouverte et le panneau Commentaires ne boucle plus à l'ouverture."
@@ -5786,11 +5988,11 @@ msgstr ""
 "Korjaukset: paneelit eivät enää aiheuta virhettä, kun yhtään tietokantaa "
 "ei ole avattu, eikä Kommentit-paneeli enää jää silmukkaan avattaessa."
 
-#: ../../source/historique.rst:688
+#: ../../source/historique.rst:708
 msgid "0.21.0 (2026-06-01)"
 msgstr "0.21.0 (2026-06-01)"
 
-#: ../../source/historique.rst:690
+#: ../../source/historique.rst:710
 msgid ""
 "Internationalisation de l'interface : l'intégralité de blunderDB (barre "
 "d'outils, panneaux, messages, aide) peut désormais être affichée au choix"
@@ -5802,7 +6004,7 @@ msgstr ""
 " ranskaksi, saksaksi, italiaksi, espanjaksi, suomeksi, japaniksi, "
 "kreikaksi tai venäjäksi."
 
-#: ../../source/historique.rst:691
+#: ../../source/historique.rst:711
 msgid ""
 "Ajout d'une fenêtre de configuration, accessible par un bouton en forme "
 "de rouage dans la barre d'outils, permettant de sélectionner la langue."
@@ -5810,19 +6012,19 @@ msgstr ""
 "Lisätty asetusikkuna, käytettävissä työkalupalkin "
 "hammasrataspainikkeesta, jonka avulla voi valita kielen."
 
-#: ../../source/historique.rst:692
+#: ../../source/historique.rst:712
 msgid "Le choix de la langue est conservé d'une session à l'autre."
 msgstr "Kielivalinta säilyy istunnosta toiseen."
 
-#: ../../source/historique.rst:693
+#: ../../source/historique.rst:713
 msgid "Voir :ref:`configuration`."
 msgstr "Katso :ref:`configuration`."
 
-#: ../../source/historique.rst:696
+#: ../../source/historique.rst:716
 msgid "0.20.0 (2026-05-31)"
 msgstr "0.20.0 (2026-05-31)"
 
-#: ../../source/historique.rst:698
+#: ../../source/historique.rst:718
 msgid ""
 "Ajout de la structure d'exclusion *Except* au panneau de recherche : "
 "exclut les positions contenant l'un des pions dessinés, avec marqueur « "
@@ -5834,7 +6036,7 @@ msgstr ""
 "-merkinnällä (kaksoisnapsautus) ja rajoittamattomalla tammojen määrällä "
 "per piste (komento ``x``)."
 
-#: ../../source/historique.rst:699
+#: ../../source/historique.rst:719
 msgid ""
 "Ajout de l'option « premier dé uniquement » au filtre de lancer de dés "
 "(variante D1, option CLI --dice)."
@@ -5842,7 +6044,7 @@ msgstr ""
 "Lisätty ”vain ensimmäinen noppa” -vaihtoehto heittosuodattimeen "
 "(D1-muunnelma, CLI-valitsin ``--dice``)."
 
-#: ../../source/historique.rst:700
+#: ../../source/historique.rst:720
 msgid ""
 "Panneau Commentaires : focus automatique du champ de saisie à l'ouverture"
 " et boutons éditer / supprimer toujours visibles."
@@ -5850,7 +6052,7 @@ msgstr ""
 "Kommentit-paneeli: syöttökentän automaattinen fokus avattaessa, ja "
 "muokkaa/poista-painikkeet aina näkyvissä."
 
-#: ../../source/historique.rst:701
+#: ../../source/historique.rst:721
 msgid ""
 "Correction du filtre « Search Text » qui ne trouvait pas tous les tags de"
 " commentaires."
@@ -5858,11 +6060,11 @@ msgstr ""
 "Korjattu ”Search Text” -suodatin, joka ei löytänyt kaikkia kommenttien "
 "tunnisteita."
 
-#: ../../source/historique.rst:704
+#: ../../source/historique.rst:724
 msgid "0.19.0 (2026-05-07)"
 msgstr "0.19.0 (2026-05-07)"
 
-#: ../../source/historique.rst:706
+#: ../../source/historique.rst:726
 msgid ""
 "Ajout du panneau Stats : indicateurs PR (Performance Rating), Snowie "
 "Error Rate et MWC cost (Match Winning Chance cost), barre de filtre "
@@ -5880,7 +6082,7 @@ msgstr ""
 "hajontakaaviolla, Errors-välilehti tuplaustoimintojen erittelyllä ja "
 "virheiden suuruuksien histogrammilla."
 
-#: ../../source/historique.rst:707
+#: ../../source/historique.rst:727
 msgid ""
 "Drill-down interactif vers les positions / matchs / tournois depuis tous "
 "les indicateurs."
@@ -5888,15 +6090,15 @@ msgstr ""
 "Interaktiivinen porautuminen positioihin / otteluihin / turnauksiin "
 "kaikista indikaattoreista."
 
-#: ../../source/historique.rst:708
+#: ../../source/historique.rst:728
 msgid "Toggle PR / MWC instantané."
 msgstr "Välitön PR / MWC -vaihto."
 
-#: ../../source/historique.rst:709
+#: ../../source/historique.rst:729
 msgid "Commande CLI list --type stats."
 msgstr "CLI-komento list --type stats."
 
-#: ../../source/historique.rst:710
+#: ../../source/historique.rst:730
 msgid ""
 "Alignement des indicateurs PR / Snowie ER / MWC sur eXtremeGammon et "
 "gnuBG (seuil 0.16 d'équité pour les cubes proches)."
@@ -5904,23 +6106,23 @@ msgstr ""
 "PR / Snowie ER / MWC -indikaattoreiden yhtenäistäminen eXtremeGammonin ja"
 " gnuBG:n kanssa (0.16 ekviteettikynnys läheisille kuutioille)."
 
-#: ../../source/historique.rst:711
+#: ../../source/historique.rst:731
 msgid "Correction du calcul de cube_error pour les décisions Double/Pass."
 msgstr "Korjattu cube_error-laskenta Double/Pass-päätöksille."
 
-#: ../../source/historique.rst:712
+#: ../../source/historique.rst:732
 msgid "Documentation du modèle de statistiques (:ref:`stats_parity`)."
 msgstr "Tilastomallin dokumentaatio (:ref:`stats_parity`)."
 
-#: ../../source/historique.rst:713
+#: ../../source/historique.rst:733
 msgid "Voir :ref:`stats`."
 msgstr "Katso :ref:`stats`."
 
-#: ../../source/historique.rst:716
+#: ../../source/historique.rst:736
 msgid "0.18.0 (2026-04-20)"
 msgstr "0.18.0 (2026-04-20)"
 
-#: ../../source/historique.rst:718
+#: ../../source/historique.rst:738
 msgid ""
 "Refactoring majeur du code : découpage de db.go (10k lignes) en 19 "
 "fichiers spécialisés, extraction de 7 modules de service depuis "
@@ -5930,27 +6132,27 @@ msgstr ""
 "erikoistuneeseen tiedostoon, 7 palvelumoduulin erottaminen App.svelte:stä"
 " (4888→469 riviä), modaali-/paneelivarastojen yhdistäminen."
 
-#: ../../source/historique.rst:719
+#: ../../source/historique.rst:739
 msgid "Migration complète vers Svelte 5 runes."
 msgstr "Täydellinen siirtyminen Svelte 5 -runeihin."
 
-#: ../../source/historique.rst:720
+#: ../../source/historique.rst:740
 msgid ""
 "Remplacement de 9 modales de tableau par un composant générique "
 "DataTableModal."
 msgstr "9 taulukkomodaalin korvaaminen yleisellä DataTableModal-komponentilla."
 
-#: ../../source/historique.rst:721
+#: ../../source/historique.rst:741
 msgid "Ajout d'ESLint + Prettier + vitest (125 tests frontend) avec CI."
 msgstr "Lisätty ESLint + Prettier + vitest (125 frontend-testiä) CI:llä."
 
-#: ../../source/historique.rst:722
+#: ../../source/historique.rst:742
 msgid "Conformité WCAG 2.1 AA (focus visible, rôles ARIA, navigation clavier)."
 msgstr ""
 "WCAG 2.1 AA -yhdenmukaisuus (näkyvä fokus, ARIA-roolit, "
 "näppäimistönavigointi)."
 
-#: ../../source/historique.rst:723
+#: ../../source/historique.rst:743
 msgid ""
 "Passage du mutex Database en RWMutex pour un meilleur parallélisme en "
 "lecture."
@@ -5958,23 +6160,23 @@ msgstr ""
 "Database-mutexin vaihtaminen RWMutexiksi paremman lukurinnakkaisuuden "
 "saavuttamiseksi."
 
-#: ../../source/historique.rst:724
+#: ../../source/historique.rst:744
 msgid "Documentation CLI complète (CLI_USAGE.md + Sphinx FR/EN)."
 msgstr "Täydellinen CLI-dokumentaatio (CLI_USAGE.md + Sphinx FR/EN)."
 
-#: ../../source/historique.rst:725
+#: ../../source/historique.rst:745
 msgid "Réécriture du README."
 msgstr "README uudelleenkirjoitettu."
 
-#: ../../source/historique.rst:726
+#: ../../source/historique.rst:746
 msgid "Correction de tous les avertissements ESLint (46→0) et Vite (6→0)."
 msgstr "Korjattu kaikki ESLint (46→0)- ja Vite (6→0) -varoitukset."
 
-#: ../../source/historique.rst:729
+#: ../../source/historique.rst:749
 msgid "0.17.0 (2026-04-20)"
 msgstr "0.17.0 (2026-04-20)"
 
-#: ../../source/historique.rst:731
+#: ../../source/historique.rst:751
 #, no-python-format
 msgid ""
 "Optimisation du stockage : compression zlib des données d'analyse (~80% "
@@ -5984,33 +6186,33 @@ msgstr ""
 "Tallennuksen optimointi: analyysidatan zlib-pakkaus (~80 % pienennys), "
 "kompakti positioiden koodaus (~90 % koon pienennys)."
 
-#: ../../source/historique.rst:732
+#: ../../source/historique.rst:752
 msgid "Ajout de 5 index manquants pour améliorer les performances de recherche."
 msgstr "Lisätty 5 puuttuvaa indeksiä hakusuorituskyvyn parantamiseksi."
 
-#: ../../source/historique.rst:733
+#: ../../source/historique.rst:753
 msgid "Correction de la recherche par erreur de cube."
 msgstr "Korjattu haku kuutiovirheen mukaan."
 
-#: ../../source/historique.rst:734
+#: ../../source/historique.rst:754
 msgid "Correction du mode EDIT après une recherche sans résultats."
 msgstr "Korjattu EDIT-tila tuloksettoman haun jälkeen."
 
-#: ../../source/historique.rst:735
+#: ../../source/historique.rst:755
 msgid ""
 "Restauration de l'état du panneau de recherche lors du changement "
 "d'onglets."
 msgstr "Hakupaneelin tilan palauttaminen välilehteä vaihdettaessa."
 
-#: ../../source/historique.rst:736
+#: ../../source/historique.rst:756
 msgid "Suppression de 62 instructions de débogage des chemins critiques."
 msgstr "62 debug-lauseen poistaminen kriittisiltä poluilta."
 
-#: ../../source/historique.rst:739
+#: ../../source/historique.rst:759
 msgid "0.16.0 (2026-04-18)"
 msgstr "0.16.0 (2026-04-18)"
 
-#: ../../source/historique.rst:741
+#: ../../source/historique.rst:761
 msgid ""
 "Schéma de base de données v2.0.0 : déduplication des positions via hash "
 "Zobrist, colonnes de filtrage dénormalisées, préfiltre de motifs "
@@ -6020,13 +6222,13 @@ msgstr ""
 "denormalisoidut suodatussarakkeet, bittilautakuvioiden esisuodatus, WAL-"
 "journalointi (:ref:`annexe_db_migration`)."
 
-#: ../../source/historique.rst:742
+#: ../../source/historique.rst:762
 msgid ""
 "Import par lot >=3x plus rapide, recherche filtrée <=100 ms sur 10k+ "
 "positions."
 msgstr "Erätuonti >=3x nopeampi, suodatettu haku <=100 ms yli 10 000 positiolla."
 
-#: ../../source/historique.rst:743
+#: ../../source/historique.rst:763
 msgid ""
 "NOTE : les fichiers DB créés avec la v0.16.0 ne peuvent pas être ouverts "
 "par les versions plus anciennes ; les anciennes DB sont migrées "
@@ -6036,11 +6238,11 @@ msgstr ""
 "versioilla; vanhat DB:t migratoidaan automaattisesti paikallaan (ota "
 "ensin varmuuskopio)."
 
-#: ../../source/historique.rst:746
+#: ../../source/historique.rst:766
 msgid "0.15.0 (2026-03-31)"
 msgstr "0.15.0 (2026-03-31)"
 
-#: ../../source/historique.rst:748
+#: ../../source/historique.rst:768
 msgid ""
 "Export de la position en image PNG dans le presse-papier (board seul via "
 "Ctrl+X, ou board avec analyse via Ctrl+X Ctrl+X)."
@@ -6048,23 +6250,23 @@ msgstr ""
 "Position vienti PNG-kuvana leikepöydälle (pelkkä lauta painikkeella "
 "Ctrl+X, tai lauta analyysin kanssa painikkeella Ctrl+X Ctrl+X)."
 
-#: ../../source/historique.rst:751
+#: ../../source/historique.rst:771
 msgid "0.14.0 (2026-03-30)"
 msgstr "0.14.0 (2026-03-30)"
 
-#: ../../source/historique.rst:753
+#: ../../source/historique.rst:773
 msgid "Panneau Anki dédié pour l'étude par répétition espacée (algorithme FSRS)."
 msgstr "Oma Anki-paneeli kertausvälioppimiseen (FSRS-algoritmi)."
 
-#: ../../source/historique.rst:754
+#: ../../source/historique.rst:774
 msgid "Import des commentaires depuis les fichiers XG."
 msgstr "Kommenttien tuonti XG-tiedostoista."
 
-#: ../../source/historique.rst:757
+#: ../../source/historique.rst:777
 msgid "0.13.0 (2026-03-28)"
 msgstr "0.13.0 (2026-03-28)"
 
-#: ../../source/historique.rst:759
+#: ../../source/historique.rst:779
 msgid ""
 "Simplification de l'interface : la navigation dans les matchs et les "
 "collections se fait directement via les panneaux."
@@ -6072,25 +6274,25 @@ msgstr ""
 "Käyttöliittymän yksinkertaistaminen: otteluiden ja kokoelmien selaus "
 "tapahtuu nyt suoraan paneeleiden kautta."
 
-#: ../../source/historique.rst:760
+#: ../../source/historique.rst:780
 msgid "Ligne de commande intégrée dans la barre d'état."
 msgstr "Tilariviin integroitu komentorivi."
 
-#: ../../source/historique.rst:761
+#: ../../source/historique.rst:781
 msgid "Panneau Console renommé en panneau Log. *(Panneau retiré en 0.31.0.)*"
 msgstr ""
 "Console-paneeli nimetty uudelleen Log-paneeliksi. *(Paneeli poistettu "
 "versiossa 0.31.0.)*"
 
-#: ../../source/historique.rst:762
+#: ../../source/historique.rst:782
 msgid "Panneau Bearoff dédié dans le panneau inférieur."
 msgstr "Oma Bearoff-paneeli alapaneelissa."
 
-#: ../../source/historique.rst:763
+#: ../../source/historique.rst:783
 msgid "Copier/coller de position dans le panneau de recherche."
 msgstr "Position kopiointi/liittäminen hakupaneelissa."
 
-#: ../../source/historique.rst:764
+#: ../../source/historique.rst:784
 msgid ""
 "Glisser-déposer pour réordonner les collections, les positions dans les "
 "collections, et les matchs dans les tournois."
@@ -6098,45 +6300,45 @@ msgstr ""
 "Vedä-ja-pudota kokoelmien, kokoelmien sisäisten positioiden sekä "
 "turnausten sisäisten otteluiden uudelleenjärjestämiseen."
 
-#: ../../source/historique.rst:765
+#: ../../source/historique.rst:785
 msgid "Colonne tournoi dans le panneau des matchs avec édition inline."
 msgstr "Turnaussarake ottelupaneelissa suoralla muokkauksella."
 
-#: ../../source/historique.rst:766
+#: ../../source/historique.rst:786
 msgid "Affichage automatique du panneau d'analyse après une recherche."
 msgstr "Analyysipaneelin automaattinen näyttö haun jälkeen."
 
-#: ../../source/historique.rst:769
+#: ../../source/historique.rst:789
 msgid "0.12.0 (2026-03-19)"
 msgstr "0.12.0 (2026-03-19)"
 
-#: ../../source/historique.rst:771
+#: ../../source/historique.rst:791
 msgid "Import de fichiers de position eXtreme Gammon (XGP) avec analyse."
 msgstr "eXtreme Gammon -positiotiedostojen (XGP) tuonti analyysin kanssa."
 
-#: ../../source/historique.rst:774
+#: ../../source/historique.rst:794
 msgid "0.11.0 (2026-03-06)"
 msgstr "0.11.0 (2026-03-06)"
 
-#: ../../source/historique.rst:776
+#: ../../source/historique.rst:796
 msgid "Filtre de recherche dans les positions courantes."
 msgstr "Hakusuodatin nykyisissä positioissa."
 
-#: ../../source/historique.rst:777
+#: ../../source/historique.rst:797
 msgid "Ajout de filtres par match et par tournoi."
 msgstr "Lisätty ottelu- ja turnaussuodattimet."
 
-#: ../../source/historique.rst:778
+#: ../../source/historique.rst:798
 msgid ""
 "Effacement automatique du plateau lors de l'ouverture du panneau de "
 "recherche."
 msgstr "Laudan automaattinen tyhjennys hakupaneelia avattaessa."
 
-#: ../../source/historique.rst:781
+#: ../../source/historique.rst:801
 msgid "0.10.0 (2026-02-25)"
 msgstr "0.10.0 (2026-02-25)"
 
-#: ../../source/historique.rst:783
+#: ../../source/historique.rst:803
 msgid ""
 "Import de matchs depuis eXtreme Gammon (XG/XGP), GNUbg (SGF), Jellyfish "
 "(MAT/TXT) et BGBlitz (BGF/TXT)."
@@ -6144,7 +6346,7 @@ msgstr ""
 "Otteluiden tuonti eXtreme Gammonista (XG/XGP), GNUbg:stä (SGF), "
 "Jellyfishistä (MAT/TXT) ja BGBlitzistä (BGF/TXT)."
 
-#: ../../source/historique.rst:784
+#: ../../source/historique.rst:804
 msgid ""
 "Navigation dans les matchs : parcours des coups d'un match importé, avec "
 "mise en évidence du coup joué."
@@ -6152,7 +6354,7 @@ msgstr ""
 "Otteluiden selaaminen: tuodun ottelun siirtojen läpikäynti, pelatun "
 "siirron korostuksella."
 
-#: ../../source/historique.rst:785
+#: ../../source/historique.rst:805
 msgid ""
 "Panneau des matchs : liste, tri, édition inline, permutation des joueurs,"
 " assignation de tournoi."
@@ -6160,11 +6362,11 @@ msgstr ""
 "Ottelupaneeli: luettelo, lajittelu, suora muokkaus, pelaajien vaihto, "
 "turnauksen määritys."
 
-#: ../../source/historique.rst:786
+#: ../../source/historique.rst:806
 msgid "Import par dossier récursif et import par glisser-déposer."
 msgstr "Rekursiivinen kansiotuonti ja vedä-ja-pudota-tuonti."
 
-#: ../../source/historique.rst:787
+#: ../../source/historique.rst:807
 msgid ""
 "Calculateur EPC (Effective Pip Count) avec base de données de bearoff "
 "GNUbg intégrée. *(Remplacé en 0.36.0 : la table est calculée sur la "
@@ -6174,33 +6376,33 @@ msgstr ""
 "tietokannalla. *(Korvattu versiossa 0.36.0: taulukko lasketaan koneella, "
 "mitään ei enää ole mukana ohjelmassa.)*"
 
-#: ../../source/historique.rst:788
+#: ../../source/historique.rst:808
 msgid "Collections : regroupement personnalisé de positions."
 msgstr "Kokoelmat: positioiden mukautettu ryhmittely."
 
-#: ../../source/historique.rst:789
+#: ../../source/historique.rst:809
 msgid "Tournois : regroupement de matchs par événement."
 msgstr "Turnaukset: otteluiden ryhmittely tapahtuman mukaan."
 
-#: ../../source/historique.rst:790
+#: ../../source/historique.rst:810
 msgid ""
 "Sauvegarde et restauration de l'état de session (dernière recherche, "
 "position courante)."
 msgstr "Istunnon tilan tallennus ja palautus (viimeisin haku, nykyinen positio)."
 
-#: ../../source/historique.rst:791
+#: ../../source/historique.rst:811
 msgid "Migration automatique du schéma de base de données."
 msgstr "Tietokantaskeeman automaattinen migraatio."
 
-#: ../../source/historique.rst:792
+#: ../../source/historique.rst:812
 msgid "Affichage multi-moteurs dans l'analyse."
 msgstr "Useiden moottoreiden näyttö analyysissä."
 
-#: ../../source/historique.rst:793
+#: ../../source/historique.rst:813
 msgid "Filtre d'erreurs/blunders du joueur 1 dans les recherches."
 msgstr "Pelaajan 1 virheiden/blundereiden suodatin hauissa."
 
-#: ../../source/historique.rst:794
+#: ../../source/historique.rst:814
 msgid ""
 "Export de la base de données avec sélection granulaire (matchs, "
 "collections, tournois, coups joués)."
@@ -6208,154 +6410,154 @@ msgstr ""
 "Tietokannan vienti tarkalla valinnalla (ottelut, kokoelmat, turnaukset, "
 "pelatut siirrot)."
 
-#: ../../source/historique.rst:795
+#: ../../source/historique.rst:815
 msgid "Bouton de navigation dans les matchs."
 msgstr "Otteluiden selauspainike."
 
-#: ../../source/historique.rst:796
+#: ../../source/historique.rst:816
 msgid "Compte de course (pipcount) dans la navigation des matchs."
 msgstr "Pip-laskuri otteluiden selauksessa."
 
-#: ../../source/historique.rst:797
+#: ../../source/historique.rst:817
 msgid "Interface en ligne de commande (CLI) complète."
 msgstr "Täydellinen komentorivikäyttöliittymä (CLI)."
 
-#: ../../source/historique.rst:798
+#: ../../source/historique.rst:818
 msgid "Réouverture automatique de la dernière base de données."
 msgstr "Viimeisimmän tietokannan automaattinen uudelleenavaus."
 
-#: ../../source/historique.rst:799
+#: ../../source/historique.rst:819
 msgid "Amélioration de la barre d'outils et des icônes."
 msgstr "Parannettu työkalupalkki ja kuvakkeet."
 
-#: ../../source/historique.rst:802
+#: ../../source/historique.rst:822
 msgid "0.9.0 (2025-11-02)"
 msgstr "0.9.0 (2025-11-02)"
 
-#: ../../source/historique.rst:804
+#: ../../source/historique.rst:824
 msgid "Correction de bug de la bibliothèque de filtres."
 msgstr "Suodatinkirjaston virhekorjaus."
 
-#: ../../source/historique.rst:805
+#: ../../source/historique.rst:825
 msgid "Import/export de base de données."
 msgstr "Tietokannan tuonti/vienti."
 
-#: ../../source/historique.rst:806
+#: ../../source/historique.rst:826
 msgid "Affichage de flèches pour les coups sélectionnés."
 msgstr "Nuolien näyttäminen valituille siirroille."
 
-#: ../../source/historique.rst:807
+#: ../../source/historique.rst:827
 msgid "Raccourcis clavier pour l'import/export."
 msgstr "Pikanäppäimet tuontiin/vientiin."
 
-#: ../../source/historique.rst:810
+#: ../../source/historique.rst:830
 msgid "0.8.0 (2025-05-03)"
 msgstr "0.8.0 (2025-05-03)"
 
-#: ../../source/historique.rst:812
+#: ../../source/historique.rst:832
 msgid "Possibilité de cacher le compte de course."
 msgstr "Mahdollisuus piilottaa pip-laskuri."
 
-#: ../../source/historique.rst:813
+#: ../../source/historique.rst:833
 msgid "Chargement d'une position aléatoire."
 msgstr "Satunnaisen position lataaminen."
 
-#: ../../source/historique.rst:816
+#: ../../source/historique.rst:836
 msgid "0.7.0 (2025-02-16)"
 msgstr "0.7.0 (2025-02-16)"
 
-#: ../../source/historique.rst:818
+#: ../../source/historique.rst:838
 msgid "Prise en charge du japonais et de l'allemand dans les exports de XG."
 msgstr "Japanin- ja saksankielisten XG-vientien tuki."
 
-#: ../../source/historique.rst:821
+#: ../../source/historique.rst:841
 msgid "0.6.0 (2025-02-13)"
 msgstr "0.6.0 (2025-02-13)"
 
-#: ../../source/historique.rst:823
+#: ../../source/historique.rst:843
 msgid "Ajout de la bibliothèque de filtres."
 msgstr "Lisätty suodatinkirjasto."
 
-#: ../../source/historique.rst:824
+#: ../../source/historique.rst:844
 msgid "Affichage de la version de la base de données dans les métadonnées."
 msgstr "Tietokannan version näyttäminen metatiedoissa."
 
-#: ../../source/historique.rst:827
+#: ../../source/historique.rst:847
 msgid "0.5.0 (2025-02-04)"
 msgstr "0.5.0 (2025-02-04)"
 
-#: ../../source/historique.rst:829
+#: ../../source/historique.rst:849
 msgid "Ajout de nouveaux filtres (miroir, non contact, jan blot, outfield blot)."
 msgstr ""
 "Lisätty uusia suodattimia (peilikuva, ei kosketusta, jan blot, outfield "
 "blot)."
 
-#: ../../source/historique.rst:832
+#: ../../source/historique.rst:852
 msgid "0.4.0 (2025-02-03)"
 msgstr "0.4.0 (2025-02-03)"
 
-#: ../../source/historique.rst:834 ../../source/historique.rst:842
-#: ../../source/historique.rst:849
+#: ../../source/historique.rst:854 ../../source/historique.rst:862
+#: ../../source/historique.rst:869
 msgid "Résolutions de bugs divers."
 msgstr "Erinäisiä virhekorjauksia."
 
-#: ../../source/historique.rst:835
+#: ../../source/historique.rst:855
 msgid "Ajout d'une icône pour blunderDB."
 msgstr "Lisätty kuvake blunderDB:lle."
 
-#: ../../source/historique.rst:836
+#: ../../source/historique.rst:856
 msgid "Corrections de filtres."
 msgstr "Suodattimien korjauksia."
 
-#: ../../source/historique.rst:837
+#: ../../source/historique.rst:857
 msgid "Ajout du support de MacOS."
 msgstr "Lisätty macOS-tuki."
 
-#: ../../source/historique.rst:840
+#: ../../source/historique.rst:860
 msgid "0.3.0 (2025-01-27)"
 msgstr "0.3.0 (2025-01-27)"
 
-#: ../../source/historique.rst:843
+#: ../../source/historique.rst:863
 msgid "Sauvegarde automatiquement le dimensionnement de la fenêtre."
 msgstr "Tallentaa ikkunan koon automaattisesti."
 
-#: ../../source/historique.rst:844
+#: ../../source/historique.rst:864
 msgid "Importe les éventuels commentaires depuis XG."
 msgstr "Tuo mahdolliset kommentit XG:stä."
 
-#: ../../source/historique.rst:847
+#: ../../source/historique.rst:867
 msgid "0.2.0 (2025-01-06)"
 msgstr "0.2.0 (2025-01-06)"
 
-#: ../../source/historique.rst:850
+#: ../../source/historique.rst:870
 msgid "Ajout de tables de matchs/TP/GV."
 msgstr "Lisätty ottelu-/TP/GV-taulukot."
 
-#: ../../source/historique.rst:851
+#: ../../source/historique.rst:871
 msgid "Ajout de filtres de recherche (coups, décision de videau, date)."
 msgstr "Lisätty hakusuodattimet (siirrot, tuplauspäätös, päivämäärä)."
 
-#: ../../source/historique.rst:852
+#: ../../source/historique.rst:872
 msgid "Ajout de métadonnées sur les positions."
 msgstr "Lisätty positioiden metatiedot."
 
-#: ../../source/historique.rst:853
+#: ../../source/historique.rst:873
 msgid "Fonction d'import/export entre instances de blunderDB."
 msgstr "Tuonti-/vientitoiminto blunderDB-instanssien välillä."
 
-#: ../../source/historique.rst:854
+#: ../../source/historique.rst:874
 msgid "Ajout de fonction de métadonnées sur les bases de données."
 msgstr "Lisätty tietokantojen metatietotoiminto."
 
-#: ../../source/historique.rst:855
+#: ../../source/historique.rst:875
 msgid "Introduction des numéros de versions (base de données et application)."
 msgstr "Versionumeroiden käyttöönotto (tietokanta ja sovellus)."
 
-#: ../../source/historique.rst:858
+#: ../../source/historique.rst:878
 msgid "0.1.0 (2024-12-31)"
 msgstr "0.1.0 (2024-12-31)"
 
-#: ../../source/historique.rst:860
+#: ../../source/historique.rst:880
 msgid "Création version bêta."
 msgstr "Beta-versio."
 

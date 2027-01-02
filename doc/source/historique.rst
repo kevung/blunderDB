@@ -59,6 +59,26 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
   relit comme une autre position ; le recopier depuis la position dans
   blunderDB. Les codes des feuilles imprimées ne sont pas concernés.
 
+0.70.0 (2027-01-02)
+-------------------
+
+- **La vidéo d'un match** : la fiche d'un match garde le fichier local, un **lien internet** lu quand le fichier est introuvable sur le poste, et le début et la fin du match dans la vidéo. Le lecteur s'ouvre au début du match et se met en pause à sa fin ; l'assistant de transcription ne lit que ce qui est entre les deux. Le menu vidéo du brouillon pose ces bornes à l'instant courant ; en ligne de commande, ``match video``, en mode serveur, ``matches.setVideo``.
+- **Des propositions pendant la lecture** : l'assistant pose des propositions provisoires à mesure qu'il lit la vidéo, les premières en une à deux minutes après la calibration sur les matchs vérifiés ; celles de la vidéo lue en entier les remplacent.
+- **Des propositions sûres sous Grebe** : la carte de doute est refaite sous l'a priori de Grebe, et l'assistant propose de nouveau des coups sûrs ; elle vise au plus deux coups sûrs faux sur cent quand tout ce qui les précède est juste.
+- **Un doute gradué** : l'info-bulle d'un coup douteux donne, en pour cent, la chance qu'il ne soit pas celui joué ; sa marque est pâle sous 20 %, pleine de 20 à 50 %, rouge au-delà.
+- **La revue par exception** : le compteur « 3 / 17 » parcourt les seules décisions à vérifier, doute de l'assistant, tour manquant, score qui ne suit pas et long silence avant un jet. *ENTREE* confirme et passe à la suivante, *u* et *MAJ-U* y vont sans confirmer, et la vidéo joue chaque fois du jet au coup. *Accepter le reste* accepte les autres en bloc.
+- **Suivre et piloter la lecture** : une ligne donne l'étape (*2/4*), l'avancement, le temps restant et le nombre de décisions écrites et à vérifier ; ⏸ met en pause, ▶ reprend, ⏹ éteint l'assistant. La lecture continue sur un autre onglet, avec un témoin dans la barre d'état ; une vidéo qui cesse de répondre est rouverte au même instant.
+- **La valeur du videau à la fin d'une partie** : sur une fin de partie proposée, *1*, *2*, *4* ou *8* disent la valeur du videau, *+* la double et *−* la divise ; la fin est acceptée et les doubles pris qui y mènent s'écrivent en propositions à vérifier.
+- **Le videau dans le théâtre** : la barre du haut du mode théâtre propose **Doubler**, **Prendre**, **Passer** et **Abandonner** quand ils répondent à quelque chose, avec le repère de la décision du curseur.
+- **Deux corrections d'un geste** au clic droit d'un jet : « **Double, prise avant ce coup** » note un double et sa prise oubliés ; « **Dés puis abandon** » note un joueur qui lance puis abandonne, et retire le reste de la partie. Un seul *CTRL-Z* défait chacune.
+- **Recaler l'instant d'une décision** : *,* et *.* déplacent son repère de 0,25 seconde ; *c* tient la décision du curseur pendant que l'on cherche le bon instant dans la vidéo, et *v* le pose.
+- **Plusieurs décisions à la fois** : *MAJ*-clic et *CTRL*-clic sélectionnent des décisions, *Suppr* ou *x* les retire, un seul *CTRL-Z* les rend. Une insertion au milieu du document continue d'insérer jusqu'à un déplacement du curseur ou la fin de la partie.
+- **La calibration montre où cliquer** : un schéma du plateau, en mode théâtre le petit plateau, montre le coin attendu ; les contrôles du lecteur s'effacent pendant les neuf clics.
+- **Le sens de jeu** : le réglage *Sens de jeu* fait circuler les pions dans le sens antihoraire, par défaut, ou horaire, sur tous les plateaux de l'interface ; *CTRL-GAUCHE* et *CTRL-DROITE* le changent, et il est conservé d'un lancement à l'autre.
+- **Compatibilité** : la base passe au schéma 2.70.0 à l'ouverture. Les versions qui pouvaient la rouvrir la rouvrent encore, mais n'y voient que le fichier de la vidéo, sans lien ni bornes.
+- **Corrections notables** : « Doubler » est éteint là où le moteur interdit le double ; une panne du lecteur vidéo ou un instant illisible n'arrête plus la lecture de l'assistant ; un fichier mal multiplexé est nommé au lieu d'une lecture interrompue ; la loupe de calibration suit le pointeur sous le zoom de l'interface ; le petit plateau ne couvre plus le coin à cliquer ; le panneau Calculs rend le résultat entier d'une analyse reprise ; un double-clic dans une liste ouvre la ligne cliquée.
+- Voir :ref:`panneau_transcription`, :ref:`transcription_assistant`, :ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` et :ref:`cli_matchs_chapitre`.
+
 0.69.0 (2026-12-26)
 -------------------
 
