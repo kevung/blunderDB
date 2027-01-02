@@ -1,0 +1,342 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="el" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Παράρτημα: Ο αλγόριθμος του βοηθού μεταγραφής &mdash; Τεκμηρίωση του blunderDB - 0.69.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=a9b0872e"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=e109e2be"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Ευρετήριο" href="genindex.html" />
+    <link rel="search" title="Αναζήτηση" href="search.html" />
+    <link rel="next" title="Παράρτημα: Μοντέλο στατιστικών — ευθυγράμμιση XG / gnuBG / blunderDB" href="stats_parity.html" />
+    <link rel="prev" title="Παράρτημα: Σχήμα της βάσης δεδομένων" href="annexe_db_scheme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="Γλώσσες">
+  <a href="../fr/annexe_transcription.html" lang="fr" hreflang="fr">Français</a>
+  <a href="../en/annexe_transcription.html" lang="en" hreflang="en">English</a>
+  <a href="../de/annexe_transcription.html" lang="de" hreflang="de">Deutsch</a>
+  <span class="current" lang="el" aria-current="true">Ελληνικά</span>
+  <a href="../es/annexe_transcription.html" lang="es" hreflang="es">Español</a>
+  <a href="../fi/annexe_transcription.html" lang="fi" hreflang="fi">Suomi</a>
+  <a href="../it/annexe_transcription.html" lang="it" hreflang="it">Italiano</a>
+  <a href="../ja/annexe_transcription.html" lang="ja" hreflang="ja">日本語</a>
+  <a href="../ru/annexe_transcription.html" lang="ru" hreflang="ru">Русский</a>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Πρώτα βήματα</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">Λήψη και εγκατάσταση</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">Οδηγός χρήσης</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Αναφορά</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="manuel.html">Εγχειρίδιο</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">Μετρικές και εργαλεία μελέτης</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">Λίστα εντολών</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">Συντομεύσεις πληκτρολογίου</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Διεπαφή γραμμής εντολών (CLI)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">Γλωσσάρι</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Συχνές ερωτήσεις (FAQ)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">Λειτουργία χωρίς γραφικό περιβάλλον (διακομιστής)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">Σύμβαση API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Παραρτήματα</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">Παράρτημα: Προχωρημένη χρήση των φίλτρων</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Παράρτημα Windows: τι να κάνετε αν τα Windows μπλοκάρουν την εκκίνηση</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Παράρτημα Mac: Πιθανός αποκλεισμός του blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">Παράρτημα: Σχήμα της βάσης δεδομένων</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Παράρτημα: Ο αλγόριθμος του βοηθού μεταγραφής</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#hypotheses">Υποθέσεις</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calibration">Βαθμονόμηση</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#capture-des-images">Λήψη εικόνων</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-des">Τα ζάρια</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-evenements">Τα γεγονότα</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-plateau-au-repos">Το ταμπλό σε ηρεμία</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-reseaux">Τα δίκτυα</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientation">Προσανατολισμός</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-decodeur">Ο αποκωδικοποιητής</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#la-carte-de-doute">Ο χάρτης αμφιβολίας</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#des-pas-aux-propositions">Από τα βήματα στις προτάσεις</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-coup-lu-pendant-la-saisie">Η κίνηση που διαβάζεται κατά την καταχώριση</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limites">Περιορισμοί</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#format-de-la-trace">Μορφή του ίχνους</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">Παράρτημα: Μοντέλο στατιστικών — ευθυγράμμιση XG / gnuBG / blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">Ιστορικό εκδόσεων</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">Σχετικά</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Παράρτημα: Ο αλγόριθμος του βοηθού μεταγραφής</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="annexe-algorithme-de-l-assistant-de-transcription">
+<span id="annexe-transcription"></span><h1>Παράρτημα: Ο αλγόριθμος του βοηθού μεταγραφής<a class="headerlink" href="#annexe-algorithme-de-l-assistant-de-transcription" title="Link to this heading"></a></h1>
+<p>Το παράρτημα αυτό περιγράφει, βήμα προς βήμα, τι κάνει ο <a class="reference internal" href="manuel_matchs.html#transcription-assistant"><span class="std std-ref">βοηθός μεταγραφής</span></a> ανάμεσα στο βίντεο ενός αγώνα και τις προτάσεις που γράφει στο πρόχειρο: τις υποθέσεις, τους υπολογισμούς και κάθε κατώφλι, με τις τιμές που χρησιμοποιεί ο κώδικας. Τα κατώφλια ρυθμίστηκαν στους αγώνες ανάπτυξης του βοηθού και ισχύουν για την έκδοση 0 των πέντε δικτύων του.</p>
+<p>Η εργασία χωρίζεται στα δύο. Ό,τι διαβάζει εικονοστοιχεία εκτελείται στο webview, σε <em>workers</em> JavaScript των οποίων η συμπερασματολογία (inference) είναι γραμμένη με το χέρι: λήψη εικόνων, βαθμονόμηση, ανόρθωση, δίκτυα, επανευθυγράμμιση. Παράγει ένα <strong>ίχνος παρατηρήσεων</strong>, αποτελούμενο από αριθμούς. Ό,τι διαβάζει μόνο αριθμούς εκτελείται σε Go: γεγονότα, προσανατολισμός, αποκωδικοποιητής, χάρτης αμφιβολίας, προτάσεις. Τίποτα δεν φεύγει από τον υπολογιστή και τίποτα δεν γράφεται στη βάση: οι αναγνώσεις φυλάσσονται στην IndexedDB, ανά πρόχειρο και ανά βίντεο.</p>
+<section id="hypotheses">
+<h2>Υποθέσεις<a class="headerlink" href="#hypotheses" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Ένα μόνο <strong>τοπικό</strong> βίντεο, τραβηγμένο με <strong>σταθερή</strong> κάμερα· η κάμερα μπορεί να μετακινηθεί λίγο, η κίνησή της αντισταθμίζεται με μια επανευθυγράμμιση (βλ. παρακάτω). Αν η επιφάνεια του ταμπλό αλλάξει πάνω από δύο φορές, ή αν το ταμπλό περάσει πίσω από τον ορίζοντα, η εικόνα δεν διαβάζεται.</p></li>
+<li><p>Οι δύο μισές του ταμπλό, η μπάρα και οι οκτώ εξωτερικές γωνίες φαίνονται στην ίδια εικόνα· μια γωνία μπορεί να βγαίνει από το κάδρο το πολύ κατά 5 % της διάστασής του.</p></li>
+<li><p>Το μέγεθος των ζαριών στην εικόνα είναι περίπου σταθερό: επιλέγεται μία μόνο ακτίνα για ολόκληρο το βίντεο.</p></li>
+<li><p>Ένα χέρι καλύπτει το ταμπλό λιγότερο από τον μισό χρόνο ανάμεσα σε δύο ζαριές.</p></li>
+<li><p>Ο αποκωδικοποιητής δεν διαβάζει ούτε τον κύβο, ούτε την εγκατάλειψη, ούτε το σκορ: βλέπει μόνο ζαριές και θέσεις ταμπλό. Το τέλος μιας παρτίδας συνάγεται από το επόμενο στήσιμο.</p></li>
+</ul>
+</section>
+<section id="calibration">
+<h2>Βαθμονόμηση<a class="headerlink" href="#calibration" title="Link to this heading"></a></h2>
+<p>Τα εννέα κλικ γίνονται πάνω στην ίδια εικόνα (με ανοχή 10 ms· αλλιώς το βίντεο επιστρέφει σε αυτήν). Τα οκτώ πρώτα είναι οι εξωτερικές γωνίες των σημείων 1, 6, 7, 12, 13, 18, 19 και 24 στην αρίθμηση του παίκτη που βρίσκεται κάτω· φυλάσσονται ως κλάσματα της εικόνας, με περιθώριο 5 % εκτός κάδρου.</p>
+<p>Το ταμπλό μοντελοποιείται σε διαμέτρους πουλιού <em>d</em>: ένα σημείο έχει μήκος 5 <em>d</em>, κάθε μισό πλάτος 6 <em>d</em>, η μπάρα 1 <em>d</em>· η επιφάνεια παιχνιδιού είναι 13 <em>d</em> επί 13 <em>d</em>. Το πρόσημο του εμβαδού του τετραπλεύρου των γωνιών 1, 12, 13 και 24 δείχνει αν το εσωτερικό ταμπλό βρίσκεται δεξιά.</p>
+<p>Οι αναγνώστες χρησιμοποιούν μία ομογραφία ανά τμήμα: αριστερό μισό (πλάτος 300 εικονοστοιχείων), μπάρα (60 εικονοστοιχεία, ανάμεσα στις εσωτερικές γωνίες των μισών) και δεξί μισό (300 εικονοστοιχεία), καθένα ανορθωμένο σε ύψος 520 εικονοστοιχείων. Κάθε ομογραφία είναι ένας άμεσος γραμμικός μετασχηματισμός (DLT) τεσσάρων σημείων, κανονικοποιημένος κατά Hartley, που λύνεται με απαλοιφή Gauss με μερική οδήγηση· οι συντελεστές της στρογγυλοποιούνται σε float32, όπως στο OpenCV. Τρία συνευθειακά σημεία (ημίτονο της γωνίας κάτω από 0,01), ένα μη κυρτό τετράπλευρο ή μηδενικό εμβαδόν απορρίπτουν τη βαθμονόμηση.</p>
+<p>Το ένατο κλικ υποδεικνύει ένα πούλι του παίκτη 1 σε ένα σημείο. Η εικόνα του κλικ ανορθώνεται, κόβεται σε λωρίδες και διαβάζεται από τον αναγνώστη πουλιών (βλ. παρακάτω). Το σημείο του κλικ μετρά αν η πιθανότητα να είναι άδειο είναι κάτω από 0,5· το χρώμα του παίκτη 1 είναι τότε εκείνο, ανοιχτό ή σκούρο, του οποίου η αθροισμένη πιθανότητα από 0 έως 15 πούλια είναι η μεγαλύτερη. Διαφορετικά η βαθμονόμηση απορρίπτεται. Η εικόνα αυτή χρησιμεύει επίσης ως αναφορά για την επανευθυγράμμιση.</p>
+</section>
+<section id="capture-des-images">
+<h2>Λήψη εικόνων<a class="headerlink" href="#capture-des-images" title="Link to this heading"></a></h2>
+<p>Το βίντεο διαβάζεται από ένα κρυφό στοιχείο <code class="docutils literal notranslate"><span class="pre">&lt;video&gt;</span></code>, μία εικόνα τη φορά. Οι χρονικές στιγμές λαμβάνονται κάθε 250 ms (4 εικόνες το δευτερόλεπτο), μετατοπισμένες κατά 62 ms, έως 10 ms πριν από το τέλος. Κάθε εικόνα σμικρύνεται σε 480 γραμμές, με την άλλη διάσταση στρογγυλοποιημένη σε άρτιο (το 1280×720 δίνει 854×480): είναι η ακριβής είσοδος στην οποία εκπαιδεύτηκαν τα δίκτυα, και μια άλλη παρεμβολή θα τα έκανε να διαβάζουν χειρότερα. Μια εικόνα της οποίας ένα εικονοστοιχείο δεν είναι αδιαφανές, ή της οποίας κανένα κανάλι δεν ξεπερνά το 8, ξαναδιαβάζεται, έως έξι φορές, με αναμονή που διπλασιάζεται αρχίζοντας από τα 100 ms.</p>
+<p>Τα περάσματα διαδέχονται με την εξής σειρά: τα ζάρια σε όλο το βίντεο· τα γεγονότα, που υπολογίζονται σε Go από τα ζάρια· το χρώμα του παίκτη 1, που ξαναδιαβάζεται· και τέλος μια εικόνα ηρεμίας πριν από κάθε γεγονός, η οποία διαβάζεται ως θέση ταμπλό.</p>
+</section>
+<section id="les-des">
+<h2>Τα ζάρια<a class="headerlink" href="#les-des" title="Link to this heading"></a></h2>
+<p><strong>Η ακτίνα.</strong> Σε 80 εικόνες κατανεμημένες στο βίντεο, δοκιμάζεται καθεμία από τις δεκατρείς ακτίνες 12, 14, …, 34 και 38 εικονοστοιχείων: η εικόνα κλιμακώνεται κατά 20/<em>r</em> ώστε ένα πούλι να έχει ακτίνα 20 εικονοστοιχείων, υποδιπλασιάζεται σε φωτεινότητα και έπειτα περνά από τον ανιχνευτή. Επιλέγεται η ακτίνα της οποίας το 75<sup>ο</sup> εκατοστημόριο, σε αυτές τις εικόνες, του 1 − (μεγαλύτερη πιθανότητα απόρριψης των δύο καλύτερων κορυφών) είναι το υψηλότερο.</p>
+<p><strong>Το φόντο.</strong> Μία εικόνα στις 40 (μία κάθε 10 s) δίνει έναν χάρτη ανίχνευσης· η διάμεσος, εικονοστοιχείο προς εικονοστοιχείο, αυτών των χαρτών ανά τμήμα 5 λεπτών είναι το φόντο του τμήματος. Ένα τμήμα με λιγότερους από 10 χάρτες παίρνει το φόντο του πλησιέστερου.</p>
+<p><strong>Κάθε εικόνα.</strong> Ο χάρτης του ανιχνευτή, μείον το φόντο, περιορίζεται στο [0, 1]. Λαμβάνονται από αυτόν οκτώ κορυφές, η μία μετά την άλλη· καθεμία σβήνει τη γειτονιά της 3×3 και τοποθετείται στο κέντρο βάρους. Γύρω από κάθε κορυφή, μια μικρογραφία 32×32 εικονοστοιχείων διαβάζεται από δύο αναγνώστες ζαριών, των οποίων οι λογαριθμικές πιθανότητες υπολογίζονται ως μέσος όρος χωρίς επανακανονικοποίηση· αφορούν επτά κλάσεις: τις όψεις 1 έως 6 και «όχι ζάρι». Η εικόνα κρατά, για κάθε κορυφή, τη θέση της, το ύψος της και αυτές τις επτά τιμές.</p>
+</section>
+<section id="les-evenements">
+<h2>Τα γεγονότα<a class="headerlink" href="#les-evenements" title="Link to this heading"></a></h2>
+<p>Ένα γεγονός είναι μια ζαριά: το διάστημα κατά το οποίο δύο ακίνητα ζάρια φαίνονται μαζί.</p>
+<p><strong>Ίχνη κορυφών.</strong> Σε κάθε εικόνα, οι κορυφές λαμβάνονται από την υψηλότερη προς τη χαμηλότερη, έως την πρώτη κάτω από 0,1. Μια κορυφή προεκτείνει το πλησιέστερο ζωντανό ίχνος σε απόσταση μικρότερη από 5 εικονοστοιχεία (απόσταση Chebyshev), διαφορετικά ανοίγει νέο. Ένα ίχνος πεθαίνει αν δεν φανεί για 1,5 s· ένα ίχνος διάρκειας άνω των 60 s ανήκει στο σκηνικό και απορρίπτεται.</p>
+<p><strong>Ζεύγη.</strong> Δύο ίχνη σχηματίζουν υποψήφιο ζεύγος στο διάστημα όπου ζουν και τα δύο, αν αυτό διαρκεί τουλάχιστον 1 s και αν οι τελευταίες θέσεις τους απέχουν τουλάχιστον 8 εικονοστοιχεία. Η βαθμολογία του είναι το άθροισμα, στις εικόνες όπου φαίνονται και τα δύο, του ελαχίστου των δύο υψών· χρειάζονται τουλάχιστον τέσσερις τέτοιες εικόνες και βαθμολογία τουλάχιστον 2.</p>
+<p><strong>Τμηματοποίηση.</strong> Ανάμεσα στα ζεύγη, η επιλογή μη επικαλυπτόμενων διαστημάτων με τη μέγιστη συνολική βαθμολογία (σταθμισμένος χρονοπρογραμματισμός διαστημάτων) δίνει τα γεγονότα. Δύο ίδιες διαδοχικές ζαριές παραμένουν δύο γεγονότα. Η τιμή κάθε ζαριού είναι ο μέσος όρος, στις κοινές εικόνες, των λογαριθμικών πιθανοτήτων των όψεων 1 έως 6.</p>
+<p><strong>Πιθανοφάνεια των 21 ζαριών.</strong> Για κάθε ζάρι <em>d</em>, η <code class="docutils literal notranslate"><span class="pre">q_d</span></code> είναι η κατανομή των έξι όψεων (softmax). Ένα ζάρι μπορεί να είναι δόλωμα, ένα ακίνητο αντικείμενο που εκλαμβάνεται ως ζάρι: το <code class="docutils literal notranslate"><span class="pre">share_d</span></code> είναι το ποσοστό των εικόνων του βίντεο που δείχνουν κορυφή τουλάχιστον 0,1 σε απόσταση μικρότερη από 4 εικονοστοιχεία από τη διάμεση θέση του, και η πιθανότητα να είναι δόλωμα είναι <code class="docutils literal notranslate"><span class="pre">l_d</span> <span class="pre">=</span> <span class="pre">σ(4·ln(share_d</span> <span class="pre">+</span> <span class="pre">0,001)</span> <span class="pre">−</span> <span class="pre">4·ln(0,031))</span></code>. Για τη ζαριά (<em>a</em>, <em>b</em>), με <code class="docutils literal notranslate"><span class="pre">π</span></code> την εκ των προτέρων πιθανότητα της ζαριάς (1/36 για διπλές, 2/36 διαφορετικά):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deux</span> <span class="pre">=</span> <span class="pre">q_0[a]·q_1[b]</span> <span class="pre">+</span> <span class="pre">q_0[b]·q_1[a]</span></code> (ένας μόνο όρος για διπλές)·</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">premier</span> <span class="pre">=</span> <span class="pre">q_0[a]</span> <span class="pre">+</span> <span class="pre">q_0[b]</span></code>, <code class="docutils literal notranslate"><span class="pre">second</span> <span class="pre">=</span> <span class="pre">q_1[a]</span> <span class="pre">+</span> <span class="pre">q_1[b]</span></code> (ένας μόνο όρος για διπλές)·</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">(1−l_0)(1−l_1)·deux</span> <span class="pre">+</span> <span class="pre">(1−l_0)·l_1·premier/6</span> <span class="pre">+</span> <span class="pre">l_0·(1−l_1)·second/6</span> <span class="pre">+</span> <span class="pre">l_0·l_1·π</span></code>·</p></li>
+<li><p>το <code class="docutils literal notranslate"><span class="pre">ln(0,97·P/ΣP</span> <span class="pre">+</span> <span class="pre">0,03·π)</span></code> είναι η λογαριθμική πιθανοφάνεια της ζαριάς.</p></li>
+</ul>
+<p>Σημειώνονται οι ζώνες χωρίς εικόνα (τουλάχιστον 250 ms ανάμεσα σε δύο αναγνωσμένες εικόνες)· μια ζώνη τουλάχιστον 1 s πριν από ένα γεγονός το σημαίνει ως <em>με κενό</em>.</p>
+</section>
+<section id="le-plateau-au-repos">
+<h2>Το ταμπλό σε ηρεμία<a class="headerlink" href="#le-plateau-au-repos" title="Link to this heading"></a></h2>
+<p><strong>Επιλογή της εικόνας.</strong> Για κάθε γεγονός, οι υποψήφιες χρονικές στιγμές εκτείνονται, ανά 250 ms, από 0,5 s μετά το τέλος του προηγούμενου γεγονότος έως 1,5 s πριν από τη ζαριά· χωρίς προηγούμενο γεγονός, ή αν το παράθυρο αυτό διαρκεί λιγότερο από 1 s, αρχίζει 4 s πριν από τη ζαριά. Κάθε στιγμή δίνει μια μικρογραφία 160×120 σε φωτεινότητα· η εικόνα που επιλέγεται είναι εκείνη της οποίας η μικρογραφία είναι πλησιέστερη (άθροισμα απόλυτων διαφορών) στη διάμεσο εικονοστοιχείο προς εικονοστοιχείο: μια πραγματική εικόνα, όχι μια διάμεση εικόνα.</p>
+<p><strong>Επανευθυγράμμιση.</strong> Κάθε εικόνα που διαβάζεται ως θέση ταμπλό επανευθυγραμμίζεται με την εικόνα βαθμονόμησης. Μέσα στο κυρτό περίβλημα των οκτώ γωνιών, διευρυμένο κατά 12 %, έως 400 γωνίες Shi-Tomasi (ποιότητα 0,01, απόσταση 7 εικονοστοιχεία) παρακολουθούνται με πυραμιδική μέθοδο Lucas-Kanade (παράθυρο 21, τέσσερα επίπεδα, το πολύ 30 επαναλήψεις, ε = 0,01). Ένα σημείο κρατιέται αν στην αντίστροφη παρακολούθηση επιστρέφει σε απόσταση μικρότερη του ενός εικονοστοιχείου από την αφετηρία του· χρειάζονται δέκα. Αναζητείται μια ομοιότητα με RANSAC (κατώφλι 3 εικονοστοιχεία, εμπιστοσύνη 0,995, το πολύ 2000 δειγματοληψίες, ντετερμινιστική γεννήτρια του OpenCV), και έπειτα προσαρμόζεται μια ομογραφία στα σημεία που κρατήθηκαν με ελάχιστα τετράγωνα και το πολύ δέκα βήματα Gauss-Newton. Με λιγότερα από δέκα σημεία που κρατήθηκαν, με ταμπλό που στέλνεται πίσω από τον ορίζοντα ή με επιφάνεια πολλαπλασιασμένη ή διαιρεμένη με πάνω από δύο, η εικόνα δεν διαβάζεται.</p>
+<p><strong>Ανόρθωση.</strong> Η ανορθωμένη εικόνα έχει 660×520 εικονοστοιχεία (μισό, μπάρα, μισό), με διγραμμική παρεμβολή σε float32 με τη σειρά υπολογισμού του OpenCV, μαύρη εκτός κάδρου. Κάθε σημείο είναι μια λωρίδα 80×260 εικονοστοιχείων (το σημείο και 15 εικονοστοιχεία από κάθε πλευρά), σμικρυμένη με μέσο όρο επιφάνειας σε 40×128· οι κάτω λωρίδες αναστρέφονται, ώστε η λωρίδα να αρχίζει πάντα από την άκρη του ταμπλό. Η μπάρα είναι μια λωρίδα 80×520 σμικρυμένη σε 40×256. Για κάθε σημείο σημειώνεται το μέρος της λωρίδας που πέφτει μέσα στο κάδρο: ένα σημείο ορατό λιγότερο από 50 % δεν μετρά.</p>
+</section>
+<section id="les-reseaux">
+<h2>Τα δίκτυα<a class="headerlink" href="#les-reseaux" title="Link to this heading"></a></h2>
+<p>Τα βάρη είναι float32 σε μορφή safetensors και διανέμονται με την εφαρμογή· τα ονόματα και τα σχήματά τους επαληθεύονται κατά τη φόρτωση. Μια συνέλιξη είναι 3×3, με διατήρηση του μεγέθους, ακολουθούμενη από ReLU· ένα <em>pool</em> είναι ένα μέγιστο 2×2 με βήμα 2.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Δίκτυο</p></th>
+<th class="head"><p>Είσοδος</p></th>
+<th class="head"><p>Στρώματα και έξοδος</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Πούλια</p></td>
+<td><p>λωρίδα 40×128 BGR, <code class="docutils literal notranslate"><span class="pre">(x/255</span> <span class="pre">−</span> <span class="pre">0,45)/0,25</span></code></p></td>
+<td><p>συνελίξεις 3→24→24, <em>pool</em>, 24→48→48, <em>pool</em>, 48→64→64, <em>pool</em>, 64→96→96, <em>pool</em>· γραμμικό 1536→128· δύο κεφαλές: χρώμα (άδειο, σκούρο, ανοιχτό) και «τουλάχιστον <em>k</em> πούλια» για <em>k</em> = 1 έως 15 (σιγμοειδείς, αθροιστική που γίνεται μονότονη). Έξοδος: 48 λογαριθμικές πιθανότητες, 3 χρώματα × 0 έως 15 πούλια.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Μπάρα</p></td>
+<td><p>λωρίδα 40×256</p></td>
+<td><p>ο ίδιος κορμός· γραμμικό 3072→128· δύο κεφαλές 5 κλάσεων (log-softmax). Έξοδος: σκούρο και ανοιχτό, 0 έως 4 πούλια το καθένα.</p></td>
+</tr>
+<tr class="row-even"><td><p>Ανιχνευτής ζαριών</p></td>
+<td><p>φωτεινότητα σε μισή κλίμακα, πούλι ακτίνας 20</p></td>
+<td><p>συνελίξεις 1→16 (βήμα 2), 16→24, 24→32 (βήμα 2), 32→48 (διαστολή 2), 48→48, 48→48 (διαστολή 2), 1×1 48→1 και έπειτα σιγμοειδής. Έξοδος: ένας χάρτης πιθανοτήτων με βήμα 4.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Αναγνώστες ζαριών A και B</p></td>
+<td><p>μικρογραφία 32×32 σε φωτεινότητα</p></td>
+<td><p>συνελίξεις 1→16, <em>pool</em>, 16→32, <em>pool</em>, 32→64, 64→64· χάρτης προσοχής 1×1, σταθμισμένος μέσος όρος με softmax· γραμμικό 64→7, log-softmax. Έξοδος: όψεις 1 έως 6 και «όχι ζάρι».</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="orientation">
+<h2>Προσανατολισμός<a class="headerlink" href="#orientation" title="Link to this heading"></a></h2>
+<p>Το χρώμα του παίκτη 1 προέρχεται από τη βαθμονόμηση· ο αποκωδικοποιητής πρέπει ακόμη να γνωρίζει από ποια πλευρά είναι το εσωτερικό ταμπλό και αν ο παίκτης 1 παίζει κάτω ή πάνω. Για καθέναν από αυτούς τους τέσσερις προσανατολισμούς, κάθε εικόνα ηρεμίας συγκρίνεται με την αρχική θέση: σε κάθε ορατό σημείο, η διαφορά ανάμεσα στον αναγνωσμένο αριθμό πουλιών (τον πιθανότερο) και εκείνον της αρχικής θέσης, ανά χρώμα. Αθροίζονται οι δέκα εικόνες που βρίσκονται πλησιέστερα στην αρχική θέση· κερδίζει ο προσανατολισμός με το μικρότερο σύνολο. Σε ισοπαλία, ή αν το εσωτερικό ταμπλό βρίσκεται στην αντίθετη πλευρά από τη βαθμονόμηση, ο βοηθός δεν αποκωδικοποιεί.</p>
+<p>Για την κίνηση που διαβάζεται κατά την καταχώριση, το ταμπλό της μεταγραφής είναι γνωστό: οι δύο φορές του παίκτη 1 συγκρίνονται στην εικόνα, και ο προσανατολισμός γίνεται δεκτός μόνο αν η ανάγνωση μένει σε απόσταση μικρότερη από 22,6 από το ανώτατο όριο (βλ. παρακάτω) και ξεπερνά κατά 10 την καλύτερη κατοπτρική ανάγνωση.</p>
+</section>
+<section id="le-decodeur">
+<h2>Ο αποκωδικοποιητής<a class="headerlink" href="#le-decodeur" title="Link to this heading"></a></h2>
+<p>Ο αποκωδικοποιητής αναζητά την πιθανότερη ακολουθία βημάτων: σε κάθε γεγονός, μια ζαριά και το ταμπλό που αφήνει, ή ένα ψευδές γεγονός· ανάμεσα σε δύο γεγονότα, το πολύ μία χαμένη ζαριά· και στησίματα νέας παρτίδας. Η βαθμολογία μιας διαδρομής είναι το άθροισμα των παρακάτω λογαριθμικών πιθανοτήτων, όλες με βάρος 1.</p>
+<p><strong>Μετριασμένη ανάγνωση.</strong> Το ταμπλό έχει 26 θέσεις, τα 24 σημεία και τις δύο μπάρες. Μια θέση έχει 31 πιθανά περιεχόμενα: άδεια, ή από 1 έως 15 πούλια του ενός ή του άλλου παίκτη· μια μπάρα έχει μόνο πέντε, τα υπόλοιπα αξίζουν −50. Οι αναγνωσμένες λογαριθμικές πιθανότητες κανονικοποιούνται, διαιρούνται με 1,5, επανακανονικοποιούνται και έπειτα αναμιγνύονται με την ομοιόμορφη κατανομή: <code class="docutils literal notranslate"><span class="pre">ln(0,97·p</span> <span class="pre">+</span> <span class="pre">0,03/K)</span></code>, όπου <em>K</em> είναι 31 για ένα σημείο και 5 για μια μπάρα.</p>
+<p><strong>Επίμονο σφάλμα.</strong> Ένας αναγνώστης που σφάλλει σε μια θέση συνήθως σφάλλει όσο η θέση δεν αλλάζει. Μια <em>παραμονή</em> είναι το περιεχόμενο μιας θέσης από την εικόνα όπου έφτασε σε αυτήν· διαβάζεται ολόκληρη σωστά ή λάθος. Στις εικόνες μιας παραμονής, το <code class="docutils literal notranslate"><span class="pre">S[c]</span></code> είναι το άθροισμα των αναγνώσεων του περιεχομένου <em>c</em>, και η παραμονή αξίζει <code class="docutils literal notranslate"><span class="pre">ln((1−a)·e^S[c]</span> <span class="pre">+</span> <span class="pre">a·e^S[rival])</span></code>, όπου αντίπαλος είναι το καλύτερο άλλο περιεχόμενο και <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0,0346</span></code>.</p>
+<p><strong>Μετρημένες παράμετροι.</strong> Προέρχονται από τους αγώνες ανάπτυξης: ψευδές γεγονός 179/789, χαμένη ζαριά 84/636 (6/18 για την εναρκτήρια ζαριά, 0,5 για γεγονός με κενό), νέα παρτίδα 15/789.</p>
+<p><strong>Ένα βήμα.</strong> Σε κάθε γεγονός:</p>
+<ol class="arabic simple">
+<li><p>κάθε υπόθεση λαμβάνει <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">15/789)</span></code>· προστίθενται δύο υποθέσεις νέας παρτίδας με βάση την καλύτερη, με <code class="docutils literal notranslate"><span class="pre">ln(15/789)</span></code>, αρχική θέση, και τον έναν ή τον άλλον παίκτη να αρχίζει·</p></li>
+<li><p>συνυπολογίζεται η εικόνα ηρεμίας πριν από το γεγονός·</p></li>
+<li><p>ένα ψευδές γεγονός προσθέτει <code class="docutils literal notranslate"><span class="pre">ln(179/789)</span></code> και αφήνει το ταμπλό ως έχει·</p></li>
+<li><p>μια ζαριά <em>r</em> προσθέτει <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">179/789)</span> <span class="pre">+</span> <span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">p_manqué)</span> <span class="pre">+</span> <span class="pre">vraisemblance(r)</span></code>, καθώς και <code class="docutils literal notranslate"><span class="pre">ln(0,001)</span></code> για διπλές πάνω στην αρχική θέση·</p></li>
+<li><p>κάθε νόμιμο ταμπλό <em>k</em> που αφήνει αυτή η ζαριά (κανόνες της <code class="docutils literal notranslate"><span class="pre">LegalMoves</span></code>: όσο το δυνατόν περισσότερα ζάρια, το μεγαλύτερο όταν παίζεται μόνο ένα· χωρίς κίνηση, το ταμπλό μένει ως έχει) προσθέτει το a priori της μηχανής <code class="docutils literal notranslate"><span class="pre">prior[k]</span></code>, αν είναι ενεργοποιημένο, και η σειρά περνά·</p></li>
+<li><p>μια χαμένη ζαριά ακριβώς πριν από το γεγονός κοστίζει <code class="docutils literal notranslate"><span class="pre">ln(p_manqué)</span> <span class="pre">+</span> <span class="pre">ln(π)</span> <span class="pre">+</span> <span class="pre">prior[k]</span></code>· στην αρχική θέση οι διπλές αποκλείονται και προστίθεται <code class="docutils literal notranslate"><span class="pre">ln(36/30)</span></code>. Οι τρεις καλύτερες μπορούν έπειτα να παίξουν στο γεγονός.</p></li>
+</ol>
+<p>Οι υποθέσεις με ίδιο ταμπλό και ίδια σειρά συγχωνεύονται· κρατιούνται οι 64 καλύτερες, ταξινομημένες με συνυπολογισμό της επόμενης εικόνας. Ένα βήμα γράφεται μόλις το μοιράζονται όλες οι υποθέσεις· στο τέλος επικρατεί η καλύτερη διαδρομή. Μια αποκωδικοποίηση που ξαναρχίζει από διόρθωση ξεκινά από το ταμπλό της μεταγραφής, με τον παίκτη που έχει σειρά, και ξεχνά τις προηγούμενες παραμονές.</p>
+<p><strong>Το a priori της μηχανής.</strong> Το Grebe αξιολογεί σε 0 ply την ισοτιμία (equity) κάθε νόμιμου ταμπλό, όπως σε αγώνα 9 πόντων στο 9-9, με τον κύβο στο 1 και στο κέντρο, όποιο κι αν είναι το πραγματικό σκορ. Με <code class="docutils literal notranslate"><span class="pre">E*</span></code> την καλύτερη και <em>n</em> ταμπλό: <code class="docutils literal notranslate"><span class="pre">w_k</span> <span class="pre">=</span> <span class="pre">exp(−(E*</span> <span class="pre">−</span> <span class="pre">E_k)/0,5)</span></code> και <code class="docutils literal notranslate"><span class="pre">prior[k]</span> <span class="pre">=</span> <span class="pre">ln(0,5·w_k/Σw</span> <span class="pre">+</span> <span class="pre">0,5/n)</span></code>. Σε τελειωμένη παρτίδα, το a priori είναι 0 για κάθε ταμπλό.</p>
+<p><strong>Η αποκωδικοποίηση χωρίς a priori.</strong> Μια δεύτερη αποκωδικοποίηση, με το a priori σβηστό, προχωρά μαζί με την πρώτη. Σε κάθε βήμα όπου διαφέρουν, το βήμα της πρώτης σημαίνεται ως <em>αλλαγμένο από το a priori</em> και η δεύτερη ξαναρχίζει από το γραμμένο ταμπλό. Για μια κίνηση, αναζητείται επίσης άμεσα η κίνηση που φάνηκε: στις εικόνες που ακολουθούν το γεγονός, η ζαριά και το ταμπλό με την καλύτερη βαθμολογία χωρίς a priori· αν ξεπερνά την επιλεγμένη κίνηση, σημειώνεται ως <em>ιδωμένη</em> και η κίνηση σημαίνεται ως αλλαγμένη.</p>
+</section>
+<section id="la-carte-de-doute">
+<h2>Ο χάρτης αμφιβολίας<a class="headerlink" href="#la-carte-de-doute" title="Link to this heading"></a></h2>
+<p>Κάθε προτεινόμενη κίνηση λαμβάνει δεκαέξι χαρακτηριστικά και έπειτα μια πιθανότητα να είναι λανθασμένη με λογιστική παλινδρόμηση: <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">biais</span> <span class="pre">+</span> <span class="pre">Σ</span> <span class="pre">w_i·(x_i</span> <span class="pre">−</span> <span class="pre">moyenne_i)/échelle_i</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">+</span> <span class="pre">e^−z)</span></code>· ένα μη ορισμένο χαρακτηριστικό παίρνει μια τιμή αντικατάστασης. Οι συντελεστές είναι ενσωματωμένοι στο εκτελέσιμο (<code class="docutils literal notranslate"><span class="pre">pkg/blunderdb/assist/doubt.json</span></code>)· η πόλωση (bias) είναι −3,209 και το κατώφλι 0,0878.</p>
+<p>Οι εικόνες του χαρακτηριστικού εκτείνονται από το γεγονός της κίνησης έως εκείνο του επόμενου βήματος (τρεις εικόνες αν δεν υπάρχει). Το υπόλοιπο (residual) ενός ταμπλό σε μια εικόνα είναι το άθροισμα, στις θέσεις, της διαφοράς ανάμεσα στην καλύτερη ανάγνωση και την ανάγνωση του περιεχομένου του ταμπλό.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Χαρακτηριστικό</p></th>
+<th class="head"><p>Ορισμός</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resid1</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code></p></td>
+<td><p>υπόλοιπο του ταμπλό άφιξης στην πρώτη εικόνα και κατά μέσο όρο στις εικόνες</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">before</span></code></p></td>
+<td><p>υπόλοιπο της άφιξης μείον της αφετηρίας, στην πρώτη εικόνα, περιορισμένο σε ±12</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">dcount</span></code></p></td>
+<td><p>διαφορά ανάμεσα στα σύνολα των αναγνωσμένων και των κρατημένων πουλιών, και έπειτα ανάμεσα στις μεταβολές τους</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_gap</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_logp</span></code></p></td>
+<td><p>κατάταξη της επιλεγμένης ζαριάς ανάμεσα στις 21, διαφορά από την καλύτερη, λογαριθμική πιθανοφάνειά της</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missed</span></code>, <code class="docutils literal notranslate"><span class="pre">missed_near</span></code></p></td>
+<td><p>χαμένη ζαριά· αριθμός χαμένων ζαριών σε απόσταση μικρότερη των πέντε γεγονότων</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior_gap</span></code></p></td>
+<td><p>διαφορά ανάμεσα στο καλύτερο a priori και εκείνο της κίνησης</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">margin_play</span></code>, <code class="docutils literal notranslate"><span class="pre">margin_roll</span></code></p></td>
+<td><p>προβάδισμα έναντι του καλύτερου άλλου ταμπλό της ίδιας ζαριάς, και άλλης ζαριάς, περιορισμένο σε ±12</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">unshown</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
+<td><p>παραλειμμένα γεγονότα· καμία εικόνα· κίνηση αλλαγμένη από το a priori</p></td>
+</tr>
+</tbody>
+</table>
+<p>Μια κίνηση είναι <strong>αβέβαιη</strong> αν είναι χαμένη ζαριά ή αν δεν έχει καμία εικόνα· <strong>προς έλεγχο</strong> αν άλλαξε από το a priori, αν το a priori είναι σβηστό, αν ο χάρτης προσαρμόστηκε με άλλη μηχανή από εκείνη του εκτελέσιμου, ή αν η πιθανότητά της ξεπερνά το κατώφλι· <strong>σίγουρη</strong> διαφορετικά. Ο χάρτης στοχεύει σε το πολύ δύο λανθασμένες σίγουρες κινήσεις στις εκατό, όταν όλα όσα προηγούνται είναι σωστά.</p>
+</section>
+<section id="des-pas-aux-propositions">
+<h2>Από τα βήματα στις προτάσεις<a class="headerlink" href="#des-pas-aux-propositions" title="Link to this heading"></a></h2>
+<p><strong>Η άγκυρα.</strong> Η αποκωδικοποίηση αρχίζει μετά την τελευταία ενέργεια του χρήστη, από το ταμπλό της μεταγραφής· στην αρχή παρτίδας, από την αρχική θέση, χωρίς να επιβάλλεται ποιος έχει σειρά.</p>
+<p><strong>Οι καταχωρισμένες ζαριές.</strong> Μια ζαριά που καταχωρίστηκε με το χέρι αντιστοιχίζεται σε γεγονός αν το χρονικό σημάδι της πέφτει ανάμεσα σε 1,5 s πριν και 5 s μετά την αρχή του γεγονότος· τα ζεύγη σχηματίζονται κατά αύξουσα απόσταση από το «αρχή + 2 s», ένα προς ένα, και ένα ζεύγος που γυρίζει πίσω στον χρόνο αφαιρείται. Η αποκωδικοποίηση σταματά στην πρώτη καταχωρισμένη ζαριά μετά το σημείο εκκίνησης.</p>
+<p><strong>Η εγγραφή.</strong> Μια κίνηση που φάνηκε παίρνει ως χρονικό σημάδι την αρχή του γεγονότος της· μια χαμένη ζαριά, το τέλος του προηγούμενου γεγονότος. Μια κίνηση γραμμένη μετά το τέλος μιας παρτίδας αγνοείται.</p>
+<p><strong>Το υποτιθέμενο τέλος παρτίδας.</strong> Όταν μια νέα παρτίδα αρχίζει πριν τελειώσει η προηγούμενη, ή όταν το βίντεο σταματά σε μια παρτίδα της οποίας την τελευταία ζαριά πρότεινε ο βοηθός, το Grebe διαβάζει την τελευταία θέση, χωρίς κύβο και σκορ. Αν ο παίκτης που έχει σειρά έχει λιγότερο από 50 % πιθανότητες νίκης, εγκαταλείπει. Διαφορετικά ο βοηθός γράφει, με αυτή τη σειρά προτίμησης, ένα διπλασιασμό του παίκτη που έχει σειρά τον οποίο ο άλλος αρνείται, και έπειτα μια εγκατάλειψη του άλλου· κρατά το πρώτο τέλος που δέχονται οι κανόνες, ακόμη κι όταν ο παίκτης που έχει σειρά θα κέρδιζε γκάμον: στα βίντεο που μετρήθηκαν, ο παίκτης με μεγάλο προβάδισμα διπλασίασε και ο άλλος αρνήθηκε. Η εγκατάλειψη είναι γκάμον ή μπακγκάμον όταν το Grebe του δίνει τουλάχιστον μία πιθανότητα στις δύο, απλή διαφορετικά. Αυτές οι ενέργειες είναι αβέβαιες.</p>
+<p><strong>Η συγχώνευση.</strong> Οι προτάσεις αντικαθιστούν εκείνες που ακολουθούν την άγκυρα· οι ενέργειες του χρήστη παραμένουν, ταξινομημένες κατά χρονικό σημάδι, με τον χρήστη πριν από τον βοηθό την ίδια στιγμή.</p>
+</section>
+<section id="le-coup-lu-pendant-la-saisie">
+<h2>Η κίνηση που διαβάζεται κατά την καταχώριση<a class="headerlink" href="#le-coup-lu-pendant-la-saisie" title="Link to this heading"></a></h2>
+<p>Όταν μια ζαριά καταχωρίζεται με το χέρι, η εικόνα ηρεμίας πριν από τη ζαριά (επιλεγμένη από το πολύ δώδεκα χρονικές στιγμές) και εικόνες που λαμβάνονται κάθε 0,5 s αρχίζοντας 1 s μετά τη ζαριά, μία ανά παράθυρο 3 s, έως την επόμενη ζαριά (το πολύ 2 λεπτά), διαβάζονται ως θέσεις ταμπλό. Η βαθμολογία ενός ταμπλό είναι το άθροισμα των ακατέργαστων αναγνώσεων των ορατών θέσεών του, συγκρινόμενο με το ανώτατο όριο, δηλαδή το άθροισμα των καλύτερων αναγνώσεων. Υποψήφιες είναι οι νόμιμες κινήσεις της ζαριάς· αντίπαλος είναι το καλύτερο από τα εξής: δεύτερη κίνηση, κίνηση παιγμένη κατά το ήμισυ, ταμπλό πριν από τη ζαριά. Μια κίνηση είναι <strong>καθαρά αναγνωσμένη</strong> αν ξεπερνά τον αντίπαλο κατά 6 (φυσικός λογάριθμος) και μένει σε απόσταση μικρότερη από 22,6 από το ανώτατο όριο· τότε επιλέγεται και γράφεται ως <em>προς έλεγχο</em>. Μια εικόνα όπου ένα ταμπλό μετά την απάντηση του αντιπάλου υπερέχει κατά 6 και μένει σε απόσταση μικρότερη από 10 από το ανώτατο όριο δείχνει τη συνέχεια του παιχνιδιού· όταν δύο τέτοιες εικόνες δείχνουν την ίδια απάντηση, η ανάγνωση σταματά.</p>
+</section>
+<section id="limites">
+<h2>Περιορισμοί<a class="headerlink" href="#limites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Οι αποφάσεις κύβου, οι εγκαταλείψεις και το σκορ δεν διαβάζονται ποτέ από την εικόνα· γράφεται μόνο ο απορριφθείς διπλασιασμός ή η εγκατάλειψη του υποτιθέμενου τέλους παρτίδας, και πάντα ως αβέβαιη.</p></li>
+<li><p>Το a priori υποθέτει σκορ 9-9 και κύβο στο κέντρο· η θερμοκρασία και η ανάμειξή του ρυθμίστηκαν με τις ισοτιμίες (equity) του gammonNet, όχι του Grebe.</p></li>
+<li><p>Εξετάζεται μόνο μία χαμένη ζαριά ανάμεσα σε δύο γεγονότα.</p></li>
+<li><p>Ένα σημείο φέρει το πολύ 15 αναγνωσμένα πούλια, μια μπάρα 4.</p></li>
+</ul>
+</section>
+<section id="format-de-la-trace">
+<h2>Μορφή του ίχνους<a class="headerlink" href="#format-de-la-trace" title="Link to this heading"></a></h2>
+<p>Το ίχνος είναι ένα αντικείμενο JSON έκδοσης 1· οι πίνακες είναι float32 ή int32 little-endian κωδικοποιημένοι σε base64. Το <code class="docutils literal notranslate"><span class="pre">durationMs</span></code> είναι η διάρκεια· το <code class="docutils literal notranslate"><span class="pre">dice</span></code> φέρει <code class="docutils literal notranslate"><span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code> (χρονικές στιγμές των αναγνωσμένων εικόνων), <code class="docutils literal notranslate"><span class="pre">peaks</span></code> (8 × (x, y, ύψος) ανά εικόνα), <code class="docutils literal notranslate"><span class="pre">logp</span></code> (8 × 7 ανά εικόνα), <code class="docutils literal notranslate"><span class="pre">black</span></code> (χρονικές στιγμές των μαύρων εικόνων) και <code class="docutils literal notranslate"><span class="pre">endMs</span></code>· το <code class="docutils literal notranslate"><span class="pre">view</span></code> φέρει <code class="docutils literal notranslate"><span class="pre">homeRight</span></code>, <code class="docutils literal notranslate"><span class="pre">player1Bottom</span></code> και <code class="docutils literal notranslate"><span class="pre">player1Light</span></code>· κάθε στοιχείο του <code class="docutils literal notranslate"><span class="pre">rests</span></code> φέρει <code class="docutils literal notranslate"><span class="pre">previousEndMs</span></code>, <code class="docutils literal notranslate"><span class="pre">rollMs</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code> (24 × 48), <code class="docutils literal notranslate"><span class="pre">bar</span></code> (10) και <code class="docutils literal notranslate"><span class="pre">seen</span></code> (24). Η εφαρμογή επιφάνειας εργασίας και ο δαίμονας (<code class="docutils literal notranslate"><span class="pre">serve</span> <span class="pre">--transcription</span></code>, διαδρομή <code class="docutils literal notranslate"><span class="pre">/v1/transcriptions.assist</span></code>) αποκωδικοποιούν αυτό το ίχνος με τον ίδιο κώδικα: ένα ίδιο ίχνος δίνει τις ίδιες προτάσεις.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="annexe_db_scheme.html" class="btn btn-neutral float-left" title="Παράρτημα: Σχήμα της βάσης δεδομένων" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="stats_parity.html" class="btn btn-neutral float-right" title="Παράρτημα: Μοντέλο στατιστικών — ευθυγράμμιση XG / gnuBG / blunderDB" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;.</p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

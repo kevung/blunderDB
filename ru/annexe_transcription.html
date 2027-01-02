@@ -1,0 +1,342 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Приложение: алгоритм помощника транскрипции &mdash; документация blunderDB 0.69.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=d9afa7d9"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="Приложение: Модель статистики — выравнивание XG / gnuBG / blunderDB" href="stats_parity.html" />
+    <link rel="prev" title="Приложение: Схема базы данных" href="annexe_db_scheme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="Логотип"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="Языки">
+  <a href="../fr/annexe_transcription.html" lang="fr" hreflang="fr">Français</a>
+  <a href="../en/annexe_transcription.html" lang="en" hreflang="en">English</a>
+  <a href="../de/annexe_transcription.html" lang="de" hreflang="de">Deutsch</a>
+  <a href="../el/annexe_transcription.html" lang="el" hreflang="el">Ελληνικά</a>
+  <a href="../es/annexe_transcription.html" lang="es" hreflang="es">Español</a>
+  <a href="../fi/annexe_transcription.html" lang="fi" hreflang="fi">Suomi</a>
+  <a href="../it/annexe_transcription.html" lang="it" hreflang="it">Italiano</a>
+  <a href="../ja/annexe_transcription.html" lang="ja" hreflang="ja">日本語</a>
+  <span class="current" lang="ru" aria-current="true">Русский</span>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Начало работы</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">Загрузка и установка</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">Руководство пользователя</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Справочник</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="manuel.html">Руководство</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">Метрики и инструменты для изучения</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">Список команд</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">Горячие клавиши</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Интерфейс командной строки (CLI)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">Глоссарий</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Часто задаваемые вопросы</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">Безголовый режим (сервер)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">Контракт API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Приложения</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">Приложение: Расширенное использование фильтров</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Приложение Windows: что делать, если Windows блокирует запуск</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Приложение Mac: возможная блокировка blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">Приложение: Схема базы данных</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Приложение: алгоритм помощника транскрипции</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#hypotheses">Допущения</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calibration">Калибровка</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#capture-des-images">Захват кадров</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-des">Кубики</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-evenements">События</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-plateau-au-repos">Доска в покое</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-reseaux">Сети</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientation">Ориентация</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-decodeur">Декодер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#la-carte-de-doute">Карта сомнений</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#des-pas-aux-propositions">От шагов к предложениям</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-coup-lu-pendant-la-saisie">Ход, читаемый во время ввода</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limites">Ограничения</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#format-de-la-trace">Формат трассы</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">Приложение: Модель статистики — выравнивание XG / gnuBG / blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">История версий</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">О программе</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Приложение: алгоритм помощника транскрипции</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="annexe-algorithme-de-l-assistant-de-transcription">
+<span id="annexe-transcription"></span><h1>Приложение: алгоритм помощника транскрипции<a class="headerlink" href="#annexe-algorithme-de-l-assistant-de-transcription" title="Ссылка на этот заголовок"></a></h1>
+<p>В этом приложении шаг за шагом описано, что делает <a class="reference internal" href="manuel_matchs.html#transcription-assistant"><span class="std std-ref">помощник транскрипции</span></a> между видео матча и предложениями, которые он записывает в черновик: допущения, вычисления и каждый порог со значениями, используемыми в коде. Пороги настроены на отладочных матчах помощника и действительны для версии 0 его пяти сетей.</p>
+<p>Работа делится на две части. То, что читает пиксели, выполняется в webview, в JavaScript-<em>воркерах</em> с вручную написанным выводом сетей: захват кадров, калибровка, выпрямление, сети, совмещение. Они формируют <strong>трассу наблюдений</strong>, состоящую из чисел. То, что читает только числа, выполняется на Go: события, ориентация, декодер, карта сомнений, предложения. Ничто не покидает компьютер и ничто не записывается в базу: результаты чтения хранятся в IndexedDB отдельно для каждого черновика и видео.</p>
+<section id="hypotheses">
+<h2>Допущения<a class="headerlink" href="#hypotheses" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p>Одно <strong>локальное</strong> видео, снятое <strong>неподвижной</strong> камерой; камера может немного смещаться, её движение компенсируется совмещением (см. ниже). Если площадь доски изменилась более чем вдвое или доска уходит за горизонт, кадр не читается.</p></li>
+<li><p>Оба стола, бар и восемь внешних углов видны на одном кадре; угол может выходить за кадр не более чем на 5 % его размера.</p></li>
+<li><p>Размер кубиков на изображении примерно постоянен: для всего видео выбирается один радиус.</p></li>
+<li><p>Между двумя бросками рука закрывает доску менее половины времени.</p></li>
+<li><p>Декодер не читает ни куб удвоения, ни сдачу, ни счёт: он видит только броски и доски. Конец партии выводится из следующей расстановки.</p></li>
+</ul>
+</section>
+<section id="calibration">
+<h2>Калибровка<a class="headerlink" href="#calibration" title="Ссылка на этот заголовок"></a></h2>
+<p>Девять щелчков делаются на одном кадре (с точностью до 10 мс; иначе видео возвращается к нему). Первые восемь — внешние углы пунктов 1, 6, 7, 12, 13, 18, 19 и 24 в нумерации нижнего игрока; они хранятся в долях изображения с запасом 5 % за пределами кадра.</p>
+<p>Доска моделируется в диаметрах шашки <em>d</em>: пункт имеет длину 5 <em>d</em>, каждый стол — ширину 6 <em>d</em>, бар — 1 <em>d</em>; игровое поле — 13 <em>d</em> на 13 <em>d</em>. Знак площади четырёхугольника из углов пунктов 1, 12, 13 и 24 показывает, находится ли дом справа.</p>
+<p>Модули чтения используют отдельную гомографию для каждой панели: левый стол (ширина 300 пикселей), бар (60 пикселей, между внутренними углами столов) и правый стол (300 пикселей), каждый выпрямляется до высоты 520 пикселей. Каждая гомография — прямое линейное преобразование (DLT) по четырём точкам с нормализацией по Хартли, решаемое методом Гаусса с частичным выбором ведущего элемента; коэффициенты округляются до float32, как в OpenCV. Три точки на одной прямой (синус угла меньше 0,01), невыпуклый четырёхугольник или нулевая площадь приводят к отклонению калибровки.</p>
+<p>Девятый щелчок указывает шашку игрока 1 на пункте. Кадр щелчка выпрямляется, разрезается на полосы и читается модулем чтения шашек (см. ниже). Выбранный пункт учитывается, если вероятность того, что он пуст, меньше 0,5; тогда цветом игрока 1 считается тот, светлый или тёмный, чья суммарная вероятность для количеств от 0 до 15 шашек больше. Иначе калибровка отклоняется. Этот кадр служит также опорным для совмещения.</p>
+</section>
+<section id="capture-des-images">
+<h2>Захват кадров<a class="headerlink" href="#capture-des-images" title="Ссылка на этот заголовок"></a></h2>
+<p>Видео читается скрытым элементом <code class="docutils literal notranslate"><span class="pre">&lt;video&gt;</span></code> по одному кадру. Моменты берутся каждые 250 мс (4 кадра в секунду) со сдвигом 62 мс, до отметки за 10 мс до конца. Каждый кадр уменьшается до 480 строк, другой размер округляется до чётного (из 1280×720 получается 854×480): это точно тот вход, на котором обучались сети, и при другой интерполяции они читали бы хуже. Кадр, в котором есть не полностью непрозрачный пиксель или ни один канал не превышает 8, читается повторно, до шести раз, с паузой, удваивающейся начиная со 100 мс.</p>
+<p>Проходы выполняются в таком порядке: кубики по всему видео; события, вычисляемые на Go по кубикам; повторное чтение цвета игрока 1; наконец, по одному кадру покоя перед каждым событием, читаемому как доска.</p>
+</section>
+<section id="les-des">
+<h2>Кубики<a class="headerlink" href="#les-des" title="Ссылка на этот заголовок"></a></h2>
+<p><strong>Радиус.</strong> На 80 кадрах, распределённых по видео, проверяется каждый из тринадцати радиусов 12, 14, …, 34 и 38 пикселей: кадр масштабируется в 20/<em>r</em> раз, чтобы шашка имела радиус 20 пикселей, уменьшается вдвое по яркости и передаётся детектору. Выбирается радиус, для которого 75-й процентиль по этим кадрам величины 1 − (наибольшая вероятность отклонения двух лучших пиков) максимален.</p>
+<p><strong>Фон.</strong> Один кадр из 40 (один каждые 10 с) даёт карту детекции; попиксельная медиана этих карт по 5-минутным отрезкам является фоном отрезка. Отрезок, в котором менее 10 карт, берёт фон ближайшего.</p>
+<p><strong>Каждый кадр.</strong> Из карты детектора вычитается фон, результат ограничивается отрезком [0, 1]. Из него по очереди берутся восемь пиков, каждый стирает свою окрестность 3×3 и располагается в центре масс. Вокруг каждого пика вырезается фрагмент 32×32 пикселя, который читают два модуля чтения кубиков; их логарифмы вероятностей усредняются без перенормировки; классов семь: грани от 1 до 6 и «не кубик». Для каждого пика кадр сохраняет его положение, высоту и эти семь значений.</p>
+</section>
+<section id="les-evenements">
+<h2>События<a class="headerlink" href="#les-evenements" title="Ссылка на этот заголовок"></a></h2>
+<p>Событие — это бросок: интервал, в течение которого видны вместе два неподвижных кубика.</p>
+<p><strong>Треки.</strong> В каждом кадре пики обрабатываются от самого высокого к самому низкому, до первого ниже 0,1. Пик продолжает ближайший живой трек на расстоянии менее 5 пикселей (расстояние Чебышёва), иначе открывает новый. Трек прекращается после 1,5 с без наблюдения; трек длиннее 60 с считается частью декорации и отбрасывается.</p>
+<p><strong>Пары.</strong> Два трека образуют пару-кандидата на интервале, где живут оба, если он длится не менее 1 с и их последние положения отстоят не менее чем на 8 пикселей. Её оценка — сумма по кадрам, где видны оба, минимума двух высот; нужно не менее четырёх таких кадров и оценка не менее 2.</p>
+<p><strong>Сегментация.</strong> Из пар выбираются непересекающиеся интервалы с максимальной суммарной оценкой (взвешенное планирование интервалов) — это и есть события. Два одинаковых броска подряд остаются двумя событиями. Значение каждого кубика — среднее по общим кадрам логарифмов вероятностей граней от 1 до 6.</p>
+<p><strong>Правдоподобие 21 броска.</strong> Для каждого кубика <em>d</em> <code class="docutils literal notranslate"><span class="pre">q_d</span></code> — распределение шести граней (softmax). Кубик может быть ложным — неподвижным предметом, принятым за кубик: <code class="docutils literal notranslate"><span class="pre">share_d</span></code> — доля кадров видео, на которых есть пик не ниже 0,1 на расстоянии менее 4 пикселей от его медианного положения, а вероятность того, что он ложный, равна <code class="docutils literal notranslate"><span class="pre">l_d</span> <span class="pre">=</span> <span class="pre">σ(4·ln(share_d</span> <span class="pre">+</span> <span class="pre">0,001)</span> <span class="pre">−</span> <span class="pre">4·ln(0,031))</span></code>. Для броска (<em>a</em>, <em>b</em>), где <code class="docutils literal notranslate"><span class="pre">π</span></code> — априорная вероятность броска (1/36 для дубля, 2/36 иначе):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deux</span> <span class="pre">=</span> <span class="pre">q_0[a]·q_1[b]</span> <span class="pre">+</span> <span class="pre">q_0[b]·q_1[a]</span></code> (для дубля только одно слагаемое);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">premier</span> <span class="pre">=</span> <span class="pre">q_0[a]</span> <span class="pre">+</span> <span class="pre">q_0[b]</span></code>, <code class="docutils literal notranslate"><span class="pre">second</span> <span class="pre">=</span> <span class="pre">q_1[a]</span> <span class="pre">+</span> <span class="pre">q_1[b]</span></code> (для дубля только одно слагаемое);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">(1−l_0)(1−l_1)·deux</span> <span class="pre">+</span> <span class="pre">(1−l_0)·l_1·premier/6</span> <span class="pre">+</span> <span class="pre">l_0·(1−l_1)·second/6</span> <span class="pre">+</span> <span class="pre">l_0·l_1·π</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ln(0,97·P/ΣP</span> <span class="pre">+</span> <span class="pre">0,03·π)</span></code> — логарифм правдоподобия броска.</p></li>
+</ul>
+<p>Участки без кадров (не менее 250 мс между двумя прочитанными кадрами) отмечаются; участок длиной не менее 1 с перед событием помечает его как <em>с разрывом</em>.</p>
+</section>
+<section id="le-plateau-au-repos">
+<h2>Доска в покое<a class="headerlink" href="#le-plateau-au-repos" title="Ссылка на этот заголовок"></a></h2>
+<p><strong>Выбор кадра.</strong> Для каждого события моменты-кандидаты идут каждые 250 мс от 0,5 с после конца предыдущего события до 1,5 с перед броском; если предыдущего события нет или это окно короче 1 с, оно начинается за 4 с до броска. Каждый момент даёт миниатюру 160×120 по яркости; выбирается кадр, миниатюра которого ближе всего (сумма абсолютных разностей) к попиксельной медиане: это реальный кадр, а не медианное изображение.</p>
+<p><strong>Совмещение.</strong> Каждый кадр, читаемый как доска, совмещается с кадром калибровки. Внутри выпуклой оболочки восьми углов, расширенной на 12 %, до 400 углов Ши — Томаси (качество 0,01, расстояние 7 пикселей) отслеживаются пирамидальным методом Лукаса — Канаде (окно 21, четыре уровня, не более 30 итераций, ε = 0,01). Точка сохраняется, если при обратном отслеживании возвращается менее чем на пиксель от начала; нужно десять таких. Преобразование подобия ищется с помощью RANSAC (порог 3 пикселя, доверие 0,995, не более 2000 выборок, детерминированный генератор OpenCV), затем по отобранным точкам подбирается гомография методом наименьших квадратов и не более чем десятью шагами Гаусса — Ньютона. Если отобрано менее десяти точек, доска ушла за горизонт или площадь увеличилась или уменьшилась более чем вдвое, кадр не читается.</p>
+<p><strong>Выпрямление.</strong> Выпрямленное изображение имеет размер 660×520 пикселей (стол, бар, стол), строится билинейной интерполяцией во float32 в порядке вычислений OpenCV и чёрное вне кадра. Каждый пункт — полоса 80×260 пикселей (пункт и по 15 пикселей с каждой стороны), уменьшенная усреднением по площади до 40×128; нижние полосы переворачиваются, чтобы полоса всегда начиналась от края доски. Бар — полоса 80×520, уменьшенная до 40×256. Для каждого пункта отмечается доля полосы, попадающая в кадр: пункт, видимый менее чем на 50 %, не учитывается.</p>
+</section>
+<section id="les-reseaux">
+<h2>Сети<a class="headerlink" href="#les-reseaux" title="Ссылка на этот заголовок"></a></h2>
+<p>Веса хранятся во float32 в формате safetensors и поставляются с приложением; их имена и формы проверяются при загрузке. Свёртка имеет размер 3×3 с сохранением размера, за ней следует ReLU; <em>pool</em> — это максимум 2×2 с шагом 2.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Сеть</p></th>
+<th class="head"><p>Вход</p></th>
+<th class="head"><p>Слои и выход</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Шашки</p></td>
+<td><p>полоса 40×128 BGR, <code class="docutils literal notranslate"><span class="pre">(x/255</span> <span class="pre">−</span> <span class="pre">0,45)/0,25</span></code></p></td>
+<td><p>свёртки 3→24→24, <em>pool</em>, 24→48→48, <em>pool</em>, 48→64→64, <em>pool</em>, 64→96→96, <em>pool</em>; линейный слой 1536→128; две головы: цвет (пусто, тёмный, светлый) и «не менее <em>k</em> шашек» для <em>k</em> от 1 до 15 (сигмоиды, накопление сделано монотонным). Выход: 48 логарифмов вероятностей, 3 цвета × от 0 до 15 шашек.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Бар</p></td>
+<td><p>полоса 40×256</p></td>
+<td><p>тот же ствол; линейный слой 3072→128; две головы по 5 классов (log-softmax). Выход: тёмные и светлые, от 0 до 4 шашек каждые.</p></td>
+</tr>
+<tr class="row-even"><td><p>Детектор кубиков</p></td>
+<td><p>яркость в половинном масштабе, шашка радиусом 20</p></td>
+<td><p>свёртки 1→16 (шаг 2), 16→24, 24→32 (шаг 2), 32→48 (расширение 2), 48→48, 48→48 (расширение 2), 1×1 48→1, затем сигмоида. Выход: карта вероятностей с шагом 4.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Модули чтения кубиков A и B</p></td>
+<td><p>фрагмент 32×32 по яркости</p></td>
+<td><p>свёртки 1→16, <em>pool</em>, 16→32, <em>pool</em>, 32→64, 64→64; карта внимания 1×1, среднее с весами softmax; линейный слой 64→7, log-softmax. Выход: грани от 1 до 6 и «не кубик».</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="orientation">
+<h2>Ориентация<a class="headerlink" href="#orientation" title="Ссылка на этот заголовок"></a></h2>
+<p>Цвет игрока 1 берётся из калибровки; декодеру ещё нужно знать, с какой стороны дом и играет ли игрок 1 снизу или сверху. Для каждой из этих четырёх ориентаций каждый кадр покоя сравнивается с начальной позицией: на каждом видимом пункте — разница между прочитанным (самым вероятным) числом шашек и числом в начальной позиции, по цветам. Суммируются десять кадров, ближайших к начальной позиции; выбирается ориентация с наименьшей суммой. При равенстве или если дом оказывается напротив указанного при калибровке, помощник не декодирует.</p>
+<p>Для хода, читаемого во время ввода, доска транскрипции известна: на кадре сравниваются оба направления игрока 1, и ориентация принимается, только если чтение отстоит от потолка менее чем на 22,6 (см. ниже) и превосходит лучшее зеркальное чтение на 10.</p>
+</section>
+<section id="le-decodeur">
+<h2>Декодер<a class="headerlink" href="#le-decodeur" title="Ссылка на этот заголовок"></a></h2>
+<p>Декодер ищет наиболее правдоподобную последовательность шагов: на каждом событии — бросок и доска, которую он оставляет, или ложное событие; между двумя событиями — не более одного пропущенного броска; а также расстановки новой партии. Оценка пути — сумма приведённых ниже логарифмов вероятностей, все с весом 1.</p>
+<p><strong>Чтение с температурой.</strong> Доска имеет 26 мест: 24 пункта и два бара. У места 31 вариант содержимого: пусто или от 1 до 15 шашек одного из игроков; у бара их только пять, остальные равны −50. Прочитанные логарифмы вероятностей нормируются, делятся на 1,5, перенормируются и смешиваются с равномерным распределением: <code class="docutils literal notranslate"><span class="pre">ln(0,97·p</span> <span class="pre">+</span> <span class="pre">0,03/K)</span></code>, где <em>K</em> равно 31 для пункта и 5 для бара.</p>
+<p><strong>Устойчивая ошибка.</strong> Модуль чтения, ошибающийся на месте, обычно ошибается, пока место не изменится. <em>Пребывание</em> — это содержимое места начиная с кадра, на котором оно там появилось; оно читается целиком верно или целиком неверно. По кадрам пребывания <code class="docutils literal notranslate"><span class="pre">S[c]</span></code> — сумма чтений содержимого <em>c</em>, а пребывание оценивается как <code class="docutils literal notranslate"><span class="pre">ln((1−a)·e^S[c]</span> <span class="pre">+</span> <span class="pre">a·e^S[rival])</span></code>, где rival — лучшее из других вариантов содержимого, а <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0,0346</span></code>.</p>
+<p><strong>Подсчитанные параметры.</strong> Они получены на отладочных матчах: ложное событие 179/789, пропущенный бросок 84/636 (6/18 для начального броска, 0,5 для события с разрывом), новая партия 15/789.</p>
+<p><strong>Шаг.</strong> На каждом событии:</p>
+<ol class="arabic simple">
+<li><p>каждая гипотеза получает <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">15/789)</span></code>; от лучшей добавляются две гипотезы новой партии с <code class="docutils literal notranslate"><span class="pre">ln(15/789)</span></code>, начальной позицией и тем или другим игроком, начинающим партию;</p></li>
+<li><p>учитывается кадр покоя перед событием;</p></li>
+<li><p>ложное событие добавляет <code class="docutils literal notranslate"><span class="pre">ln(179/789)</span></code> и оставляет доску;</p></li>
+<li><p>бросок <em>r</em> добавляет <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">179/789)</span> <span class="pre">+</span> <span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">p_manqué)</span> <span class="pre">+</span> <span class="pre">vraisemblance(r)</span></code>, плюс <code class="docutils literal notranslate"><span class="pre">ln(0,001)</span></code> для дубля в начальной позиции;</p></li>
+<li><p>каждая допустимая доска <em>k</em>, которую оставляет этот бросок (правила <code class="docutils literal notranslate"><span class="pre">LegalMoves</span></code>: как можно больше кубиков, больший, когда можно сыграть только один; если ходов нет, доска не меняется), добавляет априорную оценку движка <code class="docutils literal notranslate"><span class="pre">prior[k]</span></code>, если она включена, и очередь хода переходит;</p></li>
+<li><p>пропущенный бросок прямо перед событием стоит <code class="docutils literal notranslate"><span class="pre">ln(p_manqué)</span> <span class="pre">+</span> <span class="pre">ln(π)</span> <span class="pre">+</span> <span class="pre">prior[k]</span></code>; в начальной позиции дубли из него исключены и добавляется <code class="docutils literal notranslate"><span class="pre">ln(36/30)</span></code>. Затем три лучших могут сделать ход на событии.</p></li>
+</ol>
+<p>Гипотезы с одинаковой доской и очередью хода объединяются; сохраняются 64 лучшие, упорядоченные с учётом следующего кадра. Шаг записывается, как только он общий для всех гипотез; в конце побеждает лучший путь. Декодирование, возобновляемое после исправления, начинается с доски транскрипции с игроком, чья очередь хода, и забывает предыдущие пребывания.</p>
+<p><strong>Априорная оценка движка.</strong> Grebe оценивает на 0 ply эквити каждой допустимой доски как в матче до 9 очков при счёте 9-9 с центральным кубом в положении 1, каков бы ни был реальный счёт. Пусть <code class="docutils literal notranslate"><span class="pre">E*</span></code> — лучшее значение, а досок <em>n</em>: <code class="docutils literal notranslate"><span class="pre">w_k</span> <span class="pre">=</span> <span class="pre">exp(−(E*</span> <span class="pre">−</span> <span class="pre">E_k)/0,5)</span></code> и <code class="docutils literal notranslate"><span class="pre">prior[k]</span> <span class="pre">=</span> <span class="pre">ln(0,5·w_k/Σw</span> <span class="pre">+</span> <span class="pre">0,5/n)</span></code>. Для завершённой партии априорная оценка равна 0 для каждой доски.</p>
+<p><strong>Декодирование без априорной оценки.</strong> Второе декодирование с выключенной априорной оценкой идёт вместе с первым. На каждом шаге, где они расходятся, шаг первого помечается как <em>изменённый априорной оценкой</em>, а второе начинает заново с записанной доски. Для хода напрямую ищется и увиденный ход: на кадрах после события — бросок и доска с лучшей оценкой без априорной; если она превосходит выбранный ход, она записывается как <em>увиденный</em>, а ход помечается изменённым.</p>
+</section>
+<section id="la-carte-de-doute">
+<h2>Карта сомнений<a class="headerlink" href="#la-carte-de-doute" title="Ссылка на этот заголовок"></a></h2>
+<p>Каждый предложенный ход получает шестнадцать признаков, а затем вероятность ошибки по логистической регрессии: <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">biais</span> <span class="pre">+</span> <span class="pre">Σ</span> <span class="pre">w_i·(x_i</span> <span class="pre">−</span> <span class="pre">moyenne_i)/échelle_i</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">+</span> <span class="pre">e^−z)</span></code>; неопределённый признак получает замещающее значение. Коэффициенты встроены в исполняемый файл (<code class="docutils literal notranslate"><span class="pre">pkg/blunderdb/assist/doubt.json</span></code>); смещение равно −3,209, порог — 0,0878.</p>
+<p>Кадры признака идут от события хода до события следующего шага (три кадра, если его нет). Невязка доски на кадре — это сумма по местам разности между лучшим чтением и чтением содержимого доски.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Признак</p></th>
+<th class="head"><p>Определение</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resid1</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code></p></td>
+<td><p>невязка конечной доски на первом кадре и в среднем по кадрам</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">before</span></code></p></td>
+<td><p>невязка конечной доски минус невязка исходной на первом кадре, ограниченная ±12</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">dcount</span></code></p></td>
+<td><p>разница между прочитанным и учитываемым общим числом шашек, затем между их изменениями</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_gap</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_logp</span></code></p></td>
+<td><p>место выбранного броска среди 21, отставание от лучшего, его логарифм правдоподобия</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missed</span></code>, <code class="docutils literal notranslate"><span class="pre">missed_near</span></code></p></td>
+<td><p>пропущенный бросок; число пропущенных бросков на расстоянии менее пяти событий</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior_gap</span></code></p></td>
+<td><p>разница между лучшей априорной оценкой и оценкой хода</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">margin_play</span></code>, <code class="docutils literal notranslate"><span class="pre">margin_roll</span></code></p></td>
+<td><p>преимущество над лучшей другой доской того же броска и другого броска, ограниченное ±12</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">unshown</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
+<td><p>пропущенные события; нет ни одного кадра; ход изменён априорной оценкой</p></td>
+</tr>
+</tbody>
+</table>
+<p>Ход считается <strong>неуверенным</strong>, если это пропущенный бросок или у него нет ни одного кадра; <strong>требующим проверки</strong>, если он изменён априорной оценкой, если априорная оценка выключена, если карта настроена на другом движке, чем движок исполняемого файла, или если его вероятность превышает порог; иначе — <strong>уверенным</strong>. Карта рассчитана не более чем на два неверных уверенных хода из ста, когда всё, что им предшествует, верно.</p>
+</section>
+<section id="des-pas-aux-propositions">
+<h2>От шагов к предложениям<a class="headerlink" href="#des-pas-aux-propositions" title="Ссылка на этот заголовок"></a></h2>
+<p><strong>Якорь.</strong> Декодирование начинается после последнего действия пользователя с доски транскрипции; в начале партии — с начальной позиции без заданной очереди хода.</p>
+<p><strong>Введённые броски.</strong> Бросок, введённый вручную, сопоставляется с событием, если его метка времени попадает в интервал от 1,5 с до начала события до 5 с после него; пары образуются по возрастанию отклонения от «начало + 2 с», один к одному, а пара, идущая назад во времени, удаляется. Декодирование останавливается на первом введённом броске после точки старта.</p>
+<p><strong>Запись.</strong> Увиденный ход получает меткой времени начало своего события; пропущенный бросок — конец предыдущего события. Ход, записываемый после конца партии, игнорируется.</p>
+<p><strong>Предполагаемый конец партии.</strong> Когда новая партия начинается до окончания предыдущей или когда видео обрывается на партии, последний бросок которой предложил помощник, Grebe читает последнюю позицию без куба и счёта. Если у игрока, чей ход, меньше 50 % шансов на победу, он сдаётся. Иначе помощник записывает, в таком порядке предпочтения, удвоение игрока, чей ход, отклонённое другим, затем сдачу другого; он оставляет первый конец, допустимый правилами, даже если игрок, чей ход, выиграл бы гаммон: в измеренных видео игрок с большим перевесом удваивал, а другой отказывался. Сдача идёт на гаммон или бэкгаммон, когда Grebe даёт ему хотя бы один шанс из двух, иначе простая. Эти действия неуверенные.</p>
+<p><strong>Слияние.</strong> Предложения заменяют то, что следует за якорем; действия пользователя остаются и упорядочиваются по меткам времени, при равном моменте пользователь идёт раньше помощника.</p>
+</section>
+<section id="le-coup-lu-pendant-la-saisie">
+<h2>Ход, читаемый во время ввода<a class="headerlink" href="#le-coup-lu-pendant-la-saisie" title="Ссылка на этот заголовок"></a></h2>
+<p>Когда бросок введён вручную, кадр покоя перед броском (выбранный не более чем из двенадцати моментов) и кадры, взятые каждые 0,5 с начиная с 1 с после броска, по одному на окно в 3 с, до следующего броска (не более 2 минут), читаются как доски. Оценка доски — сумма необработанных чтений её видимых мест, сравниваемая с потолком, суммой лучших чтений. Кандидаты — допустимые ходы броска; соперник — лучший из: второй ход, наполовину сыгранный ход, доска до броска. Ход <strong>прочитан отчётливо</strong>, если превосходит соперника на 6 (натуральный логарифм) и отстоит от потолка менее чем на 22,6; тогда он выбирается и записывается как <em>требующий проверки</em>. Кадр, на котором доска после ответа соперника преобладает на 6 и отстоит от потолка менее чем на 10, показывает продолжение игры; когда два таких кадра показывают один и тот же ответ, чтение прекращается.</p>
+</section>
+<section id="limites">
+<h2>Ограничения<a class="headerlink" href="#limites" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p>Решения о кубе, сдачи и счёт никогда не читаются с изображения; записывается только отклонённый дубль или сдача при предполагаемом конце партии, и всегда как неуверенные.</p></li>
+<li><p>Априорная оценка предполагает счёт 9-9 и центральный куб; её температура и смешивание настроены на эквити gammonNet, а не Grebe.</p></li>
+<li><p>Между двумя событиями рассматривается только один пропущенный бросок.</p></li>
+<li><p>На пункте читается не более 15 шашек, на баре — 4.</p></li>
+</ul>
+</section>
+<section id="format-de-la-trace">
+<h2>Формат трассы<a class="headerlink" href="#format-de-la-trace" title="Ссылка на этот заголовок"></a></h2>
+<p>Трасса — это JSON-объект версии 1; массивы — это float32 или int32 с порядком байтов little-endian в кодировке base64. <code class="docutils literal notranslate"><span class="pre">durationMs</span></code> — длительность; <code class="docutils literal notranslate"><span class="pre">dice</span></code> содержит <code class="docutils literal notranslate"><span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code> (моменты прочитанных кадров), <code class="docutils literal notranslate"><span class="pre">peaks</span></code> (8 × (x, y, высота) на кадр), <code class="docutils literal notranslate"><span class="pre">logp</span></code> (8 × 7 на кадр), <code class="docutils literal notranslate"><span class="pre">black</span></code> (моменты чёрных кадров) и <code class="docutils literal notranslate"><span class="pre">endMs</span></code>; <code class="docutils literal notranslate"><span class="pre">view</span></code> содержит <code class="docutils literal notranslate"><span class="pre">homeRight</span></code>, <code class="docutils literal notranslate"><span class="pre">player1Bottom</span></code> и <code class="docutils literal notranslate"><span class="pre">player1Light</span></code>; каждый элемент <code class="docutils literal notranslate"><span class="pre">rests</span></code> содержит <code class="docutils literal notranslate"><span class="pre">previousEndMs</span></code>, <code class="docutils literal notranslate"><span class="pre">rollMs</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code> (24 × 48), <code class="docutils literal notranslate"><span class="pre">bar</span></code> (10) и <code class="docutils literal notranslate"><span class="pre">seen</span></code> (24). Настольное приложение и демон (<code class="docutils literal notranslate"><span class="pre">serve</span> <span class="pre">--transcription</span></code>, маршрут <code class="docutils literal notranslate"><span class="pre">/v1/transcriptions.assist</span></code>) декодируют эту трассу одним и тем же кодом: одна и та же трасса даёт одни и те же предложения.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="annexe_db_scheme.html" class="btn btn-neutral float-left" title="Приложение: Схема базы данных" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="stats_parity.html" class="btn btn-neutral float-right" title="Приложение: Модель статистики — выравнивание XG / gnuBG / blunderDB" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;. </p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

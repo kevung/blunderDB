@@ -1,0 +1,342 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ja" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>付録: 転記アシスタントのアルゴリズム &mdash; blunderDB 0.69.0 ドキュメント</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=2eb33eb8"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=4755f45a"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="genindex.html" />
+    <link rel="search" title="検索" href="search.html" />
+    <link rel="next" title="付録：統計モデル — XG / gnuBG / blunderDB の整合" href="stats_parity.html" />
+    <link rel="prev" title="付録: データベーススキーマ" href="annexe_db_scheme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="ロゴ"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="ドキュメント内を検索" aria-label="ドキュメント内を検索" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="言語">
+  <a href="../fr/annexe_transcription.html" lang="fr" hreflang="fr">Français</a>
+  <a href="../en/annexe_transcription.html" lang="en" hreflang="en">English</a>
+  <a href="../de/annexe_transcription.html" lang="de" hreflang="de">Deutsch</a>
+  <a href="../el/annexe_transcription.html" lang="el" hreflang="el">Ελληνικά</a>
+  <a href="../es/annexe_transcription.html" lang="es" hreflang="es">Español</a>
+  <a href="../fi/annexe_transcription.html" lang="fi" hreflang="fi">Suomi</a>
+  <a href="../it/annexe_transcription.html" lang="it" hreflang="it">Italiano</a>
+  <span class="current" lang="ja" aria-current="true">日本語</span>
+  <a href="../ru/annexe_transcription.html" lang="ru" hreflang="ru">Русский</a>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="ナビゲーションメニュー">
+              <p class="caption" role="heading"><span class="caption-text">はじめに</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">ダウンロードとインストール</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">ユーザーガイド</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">リファレンス</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="manuel.html">マニュアル</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">指標と学習ツール</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">コマンド一覧</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">キーボードショートカット</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">コマンドラインインターフェース（CLI）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">用語集</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">よくある質問（FAQ）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">ヘッドレスモード（サーバー）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">API コントラクト</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">付録</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">付録：フィルターの高度な使い方</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Windows 付録：Windows が起動をブロックしたときの対処</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Mac 付録：blunderDB の起動ブロックについて</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">付録: データベーススキーマ</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">付録: 転記アシスタントのアルゴリズム</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#hypotheses">前提</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calibration">キャリブレーション</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#capture-des-images">画像の取得</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-des">ダイス</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-evenements">イベント</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-plateau-au-repos">静止時の盤面</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-reseaux">ネットワーク</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientation">向き</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-decodeur">デコーダー</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#la-carte-de-doute">疑いマップ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#des-pas-aux-propositions">ステップから提案へ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-coup-lu-pendant-la-saisie">入力中に読み取る手</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limites">制限事項</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#format-de-la-trace">トレースの形式</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">付録：統計モデル — XG / gnuBG / blunderDB の整合</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">バージョン履歴</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">blunderDB について</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="モバイル用ナビゲーションメニュー" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="ページナビゲーション">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">付録: 転記アシスタントのアルゴリズム</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="annexe-algorithme-de-l-assistant-de-transcription">
+<span id="annexe-transcription"></span><h1>付録: 転記アシスタントのアルゴリズム<a class="headerlink" href="#annexe-algorithme-de-l-assistant-de-transcription" title="この見出しへのリンク"></a></h1>
+<p>この付録では、<a class="reference internal" href="manuel_matchs.html#transcription-assistant"><span class="std std-ref">転記アシスタント</span></a>がマッチの動画から下書きに書き込む提案に至るまでに行う処理を、段階ごとに説明します。前提、計算、そして各しきい値を、コードが使う値とともに示します。しきい値はアシスタントの調整用マッチで決めたもので、5 つのネットワークのバージョン 0 に対して有効です。</p>
+<p>作業は 2 つに分かれます。画素を読む処理は WebView 内の JavaScript <em>ワーカー</em>で動き、その推論は手書きです。画像の取得、キャリブレーション、正面化、ネットワーク、位置合わせがこれにあたります。ここで数値からなる<strong>観測トレース</strong>が作られます。数値だけを読む処理は Go で動きます。イベント、向き、デコーダー、疑いマップ、提案です。データは端末の外に出ず、データベースには何も書き込まれません。読み取り結果は下書きと動画ごとに IndexedDB に保持されます。</p>
+<section id="hypotheses">
+<h2>前提<a class="headerlink" href="#hypotheses" title="この見出しへのリンク"></a></h2>
+<ul class="simple">
+<li><p><strong>固定</strong>カメラで撮影した<strong>ローカル</strong>の動画 1 本。カメラは少し動いてもよく、その動きは位置合わせで補正します（下記参照）。盤の面積の変化が 2 倍を超える場合や、盤が地平線の向こう側に回る場合、その画像は読みません。</p></li>
+<li><p>両側のテーブル、バー、8 つの外側の角が同じ画像に写っていること。角は、画像の寸法の 5 % までならフレームからはみ出してもかまいません。</p></li>
+<li><p>画像上のダイスの大きさはほぼ一定です。動画全体に対して半径を 1 つだけ選びます。</p></li>
+<li><p>2 回のロールの間に手が盤を覆っている時間は、その半分未満です。</p></li>
+<li><p>デコーダーはキューブ、投了、スコアを読みません。見るのはロールと盤面だけです。ゲームの終了は次の初期配置から推定します。</p></li>
+</ul>
+</section>
+<section id="calibration">
+<h2>キャリブレーション<a class="headerlink" href="#calibration" title="この見出しへのリンク"></a></h2>
+<p>9 回のクリックは同じ画像上で行います（10 ms 以内。そうでない場合は動画がその画像に戻ります）。最初の 8 回は、下側のプレイヤーの番号付けでのポイント 1、6、7、12、13、18、19、24 の外側の角です。これらは画像に対する比率として保持し、フレーム外に 5 % の余裕を認めます。</p>
+<p>盤はチェッカーの直径 <em>d</em> を単位としてモデル化します。ポイントの長さは 5 <em>d</em>、各テーブルの幅は 6 <em>d</em>、バーは 1 <em>d</em> で、プレイ面は 13 <em>d</em> × 13 <em>d</em> です。ポイント 1、12、13、24 の角がなす四角形の面積の符号で、ホームボードが右側にあるかどうかがわかります。</p>
+<p>読み取り器はパネルごとのホモグラフィーを使います。左テーブル（幅 300 画素）、バー（60 画素、テーブルの内側の角の間）、右テーブル（300 画素）で、それぞれ高さ 520 画素に正面化します。各ホモグラフィーは 4 点の直接線形変換（DLT）で、Hartley 流に正規化し、部分ピボット選択付きのガウスの消去法で解きます。係数は OpenCV と同じく float32 に丸めます。3 点が一直線上にある（角度の正弦が 0.01 未満）場合、四角形が凸でない場合、面積がゼロの場合は、キャリブレーションを拒否します。</p>
+<p>9 回目のクリックは、プレイヤー 1 のチェッカーがあるポイントを指定します。クリックした画像を正面化して帯に切り分け、チェッカー読み取り器で読みます（下記参照）。クリックしたポイントは、空である確率が 0.5 未満なら有効です。その場合、0 個から 15 個までの確率の合計が大きい方の色（明るい色か暗い色）がプレイヤー 1 の色になります。そうでなければキャリブレーションは拒否されます。この画像は位置合わせの基準にもなります。</p>
+</section>
+<section id="capture-des-images">
+<h2>画像の取得<a class="headerlink" href="#capture-des-images" title="この見出しへのリンク"></a></h2>
+<p>動画は非表示の <code class="docutils literal notranslate"><span class="pre">&lt;video&gt;</span></code> 要素で 1 画像ずつ読みます。取得時刻は 250 ms ごと（毎秒 4 画像）で、62 ms ずらし、末尾の 10 ms 手前までです。各画像は 480 行に縮小し、もう一方の寸法は偶数に丸めます（1280×720 は 854×480 になります）。これはネットワークの学習に使った入力そのもので、別の補間方法では読み取り精度が落ちます。不透明でない画素がある画像や、どのチャンネルも 8 を超えない画像は、100 ms から始めて倍々に延ばす待ち時間を挟み、最大 6 回まで読み直します。</p>
+<p>パスは次の順で実行します。まず動画全体のダイス、次にダイスから Go で計算するイベント、次にプレイヤー 1 の色の再読み取り、最後に各イベントの前の静止画像を盤面として読み取ります。</p>
+</section>
+<section id="les-des">
+<h2>ダイス<a class="headerlink" href="#les-des" title="この見出しへのリンク"></a></h2>
+<p><strong>半径。</strong> 動画全体に分散させた 80 画像で、13 通りの半径 12、14、…、34、38 画素をそれぞれ試します。チェッカーの半径が 20 画素になるように画像を 20/<em>r</em> 倍し、輝度で半分に縮小してから検出器にかけます。最良の 2 つのピークについて 1 −（最大の棄却確率）を求め、これらの画像にわたる 75 パーセンタイルが最も高い半径を採用します。</p>
+<p><strong>背景。</strong> 40 画像に 1 枚（10 秒に 1 枚）から検出マップを作ります。5 分ごとの区間で、これらのマップの画素ごとの中央値がその区間の背景です。マップが 10 枚未満の区間は、最も近い区間の背景を使います。</p>
+<p><strong>各画像。</strong> 検出器のマップから背景を引き、[0, 1] に制限します。ピークを 1 つずつ 8 個取り出し、取り出すたびに 3×3 の近傍を消去して、位置は重心とします。各ピークの周囲の 32×32 画素の切り出しを 2 つのダイス読み取り器で読み、その対数確率を再正規化せずに平均します。クラスは 7 つで、目 1～6 と「ダイスではない」です。画像ごとに、各ピークの位置、高さ、この 7 つの値を保持します。</p>
+</section>
+<section id="les-evenements">
+<h2>イベント<a class="headerlink" href="#les-evenements" title="この見出しへのリンク"></a></h2>
+<p>イベントとはロールのことで、静止した 2 個のダイスが同時に見えている区間です。</p>
+<p><strong>トラック。</strong> 各画像でピークを高い順に処理し、0.1 未満の最初のピークで打ち切ります。ピークは、5 画素未満（チェビシェフ距離）にある最も近い存続中のトラックを延長し、なければ新しいトラックを開始します。1.5 秒間見えないトラックは終了します。60 秒を超えるトラックは背景の一部として除外します。</p>
+<p><strong>ペア。</strong> 2 つのトラックが両方存続している区間が 1 秒以上で、最後の位置が 8 画素以上離れていれば、その区間の候補ペアになります。スコアは、両方が見えている画像における 2 つの高さの小さい方の合計です。そのような画像が 4 枚以上あり、スコアが 2 以上必要です。</p>
+<p><strong>区間分割。</strong> ペアの中から、互いに重ならない区間の組でスコア合計が最大のもの（重み付き区間スケジューリング）を選ぶと、イベントが得られます。同じロールが 2 回続いても 2 つのイベントのままです。各ダイスの値は、共通の画像にわたる目 1～6 の対数確率の平均です。</p>
+<p><strong>21 通りのロールの尤度。</strong> 各ダイス <em>d</em> について、<code class="docutils literal notranslate"><span class="pre">q_d</span></code> は 6 つの目の分布（softmax）です。ダイスは囮、つまりダイスと誤認した静止物の可能性があります。<code class="docutils literal notranslate"><span class="pre">share_d</span></code> は、そのダイスの中央位置から 4 画素未満に 0.1 以上のピークがある画像が動画全体に占める割合で、囮である確率は <code class="docutils literal notranslate"><span class="pre">l_d</span> <span class="pre">=</span> <span class="pre">σ(4·ln(share_d</span> <span class="pre">+</span> <span class="pre">0,001)</span> <span class="pre">−</span> <span class="pre">4·ln(0,031))</span></code> です。ロール（<em>a</em>, <em>b</em>）について、<code class="docutils literal notranslate"><span class="pre">π</span></code> をロールの事前確率（ゾロ目は 1/36、それ以外は 2/36）とすると:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deux</span> <span class="pre">=</span> <span class="pre">q_0[a]·q_1[b]</span> <span class="pre">+</span> <span class="pre">q_0[b]·q_1[a]</span></code>（ゾロ目では 1 項のみ）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">premier</span> <span class="pre">=</span> <span class="pre">q_0[a]</span> <span class="pre">+</span> <span class="pre">q_0[b]</span></code>、<code class="docutils literal notranslate"><span class="pre">second</span> <span class="pre">=</span> <span class="pre">q_1[a]</span> <span class="pre">+</span> <span class="pre">q_1[b]</span></code>（ゾロ目では 1 項のみ）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">(1−l_0)(1−l_1)·deux</span> <span class="pre">+</span> <span class="pre">(1−l_0)·l_1·premier/6</span> <span class="pre">+</span> <span class="pre">l_0·(1−l_1)·second/6</span> <span class="pre">+</span> <span class="pre">l_0·l_1·π</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ln(0,97·P/ΣP</span> <span class="pre">+</span> <span class="pre">0,03·π)</span></code> がロールの対数尤度です。</p></li>
+</ul>
+<p>画像のない区間（読み取った 2 画像の間が 250 ms 以上）は記録します。イベントの前に 1 秒以上の区間があると、そのイベントに<em>欠落あり</em>の印を付けます。</p>
+</section>
+<section id="le-plateau-au-repos">
+<h2>静止時の盤面<a class="headerlink" href="#le-plateau-au-repos" title="この見出しへのリンク"></a></h2>
+<p><strong>画像の選択。</strong> 各イベントの候補時刻は、前のイベントの終了の 0.5 秒後からロールの 1.5 秒前まで、250 ms ごとです。前のイベントがない場合や、この区間が 1 秒未満の場合は、ロールの 4 秒前から始めます。各時刻で輝度の 160×120 の縮小画像を作り、画素ごとの中央値に最も近い（絶対差の合計が最小の）画像を採用します。中央値画像ではなく、実在する画像です。</p>
+<p><strong>位置合わせ。</strong> 盤面として読む画像はすべて、キャリブレーション画像に位置合わせします。8 つの角の凸包を 12 % 拡大した範囲内で、最大 400 個の Shi-Tomasi コーナー（品質 0.01、間隔 7 画素）を、ピラミッド型 Lucas-Kanade 法（ウィンドウ 21、4 レベル、最大 30 反復、ε = 0.01）で追跡します。逆方向の追跡で出発点から 1 画素未満に戻る点を残します。10 点必要です。RANSAC（しきい値 3 画素、信頼度 0.995、最大 2000 回の抽出、OpenCV の決定論的生成器）で相似変換を求め、次に残した点に最小二乗法と最大 10 回のガウス・ニュートン反復でホモグラフィーを当てはめます。残った点が 10 未満の場合、盤が地平線の向こう側に飛んだ場合、面積が 2 倍を超えて拡大・縮小した場合は、その画像を読みません。</p>
+<p><strong>正面化。</strong> 正面化した画像は 660×520 画素（テーブル、バー、テーブル）で、OpenCV の計算順による float32 のバイリニア補間で作り、フレーム外は黒です。各ポイントは 80×260 画素の帯（ポイントと両側 15 画素ずつ）で、面積平均により 40×128 に縮小します。下側の帯は反転し、帯が常に盤の縁から始まるようにします。バーは 80×520 の帯を 40×256 に縮小します。各ポイントについて、帯のうちフレーム内に入る割合を記録します。見えている割合が 50 % 未満のポイントは数えません。</p>
+</section>
+<section id="les-reseaux">
+<h2>ネットワーク<a class="headerlink" href="#les-reseaux" title="この見出しへのリンク"></a></h2>
+<p>重みは safetensors 形式の float32 で、アプリケーションとともに配布します。名前と形状は読み込み時に検証します。畳み込みは 3×3 で出力サイズは同じ、直後に ReLU が続きます。<em>pool</em> はストライド 2 の 2×2 最大値プーリングです。</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>ネットワーク</p></th>
+<th class="head"><p>入力</p></th>
+<th class="head"><p>層と出力</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>チェッカー</p></td>
+<td><p>40×128 の BGR の帯、<code class="docutils literal notranslate"><span class="pre">(x/255</span> <span class="pre">−</span> <span class="pre">0,45)/0,25</span></code></p></td>
+<td><p>畳み込み 3→24→24、<em>pool</em>、24→48→48、<em>pool</em>、48→64→64、<em>pool</em>、64→96→96、<em>pool</em>。全結合 1536→128。2 つのヘッド: 色（空、暗、明）と、<em>k</em> = 1～15 の「チェッカーが <em>k</em> 個以上」（シグモイド、累積は単調化）。出力: 48 個の対数確率、3 色 × 0～15 個。</p></td>
+</tr>
+<tr class="row-odd"><td><p>バー</p></td>
+<td><p>40×256 の帯</p></td>
+<td><p>同じ共通部。全結合 3072→128。5 クラスのヘッド 2 つ（log-softmax）。出力: 暗と明、それぞれ 0～4 個。</p></td>
+</tr>
+<tr class="row-even"><td><p>ダイス検出器</p></td>
+<td><p>半分に縮小した輝度画像、チェッカー半径 20</p></td>
+<td><p>畳み込み 1→16（ストライド 2）、16→24、24→32（ストライド 2）、32→48（拡張率 2）、48→48、48→48（拡張率 2）、1×1 の 48→1、続いてシグモイド。出力: ストライド 4 の確率マップ。</p></td>
+</tr>
+<tr class="row-odd"><td><p>ダイス読み取り器 A と B</p></td>
+<td><p>32×32 の輝度の切り出し</p></td>
+<td><p>畳み込み 1→16、<em>pool</em>、16→32、<em>pool</em>、32→64、64→64。1×1 のアテンションマップによる softmax 重み付き平均。全結合 64→7、log-softmax。出力: 目 1～6 と「ダイスではない」。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="orientation">
+<h2>向き<a class="headerlink" href="#orientation" title="この見出しへのリンク"></a></h2>
+<p>プレイヤー 1 の色はキャリブレーションで決まります。デコーダーはさらに、ホームボードがどちら側か、プレイヤー 1 が下側か上側かを知る必要があります。この 4 通りの向きそれぞれについて、各静止画像を初期配置と比較します。見えている各ポイントで、読み取ったチェッカー数（最も確からしい値）と初期配置の数の差を色ごとに求めます。初期配置に最も近い 10 画像を合計し、合計が最小の向きを採用します。同点の場合や、ホームボードがキャリブレーションと反対側になる場合、アシスタントはデコードしません。</p>
+<p>入力中に読み取る手では、転記の盤面が既知です。プレイヤー 1 の 2 通りの方向を画像上で比較し、読み取りが上限から 22.6 以内（下記参照）で、かつ鏡像の最良の読み取りを 10 上回る場合にのみ、その向きを採用します。</p>
+</section>
+<section id="le-decodeur">
+<h2>デコーダー<a class="headerlink" href="#le-decodeur" title="この見出しへのリンク"></a></h2>
+<p>デコーダーは最も確からしいステップの列を探します。各イベントでは、ロールとそれが残す盤面、または偽のイベントです。2 つのイベントの間には、見落としたロールが多くても 1 つ、そして新しいゲームの初期配置があります。経路のスコアは以下の対数確率の合計で、重みはすべて 1 です。</p>
+<p><strong>温度付き読み取り。</strong> 盤面には 26 の位置（24 ポイントと 2 つのバー）があります。1 つの位置の内容は 31 通りで、空、またはいずれかのプレイヤーのチェッカー 1～15 個です。バーは 5 通りのみで、他は −50 とします。読み取った対数確率は正規化し、1.5 で割り、再正規化してから一様分布と混合します。<code class="docutils literal notranslate"><span class="pre">ln(0,97·p</span> <span class="pre">+</span> <span class="pre">0,03/K)</span></code> で、<em>K</em> はポイントでは 31、バーでは 5 です。</p>
+<p><strong>持続する誤り。</strong> ある位置を誤読する読み取り器は、通常、その位置が変化しない間は誤り続けます。<em>滞在</em>とは、ある内容がその位置に現れた画像以降の、その位置の内容です。滞在全体が正しく読まれるか、誤って読まれるかのどちらかです。滞在の画像にわたって、<code class="docutils literal notranslate"><span class="pre">S[c]</span></code> は内容 <em>c</em> の読み取りの合計で、滞在の値は <code class="docutils literal notranslate"><span class="pre">ln((1−a)·e^S[c]</span> <span class="pre">+</span> <span class="pre">a·e^S[rival])</span></code> です。rival は他の内容のうち最良のもので、<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0,0346</span></code> です。</p>
+<p><strong>数え上げたパラメーター。</strong> 調整用マッチから得たものです。偽のイベント 179/789、見落としたロール 84/636（オープニングロールは 6/18、欠落ありのイベントは 0.5）、新しいゲーム 15/789。</p>
+<p><strong>1 ステップ。</strong> 各イベントで:</p>
+<ol class="arabic simple">
+<li><p>各仮説に <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">15/789)</span></code> を加えます。最良の仮説から、新しいゲームの仮説を 2 つ追加します。<code class="docutils literal notranslate"><span class="pre">ln(15/789)</span></code>、初期配置で、どちらかのプレイヤーが先手です。</p></li>
+<li><p>イベント前の静止画像を加算します。</p></li>
+<li><p>偽のイベントは <code class="docutils literal notranslate"><span class="pre">ln(179/789)</span></code> を加え、盤面はそのままです。</p></li>
+<li><p>ロール <em>r</em> は <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">179/789)</span> <span class="pre">+</span> <span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">p_manqué)</span> <span class="pre">+</span> <span class="pre">vraisemblance(r)</span></code> を加え、初期配置でのゾロ目にはさらに <code class="docutils literal notranslate"><span class="pre">ln(0,001)</span></code> を加えます。</p></li>
+<li><p>そのロールが残す合法な盤面 <em>k</em> のそれぞれは（<code class="docutils literal notranslate"><span class="pre">LegalMoves</span></code> の規則: できるだけ多くのダイスを使い、1 個しか使えない場合は大きい方。動かせない場合は盤面はそのまま）、有効であればエンジンの事前確率 <code class="docutils literal notranslate"><span class="pre">prior[k]</span></code> を加え、手番が移ります。</p></li>
+<li><p>イベント直前の見落としたロールのコストは <code class="docutils literal notranslate"><span class="pre">ln(p_manqué)</span> <span class="pre">+</span> <span class="pre">ln(π)</span> <span class="pre">+</span> <span class="pre">prior[k]</span></code> です。初期配置ではゾロ目を除き、<code class="docutils literal notranslate"><span class="pre">ln(36/30)</span></code> を加えます。その後、上位 3 つがイベントで手を指せます。</p></li>
+</ol>
+<p>盤面と手番が同じ仮説は統合します。次の画像を加味して順位付けした上位 64 個を残します。すべての仮説が共有するステップはその時点で書き出し、最後は最良の経路を採用します。修正から再開するデコードは、手番のプレイヤーとともに転記の盤面から始め、それ以前の滞在は忘れます。</p>
+<p><strong>エンジンの事前確率。</strong> Grebe は、実際のスコアにかかわらず、9 ポイントマッチの 9-9、値 1 で中央のキューブとして、合法な各盤面のエクイティを 0 ply で評価します。最良の値を <code class="docutils literal notranslate"><span class="pre">E*</span></code>、盤面の数を <em>n</em> とすると、<code class="docutils literal notranslate"><span class="pre">w_k</span> <span class="pre">=</span> <span class="pre">exp(−(E*</span> <span class="pre">−</span> <span class="pre">E_k)/0,5)</span></code>、<code class="docutils literal notranslate"><span class="pre">prior[k]</span> <span class="pre">=</span> <span class="pre">ln(0,5·w_k/Σw</span> <span class="pre">+</span> <span class="pre">0,5/n)</span></code> です。ゲームが終了した盤面では、事前確率はどの盤面でも 0 です。</p>
+<p><strong>事前確率なしのデコード。</strong> 事前確率を無効にした 2 つ目のデコードが、1 つ目と並行して進みます。両者が異なるステップごとに、1 つ目のステップに<em>事前確率により変更</em>の印を付け、2 つ目は書き出した盤面から再開します。指し手については、実際に見えた手も直接探します。イベントに続く画像で、事前確率なしのスコアが最良のロールと盤面を求めます。それが選んだ手を上回る場合は<em>見えた</em>手として記録し、その手に変更の印を付けます。</p>
+</section>
+<section id="la-carte-de-doute">
+<h2>疑いマップ<a class="headerlink" href="#la-carte-de-doute" title="この見出しへのリンク"></a></h2>
+<p>提案した各手には 16 の特徴量を与え、ロジスティック回帰で誤りである確率を求めます。<code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">biais</span> <span class="pre">+</span> <span class="pre">Σ</span> <span class="pre">w_i·(x_i</span> <span class="pre">−</span> <span class="pre">moyenne_i)/échelle_i</span></code>、<code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">+</span> <span class="pre">e^−z)</span></code>。定義できない特徴量には代替値を使います。係数はバイナリに埋め込みます（<code class="docutils literal notranslate"><span class="pre">pkg/blunderdb/assist/doubt.json</span></code>）。バイアスは −3.209、しきい値は 0.0878 です。</p>
+<p>特徴量の画像は、その手のイベントから次のステップのイベントまでです（次がない場合は 3 画像）。ある画像に対する盤面の残差は、各位置について、最良の読み取りと盤面の内容の読み取りとの差を合計したものです。</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>特徴量</p></th>
+<th class="head"><p>定義</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resid1</span></code>、<code class="docutils literal notranslate"><span class="pre">resid</span></code></p></td>
+<td><p>到達盤面の残差（最初の画像、および画像全体の平均）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">before</span></code></p></td>
+<td><p>到達盤面の残差から出発盤面の残差を引いた値（最初の画像、±12 に制限）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">count</span></code>、<code class="docutils literal notranslate"><span class="pre">dcount</span></code></p></td>
+<td><p>読み取ったチェッカー総数と保持している総数の差、およびその変化量どうしの差</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice_rank</span></code>、<code class="docutils literal notranslate"><span class="pre">dice_gap</span></code>、<code class="docutils literal notranslate"><span class="pre">dice_logp</span></code></p></td>
+<td><p>選んだロールの 21 通り中の順位、最良との差、その対数尤度</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missed</span></code>、<code class="docutils literal notranslate"><span class="pre">missed_near</span></code></p></td>
+<td><p>見落としたロールかどうか。前後 5 イベント未満にある見落としたロールの数</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior_gap</span></code></p></td>
+<td><p>最良の事前確率とその手の事前確率の差</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">margin_play</span></code>、<code class="docutils literal notranslate"><span class="pre">margin_roll</span></code></p></td>
+<td><p>同じロールの他の最良の盤面、および他のロールに対する優位（±12 に制限）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code>、<code class="docutils literal notranslate"><span class="pre">unshown</span></code>、<code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
+<td><p>飛ばしたイベント、画像なし、事前確率により変更された手</p></td>
+</tr>
+</tbody>
+</table>
+<p>手は、見落としたロールであるか、画像が 1 枚もない場合は<strong>不確実</strong>です。事前確率により変更された場合、事前確率が無効な場合、マップがバイナリとは別のエンジンで調整された場合、または確率がしきい値を超える場合は<strong>要確認</strong>です。それ以外は<strong>確実</strong>です。このマップは、それより前がすべて正しいとき、確実とした手の誤りが 100 手中 2 手以下になることを目標とします。</p>
+</section>
+<section id="des-pas-aux-propositions">
+<h2>ステップから提案へ<a class="headerlink" href="#des-pas-aux-propositions" title="この見出しへのリンク"></a></h2>
+<p><strong>アンカー。</strong> デコードは、ユーザーの最後の操作の後から、転記の盤面で始めます。ゲームの開始時は初期配置から、手番を指定せずに始めます。</p>
+<p><strong>入力されたロール。</strong> 手で入力したロールは、そのタイムスタンプがイベント開始の 1.5 秒前から 5 秒後の間にあれば、そのイベントに対応付けます。ペアは「開始 + 2 秒」との差が小さい順に 1 対 1 で作り、時間が逆行するペアは取り除きます。デコードは、出発点より後の最初の入力済みロールで停止します。</p>
+<p><strong>書き込み。</strong> 見えた手のタイムスタンプはイベントの開始、見落としたロールは前のイベントの終了です。ゲーム終了後に書かれる手は無視します。</p>
+<p><strong>推定される終局。</strong> 前のゲームが終わる前に新しいゲームが始まったとき、またはアシスタントが最後の出目を提案したゲームの途中で動画が止まったとき、Grebe はキューブもスコアもなしで最後の盤面を読みます。手番のプレイヤーの勝率が 50 % 未満なら、そのプレイヤーが投了します。そうでなければアシスタントは、優先順に、手番のプレイヤーのダブルと相手のパス、次に相手の投了を書き、ルールが認める最初の終局を残します。手番のプレイヤーがギャモンで勝つ場合も同じです。計測した動画では、大きくリードしたプレイヤーがダブルし、相手がパスしていました。Grebe が 2 回に 1 回以上と見るとき投了はギャモンまたはバックギャモン、そうでなければシングルです。これらのアクションは不確かです。</p>
+<p><strong>統合。</strong> 提案はアンカーより後の内容を置き換えます。ユーザーの操作は残り、タイムスタンプ順に並びます。同時刻ではユーザーがアシスタントより前です。</p>
+</section>
+<section id="le-coup-lu-pendant-la-saisie">
+<h2>入力中に読み取る手<a class="headerlink" href="#le-coup-lu-pendant-la-saisie" title="この見出しへのリンク"></a></h2>
+<p>ロールを手で入力すると、ロール前の静止画像（最大 12 の時刻から選択）と、ロールの 1 秒後から 0.5 秒ごとに取り 3 秒の区間につき 1 枚とした画像を、次のロールまで（最大 2 分）盤面として読み取ります。盤面のスコアは、見えている位置の生の読み取りの合計で、上限（最良の読み取りの合計）と比較します。候補はそのロールの合法な手です。競合候補は、2 番目の手、半分だけ指した手、ロール前の盤面のうち最良のものです。手が競合候補を 6（自然対数）上回り、上限から 22.6 以内にあれば<strong>明瞭に読めた</strong>と判断し、その手を選んで<em>要確認</em>として書き込みます。相手の応手後の盤面が 6 の差で優勢で、上限から 10 以内にある画像は、ゲームの続きを示します。そのような画像 2 枚が同じ応手を示すと、読み取りを終了します。</p>
+</section>
+<section id="limites">
+<h2>制限事項<a class="headerlink" href="#limites" title="この見出しへのリンク"></a></h2>
+<ul class="simple">
+<li><p>キューブの判断、投了、スコアは画像から読み取りません。推定したゲーム終了のダブルのパスまたは投了のみを書き込み、常に不確実とします。</p></li>
+<li><p>事前確率はスコア 9-9 と中央のキューブを仮定します。その温度と混合率は、Grebe ではなく gammonNet のエクイティで調整しました。</p></li>
+<li><p>2 つのイベントの間に想定する見落としたロールは 1 つだけです。</p></li>
+<li><p>読み取るチェッカーは、ポイントでは最大 15 個、バーでは最大 4 個です。</p></li>
+</ul>
+</section>
+<section id="format-de-la-trace">
+<h2>トレースの形式<a class="headerlink" href="#format-de-la-trace" title="この見出しへのリンク"></a></h2>
+<p>トレースはバージョン 1 の JSON オブジェクトです。配列は、base64 で符号化したリトルエンディアンの float32 または int32 です。<code class="docutils literal notranslate"><span class="pre">durationMs</span></code> は長さです。<code class="docutils literal notranslate"><span class="pre">dice</span></code> は <code class="docutils literal notranslate"><span class="pre">radius</span></code>、<code class="docutils literal notranslate"><span class="pre">ms</span></code>（読み取った画像の時刻）、<code class="docutils literal notranslate"><span class="pre">peaks</span></code>（画像ごとに 8 × (x, y, 高さ)）、<code class="docutils literal notranslate"><span class="pre">logp</span></code>（画像ごとに 8 × 7）、<code class="docutils literal notranslate"><span class="pre">black</span></code>（黒い画像の時刻）、<code class="docutils literal notranslate"><span class="pre">endMs</span></code> を持ちます。<code class="docutils literal notranslate"><span class="pre">view</span></code> は <code class="docutils literal notranslate"><span class="pre">homeRight</span></code>、<code class="docutils literal notranslate"><span class="pre">player1Bottom</span></code>、<code class="docutils literal notranslate"><span class="pre">player1Light</span></code> を持ちます。<code class="docutils literal notranslate"><span class="pre">rests</span></code> の各要素は <code class="docutils literal notranslate"><span class="pre">previousEndMs</span></code>、<code class="docutils literal notranslate"><span class="pre">rollMs</span></code>、<code class="docutils literal notranslate"><span class="pre">ms</span></code>、<code class="docutils literal notranslate"><span class="pre">points</span></code>（24 × 48）、<code class="docutils literal notranslate"><span class="pre">bar</span></code>（10）、<code class="docutils literal notranslate"><span class="pre">seen</span></code>（24）を持ちます。デスクトップ版とデーモン（<code class="docutils literal notranslate"><span class="pre">serve</span> <span class="pre">--transcription</span></code>、ルート <code class="docutils literal notranslate"><span class="pre">/v1/transcriptions.assist</span></code>）は同じコードでこのトレースをデコードします。同じトレースからは同じ提案が得られます。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="フッター">
+        <a href="annexe_db_scheme.html" class="btn btn-neutral float-left" title="付録: データベーススキーマ" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 前へ</a>
+        <a href="stats_parity.html" class="btn btn-neutral float-right" title="付録：統計モデル — XG / gnuBG / blunderDB の整合" accesskey="n" rel="next">次へ <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;.</p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

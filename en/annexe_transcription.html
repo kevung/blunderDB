@@ -1,0 +1,341 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appendix: Algorithm of the transcription assistant &mdash; blunderDB 0.69.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=b7a98516"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Annex: Statistics model — XG / gnuBG / blunderDB alignment" href="stats_parity.html" />
+    <link rel="prev" title="Annex: Database Schema" href="annexe_db_scheme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="Languages">
+  <a href="../fr/annexe_transcription.html" lang="fr" hreflang="fr">Français</a>
+  <span class="current" lang="en" aria-current="true">English</span>
+  <a href="../de/annexe_transcription.html" lang="de" hreflang="de">Deutsch</a>
+  <a href="../el/annexe_transcription.html" lang="el" hreflang="el">Ελληνικά</a>
+  <a href="../es/annexe_transcription.html" lang="es" hreflang="es">Español</a>
+  <a href="../fi/annexe_transcription.html" lang="fi" hreflang="fi">Suomi</a>
+  <a href="../it/annexe_transcription.html" lang="it" hreflang="it">Italiano</a>
+  <a href="../ja/annexe_transcription.html" lang="ja" hreflang="ja">日本語</a>
+  <a href="../ru/annexe_transcription.html" lang="ru" hreflang="ru">Русский</a>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">Download and Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">User Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="manuel.html">Manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">Metrics and study tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">List of commands</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">Keyboard shortcuts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Interface (CLI)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Frequently Asked Questions (FAQ)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">Headless mode (server)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">API contract</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Appendices</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">Annex: Advanced Filter Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Windows Annex: what to do if Windows blocks the launch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Mac Annex: Possible Blocking of blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">Annex: Database Schema</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Appendix: Algorithm of the transcription assistant</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#hypotheses">Assumptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calibration">Calibration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#capture-des-images">Frame capture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-des">The dice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-evenements">The events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-plateau-au-repos">The resting board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-reseaux">The networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientation">Orientation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-decodeur">The decoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#la-carte-de-doute">The doubt map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#des-pas-aux-propositions">From steps to proposals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-coup-lu-pendant-la-saisie">The move read during entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limites">Limitations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#format-de-la-trace">Trace format</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">Annex: Statistics model — XG / gnuBG / blunderDB alignment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">Version history</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">About</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Appendix: Algorithm of the transcription assistant</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="annexe-algorithme-de-l-assistant-de-transcription">
+<span id="annexe-transcription"></span><h1>Appendix: Algorithm of the transcription assistant<a class="headerlink" href="#annexe-algorithme-de-l-assistant-de-transcription" title="Link to this heading"></a></h1>
+<p>This appendix describes, step by step, what the <a class="reference internal" href="manuel_matchs.html#transcription-assistant"><span class="std std-ref">transcription assistant</span></a> does between the video of a match and the proposals it writes into the draft: the assumptions, the computations and every threshold, with the values the code uses. The thresholds were tuned on the assistant’s development matches and hold for version 0 of its five networks.</p>
+<p>The work is split in two. Whatever reads pixels runs in the webview, in JavaScript <em>workers</em> whose inference is hand-written: frame capture, calibration, rectification, networks, registration. It produces a <strong>trace of observations</strong>, made of numbers. Whatever reads only numbers runs in Go: events, orientation, decoder, doubt map, proposals. Nothing leaves the machine and nothing is written to the database: the readings are kept in IndexedDB, per draft and per video.</p>
+<section id="hypotheses">
+<h2>Assumptions<a class="headerlink" href="#hypotheses" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A single <strong>local</strong> video, filmed by a <strong>fixed</strong> camera; the camera may move a little, and its motion is compensated by a registration (see below). Beyond a factor of two on the board area, or if the board goes behind the horizon, the frame is not read.</p></li>
+<li><p>The two tables, the bar and the eight outer corners are visible in one same frame; a corner may fall outside the frame by at most 5% of its dimension.</p></li>
+<li><p>The size of the dice in the picture is roughly constant: a single radius is chosen for the whole video.</p></li>
+<li><p>A hand covers the board less than half of the time between two rolls.</p></li>
+<li><p>The decoder reads neither the cube, nor resignations, nor the score: it only sees rolls and positions. The end of a game is inferred from the next setup.</p></li>
+</ul>
+</section>
+<section id="calibration">
+<h2>Calibration<a class="headerlink" href="#calibration" title="Link to this heading"></a></h2>
+<p>The nine clicks are made on one same frame (within 10 ms; otherwise the video goes back to it). The first eight are the outer corners of points 1, 6, 7, 12, 13, 18, 19 and 24 in the bottom player’s numbering; they are kept as fractions of the frame, with a margin of 5% outside it.</p>
+<p>The board is modelled in checker diameters <em>d</em>: a point is 5 <em>d</em> long, each table 6 <em>d</em> wide, the bar 1 <em>d</em>; the playing area is 13 <em>d</em> by 13 <em>d</em>. The sign of the area of the quadrilateral formed by corners 1, 12, 13 and 24 tells whether the home board is on the right.</p>
+<p>The readers use one homography per panel: left table (300 pixels wide), bar (60 pixels, between the inner corners of the tables) and right table (300 pixels), each rectified to a height of 520 pixels. Each homography is a four-point direct linear transformation (DLT), Hartley-normalised, solved by Gaussian elimination with partial pivoting; its coefficients are rounded to float32, as OpenCV does. Three collinear points (sine of the angle below 0.01), a non-convex quadrilateral or a zero area reject the calibration.</p>
+<p>The ninth click designates a checker of player 1 on a point. The frame of the click is rectified, cut into strips and read by the checker reader (see below). The clicked point counts if its probability of being empty is below 0.5; player 1’s colour is then the one, light or dark, whose probability summed over 0 to 15 checkers is the largest. Otherwise the calibration is rejected. This frame also serves as the reference for the registration.</p>
+</section>
+<section id="capture-des-images">
+<h2>Frame capture<a class="headerlink" href="#capture-des-images" title="Link to this heading"></a></h2>
+<p>The video is read through a hidden <code class="docutils literal notranslate"><span class="pre">&lt;video&gt;</span></code> element, one frame at a time. The instants are taken every 250 ms (4 frames per second), offset by 62 ms, up to 10 ms before the end. Each frame is reduced to 480 lines, the other dimension rounded to an even number (1280×720 gives 854×480): this is the exact input the networks were trained on, and another interpolation would make them read less well. A frame in which a pixel is not opaque, or in which no channel exceeds 8, is read again, up to six times with a wait that doubles from 100 ms.</p>
+<p>The passes follow one another in this order: the dice over the whole video; the events, computed in Go from the dice; player 1’s colour, read again; finally one resting frame before each event, read as a board.</p>
+</section>
+<section id="les-des">
+<h2>The dice<a class="headerlink" href="#les-des" title="Link to this heading"></a></h2>
+<p><strong>The radius.</strong> On 80 frames spread across the video, each of the thirteen radii 12, 14, …, 34 and 38 pixels is tried: the frame is scaled by 20/<em>r</em> so that a checker has a radius of 20 pixels in it, halved in luminance, then passed to the detector. The radius retained is the one for which the 75<sup>th</sup> percentile, over these frames, of 1 − (highest rejection probability of the two best peaks) is the highest.</p>
+<p><strong>The background.</strong> One frame in 40 (one every 10 s) gives a detection map; the pixel-by-pixel median of these maps, per 5-minute slice, is the background of the slice. A slice with fewer than 10 maps takes the background of the nearest one.</p>
+<p><strong>Each frame.</strong> The detector map, minus the background, is clipped to [0, 1]. Eight peaks are taken from it one after the other, each erasing its 3×3 neighbourhood and placed at the barycentre. Around each peak, a 32×32-pixel thumbnail is read by two dice readers, whose log-probabilities are averaged without renormalisation; they cover seven classes: faces 1 to 6 and “not a die”. The frame keeps, per peak, its position, its height and these seven values.</p>
+</section>
+<section id="les-evenements">
+<h2>The events<a class="headerlink" href="#les-evenements" title="Link to this heading"></a></h2>
+<p>An event is a roll: the interval during which two motionless dice are seen together.</p>
+<p><strong>Tracks.</strong> In each frame, the peaks are taken from the highest to the lowest, up to the first one below 0.1. A peak extends the nearest live track within 5 pixels (Chebyshev distance), otherwise it opens one. A track dies after 1.5 s without being seen; a track longer than 60 s is part of the scenery and is discarded.</p>
+<p><strong>Pairs.</strong> Two tracks form a candidate pair over the interval where both are alive, if it lasts at least 1 s and if their last positions are at least 8 pixels apart. Its score is the sum, over the frames where both are seen, of the minimum of the two heights; at least four such frames and a score of at least 2 are required.</p>
+<p><strong>Segmentation.</strong> Among the pairs, the choice of disjoint intervals with maximum total score (weighted interval scheduling) gives the events. Two equal rolls in a row remain two events. The value of each die is the average, over the common frames, of the log-probabilities of faces 1 to 6.</p>
+<p><strong>Likelihood of the 21 rolls.</strong> For each die <em>d</em>, <code class="docutils literal notranslate"><span class="pre">q_d</span></code> is the distribution over the six faces (softmax). A die may be a decoy, a motionless object taken for a die: <code class="docutils literal notranslate"><span class="pre">share_d</span></code> is the fraction of the video frames showing a peak of at least 0.1 within 4 pixels of its median position, and its probability of being a decoy is <code class="docutils literal notranslate"><span class="pre">l_d</span> <span class="pre">=</span> <span class="pre">σ(4·ln(share_d</span> <span class="pre">+</span> <span class="pre">0.001)</span> <span class="pre">−</span> <span class="pre">4·ln(0.031))</span></code>. For the roll (<em>a</em>, <em>b</em>), with <code class="docutils literal notranslate"><span class="pre">π</span></code> the prior probability of the roll (1/36 for a double, 2/36 otherwise):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deux</span> <span class="pre">=</span> <span class="pre">q_0[a]·q_1[b]</span> <span class="pre">+</span> <span class="pre">q_0[b]·q_1[a]</span></code> (a single term for a double);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">premier</span> <span class="pre">=</span> <span class="pre">q_0[a]</span> <span class="pre">+</span> <span class="pre">q_0[b]</span></code>, <code class="docutils literal notranslate"><span class="pre">second</span> <span class="pre">=</span> <span class="pre">q_1[a]</span> <span class="pre">+</span> <span class="pre">q_1[b]</span></code> (a single term for a double);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">(1−l_0)(1−l_1)·deux</span> <span class="pre">+</span> <span class="pre">(1−l_0)·l_1·premier/6</span> <span class="pre">+</span> <span class="pre">l_0·(1−l_1)·second/6</span> <span class="pre">+</span> <span class="pre">l_0·l_1·π</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ln(0.97·P/ΣP</span> <span class="pre">+</span> <span class="pre">0.03·π)</span></code> is the log-likelihood of the roll.</p></li>
+</ul>
+<p>Stretches without frames (at least 250 ms between two frames read) are recorded; a stretch of at least 1 s before an event marks it <em>with a gap</em>.</p>
+</section>
+<section id="le-plateau-au-repos">
+<h2>The resting board<a class="headerlink" href="#le-plateau-au-repos" title="Link to this heading"></a></h2>
+<p><strong>Choice of the frame.</strong> For each event, the candidate instants run, every 250 ms, from 0.5 s after the end of the previous event to 1.5 s before the roll; without a previous event, or if this window lasts less than 1 s, it starts 4 s before the roll. Each instant gives a 160×120 luminance thumbnail; the frame retained is the one whose thumbnail is closest (sum of absolute differences) to the pixel-by-pixel median: a real frame, not a median image.</p>
+<p><strong>Registration.</strong> Every frame read as a board is registered onto the calibration frame. Within the convex hull of the eight corners enlarged by 12%, up to 400 Shi-Tomasi corners (quality 0.01, spacing 7 pixels) are tracked by pyramidal Lucas-Kanade (window 21, four levels, at most 30 iterations, ε = 0.01). A point is kept if the backward tracking brings it back to less than one pixel from its start; ten are needed. A similarity is searched for by RANSAC (threshold 3 pixels, confidence 0.995, at most 2000 draws, OpenCV’s deterministic generator), then a homography is fitted to the retained points by least squares and at most ten Gauss-Newton steps. Fewer than ten retained points, a board sent behind the horizon or an area multiplied or divided by more than two, and the frame is not read.</p>
+<p><strong>Rectification.</strong> The rectified image is 660×520 pixels (table, bar, table), obtained by bilinear interpolation in float32 in OpenCV’s order of computation, black outside the frame. Each point is a strip of 80×260 pixels (the point and 15 pixels on each side), reduced by area averaging to 40×128; the bottom strips are flipped, so that the strip always starts at the edge of the board. The bar is an 80×520 strip reduced to 40×256. For each point, the share of the strip that falls within the frame is recorded: a point seen at less than 50% does not count.</p>
+</section>
+<section id="les-reseaux">
+<h2>The networks<a class="headerlink" href="#les-reseaux" title="Link to this heading"></a></h2>
+<p>The weights are float32 in safetensors format, served with the application; their names and shapes are checked at loading. A convolution is 3×3, same size, followed by a ReLU; a <em>pool</em> is a 2×2 maximum with stride 2.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Network</p></th>
+<th class="head"><p>Input</p></th>
+<th class="head"><p>Layers and output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Checkers</p></td>
+<td><p>40×128 BGR strip, <code class="docutils literal notranslate"><span class="pre">(x/255</span> <span class="pre">−</span> <span class="pre">0.45)/0.25</span></code></p></td>
+<td><p>convolutions 3→24→24, <em>pool</em>, 24→48→48, <em>pool</em>, 48→64→64, <em>pool</em>, 64→96→96, <em>pool</em>; linear 1536→128; two heads: colour (empty, dark, light) and “at least <em>k</em> checkers” for <em>k</em> = 1 to 15 (sigmoids, cumulative made monotonic). Output: 48 log-probabilities, 3 colours × 0 to 15 checkers.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bar</p></td>
+<td><p>40×256 strip</p></td>
+<td><p>same trunk; linear 3072→128; two heads of 5 classes (log-softmax). Output: dark and light, 0 to 4 checkers each.</p></td>
+</tr>
+<tr class="row-even"><td><p>Dice detector</p></td>
+<td><p>half-scale luminance, checker of radius 20</p></td>
+<td><p>convolutions 1→16 (stride 2), 16→24, 24→32 (stride 2), 32→48 (dilation 2), 48→48, 48→48 (dilation 2), 1×1 48→1 then sigmoid. Output: a probability map with stride 4.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dice readers A and B</p></td>
+<td><p>32×32 luminance thumbnail</p></td>
+<td><p>convolutions 1→16, <em>pool</em>, 16→32, <em>pool</em>, 32→64, 64→64; 1×1 attention map, softmax-weighted average; linear 64→7, log-softmax. Output: faces 1 to 6 and “not a die”.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="orientation">
+<h2>Orientation<a class="headerlink" href="#orientation" title="Link to this heading"></a></h2>
+<p>Player 1’s colour comes from the calibration; the decoder still needs to know which side the home board is on and whether player 1 plays at the bottom or at the top. For each of these four orientations, each resting frame is compared with the starting position: on each point seen, the difference between the number of checkers read (the most probable) and that of the starting position, per colour. The ten frames closest to the starting position are summed; the orientation with the smallest total wins. In case of a tie, or of a home board placed opposite to the calibration, the assistant does not decode.</p>
+<p>For the move read during entry, the board of the transcription is known: the two directions of player 1 are compared on the frame, and the orientation is only retained if the reading stays within 22.6 of the ceiling (see below) and exceeds the best mirrored reading by 10.</p>
+</section>
+<section id="le-decodeur">
+<h2>The decoder<a class="headerlink" href="#le-decodeur" title="Link to this heading"></a></h2>
+<p>The decoder looks for the most likely sequence of steps: at each event, a roll and the board it leaves, or a false event; between two events, at most one missed roll; and setups of a new game. The score of a path is the sum of the log-probabilities below, all with weight 1.</p>
+<p><strong>Tempered reading.</strong> The board has 26 places, the 24 points and the two bars. A place has 31 contents: empty, or 1 to 15 checkers of either player; a bar has only five, the others are worth −50. The log-probabilities read are normalised, divided by 1.5, renormalised, then mixed with the uniform distribution: <code class="docutils literal notranslate"><span class="pre">ln(0.97·p</span> <span class="pre">+</span> <span class="pre">0.03/K)</span></code>, <em>K</em> being 31 for a point, 5 for a bar.</p>
+<p><strong>Persistent error.</strong> A reader that is wrong about a place is usually wrong as long as the place does not change. A <em>stay</em> is the content of a place since the frame where it arrived there; it is read right or wrong as a whole. Over the frames of a stay, <code class="docutils literal notranslate"><span class="pre">S[c]</span></code> is the sum of the readings of content <em>c</em>, and the stay is worth <code class="docutils literal notranslate"><span class="pre">ln((1−a)·e^S[c]</span> <span class="pre">+</span> <span class="pre">a·e^S[rival])</span></code>, where the rival is the best other content and <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0.0346</span></code>.</p>
+<p><strong>Counted parameters.</strong> They come from the development matches: false event 179/789, missed roll 84/636 (6/18 for the opening roll, 0.5 for an event with a gap), new game 15/789.</p>
+<p><strong>One step.</strong> At each event:</p>
+<ol class="arabic simple">
+<li><p>each hypothesis receives <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">15/789)</span></code>; two new-game hypotheses are added from the best one, with <code class="docutils literal notranslate"><span class="pre">ln(15/789)</span></code>, starting position, one or the other player to start;</p></li>
+<li><p>the resting frame before the event is counted;</p></li>
+<li><p>a false event adds <code class="docutils literal notranslate"><span class="pre">ln(179/789)</span></code> and leaves the board;</p></li>
+<li><p>a roll <em>r</em> adds <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">179/789)</span> <span class="pre">+</span> <span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">p_manqué)</span> <span class="pre">+</span> <span class="pre">vraisemblance(r)</span></code>, plus <code class="docutils literal notranslate"><span class="pre">ln(0.001)</span></code> for a double on the starting position;</p></li>
+<li><p>each legal board <em>k</em> that this roll leaves (<code class="docutils literal notranslate"><span class="pre">LegalMoves</span></code> rules: as many dice as possible, the larger one when only one can be played; without a move, the board stays) adds the engine prior <code class="docutils literal notranslate"><span class="pre">prior[k]</span></code> if it is on, and the turn passes;</p></li>
+<li><p>a roll missed just before the event costs <code class="docutils literal notranslate"><span class="pre">ln(p_manqué)</span> <span class="pre">+</span> <span class="pre">ln(π)</span> <span class="pre">+</span> <span class="pre">prior[k]</span></code>; on the starting position doubles are excluded from it and <code class="docutils literal notranslate"><span class="pre">ln(36/30)</span></code> is added. The three best can then play at the event.</p></li>
+</ol>
+<p>Hypotheses with the same board and the same player on roll are merged; the 64 best, ranked counting the next frame, are kept. A step is written as soon as all hypotheses share it; at the end, the best path wins. A decoding that restarts from a correction starts from the board of the transcription, with the player on roll, and forgets the earlier stays.</p>
+<p><strong>The engine prior.</strong> Grebe evaluates at 0 ply the equity of each legal board, as in a 9-point match at 9-9, with the cube at 1 and centred, whatever the real score. With <code class="docutils literal notranslate"><span class="pre">E*</span></code> the best one and <em>n</em> boards: <code class="docutils literal notranslate"><span class="pre">w_k</span> <span class="pre">=</span> <span class="pre">exp(−(E*</span> <span class="pre">−</span> <span class="pre">E_k)/0.5)</span></code> and <code class="docutils literal notranslate"><span class="pre">prior[k]</span> <span class="pre">=</span> <span class="pre">ln(0.5·w_k/Σw</span> <span class="pre">+</span> <span class="pre">0.5/n)</span></code>. On a finished game, the prior is 0 for every board.</p>
+<p><strong>Decoding without the prior.</strong> A second decoding, with the prior off, advances with the first one. At each step where they differ, the step of the first is marked <em>changed by the prior</em> and the second restarts from the written board. For a move, the move seen is also searched for directly: on the frames following the event, the roll and the board with the best score without the prior; if it beats the chosen move, it is recorded as <em>seen</em> and the move is marked as changed.</p>
+</section>
+<section id="la-carte-de-doute">
+<h2>The doubt map<a class="headerlink" href="#la-carte-de-doute" title="Link to this heading"></a></h2>
+<p>Each proposed move receives sixteen features, then a probability of being wrong by logistic regression: <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">biais</span> <span class="pre">+</span> <span class="pre">Σ</span> <span class="pre">w_i·(x_i</span> <span class="pre">−</span> <span class="pre">moyenne_i)/échelle_i</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">+</span> <span class="pre">e^−z)</span></code>; an undefined feature takes a replacement value. The coefficients are embedded in the binary (<code class="docutils literal notranslate"><span class="pre">pkg/blunderdb/assist/doubt.json</span></code>); the bias is −3.209 and the threshold 0.0878.</p>
+<p>The frames of a feature run from the event of the move to that of the next step (three frames if there is none). The residual of a board on a frame is the sum, over the places, of the difference between the best reading and that of the board’s content.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resid1</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code></p></td>
+<td><p>residual of the resulting board on the first frame, and on average over the frames</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">before</span></code></p></td>
+<td><p>residual of the resulting board minus that of the starting board, on the first frame, clipped to ±12</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">dcount</span></code></p></td>
+<td><p>difference between the checker totals read and held, then between their variations</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_gap</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_logp</span></code></p></td>
+<td><p>rank of the chosen roll among the 21, gap to the best one, its log-likelihood</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missed</span></code>, <code class="docutils literal notranslate"><span class="pre">missed_near</span></code></p></td>
+<td><p>missed roll; number of rolls missed within five events</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior_gap</span></code></p></td>
+<td><p>gap between the best prior and that of the move</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">margin_play</span></code>, <code class="docutils literal notranslate"><span class="pre">margin_roll</span></code></p></td>
+<td><p>lead over the best other board of the same roll, and of another roll, clipped to ±12</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">unshown</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
+<td><p>skipped events; no frame; move changed by the prior</p></td>
+</tr>
+</tbody>
+</table>
+<p>A move is <strong>uncertain</strong> if it is a missed roll or if it has no frame; <strong>to check</strong> if it was changed by the prior, if the prior is off, if the map was fitted with an engine other than that of the binary, or if its probability exceeds the threshold; <strong>sure</strong> otherwise. The map aims at no more than two wrong sure moves in a hundred when everything before them is correct.</p>
+</section>
+<section id="des-pas-aux-propositions">
+<h2>From steps to proposals<a class="headerlink" href="#des-pas-aux-propositions" title="Link to this heading"></a></h2>
+<p><strong>The anchor.</strong> Decoding starts after the user’s last action, on the board of the transcription; at the start of a game, on the starting position, with no imposed player on roll.</p>
+<p><strong>Entered rolls.</strong> A roll entered by hand is matched with an event if its timestamp mark falls between 1.5 s before and 5 s after the start of the event; pairs are formed by increasing distance to “start + 2 s”, one by one, and a pair that goes back in time is removed. Decoding stops at the first roll entered after the starting point.</p>
+<p><strong>Writing.</strong> A move seen takes the start of its event as its mark; a missed roll, the end of the previous event. A move written after the end of a game is ignored.</p>
+<p><strong>The assumed end of game.</strong> When a new game starts before the previous one is finished, or when the video stops in a game whose last roll the assistant proposed, Grebe reads the last board, without cube or score. If the player on roll has less than a 50 % chance of winning, they resign. Otherwise the assistant writes, in this order of preference, a double by the player on roll passed by the other, then a resignation by the other; it keeps the first ending that the rules accept, even when the player on roll would win a gammon: in the videos measured, the player far ahead doubled and the other passed. The resignation is a gammon or a backgammon when Grebe gives it at least an even chance, single otherwise. These actions are uncertain.</p>
+<p><strong>The merge.</strong> The proposals replace those that follow the anchor; the user’s actions remain, ordered by mark, the user before the assistant at the same instant.</p>
+</section>
+<section id="le-coup-lu-pendant-la-saisie">
+<h2>The move read during entry<a class="headerlink" href="#le-coup-lu-pendant-la-saisie" title="Link to this heading"></a></h2>
+<p>When a roll is entered by hand, the resting frame before the roll (chosen among at most twelve instants) and frames taken every 0.5 s from 1 s after the roll, one per 3 s window, up to the next roll (at most 2 minutes), are read as boards. The score of a board is the sum of the raw readings of its seen places, compared with the ceiling, the sum of the best readings. The candidates are the legal moves of the roll; the rival is the best of: second move, half-played move, board before the roll. A move is <strong>clearly read</strong> if it beats the rival by 6 (natural log) and stays within 22.6 of the ceiling; it is then chosen and written <em>to check</em>. A frame where a board following the opponent’s reply dominates by 6 and stays within 10 of the ceiling shows the rest of the play; when two such frames show the same reply, the reading stops.</p>
+</section>
+<section id="limites">
+<h2>Limitations<a class="headerlink" href="#limites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Cube decisions, resignations and the score are never read from the picture; only the refused double or the resignation of the assumed end of game is written, and always as uncertain.</p></li>
+<li><p>The prior assumes a score of 9-9 and a centred cube; its temperature and its mixture were tuned on gammonNet equities, not Grebe’s.</p></li>
+<li><p>Only one missed roll is considered between two events.</p></li>
+<li><p>A point carries at most 15 checkers read, a bar 4.</p></li>
+</ul>
+</section>
+<section id="format-de-la-trace">
+<h2>Trace format<a class="headerlink" href="#format-de-la-trace" title="Link to this heading"></a></h2>
+<p>The trace is a version 1 JSON object; the arrays are little-endian float32 or int32 encoded in base64. <code class="docutils literal notranslate"><span class="pre">durationMs</span></code> is the duration; <code class="docutils literal notranslate"><span class="pre">dice</span></code> carries <code class="docutils literal notranslate"><span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code> (instants of the frames read), <code class="docutils literal notranslate"><span class="pre">peaks</span></code> (8 × (x, y, height) per frame), <code class="docutils literal notranslate"><span class="pre">logp</span></code> (8 × 7 per frame), <code class="docutils literal notranslate"><span class="pre">black</span></code> (instants of the black frames) and <code class="docutils literal notranslate"><span class="pre">endMs</span></code>; <code class="docutils literal notranslate"><span class="pre">view</span></code> carries <code class="docutils literal notranslate"><span class="pre">homeRight</span></code>, <code class="docutils literal notranslate"><span class="pre">player1Bottom</span></code> and <code class="docutils literal notranslate"><span class="pre">player1Light</span></code>; each element of <code class="docutils literal notranslate"><span class="pre">rests</span></code> carries <code class="docutils literal notranslate"><span class="pre">previousEndMs</span></code>, <code class="docutils literal notranslate"><span class="pre">rollMs</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code> (24 × 48), <code class="docutils literal notranslate"><span class="pre">bar</span></code> (10) and <code class="docutils literal notranslate"><span class="pre">seen</span></code> (24). The desktop and the daemon (<code class="docutils literal notranslate"><span class="pre">serve</span> <span class="pre">--transcription</span></code>, route <code class="docutils literal notranslate"><span class="pre">/v1/transcriptions.assist</span></code>) decode this trace with the same code: the same trace gives the same proposals.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="annexe_db_scheme.html" class="btn btn-neutral float-left" title="Annex: Database Schema" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="stats_parity.html" class="btn btn-neutral float-right" title="Annex: Statistics model — XG / gnuBG / blunderDB alignment" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;.</p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

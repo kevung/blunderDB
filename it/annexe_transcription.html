@@ -1,0 +1,342 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="it" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appendice: Algoritmo dell’assistente di trascrizione &mdash; Documentazione blunderDB 0.69.0 </title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=d1575b46"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=45930005"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Indice" href="genindex.html" />
+    <link rel="search" title="Cerca" href="search.html" />
+    <link rel="next" title="Appendice: modello statistico — allineamento XG / gnuBG / blunderDB" href="stats_parity.html" />
+    <link rel="prev" title="Appendice: Schema del database" href="annexe_db_scheme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Cerca documenti" aria-label="Cerca documenti" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="Lingue">
+  <a href="../fr/annexe_transcription.html" lang="fr" hreflang="fr">Français</a>
+  <a href="../en/annexe_transcription.html" lang="en" hreflang="en">English</a>
+  <a href="../de/annexe_transcription.html" lang="de" hreflang="de">Deutsch</a>
+  <a href="../el/annexe_transcription.html" lang="el" hreflang="el">Ελληνικά</a>
+  <a href="../es/annexe_transcription.html" lang="es" hreflang="es">Español</a>
+  <a href="../fi/annexe_transcription.html" lang="fi" hreflang="fi">Suomi</a>
+  <span class="current" lang="it" aria-current="true">Italiano</span>
+  <a href="../ja/annexe_transcription.html" lang="ja" hreflang="ja">日本語</a>
+  <a href="../ru/annexe_transcription.html" lang="ru" hreflang="ru">Русский</a>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu di navigazione">
+              <p class="caption" role="heading"><span class="caption-text">Primi passi</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">Download e installazione</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">Guida utente</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Riferimento</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="manuel.html">Manuale</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">Metriche e strumenti di studio</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">Elenco dei comandi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">Scorciatoie da tastiera</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Interfaccia a riga di comando (CLI)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">Glossario</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Domande frequenti (FAQ)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">Modalità headless (server)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">Contratto API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Appendici</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">Appendice: Utilizzo avanzato dei filtri</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Appendice Windows: cosa fare se Windows blocca l’avvio</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Appendice Mac: possibile blocco di blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">Appendice: Schema del database</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Appendice: Algoritmo dell’assistente di trascrizione</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#hypotheses">Ipotesi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calibration">Calibrazione</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#capture-des-images">Acquisizione delle immagini</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-des">I dadi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-evenements">Gli eventi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-plateau-au-repos">Il tavoliere a riposo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-reseaux">Le reti</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientation">Orientamento</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-decodeur">Il decodificatore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#la-carte-de-doute">La mappa del dubbio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#des-pas-aux-propositions">Dai passi alle proposte</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-coup-lu-pendant-la-saisie">La mossa letta durante l’inserimento</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limites">Limiti</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#format-de-la-trace">Formato della traccia</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">Appendice: modello statistico — allineamento XG / gnuBG / blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">Cronologia delle versioni</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">Informazioni</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu navigazione dispositivi mobili" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Naviga tra le pagine">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Appendice: Algoritmo dell’assistente di trascrizione</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="annexe-algorithme-de-l-assistant-de-transcription">
+<span id="annexe-transcription"></span><h1>Appendice: Algoritmo dell’assistente di trascrizione<a class="headerlink" href="#annexe-algorithme-de-l-assistant-de-transcription" title="Link to this heading"></a></h1>
+<p>Questa appendice descrive, passo per passo, ciò che fa l”<a class="reference internal" href="manuel_matchs.html#transcription-assistant"><span class="std std-ref">assistente di trascrizione</span></a> tra il video di un match e le proposte che scrive nella bozza: le ipotesi, i calcoli e ogni soglia, con i valori usati dal codice. Le soglie sono state regolate sui match di messa a punto dell’assistente e valgono per la versione 0 delle sue cinque reti.</p>
+<p>Il lavoro si divide in due parti. Ciò che legge pixel viene eseguito nella webview, in <em>worker</em> JavaScript con inferenza scritta a mano: acquisizione delle immagini, calibrazione, raddrizzamento, reti, riallineamento. Produce una <strong>traccia di osservazioni</strong>, fatta di numeri. Ciò che legge soltanto numeri viene eseguito in Go: eventi, orientamento, decodificatore, mappa del dubbio, proposte. Nulla lascia la macchina e nulla viene scritto nel database: le letture sono conservate in IndexedDB, per bozza e per video.</p>
+<section id="hypotheses">
+<h2>Ipotesi<a class="headerlink" href="#hypotheses" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Un solo video <strong>locale</strong>, ripreso da una telecamera <strong>fissa</strong>; la telecamera può muoversi leggermente, il movimento viene compensato da un riallineamento (vedi oltre). Oltre un fattore due sulla superficie del tavoliere, o se il tavoliere passa dietro l’orizzonte, l’immagine non viene letta.</p></li>
+<li><p>Le due tavole, la barra e gli otto angoli esterni sono visibili in una stessa immagine; un angolo può uscire dall’inquadratura di al massimo il 5 % della sua dimensione.</p></li>
+<li><p>La dimensione dei dadi nell’immagine è circa costante: si sceglie un solo raggio per tutto il video.</p></li>
+<li><p>Una mano copre il tavoliere per meno della metà del tempo tra due lanci.</p></li>
+<li><p>Il decodificatore non legge né il cubo, né l’abbandono, né il punteggio: vede soltanto lanci e tavolieri. La fine di una partita si deduce dalla disposizione iniziale successiva.</p></li>
+</ul>
+</section>
+<section id="calibration">
+<h2>Calibrazione<a class="headerlink" href="#calibration" title="Link to this heading"></a></h2>
+<p>I nove clic vengono effettuati su una stessa immagine (entro 10 ms; altrimenti il video vi ritorna). I primi otto sono gli angoli esterni delle punte 1, 6, 7, 12, 13, 18, 19 e 24 nella numerazione del giocatore in basso; sono conservati come frazioni dell’immagine, con un margine del 5 % fuori inquadratura.</p>
+<p>Il tavoliere è modellato in diametri di pedina <em>d</em>: una punta è lunga 5 <em>d</em>, ogni tavola è larga 6 <em>d</em>, la barra 1 <em>d</em>; il campo misura 13 <em>d</em> per 13 <em>d</em>. Il segno dell’area del quadrilatero formato dagli angoli 1, 12, 13 e 24 indica se la casa è a destra.</p>
+<p>I lettori usano un’omografia per pannello: tavola di sinistra (larga 300 pixel), barra (60 pixel, tra gli angoli interni delle tavole) e tavola di destra (300 pixel), ciascuna raddrizzata su un’altezza di 520 pixel. Ogni omografia è una trasformazione lineare diretta (DLT) a quattro punti, normalizzata secondo Hartley, risolta per eliminazione di Gauss con pivoting parziale; i coefficienti sono arrotondati in float32, come in OpenCV. Tre punti allineati (seno dell’angolo inferiore a 0,01), un quadrilatero non convesso o un’area nulla fanno rifiutare la calibrazione.</p>
+<p>Il nono clic indica una pedina del giocatore 1 su una punta. L’immagine del clic viene raddrizzata, ritagliata in strisce e letta dal lettore di pedine (vedi oltre). La punta cliccata vale se la sua probabilità di essere vuota è inferiore a 0,5; il colore del giocatore 1 è allora quello, chiaro o scuro, la cui probabilità sommata da 0 a 15 pedine è la maggiore. Altrimenti la calibrazione è rifiutata. Questa immagine serve anche da riferimento per il riallineamento.</p>
+</section>
+<section id="capture-des-images">
+<h2>Acquisizione delle immagini<a class="headerlink" href="#capture-des-images" title="Link to this heading"></a></h2>
+<p>Il video è letto da un elemento <code class="docutils literal notranslate"><span class="pre">&lt;video&gt;</span></code> nascosto, un’immagine alla volta. Gli istanti sono presi ogni 250 ms (4 immagini al secondo), sfasati di 62 ms, fino a 10 ms prima della fine. Ogni immagine è ridotta a 480 righe, con l’altra dimensione arrotondata a un numero pari (1280×720 dà 854×480): è l’ingresso esatto su cui sono state addestrate le reti, e un’interpolazione diversa le farebbe leggere peggio. Un’immagine con un pixel non opaco, o in cui nessun canale supera 8, viene riletta, fino a sei volte con un’attesa che raddoppia a partire da 100 ms.</p>
+<p>Le passate si susseguono in quest’ordine: i dadi su tutto il video; gli eventi, calcolati in Go a partire dai dadi; il colore del giocatore 1, riletto; infine un’immagine di riposo prima di ogni evento, letta come tavoliere.</p>
+</section>
+<section id="les-des">
+<h2>I dadi<a class="headerlink" href="#les-des" title="Link to this heading"></a></h2>
+<p><strong>Il raggio.</strong> Su 80 immagini distribuite nel video si prova ciascuno dei tredici raggi 12, 14, …, 34 e 38 pixel: l’immagine è scalata di 20/<em>r</em> affinché una pedina vi abbia un raggio di 20 pixel, dimezzata in luminanza e poi passata al rilevatore. Il raggio scelto è quello per cui il 75° percentile, su queste immagini, di 1 − (massima probabilità di rigetto dei due picchi migliori) è il più alto.</p>
+<p><strong>Lo sfondo.</strong> Un’immagine su 40 (una ogni 10 s) produce una mappa di rilevamento; la mediana pixel per pixel di queste mappe, per intervalli di 5 minuti, è lo sfondo dell’intervallo. Un intervallo con meno di 10 mappe prende lo sfondo di quello più vicino.</p>
+<p><strong>Ogni immagine.</strong> La mappa del rilevatore, sottratto lo sfondo, è limitata a [0, 1]. Vi si prendono otto picchi uno dopo l’altro, ciascuno dei quali cancella il proprio intorno 3×3 ed è posto nel baricentro. Attorno a ogni picco, un ritaglio di 32×32 pixel è letto da due lettori di dadi, le cui log-probabilità sono mediate senza rinormalizzazione; riguardano sette classi: le facce da 1 a 6 e «non è un dado». L’immagine conserva, per ogni picco, posizione, altezza e questi sette valori.</p>
+</section>
+<section id="les-evenements">
+<h2>Gli eventi<a class="headerlink" href="#les-evenements" title="Link to this heading"></a></h2>
+<p>Un evento è un lancio: l’intervallo durante il quale due dadi immobili sono visti insieme.</p>
+<p><strong>Tracce.</strong> In ogni immagine i picchi sono presi dal più alto al più basso, fino al primo sotto 0,1. Un picco prolunga la traccia viva più vicina a meno di 5 pixel (distanza di Chebyshev), altrimenti ne apre una nuova. Una traccia muore dopo 1,5 s senza essere vista; una traccia di oltre 60 s fa parte dello scenario ed è scartata.</p>
+<p><strong>Coppie.</strong> Due tracce formano una coppia candidata nell’intervallo in cui sono entrambe vive, se esso dura almeno 1 s e se le loro ultime posizioni distano almeno 8 pixel. Il suo punteggio è la somma, sulle immagini in cui sono viste entrambe, del minimo delle due altezze; servono almeno quattro immagini di questo tipo e un punteggio di almeno 2.</p>
+<p><strong>Segmentazione.</strong> Tra le coppie, la scelta di intervalli disgiunti di punteggio totale massimo (scheduling pesato di intervalli) produce gli eventi. Due lanci uguali consecutivi restano due eventi. Il valore di ciascun dado è la media, sulle immagini comuni, delle log-probabilità delle facce da 1 a 6.</p>
+<p><strong>Verosimiglianza dei 21 lanci.</strong> Per ogni dado <em>d</em>, <code class="docutils literal notranslate"><span class="pre">q_d</span></code> è la distribuzione delle sei facce (softmax). Un dado può essere un falso bersaglio, un oggetto immobile scambiato per un dado: <code class="docutils literal notranslate"><span class="pre">share_d</span></code> è la quota di immagini del video che mostrano un picco di almeno 0,1 a meno di 4 pixel dalla sua posizione mediana, e la probabilità che sia un falso bersaglio è <code class="docutils literal notranslate"><span class="pre">l_d</span> <span class="pre">=</span> <span class="pre">σ(4·ln(share_d</span> <span class="pre">+</span> <span class="pre">0,001)</span> <span class="pre">−</span> <span class="pre">4·ln(0,031))</span></code>. Per il lancio (<em>a</em>, <em>b</em>), con <code class="docutils literal notranslate"><span class="pre">π</span></code> la probabilità a priori del lancio (1/36 per un doppio, 2/36 altrimenti):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deux</span> <span class="pre">=</span> <span class="pre">q_0[a]·q_1[b]</span> <span class="pre">+</span> <span class="pre">q_0[b]·q_1[a]</span></code> (un solo termine per un doppio);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">premier</span> <span class="pre">=</span> <span class="pre">q_0[a]</span> <span class="pre">+</span> <span class="pre">q_0[b]</span></code>, <code class="docutils literal notranslate"><span class="pre">second</span> <span class="pre">=</span> <span class="pre">q_1[a]</span> <span class="pre">+</span> <span class="pre">q_1[b]</span></code> (un solo termine per un doppio);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">(1−l_0)(1−l_1)·deux</span> <span class="pre">+</span> <span class="pre">(1−l_0)·l_1·premier/6</span> <span class="pre">+</span> <span class="pre">l_0·(1−l_1)·second/6</span> <span class="pre">+</span> <span class="pre">l_0·l_1·π</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ln(0,97·P/ΣP</span> <span class="pre">+</span> <span class="pre">0,03·π)</span></code> è la log-verosimiglianza del lancio.</p></li>
+</ul>
+<p>Le zone senza immagine (almeno 250 ms tra due immagini lette) vengono annotate; una zona di almeno 1 s prima di un evento lo contrassegna come <em>con buco</em>.</p>
+</section>
+<section id="le-plateau-au-repos">
+<h2>Il tavoliere a riposo<a class="headerlink" href="#le-plateau-au-repos" title="Link to this heading"></a></h2>
+<p><strong>Scelta dell’immagine.</strong> Per ogni evento gli istanti candidati vanno, ogni 250 ms, da 0,5 s dopo la fine dell’evento precedente a 1,5 s prima del lancio; senza evento precedente, o se questa finestra dura meno di 1 s, essa inizia 4 s prima del lancio. Ogni istante fornisce una miniatura 160×120 in luminanza; l’immagine scelta è quella la cui miniatura è più vicina (somma degli scarti assoluti) alla mediana pixel per pixel: un’immagine reale, non un’immagine mediana.</p>
+<p><strong>Riallineamento.</strong> Ogni immagine letta come tavoliere è riallineata sull’immagine di calibrazione. Nell’inviluppo convesso degli otto angoli, ingrandito del 12 %, fino a 400 angoli di Shi-Tomasi (qualità 0,01, spaziatura 7 pixel) sono seguiti con Lucas-Kanade piramidale (finestra 21, quattro livelli, al massimo 30 iterazioni, ε = 0,01). Un punto è conservato se, nel tracciamento a ritroso, torna a meno di un pixel dalla partenza; ne servono dieci. Una similitudine è cercata con RANSAC (soglia 3 pixel, confidenza 0,995, al massimo 2000 estrazioni, generatore deterministico di OpenCV), poi un’omografia è adattata ai punti conservati con i minimi quadrati e al massimo dieci passi di Gauss-Newton. Con meno di dieci punti conservati, un tavoliere mandato dietro l’orizzonte o una superficie moltiplicata o divisa per più di due, l’immagine non viene letta.</p>
+<p><strong>Raddrizzamento.</strong> L’immagine raddrizzata misura 660×520 pixel (tavola, barra, tavola), ottenuta per interpolazione bilineare in float32 nell’ordine di calcolo di OpenCV, nera fuori dall’inquadratura. Ogni punta è una striscia di 80×260 pixel (la punta e 15 pixel su ciascun lato), ridotta per media d’area a 40×128; le strisce in basso sono capovolte, affinché la striscia inizi sempre dal bordo del tavoliere. La barra è una striscia di 80×520 ridotta a 40×256. Per ogni punta si annota la parte di striscia che cade nell’inquadratura: una punta vista per meno del 50 % non conta.</p>
+</section>
+<section id="les-reseaux">
+<h2>Le reti<a class="headerlink" href="#les-reseaux" title="Link to this heading"></a></h2>
+<p>I pesi sono in float32 nel formato safetensors, distribuiti con l’applicazione; nomi e forme sono verificati al caricamento. Una convoluzione è 3×3, a dimensione invariata, seguita da una ReLU; un <em>pool</em> è un massimo 2×2 di passo 2.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Rete</p></th>
+<th class="head"><p>Ingresso</p></th>
+<th class="head"><p>Strati e uscita</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pedine</p></td>
+<td><p>striscia 40×128 BGR, <code class="docutils literal notranslate"><span class="pre">(x/255</span> <span class="pre">−</span> <span class="pre">0,45)/0,25</span></code></p></td>
+<td><p>convoluzioni 3→24→24, <em>pool</em>, 24→48→48, <em>pool</em>, 48→64→64, <em>pool</em>, 64→96→96, <em>pool</em>; lineare 1536→128; due teste: colore (vuoto, scuro, chiaro) e «almeno <em>k</em> pedine» per <em>k</em> = da 1 a 15 (sigmoidi, cumulata resa monotona). Uscita: 48 log-probabilità, 3 colori × da 0 a 15 pedine.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Barra</p></td>
+<td><p>striscia 40×256</p></td>
+<td><p>stesso tronco; lineare 3072→128; due teste a 5 classi (log-softmax). Uscita: scuro e chiaro, da 0 a 4 pedine ciascuno.</p></td>
+</tr>
+<tr class="row-even"><td><p>Rilevatore di dadi</p></td>
+<td><p>luminanza a scala dimezzata, pedina di raggio 20</p></td>
+<td><p>convoluzioni 1→16 (passo 2), 16→24, 24→32 (passo 2), 32→48 (dilatazione 2), 48→48, 48→48 (dilatazione 2), 1×1 48→1 e poi sigmoide. Uscita: una mappa di probabilità di passo 4.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lettori di dadi A e B</p></td>
+<td><p>ritaglio 32×32 in luminanza</p></td>
+<td><p>convoluzioni 1→16, <em>pool</em>, 16→32, <em>pool</em>, 32→64, 64→64; mappa di attenzione 1×1, media pesata con softmax; lineare 64→7, log-softmax. Uscita: facce da 1 a 6 e «non è un dado».</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="orientation">
+<h2>Orientamento<a class="headerlink" href="#orientation" title="Link to this heading"></a></h2>
+<p>Il colore del giocatore 1 viene dalla calibrazione; il decodificatore deve ancora sapere da che lato si trova la casa e se il giocatore 1 gioca in basso o in alto. Per ciascuno di questi quattro orientamenti, ogni immagine di riposo è confrontata con la posizione iniziale: su ogni punta vista, lo scarto tra il numero di pedine letto (il più probabile) e quello iniziale, per colore. Si sommano le dieci immagini più vicine alla posizione iniziale; vince l’orientamento con il totale minore. In caso di parità, o di casa posta dal lato opposto rispetto alla calibrazione, l’assistente non decodifica.</p>
+<p>Per la mossa letta durante l’inserimento, il tavoliere della trascrizione è noto: i due versi del giocatore 1 sono confrontati sull’immagine, e l’orientamento è accettato solo se la lettura resta a meno di 22,6 dal tetto (vedi oltre) e supera di 10 la migliore lettura speculare.</p>
+</section>
+<section id="le-decodeur">
+<h2>Il decodificatore<a class="headerlink" href="#le-decodeur" title="Link to this heading"></a></h2>
+<p>Il decodificatore cerca la sequenza di passi più verosimile: a ogni evento, un lancio e il tavoliere che lascia, oppure un falso evento; tra due eventi, al massimo un lancio mancato; e le disposizioni iniziali di una nuova partita. Il punteggio di un percorso è la somma delle log-probabilità riportate sotto, tutte di peso 1.</p>
+<p><strong>Lettura temperata.</strong> Il tavoliere ha 26 posti, le 24 punte e le due barre. Un posto ha 31 contenuti: vuoto, oppure da 1 a 15 pedine dell’uno o dell’altro giocatore; una barra ne ha soltanto cinque, gli altri valgono −50. Le log-probabilità lette sono normalizzate, divise per 1,5, rinormalizzate e poi mescolate con la distribuzione uniforme: <code class="docutils literal notranslate"><span class="pre">ln(0,97·p</span> <span class="pre">+</span> <span class="pre">0,03/K)</span></code>, con <em>K</em> pari a 31 per una punta e a 5 per una barra.</p>
+<p><strong>Errore persistente.</strong> Un lettore che sbaglia su un posto di solito continua a sbagliare finché il posto non cambia. Un <em>soggiorno</em> è il contenuto di un posto a partire dall’immagine in cui vi è arrivato; è letto correttamente o erroneamente per intero. Sulle immagini di un soggiorno, <code class="docutils literal notranslate"><span class="pre">S[c]</span></code> è la somma delle letture del contenuto <em>c</em>, e il soggiorno vale <code class="docutils literal notranslate"><span class="pre">ln((1−a)·e^S[c]</span> <span class="pre">+</span> <span class="pre">a·e^S[rival])</span></code>, dove il rivale è il miglior altro contenuto e <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0,0346</span></code>.</p>
+<p><strong>Parametri contati.</strong> Provengono dai match di messa a punto: falso evento 179/789, lancio mancato 84/636 (6/18 per il lancio di apertura, 0,5 per un evento con buco), nuova partita 15/789.</p>
+<p><strong>Un passo.</strong> A ogni evento:</p>
+<ol class="arabic simple">
+<li><p>ogni ipotesi riceve <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">15/789)</span></code>; a partire dalla migliore si aggiungono due ipotesi di nuova partita, con <code class="docutils literal notranslate"><span class="pre">ln(15/789)</span></code>, posizione iniziale, l’uno o l’altro giocatore di turno;</p></li>
+<li><p>si conta l’immagine di riposo precedente l’evento;</p></li>
+<li><p>un falso evento aggiunge <code class="docutils literal notranslate"><span class="pre">ln(179/789)</span></code> e lascia il tavoliere invariato;</p></li>
+<li><p>un lancio <em>r</em> aggiunge <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">179/789)</span> <span class="pre">+</span> <span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">p_manqué)</span> <span class="pre">+</span> <span class="pre">vraisemblance(r)</span></code>, più <code class="docutils literal notranslate"><span class="pre">ln(0,001)</span></code> per un doppio sulla posizione iniziale;</p></li>
+<li><p>ogni tavoliere legale <em>k</em> lasciato da questo lancio (regole di <code class="docutils literal notranslate"><span class="pre">LegalMoves</span></code>: il massimo numero di dadi possibile, il maggiore quando se ne può giocare uno solo; senza mosse, il tavoliere resta) aggiunge l’a priori del motore <code class="docutils literal notranslate"><span class="pre">prior[k]</span></code> se è attivo, e il turno passa;</p></li>
+<li><p>un lancio mancato subito prima dell’evento costa <code class="docutils literal notranslate"><span class="pre">ln(p_manqué)</span> <span class="pre">+</span> <span class="pre">ln(π)</span> <span class="pre">+</span> <span class="pre">prior[k]</span></code>; sulla posizione iniziale i doppi ne sono esclusi e si aggiunge <code class="docutils literal notranslate"><span class="pre">ln(36/30)</span></code>. I tre migliori possono poi giocare nell’evento.</p></li>
+</ol>
+<p>Le ipotesi con lo stesso tavoliere e lo stesso turno sono fuse; si conservano le 64 migliori, ordinate tenendo conto dell’immagine successiva. Un passo è scritto non appena tutte le ipotesi lo condividono; alla fine prevale il percorso migliore. Una decodifica che riparte da una correzione parte dal tavoliere della trascrizione, con il giocatore di turno, e dimentica i soggiorni precedenti.</p>
+<p><strong>L’a priori del motore.</strong> Grebe valuta a 0 ply l’equity di ogni tavoliere legale, come in un match a 9 punti sul 9-9, cubo a 1 e centrato, qualunque sia il punteggio reale. Con <code class="docutils literal notranslate"><span class="pre">E*</span></code> la migliore e <em>n</em> tavolieri: <code class="docutils literal notranslate"><span class="pre">w_k</span> <span class="pre">=</span> <span class="pre">exp(−(E*</span> <span class="pre">−</span> <span class="pre">E_k)/0,5)</span></code> e <code class="docutils literal notranslate"><span class="pre">prior[k]</span> <span class="pre">=</span> <span class="pre">ln(0,5·w_k/Σw</span> <span class="pre">+</span> <span class="pre">0,5/n)</span></code>. In una partita conclusa, l’a priori vale 0 per ogni tavoliere.</p>
+<p><strong>La decodifica senza a priori.</strong> Una seconda decodifica, con l’a priori spento, avanza insieme alla prima. A ogni passo in cui differiscono, il passo della prima è contrassegnato come <em>cambiato dall’a priori</em> e la seconda riparte dal tavoliere scritto. Per una mossa, la mossa vista è cercata anche direttamente: sulle immagini che seguono l’evento, il lancio e il tavoliere con il punteggio migliore senza a priori; se supera la mossa scelta, è annotata come <em>vista</em> e la mossa è contrassegnata come cambiata.</p>
+</section>
+<section id="la-carte-de-doute">
+<h2>La mappa del dubbio<a class="headerlink" href="#la-carte-de-doute" title="Link to this heading"></a></h2>
+<p>Ogni mossa proposta riceve sedici caratteristiche, poi una probabilità di essere errata tramite regressione logistica: <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">biais</span> <span class="pre">+</span> <span class="pre">Σ</span> <span class="pre">w_i·(x_i</span> <span class="pre">−</span> <span class="pre">moyenne_i)/échelle_i</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">+</span> <span class="pre">e^−z)</span></code>; una caratteristica non definita assume un valore sostitutivo. I coefficienti sono incorporati nel binario (<code class="docutils literal notranslate"><span class="pre">pkg/blunderdb/assist/doubt.json</span></code>); il bias vale −3,209 e la soglia 0,0878.</p>
+<p>Le immagini della caratteristica vanno dall’evento della mossa a quello del passo successivo (tre immagini se non c’è). Il residuo di un tavoliere su un’immagine è la somma, sui posti, dello scarto tra la lettura migliore e quella del contenuto del tavoliere.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Caratteristica</p></th>
+<th class="head"><p>Definizione</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resid1</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code></p></td>
+<td><p>residuo del tavoliere di arrivo sulla prima immagine, e in media sulle immagini</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">before</span></code></p></td>
+<td><p>residuo dell’arrivo meno quello della partenza, sulla prima immagine, limitato a ±12</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">dcount</span></code></p></td>
+<td><p>scarto tra i totali di pedine letti e tenuti, poi tra le loro variazioni</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_gap</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_logp</span></code></p></td>
+<td><p>rango del lancio scelto tra i 21, scarto dal migliore, sua log-verosimiglianza</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missed</span></code>, <code class="docutils literal notranslate"><span class="pre">missed_near</span></code></p></td>
+<td><p>lancio mancato; numero di lanci mancati entro meno di cinque eventi</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior_gap</span></code></p></td>
+<td><p>scarto tra il miglior a priori e quello della mossa</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">margin_play</span></code>, <code class="docutils literal notranslate"><span class="pre">margin_roll</span></code></p></td>
+<td><p>vantaggio sul miglior altro tavoliere dello stesso lancio, e di un altro lancio, limitato a ±12</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">unshown</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
+<td><p>eventi saltati; nessuna immagine; mossa cambiata dall’a priori</p></td>
+</tr>
+</tbody>
+</table>
+<p>Una mossa è <strong>incerta</strong> se è un lancio mancato o se non ha alcuna immagine; <strong>da verificare</strong> se è stata cambiata dall’a priori, se l’a priori è spento, se la mappa è stata adattata con un motore diverso da quello del binario, o se la sua probabilità supera la soglia; <strong>sicura</strong> altrimenti. La mappa mira ad avere al massimo due mosse sicure errate su cento quando tutto ciò che le precede è corretto.</p>
+</section>
+<section id="des-pas-aux-propositions">
+<h2>Dai passi alle proposte<a class="headerlink" href="#des-pas-aux-propositions" title="Link to this heading"></a></h2>
+<p><strong>L’ancora.</strong> La decodifica inizia dopo l’ultima azione dell’utente, sul tavoliere della trascrizione; all’inizio di una partita, sulla posizione iniziale, senza giocatore di turno imposto.</p>
+<p><strong>I lanci inseriti.</strong> Un lancio inserito a mano è associato a un evento se il suo segno cade tra 1,5 s prima e 5 s dopo l’inizio dell’evento; le coppie sono formate per scarto crescente da «inizio + 2 s», una alla volta, e una coppia che risale il tempo viene rimossa. La decodifica si ferma al primo lancio inserito dopo il punto di partenza.</p>
+<p><strong>La scrittura.</strong> Una mossa vista prende come segno l’inizio del suo evento; un lancio mancato, la fine dell’evento precedente. Una mossa scritta dopo la fine di una partita è ignorata.</p>
+<p><strong>La fine di partita presunta.</strong> Quando una nuova partita inizia prima che la precedente sia finita, o quando il video si ferma su una partita di cui l’assistente ha proposto l’ultimo tiro, Grebe legge l’ultima posizione, senza cubo né punteggio. Se il giocatore di turno ha meno del 50 % di probabilità di vincere, abbandona. Altrimenti l’assistente scrive, in questo ordine di preferenza, un raddoppio del giocatore di turno rifiutato dall’altro, poi un abbandono dell’altro; tiene la prima fine che le regole accettano, anche quando il giocatore di turno vincerebbe un gammon: nei video misurati, il giocatore molto in vantaggio ha raddoppiato e l’altro ha rifiutato. L’abbandono è gammon o backgammon quando Grebe gli dà almeno una probabilità su due, semplice altrimenti. Queste azioni sono incerte.</p>
+<p><strong>La fusione.</strong> Le proposte sostituiscono quelle che seguono l’ancora; le azioni dell’utente restano, ordinate per segno, con l’utente prima dell’assistente nello stesso istante.</p>
+</section>
+<section id="le-coup-lu-pendant-la-saisie">
+<h2>La mossa letta durante l’inserimento<a class="headerlink" href="#le-coup-lu-pendant-la-saisie" title="Link to this heading"></a></h2>
+<p>Quando un lancio è inserito a mano, l’immagine di riposo precedente il lancio (scelta tra al massimo dodici istanti) e le immagini prese ogni 0,5 s a partire da 1 s dopo il lancio, una per finestra di 3 s, fino al lancio successivo (al massimo 2 minuti), sono lette come tavolieri. Il punteggio di un tavoliere è la somma delle letture grezze dei suoi posti visti, confrontata con il tetto, cioè la somma delle letture migliori. I candidati sono le mosse legali del lancio; il rivale è il migliore tra: seconda mossa, mossa giocata a metà, tavoliere precedente il lancio. Una mossa è <strong>letta nettamente</strong> se supera il rivale di 6 (logaritmo naturale) e resta a meno di 22,6 dal tetto; viene allora scelta e scritta come <em>da verificare</em>. Un’immagine in cui un tavoliere successivo alla risposta dell’avversario domina di 6 e resta a meno di 10 dal tetto mostra il seguito del gioco; quando due immagini di questo tipo mostrano la stessa risposta, la lettura si ferma.</p>
+</section>
+<section id="limites">
+<h2>Limiti<a class="headerlink" href="#limites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Le decisioni di cubo, gli abbandoni e il punteggio non sono mai letti dall’immagine; vengono scritti soltanto il raddoppio rifiutato o l’abbandono della fine di partita presunta, sempre come incerti.</p></li>
+<li><p>L’a priori presuppone un punteggio di 9-9 e un cubo centrato; la temperatura e la miscela sono state regolate sulle equity di gammonNet, non di Grebe.</p></li>
+<li><p>Si considera un solo lancio mancato tra due eventi.</p></li>
+<li><p>Una punta porta al massimo 15 pedine lette, una barra 4.</p></li>
+</ul>
+</section>
+<section id="format-de-la-trace">
+<h2>Formato della traccia<a class="headerlink" href="#format-de-la-trace" title="Link to this heading"></a></h2>
+<p>La traccia è un oggetto JSON di versione 1; gli array sono float32 o int32 little-endian codificati in base64. <code class="docutils literal notranslate"><span class="pre">durationMs</span></code> è la durata; <code class="docutils literal notranslate"><span class="pre">dice</span></code> contiene <code class="docutils literal notranslate"><span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code> (istanti delle immagini lette), <code class="docutils literal notranslate"><span class="pre">peaks</span></code> (8 × (x, y, altezza) per immagine), <code class="docutils literal notranslate"><span class="pre">logp</span></code> (8 × 7 per immagine), <code class="docutils literal notranslate"><span class="pre">black</span></code> (istanti delle immagini nere) ed <code class="docutils literal notranslate"><span class="pre">endMs</span></code>; <code class="docutils literal notranslate"><span class="pre">view</span></code> contiene <code class="docutils literal notranslate"><span class="pre">homeRight</span></code>, <code class="docutils literal notranslate"><span class="pre">player1Bottom</span></code> e <code class="docutils literal notranslate"><span class="pre">player1Light</span></code>; ogni elemento di <code class="docutils literal notranslate"><span class="pre">rests</span></code> contiene <code class="docutils literal notranslate"><span class="pre">previousEndMs</span></code>, <code class="docutils literal notranslate"><span class="pre">rollMs</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code> (24 × 48), <code class="docutils literal notranslate"><span class="pre">bar</span></code> (10) e <code class="docutils literal notranslate"><span class="pre">seen</span></code> (24). L’applicazione desktop e il demone (<code class="docutils literal notranslate"><span class="pre">serve</span> <span class="pre">--transcription</span></code>, percorso <code class="docutils literal notranslate"><span class="pre">/v1/transcriptions.assist</span></code>) decodificano questa traccia con lo stesso codice: una stessa traccia produce le stesse proposte.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Piè di pagina">
+        <a href="annexe_db_scheme.html" class="btn btn-neutral float-left" title="Appendice: Schema del database" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Precedente</a>
+        <a href="stats_parity.html" class="btn btn-neutral float-right" title="Appendice: modello statistico — allineamento XG / gnuBG / blunderDB" accesskey="n" rel="next">Prossimo <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;.</p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

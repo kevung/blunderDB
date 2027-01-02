@@ -1,0 +1,342 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="fi" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liite: Litterointiavustajan algoritmi &mdash; blunderDB 0.69.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=a69cf310"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=aa74d7ce"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Sisällysluettelo" href="genindex.html" />
+    <link rel="search" title="Etsi" href="search.html" />
+    <link rel="next" title="Liite: Tilastomalli — XG / gnuBG / blunderDB -yhdenmukaisuus" href="stats_parity.html" />
+    <link rel="prev" title="Liite: Tietokannan skeema" href="annexe_db_scheme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="Kielet">
+  <a href="../fr/annexe_transcription.html" lang="fr" hreflang="fr">Français</a>
+  <a href="../en/annexe_transcription.html" lang="en" hreflang="en">English</a>
+  <a href="../de/annexe_transcription.html" lang="de" hreflang="de">Deutsch</a>
+  <a href="../el/annexe_transcription.html" lang="el" hreflang="el">Ελληνικά</a>
+  <a href="../es/annexe_transcription.html" lang="es" hreflang="es">Español</a>
+  <span class="current" lang="fi" aria-current="true">Suomi</span>
+  <a href="../it/annexe_transcription.html" lang="it" hreflang="it">Italiano</a>
+  <a href="../ja/annexe_transcription.html" lang="ja" hreflang="ja">日本語</a>
+  <a href="../ru/annexe_transcription.html" lang="ru" hreflang="ru">Русский</a>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Aloitus</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">Lataaminen ja asentaminen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">Käyttöopas</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Viiteopas</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="manuel.html">Käyttöopas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">Mittarit ja opiskelutyökalut</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">Komentoluettelo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">Näppäimistöoikotiet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Komentoriviliittymä (CLI)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">Sanasto</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Usein kysytyt kysymykset (UKK)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">Headless-tila (palvelin)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">API-sopimus</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Liitteet</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">Liite: Suodattimien edistynyt käyttö</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Windows-liite: mitä tehdä, jos Windows estää käynnistyksen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Mac-liite: blunderDB:n mahdollinen esto</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">Liite: Tietokannan skeema</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Liite: Litterointiavustajan algoritmi</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#hypotheses">Oletukset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calibration">Kalibrointi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#capture-des-images">Kuvien kaappaus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-des">Nopat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-evenements">Tapahtumat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-plateau-au-repos">Lauta levossa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-reseaux">Verkot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientation">Orientaatio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-decodeur">Dekooderi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#la-carte-de-doute">Epäilykartta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#des-pas-aux-propositions">Askelista ehdotuksiin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-coup-lu-pendant-la-saisie">Syöttämisen aikana luettava siirto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limites">Rajoitukset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#format-de-la-trace">Jäljen muoto</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">Liite: Tilastomalli — XG / gnuBG / blunderDB -yhdenmukaisuus</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">Versiohistoria</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">Tietoja</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Liite: Litterointiavustajan algoritmi</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="annexe-algorithme-de-l-assistant-de-transcription">
+<span id="annexe-transcription"></span><h1>Liite: Litterointiavustajan algoritmi<a class="headerlink" href="#annexe-algorithme-de-l-assistant-de-transcription" title="Link to this heading"></a></h1>
+<p>Tässä liitteessä kuvataan vaihe vaiheelta, mitä <a class="reference internal" href="manuel_matchs.html#transcription-assistant"><span class="std std-ref">litterointiavustaja</span></a> tekee ottelun videon ja luonnokseen kirjoittamiensa ehdotusten välillä: oletukset, laskennat ja jokainen kynnysarvo koodin käyttämin arvoin. Kynnysarvot on säädetty avustajan viritysotteluiden perusteella, ja ne pätevät sen viiden verkon versioon 0.</p>
+<p>Työ jakautuu kahteen osaan. Pikseleitä lukeva osa toimii webview’ssä JavaScript-<em>workereissa</em>, joiden päättely on kirjoitettu käsin: kuvien kaappaus, kalibrointi, oikaisu, verkot ja kohdistus. Se tuottaa luvuista koostuvan <strong>havaintojäljen</strong>. Pelkkiä lukuja lukeva osa toimii Go-kielellä: tapahtumat, orientaatio, dekooderi, epäilykartta ja ehdotukset. Mitään ei lähetetä koneelta eikä mitään kirjoiteta tietokantaan: lukemat säilytetään IndexedDB:ssä luonnos- ja videokohtaisesti.</p>
+<section id="hypotheses">
+<h2>Oletukset<a class="headerlink" href="#hypotheses" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Yksi <strong>paikallinen</strong> video, joka on kuvattu <strong>kiinteällä</strong> kameralla; kamera saa liikkua hieman, ja liike korjataan kohdistuksella (ks. alempana). Jos laudan pinta-ala muuttuu yli kaksinkertaiseksi tai puoleen tai jos lauta siirtyy horisontin taakse, kuvaa ei lueta.</p></li>
+<li><p>Molemmat puoliskot, palkki ja kahdeksan ulkokulmaa näkyvät samassa kuvassa; kulma saa olla kuvan ulkopuolella enintään 5 % kuvan mitasta.</p></li>
+<li><p>Noppien koko kuvassa on suunnilleen vakio: koko videolle valitaan yksi ainoa säde.</p></li>
+<li><p>Käsi peittää lautaa alle puolet ajasta kahden heiton välillä.</p></li>
+<li><p>Dekooderi ei lue tuplauskuutiota, luovutusta eikä pistetilannetta: se näkee vain heitot ja laudat. Erän päättyminen päätellään seuraavasta alkuasetelmasta.</p></li>
+</ul>
+</section>
+<section id="calibration">
+<h2>Kalibrointi<a class="headerlink" href="#calibration" title="Link to this heading"></a></h2>
+<p>Yhdeksän napsautusta tehdään samaan kuvaan (10 ms:n tarkkuudella; muuten video palaa siihen). Kahdeksan ensimmäistä ovat kärkien 1, 6, 7, 12, 13, 18, 19 ja 24 ulkokulmat alapelaajan numeroinnissa; ne tallennetaan kuvan suhteellisina osuuksina, ja kuvan ulkopuolelle sallitaan 5 %:n marginaali.</p>
+<p>Lauta mallinnetaan nappulan halkaisijoina <em>d</em>: kärki on 5 <em>d</em> pitkä, kumpikin puolisko 6 <em>d</em> leveä ja palkki 1 <em>d</em>; pelialue on 13 <em>d</em> × 13 <em>d</em>. Kulmien 1, 12, 13 ja 24 muodostaman nelikulmion pinta-alan etumerkki kertoo, onko kotialue oikealla.</p>
+<p>Lukijat käyttävät yhtä homografiaa paneelia kohden: vasen puolisko (300 pikseliä leveä), palkki (60 pikseliä, puoliskojen sisäkulmien välissä) ja oikea puolisko (300 pikseliä), kukin oikaistuna 520 pikselin korkeuteen. Jokainen homografia on neljän pisteen suora lineaarinen muunnos (DLT), joka on normalisoitu Hartleyn tapaan ja ratkaistu Gaussin eliminoinnilla osittaistuennalla; sen kertoimet pyöristetään float32-muotoon, kuten OpenCV tekee. Kolme samalla suoralla olevaa pistettä (kulman sini alle 0,01), ei-kupera nelikulmio tai nollapinta-ala hylkäävät kalibroinnin.</p>
+<p>Yhdeksäs napsautus osoittaa jollakin kärjellä olevaa pelaajan 1 nappulaa. Napsautuksen kuva oikaistaan, leikataan kaistoiksi ja luetaan nappulalukijalla (ks. alempana). Napsautettu kärki kelpaa, jos sen tyhjänä olemisen todennäköisyys on alle 0,5; pelaajan 1 väri on tällöin se, vaalea tai tumma, jonka todennäköisyys 0–15 nappulan yli summattuna on suurin. Muuten kalibrointi hylätään. Sama kuva toimii myös kohdistuksen vertailukuvana.</p>
+</section>
+<section id="capture-des-images">
+<h2>Kuvien kaappaus<a class="headerlink" href="#capture-des-images" title="Link to this heading"></a></h2>
+<p>Videota luetaan piilotetulla <code class="docutils literal notranslate"><span class="pre">&lt;video&gt;</span></code>-elementillä kuva kerrallaan. Ajanhetket otetaan 250 ms:n välein (4 kuvaa sekunnissa) 62 ms:n siirrolla, 10 ms ennen loppua asti. Jokainen kuva pienennetään 480 riviin ja toinen mitta pyöristetään parilliseksi (1280×720 antaa 854×480): tämä on täsmälleen se syöte, jolla verkot on koulutettu, ja muu interpolointi saisi ne lukemaan huonommin. Kuva, jonka jokin pikseli ei ole läpinäkymätön tai jonka yksikään kanava ei ylitä arvoa 8, luetaan uudelleen enintään kuusi kertaa, ja odotus kaksinkertaistuu 100 ms:sta alkaen.</p>
+<p>Läpikäynnit tehdään tässä järjestyksessä: nopat koko videolta; tapahtumat, jotka lasketaan Go-kielellä nopista; pelaajan 1 väri uudelleen luettuna; lopuksi lepokuva ennen jokaista tapahtumaa, joka luetaan lautana.</p>
+</section>
+<section id="les-des">
+<h2>Nopat<a class="headerlink" href="#les-des" title="Link to this heading"></a></h2>
+<p><strong>Säde.</strong> Videosta tasaisesti poimituilla 80 kuvalla kokeillaan jokaista kolmestatoista säteestä 12, 14, …, 34 ja 38 pikseliä: kuva skaalataan suhteessa 20/<em>r</em>, jotta nappulan säde siinä on 20 pikseliä, pienennetään puoleen luminanssina ja syötetään ilmaisimelle. Valituksi tulee säde, jolla lausekkeen 1 − (kahden parhaan huipun suurin hylkäystodennäköisyys) 75. prosenttipiste näillä kuvilla on suurin.</p>
+<p><strong>Tausta.</strong> Joka 40. kuva (yksi 10 s välein) tuottaa havaintokartan; näiden karttojen pikselikohtainen mediaani 5 minuutin jaksoissa on jakson tausta. Jakso, jossa on alle 10 karttaa, saa lähimmän jakson taustan.</p>
+<p><strong>Jokainen kuva.</strong> Ilmaisimen kartta, josta on vähennetty tausta, rajataan välille [0, 1]. Siitä poimitaan peräkkäin kahdeksan huippua, joista kukin pyyhkii 3×3-ympäristönsä ja sijoitetaan painopisteeseen. Jokaisen huipun ympäriltä 32×32 pikselin kuva-ala luetaan kahdella nopanlukijalla, joiden logaritmiset todennäköisyydet keskiarvoistetaan ilman uudelleennormalisointia; ne koskevat seitsemää luokkaa: silmäluvut 1–6 ja ”ei noppa”. Kuvasta säilytetään huippua kohden sijainti, korkeus ja nämä seitsemän arvoa.</p>
+</section>
+<section id="les-evenements">
+<h2>Tapahtumat<a class="headerlink" href="#les-evenements" title="Link to this heading"></a></h2>
+<p>Tapahtuma on heitto: aikaväli, jonka aikana kaksi liikkumatonta noppaa nähdään yhdessä.</p>
+<p><strong>Radat.</strong> Kussakin kuvassa huiput käydään läpi korkeimmasta matalimpaan ensimmäiseen alle 0,1:n huippuun asti. Huippu jatkaa lähintä elossa olevaa rataa, joka on alle 5 pikselin päässä (Tšebyšovin etäisyys), muuten se avaa uuden. Rata kuolee, kun sitä ei ole nähty 1,5 s:iin; yli 60 s kestänyt rata kuuluu taustarekvisiittaan ja hylätään.</p>
+<p><strong>Parit.</strong> Kaksi rataa muodostaa ehdokasparin siltä väliltä, jolla molemmat ovat elossa, jos väli kestää vähintään 1 s ja niiden viimeiset sijainnit ovat vähintään 8 pikselin päässä toisistaan. Parin pistemäärä on kahden korkeuden pienimmän arvon summa niiltä kuvilta, joilla molemmat näkyvät; tällaisia kuvia tarvitaan vähintään neljä ja pistemäärän on oltava vähintään 2.</p>
+<p><strong>Segmentointi.</strong> Tapahtumat saadaan valitsemalla pareista päällekkäisyydettömät aikavälit, joiden kokonaispistemäärä on suurin (painotettu aikavälien aikataulutus). Kaksi peräkkäistä samanlaista heittoa pysyvät kahtena tapahtumana. Kummankin nopan arvo on silmälukujen 1–6 logaritmisten todennäköisyyksien keskiarvo yhteisiltä kuvilta.</p>
+<p><strong>21 heiton uskottavuus.</strong> Kullekin nopalle <em>d</em> suure <code class="docutils literal notranslate"><span class="pre">q_d</span></code> on kuuden silmäluvun jakauma (softmax). Noppa voi olla houkutin, liikkumaton esine, jota pidetään noppana: <code class="docutils literal notranslate"><span class="pre">share_d</span></code> on niiden videon kuvien osuus, joissa näkyy vähintään 0,1:n huippu alle 4 pikselin päässä nopan mediaanisijainnista, ja todennäköisyys, että se on houkutin, on <code class="docutils literal notranslate"><span class="pre">l_d</span> <span class="pre">=</span> <span class="pre">σ(4·ln(share_d</span> <span class="pre">+</span> <span class="pre">0,001)</span> <span class="pre">−</span> <span class="pre">4·ln(0,031))</span></code>. Heitolle (<em>a</em>, <em>b</em>), kun <code class="docutils literal notranslate"><span class="pre">π</span></code> on heiton a priori -todennäköisyys (1/36 parille, muuten 2/36):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deux</span> <span class="pre">=</span> <span class="pre">q_0[a]·q_1[b]</span> <span class="pre">+</span> <span class="pre">q_0[b]·q_1[a]</span></code> (parille vain yksi termi);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">premier</span> <span class="pre">=</span> <span class="pre">q_0[a]</span> <span class="pre">+</span> <span class="pre">q_0[b]</span></code>, <code class="docutils literal notranslate"><span class="pre">second</span> <span class="pre">=</span> <span class="pre">q_1[a]</span> <span class="pre">+</span> <span class="pre">q_1[b]</span></code> (parille vain yksi termi);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">(1−l_0)(1−l_1)·deux</span> <span class="pre">+</span> <span class="pre">(1−l_0)·l_1·premier/6</span> <span class="pre">+</span> <span class="pre">l_0·(1−l_1)·second/6</span> <span class="pre">+</span> <span class="pre">l_0·l_1·π</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ln(0,97·P/ΣP</span> <span class="pre">+</span> <span class="pre">0,03·π)</span></code> on heiton logaritminen uskottavuus.</p></li>
+</ul>
+<p>Kuvattomat alueet (vähintään 250 ms kahden luetun kuvan välillä) merkitään muistiin; vähintään 1 s:n alue ennen tapahtumaa merkitsee tapahtuman <em>aukolliseksi</em>.</p>
+</section>
+<section id="le-plateau-au-repos">
+<h2>Lauta levossa<a class="headerlink" href="#le-plateau-au-repos" title="Link to this heading"></a></h2>
+<p><strong>Kuvan valinta.</strong> Kunkin tapahtuman ehdokashetket kulkevat 250 ms:n välein 0,5 s edellisen tapahtuman lopun jälkeen aina 1,5 s ennen heittoa; jos edellistä tapahtumaa ei ole tai jos ikkuna kestää alle 1 s, se alkaa 4 s ennen heittoa. Jokaisesta hetkestä saadaan 160×120:n luminanssipienoiskuva; valituksi tulee kuva, jonka pienoiskuva on lähinnä pikselikohtaista mediaania (itseisarvoerojen summa): todellinen kuva, ei mediaanikuva.</p>
+<p><strong>Kohdistus.</strong> Jokainen lautana luettava kuva kohdistetaan kalibrointikuvaan. Kahdeksan kulman 12 % laajennetun konveksin verhon sisällä enintään 400 Shi-Tomasi-kulmaa (laatu 0,01, väli 7 pikseliä) seurataan pyramidaalisella Lucas-Kanade-menetelmällä (ikkuna 21, neljä tasoa, enintään 30 iteraatiota, ε = 0,01). Piste säilytetään, jos se paluuseurannassa palaa alle pikselin päähän lähtöpaikastaan; pisteitä tarvitaan kymmenen. Similaarimuunnos etsitään RANSACilla (kynnys 3 pikseliä, luottamus 0,995, enintään 2000 arvontaa, OpenCV:n deterministinen satunnaislukugeneraattori), minkä jälkeen säilytettyihin pisteisiin sovitetaan homografia pienimmän neliösumman menetelmällä ja enintään kymmenellä Gauss-Newton-askeleella. Jos pisteitä jää alle kymmenen, lauta kuvautuu horisontin taakse tai pinta-ala kasvaa tai pienenee yli kaksinkertaisesti, kuvaa ei lueta.</p>
+<p><strong>Oikaisu.</strong> Oikaistu kuva on 660×520 pikseliä (puolisko, palkki, puolisko), bilineaarisesti float32-muodossa OpenCV:n laskentajärjestyksessä interpoloitu ja kuvan ulkopuolelta musta. Kukin kärki on 80×260 pikselin kaista (kärki ja 15 pikseliä kummaltakin puolelta), joka pienennetään pinta-alakeskiarvolla kokoon 40×128; alakaistat käännetään, jotta kaista alkaa aina laudan reunasta. Palkki on 80×520:n kaista, joka pienennetään kokoon 40×256. Jokaisesta kärjestä merkitään muistiin kuva-alan sisään jäävä osuus kaistasta: alle 50-prosenttisesti näkyvää kärkeä ei lasketa.</p>
+</section>
+<section id="les-reseaux">
+<h2>Verkot<a class="headerlink" href="#les-reseaux" title="Link to this heading"></a></h2>
+<p>Painot ovat float32-muodossa safetensors-tiedostoina, jotka toimitetaan sovelluksen mukana; niiden nimet ja muodot tarkistetaan latauksen yhteydessä. Konvoluutio on 3×3, koon säilyttävä, ja sitä seuraa ReLU; <em>pool</em> on 2×2-maksimi askelvälillä 2.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Verkko</p></th>
+<th class="head"><p>Syöte</p></th>
+<th class="head"><p>Kerrokset ja tuloste</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Nappulat</p></td>
+<td><p>40×128 BGR -kaista, <code class="docutils literal notranslate"><span class="pre">(x/255</span> <span class="pre">−</span> <span class="pre">0,45)/0,25</span></code></p></td>
+<td><p>konvoluutiot 3→24→24, <em>pool</em>, 24→48→48, <em>pool</em>, 48→64→64, <em>pool</em>, 64→96→96, <em>pool</em>; lineaarikerros 1536→128; kaksi päätä: väri (tyhjä, tumma, vaalea) ja ”vähintään <em>k</em> nappulaa” arvoille <em>k</em> = 1–15 (sigmoidit, kertymä pakotettu monotoniseksi). Tuloste: 48 logaritmista todennäköisyyttä, 3 väriä × 0–15 nappulaa.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Palkki</p></td>
+<td><p>40×256-kaista</p></td>
+<td><p>sama runko; lineaarikerros 3072→128; kaksi 5 luokan päätä (log-softmax). Tuloste: tumma ja vaalea, kummallakin 0–4 nappulaa.</p></td>
+</tr>
+<tr class="row-even"><td><p>Noppailmaisin</p></td>
+<td><p>luminanssi puolessa mittakaavassa, nappulan säde 20</p></td>
+<td><p>konvoluutiot 1→16 (askel 2), 16→24, 24→32 (askel 2), 32→48 (dilataatio 2), 48→48, 48→48 (dilataatio 2), 1×1 48→1 ja sigmoidi. Tuloste: todennäköisyyskartta askelvälillä 4.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Nopanlukijat A ja B</p></td>
+<td><p>32×32:n luminanssikuva-ala</p></td>
+<td><p>konvoluutiot 1→16, <em>pool</em>, 16→32, <em>pool</em>, 32→64, 64→64; 1×1-huomiokartta, softmax-painotettu keskiarvo; lineaarikerros 64→7, log-softmax. Tuloste: silmäluvut 1–6 ja ”ei noppa”.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="orientation">
+<h2>Orientaatio<a class="headerlink" href="#orientation" title="Link to this heading"></a></h2>
+<p>Pelaajan 1 väri saadaan kalibroinnista; dekooderin on vielä tiedettävä, kummalla puolella kotialue on ja pelaako pelaaja 1 alhaalla vai ylhäällä. Kussakin näistä neljästä orientaatiosta jokaista lepokuvaa verrataan alkuasemaan: jokaisella näkyvällä kärjellä lasketaan väreittäin luetun (todennäköisimmän) nappulamäärän ja alkuaseman määrän ero. Kymmenen alkuasemaa lähinnä olevaa kuvaa summataan; orientaatio, jonka summa on pienin, voittaa. Jos tulee tasatilanne tai kotialue on kalibrointiin nähden vastakkaisella puolella, avustaja ei dekoodaa.</p>
+<p>Syöttämisen aikana luettavaa siirtoa varten litteroinnin lauta tunnetaan: pelaajan 1 kahta suuntaa verrataan kuvassa, ja orientaatio hyväksytään vain, jos lukema jää alle 22,6:n päähän katosta (ks. alempana) ja ylittää parhaan peilikuvalukeman 10:llä.</p>
+</section>
+<section id="le-decodeur">
+<h2>Dekooderi<a class="headerlink" href="#le-decodeur" title="Link to this heading"></a></h2>
+<p>Dekooderi etsii uskottavimman askeljonon: kussakin tapahtumassa heiton ja sen jälkeensä jättämän laudan tai väärän tapahtuman; kahden tapahtuman väliin enintään yhden huomaamatta jääneen heiton; sekä uuden erän alkuasetelmat. Polun pistemäärä on alla olevien logaritmisten todennäköisyyksien summa, kaikki painolla 1.</p>
+<p><strong>Lämpötilasäädetty lukema.</strong> Laudalla on 26 paikkaa, 24 kärkeä ja kaksi palkkia. Paikalla on 31 sisältöä: tyhjä tai 1–15 jommankumman pelaajan nappulaa; palkilla niitä on vain viisi, muiden arvo on −50. Luetut logaritmiset todennäköisyydet normalisoidaan, jaetaan 1,5:llä, normalisoidaan uudelleen ja sekoitetaan tasajakaumaan: <code class="docutils literal notranslate"><span class="pre">ln(0,97·p</span> <span class="pre">+</span> <span class="pre">0,03/K)</span></code>, missä <em>K</em> on kärjellä 31 ja palkilla 5.</p>
+<p><strong>Pysyvä virhe.</strong> Jonkin paikan väärin lukeva lukija erehtyy yleensä niin kauan kuin paikka ei muutu. <em>Oleskelu</em> on paikan sisältö siitä kuvasta lähtien, jolla se sinne ilmestyi; se luetaan kokonaisuudessaan oikein tai väärin. Oleskelun kuvilta <code class="docutils literal notranslate"><span class="pre">S[c]</span></code> on sisällön <em>c</em> lukemien summa, ja oleskelun arvo on <code class="docutils literal notranslate"><span class="pre">ln((1−a)·e^S[c]</span> <span class="pre">+</span> <span class="pre">a·e^S[rival])</span></code>, missä kilpailija on paras muu sisältö ja <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0,0346</span></code>.</p>
+<p><strong>Lasketut parametrit.</strong> Ne ovat peräisin viritysotteluista: väärä tapahtuma 179/789, huomaamatta jäänyt heitto 84/636 (6/18 avausheitolle, 0,5 aukolliselle tapahtumalle), uusi erä 15/789.</p>
+<p><strong>Yksi askel.</strong> Jokaisessa tapahtumassa:</p>
+<ol class="arabic simple">
+<li><p>jokainen hypoteesi saa <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">15/789)</span></code>; parhaasta lisätään kaksi uuden erän hypoteesia arvolla <code class="docutils literal notranslate"><span class="pre">ln(15/789)</span></code>, alkuasema, aloittajana jompikumpi pelaaja;</p></li>
+<li><p>tapahtumaa edeltävä lepokuva lasketaan mukaan;</p></li>
+<li><p>väärä tapahtuma lisää <code class="docutils literal notranslate"><span class="pre">ln(179/789)</span></code> ja jättää laudan ennalleen;</p></li>
+<li><p>heitto <em>r</em> lisää <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">179/789)</span> <span class="pre">+</span> <span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">p_manqué)</span> <span class="pre">+</span> <span class="pre">vraisemblance(r)</span></code> sekä <code class="docutils literal notranslate"><span class="pre">ln(0,001)</span></code> alkuasemassa heitetystä parista;</p></li>
+<li><p>jokainen laillinen lauta <em>k</em>, jonka tämä heitto jättää (<code class="docutils literal notranslate"><span class="pre">LegalMoves</span></code>-säännöt: mahdollisimman monta noppaa, suurempi kun vain toisen voi pelata; ilman siirtoa lauta säilyy), lisää moottorin a priori -arvon <code class="docutils literal notranslate"><span class="pre">prior[k]</span></code>, jos se on käytössä, ja vuoro vaihtuu;</p></li>
+<li><p>juuri ennen tapahtumaa huomaamatta jäänyt heitto maksaa <code class="docutils literal notranslate"><span class="pre">ln(p_manqué)</span> <span class="pre">+</span> <span class="pre">ln(π)</span> <span class="pre">+</span> <span class="pre">prior[k]</span></code>; alkuasemassa parit jätetään siitä pois ja lisätään <code class="docutils literal notranslate"><span class="pre">ln(36/30)</span></code>. Kolme parasta voivat sen jälkeen pelata tapahtumassa.</p></li>
+</ol>
+<p>Hypoteesit, joilla on sama lauta ja sama vuoro, yhdistetään; 64 parasta, järjestettyinä seuraava kuva mukaan lukien, säilytetään. Askel kirjoitetaan heti, kun kaikki hypoteesit jakavat sen; lopussa paras polku voittaa. Korjauksesta uudelleen käynnistyvä dekoodaus lähtee litteroinnin laudalta ja vuorossa olevasta pelaajasta ja unohtaa aiemmat oleskelut.</p>
+<p><strong>Moottorin a priori.</strong> Grebe arvioi 0-ply-haulla jokaisen laillisen laudan equityn kuten 9 pisteen ottelussa tilanteessa 9-9, kuutio arvossa 1 ja keskellä, todellisesta pistetilanteesta riippumatta. Kun <code class="docutils literal notranslate"><span class="pre">E*</span></code> on paras ja lautoja on <em>n</em>: <code class="docutils literal notranslate"><span class="pre">w_k</span> <span class="pre">=</span> <span class="pre">exp(−(E*</span> <span class="pre">−</span> <span class="pre">E_k)/0,5)</span></code> ja <code class="docutils literal notranslate"><span class="pre">prior[k]</span> <span class="pre">=</span> <span class="pre">ln(0,5·w_k/Σw</span> <span class="pre">+</span> <span class="pre">0,5/n)</span></code>. Päättyneessä erässä a priori on 0 jokaiselle laudalle.</p>
+<p><strong>Dekoodaus ilman a prioria.</strong> Toinen dekoodaus, jossa a priori on pois käytöstä, etenee ensimmäisen rinnalla. Jokaisessa askelessa, jossa ne eroavat, ensimmäisen askel merkitään <em>a priorin muuttamaksi</em> ja toinen lähtee uudelleen kirjoitetulta laudalta. Siirron kohdalla nähtyä siirtoa etsitään myös suoraan: tapahtumaa seuraavilta kuvilta heitto ja lauta, joilla on paras pistemäärä ilman a prioria; jos se ylittää valitun siirron, se merkitään <em>nähdyksi</em> ja siirto merkitään muutetuksi.</p>
+</section>
+<section id="la-carte-de-doute">
+<h2>Epäilykartta<a class="headerlink" href="#la-carte-de-doute" title="Link to this heading"></a></h2>
+<p>Jokainen ehdotettu siirto saa kuusitoista piirrettä ja sitten logistisella regressiolla todennäköisyyden sille, että se on väärä: <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">biais</span> <span class="pre">+</span> <span class="pre">Σ</span> <span class="pre">w_i·(x_i</span> <span class="pre">−</span> <span class="pre">moyenne_i)/échelle_i</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">+</span> <span class="pre">e^−z)</span></code>; määrittelemätön piirre saa korvausarvon. Kertoimet on upotettu binääriin (<code class="docutils literal notranslate"><span class="pre">pkg/blunderdb/assist/doubt.json</span></code>); vakiotermi on −3,209 ja kynnysarvo 0,0878.</p>
+<p>Piirteen kuvat ulottuvat siirron tapahtumasta seuraavan askeleen tapahtumaan (kolme kuvaa, jos sellaista ei ole). Laudan jäännös kuvalla on paikkojen yli laskettu summa parhaan lukeman ja laudan sisällön lukeman erosta.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Piirre</p></th>
+<th class="head"><p>Määritelmä</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resid1</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code></p></td>
+<td><p>tuloslaudan jäännös ensimmäisellä kuvalla ja keskimäärin kuvilla</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">before</span></code></p></td>
+<td><p>tulostilan jäännös vähennettynä lähtötilan jäännöksellä ensimmäisellä kuvalla, rajattuna välille ±12</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">dcount</span></code></p></td>
+<td><p>luettujen ja pidettyjen nappulasummien ero sekä niiden muutosten ero</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_gap</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_logp</span></code></p></td>
+<td><p>valitun heiton sijoitus 21 joukossa, ero parhaaseen ja sen logaritminen uskottavuus</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missed</span></code>, <code class="docutils literal notranslate"><span class="pre">missed_near</span></code></p></td>
+<td><p>huomaamatta jäänyt heitto; huomaamatta jääneiden heittojen määrä alle viiden tapahtuman päässä</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior_gap</span></code></p></td>
+<td><p>parhaan a priorin ja siirron a priorin ero</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">margin_play</span></code>, <code class="docutils literal notranslate"><span class="pre">margin_roll</span></code></p></td>
+<td><p>etumatka saman heiton parhaaseen muuhun lautaan ja toisen heiton parhaaseen, rajattuna välille ±12</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">unshown</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
+<td><p>ohitetut tapahtumat; ei yhtään kuvaa; a priorin muuttama siirto</p></td>
+</tr>
+</tbody>
+</table>
+<p>Siirto on <strong>epävarma</strong>, jos se on huomaamatta jäänyt heitto tai jos sillä ei ole yhtään kuvaa; <strong>tarkistettava</strong>, jos a priori on muuttanut sen, jos a priori on pois käytöstä, jos kartta on sovitettu eri moottorilla kuin binäärissä oleva tai jos sen todennäköisyys ylittää kynnysarvon; muuten <strong>varma</strong>. Kartta tähtää siihen, että enintään kaksi varmaa siirtoa sadasta on väärin, kun kaikki niitä edeltävä on oikein.</p>
+</section>
+<section id="des-pas-aux-propositions">
+<h2>Askelista ehdotuksiin<a class="headerlink" href="#des-pas-aux-propositions" title="Link to this heading"></a></h2>
+<p><strong>Ankkuri.</strong> Dekoodaus alkaa käyttäjän viimeisen toiminnon jälkeen litteroinnin laudalta; erän alussa alkuasemasta ilman määrättyä vuorossa olevaa pelaajaa.</p>
+<p><strong>Syötetyt heitot.</strong> Käsin syötetty heitto paritetaan tapahtuman kanssa, jos sen merkintä osuu välille 1,5 s ennen ja 5 s jälkeen tapahtuman alun; parit muodostetaan yksi kerrallaan kasvavan eron mukaan hetkeen ”alku + 2 s”, ja ajassa taaksepäin menevä pari poistetaan. Dekoodaus pysähtyy ensimmäiseen lähtökohdan jälkeen syötettyyn heittoon.</p>
+<p><strong>Kirjoittaminen.</strong> Nähty siirto saa merkinnäkseen tapahtumansa alun; huomaamatta jäänyt heitto edellisen tapahtuman lopun. Erän päättymisen jälkeen kirjoitettu siirto jätetään huomiotta.</p>
+<p><strong>Oletettu pelin loppu.</strong> Kun uusi peli alkaa ennen kuin edellinen on päättynyt, tai kun video päättyy peliin, jonka viimeisen heiton avustaja ehdotti, Grebe lukee viimeisen laudan ilman tuplauskuutiota ja pistetilannetta. Jos vuorossa olevan pelaajan voittomahdollisuus on alle 50 %, hän luovuttaa. Muuten avustaja kirjoittaa tässä järjestyksessä vuorossa olevan pelaajan tuplauksen, jonka toinen hylkää, ja sitten toisen luovutuksen; se pitää ensimmäisen lopun, jonka säännöt hyväksyvät, silloinkin kun vuorossa oleva pelaaja voittaisi gammonin: mitatuissa videoissa selvästi johtava pelaaja tuplasi ja toinen hylkäsi. Luovutus on gammon tai backgammon, kun Grebe antaa sille vähintään yhden mahdollisuuden kahdesta, muuten yksinkertainen. Nämä toiminnot ovat epävarmoja.</p>
+<p><strong>Yhdistäminen.</strong> Ehdotukset korvaavat ankkurin jälkeiset ehdotukset; käyttäjän toiminnot säilyvät merkinnän mukaan järjestettyinä, samalla hetkellä käyttäjä ennen avustajaa.</p>
+</section>
+<section id="le-coup-lu-pendant-la-saisie">
+<h2>Syöttämisen aikana luettava siirto<a class="headerlink" href="#le-coup-lu-pendant-la-saisie" title="Link to this heading"></a></h2>
+<p>Kun heitto syötetään käsin, heittoa edeltävä lepokuva (valittuna enintään kahdentoista hetken joukosta) sekä kuvat, jotka otetaan 0,5 s:n välein alkaen 1 s heiton jälkeen, yksi 3 s:n ikkunaa kohden, seuraavaan heittoon asti (enintään 2 minuuttia), luetaan lautoina. Laudan pistemäärä on sen näkyvien paikkojen raakalukemien summa, jota verrataan kattoon eli parhaiden lukemien summaan. Ehdokkaat ovat heiton lailliset siirrot; kilpailija on paras näistä: toiseksi paras siirto, puoliksi pelattu siirto, heittoa edeltävä lauta. Siirto on <strong>luettu selvästi</strong>, jos se ylittää kilpailijan 6:lla (luonnollinen logaritmi) ja jää alle 22,6:n päähän katosta; silloin se valitaan ja kirjoitetaan merkinnällä <em>tarkistettava</em>. Kuva, jolla vastustajan vastauksen jälkeinen lauta on 6:lla ylivoimainen ja jää alle 10:n päähän katosta, näyttää pelin jatkon; kun kaksi tällaista kuvaa näyttää saman vastauksen, luku lopetetaan.</p>
+</section>
+<section id="limites">
+<h2>Rajoitukset<a class="headerlink" href="#limites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Kuutiopäätöksiä, luovutuksia ja pistetilannetta ei koskaan lueta kuvasta; vain oletetun erän lopun hylätty tuplaus tai luovutus kirjoitetaan, ja aina epävarmana.</p></li>
+<li><p>A priori olettaa pistetilanteen 9-9 ja keskellä olevan kuution; sen lämpötila ja sekoitus on säädetty gammonNetin eikä Greben equityjen perusteella.</p></li>
+<li><p>Kahden tapahtuman väliin oletetaan enintään yksi huomaamatta jäänyt heitto.</p></li>
+<li><p>Kärjellä luetaan enintään 15 nappulaa, palkilla 4.</p></li>
+</ul>
+</section>
+<section id="format-de-la-trace">
+<h2>Jäljen muoto<a class="headerlink" href="#format-de-la-trace" title="Link to this heading"></a></h2>
+<p>Jälki on version 1 JSON-objekti; taulukot ovat base64-koodattuja little-endian-muotoisia float32- tai int32-taulukoita. <code class="docutils literal notranslate"><span class="pre">durationMs</span></code> on kesto; <code class="docutils literal notranslate"><span class="pre">dice</span></code> sisältää kentät <code class="docutils literal notranslate"><span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code> (luettujen kuvien hetket), <code class="docutils literal notranslate"><span class="pre">peaks</span></code> (8 × (x, y, korkeus) kuvaa kohden), <code class="docutils literal notranslate"><span class="pre">logp</span></code> (8 × 7 kuvaa kohden), <code class="docutils literal notranslate"><span class="pre">black</span></code> (mustien kuvien hetket) ja <code class="docutils literal notranslate"><span class="pre">endMs</span></code>; <code class="docutils literal notranslate"><span class="pre">view</span></code> sisältää kentät <code class="docutils literal notranslate"><span class="pre">homeRight</span></code>, <code class="docutils literal notranslate"><span class="pre">player1Bottom</span></code> ja <code class="docutils literal notranslate"><span class="pre">player1Light</span></code>; jokainen <code class="docutils literal notranslate"><span class="pre">rests</span></code>-taulukon alkio sisältää kentät <code class="docutils literal notranslate"><span class="pre">previousEndMs</span></code>, <code class="docutils literal notranslate"><span class="pre">rollMs</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code> (24 × 48), <code class="docutils literal notranslate"><span class="pre">bar</span></code> (10) ja <code class="docutils literal notranslate"><span class="pre">seen</span></code> (24). Työpöytäsovellus ja taustapalvelu (<code class="docutils literal notranslate"><span class="pre">serve</span> <span class="pre">--transcription</span></code>, reitti <code class="docutils literal notranslate"><span class="pre">/v1/transcriptions.assist</span></code>) dekoodaavat jäljen samalla koodilla: sama jälki antaa samat ehdotukset.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="annexe_db_scheme.html" class="btn btn-neutral float-left" title="Liite: Tietokannan skeema" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="stats_parity.html" class="btn btn-neutral float-right" title="Liite: Tilastomalli — XG / gnuBG / blunderDB -yhdenmukaisuus" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;.</p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

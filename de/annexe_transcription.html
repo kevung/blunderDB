@@ -1,0 +1,342 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="de" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anhang: Algorithmus des Transkriptionsassistenten &mdash; blunderDB 0.69.0 Dokumentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=720b50f6" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=e430c87d" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=cad65e1c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=9bf55d28"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Stichwortverzeichnis" href="genindex.html" />
+    <link rel="search" title="Suche" href="search.html" />
+    <link rel="next" title="Anhang: Statistikmodell — Abgleich XG / gnuBG / blunderDB" href="stats_parity.html" />
+    <link rel="prev" title="Anhang: Datenbankschema" href="annexe_db_scheme.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            blunderDB
+              <img src="_static/logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Dokumentation durchsuchen" aria-label="Dokumentation durchsuchen" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<nav class="lang-switcher" aria-label="Sprachen">
+  <a href="../fr/annexe_transcription.html" lang="fr" hreflang="fr">Français</a>
+  <a href="../en/annexe_transcription.html" lang="en" hreflang="en">English</a>
+  <span class="current" lang="de" aria-current="true">Deutsch</span>
+  <a href="../el/annexe_transcription.html" lang="el" hreflang="el">Ελληνικά</a>
+  <a href="../es/annexe_transcription.html" lang="es" hreflang="es">Español</a>
+  <a href="../fi/annexe_transcription.html" lang="fi" hreflang="fi">Suomi</a>
+  <a href="../it/annexe_transcription.html" lang="it" hreflang="it">Italiano</a>
+  <a href="../ja/annexe_transcription.html" lang="ja" hreflang="ja">日本語</a>
+  <a href="../ru/annexe_transcription.html" lang="ru" hreflang="ru">Русский</a>
+</nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Erste Schritte</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="telecharge_install.html">Download und Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide_utilisateur.html">Benutzerhandbuch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Referenz</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="manuel.html">Handbuch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metriques.html">Metriken und Lernwerkzeuge</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cmd_mode.html">Liste der Befehle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="raccourcis.html">Tastenkürzel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Befehlszeilenschnittstelle (CLI)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossaire.html">Glossar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Häufig gestellte Fragen (FAQ)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mode_headless.html">Headless-Modus (Server)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">API-Vertrag</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Anhänge</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="annexe_filtres.html">Anhang: Fortgeschrittene Nutzung der Filter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_windows_securite.html">Anhang Windows: Was tun, wenn Windows den Start blockiert</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_mac_securite.html">Mac-Anhang: Mögliche Blockierung von blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="annexe_db_scheme.html">Anhang: Datenbankschema</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Anhang: Algorithmus des Transkriptionsassistenten</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#hypotheses">Annahmen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calibration">Kalibrierung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#capture-des-images">Bilderfassung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-des">Die Würfel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-evenements">Die Ereignisse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-plateau-au-repos">Das Brett in Ruhe</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#les-reseaux">Die Netze</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#orientation">Ausrichtung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-decodeur">Der Decoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#la-carte-de-doute">Die Zweifelskarte</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#des-pas-aux-propositions">Von den Schritten zu den Vorschlägen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#le-coup-lu-pendant-la-saisie">Der während der Eingabe gelesene Zug</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limites">Einschränkungen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#format-de-la-trace">Format der Spur</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="stats_parity.html">Anhang: Statistikmodell — Abgleich XG / gnuBG / blunderDB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="historique.html">Versionsverlauf</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_propos.html">Über blunderDB</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">blunderDB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Anhang: Algorithmus des Transkriptionsassistenten</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="annexe-algorithme-de-l-assistant-de-transcription">
+<span id="annexe-transcription"></span><h1>Anhang: Algorithmus des Transkriptionsassistenten<a class="headerlink" href="#annexe-algorithme-de-l-assistant-de-transcription" title="Link to this heading"></a></h1>
+<p>Dieser Anhang beschreibt Schritt für Schritt, was der <a class="reference internal" href="manuel_matchs.html#transcription-assistant"><span class="std std-ref">Transkriptionsassistent</span></a> zwischen dem Video eines Matches und den Vorschlägen tut, die er in den Entwurf schreibt: die Annahmen, die Berechnungen und jeden Schwellenwert, mit den Werten, die der Code verwendet. Die Schwellenwerte wurden an den Entwicklungsmatches des Assistenten eingestellt und gelten für Version 0 seiner fünf Netze.</p>
+<p>Die Arbeit ist zweigeteilt. Was Pixel liest, läuft in der Webview, in JavaScript-<em>Workern</em> mit handgeschriebener Inferenz: Bilderfassung, Kalibrierung, Entzerrung, Netze, Registrierung. Daraus entsteht eine <strong>Beobachtungsspur</strong>, die aus Zahlen besteht. Was nur Zahlen liest, läuft in Go: Ereignisse, Ausrichtung, Decoder, Zweifelskarte, Vorschläge. Nichts verlässt den Rechner und nichts wird in die Datenbank geschrieben: Die Lesungen werden in IndexedDB aufbewahrt, je Entwurf und je Video.</p>
+<section id="hypotheses">
+<h2>Annahmen<a class="headerlink" href="#hypotheses" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Ein einziges <strong>lokales</strong> Video, aufgenommen mit einer <strong>feststehenden</strong> Kamera; die Kamera darf sich ein wenig bewegen, ihre Bewegung wird durch eine Registrierung ausgeglichen (siehe unten). Jenseits eines Faktors zwei bei der Brettfläche, oder wenn das Brett hinter den Horizont gerät, wird das Bild nicht gelesen.</p></li>
+<li><p>Beide Tische, die Bar und die acht äußeren Ecken sind in ein und demselben Bild sichtbar; eine Ecke darf um höchstens 5 % der jeweiligen Abmessung außerhalb des Bildes liegen.</p></li>
+<li><p>Die Größe der Würfel im Bild ist annähernd konstant: Für das gesamte Video wird ein einziger Radius gewählt.</p></li>
+<li><p>Zwischen zwei Würfen verdeckt eine Hand das Brett weniger als die Hälfte der Zeit.</p></li>
+<li><p>Der Decoder liest weder den Dopplerwürfel noch Aufgaben noch den Spielstand: Er sieht nur Würfe und Stellungen. Das Ende eines Spiels wird aus der folgenden Aufstellung abgeleitet.</p></li>
+</ul>
+</section>
+<section id="calibration">
+<h2>Kalibrierung<a class="headerlink" href="#calibration" title="Link to this heading"></a></h2>
+<p>Die neun Klicks erfolgen auf ein und demselben Bild (auf 10 ms genau; sonst springt das Video dorthin zurück). Die ersten acht sind die äußeren Ecken der Points 1, 6, 7, 12, 13, 18, 19 und 24 in der Nummerierung des unteren Spielers; sie werden als Bruchteile des Bildes gespeichert, mit einem Spielraum von 5 % außerhalb des Bildes.</p>
+<p>Das Brett wird in Steindurchmessern <em>d</em> modelliert: Ein Point ist 5 <em>d</em> lang, jeder Tisch 6 <em>d</em> breit, die Bar 1 <em>d</em>; die Spielfläche misst 13 <em>d</em> mal 13 <em>d</em>. Das Vorzeichen der Fläche des Vierecks aus den Ecken 1, 12, 13 und 24 gibt an, ob das Heimfeld rechts liegt.</p>
+<p>Die Leser verwenden eine Homographie je Feld: linker Tisch (300 Pixel breit), Bar (60 Pixel, zwischen den inneren Ecken der Tische) und rechter Tisch (300 Pixel), jeweils auf eine Höhe von 520 Pixeln entzerrt. Jede Homographie ist eine direkte lineare Transformation (DLT) aus vier Punkten, nach Hartley normalisiert und durch Gauß-Elimination mit partieller Pivotisierung gelöst; ihre Koeffizienten werden wie in OpenCV auf float32 gerundet. Drei kollineare Punkte (Sinus des Winkels unter 0,01), ein nicht konvexes Viereck oder eine Fläche null führen zur Ablehnung der Kalibrierung.</p>
+<p>Der neunte Klick bezeichnet einen Stein von Spieler 1 auf einem Point. Das Bild des Klicks wird entzerrt, in Streifen zerlegt und vom Steinleser gelesen (siehe unten). Der angeklickte Point zählt, wenn seine Wahrscheinlichkeit, leer zu sein, unter 0,5 liegt; die Farbe von Spieler 1 ist dann diejenige, hell oder dunkel, deren über 0 bis 15 Steine summierte Wahrscheinlichkeit die größte ist. Andernfalls wird die Kalibrierung abgelehnt. Dieses Bild dient außerdem als Referenz für die Registrierung.</p>
+</section>
+<section id="capture-des-images">
+<h2>Bilderfassung<a class="headerlink" href="#capture-des-images" title="Link to this heading"></a></h2>
+<p>Das Video wird über ein verstecktes <code class="docutils literal notranslate"><span class="pre">&lt;video&gt;</span></code>-Element gelesen, jeweils ein Bild. Die Zeitpunkte liegen alle 250 ms (4 Bilder pro Sekunde), um 62 ms versetzt, bis 10 ms vor dem Ende. Jedes Bild wird auf 480 Zeilen verkleinert, die andere Abmessung auf eine gerade Zahl gerundet (aus 1280×720 wird 854×480): Das ist genau die Eingabe, auf der die Netze trainiert wurden, und eine andere Interpolation ließe sie schlechter lesen. Ein Bild, in dem ein Pixel nicht deckend ist oder in dem kein Kanal über 8 liegt, wird erneut gelesen, bis zu sechsmal mit einer Wartezeit, die sich ab 100 ms jeweils verdoppelt.</p>
+<p>Die Durchläufe folgen in dieser Reihenfolge aufeinander: die Würfel über das gesamte Video; die Ereignisse, in Go aus den Würfeln berechnet; die Farbe von Spieler 1, erneut gelesen; schließlich vor jedem Ereignis ein Ruhebild, das als Brett gelesen wird.</p>
+</section>
+<section id="les-des">
+<h2>Die Würfel<a class="headerlink" href="#les-des" title="Link to this heading"></a></h2>
+<p><strong>Der Radius.</strong> Auf 80 über das Video verteilten Bildern wird jeder der dreizehn Radien 12, 14, …, 34 und 38 Pixel ausprobiert: Das Bild wird mit 20/<em>r</em> skaliert, sodass ein Stein darin einen Radius von 20 Pixeln hat, in der Luminanz halbiert und dann an den Detektor übergeben. Gewählt wird der Radius, bei dem das 75<sup>te</sup> Perzentil von 1 − (höchste Zurückweisungswahrscheinlichkeit der beiden besten Spitzen) über diese Bilder am höchsten ist.</p>
+<p><strong>Der Hintergrund.</strong> Jedes 40. Bild (eines alle 10 s) liefert eine Detektionskarte; der pixelweise Median dieser Karten je 5-Minuten-Abschnitt ist der Hintergrund des Abschnitts. Ein Abschnitt mit weniger als 10 Karten übernimmt den Hintergrund des nächstgelegenen.</p>
+<p><strong>Jedes Bild.</strong> Die Karte des Detektors abzüglich des Hintergrunds wird auf [0, 1] begrenzt. Acht Spitzen werden nacheinander daraus entnommen, jede löscht ihre 3×3-Umgebung und wird in den Schwerpunkt gelegt. Um jede Spitze wird ein Ausschnitt von 32×32 Pixeln von zwei Würfellesern gelesen, deren Log-Wahrscheinlichkeiten ohne Renormierung gemittelt werden; sie beziehen sich auf sieben Klassen: die Augenzahlen 1 bis 6 und „kein Würfel“. Das Bild behält je Spitze deren Position, Höhe und diese sieben Werte.</p>
+</section>
+<section id="les-evenements">
+<h2>Die Ereignisse<a class="headerlink" href="#les-evenements" title="Link to this heading"></a></h2>
+<p>Ein Ereignis ist ein Wurf: das Intervall, in dem zwei unbewegte Würfel gemeinsam zu sehen sind.</p>
+<p><strong>Spuren.</strong> In jedem Bild werden die Spitzen von der höchsten zur niedrigsten durchgegangen, bis zur ersten unter 0,1. Eine Spitze setzt die nächstgelegene lebende Spur fort, sofern diese weniger als 5 Pixel entfernt ist (Tschebyschow-Abstand), andernfalls eröffnet sie eine neue. Eine Spur stirbt, wenn sie 1,5 s lang nicht gesehen wird; eine Spur von mehr als 60 s gehört zur Kulisse und wird verworfen.</p>
+<p><strong>Paare.</strong> Zwei Spuren bilden über das Intervall, in dem beide leben, ein Kandidatenpaar, wenn es mindestens 1 s dauert und ihre letzten Positionen mindestens 8 Pixel auseinanderliegen. Seine Bewertung ist die Summe des Minimums beider Höhen über die Bilder, in denen beide zu sehen sind; erforderlich sind mindestens vier solche Bilder und eine Bewertung von mindestens 2.</p>
+<p><strong>Segmentierung.</strong> Unter den Paaren liefert die Auswahl disjunkter Intervalle mit maximaler Gesamtbewertung (gewichtete Intervallplanung) die Ereignisse. Zwei aufeinanderfolgende gleiche Würfe bleiben zwei Ereignisse. Der Wert jedes Würfels ist der Mittelwert der Log-Wahrscheinlichkeiten der Augenzahlen 1 bis 6 über die gemeinsamen Bilder.</p>
+<p><strong>Likelihood der 21 Würfe.</strong> Für jeden Würfel <em>d</em> ist <code class="docutils literal notranslate"><span class="pre">q_d</span></code> die Verteilung über die sechs Augenzahlen (Softmax). Ein Würfel kann ein Köder sein, ein unbewegter Gegenstand, der für einen Würfel gehalten wird: <code class="docutils literal notranslate"><span class="pre">share_d</span></code> ist der Anteil der Videobilder, die eine Spitze von mindestens 0,1 weniger als 4 Pixel von seiner Medianposition entfernt zeigen, und die Wahrscheinlichkeit, dass er ein Köder ist, beträgt <code class="docutils literal notranslate"><span class="pre">l_d</span> <span class="pre">=</span> <span class="pre">σ(4·ln(share_d</span> <span class="pre">+</span> <span class="pre">0,001)</span> <span class="pre">−</span> <span class="pre">4·ln(0,031))</span></code>. Für den Wurf (<em>a</em>, <em>b</em>), mit <code class="docutils literal notranslate"><span class="pre">π</span></code> als A-priori-Wahrscheinlichkeit des Wurfs (1/36 für einen Pasch, sonst 2/36):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deux</span> <span class="pre">=</span> <span class="pre">q_0[a]·q_1[b]</span> <span class="pre">+</span> <span class="pre">q_0[b]·q_1[a]</span></code> (bei einem Pasch nur ein Term);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">premier</span> <span class="pre">=</span> <span class="pre">q_0[a]</span> <span class="pre">+</span> <span class="pre">q_0[b]</span></code>, <code class="docutils literal notranslate"><span class="pre">second</span> <span class="pre">=</span> <span class="pre">q_1[a]</span> <span class="pre">+</span> <span class="pre">q_1[b]</span></code> (bei einem Pasch nur ein Term);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">(1−l_0)(1−l_1)·deux</span> <span class="pre">+</span> <span class="pre">(1−l_0)·l_1·premier/6</span> <span class="pre">+</span> <span class="pre">l_0·(1−l_1)·second/6</span> <span class="pre">+</span> <span class="pre">l_0·l_1·π</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ln(0,97·P/ΣP</span> <span class="pre">+</span> <span class="pre">0,03·π)</span></code> ist die Log-Likelihood des Wurfs.</p></li>
+</ul>
+<p>Abschnitte ohne Bilder (mindestens 250 ms zwischen zwei gelesenen Bildern) werden vermerkt; ein Abschnitt von mindestens 1 s vor einem Ereignis kennzeichnet es als <em>mit Lücke</em>.</p>
+</section>
+<section id="le-plateau-au-repos">
+<h2>Das Brett in Ruhe<a class="headerlink" href="#le-plateau-au-repos" title="Link to this heading"></a></h2>
+<p><strong>Wahl des Bildes.</strong> Für jedes Ereignis reichen die Kandidatenzeitpunkte im Abstand von 250 ms von 0,5 s nach dem Ende des vorherigen Ereignisses bis 1,5 s vor dem Wurf; ohne vorheriges Ereignis, oder wenn dieses Fenster weniger als 1 s dauert, beginnt es 4 s vor dem Wurf. Jeder Zeitpunkt liefert ein Luminanz-Vorschaubild von 160×120; gewählt wird das Bild, dessen Vorschaubild dem pixelweisen Median am nächsten liegt (Summe der absoluten Abweichungen): ein wirkliches Bild, kein Medianbild.</p>
+<p><strong>Registrierung.</strong> Jedes als Brett gelesene Bild wird auf das Kalibrierungsbild registriert. In der um 12 % vergrößerten konvexen Hülle der acht Ecken werden bis zu 400 Shi-Tomasi-Ecken (Qualität 0,01, Abstand 7 Pixel) mit pyramidalem Lucas-Kanade verfolgt (Fenster 21, vier Ebenen, höchstens 30 Iterationen, ε = 0,01). Ein Punkt wird behalten, wenn er bei der Rückverfolgung bis auf weniger als ein Pixel zu seinem Ausgangspunkt zurückkehrt; zehn sind erforderlich. Eine Ähnlichkeitsabbildung wird per RANSAC gesucht (Schwelle 3 Pixel, Konfidenz 0,995, höchstens 2000 Ziehungen, deterministischer Generator von OpenCV), danach wird eine Homographie per kleinster Quadrate und höchstens zehn Gauß-Newton-Schritten an die behaltenen Punkte angepasst. Bei weniger als zehn behaltenen Punkten, einem hinter den Horizont geschobenen Brett oder einer um mehr als den Faktor zwei vergrößerten oder verkleinerten Fläche wird das Bild nicht gelesen.</p>
+<p><strong>Entzerrung.</strong> Das entzerrte Bild misst 660×520 Pixel (Tisch, Bar, Tisch), berechnet durch bilineare Interpolation in float32 in der Rechenreihenfolge von OpenCV, schwarz außerhalb des Bildes. Jeder Point ist ein Streifen von 80×260 Pixeln (der Point und 15 Pixel auf jeder Seite), durch Flächenmittelung auf 40×128 verkleinert; die unteren Streifen werden gewendet, sodass der Streifen stets am Brettrand beginnt. Die Bar ist ein Streifen von 80×520, verkleinert auf 40×256. Für jeden Point wird der Anteil des Streifens vermerkt, der innerhalb des Bildes liegt: Ein zu weniger als 50 % sichtbarer Point zählt nicht.</p>
+</section>
+<section id="les-reseaux">
+<h2>Die Netze<a class="headerlink" href="#les-reseaux" title="Link to this heading"></a></h2>
+<p>Die Gewichte liegen als float32 im Format safetensors vor und werden mit der Anwendung ausgeliefert; ihre Namen und Formen werden beim Laden geprüft. Eine Faltung ist 3×3, größenerhaltend, gefolgt von einer ReLU; ein <em>Pool</em> ist ein 2×2-Maximum mit Schrittweite 2.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Netz</p></th>
+<th class="head"><p>Eingabe</p></th>
+<th class="head"><p>Schichten und Ausgabe</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Steine</p></td>
+<td><p>Streifen 40×128 BGR, <code class="docutils literal notranslate"><span class="pre">(x/255</span> <span class="pre">−</span> <span class="pre">0,45)/0,25</span></code></p></td>
+<td><p>Faltungen 3→24→24, <em>Pool</em>, 24→48→48, <em>Pool</em>, 48→64→64, <em>Pool</em>, 64→96→96, <em>Pool</em>; linear 1536→128; zwei Köpfe: Farbe (leer, dunkel, hell) und „mindestens <em>k</em> Steine“ für <em>k</em> = 1 bis 15 (Sigmoide, Kumulierung monoton gemacht). Ausgabe: 48 Log-Wahrscheinlichkeiten, 3 Farben × 0 bis 15 Steine.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bar</p></td>
+<td><p>Streifen 40×256</p></td>
+<td><p>gleicher Rumpf; linear 3072→128; zwei Köpfe mit je 5 Klassen (Log-Softmax). Ausgabe: dunkel und hell, je 0 bis 4 Steine.</p></td>
+</tr>
+<tr class="row-even"><td><p>Würfeldetektor</p></td>
+<td><p>Luminanz in halbem Maßstab, Stein mit Radius 20</p></td>
+<td><p>Faltungen 1→16 (Schrittweite 2), 16→24, 24→32 (Schrittweite 2), 32→48 (Dilatation 2), 48→48, 48→48 (Dilatation 2), 1×1 48→1, dann Sigmoid. Ausgabe: eine Wahrscheinlichkeitskarte mit Schrittweite 4.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Würfelleser A und B</p></td>
+<td><p>Luminanz-Ausschnitt 32×32</p></td>
+<td><p>Faltungen 1→16, <em>Pool</em>, 16→32, <em>Pool</em>, 32→64, 64→64; 1×1-Aufmerksamkeitskarte, Softmax-gewichtetes Mittel; linear 64→7, Log-Softmax. Ausgabe: Augenzahlen 1 bis 6 und „kein Würfel“.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="orientation">
+<h2>Ausrichtung<a class="headerlink" href="#orientation" title="Link to this heading"></a></h2>
+<p>Die Farbe von Spieler 1 stammt aus der Kalibrierung; der Decoder muss noch wissen, auf welcher Seite das Heimfeld liegt und ob Spieler 1 unten oder oben spielt. Für jede dieser vier Ausrichtungen wird jedes Ruhebild mit der Ausgangsstellung verglichen: auf jedem sichtbaren Point die Abweichung zwischen der gelesenen (wahrscheinlichsten) Zahl der Steine und der der Ausgangsstellung, je Farbe. Die zehn Bilder, die der Ausgangsstellung am nächsten liegen, werden summiert; die Ausrichtung mit der kleinsten Summe gewinnt. Bei Gleichstand, oder wenn das Heimfeld entgegen der Kalibrierung liegt, decodiert der Assistent nicht.</p>
+<p>Für den während der Eingabe gelesenen Zug ist das Brett der Transkription bekannt: Die beiden Spielrichtungen von Spieler 1 werden auf dem Bild verglichen, und die Ausrichtung wird nur übernommen, wenn die Lesung weniger als 22,6 unter der Obergrenze bleibt (siehe unten) und die beste gespiegelte Lesung um 10 übertrifft.</p>
+</section>
+<section id="le-decodeur">
+<h2>Der Decoder<a class="headerlink" href="#le-decodeur" title="Link to this heading"></a></h2>
+<p>Der Decoder sucht die wahrscheinlichste Folge von Schritten: bei jedem Ereignis ein Wurf und das Brett, das er hinterlässt, oder ein falsches Ereignis; zwischen zwei Ereignissen höchstens ein verpasster Wurf; und Aufstellungen eines neuen Spiels. Die Bewertung eines Pfads ist die Summe der unten aufgeführten Log-Wahrscheinlichkeiten, alle mit Gewicht 1.</p>
+<p><strong>Temperierte Lesung.</strong> Das Brett hat 26 Plätze, die 24 Points und die beiden Bars. Ein Platz hat 31 Inhalte: leer oder 1 bis 15 Steine des einen oder anderen Spielers; eine Bar hat nur fünf, die übrigen zählen −50. Die gelesenen Log-Wahrscheinlichkeiten werden normiert, durch 1,5 geteilt, erneut normiert und dann mit der Gleichverteilung gemischt: <code class="docutils literal notranslate"><span class="pre">ln(0,97·p</span> <span class="pre">+</span> <span class="pre">0,03/K)</span></code>, wobei <em>K</em> für einen Point 31 und für eine Bar 5 ist.</p>
+<p><strong>Anhaltender Fehler.</strong> Ein Leser, der sich bei einem Platz irrt, irrt sich gewöhnlich so lange, wie sich der Platz nicht ändert. Ein <em>Aufenthalt</em> ist der Inhalt eines Platzes seit dem Bild, in dem er dort angekommen ist; er wird als Ganzes richtig oder falsch gelesen. Über die Bilder eines Aufenthalts ist <code class="docutils literal notranslate"><span class="pre">S[c]</span></code> die Summe der Lesungen des Inhalts <em>c</em>, und der Aufenthalt zählt <code class="docutils literal notranslate"><span class="pre">ln((1−a)·e^S[c]</span> <span class="pre">+</span> <span class="pre">a·e^S[rival])</span></code>, wobei der Rivale der beste andere Inhalt ist und <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0,0346</span></code>.</p>
+<p><strong>Ausgezählte Parameter.</strong> Sie stammen aus den Entwicklungsmatches: falsches Ereignis 179/789, verpasster Wurf 84/636 (6/18 für den Eröffnungswurf, 0,5 für ein Ereignis mit Lücke), neues Spiel 15/789.</p>
+<p><strong>Ein Schritt.</strong> Bei jedem Ereignis:</p>
+<ol class="arabic simple">
+<li><p>jede Hypothese erhält <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">15/789)</span></code>; zwei Hypothesen für ein neues Spiel werden von der besten aus hinzugefügt, mit <code class="docutils literal notranslate"><span class="pre">ln(15/789)</span></code>, Ausgangsstellung, der eine oder der andere Spieler beginnt;</p></li>
+<li><p>das Ruhebild vor dem Ereignis wird gewertet;</p></li>
+<li><p>ein falsches Ereignis addiert <code class="docutils literal notranslate"><span class="pre">ln(179/789)</span></code> und lässt das Brett unverändert;</p></li>
+<li><p>ein Wurf <em>r</em> addiert <code class="docutils literal notranslate"><span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">179/789)</span> <span class="pre">+</span> <span class="pre">ln(1</span> <span class="pre">−</span> <span class="pre">p_manqué)</span> <span class="pre">+</span> <span class="pre">vraisemblance(r)</span></code>, zusätzlich <code class="docutils literal notranslate"><span class="pre">ln(0,001)</span></code> für einen Pasch auf der Ausgangsstellung;</p></li>
+<li><p>jedes legale Brett <em>k</em>, das dieser Wurf hinterlässt (Regeln von <code class="docutils literal notranslate"><span class="pre">LegalMoves</span></code>: so viele Würfel wie möglich, den größeren, wenn nur einer gespielt werden kann; ohne Zug bleibt das Brett), addiert das A-priori der Engine <code class="docutils literal notranslate"><span class="pre">prior[k]</span></code>, sofern es eingeschaltet ist, und das Zugrecht wechselt;</p></li>
+<li><p>ein unmittelbar vor dem Ereignis verpasster Wurf kostet <code class="docutils literal notranslate"><span class="pre">ln(p_manqué)</span> <span class="pre">+</span> <span class="pre">ln(π)</span> <span class="pre">+</span> <span class="pre">prior[k]</span></code>; auf der Ausgangsstellung sind Paschs davon ausgeschlossen und <code class="docutils literal notranslate"><span class="pre">ln(36/30)</span></code> wird addiert. Die drei besten können anschließend beim Ereignis spielen.</p></li>
+</ol>
+<p>Hypothesen mit gleichem Brett und gleichem Zugrecht werden zusammengeführt; die 64 besten, gereiht unter Einbeziehung des folgenden Bildes, werden behalten. Ein Schritt wird geschrieben, sobald alle Hypothesen ihn teilen; am Ende gewinnt der beste Pfad. Eine Decodierung, die nach einer Korrektur neu ansetzt, geht vom Brett der Transkription mit dem Spieler am Zug aus und vergisst die früheren Aufenthalte.</p>
+<p><strong>Das A-priori der Engine.</strong> Grebe bewertet bei 0 Ply die Equity jedes legalen Bretts wie in einem 9-Punkte-Match beim Stand 9-9, mit Dopplerwürfel auf 1 in der Mitte, unabhängig vom wirklichen Spielstand. Mit <code class="docutils literal notranslate"><span class="pre">E*</span></code> als bester und <em>n</em> Brettern: <code class="docutils literal notranslate"><span class="pre">w_k</span> <span class="pre">=</span> <span class="pre">exp(−(E*</span> <span class="pre">−</span> <span class="pre">E_k)/0,5)</span></code> und <code class="docutils literal notranslate"><span class="pre">prior[k]</span> <span class="pre">=</span> <span class="pre">ln(0,5·w_k/Σw</span> <span class="pre">+</span> <span class="pre">0,5/n)</span></code>. Bei einem beendeten Spiel ist das A-priori für jedes Brett 0.</p>
+<p><strong>Die Decodierung ohne A-priori.</strong> Eine zweite Decodierung mit ausgeschaltetem A-priori läuft mit der ersten mit. Bei jedem Schritt, in dem sie sich unterscheiden, wird der Schritt der ersten als <em>durch das A-priori geändert</em> markiert, und die zweite setzt beim geschriebenen Brett neu an. Für einen Zug wird außerdem der gesehene Zug direkt gesucht: auf den Bildern nach dem Ereignis der Wurf und das Brett mit der besten Bewertung ohne A-priori; übertrifft er den gewählten Zug, wird er als <em>gesehen</em> vermerkt und der Zug als geändert markiert.</p>
+</section>
+<section id="la-carte-de-doute">
+<h2>Die Zweifelskarte<a class="headerlink" href="#la-carte-de-doute" title="Link to this heading"></a></h2>
+<p>Jeder vorgeschlagene Zug erhält sechzehn Merkmale und danach per logistischer Regression eine Wahrscheinlichkeit, falsch zu sein: <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">biais</span> <span class="pre">+</span> <span class="pre">Σ</span> <span class="pre">w_i·(x_i</span> <span class="pre">−</span> <span class="pre">moyenne_i)/échelle_i</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">1/(1</span> <span class="pre">+</span> <span class="pre">e^−z)</span></code>; ein nicht definiertes Merkmal erhält einen Ersatzwert. Die Koeffizienten sind in die Binärdatei eingebettet (<code class="docutils literal notranslate"><span class="pre">pkg/blunderdb/assist/doubt.json</span></code>); der Bias beträgt −3,209 und der Schwellenwert 0,0878.</p>
+<p>Die Bilder eines Merkmals reichen vom Ereignis des Zugs bis zu dem des nächsten Schritts (drei Bilder, wenn es keinen gibt). Das Residuum eines Bretts auf einem Bild ist die Summe über die Plätze der Differenz zwischen der besten Lesung und der des Brettinhalts.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Merkmal</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resid1</span></code>, <code class="docutils literal notranslate"><span class="pre">resid</span></code></p></td>
+<td><p>Residuum des Zielbretts auf dem ersten Bild und im Mittel über die Bilder</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">before</span></code></p></td>
+<td><p>Residuum des Zielbretts minus das des Ausgangsbretts auf dem ersten Bild, auf ±12 begrenzt</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">count</span></code>, <code class="docutils literal notranslate"><span class="pre">dcount</span></code></p></td>
+<td><p>Abweichung zwischen den gelesenen und den geführten Steinsummen, dann zwischen ihren Änderungen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_gap</span></code>, <code class="docutils literal notranslate"><span class="pre">dice_logp</span></code></p></td>
+<td><p>Rang des gewählten Wurfs unter den 21, Abstand zum besten, seine Log-Likelihood</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missed</span></code>, <code class="docutils literal notranslate"><span class="pre">missed_near</span></code></p></td>
+<td><p>verpasster Wurf; Zahl der verpassten Würfe im Umkreis von fünf Ereignissen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior_gap</span></code></p></td>
+<td><p>Abstand zwischen dem besten A-priori und dem des Zugs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">margin_play</span></code>, <code class="docutils literal notranslate"><span class="pre">margin_roll</span></code></p></td>
+<td><p>Vorsprung vor dem besten anderen Brett desselben Wurfs und eines anderen Wurfs, auf ±12 begrenzt</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code>, <code class="docutils literal notranslate"><span class="pre">unshown</span></code>, <code class="docutils literal notranslate"><span class="pre">changed</span></code></p></td>
+<td><p>übersprungene Ereignisse; kein Bild; Zug durch das A-priori geändert</p></td>
+</tr>
+</tbody>
+</table>
+<p>Ein Zug ist <strong>unsicher</strong>, wenn er ein verpasster Wurf ist oder kein Bild hat; <strong>zu prüfen</strong>, wenn er durch das A-priori geändert wurde, wenn das A-priori ausgeschaltet ist, wenn die Karte mit einer anderen Engine als der der Binärdatei angepasst wurde oder wenn seine Wahrscheinlichkeit den Schwellenwert übersteigt; andernfalls <strong>sicher</strong>. Die Karte strebt höchstens zwei falsche sichere Züge unter hundert an, wenn alles ihnen Vorausgehende richtig ist.</p>
+</section>
+<section id="des-pas-aux-propositions">
+<h2>Von den Schritten zu den Vorschlägen<a class="headerlink" href="#des-pas-aux-propositions" title="Link to this heading"></a></h2>
+<p><strong>Der Anker.</strong> Die Decodierung beginnt nach der letzten Aktion des Benutzers auf dem Brett der Transkription; zu Beginn eines Spiels auf der Ausgangsstellung, ohne vorgegebenes Zugrecht.</p>
+<p><strong>Eingegebene Würfe.</strong> Ein von Hand eingegebener Wurf wird einem Ereignis zugeordnet, wenn seine Zeitmarke zwischen 1,5 s vor und 5 s nach dem Beginn des Ereignisses liegt; die Paare werden nach wachsendem Abstand zu „Beginn + 2 s“ einzeln gebildet, und ein Paar, das in der Zeit zurückspringt, wird entfernt. Die Decodierung endet beim ersten Wurf, der nach dem Ausgangspunkt eingegeben wurde.</p>
+<p><strong>Das Schreiben.</strong> Ein gesehener Zug erhält den Beginn seines Ereignisses als Zeitmarke; ein verpasster Wurf das Ende des vorherigen Ereignisses. Ein nach dem Ende eines Spiels geschriebener Zug wird ignoriert.</p>
+<p><strong>Das angenommene Spielende.</strong> Wenn ein neues Spiel beginnt, bevor das vorige beendet ist, oder wenn das Video in einem Spiel endet, dessen letzten Wurf der Assistent vorgeschlagen hat, liest Grebe das letzte Brett, ohne Doppler und ohne Spielstand. Hat der Spieler am Zug weniger als 50 % Gewinnchancen, gibt er auf. Andernfalls schreibt der Assistent, in dieser Reihenfolge, ein Doppeln des Spielers am Zug, das der andere ablehnt, dann eine Aufgabe des anderen; er behält das erste Ende, das die Regeln zulassen, auch wenn der Spieler am Zug ein Gammon gewinnen würde: In den gemessenen Videos hat der weit führende Spieler gedoppelt und der andere abgelehnt. Die Aufgabe ist ein Gammon oder Backgammon, wenn Grebe ihm mindestens eine Chance von eins zu zwei gibt, sonst einfach. Diese Aktionen sind unsicher.</p>
+<p><strong>Die Zusammenführung.</strong> Die Vorschläge ersetzen diejenigen, die auf den Anker folgen; die Aktionen des Benutzers bleiben erhalten, nach Zeitmarken geordnet, bei gleichem Zeitpunkt der Benutzer vor dem Assistenten.</p>
+</section>
+<section id="le-coup-lu-pendant-la-saisie">
+<h2>Der während der Eingabe gelesene Zug<a class="headerlink" href="#le-coup-lu-pendant-la-saisie" title="Link to this heading"></a></h2>
+<p>Wird ein Wurf von Hand eingegeben, werden das Ruhebild vor dem Wurf (aus höchstens zwölf Zeitpunkten gewählt) und Bilder, die ab 1 s nach dem Wurf alle 0,5 s aufgenommen werden, eines je 3-s-Fenster, bis zum nächsten Wurf (höchstens 2 Minuten) als Bretter gelesen. Die Bewertung eines Bretts ist die Summe der Rohlesungen seiner sichtbaren Plätze, verglichen mit der Obergrenze, der Summe der besten Lesungen. Die Kandidaten sind die legalen Züge des Wurfs; der Rivale ist das Beste aus: zweitem Zug, halb gespieltem Zug, Brett vor dem Wurf. Ein Zug ist <strong>deutlich gelesen</strong>, wenn er den Rivalen um 6 (natürlicher Logarithmus) übertrifft und weniger als 22,6 unter der Obergrenze bleibt; er wird dann gewählt und als <em>zu prüfen</em> geschrieben. Ein Bild, in dem ein Brett nach der Antwort des Gegners um 6 überwiegt und weniger als 10 unter der Obergrenze bleibt, zeigt den weiteren Spielverlauf; wenn zwei solche Bilder dieselbe Antwort zeigen, endet die Lesung.</p>
+</section>
+<section id="limites">
+<h2>Einschränkungen<a class="headerlink" href="#limites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Dopplerentscheidungen, Aufgaben und Spielstand werden nie aus dem Bild gelesen; nur das abgelehnte Doppel oder die Aufgabe des angenommenen Spielendes wird geschrieben, und stets als unsicher.</p></li>
+<li><p>Das A-priori setzt einen Spielstand von 9-9 und einen Dopplerwürfel in der Mitte voraus; seine Temperatur und seine Mischung wurden an den Equitys von gammonNet eingestellt, nicht an denen von Grebe.</p></li>
+<li><p>Zwischen zwei Ereignissen wird nur ein einziger verpasster Wurf in Betracht gezogen.</p></li>
+<li><p>Ein Point trägt höchstens 15 gelesene Steine, eine Bar 4.</p></li>
+</ul>
+</section>
+<section id="format-de-la-trace">
+<h2>Format der Spur<a class="headerlink" href="#format-de-la-trace" title="Link to this heading"></a></h2>
+<p>Die Spur ist ein JSON-Objekt der Version 1; die Arrays sind Little-Endian-float32 oder -int32, base64-codiert. <code class="docutils literal notranslate"><span class="pre">durationMs</span></code> ist die Dauer; <code class="docutils literal notranslate"><span class="pre">dice</span></code> enthält <code class="docutils literal notranslate"><span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code> (Zeitpunkte der gelesenen Bilder), <code class="docutils literal notranslate"><span class="pre">peaks</span></code> (8 × (x, y, Höhe) je Bild), <code class="docutils literal notranslate"><span class="pre">logp</span></code> (8 × 7 je Bild), <code class="docutils literal notranslate"><span class="pre">black</span></code> (Zeitpunkte der schwarzen Bilder) und <code class="docutils literal notranslate"><span class="pre">endMs</span></code>; <code class="docutils literal notranslate"><span class="pre">view</span></code> enthält <code class="docutils literal notranslate"><span class="pre">homeRight</span></code>, <code class="docutils literal notranslate"><span class="pre">player1Bottom</span></code> und <code class="docutils literal notranslate"><span class="pre">player1Light</span></code>; jedes Element von <code class="docutils literal notranslate"><span class="pre">rests</span></code> enthält <code class="docutils literal notranslate"><span class="pre">previousEndMs</span></code>, <code class="docutils literal notranslate"><span class="pre">rollMs</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code> (24 × 48), <code class="docutils literal notranslate"><span class="pre">bar</span></code> (10) und <code class="docutils literal notranslate"><span class="pre">seen</span></code> (24). Die Desktop-Anwendung und der Daemon (<code class="docutils literal notranslate"><span class="pre">serve</span> <span class="pre">--transcription</span></code>, Route <code class="docutils literal notranslate"><span class="pre">/v1/transcriptions.assist</span></code>) decodieren diese Spur mit demselben Code: Dieselbe Spur ergibt dieselben Vorschläge.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="annexe_db_scheme.html" class="btn btn-neutral float-left" title="Anhang: Datenbankschema" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Zurück</a>
+        <a href="stats_parity.html" class="btn btn-neutral float-right" title="Anhang: Statistikmodell — Abgleich XG / gnuBG / blunderDB" accesskey="n" rel="next">Weiter <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Kevin UNGER &lt;blunderdb@proton.me&gt;.</p>
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
