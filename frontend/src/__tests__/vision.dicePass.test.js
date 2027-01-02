@@ -242,6 +242,32 @@ describe('dice pass', () => {
         expect([again.grabbed.length, later.length]).toEqual([0, 0]);
     });
 
+    it('bounded to part of the video, it reads and proposes within the bounds, calibrated before them or not', async () => {
+        const times = TIMES.filter((ms) => ms >= 150000 && ms <= 350000);
+        const plain = fakeCapture();
+        const expected = await run({ capture: plain, times, createWorker: fakeWorkers(plain).create });
+        idb = new IDBFactory();
+        const capture = fakeCapture();
+        /** @type {[number, boolean][]} */
+        const seen = [];
+        const cache = await run({
+            capture,
+            times,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 50000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(prefix, to, provisional) {
+                seen.push([to, provisional]);
+                expect(Array.from(prefix.ms).every((ms) => ms >= times[0] && ms <= to)).toBe(true);
+            }
+        });
+        expect(seen.map(([to, provisional]) => `${to} ${provisional}`)).toEqual(['179750 true', '239750 true', '269750 true', '299750 false', '350000 false']);
+        expect(capture.grabbed.slice(0, 80 + 30).every((ms) => ms >= times[0] && ms < times[0] + SETTINGS_MS)).toBe(true);
+        expect(settingsWindow(times, 900000).every((ms) => ms >= times[times.length - 1] - SETTINGS_MS)).toBe(true);
+        expect([Array.from(cache.ms), Array.from(cache.peaks), Array.from(cache.logp)]).toEqual([Array.from(expected.ms), Array.from(expected.peaks), Array.from(expected.logp)]);
+    });
+
     it('hands provisional readings over by instant, whatever order the workers answer in', async () => {
         const capture = fakeCapture();
         /** @type {number[][]} */
