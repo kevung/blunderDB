@@ -342,7 +342,7 @@ func (f *DiceFolder) Flush() (MatchDice, bool) {
 // is not http(s), a negative bound, an end that does not follow the start.
 func ValidMatchVideo(v domain.MatchVideo) error {
 	if err := v.Validate(); err != nil {
-		return fmt.Errorf("%w: %v", ErrInvalid, err)
+		return fmt.Errorf("%w: %w", ErrInvalid, err)
 	}
 	return nil
 }

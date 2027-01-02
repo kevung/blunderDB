@@ -34,6 +34,7 @@ async function stubPasses(/** @type {import('@playwright/test').Page} */ page) {
             contentType: 'text/javascript',
             body: `
 export class CalibrationColorError extends Error {}
+export class IntervalOutsideVideoError extends Error {}
 export function computeTrace({ signal, onprogress }) {
     const w = window;
     w.__passes = { aborted: false, runs: (w.__passes?.runs ?? 0) + 1, progress: onprogress };

@@ -148,7 +148,8 @@ test('l’image se choisit avant le premier coin, sans les contrôles du lecteur
     await expect.poll(now).toBeCloseTo(8, 1);
     await byId(page, 'calibration-back').click();
     await expect.poll(now).toBeCloseTo(7, 1);
-    await expect(byId(page, 'calibration-step')).not.toContainText('⏳');
+    // A click is ignored while the player seeks, and the ⏳ follows that state by an event: ask the video.
+    await expect.poll(() => player(page).evaluate((v) => /** @type {HTMLVideoElement} */ (v).seeking)).toBe(false);
     await click(page, CORNERS[0]);
     await expect(byId(page, 'calibration-frame')).toHaveCount(0);
     for (const c of [...CORNERS.slice(1), CHECKER]) await click(page, c);
