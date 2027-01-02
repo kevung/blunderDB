@@ -215,6 +215,8 @@ export function PickTranscriptionVideo():Promise<string>;
 
 export function PlanTransferToGroup(arg1:number,arg2:Array<gui.TransferBatch>):Promise<gui.TransferPlan>;
 
+export function PlayableVideoSource(arg1:string,arg2:string):Promise<string>;
+
 export function PrefetchRollMaps(arg1:domain.Position,arg2:Array<evalmap.RollMapRow>,arg3:analyst.Settings,arg4:number,arg5:number):Promise<void>;
 
 export function QueueEngineBatchIn(arg1:number,arg2:analyst.Settings):Promise<void>;

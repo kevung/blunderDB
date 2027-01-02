@@ -221,6 +221,14 @@ type Header struct {
 	// URL or a local path, "" for none (ADR-0082 rule 4). It is carried to the
 	// saved Match and back when the Match is reopened as a draft.
 	VideoSource string `json:"video_source,omitempty"`
+	// VideoURL is the internet link of the same video, played when
+	// VideoSource is a local file this machine cannot find; "" for none.
+	VideoURL string `json:"video_url,omitempty"`
+	// VideoStartMS and VideoEndMS bound the match within the media, in
+	// milliseconds; nil for the media's start and end. The assistant reads
+	// that interval only and the player keeps to it.
+	VideoStartMS *int64 `json:"video_start_ms,omitempty"`
+	VideoEndMS   *int64 `json:"video_end_ms,omitempty"`
 }
 
 // Document is a Transcription: its header, its Actions in order, and the Cursor — the

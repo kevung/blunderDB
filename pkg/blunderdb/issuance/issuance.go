@@ -136,6 +136,16 @@ func CarriedVideoSource(src *string) *string {
 	return &v
 }
 
+// CarriedVideoURL is the internet link of a match's video as an export
+// carries it: CarriedVideoSource's cleaned URL, nil when the link is not an
+// http(s) URL — a link never travels as a file name.
+func CarriedVideoURL(src *string) *string {
+	if src == nil || !IsVideoURL(*src) {
+		return nil
+	}
+	return CarriedVideoSource(src)
+}
+
 // IsVideoURL says whether a video source is an http(s) URL; anything else is
 // read as a local path. It is the one place that draws the line, for the
 // export that strips a URL's credentials and for the one that keeps only the
@@ -147,11 +157,12 @@ func IsVideoURL(src string) bool {
 
 // carriedVideoParams are the query parameters that locate a moment of a
 // public video: the video (v), the playlist and its position (list, index),
-// the start time (t, start, end) and the share id YouTube appends (si). Any
-// other parameter of a URL is the producer's: a signed link (S3 X-Amz-*,
-// Drive) carries its access token there, so what is not named stays home.
+// the start time (t, start, end). Any other parameter of a URL is the
+// producer's: the share id YouTube appends (si) ties the link to whoever
+// shared it, and a signed link (S3 X-Amz-*, Drive) carries its access token
+// there, so what is not named stays home.
 var carriedVideoParams = map[string]bool{
-	"v": true, "t": true, "list": true, "si": true,
+	"v": true, "t": true, "list": true,
 	"start": true, "end": true, "index": true,
 }
 

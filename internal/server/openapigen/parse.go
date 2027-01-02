@@ -108,6 +108,9 @@ type Field struct {
 	Name     string // JSON wire name
 	GoType   string // e.g. "*domain.Position", "int64", "[]int64"
 	Optional bool   // json tag carried ",omitempty", or the field is a pointer
+	// Embedded marks an anonymous field without a JSON name: encoding/json
+	// promotes its fields, so the schema takes them in place of it.
+	Embedded bool
 }
 
 // Model is the fully parsed result: every /v1 route plus every named type
@@ -164,6 +167,9 @@ func Parse(dir string) (*Model, error) {
 	// okResp/idResp/idReq).
 	for _, f := range files {
 		collectTypeDecls(f, types)
+	}
+	if err := collectEmbeddedForeign(dir, files, types); err != nil {
+		return nil, err
 	}
 
 	// Pass 2 (also needed before route extraction): resolve

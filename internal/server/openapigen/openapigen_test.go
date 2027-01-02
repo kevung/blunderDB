@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -46,5 +47,22 @@ func checkUpToDate(t *testing.T, path, want string) {
 	}
 	if string(got) != want {
 		t.Errorf("%s is stale: run `go run ./cmd/openapi-gen` and commit the result", path)
+	}
+}
+
+// TestEmbeddedStructFieldsArePromoted: a request that embeds a struct of
+// another package of the module (matchVideoReq embeds domain.MatchVideo)
+// documents the embedded fields, as encoding/json reads them.
+func TestEmbeddedStructFieldsArePromoted(t *testing.T) {
+	model, err := Parse("internal/server")
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	var names []string
+	for _, f := range promotedFields(model.Types["matchVideoReq"], model.Types) {
+		names = append(names, f.Name)
+	}
+	if got, want := strings.Join(names, ","), "id,source,url,start_ms,end_ms"; got != want {
+		t.Fatalf("matchVideoReq fields = %s, want %s", got, want)
 	}
 }

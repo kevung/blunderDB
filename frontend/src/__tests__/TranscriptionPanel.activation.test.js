@@ -38,6 +38,7 @@ vi.mock('../services/moveAssistant.js', () => ({ createMoveAssistant: () => ({ s
 const passes = vi.hoisted(() => ({ runs: /** @type {any[]} */ ([]) }));
 vi.mock('../services/assistTrace.js', () => ({
     CalibrationColorError: class CalibrationColorError extends Error {},
+    IntervalOutsideVideoError: class IntervalOutsideVideoError extends Error {},
     computeTrace: (/** @type {any} */ options) =>
         new Promise((resolve, reject) => {
             passes.runs.push({ options, resolve, reject });

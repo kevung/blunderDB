@@ -129,3 +129,143 @@ func testMatchVideoRoundTrip(t *testing.T, s storage.Storage) {
 		t.Errorf("SetVideoSource on an unknown id = %v, want ErrNotFound", err)
 	}
 }
+
+// testMatchVideoWhole: the link and the interval of a Match's video (ADR-0082
+// rule 4) are one whole with its source. Save and SetVideo write them as
+// given, a bound at 0 included; ReplaceHeader keeps all of them when the
+// source is nil and writes all of them otherwise, so a draft that cleared its
+// link or its interval clears them on the Match.
+func testMatchVideoWhole(t *testing.T, s storage.Storage) {
+	ctx := context.Background()
+	ms := s.Matches()
+	file, link := "/home/alice/finale.mkv", "https://youtu.be/dQw4w9WgXcQ"
+	zero, end := int64(0), int64(3_600_000)
+	want := func(name string, id int64, v domain.MatchVideo) {
+		t.Helper()
+		m, err := ms.Get(ctx, "", id)
+		if err != nil {
+			t.Fatalf("%s: Get: %v", name, err)
+		}
+		got := m.Video()
+		same := func(a, b *int64) bool { return (a == nil) == (b == nil) && (a == nil || *a == *b) }
+		if got.Source != v.Source || got.URL != v.URL || !same(got.StartMS, v.StartMS) || !same(got.EndMS, v.EndMS) {
+			t.Errorf("%s: video = %+v, want %+v", name, got, v)
+		}
+		if v.URL == "" && m.VideoURL != nil {
+			t.Errorf("%s: no link reads back as %q, want nil", name, *m.VideoURL)
+		}
+	}
+	id, err := ms.Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 5,
+		VideoSource: &file, VideoURL: &link, VideoStartMS: &zero, VideoEndMS: &end})
+	if err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	want("saved", id, domain.MatchVideo{Source: file, URL: link, StartMS: &zero, EndMS: &end})
+
+	m, err := ms.Get(ctx, "", id)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	m.VideoSource, m.VideoURL, m.VideoStartMS, m.VideoEndMS = nil, nil, nil, nil
+	if err := ms.ReplaceHeader(ctx, "", id, m); err != nil {
+		t.Fatalf("ReplaceHeader(nil): %v", err)
+	}
+	want("after ReplaceHeader with no source", id, domain.MatchVideo{Source: file, URL: link, StartMS: &zero, EndMS: &end})
+
+	m.VideoSource = &file
+	if err := ms.ReplaceHeader(ctx, "", id, m); err != nil {
+		t.Fatalf("ReplaceHeader: %v", err)
+	}
+	want("after ReplaceHeader with the source alone", id, domain.MatchVideo{Source: file})
+
+	start := int64(90_000)
+	if err := ms.SetVideo(ctx, "", id, domain.MatchVideo{URL: link, StartMS: &start}); err != nil {
+		t.Fatalf("SetVideo: %v", err)
+	}
+	want("after SetVideo", id, domain.MatchVideo{URL: link, StartMS: &start})
+	if err := ms.SetVideo(ctx, "", id, domain.MatchVideo{}); err != nil {
+		t.Fatalf("SetVideo(empty): %v", err)
+	}
+	want("after SetVideo with nothing", id, domain.MatchVideo{})
+	// Every mode reaches SetVideo, so the refusals live there: nothing is
+	// written and the video read back is the one before.
+	if err := ms.SetVideo(ctx, "", id, domain.MatchVideo{URL: link, StartMS: &start}); err != nil {
+		t.Fatalf("SetVideo: %v", err)
+	}
+	early, negative := int64(1_000), int64(-1)
+	for name, bad := range map[string]domain.MatchVideo{
+		"a javascript: link":          {URL: "javascript:alert(1)"},
+		"an end before the start":     {URL: link, StartMS: &start, EndMS: &early},
+		"an end equal to the start":   {StartMS: &start, EndMS: &start},
+		"a negative start":            {StartMS: &negative},
+		"a link and a reversed range": {URL: "javascript:alert(1)", StartMS: &start, EndMS: &early},
+	} {
+		if err := ms.SetVideo(ctx, "", id, bad); !errors.Is(err, storage.ErrInvalid) {
+			t.Errorf("SetVideo with %s = %v, want ErrInvalid", name, err)
+		}
+	}
+	want("after the refused SetVideo calls", id, domain.MatchVideo{URL: link, StartMS: &start})
+	if err := ms.SetVideoSource(ctx, "", id, file); err != nil {
+		t.Fatalf("SetVideoSource: %v", err)
+	}
+	want("after SetVideoSource", id, domain.MatchVideo{Source: file, URL: link, StartMS: &start})
+	// A header written whole goes through the same refusal.
+	header, err := ms.Get(ctx, "", id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	header.VideoStartMS = &negative
+	if err := ms.ReplaceHeader(ctx, "", id, header); !errors.Is(err, storage.ErrInvalid) {
+		t.Errorf("ReplaceHeader with a negative start = %v, want ErrInvalid", err)
+	}
+	want("after the refused ReplaceHeader", id, domain.MatchVideo{Source: file, URL: link, StartMS: &start})
+	fresh := *header
+	fresh.ID, fresh.MatchHash, fresh.CanonicalHash = 0, "video-refused", "video-refused-canon"
+	if _, err := ms.Save(ctx, "", &fresh); !errors.Is(err, storage.ErrInvalid) {
+		t.Errorf("Save with a negative start = %v, want ErrInvalid", err)
+	}
+	if err := ms.SetVideo(ctx, "", 987654321, domain.MatchVideo{URL: link}); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("SetVideo on an unknown id = %v, want ErrNotFound", err)
+	}
+}
+
+// testMatchVideoJournal: a change to a Match's video alone — its link, its
+// bounds, the source untouched — moves the Match forward in the change
+// journal, so a peer receives it.
+func testMatchVideoJournal(t *testing.T, s storage.Storage) {
+	prov, ok := s.(storage.ChangeJournalProvider)
+	uprov, uok := s.(storage.ObjectUUIDProvider)
+	if !ok || !uok {
+		t.Skip("backend keeps no change journal")
+	}
+	ctx := context.Background()
+	ms := s.Matches()
+	file := "/videos/finale.mp4"
+	id, err := ms.Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 5, MatchHash: "video-journal", VideoSource: &file})
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := uprov.ObjectUUIDs().ObjectUUID(ctx, "", "match", id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := prov.ChangeJournal().Entry(ctx, "", u)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start, end := int64(5_000), int64(60_000)
+	for i, v := range []domain.MatchVideo{
+		{Source: file, URL: "https://youtu.be/dQw4w9WgXcQ"},
+		{Source: file, URL: "https://youtu.be/dQw4w9WgXcQ", StartMS: &start, EndMS: &end},
+		{Source: file},
+	} {
+		if err := ms.SetVideo(ctx, "", id, v); err != nil {
+			t.Fatal(err)
+		}
+		now, err := prov.ChangeJournal().Entry(ctx, "", u)
+		if err != nil || now.Seq <= before.Seq || now.Op == storage.ChangeDelete || now.Op == storage.ChangeTrash {
+			t.Fatalf("video change %d: %+v after %+v (%v), want the match moved forward", i, now, before, err)
+		}
+		before = now
+	}
+}

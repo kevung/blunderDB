@@ -151,7 +151,8 @@
         ReadTranscribedPlay
     } from '../../wailsjs/go/database/Database.js';
     import { GetGammonNetTranscriptionPly } from '../../wailsjs/go/main/Config.js';
-    import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL } from '../../wailsjs/go/gui/App.js';
+    import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL, PlayableVideoSource } from '../../wailsjs/go/gui/App.js';
+    import { boundsOf, clampToBounds, formatVideoTime } from '../utils/videoBounds.js';
     import { finishDraft, exportDraftMat, abandonDraft, draftState } from '../services/transcriptionSave.js';
     import { get } from 'svelte/store';
     import { createCursorFollower, createTypingPoint, isTyping, typedRoll } from '../services/videoFollow.js';
@@ -219,6 +220,8 @@
     let videoOnBoard = $state(false);
     let youtubeOpen = $state(false);
     let youtubeField = $state('');
+    /** What the field states: the video itself, or the internet link played where its file is missing. */
+    let youtubeMode = $state(/** @type {'source' | 'link'} */ ('source'));
     /** @type {HTMLInputElement | null} */
     let youtubeInput = $state(null);
     const VIDEO_HEIGHT_KEY = 'blunderdb.transcription.videoHeight';
@@ -230,7 +233,31 @@
 
     let draft = $derived($transcriptionStore);
     let annotated = $derived(draft?.annotated ?? null);
-    let videoSource = $derived(annotated?.document?.header?.video_source ?? '');
+    // The draft's video: its file or source, the internet link played when that file is missing here,
+    // and the match's interval in the media.
+    let videoStored = $derived(annotated?.document?.header?.video_source ?? '');
+    let videoLink = $derived(annotated?.document?.header?.video_url ?? '');
+    let videoBounds = $derived(boundsOf(annotated?.document?.header));
+    // The media's length once its player read it, kept with the source it belongs to.
+    let videoLength = $state({ source: '', ms: /** @type {number | null} */ (null) });
+    let videoBoundsKey = $derived(JSON.stringify(videoBounds));
+    let videoResolved = $state({ key: '', to: '' });
+    let videoResolveKey = $derived(JSON.stringify([videoStored, videoLink]));
+    // Without a link, or over a web source, nothing is to be resolved; a file with a link is, once.
+    let videoSource = $derived(!videoLink || !videoStored || /^https?:\/\//i.test(videoStored) ? videoStored || videoLink : videoResolved.key === videoResolveKey ? videoResolved.to : '');
+    let videoDurationMs = $derived(videoLength.source === videoSource ? videoLength.ms : null);
+    $effect(() => {
+        const key = videoResolveKey;
+        const [stored, link] = [videoStored, videoLink];
+        if (!link || !stored || /^https?:\/\//i.test(stored)) return;
+        let cancelled = false;
+        PlayableVideoSource(stored, link)
+            .then((to) => !cancelled && (videoResolved = { key, to: to || stored }))
+            .catch(() => !cancelled && (videoResolved = { key, to: stored }));
+        return () => {
+            cancelled = true;
+        };
+    });
     let draftId = $derived(draft?.id ?? null);
     // Where the draft's video opens: where the user left it, else a little before the last
     // Repère (services/videoResume.js). Read once per draft and source: the player takes it
@@ -238,7 +265,7 @@
     let videoStart = $derived.by(() => {
         const id = draftId;
         const src = videoSource;
-        return src ? untrack(() => videoResumeMs(id, annotated?.actions)) : 0;
+        return src ? untrack(() => clampToBounds(videoResumeMs(id, annotated?.actions), videoBounds)) : 0;
     });
     let keys = $derived($transcriptionKeyStore);
     // `awaits` : ce que le document attend après sa dernière Action ;
@@ -1180,7 +1207,9 @@
     // assistant off, another draft or another calibration stops it, and so does closing the draft. A draft
     // number is only worth something in its database.
     let readingKey = $derived(
-        $assistAvailableStore && draftId != null && videoSource && assistCalibrated ? JSON.stringify([$databasePathStore, draftId, videoSource, calibration.corners, calibration.player1]) : null
+        $assistAvailableStore && draftId != null && videoSource && assistCalibrated
+            ? JSON.stringify([$databasePathStore, draftId, videoSource, calibration.corners, calibration.player1, videoBoundsKey])
+            : null
     );
     /** The assistant was turned off since: turning it on again is a request, coming back to the tab is not. */
     let wasOff = false;
@@ -1208,7 +1237,15 @@
         if (held) untrack(() => transcriptionDecodingStore.set(null));
         // The reading belongs to the application: leaving the tab does not stop it.
         untrack(() =>
-            startReading({ id, key, passKey: `${id}|${videoSource}`, calibration, src: () => videoPane?.videoElement?.()?.currentSrc, videoProblem: () => videoPane?.muxProblem?.() ?? null })
+            startReading({
+                id,
+                key,
+                passKey: `${id}|${videoSource}`,
+                calibration,
+                interval: videoBounds,
+                src: () => videoPane?.videoElement?.()?.currentSrc,
+                videoProblem: () => videoPane?.muxProblem?.() ?? null
+            })
         );
     });
 
@@ -1456,10 +1493,24 @@
         return src.split(/[\\/]/).pop() || src;
     });
 
+    // With no bound set the match covers the whole media: 0:00, and its length once known.
+    /** @param {number | null} ms */
+    const boundLabel = (ms) => (ms == null ? '' : ` (${formatVideoTime(ms)})`);
     let videoMenuItems = $derived([
         { label: $t('transcription.videoFile'), onClick: pickVideoFile },
-        { label: $t('transcription.videoYouTube'), onClick: toggleYouTubeField, keepOpen: true },
-        ...(videoSource ? [{ label: $t('transcription.videoRemove'), separatorBefore: true, onClick: () => attachVideo('') }] : [])
+        { label: $t('transcription.videoYouTube'), onClick: () => toggleYouTubeField('source'), keepOpen: true },
+        // A local file may have its copy on the internet, played where the file is not.
+        ...(videoStored && !/^https?:\/\//i.test(videoStored) ? [{ label: $t('transcription.videoLink'), onClick: () => toggleYouTubeField('link'), keepOpen: true }] : []),
+        ...(videoSource
+            ? [
+                  { label: $t('transcription.videoStartHere') + boundLabel(videoBounds.startMs ?? 0), separatorBefore: true, onClick: () => boundHere('start') },
+                  { label: $t('transcription.videoEndHere') + boundLabel(videoBounds.endMs ?? videoDurationMs), onClick: () => boundHere('end') },
+                  ...(videoBounds.startMs != null || videoBounds.endMs != null
+                      ? [{ label: $t('transcription.videoBoundsClear'), onClick: () => sendVideo({ VideoStartMS: null, VideoEndMS: null }) }]
+                      : []),
+                  { label: $t('transcription.videoRemove'), separatorBefore: true, onClick: () => attachVideo('') }
+              ]
+            : [])
     ]);
 
     // The theatre opens over a draft with its video, on this tab; losing any of the three ends it.
@@ -1478,11 +1529,40 @@
         ...(import.meta.env.DEV && assistOn ? [{ label: $t('transcription.assist.inject'), onClick: injectProposals, disabled: busy }] : [])
     ]);
 
-    /** @param {string} source a local path or an http(s) URL; '' detaches */
-    function attachVideo(source) {
+    /**
+     * States the draft's whole video, the parts not named kept as they are.
+     * @param {{ VideoSource?: string, VideoURL?: string, VideoStartMS?: number | null, VideoEndMS?: number | null }} patch
+     */
+    function sendVideo(patch) {
         closeVideoMenu();
-        sendGesture({ Kind: 'set_video', VideoSource: source });
+        sendGesture({ Kind: 'set_video', VideoSource: videoStored, VideoURL: videoLink, VideoStartMS: videoBounds.startMs, VideoEndMS: videoBounds.endMs, ...patch });
         panelEl?.focus({ preventScroll: true });
+    }
+
+    /**
+     * Another video chosen: the link and the bounds of the previous one do not describe it. A
+     * relocated file is the same video and keeps them (relocateVideo).
+     * @param {string} source a local path or an http(s) URL; '' detaches the whole video
+     */
+    function attachVideo(source) {
+        sendVideo(source && source === videoStored ? { VideoSource: source } : { VideoSource: source, VideoURL: '', VideoStartMS: null, VideoEndMS: null });
+    }
+
+    /** @param {string} path where the missing file of the same video now is */
+    function relocateVideo(path) {
+        sendVideo({ VideoSource: path });
+    }
+
+    /**
+     * The match begins or ends at the video's current instant; a bound it passes is dropped.
+     * @param {'start' | 'end'} which
+     */
+    function boundHere(which) {
+        const at = videoPane?.currentTimeMs?.();
+        if (at == null) return closeVideoMenu();
+        const { startMs, endMs } = videoBounds;
+        if (which === 'start') sendVideo({ VideoStartMS: at, VideoEndMS: endMs != null && endMs <= at ? null : endMs });
+        else sendVideo({ VideoEndMS: at, VideoStartMS: startMs != null && startMs >= at ? null : startMs });
     }
 
     async function pickVideoFile() {
@@ -1497,13 +1577,15 @@
     }
 
     // Opened over an attached YouTube video, the field shows its address selected: a paste
-    // replaces it. Over a file it opens empty.
-    async function toggleYouTubeField() {
-        youtubeOpen = !youtubeOpen;
+    // replaces it. Over a file it opens empty; for the fallback link, on the link.
+    /** @param {'source' | 'link'} mode */
+    async function toggleYouTubeField(mode) {
+        youtubeOpen = !(youtubeOpen && youtubeMode === mode);
+        youtubeMode = mode;
         if (!youtubeOpen) return;
         let url;
         try {
-            url = videoSource ? (await YouTubeWatchURL(videoSource)) || '' : '';
+            url = mode === 'link' ? videoLink : videoStored ? (await YouTubeWatchURL(videoStored)) || '' : '';
         } catch (_e) {
             url = '';
         }
@@ -1516,9 +1598,10 @@
 
     function submitYouTube() {
         const url = youtubeField.trim();
-        if (!url) return;
         youtubeField = '';
-        attachVideo(url);
+        // An emptied link field detaches the link alone.
+        if (youtubeMode === 'link') return sendVideo({ VideoURL: url });
+        if (url) attachVideo(url);
     }
 
     let conflictEpoch = 0;
@@ -3562,16 +3645,18 @@
                             owner="transcription"
                             source={videoSource}
                             startMs={videoStart}
+                            endMs={videoBounds.endMs}
                             rotation={videoRotation}
                             calibrationKey={draftId}
                             calibrationPlayer={annotated?.document?.header?.player1 ?? ''}
                             oncalibration={onCalibration}
+                            onduration={(/** @type {number} */ ms) => (videoLength = { source: videoSource, ms })}
                             viewLost={boardOutOfView}
                             {markers}
                             {overlayDrift}
                             onjump={(/** @type {number} */ sec) => videoPane?.seek?.(Math.round(sec * 1000))}
                             onrotate={rotateVideo}
-                            onrelocate={(/** @type {string} */ path) => attachVideo(path)}
+                            onrelocate={(/** @type {string} */ path) => relocateVideo(path)}
                             theatreTarget={$theatreStore ? $theatreTargetStore : null}
                             ontheatre={enterTheatre}
                         />
@@ -3780,7 +3865,13 @@
                         submitYouTube();
                     }}
                 >
-                    <input type="url" bind:this={youtubeInput} bind:value={youtubeField} placeholder="https://www.youtube.com/watch?v=…" aria-label={$t('transcription.videoYouTube')} />
+                    <input
+                        type="url"
+                        bind:this={youtubeInput}
+                        bind:value={youtubeField}
+                        placeholder="https://www.youtube.com/watch?v=…"
+                        aria-label={$t(youtubeMode === 'link' ? 'transcription.videoLink' : 'transcription.videoYouTube')}
+                    />
                     <button class="new-btn" type="submit">{$t('transcription.videoAttach')}</button>
                 </form>
             {/if}

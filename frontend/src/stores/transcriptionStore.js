@@ -283,7 +283,7 @@ export const transcriptionDecodingStore = writable(null);
  * `id` et `key` disent de quel brouillon et de quelle lecture il s'agit ; `part` est la sous-étape de la
  * passe des dés ; `atMs` est l'instant jusqu'où le décodage a écrit ; `read` : la vidéo est lue, le décodage attend le panneau ; `done` : le décodage est allé au bout.
  *
- * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests' | 'read' | 'decoding' | 'done', id?: number, key?: string, part?: 'scale' | 'background' | 'read', done?: number, total?: number, durationMs?: number, atMs?: number, phase?: 'waiting' | 'unanswered' | 'landing', problem?: 'color' | 'video' | 'mux' | 'muxRepairing' | 'noRepere' | 'failed' }} AssistProgress
+ * @typedef {{ stage: 'prepare' | 'dice' | 'events' | 'rests' | 'read' | 'decoding' | 'done', id?: number, key?: string, part?: 'scale' | 'background' | 'read', done?: number, total?: number, durationMs?: number, atMs?: number, phase?: 'waiting' | 'unanswered' | 'landing', problem?: 'color' | 'video' | 'mux' | 'muxRepairing' | 'noRepere' | 'outside' | 'failed' }} AssistProgress
  * @type {import('svelte/store').Writable<AssistProgress | null>}
  */
 export const transcriptionAssistProgressStore = writable(null);

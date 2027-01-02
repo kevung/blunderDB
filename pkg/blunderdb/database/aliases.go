@@ -60,6 +60,7 @@ type (
 	CheckerAnalysis      = domain.CheckerAnalysis
 	PositionAnalysis     = domain.PositionAnalysis
 	Match                = domain.Match
+	MatchVideo           = domain.MatchVideo
 	Game                 = domain.Game
 	Move                 = domain.Move
 	MoveAnalysis         = domain.MoveAnalysis

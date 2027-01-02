@@ -172,6 +172,11 @@ type TrashMatchPayload struct {
 	// ImportFileIDs are the lines of the import journal that named the
 	// match; the delete leaves them naming none.
 	ImportFileIDs []int64 `json:"importFileIds,omitempty"`
+	// VideoStated says the sender knows the whole first piece of the video
+	// (source, link, interval): what Match leaves out of it is absent, not
+	// unknown. A binary older than 2.70.0 knows only the source and never
+	// sets it.
+	VideoStated bool `json:"videoStated,omitempty"`
 }
 
 // TrashRestore is what a restore gives back: the id of what came back, as

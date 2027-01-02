@@ -921,3 +921,134 @@ func scenarioDrawingAndDerivation(p *csPair) {
 		t.Errorf("the variant keeps a link to a deleted origin in b: %+v", d)
 	}
 }
+
+// scenarioMatchVideoFromAnOlderPeer: a payload with the stored source and
+// neither link nor interval, as a binary older than 2.70.0 writes it, keeps
+// the link and the interval the receiving library holds.
+func scenarioMatchVideoFromAnOlderPeer(p *csPair) {
+	t := p.t
+	p.catchUp()
+	start, end := int64(1000), int64(9000)
+	src, link := "a.mp4", "https://example.com/v"
+	m := domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 5,
+		MatchDate: time.Date(2025, 1, 3, 0, 0, 0, 0, time.UTC), GameCount: 0,
+		MatchHash: "cs-video", CanonicalHash: "cs-video-canon",
+		VideoSource: &src, VideoURL: &link, VideoStartMS: &start, VideoEndMS: &end}
+	mid, err := p.a.Matches().Save(p.ca, p.sa, &m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := famUUID(t, p.a, p.ca, p.sa, "match", mid)
+	p.send()
+	bid, ok := famID(p.b, p.cb, p.sb, "match", u)
+	if !ok {
+		t.Fatal("the match did not arrive under its uuid")
+	}
+
+	tick()
+	if err := p.a.Matches().UpdateComment(p.ca, p.sa, mid, "from the older peer"); err != nil {
+		t.Fatal(err)
+	}
+	set, err := changeset.Export(p.ca, p.a, p.sa, p.cursorFrom, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.cursorFrom = set.Cursor
+	for i, r := range set.Records {
+		if r.Family != "match" || len(r.Payload) == 0 {
+			continue
+		}
+		var payload map[string]any
+		if err := json.Unmarshal(r.Payload, &payload); err != nil {
+			t.Fatal(err)
+		}
+		delete(payload, "videoStated")
+		header := payload["match"].(map[string]any)
+		delete(header, "video_url")
+		delete(header, "video_start_ms")
+		delete(header, "video_end_ms")
+		if set.Records[i].Payload, err = json.Marshal(payload); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := changeset.Import(p.cb, p.b, p.sb, set); err != nil {
+		t.Fatal(err)
+	}
+	got, err := p.b.Matches().Get(p.cb, p.sb, bid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Comment != "from the older peer" {
+		t.Errorf("the note did not travel: %q", got.Comment)
+	}
+	if v := got.Video(); v.Source != src || v.URL != link || v.StartMS == nil || *v.StartMS != start || v.EndMS == nil || *v.EndMS != end {
+		t.Errorf("video after the older peer's change = %+v, want the link and the interval kept", v)
+	}
+}
+
+// scenarioMatchVideoClearedByAPeer: a peer that states the whole video
+// carries the removal of its link and interval, the source kept, then the
+// removal of the whole video.
+func scenarioMatchVideoClearedByAPeer(p *csPair) {
+	t := p.t
+	p.catchUp()
+	start, end := int64(1000), int64(9000)
+	src, link := "a.mp4", "https://example.com/v"
+	m := domain.Match{Player1Name: "Alice", Player2Name: "Bob", MatchLength: 5,
+		MatchDate: time.Date(2025, 1, 4, 0, 0, 0, 0, time.UTC),
+		MatchHash: "cs-video-cleared", CanonicalHash: "cs-video-cleared-canon",
+		VideoSource: &src, VideoURL: &link, VideoStartMS: &start, VideoEndMS: &end}
+	mid, err := p.a.Matches().Save(p.ca, p.sa, &m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := famUUID(t, p.a, p.ca, p.sa, "match", mid)
+	p.send()
+	bid, ok := famID(p.b, p.cb, p.sb, "match", u)
+	if !ok {
+		t.Fatal("the match did not arrive under its uuid")
+	}
+	video := func() domain.MatchVideo {
+		got, err := p.b.Matches().Get(p.cb, p.sb, bid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got.Video()
+	}
+	if v := video(); v.URL != link {
+		t.Fatalf("video in b = %+v, want the link", v)
+	}
+
+	tick()
+	if err := p.a.Matches().SetVideo(p.ca, p.sa, mid, domain.MatchVideo{Source: src}); err != nil {
+		t.Fatal(err)
+	}
+	p.send()
+	if v := video(); v != (domain.MatchVideo{Source: src}) {
+		t.Errorf("video in b after the link and the interval were removed = %+v, want the source alone", v)
+	}
+
+	// b's own edit, sent back, must not revive the link it saw removed.
+	tick()
+	bStart, bEnd := int64(2000), int64(8000)
+	if err := p.b.Matches().SetVideo(p.cb, p.sb, bid, domain.MatchVideo{Source: src, StartMS: &bStart, EndMS: &bEnd}); err != nil {
+		t.Fatal(err)
+	}
+	p.back()
+	got, err := p.a.Matches().Get(p.ca, p.sa, mid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v := got.Video(); v.URL != "" || v.StartMS == nil || *v.StartMS != bStart || v.EndMS == nil || *v.EndMS != bEnd {
+		t.Errorf("video in a after b changed the interval = %+v, want b's interval and no link", v)
+	}
+
+	tick()
+	if err := p.a.Matches().SetVideo(p.ca, p.sa, mid, domain.MatchVideo{}); err != nil {
+		t.Fatal(err)
+	}
+	p.send()
+	if v := video(); v != (domain.MatchVideo{}) {
+		t.Errorf("video in b after it was detached = %+v, want none", v)
+	}
+}

@@ -7,7 +7,7 @@
  */
 
 import { get, writable } from 'svelte/store';
-import { computeTrace, CalibrationColorError } from './assistTrace.js';
+import { computeTrace, CalibrationColorError, IntervalOutsideVideoError } from './assistTrace.js';
 import { isVideoFailure } from '../vision/frameCapture.js';
 import { transcriptionAssistProgressStore, transcriptionStore } from '../stores/transcriptionStore.js';
 import { databasePathStore } from '../stores/databaseStore.js';
@@ -59,8 +59,9 @@ export function stopReading() {
  * @param {() => string | undefined} options.src l'adresse que lit le lecteur du panneau, quand il l'a
  * @param {() => 'mux' | 'muxRepairing' | null} [options.videoProblem] ce que le lecteur sait déjà du
  *   fichier quand la lecture échoue : un fichier mal multiplexé se nomme, pas une panne de vidéo
+ * @param {import('../utils/videoBounds.js').VideoBounds} [options.interval] le match dans la vidéo : seul lu
  */
-export function startReading({ id, key, passKey, calibration, src, videoProblem }) {
+export function startReading({ id, key, passKey, calibration, src, videoProblem, interval }) {
     if (current?.key === key && !current.failed) return;
     stopReading();
     const control = new AbortController();
@@ -70,7 +71,7 @@ export function startReading({ id, key, passKey, calibration, src, videoProblem 
     const setProgress = (p) => {
         if (!control.signal.aborted) transcriptionAssistProgressStore.set({ ...p, id, key });
     };
-    /** @param {'color' | 'video' | 'mux' | 'muxRepairing' | 'failed'} problem */
+    /** @param {'color' | 'video' | 'mux' | 'muxRepairing' | 'outside' | 'failed'} problem */
     const fail = (problem) => {
         reading.failed = true;
         setProgress({ stage: 'prepare', problem });
@@ -85,7 +86,7 @@ export function startReading({ id, key, passKey, calibration, src, videoProblem 
             else fail('video');
             return;
         }
-        computeTrace({ src: url, key: passKey, calibration, signal: control.signal, onprogress: setProgress }).then(
+        computeTrace({ src: url, key: passKey, calibration, interval, signal: control.signal, onprogress: setProgress }).then(
             ({ trace, timings }) => {
                 if (control.signal.aborted) return;
                 logger.log('assistant passes (ms):', JSON.stringify(timings));
@@ -96,7 +97,7 @@ export function startReading({ id, key, passKey, calibration, src, videoProblem 
             (err) => {
                 if (control.signal.aborted) return;
                 logger.error('reading the video for the assistant failed:', err);
-                fail(err instanceof CalibrationColorError ? 'color' : isVideoFailure(err) ? (videoProblem?.() ?? 'video') : 'failed');
+                fail(err instanceof CalibrationColorError ? 'color' : err instanceof IntervalOutsideVideoError ? 'outside' : isVideoFailure(err) ? (videoProblem?.() ?? 'video') : 'failed');
             }
         );
     };

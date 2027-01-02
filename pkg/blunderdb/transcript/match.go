@@ -95,6 +95,10 @@ func BuildPlayed(h Header, played []GameInfo, actions []ActionInfo, inconsistent
 		// Always stated, "" included: a draft that detached its video replaces
 		// the Match's, and a nil source would keep it (ReplaceHeader).
 		VideoSource: &video,
+		// Written with the source, as one whole (ReplaceHeader).
+		VideoURL:     nonEmpty(h.VideoURL),
+		VideoStartMS: h.VideoStartMS,
+		VideoEndMS:   h.VideoEndMS,
 	}
 	if L := h.MatchLength; L > 0 && len(played) > 0 && !played[0].Crawford {
 		sc := played[0].InitialScore
@@ -167,4 +171,12 @@ func sideToXG(side int) int32 {
 		return 1
 	}
 	return -1
+}
+
+// nonEmpty is s, nil when it is "".
+func nonEmpty(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
 }

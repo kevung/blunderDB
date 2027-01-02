@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: blunderDB \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:27+0100\n"
+"POT-Creation-Date: 2027-01-01 16:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -172,7 +172,7 @@ msgstr ""
 " по фазе, по метке и по счёту несут свой 95-процентный интервал по матчам"
 " (столбец ``95 % CI``), а ``list --type players`` — столбец ``L7``."
 
-#: ../../source/cli_matchs.rst:74 ../../source/cli_matchs.rst:261
+#: ../../source/cli_matchs.rst:74 ../../source/cli_matchs.rst:278
 msgid "**Options:**"
 msgstr "**Параметры:**"
 
@@ -196,7 +196,7 @@ msgstr ""
 msgid "``--output`` — Fichier de sortie (défaut: sortie standard)."
 msgstr "``--output`` — Выходной файл (по умолчанию: стандартный вывод)."
 
-#: ../../source/cli_matchs.rst:81 ../../source/cli_matchs.rst:222
+#: ../../source/cli_matchs.rst:81 ../../source/cli_matchs.rst:239
 msgid "**Exemples:**"
 msgstr "**Примеры:**"
 
@@ -288,11 +288,31 @@ msgstr ""
 "поле ``pdf``; без ``options`` или для выбора, который объект ``options`` "
 "не называет, он берёт те же значения по умолчанию, что и команда."
 
-#: ../../source/cli_matchs.rst:148
+#: ../../source/cli_matchs.rst:147
+msgid ""
+"**match video** — Lit puis règle la vidéo d'un match, comme les lignes "
+"**Vidéo**, **Lien internet** et **Dans la vidéo** de sa fiche : "
+"``--source`` pour le fichier local ou une URL, ``--url`` pour le lien "
+"internet lu quand le fichier est introuvable, ``--start`` et ``--end`` "
+"pour le début et la fin du match dans la vidéo (secondes, *m:ss* ou "
+"*h:mm:ss* ; vide, la borne de la vidéo). Une option absente garde sa part"
+" ; ``--clear`` retire la vidéo entière. Une fin qui ne suit pas le début "
+"est refusée. La commande écrit la vidéo obtenue en JSON."
+msgstr ""
+"**match video** — Читает, а затем настраивает видео матча, как строки "
+"**Видео**, **Интернет-ссылка** и **В видео** его карточки: ``--source`` —"
+" локальный файл или URL, ``--url`` — интернет-ссылка, воспроизводимая, "
+"когда файл не найден, ``--start`` и ``--end`` — начало и конец матча в "
+"видео (секунды, *m:ss* или *h:mm:ss*; пусто — граница видео). "
+"Отсутствующий параметр сохраняет свою часть; ``--clear`` удаляет видео "
+"целиком. Конец, не следующий за началом, отклоняется. Команда выводит "
+"получившееся видео в формате JSON."
+
+#: ../../source/cli_matchs.rst:165
 msgid "tournament — Lire un tournoi dirigé"
 msgstr "tournament — Чтение проведённого турнира"
 
-#: ../../source/cli_matchs.rst:150
+#: ../../source/cli_matchs.rst:167
 msgid ""
 "Lit un tournoi dirigé sans interface graphique. Diriger un tournoi de "
 "façon interactive est le rôle de la console du moteur Nicomaque ; ces "
@@ -303,11 +323,11 @@ msgstr ""
 "руководство турниром — дело консоли движка Nicomaque; эти подкоманды "
 "**читают**, ни одна не ждёт ввода, и только ``move`` и ``confirm`` пишут."
 
-#: ../../source/cli_matchs.rst:159
+#: ../../source/cli_matchs.rst:176
 msgid "**Sous-commandes:**"
 msgstr "**Подкоманды:**"
 
-#: ../../source/cli_matchs.rst:161
+#: ../../source/cli_matchs.rst:178
 msgid ""
 "``list [--format text|json]`` — Les tournois dirigés de la base, avec "
 "leur état, la version du moteur, l'événement auquel chacun appartient (si"
@@ -317,7 +337,7 @@ msgstr ""
 "состоянием, версией движка, мероприятием, к которому принадлежит каждый "
 "(пусто, если ни к какому), и датой последнего решения."
 
-#: ../../source/cli_matchs.rst:164
+#: ../../source/cli_matchs.rst:181
 msgid ""
 "``verify --id N [--format text|json]`` — Rejoue la direction et signale "
 "tout avertissement résiduel. **Sort en erreur** s'il en reste un : c'est "
@@ -330,7 +350,7 @@ msgstr ""
 "прогоняет её по базам сезона, нужен код возврата, а не строка для "
 "фильтрации."
 
-#: ../../source/cli_matchs.rst:168
+#: ../../source/cli_matchs.rst:185
 msgid ""
 "``standings --id N`` — Le classement en CSV, prix compris, dans la langue"
 " de l'interface."
@@ -338,7 +358,7 @@ msgstr ""
 "``standings --id N`` — Итоговая таблица в CSV, с призовыми, на языке "
 "интерфейса."
 
-#: ../../source/cli_matchs.rst:170
+#: ../../source/cli_matchs.rst:187
 msgid ""
 "``ranking --season [--rencontre N] [--from AAAA-MM-JJ] [--to AAAA-MM-JJ] "
 "[--points 25,18,15] [--participation P] [--elo] [--format csv|json]`` — "
@@ -365,7 +385,7 @@ msgstr ""
 " CSV содержит одну строку на человека и один столбец очков на турнир; "
 "незавершённый турнир указывается в списке, но ничего не приносит."
 
-#: ../../source/cli_matchs.rst:181
+#: ../../source/cli_matchs.rst:198
 msgid ""
 "``page --id N|--rencontre N [--out <dossier>]`` — La page HTML "
 "d'affichage d'une épreuve (``--id``), ou la page murale d'un événement "
@@ -381,7 +401,7 @@ msgstr ""
 " идёт в стандартный вывод; с ним записывается в папку, которая становится"
 " папкой проведения или мероприятия."
 
-#: ../../source/cli_matchs.rst:187
+#: ../../source/cli_matchs.rst:204
 msgid ""
 "``export --id N`` — Le journal d'événements brut, rejouable par les "
 "outils du moteur. Le journal est toute la vérité d'une direction : le "
@@ -393,7 +413,7 @@ msgstr ""
 " воспроизводятся из него. Инструменту, читающему этот вывод, blunderDB не"
 " нужен вовсе."
 
-#: ../../source/cli_matchs.rst:191
+#: ../../source/cli_matchs.rst:208
 msgid ""
 "``move --id N --match M --table T [--format text|json]`` — Change la "
 "table d'un match en cours, comme le glisser-déposer d'une case sur une "
@@ -410,7 +430,7 @@ msgstr ""
 "состязанием, обмен происходит между двумя состязаниями: смена стола "
 "записывается в журнал каждого. Выводит стол каждого идущего матча."
 
-#: ../../source/cli_matchs.rst:198
+#: ../../source/cli_matchs.rst:215
 msgid ""
 "``hall --rencontre N [--format text|json]`` — Toutes les tables d'un "
 "événement : une ligne par table, quelle que soit l'épreuve qui l'occupe "
@@ -429,7 +449,7 @@ msgstr ""
 "показывает вид *Все столы* Дирекции. Столы группируются по залам, если у "
 "мероприятия есть залы, и называются по имени, если оно есть."
 
-#: ../../source/cli_matchs.rst:206
+#: ../../source/cli_matchs.rst:223
 msgid ""
 "``proposals --id N [--format text|json]`` — La file des propositions du "
 "moteur, numérotée : matchs, tirages, passage de phase, repêchage d'un "
@@ -439,7 +459,7 @@ msgstr ""
 "предложений движка: матчи, жеребьёвки, переход к следующей фазе, замена "
 "выбывшего участника, прошедшего из группы."
 
-#: ../../source/cli_matchs.rst:209
+#: ../../source/cli_matchs.rst:226
 msgid ""
 "``confirm --id N --n K [--format text|json]`` — Confirme la proposition "
 "numéro K de ``proposals``, comme *Lancer* dans le panneau, puis affiche "
@@ -449,7 +469,7 @@ msgstr ""
 "номер K из ``proposals``, как *Запустить* в панели, затем показывает "
 "следующую очередь."
 
-#: ../../source/cli_matchs.rst:212
+#: ../../source/cli_matchs.rst:229
 msgid ""
 "``tables --rencontre N|--tournament N [--format text|json]`` — Les "
 "propriétés des tables (nom, salle, réservée, attitrée à) et les salles où"
@@ -465,7 +485,7 @@ msgstr ""
 "запись идёт через ``call`` (``rencontres.setTables``, "
 "``rencontres.setEventRooms``, ``directions.setTables``)."
 
-#: ../../source/cli_matchs.rst:219
+#: ../../source/cli_matchs.rst:236
 msgid ""
 "**Options communes:** ``--db`` (obligatoire), ``--id`` (obligatoire sauf "
 "pour ``list``, ``ranking``, ``page --rencontre``, ``hall`` et "
@@ -475,11 +495,11 @@ msgstr ""
 " ``list``, ``ranking``, ``page --rencontre``, ``hall`` и ``tables``), "
 "``--format``."
 
-#: ../../source/cli_matchs.rst:242
+#: ../../source/cli_matchs.rst:259
 msgid "transcribe — Rejouer une transcription"
 msgstr "transcribe — Воспроизвести запись"
 
-#: ../../source/cli_matchs.rst:244
+#: ../../source/cli_matchs.rst:261
 msgid ""
 "Rejoue une transcription et rend compte de ce que la relecture y trouve. "
 "La source est un fichier ``.mat``, un match de la bibliothèque ou un "
@@ -493,37 +513,37 @@ msgstr ""
 "дал бы при экспорте: воспроизводится, стало быть, то, что содержал бы "
 "экспорт."
 
-#: ../../source/cli_matchs.rst:263
+#: ../../source/cli_matchs.rst:280
 msgid "``--mat`` — Fichier ``.mat`` à rejouer."
 msgstr "``--mat`` — Воспроизводимый файл ``.mat``."
 
-#: ../../source/cli_matchs.rst:264
+#: ../../source/cli_matchs.rst:281
 msgid "``--db`` — Base de données, pour ``--match`` et ``--draft``."
 msgstr "``--db`` — База данных, для ``--match`` и ``--draft``."
 
-#: ../../source/cli_matchs.rst:265
+#: ../../source/cli_matchs.rst:282
 msgid "``--match`` — Identifiant du match de la bibliothèque à rejouer."
 msgstr "``--match`` — Идентификатор воспроизводимого матча библиотеки."
 
-#: ../../source/cli_matchs.rst:266
+#: ../../source/cli_matchs.rst:283
 msgid "``--draft`` — Identifiant du brouillon de transcription à rejouer."
 msgstr "``--draft`` — Идентификатор воспроизводимого черновика записи."
 
-#: ../../source/cli_matchs.rst:267
+#: ../../source/cli_matchs.rst:284
 msgid "``--check`` — Liste les incohérences trouvées (comportement par défaut)."
 msgstr ""
 "``--check`` — Перечисляет найденные несоответствия (поведение по "
 "умолчанию)."
 
-#: ../../source/cli_matchs.rst:268
+#: ../../source/cli_matchs.rst:285
 msgid "``--render`` — Réécrit la transcription en ``.mat`` à ce chemin."
 msgstr "``--render`` — Записывает запись обратно в ``.mat`` по этому пути."
 
-#: ../../source/cli_matchs.rst:269
+#: ../../source/cli_matchs.rst:286
 msgid "``--format`` — Format de sortie: ``text`` (défaut) ou ``json``."
 msgstr "``--format`` — Формат вывода: ``text`` (по умолчанию) или ``json``."
 
-#: ../../source/cli_matchs.rst:270
+#: ../../source/cli_matchs.rst:287
 msgid ""
 "``--edit`` — Ouvre un brouillon sur le ``--match`` (ou rend celui qui y "
 "est déjà ouvert)."
@@ -531,7 +551,7 @@ msgstr ""
 "``--edit`` — Открывает черновик для ``--match`` (или возвращает уже "
 "открытый для него)."
 
-#: ../../source/cli_matchs.rst:272
+#: ../../source/cli_matchs.rst:289
 msgid ""
 "``--accept-losses`` — Avec ``--edit`` sur un match importé : accepte que "
 "ses analyses et commentaires puissent être perdus."
@@ -539,7 +559,7 @@ msgstr ""
 "``--accept-losses`` — С ``--edit`` для импортированного матча: "
 "соглашается, что его анализы и комментарии могут быть потеряны."
 
-#: ../../source/cli_matchs.rst:274
+#: ../../source/cli_matchs.rst:291
 msgid ""
 "``--finish`` — Termine le ``--draft`` : écrit son match, ou remplace "
 "celui dont il a été ouvert, et libère le brouillon."
@@ -547,7 +567,7 @@ msgstr ""
 "``--finish`` — Завершает ``--draft``: записывает его матч или заменяет "
 "тот, из которого он был открыт, и освобождает черновик."
 
-#: ../../source/cli_matchs.rst:276
+#: ../../source/cli_matchs.rst:293
 msgid ""
 "``--abandon`` — Abandonne le ``--draft`` : le supprime sans match ; un "
 "match dont il a été ouvert reste tel quel."
@@ -555,7 +575,7 @@ msgstr ""
 "``--abandon`` — Отказывается от ``--draft``: удаляет его без матча; матч,"
 " из которого он был открыт, остаётся как есть."
 
-#: ../../source/cli_matchs.rst:278
+#: ../../source/cli_matchs.rst:295
 msgid ""
 "``--yes`` — Avec ``--abandon`` sur un brouillon jamais terminé : confirme"
 " que tout ce qui y est écrit est perdu."
@@ -563,7 +583,7 @@ msgstr ""
 "``--yes`` — С ``--abandon`` для черновика, который так и не породил матч:"
 " подтверждает, что всё записанное в нём будет потеряно."
 
-#: ../../source/cli_matchs.rst:280
+#: ../../source/cli_matchs.rst:297
 msgid ""
 "``--materialize`` — Document JSON (``header`` et ``actions``, dés "
 "compris) à écrire en match d'un seul coup, ou pas du tout."
@@ -572,7 +592,7 @@ msgstr ""
 "кости), который записывается как матч за один раз или не записывается "
 "вовсе."
 
-#: ../../source/cli_matchs.rst:282
+#: ../../source/cli_matchs.rst:299
 msgid ""
 "``--import`` — Fichier ``.mat`` ou document de transcription JSON sur "
 "lequel ouvrir un nouveau brouillon."
@@ -580,7 +600,7 @@ msgstr ""
 "``--import`` — Файл ``.mat`` или JSON-документ транскрипции, на котором "
 "открывается новый черновик."
 
-#: ../../source/cli_matchs.rst:284
+#: ../../source/cli_matchs.rst:301
 msgid ""
 "``--marks`` — Écrit à ce chemin le manifeste des repères des vidéos "
 "locales, une ligne JSON par coup horodaté (``--match`` le limite à un "
@@ -590,7 +610,7 @@ msgstr ""
 "по одной строке JSON на ход с отметкой времени (``--match`` ограничивает "
 "его одним матчем)."
 
-#: ../../source/cli_matchs.rst:287
+#: ../../source/cli_matchs.rst:304
 msgid ""
 "``--check`` nomme chaque incohérence avec le numéro de l'action et la "
 "partie où elle se trouve : coup illégal, deux tours de suite pour le même"
@@ -612,7 +632,7 @@ msgstr ""
 " партия, строка счёта которой не та, что дают предыдущие партии, и "
 "которая переигрывается с записанным счётом."
 
-#: ../../source/cli_matchs.rst:296
+#: ../../source/cli_matchs.rst:313
 msgid ""
 "Une incohérence est **rapportée, jamais opposée** : rien n'est refusé "
 "pour elle et le code de sortie reste 0 quoi que la relecture trouve. Un "
@@ -628,7 +648,7 @@ msgstr ""
 " желающий действовать по этим наблюдениям, читает их в ``--format json``,"
 " где испорченный файл и партия с недопустимым ходом не смешиваются."
 
-#: ../../source/cli_matchs.rst:303
+#: ../../source/cli_matchs.rst:320
 msgid ""
 "``--render`` réécrit la transcription en ``.mat``, ce qui permet de "
 "vérifier l'aller-retour sur un fichier réel, en dehors des tests."
@@ -636,7 +656,7 @@ msgstr ""
 "``--render`` записывает запись обратно в ``.mat``, что позволяет "
 "проверить обратимость преобразования на настоящем файле вне тестов."
 
-#: ../../source/cli_matchs.rst:306
+#: ../../source/cli_matchs.rst:323
 msgid ""
 "``--materialize`` écrit, sans brouillon, le match que joue un document "
 "d'actions arrivé d'ailleurs. Les règles sont appliquées strictement : la "
@@ -652,7 +672,7 @@ msgstr ""
 "Длительности решений документа (``decision_ms``, ``cube_decision_ms``) "
 "переносятся на ходы."
 
-#: ../../source/cli_matchs.rst:312
+#: ../../source/cli_matchs.rst:329
 msgid ""
 "``--import`` ouvre un nouveau brouillon sur un fichier ``.mat`` ou sur un"
 " document de transcription JSON (``header``, ``actions``, et "
@@ -673,7 +693,7 @@ msgstr ""
 "неизвестный вид действия, игрок, кубик или пункт вне доски, ``.mat`` без "
 "партии — приводит к ошибке команды, и черновик не открывается."
 
-#: ../../source/cli_matchs.rst:321
+#: ../../source/cli_matchs.rst:338
 msgid ""
 "Seules trois autres options écrivent, par les mêmes méthodes que le "
 "panneau Transcription : ``--edit`` ouvre un brouillon sur un match "
@@ -693,7 +713,7 @@ msgstr ""
 "``.mat``: ``--edit`` сообщает самое большее их число и отказывает без "
 "``--accept-losses``."
 
-#: ../../source/cli_matchs.rst:329
+#: ../../source/cli_matchs.rst:346
 msgid ""
 "``--marks`` écrit un manifeste, sans toucher à la base : une ligne JSON "
 "par coup qui porte un repère (un instant de la vidéo), pour les seuls "
@@ -719,15 +739,15 @@ msgstr ""
 "существует только в командной строке: демон ``serve`` не читает "
 "видеофайлов, а настольное приложение её не предоставляет."
 
-#: ../../source/cli_matchs.rst:341
+#: ../../source/cli_matchs.rst:358
 msgid "**Exemple:**"
 msgstr "**Пример:**"
 
-#: ../../source/cli_matchs.rst:354
+#: ../../source/cli_matchs.rst:371
 msgid "duel — Jouer un Duel"
 msgstr "duel — Сыграть Дуэль"
 
-#: ../../source/cli_matchs.rst:356
+#: ../../source/cli_matchs.rst:373
 msgid ""
 "Joue un Duel sans interface, une Action par appel. Chaque appel est son "
 "propre processus : il reprend le Duel dans la base, joue une Action et la"
@@ -739,11 +759,11 @@ msgstr ""
 "записывает его обратно. Длительности ходов Дуэли, сыгранной так, "
 "неизвестны, но не равны нулю."
 
-#: ../../source/cli_matchs.rst:372
+#: ../../source/cli_matchs.rst:389
 msgid "**Sous-commandes :**"
 msgstr "**Подкоманды:**"
 
-#: ../../source/cli_matchs.rst:374
+#: ../../source/cli_matchs.rst:391
 msgid ""
 "``create`` — Démarre un Duel et joue jusqu'à la première décision d'un "
 "Côté externe. ``--length`` (1 à 25 points) ou ``--money`` ; ``--start`` "
@@ -805,7 +825,7 @@ msgstr ""
 "сессия на деньги между двумя Ботами отклоняется, так как она никогда не "
 "закончилась бы, кроме как в одной партии."
 
-#: ../../source/cli_matchs.rst:402
+#: ../../source/cli_matchs.rst:419
 msgid ""
 "``show`` — Score, ce que le Duel attend et, pour un coup, les jeux "
 "légaux. Le germe des dés n'est jamais affiché avant la fin : l'empreinte "
@@ -815,7 +835,7 @@ msgstr ""
 "Начальное значение генератора костей никогда не показывается до конца: "
 "его заменяет отпечаток."
 
-#: ../../source/cli_matchs.rst:404
+#: ../../source/cli_matchs.rst:421
 msgid ""
 "``list`` — Les Duels en suspens. Un Duel commencé contre l'ancien moteur "
 "se poursuit avec Grebe à la même profondeur ; une fois que Grebe y a "
@@ -825,7 +845,7 @@ msgstr ""
 "продолжается с Grebe на той же глубине; после того как Grebe в ней "
 "сыграл, предыдущая версия blunderDB её больше не открывает."
 
-#: ../../source/cli_matchs.rst:407
+#: ../../source/cli_matchs.rst:424
 msgid ""
 "``roll``, ``move``, ``double``, ``take``, ``pass``, ``resign`` — Une "
 "Action du Côté que le Duel attend (``--side 1|2`` pour le nommer) ; "
@@ -839,7 +859,7 @@ msgstr ""
 " — ценность сдачи; ``--revision`` отклоняет Действие, если Дуэль "
 "продвинулась."
 
-#: ../../source/cli_matchs.rst:411
+#: ../../source/cli_matchs.rst:428
 msgid ""
 "``contribute`` — L'apport d'un Côté externe au germe combiné (``--side "
 "1|2``, ``--value``, 1 à 64 octets), une seule fois, avant le premier "
@@ -853,7 +873,7 @@ msgstr ""
 "запечатанного зерна над вкладом каждой Стороны, которому предшествует его"
 " длина, а происхождение Матча хранит вклады."
 
-#: ../../source/cli_matchs.rst:416
+#: ../../source/cli_matchs.rst:433
 msgid ""
 "``forfeit`` — Le Côté ``--side`` (requis) abandonne le match : la partie "
 "en cours va à l'autre Côté pour les points qui le portent à la longueur "
@@ -865,7 +885,7 @@ msgstr ""
 "на деньги — простая по стоимости куба), и Матч записывается как "
 "выигранный ею."
 
-#: ../../source/cli_matchs.rst:420
+#: ../../source/cli_matchs.rst:437
 msgid ""
 "``stop`` — Arrête une session en argent et écrit son Match tel qu'il est,"
 " la partie en cours sans vainqueur. Un match en points est refusé : il ne"
@@ -876,11 +896,11 @@ msgstr ""
 "текущую партию без победителя. Матч на очки отклоняется: он записывается "
 "только целиком (``forfeit``, ``discard``). Остановить — не значит сдать."
 
-#: ../../source/cli_matchs.rst:423
+#: ../../source/cli_matchs.rst:440
 msgid "``discard`` — Jette le Duel : rien n'en est écrit."
 msgstr "``discard`` — Отбрасывает Дуэль: ничего не записывается."
 
-#: ../../source/cli_matchs.rst:425
+#: ../../source/cli_matchs.rst:442
 msgid "Toutes prennent ``--db`` et ``--format`` (``text`` ou ``json``)."
 msgstr "Все принимают ``--db`` и ``--format`` (``text`` или ``json``)."
 

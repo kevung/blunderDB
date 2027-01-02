@@ -151,6 +151,11 @@ func ArchiveMatch(ctx context.Context, s storage.Storage, scope string, id int64
 	if v := issuance.CarriedVideoSource(m.VideoSource); v != nil {
 		h.VideoSource = *v
 	}
+	h.VideoURL = ""
+	if v := issuance.CarriedVideoURL(m.VideoURL); v != nil {
+		h.VideoURL = *v
+	}
+	h.VideoStartMS, h.VideoEndMS = m.VideoStartMS, m.VideoEndMS
 	am := arkqr.Match{
 		Comment:       m.Comment,
 		Elo:           [2]*float64{m.Player1Elo, m.Player2Elo},
@@ -233,6 +238,12 @@ func archiveLabel(m *domain.Match) string {
 // from. Comments come back of unknown origin: the archive does not say who
 // wrote them.
 func ArchiveGraph(am arkqr.Match) (*MatchGraph, error) {
+	// A code is read from paper and may be forged: a video the store would
+	// refuse refuses this match alone, before anything of it is built.
+	h := am.Doc.Header
+	if err := storage.ValidMatchVideo(domain.MatchVideo{Source: h.VideoSource, URL: h.VideoURL, StartMS: h.VideoStartMS, EndMS: h.VideoEndMS}); err != nil {
+		return nil, fmt.Errorf("the archived match's video: %w", err)
+	}
 	parts := transcript.Build(am.Doc)
 	if len(parts.Games) == 0 {
 		return nil, fmt.Errorf("the archived match holds no game: %w", storage.ErrInvalid)
@@ -245,6 +256,10 @@ func ArchiveGraph(am arkqr.Match) (*MatchGraph, error) {
 	if v := am.Doc.Header.VideoSource; v != "" {
 		graph.Match.VideoSource = &v
 	}
+	if v := am.Doc.Header.VideoURL; v != "" {
+		graph.Match.VideoURL = &v
+	}
+	graph.Match.VideoStartMS, graph.Match.VideoEndMS = am.Doc.Header.VideoStartMS, am.Doc.Header.VideoEndMS
 	graph.Match.Player1Elo, graph.Match.Player2Elo = am.Elo[0], am.Elo[1]
 	graph.Match.Player1Experience, graph.Match.Player2Experience = am.Experience[0], am.Experience[1]
 	graph.Match.EngineVersion = am.EngineVersion

@@ -312,9 +312,9 @@ func (s *Service) EditMatch(ctx context.Context, scope string, matchID int64) (*
 	doc.Header.TournamentID = m.TournamentID
 	// Nor the video and its Repères (ADR-0082 rule 1): the draft takes them
 	// back from the Match.
-	if m.VideoSource != nil {
-		doc.Header.VideoSource = *m.VideoSource
-	}
+	v := m.Video()
+	doc.Header.VideoSource, doc.Header.VideoURL = v.Source, v.URL
+	doc.Header.VideoStartMS, doc.Header.VideoEndMS = v.StartMS, v.EndMS
 	RestoreTimecodes(&doc, games, moves)
 	if err := s.restoreVerification(ctx, scope, matchID, &doc); err != nil {
 		return nil, nil, err

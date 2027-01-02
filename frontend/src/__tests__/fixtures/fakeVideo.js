@@ -17,6 +17,8 @@ export const fakeVideo = {
     rateSteps: [],
     /** @type {((c: any) => void) | null} the panel's hand on a calibration being retained */
     oncalibration: null,
+    /** @type {((path: string) => void) | null} */
+    onrelocate: null,
     /** @type {'mux' | 'muxRepairing' | null} what the pane knows of a file whose seeks fail */
     muxProblem: null,
     reset() {
@@ -28,6 +30,7 @@ export const fakeVideo = {
         this.duration = null;
         this.rateSteps = [];
         this.oncalibration = null;
+        this.onrelocate = null;
         this.muxProblem = null;
     }
 };

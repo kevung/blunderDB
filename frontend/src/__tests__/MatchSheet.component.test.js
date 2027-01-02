@@ -29,7 +29,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
     SaveLastVisitedPosition: vi.fn(() => Promise.resolve()),
     UpdateMatchComment: vi.fn(() => Promise.resolve()),
     SetMatchTournamentByName: vi.fn(() => Promise.resolve()),
-    SetMatchVideoSource: vi.fn(() => Promise.resolve()),
+    SetMatchVideo: vi.fn(() => Promise.resolve()),
     RepairMatch: vi.fn(() => Promise.resolve(null)),
     TrashMatch: vi.fn(() => Promise.resolve())
 }));

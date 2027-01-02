@@ -126,7 +126,7 @@ func resolveSchema(typeText string, types map[string]typeInfo, comps *Components
 	comps.schemas[name] = &Schema{Type: "object"}
 	props := make(map[string]*Schema, len(info.fields))
 	order := make([]string, 0, len(info.fields))
-	for _, f := range info.fields {
+	for _, f := range promotedFields(info, types) {
 		fs := resolveSchema(f.GoType, types, comps)
 		if fs == nil {
 			continue
@@ -220,4 +220,21 @@ var opaqueNotes = map[string]string{
 		"start of the media) and the durations they give, decision_ms and cube_decision_ms, with " +
 		"decision_estimated when a checker play's duration is an upper bound estimated up to the next action; " +
 		"a key is absent when unknown.",
+}
+
+// promotedFields is info's fields as encoding/json writes them: an embedded
+// struct's fields in its place, an embedded type this parser does not know
+// left out.
+func promotedFields(info typeInfo, types map[string]typeInfo) []Field {
+	var out []Field
+	for _, f := range info.fields {
+		if !f.Embedded {
+			out = append(out, f)
+			continue
+		}
+		if inner, ok := types[strings.TrimPrefix(f.GoType, "*")]; ok && inner.name != info.name {
+			out = append(out, promotedFields(inner, types)...)
+		}
+	}
+	return out
 }

@@ -313,6 +313,21 @@ func (d *Database) SetMatchVideoSource(matchID int64, source string) error {
 	return d.store.Matches().SetVideoSource(context.Background(), "", matchID, strings.TrimSpace(source))
 }
 
+// SetMatchVideo writes the whole video of a match: the local file or the
+// source, the internet link read when that file is missing, and the Match's
+// interval in the media. An empty string or a nil bound clears that part; the
+// store refuses what storage.ValidMatchVideo refuses, as for the daemon.
+func (d *Database) SetMatchVideo(matchID int64, v MatchVideo) error {
+	v = v.Trimmed()
+	d.mu.Lock()
+	defer d.mu.Unlock()
+
+	if d.db == nil {
+		return fmt.Errorf("no database is currently open")
+	}
+	return d.store.Matches().SetVideo(context.Background(), "", matchID, v)
+}
+
 // UpdateMatch updates editable metadata for a match (player names and date)
 // and re-dates the positions it reaches (storage.MatchStore.Update).
 // matchDate should be an empty string or a date string parseable by time.Parse ("2006-01-02").

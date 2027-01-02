@@ -279,6 +279,7 @@ l'en-tête ``Idempotency-Key`` optionnel.
      POST /v1/matches.repair                       custom
      POST /v1/matches.save                         JSON
      POST /v1/matches.setLastVisitedPosition       JSON
+     POST /v1/matches.setVideo                     JSON
      POST /v1/matches.setVideoSource               JSON
      POST /v1/matches.sheet                        JSON
      POST /v1/matches.swapPlayers                  JSON
