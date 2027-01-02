@@ -17,7 +17,10 @@ import { logger } from '../utils/logger.js';
 const SRC_TRIES = 20;
 const SRC_WAIT_MS = 250;
 
-/** @typedef {{ id: number, key: string, trace?: import('../vision/trace.js').Trace }} Reading */
+/**
+ * @typedef {{ id: number, key: string, trace?: import('../vision/trace.js').Trace, partial?: import('./assistTrace.js').PartialTrace }} Reading
+ *   `partial` : la dernière trace provisoire, tant que la vidéo n'est pas lue en entier
+ */
 
 /** @type {{ key: string, control: AbortController, failed: boolean } | null} */
 let current = null;
@@ -86,7 +89,10 @@ export function startReading({ id, key, passKey, calibration, src, videoProblem,
             else fail('video');
             return;
         }
-        computeTrace({ src: url, key: passKey, calibration, interval, signal: control.signal, onprogress: setProgress }).then(
+        const onpartial = (/** @type {import('./assistTrace.js').PartialTrace} */ partial) => {
+            if (!control.signal.aborted) inner.set({ id, key, partial });
+        };
+        computeTrace({ src: url, key: passKey, calibration, interval, signal: control.signal, onprogress: setProgress, onpartial }).then(
             ({ trace, timings }) => {
                 if (control.signal.aborted) return;
                 logger.log('assistant passes (ms):', JSON.stringify(timings));

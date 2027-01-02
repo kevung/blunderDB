@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { runDicePass } from '../vision/dicePass.js';
+import { runDicePass, SETTINGS_MS, settingsWindow } from '../vision/dicePass.js';
 import { openDiceStore } from '../vision/diceStore.js';
 import { BlackFrameError } from '../vision/frameCapture.js';
 import { DICE_MODELS, RADII } from '../vision/nets/dice.js';
@@ -42,7 +42,8 @@ function fakeCapture() {
  * Workers answering at once: the third radius scores best, a map is worth its slice, and a reading
  * says which frame and which slice it came from.
  * @param {ReturnType<typeof fakeCapture>} capture
- * @param {{ kinds?: string[], delay?: number }} [options] `delay`: ms before a reading
+ * @param {{ kinds?: string[], delay?: number | ((ms: number) => number) }} [options] `delay`: ms before a reading, or
+ *   those of the frame at this instant
  */
 function fakeWorkers(capture, { kinds = [], delay = 0 } = {}) {
     /** @type {ReturnType<typeof fakeWorker>[]} */
@@ -64,7 +65,8 @@ function fakeWorkers(capture, { kinds = [], delay = 0 } = {}) {
                 if (m.image) capture.out--;
                 post({ id: m.id, result });
             };
-            if (delay && m.kind === 'read') setTimeout(answer, delay);
+            const wait = m.kind !== 'read' ? 0 : typeof delay === 'function' ? delay(m.image.data[0] * 250) : delay;
+            if (wait) setTimeout(answer, wait);
             else answer();
         });
         made.push(worker);
@@ -167,6 +169,206 @@ describe('dice pass', () => {
         expect(kinds.filter((k) => k === 'map')).toHaveLength(10);
         expect(progress[0]).toEqual({ stage: 'background', done: 31, total: 40 });
         expect(TIMES.every((_, i) => cache.peaks[i * 24] === i && cache.logp[i * 56] === (i < 1200 ? 0 : 1))).toBe(true);
+    });
+
+    it('hands what it read so far to onRead, chunk by chunk, before reading on', async () => {
+        const capture = fakeCapture();
+        /** @type {[number, number, number, boolean][]} */
+        const seen = [];
+        const cache = await run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            chunkMs: 60000,
+            async onRead(prefix, to, provisional) {
+                seen.push([to, prefix.ms.length, capture.grabbed.filter((ms) => ms > to).length, provisional]);
+            }
+        });
+        expect(seen.map(([to]) => to)).toEqual([59750, 119750, 179750, 239750, 299750, 359750, 399750]);
+        expect(seen.every(([to, n, , provisional]) => !provisional && n === TIMES.filter((ms) => ms <= to).length)).toBe(true);
+        // Nothing was read beyond a prefix but the settings.
+        expect(seen[0][2]).toBeLessThanOrEqual(80 + 40);
+        expect(Array.from(cache.ms)).toEqual(TIMES);
+    });
+
+    it('reads the start first with the settings of the calibration, then the whole video as without it', async () => {
+        const plain = fakeCapture();
+        const expected = await run({ capture: plain, createWorker: fakeWorkers(plain).create });
+        idb = new IDBFactory();
+
+        const capture = fakeCapture();
+        /** @type {[number, boolean, number][]} */
+        const seen = [];
+        const cache = await run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(prefix, to, provisional) {
+                seen.push([to, provisional, prefix.ms.length]);
+            }
+        });
+        expect(seen.map(([to, provisional]) => `${to} ${provisional}`)).toEqual([
+            '59750 true',
+            '119750 true',
+            '119750 false',
+            '179750 false',
+            '239750 false',
+            '299750 false',
+            '359750 false',
+            '399750 false'
+        ]);
+        // Before the first proposals, only the two minutes from the calibration were sought.
+        const settings = capture.grabbed.slice(0, 80 + 30);
+        expect(Math.min(...settings)).toBe(100000);
+        expect(Math.max(...settings)).toBeLessThan(100000 + SETTINGS_MS);
+        expect(capture.grabbed.slice(80 + 30, 80 + 30 + 240)).toEqual(TIMES.slice(0, 240));
+        expect(settingsWindow(TIMES, 390000)).toEqual(TIMES.filter((ms) => ms >= TIMES[TIMES.length - 1] - SETTINGS_MS && ms < TIMES[TIMES.length - 1]));
+
+        expect(cache.radius).toBe(expected.radius);
+        expect([Array.from(cache.ms), Array.from(cache.peaks), Array.from(cache.logp)]).toEqual([Array.from(expected.ms), Array.from(expected.peaks), Array.from(expected.logp)]);
+        // The cache holds the settled readings only: a new pass reads nothing and proposes nothing provisional.
+        const again = fakeCapture();
+        /** @type {boolean[]} */
+        const later = [];
+        await run({
+            capture: again,
+            createWorker: fakeWorkers(again).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            onRead: async (_p, _to, provisional) => void later.push(provisional)
+        });
+        expect([again.grabbed.length, later.length]).toEqual([0, 0]);
+    });
+
+    it('bounded to part of the video, it reads and proposes within the bounds, calibrated before them or not', async () => {
+        const times = TIMES.filter((ms) => ms >= 150000 && ms <= 350000);
+        const plain = fakeCapture();
+        const expected = await run({ capture: plain, times, createWorker: fakeWorkers(plain).create });
+        idb = new IDBFactory();
+        const capture = fakeCapture();
+        /** @type {[number, boolean][]} */
+        const seen = [];
+        const cache = await run({
+            capture,
+            times,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 50000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(prefix, to, provisional) {
+                seen.push([to, provisional]);
+                expect(Array.from(prefix.ms).every((ms) => ms >= times[0] && ms <= to)).toBe(true);
+            }
+        });
+        expect(seen.map(([to, provisional]) => `${to} ${provisional}`)).toEqual(['179750 true', '239750 true', '269750 true', '299750 false', '350000 false']);
+        expect(capture.grabbed.slice(0, 80 + 30).every((ms) => ms >= times[0] && ms < times[0] + SETTINGS_MS)).toBe(true);
+        expect(settingsWindow(times, 900000).every((ms) => ms >= times[times.length - 1] - SETTINGS_MS)).toBe(true);
+        expect([Array.from(cache.ms), Array.from(cache.peaks), Array.from(cache.logp)]).toEqual([Array.from(expected.ms), Array.from(expected.peaks), Array.from(expected.logp)]);
+    });
+
+    it('hands provisional readings over by instant, whatever order the workers answer in', async () => {
+        const capture = fakeCapture();
+        /** @type {number[][]} */
+        const prefixes = [];
+        await run({
+            capture,
+            createWorker: fakeWorkers(capture, { delay: (ms) => (ms % 1000 === 0 ? 4 : 0) }).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(prefix, _to, provisional) {
+                if (provisional) prefixes.push(Array.from(prefix.ms));
+            }
+        });
+        expect(prefixes.length).toBe(2);
+        expect(prefixes.map((ms) => ms.every((v, i) => i === 0 || ms[i - 1] < v))).toEqual([true, true]);
+    });
+
+    it('a failing provisional trace costs itself only: the reading goes on to the same cache', async () => {
+        const plain = fakeCapture();
+        const expected = await run({ capture: plain, createWorker: fakeWorkers(plain).create });
+        idb = new IDBFactory();
+        const capture = fakeCapture();
+        /** @type {number[]} */
+        const asked = [];
+        const cache = await run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(_prefix, to, provisional) {
+                asked.push(to);
+                if (provisional) throw new Error('not a trace of observations');
+            }
+        });
+        expect(asked.length).toBe(8);
+        expect([Array.from(cache.ms), Array.from(cache.peaks), Array.from(cache.logp)]).toEqual([Array.from(expected.ms), Array.from(expected.peaks), Array.from(expected.logp)]);
+    });
+
+    it('a failing settled trace ends the pass with its error', async () => {
+        const capture = fakeCapture();
+        /** @type {boolean[]} */
+        const asked = [];
+        const pass = run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(_prefix, _to, provisional) {
+                asked.push(provisional);
+                if (!provisional) throw new Error('not a trace of observations');
+            }
+        });
+        await expect(pass).rejects.toThrow('not a trace of observations');
+        expect(asked.filter((p) => !p)).toHaveLength(1);
+    });
+
+    it('a provisional failure the whole trace would meet too ends the pass at once', async () => {
+        const capture = fakeCapture();
+        /** @type {number[]} */
+        const asked = [];
+        const pass = run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            lasting: (cause) => cause instanceof RangeError,
+            async onRead(_prefix, to) {
+                asked.push(to);
+                throw new RangeError('no player 1 checker');
+            }
+        });
+        await expect(pass).rejects.toThrow('no player 1 checker');
+        expect(asked).toHaveLength(1);
+        // Past the first provisional part, the pass proper would have grabbed every instant.
+        expect(capture.grabbed.length).toBeLessThan(TIMES.length);
+    });
+
+    it('stopped while a trace is computed, the pass ends on the abort', async () => {
+        const capture = fakeCapture();
+        const ac = new AbortController();
+        /** @type {number[]} */
+        const asked = [];
+        const pass = run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            signal: ac.signal,
+            async onRead(_prefix, to) {
+                asked.push(to);
+                ac.abort(new DOMException('cancelled', 'AbortError'));
+                throw new Error('the trace saw the abort');
+            }
+        });
+        await expect(pass).rejects.toMatchObject({ name: 'AbortError' });
+        expect(asked).toHaveLength(1);
     });
 
     it('keeps the thumbnail of every picture it reads, for the rest pass', async () => {

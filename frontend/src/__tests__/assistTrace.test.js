@@ -5,10 +5,10 @@
 
 import { describe, test, expect, vi } from 'vitest';
 
-const reader = vi.hoisted(() => ({ color: /** @type {number | null} */ (1) }));
+const reader = vi.hoisted(() => ({ color: /** @type {number | null} */ (1), lanes: /** @type {{ closed: boolean }[]} */ ([]), openAtCreation: /** @type {number[]} */ ([]) }));
 vi.mock('../../wailsjs/go/database/Database.js', () => ({ TranscriptionEvents: vi.fn() }));
 
-import { computeTrace, CalibrationColorError, IntervalOutsideVideoError } from '../services/assistTrace.js';
+import { computeTrace, CalibrationColorError, IntervalOutsideVideoError, CHUNK_MS, PROVISIONAL_MS, SETTLED_MS } from '../services/assistTrace.js';
 
 const CORNERS = /** @type {[number, number][]} */ ([
     [0.9, 0.9],
@@ -55,21 +55,74 @@ function fakes(color = 1) {
 }
 
 vi.mock('../vision/lane.js', () => ({
-    createLane: () => ({
-        ask: vi.fn(async (/** @type {any} */ m) =>
-            m.kind === 'calibrate'
-                ? reader.color
-                : m.kind === 'choose'
-                  ? { index: 0 }
-                  : m.kind === 'thumbnail'
-                    ? 1
-                    : { points: new Float32Array(2), bar: new Float32Array(1), seen: new Float32Array(1) }
-        ),
-        close: vi.fn()
-    })
+    createLane: () => {
+        reader.openAtCreation.push(reader.lanes.filter((l) => !l.closed).length);
+        const state = { closed: false };
+        reader.lanes.push(state);
+        return {
+            ask: vi.fn(async (/** @type {any} */ m) =>
+                m.kind === 'calibrate'
+                    ? reader.color
+                    : m.kind === 'choose'
+                      ? { index: 0 }
+                      : m.kind === 'thumbnail'
+                        ? 1
+                        : { points: new Float32Array(2), bar: new Float32Array(1), seen: new Float32Array(1) }
+            ),
+            close: vi.fn(() => void (state.closed = true))
+        };
+    }
 }));
 
+/** The dice pass's side of `onRead`: a provisional failure is passed over unless `lasting` says otherwise. */
+const handsOver = (/** @type {any} */ o, /** @type {any} */ prefix, /** @type {number[]} */ provisional, /** @type {string[]} */ log) => async () => {
+    for (const to of provisional) {
+        try {
+            await o.onRead(prefix, to, true);
+        } catch (cause) {
+            if (o.lasting(cause)) throw cause;
+            log.push('passed over');
+        }
+    }
+    await o.onRead(prefix, 250_000, false);
+    log.push('dice');
+    return prefix;
+};
+
 describe('computeTrace', () => {
+    test('reading in order, it hands on a provisional trace once an event is settled, and ends with the whole one', async () => {
+        const { deps, log } = fakes();
+        reader.color = 1;
+        const prefix = { radius: 3, ms: new Int32Array([0]), peaks: new Float32Array(24), logp: new Float32Array(8 * 21), black: [], endMs: null };
+        deps.dicePass.mockImplementation(async (/** @type {any} */ o) => {
+            await o.onRead(prefix, 10_000, true);
+            await o.onRead(prefix, 40_000, false);
+            log.push('dice');
+            return { ...prefix, ms: new Int32Array([0, 250]) };
+        });
+        deps.events.mockImplementation(async () => (log.push('events'), [{ t0: 2000, t1: 3000 }]));
+        /** @type {any[]} */
+        const partials = [];
+        const { trace } = await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, onpartial: (p) => partials.push(p), deps });
+        const given = deps.dicePass.mock.calls[0][0];
+        expect([given.settingsMs, given.chunkMs, given.provisionalMs]).toEqual([1000, CHUNK_MS, PROVISIONAL_MS]);
+        // At 10 s the event ends too close to what is read for its rest to be taken; at 40 s it is settled.
+        expect(log.filter((l) => !l.startsWith('close'))).toEqual(['video', 'events', 'events', 'rests', 'dice', 'events', 'rests', 'clear thumbnails']);
+        expect(partials.map((p) => [p.readToMs, p.trace.durationMs, p.trace.rests.length, p.provisional])).toEqual([[40_000, 40_001, 1, false]]);
+        expect(partials[0].trace.view).toEqual(trace.view);
+        expect(trace.rests).toHaveLength(1);
+        expect(trace.durationMs).toBe(10_000);
+        expect(SETTLED_MS).toBeGreaterThan(0);
+    });
+
+    test('without a listener for provisional traces, the dice are read in one go', async () => {
+        const { deps } = fakes();
+        reader.color = 1;
+        await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, deps });
+        const given = deps.dicePass.mock.calls[0][0];
+        expect([given.chunkMs, given.onRead, given.provisionalMs]).toEqual([Infinity, undefined, 0]);
+    });
+
     test('reads the dice, asks Go for the events, then the boards at rest, and says where it is', async () => {
         const { deps, log } = fakes();
         reader.color = 1;
@@ -134,6 +187,44 @@ describe('computeTrace', () => {
         reader.color = null;
         await expect(computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, deps })).rejects.toBeInstanceOf(CalibrationColorError);
         expect(deps.restPass).not.toHaveBeenCalled();
+    });
+
+    test('a calibration click on no checker, met by the first provisional trace, stops it there', async () => {
+        const { deps, log } = fakes();
+        reader.color = null;
+        const prefix = { radius: 3, ms: new Int32Array([0]), peaks: new Float32Array(24), logp: new Float32Array(8 * 21), black: [], endMs: null };
+        deps.dicePass.mockImplementation(async (/** @type {any} */ o) => handsOver(o, prefix, [40_000, 100_000], log)());
+        await expect(computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, onpartial: () => {}, deps })).rejects.toBeInstanceOf(CalibrationColorError);
+        expect(log).not.toContain('passed over');
+        expect(log).not.toContain('dice');
+    });
+
+    test('a failed calibration of a provisional trace leaves no worker behind, and the whole trace comes', async () => {
+        const { deps, log } = fakes();
+        reader.color = 1;
+        reader.lanes.length = 0;
+        reader.openAtCreation.length = 0;
+        const prefix = { radius: 3, ms: new Int32Array([0]), peaks: new Float32Array(24), logp: new Float32Array(8 * 21), black: [], endMs: null };
+        let refused = 2;
+        const grab = vi.fn(async () => {
+            if (refused-- > 0) throw new Error('the video stalled');
+            return picture();
+        });
+        deps.createCapture = () => ({ width: 2, height: 2, phaseMs: 0, grab });
+        deps.dicePass.mockImplementation(async (/** @type {any} */ o) => handsOver(o, prefix, [40_000, 100_000], log)());
+        const { trace } = await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, onpartial: () => {}, deps });
+        expect(log.filter((l) => l === 'passed over')).toHaveLength(2);
+        expect(trace.view).toEqual({ homeRight: true, player1Light: true });
+        expect(reader.openAtCreation).toEqual([0, 0, 0]);
+        expect(reader.lanes.every((l) => l.closed)).toBe(true);
+    });
+
+    test('an ordinary provisional failure is not one the whole trace would meet', async () => {
+        const { deps } = fakes();
+        reader.color = 1;
+        await computeTrace({ src: 'v.mp4', key: 'k', calibration: CALIBRATION, onpartial: () => {}, deps });
+        const { lasting } = deps.dicePass.mock.calls[0][0];
+        expect([lasting(new Error('not a trace of observations')), lasting(new CalibrationColorError()), lasting(new DOMException('full', 'QuotaExceededError'))]).toEqual([false, true, true]);
     });
 
     test('stopped, it reads no more and closes what it opened', async () => {

@@ -15,6 +15,13 @@ describe('stepOf', () => {
         expect(background.fraction).toBeLessThanOrEqual(read.fraction);
     });
 
+    it('the provisional reading of the start comes before the settings, and the step does not go back after it', () => {
+        const provisional = stepOf(/** @type {any} */ ({ stage: 'dice', part: 'provisional', done: 10, total: 10 }));
+        const scale = stepOf(/** @type {any} */ ({ stage: 'dice', part: 'scale', done: 0, total: 10 }));
+        expect(provisional.step).toBe(1);
+        expect(provisional.fraction).toBeLessThanOrEqual(scale.fraction);
+    });
+
     it('places the decoding by the instant it has written up to', () => {
         expect(stepOf(/** @type {any} */ ({ stage: 'decoding', atMs: 30_000, durationMs: 60_000 }))).toEqual({ step: 3, fraction: 0.5 });
     });

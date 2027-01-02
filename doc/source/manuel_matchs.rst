@@ -1178,8 +1178,9 @@ l'avancement de l'ensemble, pondéré par la durée de chaque étape, et le temp
 mesuré sur cette vidéo (*estimation…* tant qu'il n'est pas sûr) ; suivent le nombre de décisions
 écrites (○) et à vérifier (◇). Cliquer la ligne déplie la frise des étapes, avec la durée de vidéo
 lue. Le mode théâtre en montre la forme courte. La lecture continue sur un autre onglet : un témoin dans
-la barre d'état en donne l'avancement, et le cliquer ramène au brouillon. Les propositions n'arrivent qu'après la lecture des dés
-et des plateaux ; elles couvrent la suite du match après la dernière action de l'utilisateur.
+la barre d'état en donne l'avancement, et le cliquer ramène au brouillon. Des propositions provisoires
+arrivent pendant la lecture, à mesure que la vidéo est lue ; celles de la vidéo lue en entier les
+remplacent ensuite. Elles couvrent la suite du match après la dernière action de l'utilisateur.
 
 ⏸ met la lecture en pause et ▶ la reprend où elle s'était arrêtée ; le temps restant s'arrête
 pendant la pause. ⏹ éteint l'assistant. Ce qui a été lu reste sur le poste : rallumer l'assistant ne

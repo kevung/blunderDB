@@ -3,6 +3,11 @@
  * Workers et gardée au fil de l'eau. Trois étapes, celles de la chaîne de la campagne : le rayon
  * (80 images réparties, notées à chaque échelle), le fond (une image sur quarante, médiane par
  * tranche de cinq minutes), puis chaque image.
+ *
+ * Ces réglages demandent toute la vidéo. Pour proposer tôt, une lecture provisoire peut la précéder :
+ * rayon et fond pris dans les deux minutes qui suivent la calibration, puis le début de la vidéo lu
+ * avec eux. Ses lectures ne sont pas gardées ; la lecture réglée sur toute la vidéo les remplace, et
+ * c'est elle seule qui fait le cache.
  */
 
 import { BlackFrameError } from './frameCapture.js';
@@ -25,7 +30,8 @@ import { logger } from '../utils/logger.js';
  * @property {number | null} endMs premier instant demandé où la vidéo n'a plus d'image alors que le son
  *   continue, null si elle en a jusqu'au bout. Rien n'est lu ensuite : loin de la durée, c'est à signaler
  *
- * @typedef {{ stage: 'scale' | 'background' | 'read', done: number, total: number }} DiceProgress
+ * @typedef {{ stage: 'scale' | 'background' | 'read', done: number, total: number, provisional?: boolean }} DiceProgress
+ *   `provisional` : la lecture provisoire, que la lecture réglée sur toute la vidéo reprend ensuite
  */
 
 /** À augmenter quand le calcul change à poids égaux : les caches d'avant sont refaits. */
@@ -36,6 +42,9 @@ const BACKGROUND_STEP = 40;
 const SLICE_MS = 300000;
 /** Une tranche plus courte emprunte le fond de la plus proche. */
 const SLICE_MIN_MAPS = 10;
+const BACKGROUND_SAMPLES = 30;
+/** Les réglages provisoires se prennent là : assez pour des médianes stables, assez peu pour lire tôt. */
+export const SETTINGS_MS = 120000;
 /** Images confiées d'avance à chaque Worker : de quoi l'occuper, sans empiler des images. */
 const QUEUED = 2;
 /** Lectures gardées en mémoire avant une écriture : ce qu'une coupure peut faire perdre. */
@@ -102,9 +111,32 @@ const send = (image) => [{ image: { data: image.data, width: image.width, height
  * @param {AbortSignal} [options.signal]
  * @param {import('./restPass.js').ThumbnailStore} [options.thumbnails] reçoit la vignette de chaque image lue, que la
  *   passe des repos compare sans reprendre l'image
+ * @param {number} [options.settingsMs] l'image de la calibration : les réglages provisoires se prennent à partir d'elle
+ * @param {number} [options.provisionalMs] la vidéo lue d'abord avec les réglages provisoires, depuis son début
+ * @param {number} [options.chunkMs] la lecture rend la main à `onRead` toutes les `chunkMs` de vidéo lue
+ * @param {(prefix: DiceCache, readToMs: number, provisional: boolean) => Promise<void>} [options.onRead] les dés lus
+ *   jusqu'à `readToMs` compris, dans l'ordre ; la lecture attend sa fin pour reprendre. L'erreur d'une trace
+ *   provisoire ne coûte qu'elle : la lecture continue ; celle d'une trace réglée arrête la passe. Les préfixes réglés
+ *   sur toute la vidéo ne partent qu'au-delà du dernier provisoire
+ * @param {(cause: unknown) => boolean} [options.lasting] dit d'une erreur de trace provisoire que la trace réglée la
+ *   rencontrera aussi : elle arrête la passe tout de suite plutôt qu'au bout de la lecture
  * @returns {Promise<DiceCache>}
  */
-export async function runDicePass({ capture, times, store, workers = defaultWorkers(), createWorker = spawn, onProgress = () => {}, signal, thumbnails }) {
+export async function runDicePass({
+    capture,
+    times,
+    store,
+    workers = defaultWorkers(),
+    createWorker = spawn,
+    onProgress = () => {},
+    signal,
+    thumbnails,
+    settingsMs = 0,
+    provisionalMs = 0,
+    chunkMs = Infinity,
+    onRead,
+    lasting = () => false
+}) {
     signal?.throwIfAborted();
     const signature = JSON.stringify([CHAIN_VERSION, DICE_MODELS, capture.width, capture.height, capture.phaseMs, times.length, times[times.length - 1]]);
     let head = await store.head();
@@ -133,6 +165,35 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
         const context = { lanes, grab, signal };
         try {
             while (lanes.length < workers) lanes.push(createLane(createWorker()));
+            const out = { store, ended, unreadable, thumbnails };
+            let reached = -Infinity;
+            /** What `onRead` failed with and the pass must end on, past the catch of the provisional reading. */
+            let stopping = /** @type {unknown} */ (undefined);
+            // What is proposed early never costs the readings that make the cache: a failure there is told and
+            // passed over, the whole trace still comes, unless it would fail the same way.
+            const handOver = async (/** @type {DiceCache} */ prefix, /** @type {number} */ to, /** @type {boolean} */ provisional) => {
+                try {
+                    await onRead?.(prefix, to, provisional);
+                } catch (cause) {
+                    signal?.throwIfAborted();
+                    if (!provisional || lasting(cause)) throw (stopping = cause);
+                    logger.warn('vision: a provisional trace failed, the reading goes on:', cause);
+                }
+            };
+            if (onRead && provisionalMs > 0 && !head.backgrounds) {
+                const early = times.filter((ms) => ms < times[0] + provisionalMs);
+                try {
+                    reached = await readProvisional(context, { times, early, settingsMs, chunkMs, out, onProgress, onRead: handOver });
+                } catch (cause) {
+                    signal?.throwIfAborted();
+                    if (cause === stopping) throw cause;
+                    logger.warn('vision: the provisional reading failed, the video is read as a whole:', cause);
+                }
+                signal?.throwIfAborted();
+                // What the provisional grabs found holds for them only: the pass proper grabs again.
+                ended.clear();
+                unreadable.clear();
+            }
             if (head.radius === undefined) {
                 head.radius = await chooseRadius(context, times, onProgress);
                 await store.putHead(head);
@@ -145,7 +206,15 @@ export async function runDicePass({ capture, times, store, workers = defaultWork
             // The second round seeks again what an earlier pass took for past the last picture, when
             // this one found a picture further on. Still contradicted, an instant stays unread.
             for (let round = 0; round < 2 && unread.length > 0; round++) {
-                await readAll(context, unread, head.radius, head.backgrounds, { store, ended, unreadable, thumbnails }, times.length, onProgress);
+                for (const part of chunks(unread, round === 0 && onRead ? chunkMs : Infinity)) {
+                    const done = times.length - unread.length + unread.indexOf(part[0]);
+                    await readAll(context, part, head.radius, head.backgrounds, out, times.length, done, onProgress);
+                    const to = part[part.length - 1];
+                    if (round > 0 || !onRead || to < reached) continue;
+                    const seen = review(head, await store.readings(), times);
+                    await handOver(prefixOf(head.radius, seen, to), to, false);
+                    signal?.throwIfAborted();
+                }
                 ({ rows, endMs, unread } = review(head, await store.readings(), times));
                 unread = unread.filter((ms) => !unreadable.has(ms));
             }
@@ -173,7 +242,94 @@ function review(head, readings, times) {
     return { rows, endMs: rows.find(ended)?.ms ?? null, unread: times.filter((ms) => !read.has(ms)) };
 }
 
+/** Les lignes lues jusqu'à `to` compris. @param {number} radius @param {ReturnType<typeof review>} seen @param {number} to */
+const prefixOf = (radius, seen, to) =>
+    assemble(
+        radius,
+        seen.rows.filter((r) => r.ms <= to),
+        seen.endMs !== null && seen.endMs <= to ? seen.endMs : null
+    );
+
 /** @typedef {Pick<Parameters<typeof feed>[0], 'lanes' | 'grab' | 'signal'>} Context */
+
+/**
+ * Les instants où se prennent les réglages provisoires : `SETTINGS_MS` depuis la calibration, avancés
+ * pour tenir avant la fin de la vidéo.
+ * @param {number[]} times @param {number} settingsMs @returns {number[]}
+ */
+export function settingsWindow(times, settingsMs) {
+    const last = times[times.length - 1];
+    const start = Math.max(times[0], Math.min(settingsMs, last - SETTINGS_MS));
+    const from = times.findIndex((ms) => ms >= start);
+    const to = times.findIndex((ms) => ms >= start + SETTINGS_MS);
+    return times.slice(from, to < 0 ? undefined : to);
+}
+
+/** Les instants à lire, par morceaux de `chunkMs` de vidéo. @param {number[]} times @param {number} chunkMs */
+function chunks(times, chunkMs) {
+    /** @type {number[][]} */
+    const parts = [];
+    for (const ms of times) {
+        const last = parts[parts.length - 1];
+        if (last && ms < last[0] - (last[0] % chunkMs) + chunkMs) last.push(ms);
+        else parts.push([ms]);
+    }
+    return parts;
+}
+
+/**
+ * Lit `early` avec le rayon et le fond de la fenêtre des réglages, et rend chaque morceau lu à `onRead`.
+ * Rien n'est gardé : ces lectures ne valent que jusqu'à celles réglées sur toute la vidéo.
+ * @param {Context} context
+ * @param {{ times: number[], early: number[], settingsMs: number, chunkMs: number, out: { ended: Set<number>, unreadable: Set<number>, thumbnails?: import('./restPass.js').ThumbnailStore },
+ *   onProgress: (p: DiceProgress) => void, onRead: (prefix: DiceCache, readToMs: number, provisional: boolean) => Promise<void> }} options
+ * @returns {Promise<number>} le dernier instant rendu
+ */
+async function readProvisional(context, { times, early, settingsMs, chunkMs, out, onProgress, onRead }) {
+    const window = settingsWindow(times, settingsMs);
+    const quiet = () => {};
+    const radius = await chooseRadius(context, window, quiet);
+    const backgrounds = await takeBackground(context, window, radius);
+    /** @type {StoredReading[]} */
+    const readings = [];
+    // The Workers answer in any order; a store hands its readings back by instant, and so does this one.
+    const put = async (/** @type {StoredReading[]} */ batch) => {
+        readings.push(...batch);
+        readings.sort((a, b) => a.ms - b.ms);
+    };
+    const memory = /** @type {DiceStore} */ (/** @type {unknown} */ ({ put }));
+    let reached = -Infinity;
+    for (const part of chunks(early, chunkMs)) {
+        await readAll(context, part, radius, backgrounds, { ...out, store: memory }, early.length, early.indexOf(part[0]), (p) => onProgress({ ...p, provisional: true }));
+        reached = part[part.length - 1];
+        await onRead(prefixOf(radius, review({ signature: '' }, readings, times), reached), reached, true);
+        context.signal?.throwIfAborted();
+    }
+    return reached;
+}
+
+/**
+ * Le fond provisoire, médiane des cartes de `BACKGROUND_SAMPLES` images de la fenêtre des réglages.
+ * @param {Context} context @param {number[]} window @param {number} radius
+ * @returns {Promise<[number, Float32Array][]>}
+ */
+async function takeBackground(context, window, radius) {
+    const step = Math.max(Math.floor(window.length / BACKGROUND_SAMPLES), 1);
+    const sample = window.filter((_, i) => i % step === 0).slice(0, BACKGROUND_SAMPLES);
+    /** @type {Float32Array[]} */
+    const maps = [];
+    await feed({
+        ...context,
+        times: sample,
+        async handle(_ms, image, lane) {
+            if (!image) return;
+            const [message, transfer] = send(image);
+            maps.push(await lane.ask({ kind: 'map', radius, ...message }, transfer));
+        }
+    });
+    if (maps.length === 0) throw new BlackFrameError(sample[0], 'black');
+    return [[0, medianMap(maps)]];
+}
 
 /** @param {Context} context @param {number[]} times @param {(p: DiceProgress) => void} onProgress */
 async function chooseRadius(context, times, onProgress) {
@@ -254,16 +410,17 @@ async function takeBackgrounds(context, times, head, store, onProgress) {
  * @param {{ store: DiceStore, ended: Set<number>, unreadable: Set<number>, thumbnails?: import('./restPass.js').ThumbnailStore }} out
  *   `ended` : les instants après la dernière image
  * @param {number} total
+ * @param {number} done les instants déjà lus, pour la progression
  * @param {(p: DiceProgress) => void} onProgress
  */
-async function readAll(context, missing, radius, backgrounds, { store, ended, unreadable, thumbnails }, total, onProgress) {
+async function readAll(context, missing, radius, backgrounds, out, total, done, onProgress) {
+    const { store, ended, unreadable } = out;
     await Promise.all(context.lanes.map((lane) => lane.ask({ kind: 'prepare', radius, backgrounds })));
     const nearest = (/** @type {number} */ slice) => backgrounds.reduce((best, [k]) => (Math.abs(k - slice) < Math.abs(best - slice) ? k : best), backgrounds[0][0]);
     /** @type {StoredReading[]} */
     let pending = [];
     /** @type {{ ms: number, thumbnail: Uint8Array }[]} */
     let seen = [];
-    let done = total - missing.length;
     const flush = async () => {
         const batch = pending;
         const shown = seen;
@@ -271,10 +428,10 @@ async function readAll(context, missing, radius, backgrounds, { store, ended, un
         seen = [];
         if (batch.length > 0) await store.put(batch);
         // The thumbnails only spare the rest pass some seeking: a full quota stops them, not the dice.
-        if (shown.length > 0 && thumbnails)
-            await thumbnails.put(shown).catch((/** @type {unknown} */ cause) => {
+        if (shown.length > 0 && out.thumbnails)
+            await out.thumbnails.put(shown).catch((/** @type {unknown} */ cause) => {
                 logger.warn('vision: thumbnails are no longer kept:', cause);
-                thumbnails = undefined;
+                out.thumbnails = undefined;
             });
     };
     try {
@@ -286,7 +443,7 @@ async function readAll(context, missing, radius, backgrounds, { store, ended, un
                 let reading = { peaks: new Float32Array(0), logp: new Float32Array(0) };
                 if (image) {
                     const [message, transfer] = send(image);
-                    const read = await lane.ask({ kind: 'read', slice: nearest(Math.floor(ms / SLICE_MS)), thumbnail: Boolean(thumbnails), ...message }, transfer);
+                    const read = await lane.ask({ kind: 'read', slice: nearest(Math.floor(ms / SLICE_MS)), thumbnail: Boolean(out.thumbnails), ...message }, transfer);
                     reading = read;
                     if (read.thumbnail) seen.push({ ms, thumbnail: read.thumbnail });
                 }
