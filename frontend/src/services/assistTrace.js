@@ -49,6 +49,13 @@ export class CalibrationColorError extends Error {
     }
 }
 
+/**
+ * Ce qu'une trace provisoire rencontre et que la trace réglée rencontrera aussi : la couleur du clic de calibration,
+ * le quota du stockage.
+ * @param {unknown} cause
+ */
+const failsWholeTrace = (cause) => cause instanceof CalibrationColorError || (cause instanceof DOMException && cause.name === 'QuotaExceededError');
+
 /** The Match's interval holds no instant of the media: nothing to read. */
 export class IntervalOutsideVideoError extends Error {
     constructor() {
@@ -115,11 +122,18 @@ export async function computeTrace({ src, key, calibration, interval, onprogress
         let view = null;
         const viewOf = async () => {
             if (view) return view;
-            own = lane = createLane(createWorker());
-            const color = await ask(await capture.grab(player1.ms, signal), { kind: 'calibrate', corners, at: player1.at });
-            signal?.throwIfAborted();
-            if (color === null) throw new CalibrationColorError();
-            return (view = { homeRight: homeOnRight(corners), player1Light: color === 1 });
+            own ??= lane = createLane(createWorker());
+            try {
+                const color = await ask(await capture.grab(player1.ms, signal), { kind: 'calibrate', corners, at: player1.at });
+                signal?.throwIfAborted();
+                if (color === null) throw new CalibrationColorError();
+                return (view = { homeRight: homeOnRight(corners), player1Light: color === 1 });
+            } catch (cause) {
+                // A worker left behind by a failed calibration is never asked again: the next call starts its own.
+                own?.close();
+                own = lane = null;
+                throw cause;
+            }
         };
         /** @type {import('../vision/restPass.js').RestStore | null} */
         let restStore = null;
@@ -178,6 +192,7 @@ export async function computeTrace({ src, key, calibration, interval, onprogress
             chunkMs: onpartial ? CHUNK_MS : Infinity,
             provisionalMs: onpartial ? PROVISIONAL_MS : 0,
             onRead: onpartial ? partial : undefined,
+            lasting: failsWholeTrace,
             signal,
             onProgress: (/** @type {any} */ p) => onprogress({ stage: 'dice', part: p.stage, done: p.done, total: p.total, durationMs })
         });

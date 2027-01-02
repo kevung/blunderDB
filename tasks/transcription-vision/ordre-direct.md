@@ -30,6 +30,9 @@ Branche `feat/ordre-direct-1166`, worktree `/home/unger/src/blunderDB-ordre-1166
 - Ancre gardée : la trace entière est décodée depuis l'ancre qu'elle aurait eue seule (identité avec `main`).
 - Lots identiques : Go n'écrit pas de pas d'annulation (`TestAssistProposeOfAnotherChanceOnlyWritesNothing`).
 - Manuel : propositions provisoires pendant la lecture, huit `.po`.
+- Erreurs : seul l'échec d'une trace provisoire est passé ; celui d'une trace réglée, ou une erreur que la trace
+  réglée rencontrerait aussi (couleur de calibration, quota), arrête la passe tout de suite (`lasting`) ; une
+  calibration en échec ferme sa voie (aucun Worker laissé).
 
 ## Tranche 1b : deux régimes (reprise du 2027-01-01, soir)
 

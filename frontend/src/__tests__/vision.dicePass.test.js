@@ -299,13 +299,76 @@ describe('dice pass', () => {
             settingsMs: 100000,
             provisionalMs: 120000,
             chunkMs: 60000,
-            async onRead(_prefix, to) {
+            async onRead(_prefix, to, provisional) {
                 asked.push(to);
-                throw new Error('not a trace of observations');
+                if (provisional) throw new Error('not a trace of observations');
             }
         });
         expect(asked.length).toBe(8);
         expect([Array.from(cache.ms), Array.from(cache.peaks), Array.from(cache.logp)]).toEqual([Array.from(expected.ms), Array.from(expected.peaks), Array.from(expected.logp)]);
+    });
+
+    it('a failing settled trace ends the pass with its error', async () => {
+        const capture = fakeCapture();
+        /** @type {boolean[]} */
+        const asked = [];
+        const pass = run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(_prefix, _to, provisional) {
+                asked.push(provisional);
+                if (!provisional) throw new Error('not a trace of observations');
+            }
+        });
+        await expect(pass).rejects.toThrow('not a trace of observations');
+        expect(asked.filter((p) => !p)).toHaveLength(1);
+    });
+
+    it('a provisional failure the whole trace would meet too ends the pass at once', async () => {
+        const capture = fakeCapture();
+        /** @type {number[]} */
+        const asked = [];
+        const pass = run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            lasting: (cause) => cause instanceof RangeError,
+            async onRead(_prefix, to) {
+                asked.push(to);
+                throw new RangeError('no player 1 checker');
+            }
+        });
+        await expect(pass).rejects.toThrow('no player 1 checker');
+        expect(asked).toHaveLength(1);
+        // Past the first provisional part, the pass proper would have grabbed every instant.
+        expect(capture.grabbed.length).toBeLessThan(TIMES.length);
+    });
+
+    it('stopped while a trace is computed, the pass ends on the abort', async () => {
+        const capture = fakeCapture();
+        const ac = new AbortController();
+        /** @type {number[]} */
+        const asked = [];
+        const pass = run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            signal: ac.signal,
+            async onRead(_prefix, to) {
+                asked.push(to);
+                ac.abort(new DOMException('cancelled', 'AbortError'));
+                throw new Error('the trace saw the abort');
+            }
+        });
+        await expect(pass).rejects.toMatchObject({ name: 'AbortError' });
+        expect(asked).toHaveLength(1);
     });
 
     it('keeps the thumbnail of every picture it reads, for the rest pass', async () => {
