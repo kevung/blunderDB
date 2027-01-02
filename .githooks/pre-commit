@@ -45,9 +45,12 @@ if [ ${#go_files[@]} -gt 0 ]; then
   if [ ${#pkgs[@]} -gt 0 ]; then
     echo "pre-commit: go vet + go test -short on ${pkgs[*]}"
     go vet "${pkgs[@]}"
-    out="$(mktemp)"; trap 'rm -f "$out"' EXIT
+    # One file per worktree, overwritten: the whole log stays readable after a failure.
+    out="$(git rev-parse --git-path pre-commit-go-test.log)"
     if ! go test -short -count=1 "${pkgs[@]}" >"$out" 2>&1; then
-      grep -Ev '^(ok|\?) ' "$out" | head -60 >&2; exit 1
+      scripts/go-test-failures.sh "$out" >&2
+      echo "pre-commit: go test failed, full log: $out" >&2
+      exit 1
     fi
   fi
 fi
