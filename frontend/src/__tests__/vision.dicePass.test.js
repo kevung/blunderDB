@@ -42,7 +42,8 @@ function fakeCapture() {
  * Workers answering at once: the third radius scores best, a map is worth its slice, and a reading
  * says which frame and which slice it came from.
  * @param {ReturnType<typeof fakeCapture>} capture
- * @param {{ kinds?: string[], delay?: number }} [options] `delay`: ms before a reading
+ * @param {{ kinds?: string[], delay?: number | ((ms: number) => number) }} [options] `delay`: ms before a reading, or
+ *   those of the frame at this instant
  */
 function fakeWorkers(capture, { kinds = [], delay = 0 } = {}) {
     /** @type {ReturnType<typeof fakeWorker>[]} */
@@ -64,7 +65,8 @@ function fakeWorkers(capture, { kinds = [], delay = 0 } = {}) {
                 if (m.image) capture.out--;
                 post({ id: m.id, result });
             };
-            if (delay && m.kind === 'read') setTimeout(answer, delay);
+            const wait = m.kind !== 'read' ? 0 : typeof delay === 'function' ? delay(m.image.data[0] * 250) : delay;
+            if (wait) setTimeout(answer, wait);
             else answer();
         });
         made.push(worker);
@@ -238,6 +240,46 @@ describe('dice pass', () => {
             onRead: async (_p, _to, provisional) => void later.push(provisional)
         });
         expect([again.grabbed.length, later.length]).toEqual([0, 0]);
+    });
+
+    it('hands provisional readings over by instant, whatever order the workers answer in', async () => {
+        const capture = fakeCapture();
+        /** @type {number[][]} */
+        const prefixes = [];
+        await run({
+            capture,
+            createWorker: fakeWorkers(capture, { delay: (ms) => (ms % 1000 === 0 ? 4 : 0) }).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(prefix, _to, provisional) {
+                if (provisional) prefixes.push(Array.from(prefix.ms));
+            }
+        });
+        expect(prefixes.length).toBe(2);
+        expect(prefixes.map((ms) => ms.every((v, i) => i === 0 || ms[i - 1] < v))).toEqual([true, true]);
+    });
+
+    it('a failing provisional trace costs itself only: the reading goes on to the same cache', async () => {
+        const plain = fakeCapture();
+        const expected = await run({ capture: plain, createWorker: fakeWorkers(plain).create });
+        idb = new IDBFactory();
+        const capture = fakeCapture();
+        /** @type {number[]} */
+        const asked = [];
+        const cache = await run({
+            capture,
+            createWorker: fakeWorkers(capture).create,
+            settingsMs: 100000,
+            provisionalMs: 120000,
+            chunkMs: 60000,
+            async onRead(_prefix, to) {
+                asked.push(to);
+                throw new Error('not a trace of observations');
+            }
+        });
+        expect(asked.length).toBe(8);
+        expect([Array.from(cache.ms), Array.from(cache.peaks), Array.from(cache.logp)]).toEqual([Array.from(expected.ms), Array.from(expected.peaks), Array.from(expected.logp)]);
     });
 
     it('keeps the thumbnail of every picture it reads, for the rest pass', async () => {

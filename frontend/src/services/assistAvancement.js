@@ -22,8 +22,11 @@ export const STEPS = Object.freeze([
     { id: 'moves', weight: 0.08 }
 ]);
 
-/** Les sous-étapes de la passe des dés comptent dans la sienne : la barre ne repart pas de zéro. */
-const DICE_PARTS = Object.freeze({ scale: [0, 0.04], background: [0.04, 0.1], read: [0.1, 1] });
+/**
+ * Les sous-étapes de la passe des dés comptent dans la sienne : la barre ne repart pas de zéro. La lecture
+ * provisoire du début précède les réglages de toute la vidéo, qui la relisent.
+ */
+const DICE_PARTS = Object.freeze({ provisional: [0, 0.03], scale: [0.03, 0.07], background: [0.07, 0.12], read: [0.12, 1] });
 /** La recherche des jets ouvre l'étape du plateau. */
 const EVENTS_PART = 0.05;
 

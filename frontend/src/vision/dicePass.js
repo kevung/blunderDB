@@ -115,8 +115,9 @@ const send = (image) => [{ image: { data: image.data, width: image.width, height
  * @param {number} [options.provisionalMs] la vidéo lue d'abord avec les réglages provisoires, depuis son début
  * @param {number} [options.chunkMs] la lecture rend la main à `onRead` toutes les `chunkMs` de vidéo lue
  * @param {(prefix: DiceCache, readToMs: number, provisional: boolean) => Promise<void>} [options.onRead] les dés lus
- *   jusqu'à `readToMs` compris, dans l'ordre ; la lecture attend sa fin pour reprendre, et sa première erreur
- *   l'arrête. Les préfixes réglés sur toute la vidéo ne partent qu'au-delà du dernier provisoire
+ *   jusqu'à `readToMs` compris, dans l'ordre ; la lecture attend sa fin pour reprendre. Son erreur ne coûte que
+ *   cette trace provisoire : la lecture continue. Les préfixes réglés sur toute la vidéo ne partent qu'au-delà du
+ *   dernier provisoire
  * @returns {Promise<DiceCache>}
  */
 export async function runDicePass({
@@ -163,9 +164,24 @@ export async function runDicePass({
             while (lanes.length < workers) lanes.push(createLane(createWorker()));
             const out = { store, ended, unreadable, thumbnails };
             let reached = -Infinity;
+            // What is proposed early never costs the readings that make the cache: a failure there is told and
+            // passed over, the whole trace still comes.
+            const handOver = async (/** @type {DiceCache} */ prefix, /** @type {number} */ to, /** @type {boolean} */ provisional) => {
+                try {
+                    await onRead?.(prefix, to, provisional);
+                } catch (cause) {
+                    signal?.throwIfAborted();
+                    logger.warn('vision: a provisional trace failed, the reading goes on:', cause);
+                }
+            };
             if (onRead && provisionalMs > 0 && !head.backgrounds) {
                 const early = times.filter((ms) => ms < times[0] + provisionalMs);
-                reached = await readProvisional(context, { times, early, settingsMs, chunkMs, out, onProgress, onRead });
+                try {
+                    reached = await readProvisional(context, { times, early, settingsMs, chunkMs, out, onProgress, onRead: handOver });
+                } catch (cause) {
+                    signal?.throwIfAborted();
+                    logger.warn('vision: the provisional reading failed, the video is read as a whole:', cause);
+                }
                 signal?.throwIfAborted();
                 // What the provisional grabs found holds for them only: the pass proper grabs again.
                 ended.clear();
@@ -189,7 +205,7 @@ export async function runDicePass({
                     const to = part[part.length - 1];
                     if (round > 0 || !onRead || to < reached) continue;
                     const seen = review(head, await store.readings(), times);
-                    await onRead(prefixOf(head.radius, seen, to), to, false);
+                    await handOver(prefixOf(head.radius, seen, to), to, false);
                     signal?.throwIfAborted();
                 }
                 ({ rows, endMs, unread } = review(head, await store.readings(), times));
@@ -269,10 +285,15 @@ async function readProvisional(context, { times, early, settingsMs, chunkMs, out
     const backgrounds = await takeBackground(context, window, radius);
     /** @type {StoredReading[]} */
     const readings = [];
-    const memory = /** @type {DiceStore} */ (/** @type {unknown} */ ({ put: async (/** @type {StoredReading[]} */ batch) => void readings.push(...batch) }));
+    // The Workers answer in any order; a store hands its readings back by instant, and so does this one.
+    const put = async (/** @type {StoredReading[]} */ batch) => {
+        readings.push(...batch);
+        readings.sort((a, b) => a.ms - b.ms);
+    };
+    const memory = /** @type {DiceStore} */ (/** @type {unknown} */ ({ put }));
     let reached = -Infinity;
     for (const part of chunks(early, chunkMs)) {
-        await readAll(context, part, radius, backgrounds, { ...out, store: memory }, times.length, early.indexOf(part[0]), (p) => onProgress({ ...p, provisional: true }));
+        await readAll(context, part, radius, backgrounds, { ...out, store: memory }, early.length, early.indexOf(part[0]), (p) => onProgress({ ...p, provisional: true }));
         reached = part[part.length - 1];
         await onRead(prefixOf(radius, review({ signature: '' }, readings, times), reached), reached, true);
         context.signal?.throwIfAborted();
