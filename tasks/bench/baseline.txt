@@ -2,38 +2,65 @@ goos: linux
 goarch: amd64
 pkg: github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite
 cpu: AMD Ryzen 7 PRO 6850U with Radeon Graphics     
-BenchmarkWatchCost/plain/select-16             	  436872	      2677 ns/op	     473 B/op	      11 allocs/op
-BenchmarkWatchCost/plain/insert-16             	  100599	     12059 ns/op	      96 B/op	       3 allocs/op
-BenchmarkWatchCost/plain/tx-16                 	   76912	     16644 ns/op	     604 B/op	      13 allocs/op
-BenchmarkWatchCost/watched/select-16           	  391216	      2757 ns/op	     473 B/op	      11 allocs/op
-BenchmarkWatchCost/watched/insert-16           	   44022	     26446 ns/op	     959 B/op	      28 allocs/op
-BenchmarkWatchCost/watched/tx-16               	   38858	     31425 ns/op	    1464 B/op	      39 allocs/op
-BenchmarkSavePositionJournal/with-16           	   10000	    116919 ns/op	    2024 B/op	      19 allocs/op
-BenchmarkSavePositionJournal/without-16        	   13648	     95183 ns/op	    2023 B/op	      19 allocs/op
-BenchmarkWriteJournalFamilies/deck/with-16     	    6528	    173732 ns/op	    1055 B/op	      18 allocs/op
-BenchmarkWriteJournalFamilies/deck/without-16  	   15339	     77913 ns/op	    1055 B/op	      18 allocs/op
-BenchmarkWriteJournalFamilies/tournament/with-16         	    6009	    399458 ns/op	    1022 B/op	      27 allocs/op
-BenchmarkWriteJournalFamilies/tournament/without-16      	    9380	    454843 ns/op	    1022 B/op	      27 allocs/op
-BenchmarkWriteJournalFamilies/draft/with-16              	    6888	    163196 ns/op	     864 B/op	      16 allocs/op
-BenchmarkWriteJournalFamilies/draft/without-16           	   16694	     69240 ns/op	     864 B/op	      16 allocs/op
-BenchmarkReviewJournal/with-16                           	    2379	    594607 ns/op	   18124 B/op	     347 allocs/op
-BenchmarkReviewJournal/without-16                        	    2494	    508996 ns/op	   18125 B/op	     347 allocs/op
-BenchmarkSavePosition-16                                 	   10000	    106082 ns/op	    2023 B/op	      19 allocs/op
-BenchmarkLoadPosition-16                                 	   57896	     19979 ns/op	    3488 B/op	      65 allocs/op
-BenchmarkSearchByZobrist-16                              	  128366	      9097 ns/op	     616 B/op	      18 allocs/op
-BenchmarkSearchByFilter-16                               	     615	   2041492 ns/op	 1162254 B/op	   19949 allocs/op
-BenchmarkSearchText-16                                   	      27	  38894786 ns/op	14719178 B/op	  284190 allocs/op
-BenchmarkSearchMoveErrorMirror-16                        	      21	  53354356 ns/op	33232531 B/op	  520591 allocs/op
-BenchmarkRepairDenormalisedColumnsMemory-16              	       1	1996656274 ns/op	        38.82 peak-heap-MB	132925512 B/op	 1293379 allocs/op
-BenchmarkStatsCompute-16                                 	     240	   5121279 ns/op	  256897 B/op	    4961 allocs/op
-BenchmarkConcurrentInsert-16                             	    9351	    128040 ns/op	    2175 B/op	      23 allocs/op
+BenchmarkWatchCost/plain/select-16             	  437371	      2518 ns/op	     473 B/op	      11 allocs/op
+BenchmarkWatchCost/plain/insert-16             	  100516	     11628 ns/op	      96 B/op	       3 allocs/op
+BenchmarkWatchCost/plain/tx-16                 	   76395	     15575 ns/op	     604 B/op	      13 allocs/op
+BenchmarkWatchCost/watched/select-16           	  452430	      2630 ns/op	     473 B/op	      11 allocs/op
+BenchmarkWatchCost/watched/insert-16           	   48769	     24590 ns/op	     959 B/op	      28 allocs/op
+BenchmarkWatchCost/watched/tx-16               	   41096	     29500 ns/op	    1464 B/op	      39 allocs/op
+BenchmarkSavePositionJournal/with-16           	   10000	    100857 ns/op	    2024 B/op	      19 allocs/op
+BenchmarkSavePositionJournal/without-16        	   14936	     82299 ns/op	    2023 B/op	      19 allocs/op
+BenchmarkWriteJournalFamilies/deck/with-16     	    6973	    165253 ns/op	    1055 B/op	      18 allocs/op
+BenchmarkWriteJournalFamilies/deck/without-16  	   15931	     75410 ns/op	    1055 B/op	      18 allocs/op
+BenchmarkWriteJournalFamilies/tournament/with-16         	    6109	    371494 ns/op	    1022 B/op	      27 allocs/op
+BenchmarkWriteJournalFamilies/tournament/without-16      	    9873	    400193 ns/op	    1022 B/op	      27 allocs/op
+BenchmarkWriteJournalFamilies/draft/with-16              	    7867	    171957 ns/op	     864 B/op	      16 allocs/op
+BenchmarkWriteJournalFamilies/draft/without-16           	   15266	     77762 ns/op	     864 B/op	      16 allocs/op
+BenchmarkReviewJournal/with-16                           	    2319	    574094 ns/op	   18124 B/op	     347 allocs/op
+BenchmarkReviewJournal/without-16                        	    2816	    509219 ns/op	   18127 B/op	     347 allocs/op
+BenchmarkSavePosition-16                                 	   10000	    104607 ns/op	    2023 B/op	      19 allocs/op
+BenchmarkLoadPosition-16                                 	   64780	     18548 ns/op	    3488 B/op	      65 allocs/op
+BenchmarkSearchByZobrist-16                              	  139405	      8537 ns/op	     616 B/op	      18 allocs/op
+BenchmarkSearchByFilter-16                               	     607	   1899971 ns/op	 1162255 B/op	   19949 allocs/op
+BenchmarkSearchText-16                                   	      31	  36775318 ns/op	14720872 B/op	  284190 allocs/op
+BenchmarkSearchMoveErrorMirror-16                        	      22	  51515875 ns/op	33229884 B/op	  520590 allocs/op
+BenchmarkRepairDenormalisedColumnsMemory-16              	       1	2047289100 ns/op	        37.79 peak-heap-MB	132344440 B/op	 1293381 allocs/op
+BenchmarkStatsCompute-16                                 	     244	   4770048 ns/op	  256910 B/op	    4961 allocs/op
+BenchmarkConcurrentInsert-16                             	    9138	    119763 ns/op	    2176 B/op	      23 allocs/op
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite	91.302s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite	97.708s
 PASS
 ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/filelock	0.003s
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/migrateprogress	0.006s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/migrateprogress	0.005s
 PASS
-ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/nomigrator	0.006s
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlite/nomigrator	0.007s
 PASS
 ok  	github.com/kevung/blunderdb/pkg/blunderdb/storage/sqlshared	0.006s
+goos: linux
+goarch: amd64
+pkg: github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe
+cpu: AMD Ryzen 7 PRO 6850U with Radeon Graphics     
+BenchmarkDecision/checker/Instant/cores=1-16         	     194	   6031500 ns/op	        19.50 leaves/decision	         0.1371 ms/decision	        44.00 positions	 1367545 B/op	    7392 allocs/op
+BenchmarkDecision/checker/Instant/cores=all-16       	     163	   7315075 ns/op	        19.50 leaves/decision	         0.1663 ms/decision	        44.00 positions	 1492762 B/op	    7459 allocs/op
+BenchmarkDecision/checker/Quick/cores=1-16           	       2	 900893860 ns/op	      3766 leaves/decision	        20.47 ms/decision	        44.00 positions	 2130580 B/op	    9039 allocs/op
+BenchmarkDecision/checker/Quick/cores=all-16         	       5	 213987813 ns/op	      3874 leaves/decision	         4.863 ms/decision	        44.00 positions	 4118840 B/op	   16049 allocs/op
+BenchmarkDecision/cube/Instant/cores=1-16            	     706	   1613617 ns/op	         1.000 leaves/decision	         0.03586 ms/decision	        45.00 positions	   31952 B/op	     315 allocs/op
+BenchmarkDecision/cube/Instant/cores=all-16          	     748	   1616564 ns/op	         1.000 leaves/decision	         0.03592 ms/decision	        45.00 positions	   31908 B/op	     315 allocs/op
+BenchmarkDecision/cube/Quick/cores=1-16              	       1	1841135291 ns/op	      7401 leaves/decision	        40.91 ms/decision	        45.00 positions	 1958744 B/op	    6030 allocs/op
+BenchmarkDecision/cube/Quick/cores=all-16            	       2	 558844444 ns/op	      8453 leaves/decision	        12.42 ms/decision	        45.00 positions	 4631324 B/op	   18407 allocs/op
+PASS
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/engine/grebe	14.536s
+goos: linux
+goarch: amd64
+pkg: github.com/kevung/blunderdb/pkg/blunderdb/engine/neural
+cpu: AMD Ryzen 7 PRO 6850U with Radeon Graphics     
+BenchmarkEncode/complet-16                 	17170272	        59.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncode/legal-16                   	37561536	        31.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncode/valid-seul-16              	39030171	        29.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncode/clear-seul-16              	107733550	        11.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateBatchKernel-16            	    7448	    148774 ns/op	     18597 ns/position	       0 B/op	       0 allocs/op
+BenchmarkEvaluateBatchKernelPartial-16     	   16297	     73359 ns/op	     73359 ns/position	       0 B/op	       0 allocs/op
+BenchmarkEvaluateBatchKernelSiblings-16    	   15141	     75074 ns/op	      9384 ns/position	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/kevung/blunderdb/pkg/blunderdb/engine/neural	10.639s

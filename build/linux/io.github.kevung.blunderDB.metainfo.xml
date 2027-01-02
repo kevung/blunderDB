@@ -86,6 +86,16 @@
   </branding>
 
   <releases>
+    <release version="0.70.0" date="2027-01-02">
+      <description>
+        <ul>
+          <li>A match keeps its video's local file, an internet link used when the file is missing, and the start and end of the match in the video</li>
+          <li>Transcription assistant: provisional proposals while it reads, sure proposals again under Grebe, a graded doubt, and a review that stops only at the decisions to check</li>
+          <li>Transcription: cube gestures in theatre mode, a forgotten double and take or a roll then resign in one gesture, several decisions selected at once, a decision re-timed</li>
+          <li>Direction of play setting: checkers move counterclockwise or clockwise on every board</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.69.0" date="2026-12-26">
       <description>
         <ul>
