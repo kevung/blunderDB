@@ -77,7 +77,7 @@ ne se fait pas tout seul, parce qu'aucune de ces données n'est rétroactive :
 - **Le sens de jeu** : le réglage *Sens de jeu* fait circuler les pions dans le sens antihoraire, par défaut, ou horaire, sur tous les plateaux de l'interface ; *CTRL-GAUCHE* et *CTRL-DROITE* le changent, et il est conservé d'un lancement à l'autre.
 - **Compatibilité** : la base passe au schéma 2.70.0 à l'ouverture. Les versions qui pouvaient la rouvrir la rouvrent encore, mais n'y voient que le fichier de la vidéo, sans lien ni bornes.
 - **Corrections notables** : « Doubler » est éteint là où le moteur interdit le double ; une panne du lecteur vidéo ou un instant illisible n'arrête plus la lecture de l'assistant ; un fichier mal multiplexé est nommé au lieu d'une lecture interrompue ; la loupe de calibration suit le pointeur sous le zoom de l'interface ; le petit plateau ne couvre plus le coin à cliquer ; le panneau Calculs rend le résultat entier d'une analyse reprise ; un double-clic dans une liste ouvre la ligne cliquée.
-- Voir :ref:`panneau_transcription`, :ref:`transcription_assistant`, :ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` et :ref:`cli_matchs_chapitre`.
+- Voir :ref:`panneau_transcription`, :ref:`Assistant de transcription <transcription_assistant>`, :ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` et :ref:`cli_matchs_chapitre`.
 
 0.69.0 (2026-12-26)
 -------------------

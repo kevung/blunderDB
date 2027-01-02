@@ -257,8 +257,8 @@ msgstr ""
 "decisioni da verificare: dubbio dell'assistente, turno mancante, "
 "punteggio che non segue e lungo silenzio prima di un tiro. *INVIO* "
 "conferma e passa alla successiva, *u* e *MAIUSC-U* ci vanno senza "
-"confermare, e il video suona ogni volta dal tiro alla mossa. *Accetta il "
-"resto* accetta le altre in blocco."
+"confermare, e il video viene riprodotto ogni volta dal tiro alla mossa. "
+"*Accetta il resto* accetta le altre in blocco."
 
 #: ../../source/historique.rst:70
 msgid ""
@@ -317,7 +317,7 @@ msgid ""
 " 0,25 seconde ; *c* tient la décision du curseur pendant que l'on cherche"
 " le bon instant dans la vidéo, et *v* le pose."
 msgstr ""
-"**Ricalibrare l'istante di una decisione**: *,* e *.* spostano il suo "
+"**Riposizionare l'istante di una decisione**: *,* e *.* spostano il suo "
 "riferimento temporale di 0,25 secondi; *c* trattiene la decisione del "
 "cursore mentre si cerca l'istante giusto nel video, e *v* lo pone."
 
@@ -382,16 +382,6 @@ msgstr ""
 "puntatore sotto lo zoom dell'interfaccia; la tavola piccola non copre più"
 " l'angolo da cliccare; il pannello Calcoli dà il risultato intero di "
 "un'analisi ripresa; un doppio clic in un elenco apre la riga cliccata."
-
-#: ../../source/historique.rst:80
-msgid ""
-"Voir :ref:`panneau_transcription`, :ref:`transcription_assistant`, "
-":ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` "
-"et :ref:`cli_matchs_chapitre`."
-msgstr ""
-"Vedi :ref:`panneau_transcription`, :ref:`transcription_assistant`, "
-":ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` e"
-" :ref:`cli_matchs_chapitre`."
 
 #: ../../source/historique.rst:83
 msgid "0.69.0 (2026-12-26)"
@@ -6633,6 +6623,16 @@ msgstr "0.1.0 (2024-12-31)"
 #: ../../source/historique.rst:880
 msgid "Création version bêta."
 msgstr "Creazione versione beta."
+
+#: ../../source/historique.rst:80
+msgid ""
+"Voir :ref:`panneau_transcription`, :ref:`Assistant de transcription "
+"<transcription_assistant>`, :ref:`annexe_transcription`, "
+":ref:`manuel_interface`, :ref:`raccourcis` et :ref:`cli_matchs_chapitre`."
+msgstr ""
+"Vedi :ref:`panneau_transcription`, :ref:`Assistente di trascrizione "
+"<transcription_assistant>`, :ref:`annexe_transcription`, "
+":ref:`manuel_interface`, :ref:`raccourcis` e :ref:`cli_matchs_chapitre`."
 
 #~ msgid ""
 #~ "**La fiche d'un match se lit de"

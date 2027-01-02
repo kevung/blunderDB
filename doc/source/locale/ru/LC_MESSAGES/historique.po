@@ -380,16 +380,6 @@ msgstr ""
 "результат возобновлённого анализа; двойной щелчок в списке открывает "
 "строку, по которой щёлкнули."
 
-#: ../../source/historique.rst:80
-msgid ""
-"Voir :ref:`panneau_transcription`, :ref:`transcription_assistant`, "
-":ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` "
-"et :ref:`cli_matchs_chapitre`."
-msgstr ""
-"См. :ref:`panneau_transcription`, :ref:`transcription_assistant`, "
-":ref:`annexe_transcription`, :ref:`manuel_interface`, :ref:`raccourcis` и"
-" :ref:`cli_matchs_chapitre`."
-
 #: ../../source/historique.rst:83
 msgid "0.69.0 (2026-12-26)"
 msgstr "0.69.0 (2026-12-26)"
@@ -6478,6 +6468,16 @@ msgstr "0.1.0 (2024-12-31)"
 #: ../../source/historique.rst:880
 msgid "Création version bêta."
 msgstr "Создание бета-версии."
+
+#: ../../source/historique.rst:80
+msgid ""
+"Voir :ref:`panneau_transcription`, :ref:`Assistant de transcription "
+"<transcription_assistant>`, :ref:`annexe_transcription`, "
+":ref:`manuel_interface`, :ref:`raccourcis` et :ref:`cli_matchs_chapitre`."
+msgstr ""
+"См. :ref:`panneau_transcription`, :ref:`Помощник транскрипции "
+"<transcription_assistant>`, :ref:`annexe_transcription`, "
+":ref:`manuel_interface`, :ref:`raccourcis` и :ref:`cli_matchs_chapitre`."
 
 #~ msgid ""
 #~ "**La fiche d'un match se lit de"
