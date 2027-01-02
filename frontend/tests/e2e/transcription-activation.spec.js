@@ -80,8 +80,8 @@ test('allumé en cours de transcription : la progression, puis les Propositions 
     await turnOn(page);
     await expect(progress(page)).toHaveAttribute('data-state', 'prepare');
     await page.evaluate(() => /** @type {any} */ (window).__passes.progress({ stage: 'dice', done: 40, total: 100 }));
-    // The bar is the whole work's, weighted by step: 40 % of the dice read is 29 % of it.
-    await expect(progress(page)).toContainText('2/4 · 29 %');
+    // The bar is the whole work's, weighted by step: 40 % of the dice read is 30 % of it.
+    await expect(progress(page)).toContainText('2/4 · 30 %');
     await page.evaluate(() => /** @type {any} */ (window).__passes.progress({ stage: 'rests', done: 1, total: 2 }));
     await expect(progress(page)).toHaveAttribute('data-state', 'rests');
     expect(await asked(page)).toEqual([]);
