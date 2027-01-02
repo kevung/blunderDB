@@ -201,6 +201,8 @@ func RunContractTestsOnly(t *testing.T, factory func() storage.Storage, keep fun
 		{"Match/MovePositionsOrderAndPlayers", testMovePositionsOrderAndPlayers},
 		{"Match/MoveDecisionTimeRoundTrip", testMoveDecisionTimeRoundTrip},
 		{"Match/VideoRoundTrip", testMatchVideoRoundTrip},
+		{"Match/VideoWhole", testMatchVideoWhole},
+		{"Match/VideoJournal", testMatchVideoJournal},
 		{"Stats/AggregateCounts", testStatsAggregateCounts},
 		{"Stats/CubeDirections", testStatsCubeDirections},
 		{"Stats/DegenerateCubeLabelNotCounted", testStatsDegenerateCubeLabelNotCounted},

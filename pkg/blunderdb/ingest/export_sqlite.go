@@ -1341,6 +1341,7 @@ var exportedTables = map[string]string{
 	"direction_event":       "carried with its direction",
 	"direction_pair_member": "carried with its direction",
 	"match":                 "the selected matches; its columns are classified by exportedMatchColumns",
+	"match_videos":          "the pieces of each selected match's video, each local file by its name and each link cleaned (carriedVideo)",
 	"game":                  "carried with its match",
 	"move":                  "carried with its match",
 	"move_analysis":         "carried with its move",
@@ -1400,7 +1401,8 @@ func finalScoreArg(m *domain.Match, seat int) any {
 // rules, engine version) is what the file said of the match: it travels
 // with it (ADR-0067). The source file travels by its name alone
 // (issuance.CarriedFileName, ADR-0067 rule 3); a local video by its name, an
-// http(s) one as its URL (issuance.CarriedVideoSource, ADR-0082).
+// http(s) one as its URL (issuance.CarriedVideoSource, ADR-0082). Its pieces
+// go to match_videos (carriedVideo).
 var exportedMatchColumns = []string{
 	"player1_name", "player2_name", "event", "location", "round", "match_length",
 	"match_date", "import_date", "file_path", "game_count", "match_hash", "canonical_hash",
@@ -1455,13 +1457,15 @@ func (e *exporter) writeMatches() error {
 		noteCols, noteArgs := carriedMatchComment(m)
 		filePath := issuance.CarriedFileName(m.FilePath)
 		videoSource := issuance.CarriedVideoSource(m.VideoSource)
+		videoURL := issuance.CarriedVideoURL(m.VideoURL)
+		video := carriedVideo(m, videoSource, videoURL)
 		if e.opts.Transfer && !e.opts.Comments {
 			// The note, the file name and the video link are the owner's own
 			// (a link may hold a token); the content hash says nothing of
 			// them and still deduplicates. An imported match keeps a
 			// generic file marker so the recipient still knows it came from
 			// a file, whose analyses a transcription would drop.
-			noteCols, noteArgs, filePath, videoSource = nil, nil, issuance.AnonymousFileName(m.FilePath, m.ImportBatchID != 0), nil
+			noteCols, noteArgs, filePath, videoSource, video = nil, nil, issuance.AnonymousFileName(m.FilePath, m.ImportBatchID != 0), nil, nil
 		}
 		res, err := e.tx.ExecContext(e.ctx,
 			`INSERT INTO match (`+strings.Join(append(slices.Clone(exportedMatchColumns), noteCols...), ", ")+`)
@@ -1484,6 +1488,12 @@ func (e *exporter) writeMatches() error {
 		newMatchID, err := res.LastInsertId()
 		if err != nil {
 			return fmt.Errorf("ingest: match id: %w", err)
+		}
+		for rank, v := range video {
+			if _, err := e.tx.ExecContext(e.ctx, `INSERT INTO match_videos (match_id, rank, source, url, start_ms, end_ms)
+				VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), ?, ?)`, newMatchID, rank, v.Source, v.URL, v.StartMS, v.EndMS); err != nil {
+				return fmt.Errorf("ingest: export match %d video: %w", id, err)
+			}
 		}
 		e.matchMap[id] = newMatchID
 		e.report.Matches++
@@ -1710,10 +1720,29 @@ func (e *exporter) writeTranscriptions() error {
 	return nil
 }
 
+// carriedVideo is the list of m's video pieces as they leave: each source as
+// source and url already carried — a local file by its name, a link cleaned —
+// and its interval as is. Empty when nothing of the video travels.
+func carriedVideo(m *domain.Match, source, url *string) []domain.MatchVideo {
+	var v domain.MatchVideo
+	if source != nil {
+		v.Source = *source
+	}
+	if url != nil {
+		v.URL = *url
+	}
+	v.StartMS, v.EndMS = m.VideoStartMS, m.VideoEndMS
+	if v == (domain.MatchVideo{}) {
+		return nil
+	}
+	return []domain.MatchVideo{v}
+}
+
 // carriedTranscriptDocument is a draft's document as it leaves: its header's
-// video source goes through issuance.CarriedTranscriptVideoSource, every other
-// field as written. The document is otherwise opaque here, so only that one key
-// is rewritten and the rest is passed through unread.
+// video source goes through issuance.CarriedTranscriptVideoSource and its link
+// through issuance.CarriedVideoURL, every other field as written. The document
+// is otherwise opaque here, so only those keys are rewritten and the rest is
+// passed through unread.
 func carriedTranscriptDocument(document string) (string, error) {
 	var doc map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(document), &doc); err != nil {
@@ -1723,15 +1752,31 @@ func carriedTranscriptDocument(document string) (string, error) {
 	if raw, ok := doc["header"]; !ok || json.Unmarshal(raw, &header) != nil {
 		return document, nil
 	}
-	var source string
-	if raw, ok := header["video_source"]; !ok || json.Unmarshal(raw, &source) != nil {
+	carry := map[string]func(string) string{
+		"video_source": issuance.CarriedTranscriptVideoSource,
+		"video_url": func(s string) string {
+			if v := issuance.CarriedVideoURL(&s); v != nil {
+				return *v
+			}
+			return ""
+		},
+	}
+	touched := false
+	for key, carried := range carry {
+		var v string
+		if raw, ok := header[key]; !ok || json.Unmarshal(raw, &v) != nil {
+			continue
+		}
+		raw, err := json.Marshal(carried(v))
+		if err != nil {
+			return "", err
+		}
+		header[key], touched = raw, true
+	}
+	if !touched {
 		return document, nil
 	}
-	carried, err := json.Marshal(issuance.CarriedTranscriptVideoSource(source))
-	if err != nil {
-		return "", err
-	}
-	header["video_source"] = carried
+	var err error
 	if doc["header"], err = json.Marshal(header); err != nil {
 		return "", err
 	}

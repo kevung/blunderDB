@@ -143,6 +143,35 @@ func TestAssistProposeKeepsTheUserFacts(t *testing.T) {
 	}
 }
 
+// A batch decoded again that only measures the chance of error anew writes nothing: no
+// step to undo, and the chances first proposed stay. Written for another reason, it
+// carries its own.
+func TestAssistProposeOfAnotherChanceOnlyWritesNothing(t *testing.T) {
+	match := timedMatch(t)
+	doc := userDraft(match, 0, 1, 2, 3, 4)
+	props := func(wrong float64, state AssistState) []Action {
+		out := proposed([]Action{match[5], match[6]}, state)
+		for i := range out {
+			out[i].Assist.Wrong = wrong
+		}
+		return out
+	}
+	ed := NewEditor(doc)
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 5, Actions: props(0.3, AssistCheck)})
+	steps, before := len(ed.past), ed.Doc
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 5, Actions: props(0.6, AssistCheck)})
+	if len(ed.past) != steps {
+		t.Errorf("%d steps to undo, want %d", len(ed.past), steps)
+	}
+	if !reflect.DeepEqual(ed.Doc.Actions, before.Actions) {
+		t.Errorf("the draft changed:\n%s\nwant\n%s", dumpActions(ed.Doc.Actions), dumpActions(before.Actions))
+	}
+	applyAll(t, ed, Gesture{Kind: GestureAssistPropose, At: 5, Actions: props(0.6, AssistUncertain)})
+	if len(ed.past) != steps+1 || ed.Doc.Actions[5].Assist.Wrong != 0.6 {
+		t.Errorf("%d steps, chance %v; want %d and 0.6", len(ed.past), ed.Doc.Actions[5].Assist.Wrong, steps+1)
+	}
+}
+
 // A double and a roll at the same instant: the double goes first, whoever wrote it.
 func TestAssistProposeDoubleBeforeRollAtTheSameInstant(t *testing.T) {
 	match := timedMatch(t)
@@ -593,6 +622,11 @@ func TestAssistantsPickIsAPropositionUntilConfirmed(t *testing.T) {
 	}
 	if err := ed.Apply(Gesture{Kind: GestureSelectCandidate, Assist: &Assist{State: "certain"}}); err == nil {
 		t.Error("an unknown state is kept")
+	}
+	for _, wrong := range []float64{-0.1, 1.5} {
+		if err := ed.Apply(Gesture{Kind: GestureSelectCandidate, Assist: &Assist{State: AssistCheck, Wrong: wrong}}); err == nil {
+			t.Errorf("a chance of error of %v is kept", wrong)
+		}
 	}
 	before := len(ed.past)
 	if err := ed.Apply(auto); err != nil {

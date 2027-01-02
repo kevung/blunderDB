@@ -172,6 +172,39 @@ describe('le Cursor au clavier', () => {
         expect(get(selectedMoveStore)).toBe('8/5 6/5');
     });
 
+    test('un coup écrit autrement que sa ligne est reconnu au plateau qu’il laisse', async () => {
+        const board = (/** @type {number} */ n) => ({ points: Array.from({ length: 26 }, (_, i) => ({ checkers: i === n ? 2 : 0, color: i === n ? 0 : -1 })), bearoff: [0, 0] });
+        /** @type {any} */ (TranscriptionCandidates).mockResolvedValue({
+            side: 0,
+            dice: [3, 1],
+            unranked: false,
+            candidates: RANKED.map((m, i) => ({ index: m.index, notation: m.move, steps: [], rank: i + 1, analysis: m, after: board(10 + i) }))
+        });
+        const split = (/** @type {number} */ at) => {
+            const ann = annotated(at);
+            const actions = ann.actions.map((a, i) => (i === 1 ? { ...a, notation: '8/7 7/5 6/5', after: board(11) } : a));
+            // The entry the engine loads on an Action it walks to: its steps, written as they were.
+            const entry =
+                at < ACTIONS.length
+                    ? { at, replacing: true, side: ACTIONS[at].side, dice: ACTIONS[at].dice, selected: true, review: false, kind: 'checker', notation: actions[at].notation }
+                    : undefined;
+            return { id: 1, annotated: { ...ann, actions, entry } };
+        };
+        /** @type {any} */ (ApplyTranscriptionGesture).mockImplementation((/** @type {any} */ _id, /** @type {any} */ gesture) => Promise.resolve(split(gesture.At ?? 1)));
+        transcriptionStore.set(split(3));
+        render(TranscriptionPanel);
+        await tick();
+        document.getElementById('transcriptionPanel')?.focus();
+
+        await fireEvent.keyDown(document, { code: 'KeyH', key: 'h' });
+        await settle();
+        await fireEvent.keyDown(document, { code: 'KeyH', key: 'h' });
+        await settle();
+
+        expect(/** @type {any} */ (get(transcriptionStore)).annotated.cursor).toBe(1);
+        expect(get(transcriptionKeyStore).selected).toBe(1);
+    });
+
     test('la liste relue est celle de la liaison, pour le brouillon ouvert', async () => {
         await openedPanel();
         const lowFirst = annotated(2);

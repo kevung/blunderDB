@@ -266,6 +266,33 @@ func TestVideoSourceGestures(t *testing.T) {
 	}
 }
 
+// TestVideoWholeGesture: set_video states the whole video, its link and the
+// match's interval with the source, and clears what it leaves out; an
+// interval ending before its start is refused and the draft unchanged.
+func TestVideoWholeGesture(t *testing.T) {
+	start, end := int64(0), int64(95_000)
+	doc := runSteps(t, New(7), []step{{name: "attach", g: Gesture{Kind: GestureSetVideo, VideoSource: "/v/m.mkv",
+		VideoURL: " https://youtu.be/dQw4w9WgXcQ ", VideoStartMS: &start, VideoEndMS: &end}}})
+	h := doc.Header
+	if h.VideoURL != "https://youtu.be/dQw4w9WgXcQ" || h.VideoStartMS == nil || *h.VideoStartMS != 0 || h.VideoEndMS == nil || *h.VideoEndMS != end {
+		t.Fatalf("header %+v", h)
+	}
+	m := Build(doc).Match
+	if m.VideoURL == nil || *m.VideoURL != h.VideoURL || m.VideoStartMS == nil || *m.VideoStartMS != 0 || m.VideoEndMS == nil || *m.VideoEndMS != end {
+		t.Fatalf("saved match video %+v", m.Video())
+	}
+	if _, err := Apply(doc, Gesture{Kind: GestureSetVideo, VideoSource: "/v/m.mkv", VideoStartMS: &end, VideoEndMS: &start}); err == nil {
+		t.Error("an interval ending before its start was taken")
+	}
+	if _, err := Apply(doc, Gesture{Kind: GestureSetVideo, VideoSource: "/v/m.mkv", VideoURL: "/not/a/link"}); err == nil {
+		t.Error("a link that is no http(s) address was taken")
+	}
+	doc = runSteps(t, doc, []step{{name: "source alone", g: Gesture{Kind: GestureSetVideo, VideoSource: "/v/m.mkv"}}})
+	if doc.Header.VideoURL != "" || doc.Header.VideoStartMS != nil || doc.Header.VideoEndMS != nil {
+		t.Fatalf("set_video with the source alone kept %+v", doc.Header)
+	}
+}
+
 // TestBuildCarriesRepèresAndDurations: the saved Moves carry the Repères and the
 // durations, measured or deduced; the Match carries the source.
 func TestBuildCarriesRepèresAndDurations(t *testing.T) {

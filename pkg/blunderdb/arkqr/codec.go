@@ -14,7 +14,7 @@ import (
 // writes. The models of every version — the kind table, the dice law, the play
 // model, and those model2.go adds — are frozen for it, and Decode reads every
 // version from 1 to this one.
-const FormatVersion = 2
+const FormatVersion = 3
 
 // ErrFormat is returned for a coded match this build cannot read.
 var ErrFormat = errors.New("arkqr: not a readable archived match")
@@ -245,7 +245,7 @@ func Decode(data []byte) (Match, error) {
 
 func checkLimits(m Match) error {
 	h := m.Doc.Header
-	for _, s := range []string{h.Player1, h.Player2, h.Event, h.Location, h.Round, h.Transcriber, h.VideoSource, m.Comment, m.EngineVersion} {
+	for _, s := range []string{h.Player1, h.Player2, h.Event, h.Location, h.Round, h.Transcriber, h.VideoSource, h.VideoURL, m.Comment, m.EngineVersion} {
 		if len(s) > maxLen {
 			return fmt.Errorf("arkqr: a header text of %d bytes, at most %d", len(s), maxLen)
 		}
@@ -364,6 +364,24 @@ func codeHeader(c coder, md *models, m *Match) {
 			m.EngineVersion = str(c, m.EngineVersion)
 		}
 	}
+	if md.version >= 3 && boolBit(c, h.VideoURL != "" || h.VideoStartMS != nil || h.VideoEndMS != nil) {
+		h.VideoURL = md.str(c, h.VideoURL)
+		h.VideoStartMS = optionalMS(c, h.VideoStartMS)
+		h.VideoEndMS = optionalMS(c, h.VideoEndMS)
+	}
+}
+
+// optionalMS codes a bound that may be absent: a presence bit, then the value.
+func optionalMS(c coder, v *int64) *int64 {
+	if !boolBit(c, v != nil) {
+		return nil
+	}
+	var x int64
+	if v != nil {
+		x = *v
+	}
+	x = svar(c, x)
+	return &x
 }
 
 // codeMatch is the format: one function both ends run, the encoder reading

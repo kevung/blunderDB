@@ -6,6 +6,8 @@
  * des gestes ordinaires : la pile d'annulation du moteur les défait comme les autres.
  */
 
+import { formatPercent } from '../utils/format.js';
+
 /** @typedef {'sure' | 'check' | 'uncertain'} AssistState */
 
 /**
@@ -14,6 +16,54 @@
  * @type {Readonly<Record<string, string>>}
  */
 export const ASSIST_MARK = Object.freeze({ sure: '○', check: '◇', uncertain: '△' });
+
+/** La forme pleine d'une douteuse du palier le plus haut : le doute ne tient pas à la seule couleur. */
+const STRONG_MARK = Object.freeze({ check: '◆', uncertain: '▲' });
+
+/**
+ * La marque d'une Proposition : sa forme, pleine au palier de doute le plus haut.
+ *
+ * @param {{state?: string, wrong?: number} | null | undefined} assist
+ */
+export function assistMark(assist) {
+    if (!assist?.state) return '';
+    const strong = doubtLevel(assist) === 3 ? STRONG_MARK[/** @type {'check' | 'uncertain'} */ (assist.state)] : undefined;
+    return strong ?? ASSIST_MARK[assist.state] ?? '';
+}
+
+/**
+ * La chance d'erreur d'une Proposition graduée, en pour cent dans la langue de l'interface ; « <1 % »
+ * plutôt que 0 ; vide sans palier.
+ *
+ * @param {{state?: string, wrong?: number} | null | undefined} assist
+ */
+export function chanceText(assist) {
+    if (!doubtLevel(assist)) return '';
+    const wrong = assist?.wrong ?? 0;
+    const whole = { maximumFractionDigits: 0 };
+    return wrong < 0.005 ? '<' + formatPercent(0.01, whole) : formatPercent(wrong, whole);
+}
+
+/**
+ * Les bornes des paliers de doute, sur la chance d'erreur (`assist.wrong`) : sur les huit matchs
+ * vérifiés, un coup signalé sous 0,2 est faux une fois sur cinq, entre 0,2 et 0,5 deux fois sur cinq,
+ * au-delà sept fois sur dix.
+ */
+export const DOUBT_STEPS = Object.freeze([0.2, 0.5]);
+
+/**
+ * Le palier de doute d'une Proposition douteuse, de 1 à 3 ; `null` pour une sûre, ou pour une douteuse
+ * sans chance d'erreur (une fin de partie écrite sans l'avoir vue) : elle garde sa seule forme.
+ *
+ * @param {{state?: string, wrong?: number} | null | undefined} assist
+ * @returns {1 | 2 | 3 | null}
+ */
+export function doubtLevel(assist) {
+    const wrong = assist?.wrong ?? 0;
+    if (!assist || !isDoubtful(assist.state) || !(wrong > 0)) return null;
+    if (wrong < DOUBT_STEPS[0]) return 1;
+    return wrong < DOUBT_STEPS[1] ? 2 : 3;
+}
 
 /**
  * L'Action vient-elle tout entière de l'assistant, jet compris ? Sinon l'utilisateur a saisi le jet :

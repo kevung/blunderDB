@@ -189,6 +189,26 @@ describe('a play the video only shows', () => {
         expect(sent().find((g) => g.Kind === 'validate')).toEqual({ Kind: 'validate' });
     });
 
+    test('a roll begun at the end, the video taken back short of it but past the last Repère: Enter takes no instant', async () => {
+        await openDraft(state().annotated);
+        for (const ms of [41000, 41500]) {
+            fakeVideo.now = ms;
+            vi.advanceTimersByTime(250);
+            await settle(20);
+        }
+        press('Digit6');
+        press('Digit4');
+        await settle(20);
+        for (const ms of [38000, 38000]) {
+            fakeVideo.now = ms;
+            vi.advanceTimersByTime(250);
+            await settle(20);
+        }
+        press('Enter');
+        await settle(20);
+        expect(sent().find((g) => g.Kind === 'validate')).toEqual({ Kind: 'validate' });
+    });
+
     test('a double-click on a line only chooses it', async () => {
         await shownPlay();
         const row = () => /** @type {HTMLElement} */ (document.querySelectorAll('[data-testid="transcription-candidates"] tbody tr')[1]);

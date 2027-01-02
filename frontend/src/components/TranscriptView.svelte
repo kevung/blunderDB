@@ -165,7 +165,7 @@
     import { closeOnEscape } from '../services/escapeService.js';
     import { flawText } from '../utils/transcriptFlaws.js';
     import { diceMoveText } from '../services/transcriptionPlay.js';
-    import { ASSIST_MARK, reasonText } from '../services/transcriptionAssist.js';
+    import { assistMark, chanceText, doubtLevel, reasonText } from '../services/transcriptionAssist.js';
 
     let {
         /** A `transcript.Annotated`, verbatim. */
@@ -542,13 +542,13 @@
     /**
      * @param {{kind: string}[]} flaws
      * @param {string} times
-     * @param {{state: string, reason?: string, seen?: string} | null} [assist]
+     * @param {{state: string, reason?: string, seen?: string, wrong?: number} | null} [assist]
      * @param {string} [notation]
      * @param {boolean} [follows] a sure one that comes after a Proposition nobody has checked
      */
     function cellTitle(flaws, times, assist = null, notation = '', follows = false) {
         const state = follows ? $t('transcription.assist.follows') : assist ? $t('transcription.assist.state.' + assist.state) : '';
-        const proposal = assist ? [state, reasonText(assist, notation, $t)].filter(Boolean).join(' · ') : '';
+        const proposal = assist ? [state, chanceText(assist), reasonText(assist, notation, $t)].filter(Boolean).join(' · ') : '';
         return [flaws.length ? flawTitle(flaws) : '', times, proposal].filter(Boolean).join('\n') || undefined;
     }
 
@@ -721,6 +721,7 @@
                 aria-current={!framed ? undefined : annotated?.shown ? 'location' : 'true'}
                 data-timed={times ? 'true' : undefined}
                 data-assist={assist?.state}
+                data-doubt={doubtLevel(assist) ?? undefined}
                 data-follows={follows ? 'true' : undefined}
                 data-stale={stale ? 'true' : undefined}
                 title={cellTitle(flaws, times, assist, (c.info ?? annotated?.actions?.[c.index])?.notation, follows)}
@@ -742,7 +743,7 @@
                         class="assist-mark"
                         aria-hidden="true"
                     >
-                        {ASSIST_MARK[assist.state] ?? ''}
+                        {assistMark(assist)}
                     </span>{/if}
             </button>
         {:else}
@@ -759,6 +760,7 @@
                 aria-current={framed ? 'true' : undefined}
                 data-timed={times ? 'true' : undefined}
                 data-assist={assist?.state}
+                data-doubt={doubtLevel(assist) ?? undefined}
                 data-follows={follows ? 'true' : undefined}
                 data-stale={stale ? 'true' : undefined}
                 title={cellTitle(flaws, times, assist, (c.info ?? annotated?.actions?.[c.index])?.notation, follows)}
@@ -767,7 +769,7 @@
                         class="assist-mark"
                         aria-hidden="true"
                     >
-                        {ASSIST_MARK[assist.state] ?? ''}
+                        {assistMark(assist)}
                     </span>{/if}
             </span>
         {/if}
@@ -1015,6 +1017,20 @@
     .cell[data-assist='uncertain'] .assist-mark {
         color: var(--color-warning, var(--color-danger));
         font-weight: 700;
+    }
+
+    /* Graded by the chance of error: the faint mark is a glance, the red cell a real look. */
+    .cell[data-doubt='1'] .assist-mark {
+        font-weight: 400;
+        opacity: 0.6;
+    }
+
+    .cell[data-doubt='3'] .assist-mark {
+        color: var(--color-danger);
+    }
+
+    .cell[data-doubt='3'] {
+        background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
     }
 
     .cell.result {

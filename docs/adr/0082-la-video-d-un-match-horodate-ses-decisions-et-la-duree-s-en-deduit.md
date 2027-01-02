@@ -87,6 +87,13 @@ peut pas embarquer ; le lecteur intégré de YouTube refuse une page sans réfé
    destinataire relocalise sur sa copie, l'arborescence restant chez son auteur. Les Repères
    voyagent toujours. Le `.mat` ne porte ni l'un ni
    l'autre.
+   La vidéo est un tout de quatre parts, posé et retiré d'un seul geste : la source (fichier
+   local de préférence), un **lien internet** de la même vidéo, et le **début** et la **fin**
+   du match dans le média. Le fichier est lu en priorité ; le lien le remplace là où le
+   fichier est introuvable. À l'export, le lien voyage nettoyé comme une URL de source, avec
+   le nom du fichier et les bornes. Les bornes cadrent le lecteur (ouverture au début, pause
+   à la fin) et l'assistant, qui ne lit que les images de l'intervalle. Une fin qui ne suit
+   pas le début est refusée.
 5. **Le bureau lit la vidéo par un serveur HTTP de bouclage, jamais par le serveur d'assets de
    Wails.** Le processus du bureau sert les fichiers attachés aux volets ouverts, et eux seuls, sous une URL à jeton
    sur `127.0.0.1`, avec les requêtes partielles qu'exige la lecture. Une source YouTube se lit
@@ -122,6 +129,9 @@ peut pas embarquer ; le lecteur intégré de YouTube refuse une page sans réfé
 
 ## Conséquences
 
+- Le schéma 2.70.0 gagne le lien et les bornes sur le match (`video_url`,
+  `video_start_ms`, `video_end_ms`) ; `ReplaceHeader` garde la vidéo entière quand la
+  source est nulle et l'écrit entière sinon.
 - Le schéma gagne la source sur le match et les deux Repères sur le coup, sur les deux
   backends, avec la base de démonstration. Le format du brouillon ne change pas de version :
   les champs sont optionnels.
@@ -143,7 +153,8 @@ peut pas embarquer ; le lecteur intégré de YouTube refuse une page sans réfé
 - Garde : les tests de dérivation dans `transcript`, la suite de contrat des backends sur les
   nouvelles colonnes, `TestMigrationSteps_ContinuousChain`, `TestDemoDatabaseIsCurrent`.
 - Limite de l'export : une URL http(s) n'emporte de sa query que les paramètres de lecture
-  (`v`, `t`, `list`, `si`, `start`, `end`, `index`) ; une source qui n'est pas exactement une URL
+  (`v`, `t`, `list`, `start`, `end`, `index`) — l'identifiant de partage `si` de YouTube
+  reste chez le producteur, il désigne qui a partagé le lien ; une source qui n'est pas exactement une URL
   http(s) est lue comme un chemin, coupée à `?` et `#`, puis réduite à son nom. Un jeton placé
   dans le CHEMIN (`/s/<jeton>/video.mp4`, liens de partage Dropbox ou Drive) ne se distingue pas
   d'un chemin et part avec l'URL.

@@ -434,7 +434,17 @@ ses coups ne disent pas quel joueur du fichier est lequel. La commande ``match r
 Un match transcrit depuis une vidéo en porte la **source** : une URL http(s)
 (YouTube, par exemple) ou le chemin d'un fichier. La ligne **Vidéo** de la section
 **Infos** la modifie : saisir une URL ou un chemin puis *ENTREE*, **Fichier…**
-pour choisir une vidéo, **Détacher** pour retirer la source. Un match qui en a
+pour choisir une vidéo, **Détacher** pour retirer la vidéo entière. La ligne
+**Lien internet** garde l'adresse en ligne de la même vidéo : le fichier local
+est lu en priorité, le lien à sa place quand le fichier est introuvable sur ce
+poste. La ligne **Dans la vidéo** borne le match dans la vidéo, début puis fin,
+en secondes, *m:ss* ou *h:mm:ss* ; vide, la borne est celle de la vidéo,
+qui s'affiche en grisé : 0:00, puis sa durée dès que le lecteur l'a lue. Le
+lecteur s'ouvre au début du match et se met en pause à sa fin ; une source
+YouTube ouverte dans le navigateur part du début mais ne s'arrête pas à la fin,
+blunderDB ne commandant pas ce lecteur-là. La commande
+``match video`` fait la même chose. À l'export, le lien voyage, nettoyé comme
+une URL de source, avec le nom du fichier et les bornes. Un match qui en a
 une affiche l'icône 🎞 dans l'en-tête de sa fiche, et chaque décision qui porte
 un repère de la vidéo la même icône dans sa ligne de la transcription.
 Cliquer l'icône, ou appuyer sur *v* quand la décision est celle de la revue,
@@ -444,6 +454,9 @@ le panneau, et *[* et *]* en règlent la
 vitesse ; pour une source YouTube, le navigateur s'ouvre sur le lien horodaté. Un fichier introuvable se relocalise depuis le
 volet, et un format que le webview ne lit pas y est signalé avec les paquets à
 installer (voir :ref:`telecharge_install`). Un match sans source ne change pas.
+
+Les bornes valent pour le fichier et pour le lien : si le lien internet est un
+autre montage que le fichier local, elles n'y tombent pas au même endroit.
 
 Le bouton **Gérer les joueurs** de la barre d'outils du panneau ouvre une
 fenêtre listant tous les joueurs de la base, chacun avec son nombre de matchs
@@ -946,8 +959,17 @@ jusqu'à combien, et que terminer le brouillon peut les perdre.
 Un match se transcrit aussi **depuis une vidéo**. Le bouton **Vidéo** de la
 barre du brouillon ouvre un menu : **Fichier local…** pour choisir une vidéo sur
 le disque, **Lien YouTube…** pour coller une adresse dans le champ qui s'ouvre
-dans le menu, et, séparé, **Retirer la vidéo** pour retirer la source. Le menu
-ne porte que la source : le mode théâtre et la place de la vidéo se règlent par
+dans le menu, et, séparé, **Retirer la vidéo** pour retirer la vidéo entière.
+Sur un fichier local, **Lien internet de secours…** ouvre le même champ pour
+l'adresse en ligne de cette vidéo, lue quand le fichier est introuvable sur ce
+poste ; un champ vidé retire le lien. **Le match commence ici** et **Le match
+finit ici** bornent le match à l'instant courant de la vidéo, affiché entre
+parenthèses ; sans borne posée, le match couvre toute la vidéo et le menu
+affiche 0:00 et, dès que le lecteur l'a lue, sa durée. **Retirer début et fin**
+rend la vidéo entière.
+L'assistant ne lit que les images entre ces bornes, et le lecteur s'ouvre
+dedans et se met en pause à la fin. Le menu
+ne porte que la vidéo : le mode théâtre et la place de la vidéo se règlent par
 les boutons de la barre au-dessus de la vidéo, visible tant qu'une vidéo est
 chargée. *ECHAP* ou un clic
 ailleurs ferme le menu et rend la saisie au panneau. Tant qu'aucune source n'est
@@ -1177,7 +1199,13 @@ brouillon.
 
 **Vérifier les propositions.** Une proposition est une action en italique, marquée d'un losange (à
 vérifier) ou d'un triangle (incertaine : le coup n'a pas été vu, ou la fin de partie est supposée) ;
-son info-bulle en donne la raison. Une ligne au-dessus de la transcription les compte : cliquer le
+son info-bulle en donne la raison. L'info-bulle d'un coup douteux donne aussi, en pour cent, la
+chance qu'il ne soit pas celui joué, tout ce qui précède étant juste. Sa marque en suit trois
+paliers : pâle sous 20 %, pleine de 20 à 50 %, pleine et rouge (◆ ou ▲) sur une cellule teintée
+au-delà. Sur les matchs vérifiés qui ont servi à la régler, un coup pâle est faux une fois sur cinq,
+un rouge sept fois sur dix. Sans l'a priori du moteur, cette chance n'est pas mesurée : aucun palier
+n'est montré. Une proposition de videau ou une fin de partie supposée n'a pas de chance d'erreur et
+garde sa seule forme. Une ligne au-dessus de la transcription les compte : cliquer le
 nombre de douteuses, *u* et *MAJ-U*, mènent de l'une à l'autre. Une proposition s'accepte par
 *ENTREE* ou *Accepter*, une à une, et se retire par *Retirer celle-ci* ; la corriger la remplace par
 la saisie de l'utilisateur, que l'assistant ne modifie jamais. *Accepter jusqu'ici* accepte d'un coup

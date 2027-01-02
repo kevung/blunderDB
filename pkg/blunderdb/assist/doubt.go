@@ -294,14 +294,19 @@ func (d *decoder) traitsOf(w *walk, s step, next *node, changed bool) (x traits)
 
 // doubtOf says how sure a play with these traits is, and the chance it is wrong.
 // The map was measured with one engine's prior on: without that prior no play is
-// sure.
+// sure, and the chance, measured under another decoding, is none (zero).
 func (d *decoder) doubtOf(x *traits) (Doubt, float64) {
 	p := fitted.wrong(x)
+	calibrated := d.prior && fitted.Prior == priorVersion
+	wrong := p
+	if !calibrated {
+		wrong = 0
+	}
 	switch {
 	case x[8] == 1 || x[14] == 1:
-		return Uncertain, p
-	case x[15] == 1 || !d.prior || fitted.Prior != priorVersion || !(p <= fitted.Threshold):
-		return Check, p
+		return Uncertain, wrong
+	case x[15] == 1 || !calibrated || !(p <= fitted.Threshold):
+		return Check, wrong
 	}
-	return Sure, p
+	return Sure, wrong
 }

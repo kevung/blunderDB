@@ -374,8 +374,13 @@ func TestAssist_SaysWhatThePriorChanged(t *testing.T) {
 		if !samePlay(actions[0].Steps, book.Steps) || len(seen) == 0 || seen[0].Index != 0 || seen[0].Notation != blunder.Notation || seen[0].Dice != pos.Dice || !samePlay(seen[0].Steps, blunder.Steps) {
 			t.Errorf("with the prior: %v, seen %+v", actions[0].Steps, seen)
 		}
-		// The draft keeps why it is to check and what was seen, for who opens it later.
-		want := transcript.Assist{State: transcript.AssistCheck, Reason: transcript.AssistReasonPrior, Seen: blunder.Notation}
+		// The draft keeps why it is to check, what was seen and how likely it is wrong, for
+		// who opens it later.
+		wrong := actions[0].Assist.Wrong
+		if !(wrong > 0 && wrong < 1) {
+			t.Errorf("chance of error %v, want one between 0 and 1", wrong)
+		}
+		want := transcript.Assist{State: transcript.AssistCheck, Reason: transcript.AssistReasonPrior, Seen: blunder.Notation, Wrong: wrong}
 		st, err := svc.Apply(context.Background(), "", st.ID, Expect{}, transcript.Gesture{Kind: transcript.GestureAssistPropose, Actions: actions})
 		if err != nil {
 			t.Fatal(err)
@@ -540,7 +545,7 @@ func TestAssist_SaysWhichRollThePriorChanged(t *testing.T) {
 	if len(seen) != 1 || seen[0].Index != 2 || seen[0].Dice != [2]int{2, 2} || seen[0].Notation != blunder.Notation || !samePlay(seen[0].Steps, blunder.Steps) {
 		t.Errorf("seen %+v", seen)
 	}
-	want := transcript.Assist{State: transcript.AssistCheck, Reason: transcript.AssistReasonPrior, Seen: "22: 13/11 6/4(3)"}
+	want := transcript.Assist{State: transcript.AssistCheck, Reason: transcript.AssistReasonPrior, Seen: "22: 13/11 6/4(3)", Wrong: actions[2].Assist.Wrong}
 	st, err := svc.Apply(context.Background(), "", st.ID, Expect{}, transcript.Gesture{Kind: transcript.GestureAssistPropose, Actions: actions})
 	if err != nil {
 		t.Fatal(err)

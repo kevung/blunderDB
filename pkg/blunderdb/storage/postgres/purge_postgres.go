@@ -25,7 +25,7 @@ var purgeOrder = []string{
 	"training_session", "direction_event", "direction", "direction_pair_member",
 	"table_setting", "study_mark", "position_source_view", "move_verification", "position_drawing", "position_derivation", "lesson_progress", "lesson_step", "import_batch_file", "player_alias", "event_alias",
 	"comment", "analysis", "move", "anki_card", "game",
-	"collection", "lesson", "anki_deck", "transcription", "duel", "match_origin", "match", "import_batch",
+	"collection", "lesson", "anki_deck", "transcription", "duel", "match_origin", "match_videos", "match", "import_batch",
 	"tournament", "rencontre", "position_part_fact", "position",
 	"filter_library", "command_history", "search_history", "session_state",
 	"library_settings", "trash", "match_equity_table", "action_label",

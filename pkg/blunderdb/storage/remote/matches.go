@@ -129,6 +129,13 @@ func (s matchStore) SetVideoSource(ctx context.Context, scope string, id int64, 
 	}{id, source}, nil)
 }
 
+func (s matchStore) SetVideo(ctx context.Context, scope string, id int64, v domain.MatchVideo) error {
+	return s.c.call(ctx, scope, "matches.setVideo", struct {
+		ID int64 `json:"id"`
+		domain.MatchVideo
+	}{id, v}, nil)
+}
+
 func (s matchStore) DeleteCascade(ctx context.Context, scope string, id int64) error {
 	return s.c.call(ctx, scope, "matches.delete", idReq{id}, nil)
 }

@@ -49,6 +49,14 @@ export class CalibrationColorError extends Error {
     }
 }
 
+/** The Match's interval holds no instant of the media: nothing to read. */
+export class IntervalOutsideVideoError extends Error {
+    constructor() {
+        super('vision: the match interval lies outside the video');
+        this.name = 'IntervalOutsideVideoError';
+    }
+}
+
 /** @returns {Worker} */
 const spawnChecker = () => new Worker(new URL('../vision/checkerWorker.js', import.meta.url), { type: 'module' });
 
@@ -57,13 +65,15 @@ const spawnChecker = () => new Worker(new URL('../vision/checkerWorker.js', impo
  * @param {string} options.src l'URL que lit le lecteur du panneau
  * @param {string} options.key ce à quoi les passes rattachent ce qu'elles gardent : le brouillon et sa vidéo
  * @param {{ corners: [number, number][], player1: { at: [number, number], ms: number } }} options.calibration
+ * @param {import('../utils/videoBounds.js').VideoBounds} [options.interval] le match dans la vidéo : les images
+ *   hors de l'intervalle ne sont pas lues
  * @param {(progress: TraceProgress) => void} [options.onprogress]
  * @param {(partial: PartialTrace) => void} [options.onpartial] chaque trace provisoire, dans l'ordre
  * @param {AbortSignal} [options.signal]
  * @param {any} [options.deps] ce que les tests remplacent
  * @returns {Promise<{ trace: import('../vision/trace.js').Trace, timings: TraceTimings }>}
  */
-export async function computeTrace({ src, key, calibration, onprogress = () => {}, onpartial, signal, deps = {} }) {
+export async function computeTrace({ src, key, calibration, interval, onprogress = () => {}, onpartial, signal, deps = {} }) {
     const {
         createVideo = hiddenVideo,
         createWorker = spawnChecker,
@@ -154,7 +164,10 @@ export async function computeTrace({ src, key, calibration, onprogress = () => {
         const diceStore = await openDice(key);
         stores.push(diceStore);
         // The rest pass compares the frames the dice pass read by their thumbnails, without seeking them again.
-        const times = frameTimes(duration);
+        const from = interval?.startMs ?? -Infinity;
+        const to = interval?.endMs ?? Infinity;
+        const times = frameTimes(duration).filter((ms) => ms >= from && ms <= to);
+        if (times.length === 0) throw new IntervalOutsideVideoError();
         thumbnails = await openThumbnails(key, capture, times);
         const dice = await dicePass({
             capture,

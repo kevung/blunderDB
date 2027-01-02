@@ -119,6 +119,9 @@ func (e *Editor) Apply(g Gesture) error {
 		return err
 	}
 	wrote := !sameWritten(was, next)
+	if !wrote {
+		next = keepWrong(was, next)
+	}
 	e.Doc, e.held = next, false
 	switch {
 	case wrote && besideTyping(g.Kind) && e.typed() && e.beneath(g):
@@ -403,11 +406,41 @@ func sameWritten(a, b Document) bool {
 }
 
 // sameFact is [sameAction] and what a Replay does not read: Repères, durations,
-// provenance.
+// provenance. A Proposition's chance of error is left out: a batch decoded again that
+// only measures it anew writes nothing.
 func sameFact(a, b Action) bool {
 	ms := func(p, q *int64) bool { return p == q || p != nil && q != nil && *p == *q }
 	return sameAction(a, b) && ms(a.RollTickMS, b.RollTickMS) && ms(a.TickMS, b.TickMS) &&
 		ms(a.DecisionMS, b.DecisionMS) && ms(a.CubeDecisionMS, b.CubeDecisionMS) &&
 		a.Accepted == b.Accepted && (a.Assist == nil) == (b.Assist == nil) &&
-		(a.Assist == nil || *a.Assist == *b.Assist)
+		(a.Assist == nil || a.Assist.sameBut(*b.Assist))
+}
+
+// sameBut reports whether two Assists say the same but for their chance of error.
+func (a Assist) sameBut(b Assist) bool {
+	a.Wrong, b.Wrong = 0, 0
+	return a == b
+}
+
+// keepWrong is next, which writes what was writes, with was's chances of error: a
+// gesture that writes nothing leaves the stored draft as it is.
+func keepWrong(was, next Document) Document {
+	if len(was.Actions) != len(next.Actions) {
+		return next
+	}
+	cloned := false
+	for i := range next.Actions {
+		a, b := was.Actions[i].Assist, next.Actions[i].Assist
+		if a == nil || b == nil || a.Wrong == b.Wrong {
+			continue
+		}
+		if !cloned {
+			// The Actions may be shared with was or with a step of the history.
+			next.Actions, cloned = slices.Clone(next.Actions), true
+		}
+		kept := *b
+		kept.Wrong = a.Wrong
+		next.Actions[i].Assist = &kept
+	}
+	return next
 }

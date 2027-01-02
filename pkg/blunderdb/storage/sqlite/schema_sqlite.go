@@ -295,8 +295,10 @@ var schemaStatements = []string{
 		has_jacoby INTEGER,
 		has_beaver INTEGER,
 		engine_version TEXT DEFAULT '',
-		-- The video the Match was transcribed from (domain.Match.VideoSource,
-		-- ADR-0082): an http(s) URL or a local path, NULL when none.
+		-- The source of the Match's first video piece (match_videos, rank 0),
+		-- kept here for a binary older than 2.70.0, which reads and writes
+		-- this column alone (domain.Match.VideoSource, ADR-0082): an http(s)
+		-- URL or a local path, NULL when none.
 		video_source TEXT,
 		-- The result (domain.MatchResultOf), computed at import from the
 		-- games: the score after the last game, NULL without games, and the
@@ -306,6 +308,7 @@ var schemaStatements = []string{
 		winner INTEGER NOT NULL DEFAULT 0
 	)`,
 	`CREATE INDEX IF NOT EXISTS idx_match_hash ON match(match_hash)`,
+	MatchVideosDDL,
 	`CREATE INDEX IF NOT EXISTS idx_match_dice_hash ON match(dice_hash) WHERE dice_hash IS NOT NULL`,
 	// The per-match, per-seat tallies the corpus statistics read instead of
 	// re-aggregating move × analysis on every request, with the arithmetic
@@ -1649,3 +1652,19 @@ func columnNames(ctx context.Context, db *sql.DB, table string) (map[string]bool
 	}
 	return out, nil
 }
+
+// MatchVideosDDL creates the pieces of video a Match was filmed in, in order
+// (ADR-0082 rule 4): each its local file, its internet link read when that
+// file is missing, and the Match's interval in that media in milliseconds,
+// NULL for the media's start and its end, so a piece covers its whole video
+// until a bound is set. A piece with nothing in it has no row. The 2.70.0
+// step creates it too, to move the sources already stored into it.
+const MatchVideosDDL = `CREATE TABLE IF NOT EXISTS match_videos (
+		match_id INTEGER NOT NULL REFERENCES match(id) ON DELETE CASCADE,
+		rank INTEGER NOT NULL CHECK (rank >= 0),
+		source TEXT,
+		url TEXT,
+		start_ms INTEGER CHECK (start_ms >= 0),
+		end_ms INTEGER CHECK (end_ms >= 0),
+		PRIMARY KEY (match_id, rank)
+	)`

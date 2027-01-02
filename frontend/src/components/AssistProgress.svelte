@@ -84,11 +84,13 @@
     {@const label = $t(
         progress.problem === 'video'
             ? 'transcription.assist.progress.videoFailed'
-            : progress.problem === 'mux'
-              ? 'transcription.assist.progress.videoMux'
-              : progress.problem === 'muxRepairing'
-                ? 'transcription.assist.progress.videoMuxRepairing'
-                : 'transcription.assist.decodingFailed'
+            : progress.problem === 'outside'
+              ? 'transcription.assist.progress.outsideVideo'
+              : progress.problem === 'mux'
+                ? 'transcription.assist.progress.videoMux'
+                : progress.problem === 'muxRepairing'
+                  ? 'transcription.assist.progress.videoMuxRepairing'
+                  : 'transcription.assist.decodingFailed'
     )}
     <span class="assist-progress" title={label} data-testid="assist-progress" data-state={progress.problem}>{label}</span>
     <!-- The repaired copy becomes the draft's video, and the reading starts again on it by itself. -->

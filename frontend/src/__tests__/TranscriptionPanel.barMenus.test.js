@@ -21,6 +21,7 @@ vi.mock('../../wailsjs/go/database/Database.js', () => ({
 vi.mock('../../wailsjs/go/gui/App.js', () => ({
     LegalMoves: vi.fn(),
     PickTranscriptionVideo: vi.fn().mockResolvedValue(''),
+    PlayableVideoSource: vi.fn((/** @type {string} */ s) => Promise.resolve(s)),
     YouTubeWatchURL: vi.fn((/** @type {string} */ s) => Promise.resolve(/youtu/.test(s) ? (s.startsWith('https://') ? s : 'https://www.youtube.com/watch?v=dQw4w9WgXcQ') : ''))
 }));
 vi.mock('../components/VideoPane.svelte', async () => await import('./fixtures/FakeVideoPane.svelte'));
@@ -34,6 +35,8 @@ import { transcriptionStore, clearTranscription } from '../stores/transcriptionS
 import { databasePathStore } from '../stores/databaseStore.js';
 import { activeTabStore, statusBarModeStore } from '../stores/uiStore.js';
 import { gestures, settle, timedDraft } from './helpers/transcriptionPanel.js';
+import { fakeVideo } from './fixtures/fakeVideo.js';
+import { must } from './helpers/must.js';
 
 // Three plays: two timed in full, the last one timed only by its roll.
 /** @type {{side: number, kind: string, dice: number[], roll?: number, tick?: number, estimate?: number}[]} */
@@ -41,7 +44,15 @@ let ACTIONS = [];
 
 let source = 'C:/videos/match.mov';
 
-const annotated = (/** @type {number} */ cursor) => timedDraft(ACTIONS, cursor, source);
+// The rest of the video's header: its link and its bounds.
+/** @type {Record<string, any>} */
+let videoHeader = {};
+
+const annotated = (/** @type {number} */ cursor) => {
+    const d = timedDraft(ACTIONS, cursor, source);
+    Object.assign(d.document.header, videoHeader);
+    return d;
+};
 
 let at = 0;
 
@@ -66,6 +77,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
     source = 'C:/videos/match.mov';
+    videoHeader = {};
     ACTIONS = [{ side: 0, kind: 'checker', dice: [3, 1] }];
     databasePathStore.set('/tmp/test.db');
     activeTabStore.set('transcription');
@@ -100,7 +112,7 @@ describe('the Video button', () => {
         await settle();
         expect(videoMenu()?.getAttribute('role')).toBe('menu');
         expect(videoButton().getAttribute('aria-expanded')).toBe('true');
-        expect(itemsOf(videoMenu())).toEqual(['Local file…', 'YouTube link…', 'Remove video']);
+        expect(itemsOf(videoMenu())).toEqual(['Local file…', 'YouTube link…', 'Fallback internet link…', 'Match starts here (0:00)', 'Match ends here', 'Remove video']);
         expect(videoMenu()?.contains(document.activeElement)).toBe(true);
         cleanup();
         source = '';
@@ -118,8 +130,22 @@ describe('the Video button', () => {
         await fireEvent.click(item(videoMenu(), /Local file/));
         await settle();
         expect(videoMenu()).toBeNull();
-        expect(gestures()).toContainEqual({ Kind: 'set_video', VideoSource: '/home/k/new.mp4' });
+        expect(gestures()).toContainEqual(expect.objectContaining({ Kind: 'set_video', VideoSource: '/home/k/new.mp4' }));
         expect(document.activeElement).toBe(panel());
+    });
+
+    test('another video chosen drops the link and the bounds of the previous one; a relocated file keeps them', async () => {
+        videoHeader = { video_url: 'https://youtu.be/abcdefghijk', video_start_ms: 5000, video_end_ms: 90000 };
+        /** @type {any} */ (PickTranscriptionVideo).mockResolvedValue('/home/k/other.mp4');
+        await openedPanel();
+        await fireEvent.click(videoButton());
+        await settle();
+        await fireEvent.click(item(videoMenu(), /Local file/));
+        await settle();
+        expect(gestures()).toContainEqual({ Kind: 'set_video', VideoSource: '/home/k/other.mp4', VideoURL: '', VideoStartMS: null, VideoEndMS: null });
+        must(fakeVideo.onrelocate)('/moved/match.mov');
+        await settle();
+        expect(gestures()).toContainEqual({ Kind: 'set_video', VideoSource: '/moved/match.mov', VideoURL: 'https://youtu.be/abcdefghijk', VideoStartMS: 5000, VideoEndMS: 90000 });
     });
 
     test('the YouTube field opens inside the menu, prefilled and selected over a YouTube video', async () => {
@@ -140,7 +166,7 @@ describe('the Video button', () => {
         await fireEvent.input(input);
         await fireEvent.submit(/** @type {HTMLFormElement} */ (input.form));
         await settle();
-        expect(gestures()).toContainEqual({ Kind: 'set_video', VideoSource: 'https://youtu.be/abcdefghijk' });
+        expect(gestures()).toContainEqual(expect.objectContaining({ Kind: 'set_video', VideoSource: 'https://youtu.be/abcdefghijk' }));
         expect(videoMenu()).toBeNull();
         expect(document.activeElement).toBe(panel());
     });
@@ -151,8 +177,22 @@ describe('the Video button', () => {
         await settle();
         await fireEvent.click(item(videoMenu(), /Remove video/));
         await settle();
-        expect(gestures()).toContainEqual({ Kind: 'set_video', VideoSource: '' });
+        expect(gestures()).toContainEqual({ Kind: 'set_video', VideoSource: '', VideoURL: '', VideoStartMS: null, VideoEndMS: null });
         expect(document.activeElement).toBe(panel());
+    });
+
+    test('the fallback link of a local file is stated beside it, the file kept', async () => {
+        await openedPanel();
+        await fireEvent.click(videoButton());
+        await settle();
+        await fireEvent.click(item(videoMenu(), /Fallback internet link/));
+        await settle(20);
+        const input = /** @type {HTMLInputElement} */ (videoMenu()?.querySelector('input'));
+        input.value = 'https://youtu.be/abcdefghijk';
+        await fireEvent.input(input);
+        await fireEvent.submit(/** @type {HTMLFormElement} */ (input.form));
+        await settle();
+        expect(gestures()).toContainEqual(expect.objectContaining({ Kind: 'set_video', VideoSource: source, VideoURL: 'https://youtu.be/abcdefghijk' }));
     });
 
     test('Escape closes the menu, even from the YouTube field, and gives the focus back to the panel', async () => {

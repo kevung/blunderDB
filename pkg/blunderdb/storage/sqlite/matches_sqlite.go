@@ -45,7 +45,15 @@ const matchSelectCols = `m.id, COALESCE(m.player1_name,''), COALESCE(m.player2_n
 	COALESCE(m.match_hash,''), COALESCE(m.canonical_hash,''), COALESCE(m.dice_hash,''),
 	m.player1_elo, m.player2_elo, m.player1_experience, m.player2_experience,
 	COALESCE(m.transcriber,''), m.has_jacoby, m.has_beaver, COALESCE(m.engine_version,''), m.video_source,
+	` + firstVideoCols + `,
 	m.final_score_1, m.final_score_2, COALESCE(m.winner,0)`
+
+// firstVideoCols read the first piece of a match's video (match_videos, rank
+// 0) beside match.video_source, for storage.FirstVideoOf.
+const firstVideoCols = `(SELECT v.source FROM match_videos v WHERE v.match_id = m.id AND v.rank = 0),
+	(SELECT v.url FROM match_videos v WHERE v.match_id = m.id AND v.rank = 0),
+	(SELECT v.start_ms FROM match_videos v WHERE v.match_id = m.id AND v.rank = 0),
+	(SELECT v.end_ms FROM match_videos v WHERE v.match_id = m.id AND v.rank = 0)`
 
 // LenientTime scans a date column that legacy rows may hold as an empty string, as the
 // zero time, as Go's time.String text or as text in no known layout. All of
@@ -110,7 +118,8 @@ func scanMatch(sc interface{ Scan(...any) error }) (domain.Match, error) {
 	var tournamentID sql.NullInt64
 	var elo1, elo2 sql.NullFloat64
 	var exp1, exp2, jacoby, beaver sql.NullInt64
-	var video sql.NullString
+	var video, pieceSource, videoURL sql.NullString
+	var videoStart, videoEnd sql.NullInt64
 	var final1, final2 sql.NullInt32
 	if err := sc.Scan(
 		&m.ID, &m.Player1Name, &m.Player2Name,
@@ -123,6 +132,7 @@ func scanMatch(sc interface{ Scan(...any) error }) (domain.Match, error) {
 		&m.MatchHash, &m.CanonicalHash, &m.DiceHash,
 		&elo1, &elo2, &exp1, &exp2,
 		&m.Transcriber, &jacoby, &beaver, &m.EngineVersion, &video,
+		&pieceSource, &videoURL, &videoStart, &videoEnd,
 		&final1, &final2, &m.Winner,
 	); err != nil {
 		return domain.Match{}, err
@@ -136,6 +146,7 @@ func scanMatch(sc interface{ Scan(...any) error }) (domain.Match, error) {
 	if video.Valid {
 		m.VideoSource = &video.String
 	}
+	storage.FirstVideoOf(&m, nullStr(pieceSource), nullStr(videoURL), nullInt64(videoStart), nullInt64(videoEnd))
 	if matchDate.Valid {
 		m.MatchDate = matchDate.Time
 	}
@@ -184,10 +195,52 @@ func nullBool(v sql.NullInt64) *bool {
 // sourceMetadataArgs are the eight source-metadata columns, then the video
 // source, in the order matchInsertSQL and ReplaceHeader list them. A nil
 // pointer stays NULL, except the video source, which ReplaceHeader keeps when
-// nil and clears when "" (storage.MatchStore).
+// nil and clears when "" (storage.MatchStore). The rest of the video goes to
+// match_videos through writeFirstVideo.
 func sourceMetadataArgs(m *domain.Match) []any {
 	return []any{m.Player1Elo, m.Player2Elo, m.Player1Experience, m.Player2Experience,
 		m.Transcriber, m.HasJacoby, m.HasBeaver, m.EngineVersion, m.VideoSource}
+}
+
+func nullStr(v sql.NullString) *string {
+	if !v.Valid {
+		return nil
+	}
+	return &v.String
+}
+
+func nullInt64(v sql.NullInt64) *int64 {
+	if !v.Valid {
+		return nil
+	}
+	return &v.Int64
+}
+
+// writeFirstVideo stores v as the first piece of match id's video
+// (match_videos, rank 0), deleting the piece when v holds nothing, and copies
+// its source into match.video_source, the column a binary older than 2.70.0
+// reads. False when no match has this id.
+func writeFirstVideo(ctx context.Context, db execer, id int64, v domain.MatchVideo) (bool, error) {
+	if err := storage.ValidMatchVideo(v); err != nil {
+		return false, err
+	}
+	res, err := db.ExecContext(ctx, `UPDATE match SET video_source = NULLIF(?, '') WHERE id = ?`, v.Source, id)
+	if err != nil {
+		return false, err
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return false, err
+	}
+	if v == (domain.MatchVideo{}) {
+		_, err = db.ExecContext(ctx, `DELETE FROM match_videos WHERE match_id = ? AND rank = 0`, id)
+		return true, err
+	}
+	_, err = db.ExecContext(ctx, `INSERT INTO match_videos (match_id, rank, source, url, start_ms, end_ms)
+		VALUES (?, 0, NULLIF(?, ''), NULLIF(?, ''), ?, ?)
+		ON CONFLICT (match_id, rank) DO UPDATE SET source = excluded.source, url = excluded.url,
+			start_ms = excluded.start_ms, end_ms = excluded.end_ms`,
+		id, v.Source, v.URL, v.StartMS, v.EndMS)
+	return true, err
 }
 
 // resultArgs are the match's result columns, after the video source in
@@ -248,13 +301,18 @@ func (s *matchStore) Save(ctx context.Context, scope string, m *domain.Match) (i
 	args = append(args, resultArgs(m)...)
 	var id int64
 	var importDate sql.NullTime
-	err := withResultFloor(ctx, s.db, m, func(db execer) error {
+	err := withMatchWrite(ctx, s.db, m, func(db execer) error {
 		res, err := db.ExecContext(ctx, matchInsertSQL, args...)
 		if err != nil {
 			return fmt.Errorf("sqlite: save match: %w", err)
 		}
 		if id, err = res.LastInsertId(); err != nil {
 			return fmt.Errorf("sqlite: save match id: %w", err)
+		}
+		if m.HasVideo() {
+			if _, err := writeFirstVideo(ctx, db, id, m.Video()); err != nil {
+				return fmt.Errorf("sqlite: save match video: %w", err)
+			}
 		}
 		if err := db.QueryRowContext(ctx,
 			`SELECT import_date FROM match WHERE id = ?`, id).Scan(&importDate); err != nil {
@@ -270,6 +328,15 @@ func (s *matchStore) Save(ctx context.Context, scope string, m *domain.Match) (i
 	}
 	m.ID = id
 	return id, nil
+}
+
+// withMatchWrite is withResultFloor in one transaction with the match's
+// video pieces, when m states a video.
+func withMatchWrite(ctx context.Context, db execer, m *domain.Match, fn func(execer) error) error {
+	if m.VideoSource == nil && !m.HasVideo() {
+		return withResultFloor(ctx, db, m, fn)
+	}
+	return withTx(ctx, db, func(tx execer) error { return withResultFloor(ctx, tx, m, fn) })
 }
 
 // withResultFloor runs the write fn of m, raising the reader floor to
@@ -322,12 +389,17 @@ func (s *matchStore) Reinstate(ctx context.Context, scope string, m *domain.Matc
 		nullableString(m.MatchHash), nullableString(m.CanonicalHash), nullableID(m.ImportBatchID),
 		nullableString(m.DiceHash)}, sourceMetadataArgs(m)...)
 	args = append(args, resultArgs(m)...)
-	return withResultFloor(ctx, s.db, m, func(db execer) error {
+	return withMatchWrite(ctx, s.db, m, func(db execer) error {
 		if _, err := db.ExecContext(ctx, matchReinstateSQL, args...); err != nil {
 			if isKeyViolation(err) {
 				return fmt.Errorf("sqlite: reinstate match %d: %w", m.ID, storage.ErrConflict)
 			}
 			return fmt.Errorf("sqlite: reinstate match %d: %w", m.ID, referenced(err))
+		}
+		if m.HasVideo() {
+			if _, err := writeFirstVideo(ctx, db, m.ID, m.Video()); err != nil {
+				return fmt.Errorf("sqlite: reinstate match %d video: %w", m.ID, err)
+			}
 		}
 		return nil
 	})
@@ -462,8 +534,13 @@ func buildMatchListWhere(opts storage.MatchListOpts) (whereSQL string, args []an
 
 // Get returns the match with the given id, or ErrNotFound.
 func (s *matchStore) Get(ctx context.Context, scope string, id int64) (*domain.Match, error) {
-	row := s.db.QueryRowContext(ctx,
-		`SELECT `+matchColumns(ctx, s.db, s.cols)+` FROM match m
+	return s.getIn(ctx, s.db, id)
+}
+
+// getIn is Get read through db, a transaction of the caller's.
+func (s *matchStore) getIn(ctx context.Context, db execer, id int64) (*domain.Match, error) {
+	row := db.QueryRowContext(ctx,
+		`SELECT `+matchColumns(ctx, db, s.cols)+` FROM match m
 		 LEFT JOIN tournament t ON m.tournament_id = t.id
 		 WHERE m.id = ?`, id)
 	m, err := scanMatch(row)
@@ -588,14 +665,39 @@ func refreshMatchPositionDates(ctx context.Context, tx execer, matchID int64) er
 
 // SetVideoSource attaches or detaches (empty) a match's video source.
 func (s *matchStore) SetVideoSource(ctx context.Context, scope string, id int64, source string) error {
-	res, err := s.db.ExecContext(ctx, `UPDATE match SET video_source = NULLIF(?, '') WHERE id = ?`, source, id)
+	err := withTx(ctx, s.db, func(tx execer) error {
+		m, err := s.getIn(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		v := m.Video()
+		v.Source = source
+		_, err = writeFirstVideo(ctx, tx, id, v)
+		return err
+	})
 	if err != nil {
 		return fmt.Errorf("sqlite: set match %d video source: %w", id, err)
 	}
-	if n, err := res.RowsAffected(); err != nil {
-		return fmt.Errorf("sqlite: set match %d video source: %w", id, err)
-	} else if n == 0 {
-		return fmt.Errorf("sqlite: set match %d video source: %w", id, storage.ErrNotFound)
+	return nil
+}
+
+// SetVideo writes the first piece of a match's video — see
+// storage.MatchStore.
+func (s *matchStore) SetVideo(ctx context.Context, scope string, id int64, v domain.MatchVideo) error {
+	if err := storage.ValidMatchVideo(v); err != nil {
+		return fmt.Errorf("sqlite: set match %d video: %w", id, err)
+	}
+	err := withTx(ctx, s.db, func(tx execer) error {
+		switch found, err := writeFirstVideo(ctx, tx, id, v); {
+		case err != nil:
+			return err
+		case !found:
+			return storage.ErrNotFound
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("sqlite: set match %d video: %w", id, err)
 	}
 	return nil
 }
@@ -605,7 +707,7 @@ func (s *matchStore) SetVideoSource(ctx context.Context, scope string, id int64,
 // reason Save does it: their UNIQUE index counts two empty strings as a
 // duplicate, where two NULLs are two unknowns.
 func (s *matchStore) ReplaceHeader(ctx context.Context, scope string, id int64, m *domain.Match) error {
-	return withResultFloor(ctx, s.db, m, func(db execer) error {
+	return withMatchWrite(ctx, s.db, m, func(db execer) error {
 		res, err := db.ExecContext(ctx,
 			`UPDATE match SET player1_name = ?, player2_name = ?, event = ?, location = ?,
 		                  round = ?, match_length = ?, match_date = ?, game_count = ?,
@@ -629,6 +731,11 @@ func (s *matchStore) ReplaceHeader(ctx context.Context, scope string, id int64, 
 			return fmt.Errorf("sqlite: replace match %d header: %w", id, err)
 		} else if n == 0 {
 			return fmt.Errorf("sqlite: replace match %d header: %w", id, storage.ErrNotFound)
+		}
+		if m.VideoSource != nil {
+			if _, err := writeFirstVideo(ctx, db, id, m.Video()); err != nil {
+				return fmt.Errorf("sqlite: replace match %d video: %w", id, err)
+			}
 		}
 		if err := refreshMatchPositionDates(ctx, db, id); err != nil {
 			return fmt.Errorf("sqlite: replace match %d header: %w", id, err)

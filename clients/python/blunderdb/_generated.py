@@ -674,9 +674,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/exports.archive — hand-written handler — see openapi.yaml."
         return self._call("/v1/exports.archive", payload)
 
-    def exports_json(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/exports.json — hand-written handler — see openapi.yaml."
-        return self._call("/v1/exports.json", payload)
+    def exports_json(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/exports.json — NDJSON stream."
+        return self._stream("/v1/exports.json", payload)
 
     def exports_plan(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/exports.plan — JSON."
@@ -726,9 +726,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/filters.update — JSON."
         return self._call("/v1/filters.update", payload)
 
-    def gammonnet_analyze_missing(self, payload: dict) -> Optional[Any]:
-        "POST /v1/gammonnet.analyzeMissing — hand-written handler — see openapi.yaml. An empty body is refused."
-        return self._call("/v1/gammonnet.analyzeMissing", payload)
+    def gammonnet_analyze_missing(self, payload: dict) -> Iterator[Any]:
+        "POST /v1/gammonnet.analyzeMissing — NDJSON stream. An empty body is refused."
+        return self._stream("/v1/gammonnet.analyzeMissing", payload)
 
     def gammonnet_analyze_missing_cancel(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/gammonnet.analyzeMissing.cancel — hand-written handler — see openapi.yaml."
@@ -754,9 +754,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/gammonnet.scoreMap — hand-written handler — see openapi.yaml."
         return self._call("/v1/gammonnet.scoreMap", payload)
 
-    def gammonnet_sweep_stale(self, payload: dict) -> Optional[Any]:
-        "POST /v1/gammonnet.sweepStale — hand-written handler — see openapi.yaml. An empty body is refused."
-        return self._call("/v1/gammonnet.sweepStale", payload)
+    def gammonnet_sweep_stale(self, payload: dict) -> Iterator[Any]:
+        "POST /v1/gammonnet.sweepStale — NDJSON stream. An empty body is refused."
+        return self._stream("/v1/gammonnet.sweepStale", payload)
 
     def history_clear(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/history.clear — JSON."
@@ -770,9 +770,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/history.save — JSON."
         return self._call("/v1/history.save", payload)
 
-    def imports_archive(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.archive — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.archive", payload)
+    def imports_archive(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.archive — NDJSON stream."
+        return self._stream("/v1/imports.archive", payload)
 
     def imports_batch(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/imports.batch — hand-written handler — see openapi.yaml."
@@ -786,17 +786,17 @@ class GeneratedAPI(BaseClient):
         "POST /v1/imports.batch.status — JSON."
         return self._call("/v1/imports.batch.status", payload)
 
-    def imports_bgf(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.bgf — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.bgf", payload)
+    def imports_bgf(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.bgf — NDJSON stream."
+        return self._stream("/v1/imports.bgf", payload)
 
     def imports_cancel(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/imports.cancel — hand-written handler — see openapi.yaml."
         return self._call("/v1/imports.cancel", payload)
 
-    def imports_db(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.db — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.db", payload)
+    def imports_db(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.db — NDJSON stream."
+        return self._stream("/v1/imports.db", payload)
 
     def imports_db_analyze(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/imports.dbAnalyze — hand-written handler — see openapi.yaml."
@@ -806,25 +806,25 @@ class GeneratedAPI(BaseClient):
         "POST /v1/imports.files — JSON."
         return self._call("/v1/imports.files", payload)
 
-    def imports_gnubg(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.gnubg — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.gnubg", payload)
+    def imports_gnubg(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.gnubg — NDJSON stream."
+        return self._stream("/v1/imports.gnubg", payload)
 
-    def imports_json(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.json — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.json", payload)
+    def imports_json(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.json — NDJSON stream."
+        return self._stream("/v1/imports.json", payload)
 
     def imports_list(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/imports.list — JSON."
         return self._call("/v1/imports.list", payload)
 
-    def imports_ogxm(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.ogxm — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.ogxm", payload)
+    def imports_ogxm(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.ogxm — NDJSON stream."
+        return self._stream("/v1/imports.ogxm", payload)
 
-    def imports_position(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.position — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.position", payload)
+    def imports_position(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.position — NDJSON stream."
+        return self._stream("/v1/imports.position", payload)
 
     def imports_report(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/imports.report — JSON."
@@ -834,9 +834,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/imports.studyQueue — JSON."
         return self._call("/v1/imports.studyQueue", payload)
 
-    def imports_xg(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/imports.xg — hand-written handler — see openapi.yaml."
-        return self._call("/v1/imports.xg", payload)
+    def imports_xg(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/imports.xg — NDJSON stream."
+        return self._stream("/v1/imports.xg", payload)
 
     def lessons_add_step(self, payload: Optional[dict] = None, *, idempotency_key: Optional[str] = None) -> Optional[Any]:
         "POST /v1/lessons.addStep — JSON. Accepts an Idempotency-Key."
@@ -918,9 +918,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/maintenance.reencode — hand-written handler — see openapi.yaml."
         return self._call("/v1/maintenance.reencode", payload)
 
-    def maintenance_run(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/maintenance.run — hand-written handler — see openapi.yaml."
-        return self._call("/v1/maintenance.run", payload)
+    def maintenance_run(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/maintenance.run — NDJSON stream."
+        return self._stream("/v1/maintenance.run", payload)
 
     def maintenance_status(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/maintenance.status — JSON."
@@ -1009,6 +1009,10 @@ class GeneratedAPI(BaseClient):
     def matches_set_last_visited_position(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/matches.setLastVisitedPosition — JSON."
         return self._call("/v1/matches.setLastVisitedPosition", payload)
+
+    def matches_set_video(self, payload: Optional[dict] = None) -> Optional[Any]:
+        "POST /v1/matches.setVideo — JSON."
+        return self._call("/v1/matches.setVideo", payload)
 
     def matches_set_video_source(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/matches.setVideoSource — JSON."
@@ -1322,9 +1326,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/rencontres.update — JSON. Requires If-Match: the Direction-Version of your last read. Accepts an Idempotency-Key."
         return self._call("/v1/rencontres.update", payload, if_match=if_match, idempotency_key=idempotency_key)
 
-    def rollout_filter(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/rollout.filter — hand-written handler — see openapi.yaml."
-        return self._call("/v1/rollout.filter", payload)
+    def rollout_filter(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/rollout.filter — NDJSON stream."
+        return self._stream("/v1/rollout.filter", payload)
 
     def rollout_filter_cancel(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/rollout.filter.cancel — hand-written handler — see openapi.yaml."
@@ -1370,9 +1374,9 @@ class GeneratedAPI(BaseClient):
         "POST /v1/search.parse — JSON."
         return self._call("/v1/search.parse", payload)
 
-    def search_query(self, payload: Optional[dict] = None) -> Optional[Any]:
-        "POST /v1/search.query — hand-written handler — see openapi.yaml."
-        return self._call("/v1/search.query", payload)
+    def search_query(self, payload: Optional[dict] = None) -> Iterator[Any]:
+        "POST /v1/search.query — NDJSON stream."
+        return self._stream("/v1/search.query", payload)
 
     def search_history_delete_entry(self, payload: Optional[dict] = None) -> Optional[Any]:
         "POST /v1/searchHistory.deleteEntry — JSON."

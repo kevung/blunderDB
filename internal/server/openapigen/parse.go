@@ -46,6 +46,13 @@ type Route struct {
 	RespType string
 	ItemType string
 
+	// NDJSON is true when the answer is one JSON object per line: every
+	// "stream" route, and the "custom" ones ndjsonHandlers recognises.
+	NDJSON bool
+	// handler is the registered expression of a hand-written route, what
+	// NDJSON is derived from.
+	handler ast.Expr
+
 	// IdempotencyKeySupported is true for the routes whose handler is wrapped
 	// with internal/server's withIdempotency — detected structurally (the
 	// wrapper call itself), not guessed, so this can never silently drift
@@ -101,6 +108,9 @@ type Field struct {
 	Name     string // JSON wire name
 	GoType   string // e.g. "*domain.Position", "int64", "[]int64"
 	Optional bool   // json tag carried ",omitempty", or the field is a pointer
+	// Embedded marks an anonymous field without a JSON name: encoding/json
+	// promotes its fields, so the schema takes them in place of it.
+	Embedded bool
 }
 
 // Model is the fully parsed result: every /v1 route plus every named type
@@ -120,29 +130,34 @@ func familyOf(pattern string) (family, op string) {
 	return p, ""
 }
 
-// Parse walks every handlers_*.go file (handlers_*_test.go excluded) under
-// dir (internal/server) and returns the parsed Model.
-func Parse(dir string) (*Model, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "handlers_*.go"))
+// parseSources parses the non-test files matching pattern, by path.
+func parseSources(fset *token.FileSet, pattern string) (map[string]*ast.File, error) {
+	paths, err := filepath.Glob(pattern)
 	if err != nil {
 		return nil, err
 	}
 	sort.Strings(paths)
-	var srcPaths []string
+	files := make(map[string]*ast.File, len(paths))
 	for _, p := range paths {
-		if !strings.HasSuffix(p, "_test.go") {
-			srcPaths = append(srcPaths, p)
+		if strings.HasSuffix(p, "_test.go") {
+			continue
 		}
-	}
-
-	fset := token.NewFileSet()
-	files := make(map[string]*ast.File, len(srcPaths))
-	for _, p := range srcPaths {
 		f, err := parser.ParseFile(fset, p, nil, parser.ParseComments)
 		if err != nil {
 			return nil, fmt.Errorf("openapigen: parse %s: %w", p, err)
 		}
 		files[p] = f
+	}
+	return files, nil
+}
+
+// Parse walks every handlers_*.go file (handlers_*_test.go excluded) under
+// dir (internal/server) and returns the parsed Model.
+func Parse(dir string) (*Model, error) {
+	fset := token.NewFileSet()
+	files, err := parseSources(fset, filepath.Join(dir, "handlers_*.go"))
+	if err != nil {
+		return nil, err
 	}
 
 	types := make(map[string]typeInfo)
@@ -152,6 +167,9 @@ func Parse(dir string) (*Model, error) {
 	// okResp/idResp/idReq).
 	for _, f := range files {
 		collectTypeDecls(f, types)
+	}
+	if err := collectEmbeddedForeign(dir, files, types); err != nil {
+		return nil, err
 	}
 
 	// Pass 2 (also needed before route extraction): resolve
@@ -170,6 +188,22 @@ func Parse(dir string) (*Model, error) {
 			return nil, fmt.Errorf("openapigen: %s: %w", path, err)
 		}
 		routes = append(routes, rs...)
+	}
+
+	// A handler may be a method declared outside handlers_*.go.
+	all, err := parseSources(fset, filepath.Join(dir, "*.go"))
+	if err != nil {
+		return nil, err
+	}
+	methods := serverMethods(all)
+	for i := range routes {
+		r := &routes[i]
+		r.NDJSON = r.Kind == kindStream
+		if r.Kind == kindCustom {
+			if r.NDJSON, err = handlerStreams(r.handler, methods); err != nil {
+				return nil, fmt.Errorf("openapigen: %s: %w", r.Pattern, err)
+			}
+		}
 	}
 
 	sort.Slice(routes, func(i, j int) bool { return routes[i].Pattern < routes[j].Pattern })

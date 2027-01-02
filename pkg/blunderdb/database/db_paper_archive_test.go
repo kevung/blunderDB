@@ -84,6 +84,15 @@ func TestPaperArchiveRoundTrip(t *testing.T) {
 	if err := src.db.QueryRow(`SELECT zobrist_hash FROM position WHERE id = ?`, pid).Scan(&z); err != nil {
 		t.Fatal(err)
 	}
+	// The whole video travels: the local file, the link, the Match's bounds.
+	var videoMatch int64
+	if err := src.db.QueryRow(`SELECT id FROM match ORDER BY id LIMIT 1`).Scan(&videoMatch); err != nil {
+		t.Fatal(err)
+	}
+	start, end := int64(0), int64(5_400_000)
+	if err := src.SetMatchVideo(videoMatch, MatchVideo{Source: "https://example.org/club.mp4", URL: "https://www.youtube.com/watch?v=abc", StartMS: &start, EndMS: &end}); err != nil {
+		t.Fatal(err)
+	}
 
 	out := filepath.Join(t.TempDir(), "archive.html")
 	exp, err := src.ExportPaperArchive(nil, out, "Club de test")
@@ -125,6 +134,14 @@ func TestPaperArchiveRoundTrip(t *testing.T) {
 	if err := dst.db.QueryRow(`SELECT c.text, p.flagged FROM comment c JOIN position p ON p.id = c.position_id
 		WHERE p.zobrist_hash = ?`, z).Scan(&text, &flagged); err != nil || text != "à revoir sur papier" || !flagged {
 		t.Fatalf("note: %q flagged=%v (%v)", text, flagged, err)
+	}
+
+	var source, link string
+	var gotStart, gotEnd int64
+	if err := dst.db.QueryRow(`SELECT m.video_source, v.url, v.start_ms, v.end_ms FROM match m JOIN match_videos v ON v.match_id = m.id AND v.rank = 0 WHERE v.url IS NOT NULL`).
+		Scan(&source, &link, &gotStart, &gotEnd); err != nil || source != "https://example.org/club.mp4" ||
+		link != "https://www.youtube.com/watch?v=abc" || gotStart != 0 || gotEnd != end {
+		t.Fatalf("video: %q %q %d-%d (%v)", source, link, gotStart, gotEnd, err)
 	}
 
 	// The same archive again, and into the library it came from: duplicates.

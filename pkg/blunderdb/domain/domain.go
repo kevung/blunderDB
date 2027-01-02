@@ -4,6 +4,7 @@
 package domain
 
 import (
+	"fmt"
 	"strings"
 	"time"
 )
@@ -42,13 +43,21 @@ const (
 )
 
 const (
-	DatabaseVersion = "2.69.0"
+	DatabaseVersion = "2.70.0"
 
 	// MinReaderVersion is the oldest schema version a binary must speak to
 	// open a database this binary has opened for writing. Raised only when a
 	// binary of an older schema would write rows the newer one cannot trust:
 	// from 2.50.0 on, an analysis written without the per-move columns of
 	// 2.50 is never re-derived.
+	//
+	// 2.70's video pieces (match_videos) do not raise it. A 2.50-2.69 binary
+	// reads and writes match.video_source alone, which 2.70 keeps as a copy
+	// of the first piece's source; when such a binary attaches another
+	// video, the piece no longer matches that column and a 2.70 reader
+	// drops its link and interval rather than apply them to the other video
+	// (storage.FirstVideoOf). No row the newer one cannot read, and refusing
+	// every older binary for a rare gesture would cost more than it spares.
 	MinReaderVersion = "2.50.0"
 
 	// CheckerSourcesReaderVersion is the floor a database is raised to when
@@ -1111,6 +1120,19 @@ type Match struct {
 	// a hint the Repères keep their meaning without; only a URL leaves the
 	// library in an export.
 	VideoSource *string `json:"video_source,omitempty"`
+	// VideoURL, VideoStartMS and VideoEndMS are, with VideoSource, the first
+	// piece of the Match's video (match_videos, rank 0): the piece a Match is
+	// read and written with. VideoURL is the internet link of the same video,
+	// read when VideoSource is a local file this machine cannot find; nil
+	// when none. It is the one the recipient of an export can open,
+	// VideoSource travelling as a file name only.
+	VideoURL *string `json:"video_url,omitempty"`
+	// VideoStartMS and VideoEndMS bound the Match within that video, in
+	// milliseconds from the start of the media; nil for its start and its
+	// end, so the piece covers its whole video until a bound is set. The
+	// assistant reads that interval only and the player keeps to it.
+	VideoStartMS *int64 `json:"video_start_ms,omitempty"`
+	VideoEndMS   *int64 `json:"video_end_ms,omitempty"`
 
 	// PostCrawford says the first game comes after the Crawford game although a
 	// player is one point away there: a match taken up mid-way. A .mat reader
@@ -1127,6 +1149,59 @@ type Match struct {
 	// WinnerUnfinished otherwise (an abandoned match, a money session).
 	FinalScore *[2]int32 `json:"final_score"`
 	Winner     int32     `json:"winner"`
+}
+
+// MatchVideo is one piece of a Match's video, as it is attached and detached
+// in one gesture: the local file or the source ("" for none), the internet
+// link read when that file is missing ("" for none), and the Match's interval
+// in the media (nil for its start, its end). A Match filmed in several videos
+// has one piece per video, in order.
+type MatchVideo struct {
+	Source  string `json:"source,omitempty"`
+	URL     string `json:"url,omitempty"`
+	StartMS *int64 `json:"start_ms,omitempty"`
+	EndMS   *int64 `json:"end_ms,omitempty"`
+}
+
+// Trimmed is v with its source and link trimmed of surrounding space.
+func (v MatchVideo) Trimmed() MatchVideo {
+	v.Source, v.URL = strings.TrimSpace(v.Source), strings.TrimSpace(v.URL)
+	return v
+}
+
+// Validate refuses a link that is not an http(s) address, a negative bound,
+// and an end that does not come after the start: an interval holds at least
+// one instant of the media.
+func (v MatchVideo) Validate() error {
+	if (v.StartMS != nil && *v.StartMS < 0) || (v.EndMS != nil && *v.EndMS < 0) {
+		return fmt.Errorf("video interval: a bound is negative")
+	}
+	if lower := strings.ToLower(v.URL); v.URL != "" && !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://") {
+		return fmt.Errorf("video link %q: not an http(s) address", v.URL)
+	}
+	if v.StartMS != nil && v.EndMS != nil && *v.EndMS <= *v.StartMS {
+		return fmt.Errorf("video interval: the end (%d ms) does not come after the start (%d ms)", *v.EndMS, *v.StartMS)
+	}
+	return nil
+}
+
+// Video is the first piece of the Match's video.
+func (m *Match) Video() MatchVideo {
+	var v MatchVideo
+	if m.VideoSource != nil {
+		v.Source = *m.VideoSource
+	}
+	if m.VideoURL != nil {
+		v.URL = *m.VideoURL
+	}
+	v.StartMS, v.EndMS = m.VideoStartMS, m.VideoEndMS
+	return v
+}
+
+// HasVideo reports whether the Match carries any part of a video.
+func (m *Match) HasVideo() bool {
+	return (m.VideoSource != nil && *m.VideoSource != "") || (m.VideoURL != nil && *m.VideoURL != "") ||
+		m.VideoStartMS != nil || m.VideoEndMS != nil
 }
 
 // MATPostCrawfordHeader is the .mat header line stating [Match.PostCrawford].

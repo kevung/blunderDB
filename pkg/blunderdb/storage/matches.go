@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"fmt"
 	"iter"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
@@ -125,9 +126,18 @@ type MatchStore interface {
 	UpdateComment(ctx context.Context, scope string, id int64, comment string) error
 
 	// SetVideoSource attaches the video a match was transcribed from
-	// (ADR-0082), or detaches it when source is empty. ErrNotFound when no
-	// match has this id.
+	// (ADR-0082), or detaches it when source is empty: the source of its
+	// first piece, its link and interval kept. ErrNotFound when no match has
+	// this id.
 	SetVideoSource(ctx context.Context, scope string, id int64, source string) error
+
+	// SetVideo writes the first piece of a match's video (match_videos, rank
+	// 0) as one whole: its source, its internet link and its interval, an
+	// empty string or a nil bound clearing that part, the piece gone when
+	// nothing is left in it. A Match reads back only that piece.
+	// ErrInvalid for what ValidMatchVideo refuses, ErrNotFound when no match
+	// has this id.
+	SetVideo(ctx context.Context, scope string, id int64, v domain.MatchVideo) error
 
 	// ReplaceHeader rewrites the header columns of an existing match in place,
 	// from m: the two names, the event, location and round, the length, the
@@ -135,9 +145,9 @@ type MatchStore interface {
 	// experience, transcriber, session rules, engine version). The id, the import date, the
 	// tournament, the comment and the last-visited position are NOT touched —
 	// they are what a replacement exists to preserve (ADR-0045 §2), and none of
-	// them is a property of the transcript being re-saved. The video source
-	// (ADR-0082) is kept when m.VideoSource is nil, cleared when it is "", and
-	// replaced otherwise. A header built by transcript.BuildPlayed — a
+	// them is a property of the transcript being re-saved. The video
+	// (ADR-0082) is one whole: kept when m.VideoSource is nil; otherwise the
+	// source, the link and the interval are all written, "" and nil clearing. A header built by transcript.BuildPlayed — a
 	// Transcription's save, a Duel's — always states it, "" included, so a
 	// video detached in the draft leaves the Match; nil is for a writer that
 	// knows nothing of the video, which leaves it where it was.
@@ -325,4 +335,53 @@ func (f *DiceFolder) Flush() (MatchDice, bool) {
 	done := *f.cur
 	f.cur = nil
 	return done, true
+}
+
+// ValidMatchVideo is the check every backend's SetVideo runs before writing,
+// so the desktop, the CLI and the daemon refuse the same videos: a link that
+// is not http(s), a negative bound, an end that does not follow the start.
+func ValidMatchVideo(v domain.MatchVideo) error {
+	if err := v.Validate(); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalid, err)
+	}
+	return nil
+}
+
+// FirstVideoOf completes m, whose VideoSource was read from the column
+// match.video_source, with the first piece of its video (match_videos, rank
+// 0), given as read: a source, a link, an interval. That column copies the
+// piece's source so a binary older than 2.70.0 still finds the video; such a
+// binary rewrites the column alone, so a piece whose source differs from it
+// describes a video the Match no longer has and its link and interval are
+// dropped — never applied to the other video.
+func FirstVideoOf(m *domain.Match, source, url *string, startMS, endMS *int64) {
+	deref := func(s *string) string {
+		if s == nil {
+			return ""
+		}
+		return *s
+	}
+	m.VideoURL, m.VideoStartMS, m.VideoEndMS = nil, nil, nil
+	if deref(source) != deref(m.VideoSource) {
+		return
+	}
+	if url != nil && *url != "" {
+		m.VideoURL = url
+	}
+	m.VideoStartMS, m.VideoEndMS = startMS, endMS
+}
+
+// KeepStoredVideoDetails is the mirror of FirstVideoOf on the way in, for a
+// payload whose sender did not state the whole video (a binary older than
+// 2.70.0, which knows the source only): naming the stored source without a
+// link or an interval, m takes the stored link and interval rather than
+// erasing them.
+func KeepStoredVideoDetails(m, stored *domain.Match) {
+	if m.VideoURL != nil || m.VideoStartMS != nil || m.VideoEndMS != nil {
+		return
+	}
+	if m.VideoSource == nil || stored.VideoSource == nil || *m.VideoSource != *stored.VideoSource {
+		return
+	}
+	m.VideoURL, m.VideoStartMS, m.VideoEndMS = stored.VideoURL, stored.VideoStartMS, stored.VideoEndMS
 }

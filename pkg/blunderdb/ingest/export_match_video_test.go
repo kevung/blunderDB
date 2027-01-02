@@ -109,3 +109,48 @@ func deref(s *string) string {
 	}
 	return *s
 }
+
+// The internet link of a match leaves without its tracking parameters, and
+// the Match's interval in the media leaves as it is.
+func TestExportCarriesVideoLinkCleanedAndBounds(t *testing.T) {
+	ctx := context.Background()
+	src, err := sqlite.Open(ctx, ":memory:", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer src.Close()
+	link := "https://www.youtube.com/watch?v=abc&si=XYZ&utm_source=share&feature=shared&pp=tok"
+	start, end := int64(0), int64(4_200_000)
+	if _, err := src.Matches().Save(ctx, "", &domain.Match{Player1Name: "A", Player2Name: "B", MatchLength: 5,
+		VideoURL: &link, VideoStartMS: &start, VideoEndMS: &end}); err != nil {
+		t.Fatal(err)
+	}
+	outPath := filepath.Join(t.TempDir(), "export.sqlite")
+	out, err := os.Create(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := exportTo(ctx, src, out, WholeTenant(FormatSQLite)); err != nil {
+		t.Fatalf("export: %v", err)
+	}
+	_ = out.Close()
+	dst, err := sqlite.Open(ctx, outPath, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dst.Close()
+	n := 0
+	for m, err := range dst.Matches().List(ctx, "", storage.MatchListOpts{}) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		n++
+		v := m.Video()
+		if v.URL != "https://www.youtube.com/watch?v=abc" || v.StartMS == nil || *v.StartMS != 0 || v.EndMS == nil || *v.EndMS != end {
+			t.Errorf("exported video = %+v", v)
+		}
+	}
+	if n != 1 {
+		t.Fatalf("export holds %d matches, want 1", n)
+	}
+}

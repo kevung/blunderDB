@@ -113,6 +113,19 @@ func EnsureChangeLog(ctx context.Context, db *sql.DB) error {
 			}
 		}
 	}
+	// A piece of a match's video has no uuid: it is part of its match, so
+	// writing one is an update of it. The match must still exist: when it is
+	// the match that is going, its own delete entry stands.
+	if tables["match_videos"] && tables["match"] {
+		for _, ev := range []struct{ name, ref string }{{"INSERT", "NEW"}, {"UPDATE", "NEW"}, {"DELETE", "OLD"}} {
+			body := journalWrite(`(SELECT uuid FROM match WHERE id = `+ev.ref+`.match_id)`, "match", "'update'", stampAfter)
+			stmt := `CREATE TRIGGER change_log_match_videos_` + strings.ToLower(ev.name[:1]) + ` AFTER ` + ev.name + ` ON match_videos
+				WHEN ` + notApplying + ` BEGIN ` + body + ` END`
+			if err := ensureTrigger(ctx, db, stmt); err != nil {
+				return fmt.Errorf("sqlite: change_log trigger on match_videos: %w", err)
+			}
+		}
+	}
 	// A drawing and a derivation link have no uuid either: they are part of
 	// the position they belong to (the variant, for a link), so writing one
 	// is an update of it. The position must still exist: when it is the
@@ -178,7 +191,7 @@ func ForgetChangeLog(ctx context.Context, db *sql.DB) error {
 			return fmt.Errorf("sqlite: drop the change_log trigger on analysis: %w", err)
 		}
 	}
-	for _, tbl := range []string{"position_drawing", "position_derivation"} {
+	for _, tbl := range []string{"position_drawing", "position_derivation", "match_videos"} {
 		for _, sfx := range []string{"_i", "_u", "_d"} {
 			if _, err := db.ExecContext(ctx, `DROP TRIGGER IF EXISTS change_log_`+tbl+sfx); err != nil {
 				return fmt.Errorf("sqlite: drop the change_log trigger on %s: %w", tbl, err)

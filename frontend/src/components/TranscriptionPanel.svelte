@@ -151,7 +151,8 @@
         ReadTranscribedPlay
     } from '../../wailsjs/go/database/Database.js';
     import { GetGammonNetTranscriptionPly } from '../../wailsjs/go/main/Config.js';
-    import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL } from '../../wailsjs/go/gui/App.js';
+    import { LegalMoves, PickTranscriptionFile, ReadFileContent, PickTranscriptionVideo, YouTubeWatchURL, PlayableVideoSource } from '../../wailsjs/go/gui/App.js';
+    import { boundsOf, clampToBounds, formatVideoTime } from '../utils/videoBounds.js';
     import { finishDraft, exportDraftMat, abandonDraft, draftState } from '../services/transcriptionSave.js';
     import { get } from 'svelte/store';
     import { createCursorFollower, createTypingPoint, isTyping, typedRoll } from '../services/videoFollow.js';
@@ -177,7 +178,7 @@
      *
      * @typedef {import('../services/transcriptionKeys.js').KeyCommand & {steps?: {from: number, to: number}[], board?: any, untimed?: boolean, hole?: boolean, slots?: number[], assist?: string, level?: number}} PanelCommand
      */
-    /** @typedef {{move: any, gen: number, steps: any[]}} Candidate */
+    /** @typedef {{move: any, gen: number, steps: any[], after?: import('../../wailsjs/go/models').domain.Board}} Candidate */
 
     const DEFAULT_MATCH_LENGTH = 7;
 
@@ -219,6 +220,8 @@
     let videoOnBoard = $state(false);
     let youtubeOpen = $state(false);
     let youtubeField = $state('');
+    /** What the field states: the video itself, or the internet link played where its file is missing. */
+    let youtubeMode = $state(/** @type {'source' | 'link'} */ ('source'));
     /** @type {HTMLInputElement | null} */
     let youtubeInput = $state(null);
     const VIDEO_HEIGHT_KEY = 'blunderdb.transcription.videoHeight';
@@ -230,7 +233,31 @@
 
     let draft = $derived($transcriptionStore);
     let annotated = $derived(draft?.annotated ?? null);
-    let videoSource = $derived(annotated?.document?.header?.video_source ?? '');
+    // The draft's video: its file or source, the internet link played when that file is missing here,
+    // and the match's interval in the media.
+    let videoStored = $derived(annotated?.document?.header?.video_source ?? '');
+    let videoLink = $derived(annotated?.document?.header?.video_url ?? '');
+    let videoBounds = $derived(boundsOf(annotated?.document?.header));
+    // The media's length once its player read it, kept with the source it belongs to.
+    let videoLength = $state({ source: '', ms: /** @type {number | null} */ (null) });
+    let videoBoundsKey = $derived(JSON.stringify(videoBounds));
+    let videoResolved = $state({ key: '', to: '' });
+    let videoResolveKey = $derived(JSON.stringify([videoStored, videoLink]));
+    // Without a link, or over a web source, nothing is to be resolved; a file with a link is, once.
+    let videoSource = $derived(!videoLink || !videoStored || /^https?:\/\//i.test(videoStored) ? videoStored || videoLink : videoResolved.key === videoResolveKey ? videoResolved.to : '');
+    let videoDurationMs = $derived(videoLength.source === videoSource ? videoLength.ms : null);
+    $effect(() => {
+        const key = videoResolveKey;
+        const [stored, link] = [videoStored, videoLink];
+        if (!link || !stored || /^https?:\/\//i.test(stored)) return;
+        let cancelled = false;
+        PlayableVideoSource(stored, link)
+            .then((to) => !cancelled && (videoResolved = { key, to: to || stored }))
+            .catch(() => !cancelled && (videoResolved = { key, to: stored }));
+        return () => {
+            cancelled = true;
+        };
+    });
     let draftId = $derived(draft?.id ?? null);
     // Where the draft's video opens: where the user left it, else a little before the last
     // Repère (services/videoResume.js). Read once per draft and source: the player takes it
@@ -238,7 +265,7 @@
     let videoStart = $derived.by(() => {
         const id = draftId;
         const src = videoSource;
-        return src ? untrack(() => videoResumeMs(id, annotated?.actions)) : 0;
+        return src ? untrack(() => clampToBounds(videoResumeMs(id, annotated?.actions), videoBounds)) : 0;
     });
     let keys = $derived($transcriptionKeyStore);
     // `awaits` : ce que le document attend après sa dernière Action ;
@@ -640,8 +667,9 @@
         let inPlace = entry?.replacing === true || commands.some((c) => WALKS.has(c.kind) || c.kind === COMMAND.CHOOSE);
         // The video is behind the last Repère while it only shows a play: an instant read there is
         // not the one of the roll typed at the end.
+        // The roll being typed counts as one: its own instant may be later than every Repère.
         const last = lastRepere(annotated?.actions);
-        const behind = now !== null && last !== null && now < last;
+        const behind = () => now !== null && [last, rollTick].some((ms) => ms !== null && now < ms);
         // A play typed and preselected but not validated: a cube gesture validates it on
         // the way, as the next roll's digit does, without an instant.
         const pendingPlay = !inPlace && entry?.dice?.[0] > 0 && entry?.dice?.[1] > 0;
@@ -672,13 +700,13 @@
             const firstDie = command.kind === COMMAND.DIE && (commands[i + 1]?.kind === COMMAND.DIE || get(transcriptionKeyStore).phase === PHASE.DIE1);
             if (firstDie) rollTick = null;
             if (firstDie || CUBE_KINDS.has(command.kind)) {
-                rewound = (shown || undone || rewound) && behind;
+                rewound = (shown || undone || rewound) && behind();
                 undone = false;
             }
             // The video gone back past the roll being typed shows a play already seen, as a
             // play shown or undone does: between two dice or before Enter alike.
             if (rollTick !== null && now !== null && now < rollTick) rewound = true;
-            if (now !== null && !(rewound && behind) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
+            if (now !== null && !(rewound && behind()) && !inPlace && TIMED.has(command.kind) && !implicit && !command.untimed) {
                 // The first die of the Action is the roll falling: a rest of the dice detected
                 // sure around this instant says when they did (ADR-0109 rule 5).
                 const snapped = command.kind === COMMAND.DIE ? snapRollTime(get(visionEventsStore), now / 1000) : null;
@@ -1179,7 +1207,9 @@
     // assistant off, another draft or another calibration stops it, and so does closing the draft. A draft
     // number is only worth something in its database.
     let readingKey = $derived(
-        $assistAvailableStore && draftId != null && videoSource && assistCalibrated ? JSON.stringify([$databasePathStore, draftId, videoSource, calibration.corners, calibration.player1]) : null
+        $assistAvailableStore && draftId != null && videoSource && assistCalibrated
+            ? JSON.stringify([$databasePathStore, draftId, videoSource, calibration.corners, calibration.player1, videoBoundsKey])
+            : null
     );
     /** The assistant was turned off since: turning it on again is a request, coming back to the tab is not. */
     let wasOff = false;
@@ -1207,7 +1237,15 @@
         if (held) untrack(() => transcriptionDecodingStore.set(null));
         // The reading belongs to the application: leaving the tab does not stop it.
         untrack(() =>
-            startReading({ id, key, passKey: `${id}|${videoSource}`, calibration, src: () => videoPane?.videoElement?.()?.currentSrc, videoProblem: () => videoPane?.muxProblem?.() ?? null })
+            startReading({
+                id,
+                key,
+                passKey: `${id}|${videoSource}`,
+                calibration,
+                interval: videoBounds,
+                src: () => videoPane?.videoElement?.()?.currentSrc,
+                videoProblem: () => videoPane?.muxProblem?.() ?? null
+            })
         );
     });
 
@@ -1460,10 +1498,24 @@
         return src.split(/[\\/]/).pop() || src;
     });
 
+    // With no bound set the match covers the whole media: 0:00, and its length once known.
+    /** @param {number | null} ms */
+    const boundLabel = (ms) => (ms == null ? '' : ` (${formatVideoTime(ms)})`);
     let videoMenuItems = $derived([
         { label: $t('transcription.videoFile'), onClick: pickVideoFile },
-        { label: $t('transcription.videoYouTube'), onClick: toggleYouTubeField, keepOpen: true },
-        ...(videoSource ? [{ label: $t('transcription.videoRemove'), separatorBefore: true, onClick: () => attachVideo('') }] : [])
+        { label: $t('transcription.videoYouTube'), onClick: () => toggleYouTubeField('source'), keepOpen: true },
+        // A local file may have its copy on the internet, played where the file is not.
+        ...(videoStored && !/^https?:\/\//i.test(videoStored) ? [{ label: $t('transcription.videoLink'), onClick: () => toggleYouTubeField('link'), keepOpen: true }] : []),
+        ...(videoSource
+            ? [
+                  { label: $t('transcription.videoStartHere') + boundLabel(videoBounds.startMs ?? 0), separatorBefore: true, onClick: () => boundHere('start') },
+                  { label: $t('transcription.videoEndHere') + boundLabel(videoBounds.endMs ?? videoDurationMs), onClick: () => boundHere('end') },
+                  ...(videoBounds.startMs != null || videoBounds.endMs != null
+                      ? [{ label: $t('transcription.videoBoundsClear'), onClick: () => sendVideo({ VideoStartMS: null, VideoEndMS: null }) }]
+                      : []),
+                  { label: $t('transcription.videoRemove'), separatorBefore: true, onClick: () => attachVideo('') }
+              ]
+            : [])
     ]);
 
     // The theatre opens over a draft with its video, on this tab; losing any of the three ends it.
@@ -1482,11 +1534,40 @@
         ...(import.meta.env.DEV && assistOn ? [{ label: $t('transcription.assist.inject'), onClick: injectProposals, disabled: busy }] : [])
     ]);
 
-    /** @param {string} source a local path or an http(s) URL; '' detaches */
-    function attachVideo(source) {
+    /**
+     * States the draft's whole video, the parts not named kept as they are.
+     * @param {{ VideoSource?: string, VideoURL?: string, VideoStartMS?: number | null, VideoEndMS?: number | null }} patch
+     */
+    function sendVideo(patch) {
         closeVideoMenu();
-        sendGesture({ Kind: 'set_video', VideoSource: source });
+        sendGesture({ Kind: 'set_video', VideoSource: videoStored, VideoURL: videoLink, VideoStartMS: videoBounds.startMs, VideoEndMS: videoBounds.endMs, ...patch });
         panelEl?.focus({ preventScroll: true });
+    }
+
+    /**
+     * Another video chosen: the link and the bounds of the previous one do not describe it. A
+     * relocated file is the same video and keeps them (relocateVideo).
+     * @param {string} source a local path or an http(s) URL; '' detaches the whole video
+     */
+    function attachVideo(source) {
+        sendVideo(source && source === videoStored ? { VideoSource: source } : { VideoSource: source, VideoURL: '', VideoStartMS: null, VideoEndMS: null });
+    }
+
+    /** @param {string} path where the missing file of the same video now is */
+    function relocateVideo(path) {
+        sendVideo({ VideoSource: path });
+    }
+
+    /**
+     * The match begins or ends at the video's current instant; a bound it passes is dropped.
+     * @param {'start' | 'end'} which
+     */
+    function boundHere(which) {
+        const at = videoPane?.currentTimeMs?.();
+        if (at == null) return closeVideoMenu();
+        const { startMs, endMs } = videoBounds;
+        if (which === 'start') sendVideo({ VideoStartMS: at, VideoEndMS: endMs != null && endMs <= at ? null : endMs });
+        else sendVideo({ VideoEndMS: at, VideoStartMS: startMs != null && startMs >= at ? null : startMs });
     }
 
     async function pickVideoFile() {
@@ -1501,13 +1582,15 @@
     }
 
     // Opened over an attached YouTube video, the field shows its address selected: a paste
-    // replaces it. Over a file it opens empty.
-    async function toggleYouTubeField() {
-        youtubeOpen = !youtubeOpen;
+    // replaces it. Over a file it opens empty; for the fallback link, on the link.
+    /** @param {'source' | 'link'} mode */
+    async function toggleYouTubeField(mode) {
+        youtubeOpen = !(youtubeOpen && youtubeMode === mode);
+        youtubeMode = mode;
         if (!youtubeOpen) return;
         let url;
         try {
-            url = videoSource ? (await YouTubeWatchURL(videoSource)) || '' : '';
+            url = mode === 'link' ? videoLink : videoStored ? (await YouTubeWatchURL(videoStored)) || '' : '';
         } catch (_e) {
             url = '';
         }
@@ -1520,9 +1603,10 @@
 
     function submitYouTube() {
         const url = youtubeField.trim();
-        if (!url) return;
         youtubeField = '';
-        attachVideo(url);
+        // An emptied link field detaches the link alone.
+        if (youtubeMode === 'link') return sendVideo({ VideoURL: url });
+        if (url) attachVideo(url);
     }
 
     let conflictEpoch = 0;
@@ -1757,7 +1841,8 @@
         const list = (answer?.candidates ?? []).map((/** @type {any} */ c) => ({
             move: c.analysis ?? { index: c.index, move: c.notation },
             gen: c.index,
-            steps: c.steps ?? []
+            steps: c.steps ?? [],
+            after: c.after
         }));
         return { list, unranked: answer?.unranked === true };
     }
@@ -1888,12 +1973,16 @@
         unranked = answer.unranked;
         danced = answer.list.length === 0;
 
-        // Recorded play found by notation. One no legal play matches — illegal, or made so by a
+        // Recorded play found by notation or, failing it, by the board it leaves: "14/12 12/6" is the
+        // candidate "14/6". One no legal play matches — illegal, or made so by a
         // correction upstream — selects no line: the board draws what was written, never a
         // candidate standing in for it.
         // A line picked but not validated yet is the engine's entry, which an undo may give back.
         const entry = ann.entry?.selected ? ann.entry.notation : '';
-        const played = ranked.findIndex((row) => row.move.move === (entry || info.notation));
+        const written = info.kind === 'checker' && info.after ? JSON.stringify(info.after) : null;
+        // The entry a walk loads holds the Action's own steps, hence its notation: its board is the Action's.
+        const asWritten = !entry || entry === info.notation;
+        const played = ranked.findIndex((row) => row.move.move === (entry || info.notation) || (asWritten && written !== null && row.after != null && JSON.stringify(row.after) === written));
         transcriptionKeyStore.set({
             ...initialKeyState(),
             phase: PHASE.ROLL,
@@ -1936,13 +2025,17 @@
         const to = cursorStop(ann, index, hole);
         // Le second clic d'un double-clic (ADR-0052) arrive souvent avant le
         // retour du premier : ne pas refaire le chemin deux fois.
-        if ((to === currentStop(ann) && !ann.shown) || to === walkingTo) return;
+        // A click on the Action whose dice Escape erased gives them back: the engine reloads it.
+        const reload = ann.entry?.replacing === true && !(ann.entry.dice?.[0] > 0);
+        if ((to === currentStop(ann) && !ann.shown && !reload) || to === walkingTo) return;
         walkingTo = to;
         inTurn(COMMAND.CURSOR_TO, () => {
             supersede();
+            const now = get(transcriptionStore)?.annotated;
+            const commands = cursorCommands(now, index, hole);
             byHand(
                 order()
-                    .settle(run(cursorCommands(get(transcriptionStore)?.annotated, index, hole)), settleCursor)
+                    .settle(run(commands.length || !reload ? commands : [{ kind: COMMAND.CURSOR_TO, index, hole }]), settleCursor)
                     .then(seekToCursor)
             ).finally(() => {
                 if (walkingTo === to) walkingTo = null;
@@ -3026,17 +3119,19 @@
     // « À revoir » : le coup enregistré n'est pas du nouveau jet — dit par le moteur (fonctionnel.md §2).
     let underReview = $derived(entry?.review === true);
     let correcting = $derived(entry?.replacing === true);
+    // A finished match takes no new Action, but one reviewed is still corrected at the board.
+    let entryClosed = $derived(matchOver && !correcting);
 
     // The dice as typed, "·" for a missing one.
     let dieCells = $derived([keys.dice[0] || '·', keys.dice[1] || '·']);
 
     // Triangle seulement quand un jet est attendu : pas de cible qui ne répond à rien.
-    let diceEntryOpen = $derived(!!draft && !matchOver && !awaitingAnswer && keys.phase !== PHASE.RESIGN && DICE_KINDS.has(expects));
+    let diceEntryOpen = $derived(!!draft && !entryClosed && !awaitingAnswer && keys.phase !== PHASE.RESIGN && DICE_KINDS.has(expects));
 
     // Rangée [D][T][P][R] : annonce du camp au trait ou réponse d'en face, jamais
-    // les quatre ; masquée match fini. Le clavier, lui, accepte tout (ADR-0044).
+    // les quatre ; masquée match fini, hors d'une Action relue. Le clavier, lui, accepte tout (ADR-0044).
     let resigning = $derived(keys.phase === PHASE.RESIGN);
-    let cubeRowOpen = $derived(!!draft && !matchOver);
+    let cubeRowOpen = $derived(!!draft && !entryClosed);
     // The side on roll announces: a resignation always, a double where the rules allow one.
     let canAnnounce = $derived(cubeRowOpen && !awaitingAnswer && !resigning);
     // Dice typed for the roll being entered, the keys in flight counted.
@@ -3169,7 +3264,7 @@
     });
     // Sans jet saisi, aucun coup n'est armé : tout coup au plateau commence par les dés.
     // Un coup seulement montré par la vidéo ne se rejoue pas non plus.
-    let boardPlayOpen = $derived(!!draft && !shown && !matchOver && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
+    let boardPlayOpen = $derived(!!draft && !shown && !entryClosed && !awaitingAnswer && !recordingPlay && expects === 'checker' && boardRoll !== null);
 
     // Clé d'armement (place, camp, position, jet) — pas le document, qui change à chaque pas.
     let boardPlayKey = $derived.by(() => {
@@ -3555,16 +3650,18 @@
                             owner="transcription"
                             source={videoSource}
                             startMs={videoStart}
+                            endMs={videoBounds.endMs}
                             rotation={videoRotation}
                             calibrationKey={draftId}
                             calibrationPlayer={annotated?.document?.header?.player1 ?? ''}
                             oncalibration={onCalibration}
+                            onduration={(/** @type {number} */ ms) => (videoLength = { source: videoSource, ms })}
                             viewLost={boardOutOfView}
                             {markers}
                             {overlayDrift}
                             onjump={(/** @type {number} */ sec) => videoPane?.seek?.(Math.round(sec * 1000))}
                             onrotate={rotateVideo}
-                            onrelocate={(/** @type {string} */ path) => attachVideo(path)}
+                            onrelocate={(/** @type {string} */ path) => relocateVideo(path)}
                             theatreTarget={$theatreStore ? $theatreTargetStore : null}
                             ontheatre={enterTheatre}
                         />
@@ -3773,7 +3870,13 @@
                         submitYouTube();
                     }}
                 >
-                    <input type="url" bind:this={youtubeInput} bind:value={youtubeField} placeholder="https://www.youtube.com/watch?v=…" aria-label={$t('transcription.videoYouTube')} />
+                    <input
+                        type="url"
+                        bind:this={youtubeInput}
+                        bind:value={youtubeField}
+                        placeholder="https://www.youtube.com/watch?v=…"
+                        aria-label={$t(youtubeMode === 'link' ? 'transcription.videoLink' : 'transcription.videoYouTube')}
+                    />
                     <button class="new-btn" type="submit">{$t('transcription.videoAttach')}</button>
                 </form>
             {/if}
