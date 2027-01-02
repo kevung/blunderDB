@@ -1231,10 +1231,12 @@
         if (held?.id === id && held.key === key) {
             // The trace is there. A decoding that had not finished goes on from its anchor by itself.
             if (again && (held.stopped || held.failed || held.decoded !== undefined)) untrack(() => ask(resumed(held)));
-            return;
+            // A provisional trace is only where the reading stood: the reading goes on, and its next trace takes over.
+            if (!held.open) return;
+        } else {
+            if (held?.id === id && held.decoded === undefined) owe({ ...held, stopped: undefined });
+            if (held) untrack(() => transcriptionDecodingStore.set(null));
         }
-        if (held?.id === id && held.decoded === undefined) owe({ ...held, stopped: undefined });
-        if (held) untrack(() => transcriptionDecodingStore.set(null));
         // The reading belongs to the application: leaving the tab does not stop it.
         untrack(() =>
             startReading({
@@ -1252,19 +1254,37 @@
     // The video read, its trace is decoded from the user's last action, or from what was owed before it.
     // While it is read, each partial trace is decoded the same way, open at its end; the next one, and
     // the whole trace at last, take its Propositions over.
+    /** A provisional decoding is under way; `openEnded` is bumped when it ends. */
+    let openBusy = false;
+    let openEnded = $state(0);
     $effect(() => {
+        void openEnded;
         const read = $assistReadingStore;
         const trace = read?.trace ?? read?.partial?.trace;
         if (!read || !trace || read.key !== readingKey || read.id !== draftId || !assistOn || assistPaused) return;
         untrack(() => {
             const held = get(transcriptionDecodingStore);
-            if (held?.id === read.id && held.key === read.key && (!held.open || held.trace === trace)) return;
+            const same = held?.id === read.id && held.key === read.key;
+            if (same && (!held.open || held.trace === trace)) return;
+            if (same && held.stopped) {
+                // Stopped by the user, it does not start again by itself: the whole trace waits for the next request.
+                if (read.trace) transcriptionDecodingStore.set({ ...held, trace, open: undefined });
+                return;
+            }
+            // A provisional trace that failed costs itself only: the whole one is decoded as if it had not been.
+            if (same && held.failed && !read.trace) return;
+            // Each provisional trace is decoded from the anchor: one under way ends before the next takes over,
+            // or none would ever reach the end of what is read.
+            if (same && !read.trace && openBusy) return;
             const { actions } = decodedDraft();
             const at = afterUserActions(actions);
             const owed = owedTo(read.id);
-            // What a partial trace proposed is taken over from where it started.
-            const before = held?.id === read.id && held.key === read.key ? held : owed;
-            ask(requestFrom({ id: read.id, key: read.key, trace, at, open: !read.trace }, before ? Math.min(at, anchorSlot(before, actions)) : at, actions));
+            // What a partial trace proposed is taken over from where it started: the whole trace is decoded from
+            // the anchor it would have had alone, so a later one would keep provisional Propositions as history.
+            const before = same ? held : owed;
+            const request = requestFrom({ id: read.id, key: read.key, trace, at, open: !read.trace }, before ? Math.min(at, anchorSlot(before, actions)) : at, actions);
+            if (same) request.takesOver = true;
+            ask(request);
         });
     });
 
@@ -1323,7 +1343,8 @@
 
     /** @param {import('../services/assistDecoding.js').DecodingRequest} request a new one: what was decoded after its anchor is over */
     function ask(request) {
-        transcriptionSuiteStore.set({ stale: true, lots: 0, owed: null });
+        // Taking over a provisional decoding, what it proposed stays shown until a batch replaces it.
+        transcriptionSuiteStore.update((suite) => (request.takesOver ? { ...suite, owed: null } : { stale: true, lots: 0, owed: null }));
         transcriptionDecodingStore.set(request);
     }
 
@@ -1390,7 +1411,7 @@
     let staleOf = $derived.by(() => {
         const request = $transcriptionDecodingStore;
         const { reached } = $transcriptionSuiteStore;
-        if (reached == null || !request || request.id !== draftId || request.decoded !== undefined) return null;
+        if (reached == null || !request || request.id !== draftId || request.decoded !== undefined || request.takesOver) return null;
         const actions = annotated?.document?.actions ?? [];
         const from = anchorSlot(request, actions);
         return (/** @type {number} */ i) => i >= from && isWhollyProposed(actions[i]) && (repereOf(actions[i]) ?? -Infinity) > reached;
@@ -1405,8 +1426,12 @@
             draft: () => pending.then(decodedDraft),
             record: recordBatch,
             onphase: (phase) => {
-                if (phase !== 'done') transcriptionSuiteStore.update((suite) => (phase === 'landing' ? { ...suite, stale: false } : { ...suite, stale: true, lots: 0 }));
-                if (phase !== 'done') transcriptionAssistProgressStore.update((p) => ({ stage: 'decoding', phase, id: request.id, key, atMs: p?.stage === 'decoding' ? p.atMs : undefined }));
+                if (phase !== 'done') transcriptionSuiteStore.update((suite) => (phase === 'landing' ? { ...suite, stale: false } : request.takesOver ? suite : { ...suite, stale: true, lots: 0 }));
+                if (request.open) {
+                    // While the video is read, the bar says where the reading is.
+                    openBusy = phase !== 'done';
+                    if (phase === 'done') openEnded++;
+                } else if (phase !== 'done') transcriptionAssistProgressStore.update((p) => ({ stage: 'decoding', phase, id: request.id, key, atMs: p?.stage === 'decoding' ? p.atMs : undefined }));
                 else if (request.decoded !== undefined && !request.failed) finishAssist(request.id, key);
                 else transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' && !p.problem && untrack(() => get(transcriptionAssistPauseStore)) !== request.id ? null : p));
             },
@@ -1415,6 +1440,8 @@
                 transcriptionAssistProgressStore.update((p) => (p?.stage === 'decoding' ? { ...p, atMs } : p));
             },
             onerror: (reason) => {
+                // A provisional trace that cannot be decoded is passed over: the whole one is still to come.
+                if (request.open) return;
                 // A roll nobody put a Repère on: the decoder cannot tell which one it is, and says it to the user.
                 const noMark = String(/** @type {any} */ (reason)?.message ?? reason).includes(NO_REPERE);
                 transcriptionAssistProgressStore.set({ stage: 'decoding', problem: noMark ? 'noRepere' : 'failed', id: request.id, key });

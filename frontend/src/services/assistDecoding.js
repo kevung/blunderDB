@@ -25,6 +25,7 @@ import { logger } from '../utils/logger.js';
  * @property {boolean} [stopped] retirer une Proposition ou annuler un lot l'arrête : rien ne repart d'elle tant qu'une nouvelle demande ne la remplace pas
  * @property {boolean} [failed] son décodage a échoué : il ne repart plus de lui-même
  * @property {boolean} [open] la trace est provisoire, la vidéo se lit encore : Go laisse ouverte la partie où elle s'arrête
+ * @property {boolean} [takesOver] elle remplace le décodage d'une trace provisoire de la même lecture : ce qu'il a proposé reste montré jusqu'au lot qui le remplace
  */
 
 /** Ce que Go dit d'un jet que personne n'a placé dans la vidéo (`transcription.ErrNoRepere`). */

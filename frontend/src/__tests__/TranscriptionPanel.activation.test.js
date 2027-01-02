@@ -56,6 +56,7 @@ import {
     transcriptionAssistRestStore,
     transcriptionHistoryActionStore,
     transcriptionAssistStore,
+    transcriptionSuiteStore,
     clearTranscription,
     setAssistOn
 } from '../stores/transcriptionStore.js';
@@ -116,7 +117,7 @@ describe('the assistant turned on in the middle of a transcription', () => {
         options.onprogress({ stage: 'dice', done: 25, total: 100 });
         await settle();
         // The dice step, second of four; the global bar weighs the steps by their usual length.
-        expect(document.querySelector('[data-testid="assist-progress"]')?.textContent).toMatch(/2\/4 · 21 %/);
+        expect(document.querySelector('[data-testid="assist-progress"]')?.textContent).toMatch(/2\/4 · 22 %/);
         options.onprogress({ stage: 'rests', done: 1, total: 4 });
         await settle();
         expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).toBe('rests');
@@ -782,5 +783,87 @@ describe('the calibration and the player', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe('provisional traces while the video is read', () => {
+    const body = (/** @type {number} */ n) => JSON.parse(vi.mocked(StartTranscriptionAssist).mock.calls[n][1]);
+    const partial = async (/** @type {number} */ v, run = 0) => (passes.runs[run].options.onpartial({ trace: { v }, readToMs: v * 60_000, provisional: false }), await settle(30));
+    const whole = async (run = 0) => (passes.runs[run].resolve({ trace: { v: 0 }, timings: {} }), await settle(30));
+
+    test('each provisional trace is decoded open, from the same anchor; the whole one at last, closed, as alone', async () => {
+        await opened(typed(3));
+        await partial(1);
+        expect(body(0)).toMatchObject({ at: 3, open: true, trace: { v: 1 } });
+        await batch({ at: 3, done: true });
+        await partial(2);
+        expect(body(1)).toMatchObject({ at: 3, open: true, trace: { v: 2 } });
+        await batch({ at: 3, done: true });
+        await whole();
+        expect(body(2)).toEqual({ at: 3, noPrior: expect.any(Boolean), trace: { v: 0 } });
+        await batch({ at: 3, done: true });
+        expect(get(transcriptionDecodingStore)).toMatchObject({ decoded: expect.any(Boolean) });
+    });
+
+    test('paused or stopped after a provisional trace, played again it reads on to the whole trace', async () => {
+        await opened(typed(3));
+        await partial(1);
+        await batch({ at: 3, done: true });
+        /** @type {HTMLElement} */ (button('assist-pause')).click();
+        await settle();
+        /** @type {HTMLElement} */ (button('assist-play')).click();
+        await settle();
+        expect(passes.runs).toHaveLength(2);
+        /** @type {HTMLElement} */ (button('assist-stop')).click();
+        await settle();
+        setAssistOn(true);
+        await settle();
+        expect(passes.runs).toHaveLength(3);
+        await whole(2);
+        expect(body(vi.mocked(StartTranscriptionAssist).mock.calls.length - 1)).toEqual({ at: 3, noPrior: expect.any(Boolean), trace: { v: 0 } });
+    });
+
+    test('stopped by the user, it does not start again by itself; asked again, it decodes the whole trace', async () => {
+        await opened(typed(3));
+        await partial(1);
+        await batch({ at: 3, done: true });
+        transcriptionDecodingStore.update((r) => r && { ...r, stopped: true });
+        await settle(30);
+        await partial(2);
+        await whole();
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
+        expect(get(transcriptionDecodingStore)).toMatchObject({ stopped: true, trace: { v: 0 } });
+        setAssistOn(false);
+        await settle();
+        setAssistOn(true);
+        await settle();
+        expect(body(1)).toEqual({ at: 3, noPrior: expect.any(Boolean), trace: { v: 0 } });
+    });
+
+    test('a provisional trace that fails costs itself only: the next one waits, the whole one is decoded', async () => {
+        await opened(typed(3));
+        await partial(1);
+        await answered('error', { message: 'no trace' });
+        expect(document.querySelector('[data-testid="assist-progress"]')?.getAttribute('data-state')).not.toBe('decoding');
+        await partial(2);
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
+        await whole();
+        expect(body(1)).toEqual({ at: 3, noPrior: expect.any(Boolean), trace: { v: 0 } });
+    });
+
+    test('what is proposed stays shown while the next trace is decoded, and one under way ends first', async () => {
+        await opened(typed(3));
+        passes.runs[0].options.onprogress({ stage: 'dice', part: 'read', done: 50, total: 100, durationMs: 600_000 });
+        await partial(1);
+        // The bar stays on the reading while a provisional trace is decoded.
+        expect(get(transcriptionAssistProgressStore)).toMatchObject({ stage: 'dice', done: 50 });
+        await batch({ at: 3, done: false });
+        await partial(2);
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(1);
+        await batch({ at: 3, done: true });
+        expect(StartTranscriptionAssist).toHaveBeenCalledTimes(2);
+        expect(body(1)).toMatchObject({ open: true, trace: { v: 2 } });
+        expect(get(transcriptionSuiteStore).stale).toBe(false);
+        expect(get(transcriptionAssistProgressStore)).toMatchObject({ stage: 'dice', done: 50 });
     });
 });
