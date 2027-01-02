@@ -2,7 +2,7 @@
  * Le direct simulé : une capture qui ne donne une image qu'une fois son instant passé à l'horloge du
  * direct, au rythme réel ou accéléré. Elle note chaque retour en arrière — une image demandée
  * derrière la plus avancée déjà vue — avec sa profondeur : c'est ce qu'un vrai direct, qui ne
- * montre chaque image qu'une fois, devrait tenir en cache.
+ * montre chaque image qu'une fois, devrait tenir en cache. Outil du banc : l'application ne l'appelle pas.
  */
 
 /**

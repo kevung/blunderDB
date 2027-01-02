@@ -18,6 +18,19 @@ Branche `feat/ordre-direct-1166`, worktree `/home/unger/src/blunderDB-ordre-1166
 - Tranche 3 : `vision/liveCapture.js`, direct simulé (une image n'est donnée qu'une fois son instant atteint, au
   rythme `rate`) ; compte les retours en arrière et leur profondeur.
 
+## Renvoi 2027-01-02 (relectures opus rouges)
+
+- Dés : lectures provisoires triées par instant ; l'échec d'une trace provisoire (`onRead`) ou de la lecture
+  provisoire ne coûte qu'elle. Bornes de vidéo : test d'une lecture bornée (provisoire, réglages, `readToMs`
+  dans les bornes, cache identique à une passe sans provisoire).
+- Panneau : après une trace partielle, pause/reprise ou ⏹/Assistant relance la lecture ; une demande arrêtée ne
+  repart pas d'elle-même (la trace entière lui est rangée pour la demande suivante) ; une trace provisoire en
+  échec ne coûte qu'elle ; la reprise (`takesOver`) ne grise rien ; un décodage provisoire en cours finit avant
+  que la trace provisoire suivante le remplace ; un décodage `open` n'écrit pas l'avancement.
+- Ancre gardée : la trace entière est décodée depuis l'ancre qu'elle aurait eue seule (identité avec `main`).
+- Lots identiques : Go n'écrit pas de pas d'annulation (`TestAssistProposeOfAnotherChanceOnlyWritesNothing`).
+- Manuel : propositions provisoires pendant la lecture, huit `.po`.
+
 ## Tranche 1b : deux régimes (reprise du 2027-01-01, soir)
 
 Piste 3 retenue, sur consigne de l'utilisateur (ne jamais dégrader le résultat final) :
