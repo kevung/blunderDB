@@ -41,6 +41,22 @@ de départ 3,6, mais les trois passes la montent à ~19 (une autre session lance
 désormais la dernière trace provisoire (`res/<tag>_<M>.provisoire.json`) et la première réglée (`reglee1.json`) ;
 copie d'avant : `chain.html.avant-1166b`. Outil `.banc/props` (hors git) : coups décodés d'une trace depuis le début.
 
+Résultats `ordre3` contre `main3` (2027-01-02) — traces finales **identiques octet pour octet** à `main3` (et à
+`ref`) sur R1, N293, N297, R3. N291 `ordre3` : échec à 6 min sous une charge de 72 (autre session), « The string did
+not match the expected pattern » ; relancé seul.
+
+| Match | 1res propositions ordre3 s | main3 s | 1re trace réglée s | total ordre3 / main3 s | provisoires (≤ 100 s) | corrigées |
+|---|---|---|---|---|---|---|
+| R1 | 131 | 5144 | 494 | 5617 / 5142 | 3 | 1 (38,75 s) |
+| N293 | 116 | 5697 | 430 | 5578 / 5696 | 4 | 0 |
+| N297 | 538 | 5468 | 1376 | 6030 / 5468 | 4 | 0 |
+| R3 | 113 | 4697 | 453 | 4943 / 4694 | 0 | 0 |
+
+Premières propositions = première trace partielle avec repos + `banc decode` firstMs. Corrigées : coups décodés
+(`.banc/props`) de la dernière trace provisoire, à 20 s ou plus de sa fin, différents du coup de la trace finale au
+même événement. Échantillon mince (120 s provisoires). Surcoût total −2 à +10 %, sous charge 13 à 25 : non
+conclusif. N297 : la lecture est lente sur cette vidéo (1,7 × la durée en `ref`), d'où 538 s.
+
 Reste : série au calme (charge < 10) — délai calibration → premières propositions contre `main`, identité des
 traces finales avec `bilan-ref`, part des propositions provisoires corrigées par la passe finale.
 
